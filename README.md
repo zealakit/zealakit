@@ -17,7 +17,7 @@ Pick a template, add only the recipes you need, and get a ready-to-install proje
 No global install is required — run the CLI with `npx`:
 
 ```bash
-npx zealakit@latest create
+npx zealakit@beta create
 ```
 
 Or install it globally:
@@ -52,13 +52,13 @@ Each recipe brings files, packages, scripts, and agent guidance when relevant. T
 
 ```bash
 # Interactive (manual template pick, or Project Discovery)
-npx zealakit@latest create
+npx zealakit@beta create
 
 # Discover a suitable setup from your requirements
-npx zealakit@latest create --discover
+npx zealakit@beta create --discover
 
 # Create from a specific template
-npx zealakit@latest create --template next
+npx zealakit@beta create --template next
 ```
 
 After generation:
@@ -72,14 +72,14 @@ npm run dev
 ### Non-interactive
 
 ```bash
-npx zealakit@latest create my-app -t next -w oxc,shadcn-ui,storybook -y
-npx zealakit@latest create api -t nest -w oxc,drizzle-orm -y
+npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook -y
+npx zealakit@beta create api -t nest -w oxc,drizzle-orm -y
 ```
 
 ### Preview without writing
 
 ```bash
-npx zealakit@latest create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
+npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 ```
 
 - Without `-w` / `-y`, the CLI is interactive.
@@ -97,7 +97,7 @@ Zealakit converts those answers into technical requirements internally, then rec
 Use Discovery when you are unsure which starter matches your needs. Prefer `--template` when you already know the stack.
 
 ```bash
-npx zealakit@latest create --discover
+npx zealakit@beta create --discover
 ```
 
 ### Project types
@@ -154,7 +154,7 @@ Diagnostic signals from `discovery stats` are hints only — they do **not** aut
 ## Commands
 
 ```text
-npx zealakit@latest create [project-name] [options]
+npx zealakit@beta create [project-name] [options]
 ```
 
 | Option                       | Description                                                                                                           |

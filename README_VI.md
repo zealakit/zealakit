@@ -17,7 +17,7 @@ Chọn template, thêm đúng những recipe cần dùng, nhận project sẵn s
 Không cần cài global — chạy CLI bằng `npx`:
 
 ```bash
-npx zealakit@latest create
+npx zealakit@beta create
 ```
 
 Hoặc cài global:
@@ -52,13 +52,13 @@ Mỗi recipe mang theo file, package, script và hướng dẫn agent (khi có).
 
 ```bash
 # Tương tác (chọn template thủ công, hoặc Project Discovery)
-npx zealakit@latest create
+npx zealakit@beta create
 
 # Gợi ý setup từ yêu cầu của bạn
-npx zealakit@latest create --discover
+npx zealakit@beta create --discover
 
 # Tạo từ một template cụ thể
-npx zealakit@latest create --template next
+npx zealakit@beta create --template next
 ```
 
 Sau khi generate:
@@ -72,14 +72,14 @@ npm run dev
 ### Không tương tác
 
 ```bash
-npx zealakit@latest create my-app -t next -w oxc,shadcn-ui,storybook -y
-npx zealakit@latest create api -t nest -w oxc,drizzle-orm -y
+npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook -y
+npx zealakit@beta create api -t nest -w oxc,drizzle-orm -y
 ```
 
 ### Xem trước (không ghi file)
 
 ```bash
-npx zealakit@latest create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
+npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 ```
 
 - Không có `-w` / `-y` → CLI hỏi tương tác.
@@ -97,7 +97,7 @@ Zealakit chuyển câu trả lời thành yêu cầu kỹ thuật nội bộ, r�
 Dùng Discovery khi chưa chắc starter nào khớp. Prefer `--template` khi đã biết stack.
 
 ```bash
-npx zealakit@latest create --discover
+npx zealakit@beta create --discover
 ```
 
 ### Loại dự án
@@ -154,7 +154,7 @@ Tín hiệu từ `discovery stats` chỉ mang tính gợi ý — **không** tự
 ## Lệnh
 
 ```text
-npx zealakit@latest create [tên-project] [options]
+npx zealakit@beta create [tên-project] [options]
 ```
 
 | Option                       | Mô tả                                                                                        |

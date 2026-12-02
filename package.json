@@ -9,6 +9,7 @@
   },
   "files": [
     "dist",
+    "LICENSE",
     "README.md",
     "README_VI.md",
     "README_CN.md",
@@ -108,7 +109,8 @@
     ".": "./dist/index.js",
     "./api": {
       "types": "./dist/types/apps/api/src/index.d.ts",
-      "import": "./dist/api.js"
+      "import": "./dist/api.js",
+      "default": "./dist/api.js"
     },
     "./schema/*": "./schema/*",
     "./package.json": "./package.json"

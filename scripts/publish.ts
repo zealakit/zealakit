@@ -125,7 +125,10 @@ async function main(): Promise<void> {
   }
 
   if (!options.skipTests) {
-    step("Biome check", "pnpm", ["check"]);
+    step("Lint & format check", "pnpm", ["check"]);
+    step("Exports check", "pnpm", ["check:exports"]);
+    step("Skills check", "pnpm", ["check:skills"]);
+    step("Docs check", "pnpm", ["docs:check"]);
     step("Typecheck", "pnpm", ["typecheck"]);
     step("Tests", "pnpm", ["test"]);
     step("Pack smoke tests", "pnpm", ["test:pack"]);

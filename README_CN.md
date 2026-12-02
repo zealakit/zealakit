@@ -17,7 +17,7 @@
 无需全局安装——用 `npx` 直接运行 CLI：
 
 ```bash
-npx zealakit@latest create
+npx zealakit@beta create
 ```
 
 或全局安装：
@@ -52,13 +52,13 @@ CLI 需要 Node.js 22.12+（见 [环境要求](#环境要求)）。
 
 ```bash
 # 交互式（手动选模板，或 Project Discovery）
-npx zealakit@latest create
+npx zealakit@beta create
 
 # 根据需求发现合适的 setup
-npx zealakit@latest create --discover
+npx zealakit@beta create --discover
 
 # 从指定模板创建
-npx zealakit@latest create --template next
+npx zealakit@beta create --template next
 ```
 
 生成之后：
@@ -72,14 +72,14 @@ npm run dev
 ### 非交互模式
 
 ```bash
-npx zealakit@latest create my-app -t next -w oxc,shadcn-ui,storybook -y
-npx zealakit@latest create api -t nest -w oxc,drizzle-orm -y
+npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook -y
+npx zealakit@beta create api -t nest -w oxc,drizzle-orm -y
 ```
 
 ### 预览（不写入）
 
 ```bash
-npx zealakit@latest create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
+npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 ```
 
 - 不带 `-w` / `-y` 时进入交互流程。
@@ -97,7 +97,7 @@ Zealakit 在内部把这些答案解析为技术需求，再推荐模板与匹�
 不确定该用哪个 starter 时用 Discovery；已经明确技术栈时优先用 `--template`。
 
 ```bash
-npx zealakit@latest create --discover
+npx zealakit@beta create --discover
 ```
 
 ### 项目类型
@@ -154,7 +154,7 @@ npx zealakit@latest create --discover
 ## 命令
 
 ```text
-npx zealakit@latest create [项目名] [选项]
+npx zealakit@beta create [项目名] [选项]
 ```
 
 | 选项                         | 说明                                                                                |
