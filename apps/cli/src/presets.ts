@@ -146,10 +146,17 @@ export function loadConfigDefaults(
   cwd: string,
   env: NodeJS.ProcessEnv = process.env,
   explicitConfig?: string,
+  options: { allowCwdInstall?: boolean } = {},
 ): ConfigDefaults {
+  const cwdConfigFile = path.join(cwd, PROJECT_CONFIG_FILE);
+  const explicitFile = explicitConfig ? path.resolve(cwd, explicitConfig) : undefined;
   const merged: Record<string, unknown> = {};
   for (const [, file] of configLayers(cwd, env, explicitConfig)) {
-    Object.assign(merged, readConfigFile(file).defaults);
+    const defaults = { ...readConfigFile(file).defaults };
+    if (options.allowCwdInstall === false && file === cwdConfigFile && file !== explicitFile) {
+      delete defaults.install;
+    }
+    Object.assign(merged, defaults);
   }
   const errors: string[] = [];
   if (merged.pm !== undefined && !(typeof merged.pm === "string" && isPackageManager(merged.pm))) {

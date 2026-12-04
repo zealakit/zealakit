@@ -116,4 +116,42 @@ describe("JSON output contracts", () => {
     });
     expectValid("discovery-response", JSON.parse(out.stdout));
   });
+
+  it("zealakit, zealakit-stack, stack-result, and recipe schemas", () => {
+    const created = run(["create", "node-app", "-t", "vite-react", "-y"]);
+    assert.equal(created.status, 0, created.stderr);
+    const projectManifest = JSON.parse(
+      fs.readFileSync(path.join(created.cwd, "node-app", "zealakit.json"), "utf-8"),
+    );
+    expectValid("zealakit", projectManifest);
+
+    const stackDir = fs.mkdtempSync(path.join(workRoot, "stack-"));
+    const stackRes = run(
+      [
+        "create",
+        "my-stack",
+        "--stack",
+        "web=vite-react,api=hono",
+        "-w",
+        "web:biome",
+        "-y",
+        "--json",
+      ],
+      { cwd: stackDir },
+    );
+    assert.equal(stackRes.status, 0, stackRes.stderr);
+    expectValid("stack-result", JSON.parse(stackRes.stdout));
+    const stackManifest = JSON.parse(
+      fs.readFileSync(path.join(stackDir, "my-stack", "zealakit.json"), "utf-8"),
+    );
+    expectValid("zealakit-stack", stackManifest);
+
+    const recipeDir = fs.mkdtempSync(path.join(workRoot, "recipe-"));
+    const initRes = run(["recipe", "init", "acme-widget"], { cwd: recipeDir });
+    assert.equal(initRes.status, 0, initRes.stderr);
+    const recipeData = JSON.parse(
+      fs.readFileSync(path.join(recipeDir, "acme-widget", "recipe.json"), "utf-8"),
+    );
+    expectValid("recipe", recipeData);
+  });
 });

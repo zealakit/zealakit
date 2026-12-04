@@ -134,6 +134,7 @@ async function main(): Promise<void> {
     step("Pack smoke tests", "pnpm", ["test:pack"]);
     step("External consumer integration", "pnpm", ["test:integration"]);
     step("Generated Go validation", "pnpm", ["test:go"]);
+    step("Generated Python validation", "pnpm", ["test:python"]);
   }
 
   if (!options.dryRun && !options.yes) {

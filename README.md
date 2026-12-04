@@ -84,7 +84,7 @@ npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 
 - Without `-w` / `-y`, the CLI is interactive.
 - `-y` needs a project name and skips confirmation prompts.
-- Root `npx zealakit@latest my-app …` still works for backward compatibility.
+- Always invoke `create` explicitly (`npx zealakit@beta create <name> …`); the legacy root `npx zealakit <name>` form was removed.
 
 ---
 

@@ -21,6 +21,7 @@ import {
 import type { PackageManager } from "./package-manager.js";
 import { type AddPlan, type ApplyAddResult, applyAddPlan, planAddRecipes } from "./project/add.js";
 import { checkProject, type ProjectReport } from "./project/checks.js";
+import { Registry, runWithRegistry } from "./registry/index.js";
 import { executeScaffoldPlan } from "./scaffold/index.js";
 import { buildScaffoldPlan, type ScaffoldPlan } from "./scaffold/plan.js";
 import type { EcosystemId, ScaffoldConfig } from "./types.js";
@@ -149,68 +150,82 @@ function unwrap<T>(response: DiscoveryApiResponse, operation: string): T {
  */
 export function createZealakit(options: ZealakitOptions = {}): Zealakit {
   const ecosystems = validateEcosystems(options.ecosystems ?? []);
+  const registry = new Registry();
   // Register only after the whole option set validated, so failures are side-effect free.
-  for (const ecosystem of options.ecosystems ?? []) {
-    ecosystem.register();
-  }
+  runWithRegistry(registry, () => {
+    for (const ecosystem of options.ecosystems ?? []) {
+      ecosystem.register();
+    }
+  });
 
   return {
     ecosystems,
     metadata: {
-      getEcosystems: (filter = {}) => getEcosystemMetadata(filter),
-      getTemplates: (filter = {}) => getTemplateMetadata(filter),
-      getRecipes: (filter = {}) => getRecipeMetadata(filter),
+      getEcosystems: (filter = {}) => runWithRegistry(registry, () => getEcosystemMetadata(filter)),
+      getTemplates: (filter = {}) => runWithRegistry(registry, () => getTemplateMetadata(filter)),
+      getRecipes: (filter = {}) => runWithRegistry(registry, () => getRecipeMetadata(filter)),
     },
     discovery: {
       async getQuestions(queryOptions = {}) {
-        const response = await handleDiscoveryRequest({
-          schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-          operation: "questions",
-          answers: queryOptions.answers ?? {},
-        });
+        const response = await runWithRegistry(registry, () =>
+          handleDiscoveryRequest({
+            schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
+            operation: "questions",
+            answers: queryOptions.answers ?? {},
+          }),
+        );
         return unwrap<DiscoveryQuestionsData>(response, "questions");
       },
       async getRecommendations({ answers }) {
-        const response = await handleDiscoveryRequest({
-          schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-          operation: "recommendations",
-          answers,
-        });
+        const response = await runWithRegistry(registry, () =>
+          handleDiscoveryRequest({
+            schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
+            operation: "recommendations",
+            answers,
+          }),
+        );
         return unwrap<DiscoveryRecommendationsData>(response, "recommendations");
       },
       async validateSelection({ answers, selection }) {
-        const response = await handleDiscoveryRequest({
-          schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-          operation: "validate",
-          ...(answers === undefined ? {} : { answers }),
-          selection,
-        });
+        const response = await runWithRegistry(registry, () =>
+          handleDiscoveryRequest({
+            schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
+            operation: "validate",
+            ...(answers === undefined ? {} : { answers }),
+            selection,
+          }),
+        );
         return unwrap<DiscoveryValidationData>(response, "validate");
       },
     },
     project: {
       planAdd: (projectDir, recipeIds, addOptions) =>
-        planAddRecipes(projectDir, recipeIds, addOptions),
-      applyAdd: (plan, applyOptions) => applyAddPlan(plan, applyOptions),
-      check: (projectDir) => checkProject(projectDir),
-      outdated: (projectDir) => computeOutdated(projectDir),
+        runWithRegistry(registry, () => planAddRecipes(projectDir, recipeIds, addOptions)),
+      applyAdd: (plan, applyOptions) =>
+        runWithRegistry(registry, () => applyAddPlan(plan, applyOptions)),
+      check: (projectDir) => runWithRegistry(registry, () => checkProject(projectDir)),
+      outdated: (projectDir) => runWithRegistry(registry, () => computeOutdated(projectDir)),
     },
     scaffold: {
       plan(config, planOptions = {}) {
-        return buildScaffoldPlan(config, planOptions.cwd ?? process.cwd());
+        return runWithRegistry(registry, () =>
+          buildScaffoldPlan(config, planOptions.cwd ?? process.cwd()),
+        );
       },
       async create(config, createOptions = {}) {
         const cwd = createOptions.cwd ?? process.cwd();
-        // One plan drives validation and execution. Programmatic callers never
-        // get a prompt: a non-empty target is refused.
-        const plan = buildScaffoldPlan(config, cwd);
-        const outputDirectory = await executeScaffoldPlan(plan, { overwrite: "refuse" });
-        return {
-          outputDirectory,
-          projectName: config.projectName,
-          templateId: config.templateId,
-          recipeIds: [...config.recipeIds],
-        };
+        return runWithRegistry(registry, async () => {
+          // One plan drives validation and execution. Programmatic callers never
+          // get a prompt: a non-empty target is refused.
+          const plan = buildScaffoldPlan(config, cwd);
+          const outputDirectory = await executeScaffoldPlan(plan, { overwrite: "refuse" });
+          return {
+            outputDirectory,
+            projectName: config.projectName,
+            templateId: config.templateId,
+            recipeIds: [...config.recipeIds],
+          };
+        });
       },
     },
   };

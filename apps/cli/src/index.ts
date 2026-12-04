@@ -129,13 +129,22 @@ program
     "Require Go >= version (e.g. 1.22.0); missing/incompatible then exits non-zero",
   )
   .option("--cwd <dir>", "Project directory to check as well (default: current directory)")
-  .action(async (options: { json?: boolean; minGoVersion?: string; cwd?: string }) => {
-    await runDoctor({
-      json: options.json === true,
-      minGoVersion: options.minGoVersion,
-      cwd: options.cwd,
-    });
-  });
+  .option("--trust-external", "Allow network fetch of uncached external recipes")
+  .action(
+    async (options: {
+      json?: boolean;
+      minGoVersion?: string;
+      cwd?: string;
+      trustExternal?: boolean;
+    }) => {
+      await runDoctor({
+        json: options.json === true,
+        minGoVersion: options.minGoVersion,
+        cwd: options.cwd,
+        trustExternal: Boolean(options.trustExternal),
+      });
+    },
+  );
 
 registerDiscoveryCommands(program);
 registerPresetCommands(program);
@@ -154,12 +163,11 @@ function overrideCommanderExit(command: Command): void {
 
 overrideCommanderExit(program);
 
-try {
-  program.parse(process.argv);
-} catch (error) {
+program.parseAsync(process.argv).catch((error) => {
   // Commander exits 1 for parse errors by default; the CLI convention is 2.
   if (error instanceof CommanderError) {
     process.exit(error.exitCode === 0 ? ExitCode.OK : ExitCode.USAGE);
   }
-  throw error;
-}
+  console.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+  process.exit(ExitCode.INTERNAL);
+});

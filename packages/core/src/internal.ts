@@ -148,6 +148,7 @@ export {
   RECIPE_DATA_SCHEMA_VERSION,
 } from "./recipes/data.js";
 export {
+  checkArchiveBudget,
   type FetchLike,
   isExternalRecipeSpec,
   parseExternalSpec,

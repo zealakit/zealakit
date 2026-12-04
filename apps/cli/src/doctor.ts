@@ -25,6 +25,8 @@ export type DoctorOptions = {
   minGoVersion?: string;
   /** Project directory to check (default: the current directory). */
   cwd?: string;
+  /** Allow network fetch of external GitHub recipes (default: false). */
+  trustExternal?: boolean;
 };
 
 type RuntimeReport = {
@@ -194,7 +196,8 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
     minimumVersion: options.minGoVersion,
   });
   const projectDir = path.resolve(options.cwd ?? process.cwd());
-  await loadProjectExternals(projectDir); // so external recipe files are checked too
+  const allowNetwork = options.trustExternal === true;
+  await loadProjectExternals(projectDir, { allowNetwork }); // so external recipe files are checked too
   const python = detectPythonEnvironment();
   const stack = readStackManifest(projectDir);
   if (stack?.ok) {
@@ -202,7 +205,7 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
     for (const [name, member] of Object.entries(stack.manifest.stack)) {
       const memberDir =
         stackMemberDir(projectDir, stack.manifest, name) ?? path.join(projectDir, member.dir);
-      await loadProjectExternals(memberDir);
+      await loadProjectExternals(memberDir, { allowNetwork });
       members[name] = checkProject(memberDir);
     }
     return {

@@ -9,11 +9,8 @@ import { goManifestAdapter } from "./manifest/adapter.js";
 import { RECIPE_LIST } from "./registry/recipes/index.js";
 import { templateList } from "./registry/templates.js";
 
-let registered = false;
-
 /** Register Go templates and the go.mod manifest adapter with core. */
 export function registerGoEcosystem(): void {
-  if (registered) return;
   setManifestAdapter("go", goManifestAdapter);
   for (const template of templateList) {
     registerTemplate(template);
@@ -21,7 +18,6 @@ export function registerGoEcosystem(): void {
   for (const recipe of RECIPE_LIST) {
     registerRecipe(recipe);
   }
-  registered = true;
 }
 
 /** Explicit registration handle for programmatic consumers (`createZealakit`). */

@@ -32,11 +32,19 @@ function register(recipe: RecipeConfig, errors: string[]): void {
 }
 
 /** Resolve every external spec (path or github:), register the recipes, report errors. */
-export async function loadExternalSpecs(specs: string[], cwd: string): Promise<ExternalLoad> {
+export async function loadExternalSpecs(
+  specs: string[],
+  cwd: string,
+  options: { allowNetwork?: boolean } = {},
+): Promise<ExternalLoad> {
   const recipes: RecipeConfig[] = [];
   const errors: string[] = [];
   for (const spec of specs) {
-    const resolved = await resolveExternalRecipe(spec, { cwd, cacheDir: externalCacheDir() });
+    const resolved = await resolveExternalRecipe(spec, {
+      cwd,
+      cacheDir: externalCacheDir(),
+      ...(options.allowNetwork !== undefined ? { allowNetwork: options.allowNetwork } : {}),
+    });
     if (!resolved.ok) {
       errors.push(...resolved.errors.map((message) => `${spec}: ${message}`));
       continue;
@@ -51,7 +59,10 @@ export async function loadExternalSpecs(specs: string[], cwd: string): Promise<E
  * Re-register the external recipes a project was generated with (pinned to the
  * recorded commit for GitHub sources) so `add` / `doctor` / `outdated` can plan.
  */
-export async function loadProjectExternals(projectDir: string): Promise<ExternalLoad> {
+export async function loadProjectExternals(
+  projectDir: string,
+  options: { allowNetwork?: boolean } = {},
+): Promise<ExternalLoad> {
   const loaded = readProjectManifest(projectDir);
   if (!loaded?.ok || !loaded.manifest.externalRecipes) return { recipes: [], errors: [] };
   const specs = loaded.manifest.externalRecipes.map((item) =>
@@ -59,7 +70,7 @@ export async function loadProjectExternals(projectDir: string): Promise<External
       ? `${item.source.split("#")[0]}#${item.sha}`
       : item.source,
   );
-  return loadExternalSpecs(specs, projectDir);
+  return loadExternalSpecs(specs, projectDir, options);
 }
 
 /** Split a `-w` list into built-in ids and external specs. */

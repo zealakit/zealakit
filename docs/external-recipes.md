@@ -25,8 +25,9 @@ acme-auth/
 ## Trust rules
 
 - **No code runs.** `finalize` and any code-like field are rejected; only files, package merges and text transforms are applied.
-- Symbolic links anywhere in the folder (or in a downloaded archive) are rejected; archives with absolute or `..` paths are refused. All writes still go through the normal staging checks.
+- **Package and transform hardening.** npm lifecycle scripts (`preinstall`, `install`, `postinstall`, `prepare`, etc.) and non-registry dependency specifiers (git URLs, tarballs, `file:`, `github:`, `npm:`, repo shorthands) are blocked; transform regexes are checked against ReDoS patterns (nested quantifiers and backreferences).
+- **Archive limits and path safety.** Symbolic links anywhere in the folder (or in a downloaded archive) are rejected; archives with absolute, Windows drive/backslash, or `..` paths are refused. GitHub archive fetches enforce limits of 16 MiB compressed, 32 MiB extracted, 2,000 entries, and a 15s timeout. All writes still go through the normal staging checks.
 - An external recipe can never replace a built-in id.
-- You always see the source (and, for GitHub, the commit SHA the ref resolved to). Interactive runs ask to confirm; `-y` / `--json` additionally need `--trust-external`.
+- You always see the source (and, for GitHub, the commit SHA the ref resolved to). Interactive runs ask to confirm; `-y`, `--json`, `--dry-run`, and `doctor` do not fetch uncached GitHub sources over the network unless `--trust-external` is passed.
 - `zealakit.json` records `externalRecipes: [{ id, source, ref?, sha? }]`; `add`, `doctor` and `outdated` re-resolve them (GitHub sources are pinned to the recorded SHA).
 - GitHub sources are cached under `~/.config/zealakit/recipes` (`$ZEALAKIT_CONFIG_DIR`).

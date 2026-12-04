@@ -15,7 +15,17 @@ import { registerNodeEcosystem } from "@zealakit/ecosystem-node";
  */
 
 const templates = ["stdlib-api", "gin-api", "stdlib-worker"] as const;
-const databaseRecipes = ["postgres", "mysql", "mongodb"] as const;
+const recipeSets: ReadonlyArray<{ label: string; recipes: string[] }> = [
+  { label: "postgres", recipes: ["postgres"] },
+  { label: "mysql", recipes: ["mysql"] },
+  { label: "mongodb", recipes: ["mongodb"] },
+  { label: "redis", recipes: ["redis"] },
+  { label: "sqlc", recipes: ["postgres", "sqlc"] },
+  { label: "goose", recipes: ["postgres", "goose"] },
+  { label: "docker-go", recipes: ["docker-go"] },
+  { label: "docs-go", recipes: ["docs-go"] },
+  { label: "github-actions-go", recipes: ["github-actions-go"] },
+];
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-go-recipes-"));
 
 function goAvailable(): boolean {
@@ -58,23 +68,23 @@ try {
   };
 
   for (const templateId of templates) {
-    for (const recipeId of databaseRecipes) {
+    for (const { label, recipes } of recipeSets) {
       const config = {
-        projectName: `go-${templateId}-${recipeId}`,
+        projectName: `go-${templateId}-${label}`,
         templateId,
-        recipeIds: [recipeId],
+        recipeIds: recipes,
       };
       const validation = validateScaffoldConfig(config);
       if (!validation.valid) {
-        throw new Error(`${templateId} + ${recipeId}: ${validation.errors.join("\n")}`);
+        throw new Error(`${templateId} + ${label}: ${validation.errors.join("\n")}`);
       }
 
-      console.log(`\n→ ${templateId} + ${recipeId}`);
+      console.log(`\n→ ${templateId} + ${label}`);
       const dir = await scaffoldProject(config, path.join(workRoot, "apps"));
       runGo(["mod", "tidy"], dir, env);
       runGo(["test", "./..."], dir, env);
       runGo(["vet", "./..."], dir, env);
-      console.log(`✔ ${templateId} + ${recipeId}`);
+      console.log(`✔ ${templateId} + ${label}`);
     }
   }
 

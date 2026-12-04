@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { StringDecoder } from "node:string_decoder";
 
 import {
   createZealakit,
@@ -22,6 +23,7 @@ import {
 
 export const MCP_PROTOCOL_VERSION = "2025-03-26";
 const SUPPORTED_PROTOCOLS = new Set(["2024-11-05", "2025-03-26", "2025-06-18"]);
+export const DEFAULT_MAX_LINE_BYTES = 1024 * 1024;
 
 type Json = Record<string, unknown>;
 
@@ -244,6 +246,61 @@ export function createMcpServer(options: McpServerOptions) {
 
   const byName = new Map(tools.map((tool) => [tool.name, tool]));
 
+  function validateInputSchema(args: unknown, schema: Json): Json {
+    if (args === undefined) {
+      const required = Array.isArray(schema.required) ? (schema.required as string[]) : [];
+      if (required.length > 0) {
+        throw new ToolError(`Missing required argument(s): ${required.join(", ")}.`);
+      }
+      return {};
+    }
+    if (typeof args !== "object" || args === null || Array.isArray(args)) {
+      throw new ToolError("Tool arguments must be a JSON object.");
+    }
+    const record = args as Json;
+    const required = Array.isArray(schema.required) ? (schema.required as string[]) : [];
+    for (const key of required) {
+      if (record[key] === undefined) {
+        if (key === "confirm") {
+          throw new ToolError("Missing required argument 'confirm' (pass confirm: true).");
+        }
+        throw new ToolError(`Missing required argument '${key}'.`);
+      }
+    }
+    const properties = (schema.properties ?? {}) as Record<string, Json>;
+    for (const [key, propSchema] of Object.entries(properties)) {
+      const value = record[key];
+      if (value === undefined) continue;
+      if (Array.isArray(propSchema.enum) && !propSchema.enum.includes(value)) {
+        throw new ToolError(
+          `Invalid '${key}': expected one of ${propSchema.enum.map(String).join(", ")}.`,
+        );
+      }
+      switch (propSchema.type) {
+        case "string":
+          if (typeof value !== "string") throw new ToolError(`'${key}' must be a string.`);
+          break;
+        case "boolean":
+          if (typeof value !== "boolean") throw new ToolError(`'${key}' must be a boolean.`);
+          break;
+        case "object":
+          if (typeof value !== "object" || value === null || Array.isArray(value)) {
+            throw new ToolError(`'${key}' must be an object.`);
+          }
+          break;
+        case "array": {
+          if (!Array.isArray(value)) throw new ToolError(`'${key}' must be an array.`);
+          const items = propSchema.items as Json | undefined;
+          if (items?.type === "string" && value.some((item) => typeof item !== "string")) {
+            throw new ToolError(`'${key}' must be an array of strings.`);
+          }
+          break;
+        }
+      }
+    }
+    return record;
+  }
+
   async function callTool(name: unknown, args: unknown): Promise<Json> {
     const tool = typeof name === "string" ? byName.get(name) : undefined;
     if (!tool)
@@ -252,9 +309,8 @@ export function createMcpServer(options: McpServerOptions) {
         content: [{ type: "text", text: `Unknown tool '${String(name)}'.` }],
       };
     try {
-      const result = await tool.handler(
-        (typeof args === "object" && args !== null ? args : {}) as Json,
-      );
+      const validated = validateInputSchema(args, tool.inputSchema);
+      const result = await tool.handler(validated);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     } catch (error) {
       const message =
@@ -317,13 +373,20 @@ export function createMcpServer(options: McpServerOptions) {
 
 /** Run the server on newline-delimited JSON streams until `input` ends. */
 export async function serveMcp(
-  options: McpServerOptions & { input: NodeJS.ReadableStream; output: NodeJS.WritableStream },
+  options: McpServerOptions & {
+    input: NodeJS.ReadableStream;
+    output: NodeJS.WritableStream;
+    maxLineBytes?: number;
+  },
 ): Promise<void> {
   const server = createMcpServer(options);
+  const maxLineBytes = options.maxLineBytes ?? DEFAULT_MAX_LINE_BYTES;
+  const decoder = new StringDecoder("utf8");
   let buffer = "";
-  const pending = new Set<Promise<void>>();
+  let droppingOversized = false;
+  let queue: Promise<void> = Promise.resolve();
 
-  const process = async (line: string): Promise<void> => {
+  const processLine = async (line: string): Promise<void> => {
     if (line.trim() === "") return;
     let message: unknown;
     try {
@@ -338,19 +401,67 @@ export async function serveMcp(
     if (response) options.output.write(`${JSON.stringify(response)}\n`);
   };
 
+  const enqueue = (line: string): void => {
+    queue = queue.then(() => processLine(line));
+  };
+
+  const emitLineTooLong = (): void => {
+    queue = queue.then(() => {
+      options.output.write(
+        `${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Request line exceeds maximum length" } })}\n`,
+      );
+    });
+  };
+
+  const consumeText = (text: string): void => {
+    let pos = 0;
+    while (pos < text.length) {
+      const nl = text.indexOf("\n", pos);
+      if (nl === -1) {
+        const tail = text.slice(pos);
+        if (!droppingOversized) {
+          if (Buffer.byteLength(buffer, "utf8") + Buffer.byteLength(tail, "utf8") > maxLineBytes) {
+            buffer = "";
+            droppingOversized = true;
+            emitLineTooLong();
+          } else {
+            buffer += tail;
+          }
+        }
+        break;
+      }
+      const segment = text.slice(pos, nl);
+      pos = nl + 1;
+      if (droppingOversized) {
+        droppingOversized = false;
+        buffer = "";
+        continue;
+      }
+      if (Buffer.byteLength(buffer, "utf8") + Buffer.byteLength(segment, "utf8") > maxLineBytes) {
+        buffer = "";
+        emitLineTooLong();
+        continue;
+      }
+      const line = buffer + segment;
+      buffer = "";
+      enqueue(line);
+    }
+  };
+
   await new Promise<void>((resolve) => {
     options.input.on("data", (chunk) => {
-      buffer += String(chunk);
-      let index = buffer.indexOf("\n");
-      while (index !== -1) {
-        const task = process(buffer.slice(0, index));
-        pending.add(task);
-        task.finally(() => pending.delete(task));
-        buffer = buffer.slice(index + 1);
-        index = buffer.indexOf("\n");
-      }
+      const text = typeof chunk === "string" ? chunk : decoder.write(chunk as Buffer);
+      consumeText(text);
     });
-    options.input.on("end", resolve);
+    options.input.on("end", () => {
+      const rest = decoder.end();
+      if (rest) consumeText(rest);
+      if (!droppingOversized && buffer.trim() !== "") {
+        enqueue(buffer);
+        buffer = "";
+      }
+      resolve();
+    });
   });
-  await Promise.all(pending);
+  await queue;
 }

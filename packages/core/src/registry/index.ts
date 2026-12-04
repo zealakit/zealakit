@@ -17,5 +17,6 @@ export {
   recipeSupportsScope,
   registerRecipe,
   registerTemplate,
+  runWithRegistry,
   withDefaultRecipes,
 } from "./catalog.js";

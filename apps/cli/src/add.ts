@@ -213,11 +213,12 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
   }
 
   // Recipes the project was generated with from outside the kit must be known to plan.
-  const restored = await loadProjectExternals(dir);
+  const allowNetwork = options.dryRun ? options.trustExternal === true : true;
+  const restored = await loadProjectExternals(dir, { allowNetwork });
   if (restored.errors.length > 0) fail(ExitCode.VALIDATION, restored.errors);
 
   const split = splitRecipeList([...new Set(recipeIds)]);
-  const loaded = await loadExternalSpecs(split.external, dir);
+  const loaded = await loadExternalSpecs(split.external, dir, { allowNetwork });
   if (loaded.errors.length > 0) fail(ExitCode.VALIDATION, loaded.errors);
   const unique = [...split.builtin, ...loaded.recipes.map((recipe) => recipe.id)];
   const idsCheck = validateRecipeIds(unique);

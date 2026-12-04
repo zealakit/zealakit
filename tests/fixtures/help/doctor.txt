@@ -9,4 +9,5 @@ Options:
                               missing/incompatible then exits non-zero
   --cwd <dir>                 Project directory to check as well (default:
                               current directory)
+  --trust-external            Allow network fetch of uncached external recipes
   -h, --help                  display help for command

@@ -56,6 +56,7 @@ describe("programmatic API — Node-only consumer", () => {
     assert.equal(questions.question?.id, "projectType");
 
     const recommendations = await zealakit.discovery.getRecommendations({ answers });
+    nodeEcosystem.register();
     const json = await handleDiscoveryRequest({
       schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
       operation: "recommendations",

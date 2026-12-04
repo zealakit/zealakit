@@ -14,7 +14,7 @@ import { getRecipeAgentEntry, insertAgentEntry } from "../scaffold/agent-docs.js
 import { type StagedProject, stagePlan } from "../scaffold/index.js";
 import { walkFiles } from "../scaffold/inventory.js";
 import { getManifestAdapter } from "../scaffold/manifest.js";
-import { KIT_VERSION } from "../scaffold/paths.js";
+import { assertStagingRealPath, isPathInsideRoot, KIT_VERSION } from "../scaffold/paths.js";
 import { buildScaffoldPlan, planIsReady } from "../scaffold/plan.js";
 import type { EcosystemId, ScaffoldConfig } from "../types.js";
 import { unifiedDiff } from "./diff.js";
@@ -369,10 +369,37 @@ export type ApplyAddResult = {
 };
 
 function resolveInside(root: string, relative: string): string {
-  const target = path.resolve(root, relative);
-  const rel = path.relative(root, target);
-  if (rel.startsWith("..") || path.isAbsolute(rel)) {
+  const resolvedRoot = path.resolve(root);
+  const target = path.resolve(resolvedRoot, relative);
+  if (!isPathInsideRoot(resolvedRoot, target)) {
     throw new Error(`Refusing to write outside the project: ${relative}`);
+  }
+  const rel = path.relative(resolvedRoot, target);
+  if (rel !== "") {
+    let cur = resolvedRoot;
+    for (const segment of rel.split(path.sep)) {
+      cur = path.join(cur, segment);
+      let stat: fs.Stats;
+      try {
+        stat = fs.lstatSync(cur);
+      } catch {
+        break;
+      }
+      if (stat.isSymbolicLink()) {
+        if (cur === target) {
+          throw new Error(`Refusing to write through a symbolic link: ${relative}`);
+        }
+        const linkTarget = path.resolve(path.dirname(cur), fs.readlinkSync(cur));
+        if (!isPathInsideRoot(resolvedRoot, linkTarget)) {
+          throw new Error(`Refusing to write outside the project via symlink: ${relative}`);
+        }
+        if (fs.existsSync(cur)) {
+          assertStagingRealPath(resolvedRoot, cur);
+        }
+      } else if (cur === target) {
+        assertStagingRealPath(resolvedRoot, cur);
+      }
+    }
   }
   return target;
 }
@@ -434,7 +461,7 @@ export function applyAddPlan(plan: AddPlan, options: ApplyAddOptions = {}): Appl
       fs.writeFileSync(target, change.after);
     }
 
-    const manifestFile = path.join(root, PROJECT_MANIFEST_FILE);
+    const manifestFile = resolveInside(root, PROJECT_MANIFEST_FILE);
     const manifestBackup = path.join(backupDir, PROJECT_MANIFEST_FILE);
     fs.mkdirSync(backupDir, { recursive: true });
     fs.copyFileSync(manifestFile, manifestBackup);

@@ -27,20 +27,26 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 
 | Path                       | Role                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------- |
-| `apps/cli/`                | Commander CLI entry, prompts, info, preview                                  |
+| `apps/cli/`                | Commander CLI entry, prompts, info, preview, add, outdated, external, stack  |
+| `apps/api/`                | Public programmatic API (`zealakit/api`)                                     |
+| `apps/mcp/`                | Model Context Protocol server (`zealakit mcp`, JSON-RPC 2.0 over stdio)      |
 | `packages/core/`           | Ecosystem-independent engine (scaffold, compat, registry catalog, contracts) |
 | `packages/ecosystem-node/` | Node (TS/JS) templates+recipes registry, npm manifest adapter                |
 | `packages/ecosystem-go/`   | Go templates + recipes registry + toolchain detection                        |
-| `templates/node/<id>/`     | Base apps shipped with the kit                                               |
+| `packages/ecosystem-python/` | Python templates + recipes registry + `uv`/Python toolchain detection      |
+| `templates/node/<id>/`     | Base Node apps shipped with the kit                                          |
 | `templates/go/<id>/`       | Go base templates (`stdlib-api`, `gin-api`, `stdlib-worker`)                 |
-| `recipes/node/<id>/`       | Optional layers applied on top of a template                                 |
-| `recipes/go/`              | Go recipes (`postgres`, `mysql`, `mongodb`)                                  |
-| `scripts/`                 | Kit tooling (test runner, pack smoke, pack dotfiles)                         |
+| `templates/python/<id>/`   | Python base templates (`fastapi-api`, `python-worker`)                       |
+| `recipes/node/<id>/`       | Optional Node layers applied on top of a template                            |
+| `recipes/go/<id>/`         | 9 Go recipes (`postgres`, `mysql`, `mongodb`, `sqlc`, `goose`, `redis`, `docker-go`, `docs-go`, `github-actions-go`) |
+| `recipes/python/<id>/`     | Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, `docker-python`, `github-actions-python`) |
+| `schema/`                  | JSON Schemas (`zealakit.schema.json`, `zealakit-stack.schema.json`, `recipe.schema.json`, `stack-result.schema.json`, etc.) |
+| `scripts/`                 | Kit tooling (test runner, pack smoke, pack dotfiles, release, skill sync)    |
 | `tests/`                   | `unit/` + in-process `scaffold/` tests (`pnpm test`)                         |
 | `monitor/`                 | Internal dependency dashboard (`pnpm monitor`)                               |
-| `dist/`                    | Built CLI (`tsup`) — do not hand-edit                                        |
+| `dist/`                    | Built CLI + API (`tsup` + `tsc`) — do not hand-edit                          |
 
-Published package (root `zealakit`): `dist` + `templates` + `recipes`. Workspace packages are private and bundled into `dist/`.
+Published package (root `zealakit`): `dist` + `templates` + `recipes` + `schema`. Workspace packages are private and bundled into `dist/`.
 
 ## Packages
 
@@ -78,15 +84,26 @@ Published package (root `zealakit`): `dist` + `templates` + `recipes`. Workspace
 | `registry/templates.ts` | Go template list (`path: go/<id>`, `ecosystem: "go"`)         |
 | `index.ts`              | `registerGoEcosystem()`                                       |
 
+### `@zealakit/ecosystem-python`
+
+| Area                    | Role                                                                |
+| ----------------------- | ------------------------------------------------------------------- |
+| `detect.ts`             | `detectPythonEnvironment()` — `uv` and `python3`/`python` detection |
+| `registry/templates.ts` | Python template list (`path: python/<id>`, `ecosystem: "python"`)   |
+| `registry/recipes/`     | Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, etc.)   |
+| `index.ts`              | `registerPythonEcosystem()`                                         |
+
 ### `@zealakit/cli`
 
-| File                                           | Role                                                      |
-| ---------------------------------------------- | --------------------------------------------------------- |
-| `index.ts`                                     | Commander entry; registers Node + Go ecosystems then runs |
-| `doctor.ts`                                    | `zealakit doctor` — Node + optional Go environment check  |
-| `create.ts` / `prompts.ts` / `prompt-steps.ts` | `zealakit create` (+ root backward-compat scaffold)       |
-| `discovery/`                                   | Project Discovery UI (`create --discover`)                |
-| `info.ts` / `preview.ts` / `manifest.ts`       | Metadata, dry-run, kit package.json                       |
+| File                                      | Role                                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| `index.ts`                                | Commander entry; registers Node, Python + Go ecosystems then `parseAsync` |
+| `doctor.ts`                               | `zealakit doctor` — Node, Python + optional Go environment check          |
+| `create.ts` / `prompts.ts`                | `zealakit create` (root scaffold form was removed)                        |
+| `add.ts` / `outdated.ts`                  | `zealakit add` & `zealakit outdated` for existing projects and stacks     |
+| `external.ts` / `stack.ts`                | External recipe loading (`github:` / path) and stack workspace planning   |
+| `discovery/`                              | Project Discovery UI (`create --discover`)                                |
+| `info.ts` / `preview.ts` / `manifest.ts`  | Metadata, dry-run, kit package.json                                       |
 
 Imports use ESM `.js` extensions in TypeScript source (`from "./types.js"`).
 

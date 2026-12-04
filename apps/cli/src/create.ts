@@ -241,7 +241,9 @@ function applyPreset(base: CliOptions): CliOptions {
   // Config `defaults` sit below presets and explicit flags.
   let options = base;
   try {
-    const defaults = loadConfigDefaults(process.cwd(), process.env, base.config);
+    const defaults = loadConfigDefaults(process.cwd(), process.env, base.config, {
+      allowCwdInstall: base.yes !== true,
+    });
     options = {
       ...base,
       pm: base.pm ?? defaults.packageManager,
@@ -272,12 +274,14 @@ function applyPreset(base: CliOptions): CliOptions {
     process.exit(ExitCode.VALIDATION);
   }
   const preset = entry.preset;
+  const presetInstall =
+    base.yes === true && entry.source === "project" && !options.config ? undefined : preset.install;
   return {
     ...options,
     template: options.template ?? preset.template,
     with: options.with ?? preset.recipes?.join(","),
     pm: options.pm ?? preset.packageManager,
-    install: options.install ?? preset.install,
+    install: options.install ?? presetInstall,
     git: options.git ?? preset.git,
   };
 }
@@ -344,7 +348,8 @@ async function runCreate(
   const split = splitRecipeList(resolved.config.recipeIds);
   let externals: RecipeConfig[] = [];
   if (split.external.length > 0) {
-    const loaded = await loadExternalSpecs(split.external, process.cwd());
+    const allowNetwork = options.dryRun ? options.trustExternal === true : true;
+    const loaded = await loadExternalSpecs(split.external, process.cwd(), { allowNetwork });
     if (loaded.errors.length > 0) {
       printValidationErrors(loaded.errors);
       return failed(ExitCode.VALIDATION, loaded.errors);

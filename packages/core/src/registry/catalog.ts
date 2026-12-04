@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 import type {
   NpmRecipeManifest,
   RecipeCategory,
@@ -41,27 +43,37 @@ export class Registry {
   }
 }
 
-/** Process-wide registry that ecosystem packages register into. */
-const registry = new Registry();
+/** Process-wide registry that ecosystem packages register into by default. */
+const defaultRegistry = new Registry();
+const registryStorage = new AsyncLocalStorage<Registry>();
+
+function activeRegistry(): Registry {
+  return registryStorage.getStore() ?? defaultRegistry;
+}
+
+/** Run `fn` against an isolated `Registry` instance (propagates across async awaits). */
+export function runWithRegistry<T>(registry: Registry, fn: () => T): T {
+  return registryStorage.run(registry, fn);
+}
 
 export function registerTemplate(template: TemplateConfig): void {
-  registry.registerTemplate(template);
+  activeRegistry().registerTemplate(template);
 }
 
 export function registerRecipe(recipe: RecipeConfig): void {
-  registry.registerRecipe(recipe);
+  activeRegistry().registerRecipe(recipe);
 }
 
 export function clearRegistry(): void {
-  registry.clear();
+  activeRegistry().clear();
 }
 
 export function getTemplate(id: string): TemplateConfig | undefined {
-  return registry.getTemplate(id);
+  return activeRegistry().getTemplate(id);
 }
 
 export function getAllTemplates(): TemplateConfig[] {
-  return registry.templates();
+  return activeRegistry().templates();
 }
 
 export function getAllTemplateIds(): string[] {
@@ -69,11 +81,11 @@ export function getAllTemplateIds(): string[] {
 }
 
 export function getRecipe(id: string): RecipeConfig | undefined {
-  return registry.getRecipe(id);
+  return activeRegistry().getRecipe(id);
 }
 
 export function getAllRecipes(): RecipeConfig[] {
-  return registry.recipes();
+  return activeRegistry().recipes();
 }
 
 export function getAllRecipeIds(): string[] {
