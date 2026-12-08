@@ -1,8 +1,8 @@
 # Technical Architecture & Implementation Specification: Zealakit
 
-**Document status:** Implementation-ready specification  
+**Document status:** Implemented / Historical (`1.0.0-beta.6` on `feat/ai-agent-compliance-pivot`)  
 **Companion BRD:** [BRD.md](./BRD.md)  
-**Repository:** `zealakit` (`/Users/huynguyen/Workplace/z-projects/zealakit`)  
+**Repository:** `zealakit` (root workspace)  
 **Baseline commit:** `10087ce` (`chore/manual-ci-review-and-docs`)  
 **Conventions:** ESM `.js` imports, TypeScript `type` aliases (never `interface`), kebab-case filenames, Node `>=22.12.0`, Oxlint (`--deny-warnings`) + Oxfmt.  
 **Notation:** All proposed new files, directories, commands, tools, and schemas are marked `[NEW]`.
@@ -55,12 +55,12 @@ flowchart TD
 
 1. **Zero `discovery/` or `profiles/` coupling:** `packages/core/src/discovery/**`, `packages/core/src/profiles/**`, and `apps/cli/src/discovery/**` do not exist in the target architecture.
 2. **Zero CLI → Ecosystem direct imports:**
-   - Remove `import { isValidNpmPackageName } from "@zealakit/ecosystem-node"` from [apps/cli/src/prompts.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/apps/cli/src/prompts.ts#L14); validate project names via `getManifestAdapter(resolveTemplateEcosystem(templateId)).validateProjectName(name)` exposed through `@zealakit/core/internal`.
-   - Remove `detectGoEnvironment` and `detectPythonEnvironment` direct imports from [apps/cli/src/doctor.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/apps/cli/src/doctor.ts#L10-L15); register a `ToolchainDetector` per ecosystem in `Registry` via `@zealakit/core/ecosystem` and invoke `detectToolchain(ecosystem, options)` from core.
-   - Remove hardcoded `node`/`go` switch in [apps/cli/src/recipe-commands.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/apps/cli/src/recipe-commands.ts#L74-L92); validate `--ecosystem` against `ECOSYSTEMS` (`"node" | "go" | "python"`).
+   - Remove `import { isValidNpmPackageName } from "@zealakit/ecosystem-node"` from [apps/cli/src/prompts.ts](../../apps/cli/src/prompts.ts#L14); validate project names via `getManifestAdapter(resolveTemplateEcosystem(templateId)).validateProjectName(name)` exposed through `@zealakit/core/internal`.
+   - Remove `detectGoEnvironment` and `detectPythonEnvironment` direct imports from [apps/cli/src/doctor.ts](../../apps/cli/src/doctor.ts#L10-L15); register a `ToolchainDetector` per ecosystem in `Registry` via `@zealakit/core/ecosystem` and invoke `detectToolchain(ecosystem, options)` from core.
+   - Remove hardcoded `node`/`go` switch in [apps/cli/src/recipe-commands.ts](../../apps/cli/src/recipe-commands.ts#L74-L92); validate `--ecosystem` against `ECOSYSTEMS` (`"node" | "go" | "python"`).
 3. **Workspace & `tsconfig.json` alignment:**
-   - Add `"apps/mcp"`, `"tests"`, `"scripts"`, and `"monitor"` to root [tsconfig.json](file:///Users/huynguyen/Workplace/z-projects/zealakit/tsconfig.json) `references`, or document explicitly why `pnpm-workspace.yaml` only scopes `packages/*` and `apps/*` (add minimal private `"package.json"` or limit `pnpm-workspace.yaml` to `packages/*` and `apps/cli` so `apps/api` and `apps/mcp` do not match `apps/*` without manifests).
-   - Remove misleading root `"types"` from [package.json](file:///Users/huynguyen/Workplace/z-projects/zealakit/package.json#L118) (keep `"types"` strictly inside `exports["./api"]`, because `"."` executes the CLI binary).
+   - Add `"apps/mcp"`, `"tests"`, `"scripts"`, and `"monitor"` to root [tsconfig.json](../../tsconfig.json) `references`, or document explicitly why `pnpm-workspace.yaml` only scopes `packages/*` and `apps/*` (add minimal private `"package.json"` or limit `pnpm-workspace.yaml` to `packages/*` and `apps/cli` so `apps/api` and `apps/mcp` do not match `apps/*` without manifests).
+   - Remove misleading root `"types"` from [package.json](../../package.json#L118) (keep `"types"` strictly inside `exports["./api"]`, because `"."` executes the CLI binary).
 
 ---
 
@@ -218,7 +218,7 @@ When omitted, rules are derived automatically from the template directory, recip
 | `LAYOUT_FORBIDDEN_META_DIR`    | `layout`       |     `error`      | Presence of leaked `overlays/`, `shared/`, `scaffold/`, or stray `pnpm-workspace.yaml`.                                             |    `false`    | Remove leaked kit metadata path `<path>`.                                            |
 | `LAYOUT_SRCDIR_UNFOLDED`       | `layout`       |     `error`      | `template.srcDir && template.srcDir !== "src"` and top-level `src/` exists (e.g. `nuxt`).                                           |    `false`    | Move files from `src/` into `<srcDir>/` and remove `src/`.                           |
 | `LAYOUT_SYMLINK_ESCAPE`        | `layout`       |     `error`      | Any symlink inside project resolves outside `fs.realpathSync(root)`.                                                                |    `false`    | Replace escaping symlink `<path>` with an in-root target or real file.               |
-| `LAYOUT_RECIPE_FILE_MISSING`   | `layout`       |      `warn`      | Expected recipe file missing (normalizes both root and nested `_gitignore` → `.gitignore`).                                         |    `false`    | Restore `<path>` via `zealakit add <recipe> --overwrite` or manual copy.             |
+| `LAYOUT_RECIPE_FILE_MISSING`   | `layout`       |      `warn`      | Expected recipe file missing (normalizes both root and nested `_gitignore` → `.gitignore`).                                         |    `false`    | Restore `<path>` via `zealakit add <recipe> --overwrite-files` or manual copy.       |
 | `LAYOUT_RULE_VIOLATION`        | `layout`       |     `error`      | Template/recipe `structure.requiredFiles`, `requiredDirs`, or `forbiddenPaths` violated.                                            |    `false`    | Create/remove `<path>` per template/recipe structure contract.                       |
 | `AGENT_DIR_MISSING`            | `agent-skills` |     `error`      | `.cursor` exists without `.agents`, or `.agents` is not a real directory inside root.                                               |    `false`    | Create `.agents/` directory and re-link `.cursor -> .agents`.                        |
 | `AGENT_CURSOR_SYMLINK_INVALID` | `agent-skills` |     `error`      | `.cursor` missing, not a symlink, target `!== ".agents"`, or resolves outside `realRoot`.                                           |    `true`     | Run `zealakit check --fix` or `ln -sfn .agents .cursor`.                             |
@@ -383,10 +383,10 @@ When omitted, rules are derived automatically from the template directory, recip
 
 Currently `.agents/skills/zealakit/SKILL.md` documents **maintaining the Zealakit repository itself**. To ship a clean consumer-facing skill without colliding:
 
-1. Rename `.agents/skills/zealakit/` → `.agents/skills/zealakit-kit/` `[NEW]` and update references in [AGENTS.md](file:///Users/huynguyen/Workplace/z-projects/zealakit/AGENTS.md#L8-L9) and `.agents/rules/zealakit.mdc`.
+1. Rename `.agents/skills/zealakit/` → `.agents/skills/zealakit-kit/` `[NEW]` and update references in [AGENTS.md](../../AGENTS.md#L8-L9) and `.agents/rules/zealakit.mdc`.
 2. Create the consumer skill at `skills/zealakit/SKILL.md` `[NEW]` + `skills/zealakit/reference.md` `[NEW]`:
-   - Add `"skills"` to root [package.json](file:///Users/huynguyen/Workplace/z-projects/zealakit/package.json#L10-L33) `"files"`.
-   - Set `"userSkills": "skills"` in [.agents/skills/repo-docs/profile.json](file:///Users/huynguyen/Workplace/z-projects/zealakit/.agents/skills/repo-docs/profile.json#L15).
+   - Add `"skills"` to root [package.json](../../package.json#L10-L33) `"files"`.
+   - Set `"userSkills": "skills"` in [.agents/skills/repo-docs/profile.json](../../.agents/skills/repo-docs/profile.json#L15).
    - Add `zealakit skill install [--dir <path>]` (`apps/cli/src/skill-commands.ts` `[NEW]`) which copies `skills/zealakit/` into `<dir>/.agents/skills/zealakit/` and ensures `.cursor -> .agents` symlink safely.
 
 ### 4.2 `skills/zealakit/SKILL.md` `[NEW]` Operating Loop
@@ -420,7 +420,7 @@ Follow this exact loop. Never guess template/recipe IDs or write without a plan.
 
 - If `blockers.length > 0`, resolve configuration issues and re-plan; never force execution.
 - Only execute (`create` with `confirm: true`, or `add` with `dryRun: false`) after user confirmation of the plan.
-- Never pass `--trust-external` without explicit user approval for the exact external source/ref, and never pass `--overwrite` / `overwriteFiles: true` without user review of conflict diffs.
+- Never pass `--trust-external` without explicit user approval for the exact external source/ref, and never pass `--overwrite-files` / `overwriteFiles: true` without user review of conflict diffs.
 
 ## 4. Verify
 
@@ -454,7 +454,7 @@ Stop immediately and report to the user when:
 | `doctor`         |          `false`          | `projectDir?`                                            | Confined via `resolveInsideRoot`.                                                                                                            |
 | `outdated`       |          `false`          | `projectDir?`                                            | Confined via `resolveInsideRoot`.                                                                                                            |
 
-Additional MCP server fixes in [apps/mcp/src/server.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/apps/mcp/src/server.ts):
+Additional MCP server fixes in [apps/mcp/src/server.ts](../../apps/mcp/src/server.ts):
 
 1. Fix `resolveInsideRoot` prefix check (`L70`, `L79`): replace `rel.startsWith("..")` with `rel === ".." || rel.startsWith(\`..\${path.sep}\`) || path.isAbsolute(rel)`(so`..foo` succeeds).
 2. Handle missing `root` directory in `resolveInsideRoot` (`L75-77`) with a `ToolError` instead of raw `ENOENT`.
@@ -492,7 +492,7 @@ export function emitJsonError(code: JsonErrorCode, messages: string[]): void {
 Rules applied across `create`, `add`, `stack`, `check` `[NEW]`, `outdated`, `info`, `recipe validate`, and `preset list`:
 
 - When `--json` is passed, **zero** plain-text errors or warnings go to `stderr`; all failures call `emitJsonError(code, messages)` on `stdout` with the corresponding `ExitCode` (`2` → `"usage"`, `3` → `"validation"`, `1` → `"internal"`).
-- Fix [apps/cli/src/create.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/apps/cli/src/create.ts#L483-L493): check `--stack` conflicts _before_ `applyPreset`, pass resolved `options` (including `pm`, `install`, `git`, and `yes: json ? true : options.yes`) to `runStackCreate`, and fix [apps/cli/src/stack.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/apps/cli/src/stack.ts#L111) so `ExitCode.INTERNAL` emits `"internal"` instead of `"validation"`.
+- Fix [apps/cli/src/create.ts](../../apps/cli/src/create.ts#L483-L493): check `--stack` conflicts _before_ `applyPreset`, pass resolved `options` (including `pm`, `install`, `git`, and `yes: json ? true : options.yes`) to `runStackCreate`, and fix [apps/cli/src/stack.ts](../../apps/cli/src/stack.ts#L111) so `ExitCode.INTERNAL` emits `"internal"` instead of `"validation"`.
 - Align `recipe validate --json` and `preset list --json` error envelopes to `{ ok: false, error: { code, messages } }`.
 
 ---
@@ -504,27 +504,27 @@ Rules applied across `create`, `add`, `stack`, `check` `[NEW]`, `outdated`, `inf
 1. **Per-Registry Adapters & Toolchain Detectors (`packages/core/src/registry/catalog.ts`, `scaffold/manifest.ts`, `client.ts`):**
    - Move `adapters: Map<EcosystemId, ManifestAdapter>` and `detectors: Map<EcosystemId, ToolchainDetector>` onto `Registry`.
    - `clearRegistry()` clears `templateMap`, `recipeMap`, `adapterMap`, and `detectorMap`.
-   - Update `ZealakitOptions.ecosystems` JSDoc in [client.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/client.ts#L41-L45) to document per-instance isolation via `AsyncLocalStorage`.
+   - Update `ZealakitOptions.ecosystems` JSDoc in [client.ts](../../packages/core/src/client.ts#L41-L45) to document per-instance isolation via `AsyncLocalStorage`.
 2. **Ecosystem-Scoped Defaults (`packages/core/src/registry/catalog.ts:112-118`):**
    - Change signature to `withDefaultRecipes(scope: Scope, recipeIds: string[], ecosystem?: EcosystemId): string[]` and filter `recipe.ecosystem === ecosystem` when `ecosystem` is provided (or derive from `template.ecosystem` in `plan.ts:88`).
 3. **Unknown Template Guard & Return Consistency:**
-   - In [plan.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/scaffold/plan.ts#L149) and [validation/index.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/validation/index.ts#L44), return early with validation errors if `getTemplate(config.templateId)` is `undefined` before calling `getManifestAdapterForConfig` or `validateProjectName`.
-   - In [client.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/client.ts#L226), return `recipeIds: [...plan.config.recipeIds]` (matching `DiscoveryApi` and reflecting resolved defaults/dependencies).
+   - In [plan.ts](../../packages/core/src/scaffold/plan.ts#L149) and [validation/index.ts](../../packages/core/src/validation/index.ts#L44), return early with validation errors if `getTemplate(config.templateId)` is `undefined` before calling `getManifestAdapterForConfig` or `validateProjectName`.
+   - In [client.ts](../../packages/core/src/client.ts#L226), return `recipeIds: [...plan.config.recipeIds]` (matching `DiscoveryApi` and reflecting resolved defaults/dependencies).
    - Remove unused `ScaffoldConfig.targetDir` (`types.ts:175`) and unused `requiredBy` Map (`resolve-recipes.ts:41,59-61`).
    - Lazy-resolve `getPackageRoot()` and `getKitVersion()` in `packages/core/src/scaffold/paths.ts` with `try/catch` around `JSON.parse` so malformed ancestor `package.json` files never crash module import.
 4. **Transforms, Agent Docs, Commit & File Safety:**
-   - `stringifyJsonDocument` ([transforms.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/scaffold/transforms.ts#L19-L41)): emit `"null"` for `undefined` array elements, omit object entries whose value is `undefined`, and validate root is a plain object in `transform.json`. Support `\r?\n` in `transformSource` and reject empty `marker: ""`.
-   - `insertAgentEntry` ([agent-docs.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/scaffold/agent-docs.ts#L26-L32)): use callback replacers `(_, m) => \`\${m}\${block}\``(preventing`$&`/`$1`corruption) and`\r?\n` heading matchers so CRLF files never silently drop entries.
-   - `commitStagedDirectory` ([commit.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/scaffold/commit.ts#L159-L169)) and `directoryHasFiles` ([target-dir.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/validation/target-dir.ts#L4-L6)): probe via `lstatSync` catching `ENOENT` / `ENOTDIR` instead of `existsSync` (handling dangling symlinks and regular-file targets cleanly).
-   - `assertStagingRealPath` ([paths.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/scaffold/paths.ts#L133)) & [add.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/project/add.ts#L393): compare `fs.realpathSync(root)` instead of lexical `root` (fixes macOS `/var` → `/private/var`).
+   - `stringifyJsonDocument` ([transforms.ts](../../packages/core/src/scaffold/transforms.ts#L19-L41)): emit `"null"` for `undefined` array elements, omit object entries whose value is `undefined`, and validate root is a plain object in `transform.json`. Support `\r?\n` in `transformSource` and reject empty `marker: ""`.
+   - `insertAgentEntry` ([agent-docs.ts](../../packages/core/src/scaffold/agent-docs.ts#L26-L32)): use callback replacers `(_, m) => \`\${m}\${block}\``(preventing`$&`/`$1`corruption) and`\r?\n` heading matchers so CRLF files never silently drop entries.
+   - `commitStagedDirectory` ([commit.ts](../../packages/core/src/scaffold/commit.ts#L159-L169)) and `directoryHasFiles` ([target-dir.ts](../../packages/core/src/validation/target-dir.ts#L4-L6)): probe via `lstatSync` catching `ENOENT` / `ENOTDIR` instead of `existsSync` (handling dangling symlinks and regular-file targets cleanly).
+   - `assertStagingRealPath` ([paths.ts](../../packages/core/src/scaffold/paths.ts#L133)) & [add.ts](../../packages/core/src/project/add.ts#L393): compare `fs.realpathSync(root)` instead of lexical `root` (fixes macOS `/var` → `/private/var`).
    - Reconcile `_gitignore` (root + nested) and `vendor` / `TEMPLATE_SKIP_NAMES` rules in one shared helper used by `inventory.ts`, `copy.ts`, and `check.ts`.
-   - In `materialize` ([scaffold/index.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/scaffold/index.ts#L94-L103)), call `assertStagingSymlinksSafe(targetDir)` after **each** `copyRecipe`; check `assertStagingRealPath` on destination in `copyDocsChecker`.
-   - Wrap `applyAddPlan` rollback ([add.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/project/add.ts#L481-L490)) and `stack.ts:299` cleanup in `try/catch`; harden `readStackManifest` (`stack.ts:322-339`) for non-array/primitive elements; replace bracket lookups on plain objects with `Object.hasOwn` / `Object.create(null)` (`add.ts`, `recipes/data.ts`, `stack.ts`, `outdated.ts`).
+   - In `materialize` ([scaffold/index.ts](../../packages/core/src/scaffold/index.ts#L94-L103)), call `assertStagingSymlinksSafe(targetDir)` after **each** `copyRecipe`; check `assertStagingRealPath` on destination in `copyDocsChecker`.
+   - Wrap `applyAddPlan` rollback ([add.ts](../../packages/core/src/project/add.ts#L481-L490)) and `stack.ts:299` cleanup in `try/catch`; harden `readStackManifest` (`stack.ts:322-339`) for non-array/primitive elements; replace bracket lookups on plain objects with `Object.hasOwn` / `Object.create(null)` (`add.ts`, `recipes/data.ts`, `stack.ts`, `outdated.ts`).
    - Cache `checkRecipeCompatibility` per `getInfo()` call (`info/queries.ts`) and reuse `buildScaffoldPlan` once in `planAddRecipes` (`add.ts:226-232`).
 
 ### 5.2 Shared `@zealakit/core/ecosystem` Helpers
 
-Export these shared primitives from [packages/core/src/ecosystem.ts](file:///Users/huynguyen/Workplace/z-projects/zealakit/packages/core/src/ecosystem.ts) and remove the 3×/6× duplicates across `ecosystem-node`, `ecosystem-go`, and `ecosystem-python`:
+Export these shared primitives from [packages/core/src/ecosystem.ts](../../packages/core/src/ecosystem.ts) and remove the 3×/6× duplicates across `ecosystem-node`, `ecosystem-go`, and `ecosystem-python`:
 
 1. **`writeStagedFile(targetDir, relativePath, content)`:**
    - Calls `resolveStagingPath(targetDir, relativePath)`, verifies `assertStagingRealPath` on the deepest existing ancestor **before** `fs.mkdirSync(dir, { recursive: true })`, verifies `assertStagingRealPath(targetDir, dir)`, and checks `lstatSync(file)` (if existing, must not be a symlink and `assertStagingRealPath(targetDir, file)` must pass) **before** `fs.writeFileSync`.

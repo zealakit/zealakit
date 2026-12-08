@@ -15,26 +15,26 @@ It is **not** a consumer frontend app. Skills under `templates/` and `recipes/` 
 
 ## Quick map
 
-| Area                             | Path                                                                                                                                                    |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CLI app                          | `apps/cli/` (`zealakit`)                                                                                                                                |
-| Programmatic API app             | `apps/api/` (`zealakit/api`)                                                                                                                            |
-| MCP server app                   | `apps/mcp/` (`zealakit mcp`, 8 tools incl. `check`)                                                                                                     |
-| Dependency monitor app           | `monitor/` (`pnpm monitor`)                                                                                                                             |
-| Core engine                      | `packages/core/`                                                                                                                                        |
-| Node ecosystem                   | `packages/ecosystem-node/`                                                                                                                              |
-| Go ecosystem                     | `packages/ecosystem-go/`                                                                                                                                |
-| Python ecosystem                 | `packages/ecosystem-python/`                                                                                                                            |
-| Templates                        | `templates/node/` + `templates/go/` + `templates/python/`                                                                                               |
-| Recipes                          | `recipes/node/` + `recipes/go/` (9 recipes incl. `goose`, `sqlc`, `redis`) + `recipes/python/`                                                          |
-| JSON Schemas                     | `schema/` (`zealakit`, `zealakit-stack`, `info`, `check`, `doctor`, `outdated`, `recipe`, `create-result`, `create-plan`, `add-result`, `stack-result`) |
-| Bundled agent skill              | `skills/zealakit/` (installed to consumer projects via `zealakit skill install`)                                                                        |
-| Tests                            | `tests/` (`pnpm test`), pack smoke `scripts/test-e2e-pack.ts`                                                                                           |
-| Scopes / categories / frameworks | `packages/core/src/constants/` (facade `constants.ts`)                                                                                                  |
-| Compliance engine                | `packages/core/src/project/check.ts` (`zealakit check`)                                                                                                 |
+| Area                             | Path                                                                                                                                                                                                                                                  |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CLI app                          | `apps/cli/` (`zealakit`)                                                                                                                                                                                                                              |
+| Programmatic API app             | `apps/api/` (`zealakit/api`)                                                                                                                                                                                                                          |
+| MCP server app                   | `apps/mcp/` (`zealakit mcp`, 8 tools incl. `check`)                                                                                                                                                                                                   |
+| Dependency monitor app           | `monitor/` (`pnpm monitor`)                                                                                                                                                                                                                           |
+| Core engine                      | `packages/core/`                                                                                                                                                                                                                                      |
+| Node ecosystem                   | `packages/ecosystem-node/`                                                                                                                                                                                                                            |
+| Go ecosystem                     | `packages/ecosystem-go/`                                                                                                                                                                                                                              |
+| Python ecosystem                 | `packages/ecosystem-python/`                                                                                                                                                                                                                          |
+| Templates                        | `templates/node/` + `templates/go/` + `templates/python/`                                                                                                                                                                                             |
+| Recipes                          | `recipes/node/` + `recipes/go/` (9 recipes incl. `goose`, `sqlc`, `redis`) + `recipes/python/` (6 recipes incl. `docs-python`) + `recipes/_shared/` (`repo-docs`, `solid`, `clean-architecture`, synced via `pnpm sync:skills` / `pnpm check:skills`) |
+| JSON Schemas                     | `schema/` (`zealakit`, `zealakit-stack`, `info`, `check`, `doctor`, `outdated`, `recipe`, `create-result`, `create-plan`, `add-result`, `stack-result`)                                                                                               |
+| Bundled agent skill              | `skills/zealakit/` (installed to consumer projects via `zealakit skill install`)                                                                                                                                                                      |
+| Tests                            | `tests/` (`pnpm test`), pack smoke `scripts/test-e2e-pack.ts`                                                                                                                                                                                         |
+| Scopes / categories / frameworks | `packages/core/src/constants/` (facade `constants.ts`)                                                                                                                                                                                                |
+| Compliance engine                | `packages/core/src/project/check.ts` (`zealakit check`)                                                                                                                                                                                               |
 
 Published package is the **root** `zealakit` npm package (`dist` + `templates` + `recipes` + `schema` + `skills`). Workspace packages are private and bundled into `dist/`.
 
 `@zealakit/core` has three entry points: `.` (public API), `./ecosystem` (what ecosystem packages register against), `./internal` (CLI/tests; `pnpm check:exports` fails on names nobody imports).
 
-Path alias `@/*` applies inside **templates**, not the kit packages.
+Path alias `@/*` applies inside **templates**, not the kit packages. Template skills follow business-/pattern-first, version-agnostic, DDD-preserving guidance.

@@ -109,6 +109,7 @@ npx zealakit@beta create [project-name] [options]
 | `--git` / `--no-git`         | `git init` and an initial commit. Asked when interactive; off with `-y`                                                                                    |
 | `--no-manifest`              | Do not write `zealakit.json` into the project                                                                                                              |
 | `--preset <name>`            | Apply a saved preset; explicit flags override it                                                                                                           |
+| `--config <file>`            | Load presets and defaults from an explicit config JSON file                                                                                                |
 | `--save-preset <name>`       | Save the chosen template and recipes as a user preset                                                                                                      |
 | `--stack <members>`          | Multi-app workspace (e.g. `web=next,api=hono`)                                                                                                             |
 | `--trust-external`           | Trust and fetch external path/`github:` recipes non-interactively                                                                                          |
@@ -149,7 +150,7 @@ zealakit add vitest --dry-run                # preview only
 zealakit add github-actions -y --json        # non-interactive, machine-readable
 ```
 
-`add` regenerates the project with the installed kit, with and without the new recipes, and applies only the difference — so a pristine project ends up identical to `create -w <all recipes>`. Dependencies and scripts are merged into your manifest (`package.json`, `go.mod`, or `pyproject.toml`); agent docs get the new entries inserted. Files you edited are **never silently overwritten**: they are listed as conflicts with the kit's patch to apply by hand (or pass `--overwrite-files`; originals are backed up and restored on failure). It refuses to run on a dirty git tree unless you pass `--force`. Options: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--pm`, `--trust-external`, `--json`.
+`add` regenerates the project with the installed kit, with and without the new recipes, and applies only the difference — so a pristine project ends up identical to `create -w <all recipes>`. Dependencies and scripts are merged into your manifest (`package.json`, `go.mod`, or `pyproject.toml`); agent docs get the new entries inserted. Files you edited are **never silently overwritten**: they are listed as conflicts with the kit's patch to apply by hand (or pass `--overwrite-files`; originals are backed up and restored on failure). It refuses to run on a dirty git tree unless you pass `--force`. Options: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
 
 ### External recipes, stacks and agents
 
@@ -249,7 +250,7 @@ The CLI surface, JSON outputs and `zealakit.json` are pinned by contract tests a
 | `fastapi-api`        | Server     | FastAPI + uv + pytest + ruff       | `uv run uvicorn app.main:app --reload --app-dir src` |
 | `python-worker`      | Infra      | Python asyncio worker (uv)         | `uv run python -m app.main`                          |
 
-Every Node project includes TypeScript, path aliases, and agent docs (`.agents/`, `AGENTS.md`). Go templates ship agent docs and Makefiles; Go recipes include PostgreSQL (`database/sql` + pgx), MySQL (`database/sql` + go-sql-driver/mysql), MongoDB (official Go Driver v2), Redis, `sqlc`, and `goose`. Python templates (`fastapi-api`, `python-worker`) ship `uv`, `pytest`, `ruff`, DDD layers, and agent docs.
+Every Node project includes TypeScript, path aliases, and agent docs (`.agents/`, `AGENTS.md`, plus synced `solid` and `clean-architecture` skills and version-agnostic template guidance that preserves existing DDD layouts). Go templates ship agent docs and Makefiles; Go recipes include PostgreSQL (`database/sql` + pgx), MySQL (`database/sql` + go-sql-driver/mysql), MongoDB (official Go Driver v2), Redis, `sqlc`, and `goose`. Python templates (`fastapi-api`, `python-worker`) ship `uv`, `pytest`, `ruff`, DDD layers, and agent docs.
 
 ---
 
@@ -259,14 +260,14 @@ Choose **at most one** recipe per exclusive category (linter, state, UI kit, HTT
 
 Exceptions:
 
-- **`storybook`**, **`vitest`**, **`tanstack-query`**, **`docker`** — non-exclusive; combine with anything compatible (`tanstack-query` also sits beside Ky/Axios)
+- **`storybook`**, **`vitest`**, **`tanstack-query`**, **`docker`**, **`docker-go`**, **`goose`**, **`redis`**, **`alembic`**, **`postgres-python`**, **`docker-python`** — non-exclusive; combine with anything compatible (`tanstack-query` also sits beside Ky/Axios)
 - **`client-shared-pieces`** — added automatically on Vite, Astro, Next, and Nuxt
 
 | Recipe                  | Category       | Templates                               | Adds                                                        |
 | ----------------------- | -------------- | --------------------------------------- | ----------------------------------------------------------- |
-| `oxc`                   | Linter         | All                                     | Oxlint + Oxfmt (fast lint + format)                         |
-| `biome`                 | Linter         | All                                     | Lint + format scripts                                       |
-| `eslint`                | Linter         | All                                     | ESLint flat config                                          |
+| `oxc`                   | Linter         | All Node templates                      | Oxlint + Oxfmt (fast lint + format)                         |
+| `biome`                 | Linter         | All Node templates                      | Lint + format scripts                                       |
+| `eslint`                | Linter         | All Node templates                      | ESLint flat config                                          |
 | `zustand`               | State          | Vite React, Astro, Next                 | Zustand store example                                       |
 | `pinia`                 | State          | Vite Vue, Nuxt                          | Pinia store example                                         |
 | `nanostores`            | State          | Vite, Astro, Next, Nuxt                 | Nanostores example                                          |
@@ -372,7 +373,7 @@ npm install && npm run dev
 ## FAQ
 
 **Does Zealakit install dependencies?**  
-No. It writes the project; you install with your package manager.
+Not by default. In interactive mode it asks before running install; with `-y` or `--json` it skips install unless `--install` is passed explicitly.
 
 **Can I pick two linters, state libraries, or UI kits?**  
 No — those categories are exclusive. Storybook is the exception.

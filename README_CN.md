@@ -109,6 +109,7 @@ npx zealakit@beta create [项目名] [选项]
 | `--git` / `--no-git`         | `git init` 并创建首个提交。交互模式会询问；`-y` 时默认关闭                                                                 |
 | `--no-manifest`              | 不在项目中写入 `zealakit.json`                                                                                             |
 | `--preset <name>`            | 应用已保存的预设；显式参数优先                                                                                             |
+| `--config <file>`            | 从指定的配置文件加载预设与默认值                                                                                           |
 | `--save-preset <name>`       | 将所选模板与 Recipe 保存为用户预设                                                                                         |
 | `--stack <members>`          | 多应用工作区（如 `web=next,api=hono`）                                                                                     |
 | `--trust-external`           | 非交互模式信任并拉取外部本地路径/`github:` Recipe                                                                          |
@@ -149,7 +150,7 @@ zealakit add vitest --dry-run           # 仅预览
 zealakit add github-actions -y --json   # 非交互，JSON 输出
 ```
 
-`add` 用当前安装的 kit 分别生成「含/不含」新 Recipe 的项目，只应用差异——未改动的项目结果与 `create -w <全部 Recipe>` 完全一致。依赖与脚本会合并进 Manifest（`package.json`、`go.mod` 或 `pyproject.toml`）；你编辑过的文件**不会被静默覆盖**（列为冲突并给出补丁，或使用 `--overwrite-files`，原文件会备份）。git 工作区不干净时拒绝执行，除非加 `--force`。
+`add` 用当前安装的 kit 分别生成「含/不含」新 Recipe 的项目，只应用差异——未改动的项目结果与 `create -w <全部 Recipe>` 完全一致。依赖与脚本会合并进 Manifest（`package.json`、`go.mod` 或 `pyproject.toml`）；你编辑过的文件**不会被静默覆盖**（列为冲突并给出补丁，或使用 `--overwrite-files`，原文件会备份）。git 工作区不干净时拒绝执行，除非加 `--force`。选项：`--cwd`、`--app`、`--dry-run`、`-y`、`--force`、`--overwrite-files`、`--install`、`--no-install`、`--pm`、`--trust-external`、`--json`。
 
 ### 外部 Recipe、Stack、MCP 与 API
 
@@ -175,9 +176,12 @@ zealakit info --json --ecosystem node
 zealakit info --json --scope server
 zealakit info --json --template nest
 zealakit info --json --recipe biome
+zealakit info --json --category orm
 ```
 
 过滤器使用 AND 组合；在 `--json` 模式下非法参数会以退出码 `2` 向 stdout 输出 `{ ok: false, error }` 且 stderr 为空。
+
+Python 模板使用 [uv](https://docs.astral.sh/uv/)（`uv sync`、`uv run …`）；`zealakit doctor` 会检查 `uv` 是否已安装，`--install` 会执行 `uv sync`。
 
 其他命令：`zealakit check`、`zealakit add`、`zealakit skill install`、`zealakit preset`、`zealakit recipe`、`zealakit info`、`zealakit doctor`、`zealakit outdated`、`zealakit mcp`。
 
@@ -206,7 +210,7 @@ zealakit create my-app --preset team-next
 zealakit preset list        # 还会读取 ./zealakit.config.json: { "presets": { … } }
 ```
 
-用户预设位于 `~/.config/zealakit/config.json`（`$ZEALAKIT_CONFIG_DIR` 可覆盖）；项目内 `zealakit.config.json` 同名时优先。除 `presets` 外，config 还可以为每次 `create` 设置 `defaults`：
+用户预设位于 `~/.config/zealakit/config.json`（`$ZEALAKIT_CONFIG_DIR` 可覆盖）、`./zealakit.config.json` 以及 `--config <file>` 指定的文件，后者优先。未经显式 `--install` 或 `--config` 参数，不会静默执行 `./zealakit.config.json` 中的 `install`。除 `presets` 外，config 还可以为每次 `create` 设置 `defaults`：
 
 ```json
 {
@@ -236,11 +240,11 @@ CLI、JSON 输出与 `zealakit.json` 由契约测试和 `schema/` 中的 JSON Sc
 | `hono`               | 服务端     | Hono + TypeScript                  | `npm run dev`                                        |
 | `stdlib-api`         | 服务端     | Go HTTP API（stdlib）              | `make run`                                           |
 | `gin-api`            | 服务端     | Go HTTP API（Gin）                 | `make run`                                           |
-| `fastapi-api`        | Server     | FastAPI + uv + pytest + ruff       | `uv run uvicorn app.main:app --reload --app-dir src` |
-| `python-worker`      | Infra      | Python asyncio worker (uv)         | `uv run python -m app.main`                          |
 | `stdlib-worker`      | 基础设施   | Go 后台 worker（stdlib）           | `make run`                                           |
+| `fastapi-api`        | 服务端     | FastAPI + uv + pytest + ruff       | `uv run uvicorn app.main:app --reload --app-dir src` |
+| `python-worker`      | 基础设施   | Python asyncio worker (uv)         | `uv run python -m app.main`                          |
 
-每个 Node 项目都包含 TypeScript、路径别名和 Agent 文档（`.agents/`、`AGENTS.md`）。Go 模板附带 Agent 文档与 Makefile；Go Recipe 包括 PostgreSQL（`database/sql` + pgx）、MySQL（`database/sql` + go-sql-driver/mysql）、MongoDB（官方 Go Driver v2）、Redis、`sqlc` 和 `goose`。Python 模板（`fastapi-api`、`python-worker`）附带 `uv`、`pytest`、`ruff`、DDD 分层及 Agent 文档。
+每个 Node 项目都包含 TypeScript、路径别名和 Agent 文档（`.agents/`、`AGENTS.md`，以及同步的 `solid`、`clean-architecture` 技能和版本无关、保留 DDD 结构的模板指引）。Go 模板附带 Agent 文档与 Makefile；Go Recipe 包括 PostgreSQL（`database/sql` + pgx）、MySQL（`database/sql` + go-sql-driver/mysql）、MongoDB（官方 Go Driver v2）、Redis、`sqlc` 和 `goose`。Python 模板（`fastapi-api`、`python-worker`）附带 `uv`、`pytest`、`ruff`、DDD 分层及 Agent 文档。
 
 ---
 
@@ -250,53 +254,53 @@ CLI、JSON 输出与 `zealakit.json` 由契约测试和 `schema/` 中的 JSON Sc
 
 例外：
 
-- **`storybook`** — 可与 UI 套件同时使用
+- **`storybook`**、**`vitest`**、**`tanstack-query`**、**`docker`**、**`docker-go`**、**`goose`**、**`redis`**、**`alembic`**、**`postgres-python`**、**`docker-python`** — 非互斥，可与任何兼容 Recipe 组合（`tanstack-query` 也可与 Ky/Axios 并存）
 - **`client-shared-pieces`** — 在 Vite / Astro / Next / Nuxt 上自动添加
 
-| Recipe                  | 分类           | 适用模板                                | 内容                                                       |
-| ----------------------- | -------------- | --------------------------------------- | ---------------------------------------------------------- |
-| `oxc`                   | Linter         | 全部                                    | Oxlint + Oxfmt（快速 lint + format）                       |
-| `biome`                 | Linter         | 全部                                    | Lint + Format 脚本                                         |
-| `eslint`                | Linter         | 全部                                    | ESLint flat config                                         |
-| `zustand`               | State          | Vite React、Astro、Next                 | Zustand 示例                                               |
-| `pinia`                 | State          | Vite Vue、Nuxt                          | Pinia 示例                                                 |
-| `nanostores`            | State          | Vite、Astro、Next、Nuxt                 | Nanostores 示例                                            |
-| `hookform-zod`          | Forms          | Vite React、Astro、Next                 | React Hook Form + Zod                                      |
-| `vee-validate-zod`      | Forms          | Vite Vue、Nuxt                          | VeeValidate + Zod                                          |
-| `kyjs`                  | HTTP           | Vite、Astro、Next、Nuxt                 | Ky 客户端                                                  |
-| `axios`                 | HTTP           | Vite、Astro、Next、Nuxt                 | Axios 客户端                                               |
-| `antd`                  | UI             | Vite React、Astro、Next                 | Ant Design                                                 |
-| `mui`                   | UI             | Vite React、Astro、Next                 | MUI                                                        |
-| `shadcn-ui`             | UI             | Vite React、Astro、Next                 | Tailwind + shadcn/ui                                       |
-| `shadcn-vue`            | UI             | Vite Vue、Nuxt                          | Tailwind + shadcn-vue                                      |
-| `nuxt-ui`               | UI             | Vite Vue、Nuxt                          | Tailwind + Nuxt UI                                         |
-| `storybook`             | 文档 / 测试    | Vite、Astro、Next、Nuxt                 | Storybook 配置与脚本                                       |
-| `docs`                  | 文档           | 全部 Node 模板                          | 面向 Agent 的 README 流程 + `docs:check`                   |
-| `docs-go`               | 文档           | Go 模板                                 | 面向 Agent 的 README 流程（`repo-docs` skill）             |
-| `docs-python`           | 文档           | Python 模板                             | 面向 Agent 的 README 流程（`repo-docs` skill）             |
-| `vitest`                | Testing        | Vite, Astro, Next, Nuxt                 | Vitest + Testing Library, sample test                      |
-| `tanstack-query`        | Data fetching  | Vite React/Vue/Svelte, Next, Nuxt       | Query provider + example hook                              |
-| `better-auth`           | Auth           | Next, Nuxt, Hono, Astro hybrid          | Better Auth server + client + route handler                |
-| `nest-auth`             | Auth           | Nest                                    | JWT login endpoint + bearer-token guard                    |
-| `github-actions`        | CI             | All Node templates                      | CI workflow from your other recipes                        |
-| `docker`                | Infrastructure | Nest, Hono, Next, Nuxt                  | Dockerfile + compose (+ db service with an ORM)            |
-| `type-orm`              | ORM            | Nest、Hono、Next、Nuxt、Astro hybrid    | TypeORM + Agent skill                                      |
-| `mikro-orm`             | ORM            | Nest、Hono、Next、Nuxt、Astro hybrid    | MikroORM + Agent skill                                     |
-| `drizzle-orm`           | ORM            | Nest、Hono、Next、Nuxt、Astro hybrid    | Drizzle + drizzle-kit 脚本                                 |
-| `prisma`                | ORM            | Nest、Hono、Next、Nuxt、Astro hybrid    | Prisma schema + migrate                                    |
-| `postgres`              | Database       | Go 模板                                 | `database/sql` + pgx 驱动                                  |
-| `mysql`                 | Database       | Go 模板                                 | `database/sql` + MySQL 驱动                                |
-| `mongodb`               | Database       | Go 模板                                 | 官方 MongoDB Go Driver v2                                  |
-| `docker-go`             | Infrastructure | Go templates                            | Dockerfile + compose (+ db service with a database recipe) |
-| `sqlalchemy`            | ORM            | FastAPI                                 | SQLAlchemy 2 + repository adapter                          |
-| `alembic`               | Migrations     | FastAPI (needs `sqlalchemy`)            | Alembic config + first migration                           |
-| `postgres-python`       | Infrastructure | Python templates                        | psycopg 3 + `DATABASE_URL`                                 |
-| `docker-python`         | Infrastructure | Python templates                        | uv Dockerfile + compose                                    |
-| `github-actions-python` | CI             | Python templates                        | `uv sync`, ruff, pytest workflow                           |
-| `github-actions-go`     | CI             | Go templates                            | `go vet` / `go test` / `go build` workflow                 |
-| `goose`                 | Migrations     | Go templates (needs `postgres`/`mysql`) | Embedded SQL migrations + `cmd/migrate`                    |
-| `sqlc`                  | ORM            | Go templates (needs `postgres`/`mysql`) | `sqlc.yaml` + example queries                              |
-| `redis`                 | Infrastructure | Go templates                            | go-redis client + `REDIS_URL`                              |
+| Recipe                  | 分类        | 适用模板                             | 内容                                                   |
+| ----------------------- | ----------- | ------------------------------------ | ------------------------------------------------------ |
+| `oxc`                   | Linter      | 全部 Node 模板                       | Oxlint + Oxfmt（快速 lint + format）                   |
+| `biome`                 | Linter      | 全部 Node 模板                       | Lint + Format 脚本                                     |
+| `eslint`                | Linter      | 全部 Node 模板                       | ESLint flat config                                     |
+| `zustand`               | State       | Vite React、Astro、Next              | Zustand 示例                                           |
+| `pinia`                 | State       | Vite Vue、Nuxt                       | Pinia 示例                                             |
+| `nanostores`            | State       | Vite、Astro、Next、Nuxt              | Nanostores 示例                                        |
+| `hookform-zod`          | Forms       | Vite React、Astro、Next              | React Hook Form + Zod                                  |
+| `vee-validate-zod`      | Forms       | Vite Vue、Nuxt                       | VeeValidate + Zod                                      |
+| `kyjs`                  | HTTP        | Vite、Astro、Next、Nuxt              | Ky 客户端                                              |
+| `axios`                 | HTTP        | Vite、Astro、Next、Nuxt              | Axios 客户端                                           |
+| `antd`                  | UI          | Vite React、Astro、Next              | Ant Design                                             |
+| `mui`                   | UI          | Vite React、Astro、Next              | MUI                                                    |
+| `shadcn-ui`             | UI          | Vite React、Astro、Next              | Tailwind + shadcn/ui                                   |
+| `shadcn-vue`            | UI          | Vite Vue、Nuxt                       | Tailwind + shadcn-vue                                  |
+| `nuxt-ui`               | UI          | Vite Vue、Nuxt                       | Tailwind + Nuxt UI                                     |
+| `storybook`             | 文档 / 测试 | Vite、Astro、Next、Nuxt              | Storybook 配置与脚本                                   |
+| `docs`                  | 文档        | 全部 Node 模板                       | 面向 Agent 的 README 流程 + `docs:check`               |
+| `docs-go`               | 文档        | Go 模板                              | 面向 Agent 的 README 流程（`repo-docs` skill）         |
+| `docs-python`           | 文档        | Python 模板                          | 面向 Agent 的 README 流程（`repo-docs` skill）         |
+| `vitest`                | 测试        | Vite、Astro、Next、Nuxt              | Vitest + Testing Library、示例测试                     |
+| `tanstack-query`        | 数据获取    | Vite React/Vue/Svelte、Next、Nuxt    | Query provider + 示例 hook                             |
+| `better-auth`           | 认证        | Next、Nuxt、Hono、Astro hybrid       | Better Auth 服务端 + 客户端 + 路由处理                 |
+| `nest-auth`             | 认证        | Nest                                 | JWT 登录端点 + bearer-token guard                      |
+| `github-actions`        | CI          | 全部 Node 模板                       | 根据所选 Recipe 生成 CI 工作流                         |
+| `docker`                | 基础设施    | Nest、Hono、Next、Nuxt               | Dockerfile + compose（搭配 ORM 时含 DB 服务）          |
+| `type-orm`              | ORM         | Nest、Hono、Next、Nuxt、Astro hybrid | TypeORM + Agent skill                                  |
+| `mikro-orm`             | ORM         | Nest、Hono、Next、Nuxt、Astro hybrid | MikroORM + Agent skill                                 |
+| `drizzle-orm`           | ORM         | Nest、Hono、Next、Nuxt、Astro hybrid | Drizzle + drizzle-kit 脚本                             |
+| `prisma`                | ORM         | Nest、Hono、Next、Nuxt、Astro hybrid | Prisma schema + migrate                                |
+| `postgres`              | Database    | Go 模板                              | `database/sql` + pgx 驱动                              |
+| `mysql`                 | Database    | Go 模板                              | `database/sql` + MySQL 驱动                            |
+| `mongodb`               | Database    | Go 模板                              | 官方 MongoDB Go Driver v2                              |
+| `docker-go`             | 基础设施    | Go 模板                              | Dockerfile + compose（搭配数据库 Recipe 时含 DB 服务） |
+| `sqlalchemy`            | ORM         | FastAPI                              | SQLAlchemy 2 + repository adapter                      |
+| `alembic`               | 迁移        | FastAPI（需要 `sqlalchemy`）         | Alembic 配置 + 首个迁移                                |
+| `postgres-python`       | 基础设施    | Python 模板                          | psycopg 3 + `DATABASE_URL`                             |
+| `docker-python`         | 基础设施    | Python 模板                          | uv Dockerfile + compose                                |
+| `github-actions-python` | CI          | Python 模板                          | `uv sync`、ruff、pytest 工作流                         |
+| `github-actions-go`     | CI          | Go 模板                              | `go vet` / `go test` / `go build` 工作流               |
+| `goose`                 | 迁移        | Go 模板（需要 `postgres`/`mysql`）   | 内嵌 SQL 迁移 + `cmd/migrate`                          |
+| `sqlc`                  | ORM         | Go 模板（需要 `postgres`/`mysql`）   | `sqlc.yaml` + 示例查询                                 |
+| `redis`                 | 基础设施    | Go 模板                              | go-redis 客户端 + `REDIS_URL`                          |
 
 ORM Recipe 不绑定具体数据库驱动。脚手架完成后自行安装驱动（`pg`、`mysql2` 等），并参考 `.agents/skills/<orm>/` 中的说明。
 
@@ -363,7 +367,7 @@ npm install && npm run dev
 ## 常见问题
 
 **Zealakit 会安装依赖吗？**  
-不会。它只写入项目文件；请自行用包管理器安装。
+默认不会。交互模式会在安装前询问；使用 `-y` 或 `--json` 时跳过安装，除非显式传入 `--install`。
 
 **可以同时选两个 linter / state / UI 套件吗？**  
 不可以——这些分类互斥。Storybook 除外。

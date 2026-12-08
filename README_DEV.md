@@ -66,7 +66,7 @@ templates/python/<id>/            # Python base templates (fastapi-api, python-w
 recipes/node/<id>/                # Node recipes
 recipes/go/<id>/                  # Go recipes (postgres, mysql, mongodb, redis, goose, sqlc, docker-go, docs-go, github-actions-go)
 recipes/python/<id>/              # Python recipes (sqlalchemy, alembic, postgres-python, docker-python, docs-python, github-actions-python)
-recipes/_shared/repo-docs/        # Canonical repo-docs skill synced into kit + docs recipes
+recipes/_shared/                  # Canonical shared skills (repo-docs, solid, clean-architecture) synced to kit + targets
 schema/                           # JSON Schemas for manifests and all --json outputs
 skills/zealakit/                  # Bundled consumer coding-agent skill (SKILL.md + reference.md)
 docs/                             # Reference contracts & maintainer docs
@@ -108,7 +108,7 @@ repository-specific facts live in `.agents/skills/repo-docs/profile.json`.
 
 - `pnpm docs:check` validates the READMEs (H1, required sections and order, absolute links, translation parity, scripts/env tables).
 - `docs/internal/` holds specs (`BRD.md`, `SPEC.md`) and archived audits; reference pages (`stability.md`, `mcp.md`, `external-recipes.md`, `programmatic-api.md`, `release.md`) live in `docs/`.
-- The `repo-docs` skill ships to generated projects through `docs`, `docs-go`, and `docs-python`. Canonical source: `recipes/_shared/repo-docs/`; run `pnpm sync:skills` after editing it (`pnpm check:skills` fails on drift).
+- The `repo-docs`, `solid`, and `clean-architecture` skills live canonically in `recipes/_shared/`. Run `pnpm sync:skills` after editing them (`pnpm check:skills` verifies all 34 synced targets across the kit, docs recipes, and all 14 templates). Template-specific skills stay business-/pattern-first, version-agnostic, and DDD-preserving.
 
 Release artifact flow:
 
@@ -157,7 +157,7 @@ pnpm check                  # Oxlint + Oxfmt (lint + format check)
 pnpm lint:fix               # apply Oxlint fixes
 pnpm format                 # rewrite files with Oxfmt
 pnpm docs:check             # README layout / links / translation parity
-pnpm check:skills           # repo-docs skill copies match recipes/_shared
+pnpm check:skills           # shared skill copies (repo-docs, solid, clean-architecture) match recipes/_shared
 pnpm check:exports          # verify zero dead exports in @zealakit/core/internal
 pnpm typecheck              # core, ecosystems, cli, api, mcp, tests, scripts, monitor
 pnpm test                   # unit + in-process scaffold + matrix tests

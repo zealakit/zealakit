@@ -26,7 +26,7 @@ Follow this exact loop. Never guess template/recipe IDs or write without a plan.
 
 - If `blockers.length > 0`, resolve configuration issues and re-plan; never force execution.
 - Only execute (`create` with `confirm: true`, or `add` with `dryRun: false`) after user confirmation of the plan.
-- Never pass `--trust-external` without explicit user approval for the exact external source/ref, and never pass `--overwrite` / `overwriteFiles: true` without user review of conflict diffs.
+- Never pass `--trust-external` without explicit user approval for the exact external source/ref, and never pass `--overwrite-files` / `overwriteFiles: true` without user review of conflict diffs.
 
 ## 4. Verify
 
@@ -34,7 +34,7 @@ Follow this exact loop. Never guess template/recipe IDs or write without a plan.
 
 ## 5. Targeted Remediation
 
-- If `summary.autoFixable > 0`, run `zealakit check --fix --json` (or MCP `check` with `fix: true`).
+- If `summary.autoFixable > 0`, run `zealakit check --fix --json` (or MCP `check` with `fix: true`; pass `--force` / `force: true` only with user confirmation if git has uncommitted changes).
 - For non-autoFixable diagnostics, apply the targeted edit from `fixHint` at `path`, then re-run `check --json`.
 
 ## 6. Stop Conditions

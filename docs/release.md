@@ -64,7 +64,7 @@ npm install /tmp/zealakit-release/zealakit-*.tgz
 
 ```bash
 pnpm release --dry-run     # full validation + npm publish dry run
-pnpm release               # asks for confirmation; publishes and tags
+pnpm release               # asks for confirmation; publishes and prints the git tag command
 ```
 
 The release script refuses dirty worktrees, already-used versions, and missing npm authentication. It runs the validation suite unless `--skip-tests` is explicitly passed.

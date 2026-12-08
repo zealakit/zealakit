@@ -19,17 +19,17 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 
 ## CLI `--json` Commands
 
-| Command                                 | Typical Flags                                                                           | Purpose                                                       |
-| --------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `zealakit info --json`                  | `--ecosystem`, `--scope`, `--template`, `--recipe`                                      | Full template/recipe metadata snapshot                        |
-| `zealakit create <name> --json`         | `-t`, `-w`, `-y`, `--dry-run`, `--stack`, `--pm`, `--force`, `--trust-external`         | Plan or execute single project or `--stack` workspace         |
-| `zealakit add <recipes...> --json`      | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external` | Plan or apply recipes to an existing project                  |
-| `zealakit check [dir] --json`           | `--strict`, `--fix`, `--force`, `--app`, `--trust-external`                             | Offline compliance audit with `StructureDiagnostic[]`         |
-| `zealakit doctor --json`                | `--cwd`, `--min-go-version`, `--trust-external`                                         | Node/Go/Python toolchain + project checks                     |
-| `zealakit outdated --json`              | `--cwd`, `--trust-external`                                                             | Compare project ranges against installed kit                  |
-| `zealakit recipe validate <dir> --json` |                                                                                         | Validate `recipe.json` and stage against compatible templates |
-| `zealakit preset list --json`           |                                                                                         | List user + project presets                                   |
-| `zealakit skill install --json`         | `--dir`, `--force`                                                                      | Install this skill into `.agents/skills/zealakit/`            |
+| Command                                 | Typical Flags                                                                                           | Purpose                                                       |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `zealakit info --json`                  | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`                      | Full template/recipe metadata snapshot                        |
+| `zealakit create <name> --json`         | `-t`, `-w`, `-y`, `--preset`, `--config`, `--dry-run`, `--stack`, `--pm`, `--force`, `--trust-external` | Plan or execute single project or `--stack` workspace         |
+| `zealakit add <recipes...> --json`      | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external`                 | Plan or apply recipes to an existing project                  |
+| `zealakit check [dir] --json`           | `--strict`, `--fix`, `--force`, `--app`, `--trust-external`                                             | Offline compliance audit with `StructureDiagnostic[]`         |
+| `zealakit doctor --json`                | `--cwd`, `--min-go-version`, `--trust-external`                                                         | Node/Go/Python toolchain + project checks                     |
+| `zealakit outdated --json`              | `--cwd`, `--trust-external`                                                                             | Compare project ranges against installed kit                  |
+| `zealakit recipe validate <dir> --json` |                                                                                                         | Validate `recipe.json` and stage against compatible templates |
+| `zealakit preset list --json`           |                                                                                                         | List user + project presets                                   |
+| `zealakit skill install --json`         | `--dir`, `--force`                                                                                      | Install this skill into `.agents/skills/zealakit/`            |
 
 ## Exit Codes & Error Envelope
 
@@ -54,8 +54,8 @@ All `--json` failures emit on `stdout` (with empty `stderr`):
 
 ## Compliance Diagnostic Codes (`zealakit check`)
 
-- **Manifest:** `MANIFEST_MISSING`, `MANIFEST_INVALID`, `MANIFEST_TEMPLATE_UNKNOWN`, `MANIFEST_RECIPE_UNKNOWN`, `MANIFEST_KIT_VERSION_AHEAD`, `MANIFEST_EXTERNAL_UNPINNED`
+- **Manifest:** `MANIFEST_MISSING`, `MANIFEST_INVALID`, `MANIFEST_TEMPLATE_UNKNOWN`, `MANIFEST_RECIPE_UNKNOWN`, `MANIFEST_KIT_VERSION_AHEAD`, `MANIFEST_EXTERNAL_UNPINNED`, `MANIFEST_EXTERNAL_LOAD_ERROR`
 - **Layout:** `LAYOUT_FORBIDDEN_META_DIR`, `LAYOUT_SRCDIR_UNFOLDED`, `LAYOUT_SYMLINK_ESCAPE`, `LAYOUT_RECIPE_FILE_MISSING`, `LAYOUT_RULE_VIOLATION`
 - **Agent Skills:** `AGENT_DIR_MISSING`, `AGENT_CURSOR_SYMLINK_INVALID` (`autoFixable`), `AGENT_DOC_MISSING`, `AGENT_ENTRY_MISSING` (`autoFixable`), `AGENT_SKILL_MISSING` (`autoFixable`), `AGENT_DOCS_PROFILE_INVALID` (`autoFixable` when `scripts/check-docs.mjs` is missing)
-- **Dependencies:** `DEP_MANIFEST_MISSING`, `DEP_PACKAGE_MISSING`, `DEP_SCRIPT_MISSING`, `DEP_INSTALL_MISSING`
+- **Dependencies:** `DEP_MANIFEST_MISSING`, `DEP_MANIFEST_INVALID`, `DEP_PACKAGE_MISSING`, `DEP_SCRIPT_MISSING`, `DEP_INSTALL_MISSING`
 - **Environment:** `ENV_FILE_MISSING`, `ENV_KEY_MISSING`

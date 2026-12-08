@@ -39,6 +39,7 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 | `recipes/node/<id>/`       | Optional Node layers applied on top of a template                            |
 | `recipes/go/<id>/`         | 9 Go recipes (`postgres`, `mysql`, `mongodb`, `sqlc`, `goose`, `redis`, `docker-go`, `docs-go`, `github-actions-go`) |
 | `recipes/python/<id>/`     | 6 Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, `docker-python`, `docs-python`, `github-actions-python`) |
+| `recipes/_shared/<skill>/` | Canonical shared skills (`repo-docs`, `solid`, `clean-architecture`) synced via `pnpm sync:skills` / `pnpm check:skills` |
 | `schema/` | JSON Schemas (`zealakit.schema.json`, `check.schema.json`, `recipe.schema.json`, etc.) |
 | `skills/zealakit/` | Bundled consumer agent skill installed via `zealakit skill install` |
 | `scripts/` | Kit tooling (test runner, pack smoke, pack dotfiles, release, skill sync) |
@@ -56,7 +57,7 @@ Published package (root `zealakit`): `dist` + `templates` + `recipes` + `skills`
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `constants/` / `types.ts` | Scopes, UI frameworks, categories, ecosystems, config & check rule types     |
 | `info/`                   | Shared metadata query layer (`getInfo`, filters, `INFO_SCHEMA_VERSION`)      |
-| `project/check.ts`        | Offline Project Structure & Compliance Engine (23 rules + safe `--fix`)      |
+| `project/check.ts`        | Offline Project Structure & Compliance Engine (25 diagnostic codes + safe `--fix`) |
 | `prompts/`                | `STEPS_BY_SCOPE` interactive create flow metadata                            |
 | `compat.ts`               | Can recipe X go on template Y?                                               |
 | `resolve-recipes.ts`      | Expand `dependsOn`, cycles, order                                            |
@@ -112,12 +113,12 @@ Imports use ESM `.js` extensions in TypeScript source (`from "./types.js"`).
 - Folder: `templates/<path>/` where `path` is `<ecosystem>/<id>`.
 - `overlay` defaults to `id` via `getTemplateOverlayId()` — recipe overlay folder under `recipes/<ecosystem>/*/overlays/<overlay>/`.
 - Current templates: Node (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`, `astro-react-hybrid`, `next`, `nuxt`, `nest`, `hono`), Go (`stdlib-api`, `gin-api`, `stdlib-worker`), Python (`fastapi-api`, `python-worker`).
-- Template-owned agent docs live under that template (`.agents/`, `AGENTS.md`) and ship into generated apps — **do not confuse with this kit’s root skills**.
+- Template-owned agent docs live under that template (`.agents/`, `AGENTS.md`) and ship into generated apps — **do not confuse with this kit’s root skills**. All 14 templates receive synced `solid` and `clean-architecture` skills from `recipes/_shared/`, and template-specific skills follow business-/pattern-first, version-agnostic, DDD-preserving conventions.
 - Everywhere agent skills/rules live in **`.agents/`**. **`.cursor`** is always a **symlink → `.agents`** (Cursor IDE compatibility).
 
 ## Recipes
 
-Layout under `recipes/node/<id>/`:
+Layout under `recipes/<ecosystem>/<id>/` (`recipes/_shared/<skill>/` holds canonical shared skills):
 
 ```
 recipes/node/<id>/
@@ -137,22 +138,22 @@ Copy order in `copyRecipe` (`packages/core/src/scaffold/copy.ts`):
 
 Templates with `srcDir` other than `src` (**`nuxt`** → `app/`): after each recipe copy the scaffolder folds any recipe `src/` tree into `srcDir` and deletes `src/`.
 
-Registry fields (`RecipeConfig`): `packages`, `devDependencies`, `overlayPackages` / `overlayDevDependencies`, `scripts`, `fileTransforms`, `exclusive`, `default`, `supportedScopes`, `uiFrameworks`, `category` (one or many), `hint`, `finalize`, optional `path` (defaults via `defineRecipe` to `node/<id>`).
+Registry fields (`RecipeConfig`): `manifest` (`RecipeManifest`: Node `packages`/`devDependencies`/`overlayPackages`/`overlayDevDependencies`/`scripts`, Go `goModules`, Python `dependencies`/`devDependencies`/`scripts`), `dependsOn`, `requiresAnyOf`, `ecosystem`, `external`, `structure` (`StructureRuleSet`), `exclusive`, `default`, `supportedScopes`, `uiFrameworks`, `category` (one or many), `hint`, `finalize`, optional `path`. Node's `defineRecipe` keeps the flat package/script authoring shape.
 
 - `uiFrameworks` (e.g. `["react"]`) restricts a recipe to templates with that `uiFramework`; omit for framework-agnostic recipes. Never hardcode recipe ids in prompts/validation.
 - `supportedScopes` is matched strictly (`hybrid` does **not** accept `server`-only recipes). ORM recipes list both `server` and `hybrid`; hybrid prompts / dry-run / scaffold print a small-project caveat (prefer a dedicated backend framework for production APIs).
 - `fileTransforms` keys may be template id **or** overlay id. Failed pattern match throws.
-- `finalize(targetDir)` runs after all recipes are copied (e.g. Biome drops nested `root: false`).
+- `finalize(targetDir, context)` runs after all recipes are copied (receives `FinalizeContext`; e.g. Biome drops nested `root: false`).
 - npm never packs `.gitignore`: `prepack` ships templates' `_gitignore`, the scaffolder renames it back.
 
 Categories / scopes / UI framework / ecosystem enums: always use / extend `packages/core/src/constants/` — never duplicate string unions elsewhere.
 
 ## Coding conventions (kit)
 
-- TypeScript ESM, strict; prefer `type` over `interface` when either works.
+- Node `>=22.12.0`, `pnpm`, TypeScript ESM, strict; prefer `type` over `interface` when either works.
 - Match existing style in the file you edit; minimal diffs.
 - Recipe version pins live in `packages/ecosystem-node/src/registry/recipes/<id>.ts` (and template `package.json` for base deps).
-- After scaffold-behavior changes run `pnpm test` (seconds; filter with `pnpm test next mui`). `pnpm test:pack` is the release smoke test for the packed tarball.
+- Verify before finishing: `pnpm check` (Oxlint + Oxfmt), `pnpm typecheck`, `pnpm check:skills`, `pnpm docs:check`, `pnpm check:exports`, and `pnpm test` (`pnpm test:go`, `pnpm test:python`, `pnpm test:pack` when relevant).
 - Dependency UI for the kit: `pnpm monitor` → http://127.0.0.1:4177 (root, apps, packages, Node templates, recipe registry; package.json updates run `pnpm install` and roll back on failure; recipe updates edit `registry/recipes/<id>.ts`). See `monitor/README.md`.
 
 ## Do / don’t

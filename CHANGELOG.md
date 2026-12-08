@@ -8,13 +8,14 @@ All notable changes. During the beta, contract-affecting changes are listed unde
 
 - **Removed Project Discovery subsystem:** deleted `zealakit discovery` commands, `--discover` flags on `create`/`info`, `zealakit.discovery` programmatic API, MCP `recommend` tool, `schema/discovery-response.schema.json`, `docs/discovery-json-api.md`, and `ZealakitApiError`.
 - **`INFO_SCHEMA_VERSION` bumped from `4` to `5`:** removed Discovery fields (`projectTypes`, `capabilities`, `discovery`) from `zealakit info --json`.
-- **`zealakit.project.check()` signature change:** now executes the deterministic structural compliance engine returning `ProjectCheckReport` (`schemaVersion: 1`, `summary`, `diagnostics`, `appliedFixes?`). Legacy check rows remain available via `zealakit.project.doctor()`.
+- **`zealakit.project.check()` signature change:** now executes the deterministic structural compliance engine returning `ProjectCheckReport` (`schemaVersion: 1`, `summary`, `diagnostics`, `appliedFixes?`). Legacy check rows remain available via CLI `zealakit doctor` and core internal `toLegacyProjectReport()`.
 - **`zealakit [info|create|...]` `--json` error envelope:** invalid usage and validation errors in `--json` mode emit `{ ok: false, error: { code, messages } }` on stdout with empty stderr.
 
 ### Added
 
 - **Structural & Agent-Compliance Engine (`zealakit check`, MCP `check`, `schema/check.schema.json`):** verifies directory/file layout, `.agents/skills/*`, `.cursor -> .agents` symlink, recipe `agent-entry` markers in `AGENTS.md`/`CLAUDE.md`, manifest/dependency/script alignment across Node/Go/Python, and `.env` vs `.env.example` parity, with dirty-git-guarded `--fix` and `--strict`.
 - **Consumer Coding-Agent Skill (`skills/zealakit/SKILL.md`, `skills/zealakit/reference.md`) & `zealakit skill install`:** ships an installable consumer skill guiding agents through inspect → plan --json → create/add → check --json → remediate.
+- **DDD-Aware `solid` & `clean-architecture` Shared Skills (`recipes/_shared/{solid,clean-architecture}`) & Version-Agnostic Template Skills:** synced across the kit and all 14 templates via `scripts/sync-shared-skills.ts`, with template skills refactored to be business- and pattern-first without version-locked framework syntax.
 - **Python matrix, pack, fixture & CI parity:** Python templates (`fastapi-api`, `python-worker`) and recipes validated in matrix tests, `tests/fixtures/projects/fastapi-api-beta6`, external consumer tests, `test:pack`, and CI Python + `uv` workflow jobs.
 
 ### Fixed
@@ -27,7 +28,7 @@ All notable changes. During the beta, contract-affecting changes are listed unde
 
 - Pre-release alignment between `1.0.0-beta.4` and the `1.0.0-beta.6` agent-first compliance pivot.
 
-## 1.0.0-beta.4 (unreleased)
+## 1.0.0-beta.4
 
 ### Added
 

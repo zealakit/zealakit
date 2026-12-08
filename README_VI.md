@@ -109,6 +109,7 @@ npx zealakit@beta create [tên-project] [options]
 | `--git` / `--no-git`         | `git init` và commit đầu tiên. Hỏi khi interactive; tắt khi dùng `-y`                                                                           |
 | `--no-manifest`              | Không ghi `zealakit.json` vào project                                                                                                           |
 | `--preset <name>`            | Dùng preset đã lưu; flag truyền vào sẽ ghi đè preset                                                                                            |
+| `--config <file>`            | Đọc preset và mặc định từ một file config JSON chỉ định                                                                                         |
 | `--save-preset <name>`       | Lưu template và recipe đã chọn thành preset người dùng                                                                                          |
 | `--stack <members>`          | Workspace nhiều app (vd. `web=next,api=hono`)                                                                                                   |
 | `--trust-external`           | Tin cậy và tải recipe ngoài (path/`github:`) khi chạy không tương tác                                                                           |
@@ -149,7 +150,7 @@ zealakit add vitest --dry-run           # chỉ xem trước
 zealakit add github-actions -y --json   # không tương tác, đầu ra JSON
 ```
 
-`add` tạo lại project bằng kit đang cài, có và không có recipe mới, rồi chỉ áp dụng phần khác biệt — project nguyên bản sẽ giống hệt `create -w <tất cả recipe>`. Dependency và script được merge vào manifest (`package.json`, `go.mod` hoặc `pyproject.toml`); file bạn đã sửa **không bao giờ bị ghi đè âm thầm** (hiển thị là conflict kèm patch để tự áp dụng, hoặc dùng `--overwrite-files`; bản gốc được backup). Từ chối chạy khi git tree chưa sạch trừ khi có `--force`.
+`add` tạo lại project bằng kit đang cài, có và không có recipe mới, rồi chỉ áp dụng phần khác biệt — project nguyên bản sẽ giống hệt `create -w <tất cả recipe>`. Dependency và script được merge vào manifest (`package.json`, `go.mod` hoặc `pyproject.toml`); file bạn đã sửa **không bao giờ bị ghi đè âm thầm** (hiển thị là conflict kèm patch để tự áp dụng, hoặc dùng `--overwrite-files`; bản gốc được backup). Từ chối chạy khi git tree chưa sạch trừ khi có `--force`. Tùy chọn: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
 
 ### Recipe ngoài, stack, MCP và API
 
@@ -175,9 +176,12 @@ zealakit info --json --ecosystem node
 zealakit info --json --scope server
 zealakit info --json --template nest
 zealakit info --json --recipe biome
+zealakit info --json --category orm
 ```
 
 Các filter kết hợp bằng AND; giá trị sai trong chế độ `--json` thoát `2` với `{ ok: false, error }` ở stdout và stderr rỗng.
+
+Template Python dùng [uv](https://docs.astral.sh/uv/) (`uv sync`, `uv run …`); `zealakit doctor` kiểm tra xem `uv` đã cài chưa, và `--install` chạy `uv sync`.
 
 Lệnh khác: `zealakit check`, `zealakit add`, `zealakit skill install`, `zealakit preset`, `zealakit recipe`, `zealakit info`, `zealakit doctor`, `zealakit outdated`, `zealakit mcp`.
 
@@ -206,7 +210,7 @@ zealakit create my-app --preset team-next
 zealakit preset list        # đọc thêm ./zealakit.config.json: { "presets": { … } }
 ```
 
-Preset người dùng nằm ở `~/.config/zealakit/config.json` (đổi bằng `$ZEALAKIT_CONFIG_DIR`); `zealakit.config.json` trong project ưu tiên khi trùng tên. Ngoài `presets`, file config có thể đặt `defaults` cho mọi lần `create`:
+Preset người dùng nằm ở `~/.config/zealakit/config.json` (đổi bằng `$ZEALAKIT_CONFIG_DIR`), `./zealakit.config.json` và file truyền qua `--config <file>`; file sau ưu tiên hơn. `./zealakit.config.json` không bao giờ tự chạy `install` âm thầm nếu không truyền `--install` hoặc `--config` tường minh. Ngoài `presets`, file config có thể đặt `defaults` cho mọi lần `create`:
 
 ```json
 {
@@ -236,11 +240,11 @@ CLI, các JSON output và `zealakit.json` được khóa bằng contract test + 
 | `hono`               | Server     | Hono + TypeScript                  | `npm run dev`                                        |
 | `stdlib-api`         | Server     | Go HTTP API (stdlib)               | `make run`                                           |
 | `gin-api`            | Server     | Go HTTP API (Gin)                  | `make run`                                           |
+| `stdlib-worker`      | Infra      | Go background worker (stdlib)      | `make run`                                           |
 | `fastapi-api`        | Server     | FastAPI + uv + pytest + ruff       | `uv run uvicorn app.main:app --reload --app-dir src` |
 | `python-worker`      | Infra      | Python asyncio worker (uv)         | `uv run python -m app.main`                          |
-| `stdlib-worker`      | Infra      | Go background worker (stdlib)      | `make run`                                           |
 
-Mọi project Node đều có TypeScript, path alias và tài liệu agent (`.agents/`, `AGENTS.md`). Template Go kèm agent docs và Makefile; recipe Go gồm PostgreSQL (`database/sql` + pgx), MySQL (`database/sql` + go-sql-driver/mysql), MongoDB (Go Driver v2), Redis, `sqlc` và `goose`. Template Python (`fastapi-api`, `python-worker`) dùng `uv`, `pytest`, `ruff`, kiến trúc DDD và tài liệu agent.
+Mọi project Node đều có TypeScript, path alias và tài liệu agent (`.agents/`, `AGENTS.md`, kèm các skill `solid` và `clean-architecture` đã đồng bộ cùng hướng dẫn template không gắn cứng phiên bản và giữ nguyên kiến trúc DDD). Template Go kèm agent docs và Makefile; recipe Go gồm PostgreSQL (`database/sql` + pgx), MySQL (`database/sql` + go-sql-driver/mysql), MongoDB (Go Driver v2), Redis, `sqlc` và `goose`. Template Python (`fastapi-api`, `python-worker`) dùng `uv`, `pytest`, `ruff`, kiến trúc DDD và tài liệu agent.
 
 ---
 
@@ -250,53 +254,53 @@ Mỗi nhóm độc quyền (linter, state, UI kit, HTTP client, ORM, …) chỉ 
 
 Ngoại lệ:
 
-- **`storybook`** — có thể dùng kèm UI kit
+- **`storybook`**, **`vitest`**, **`tanstack-query`**, **`docker`**, **`docker-go`**, **`goose`**, **`redis`**, **`alembic`**, **`postgres-python`**, **`docker-python`** — không độc quyền; có thể dùng kèm bất kỳ recipe tương thích nào (`tanstack-query` cũng dùng chung được với Ky/Axios)
 - **`client-shared-pieces`** — tự thêm trên Vite, Astro, Next và Nuxt
 
-| Recipe                  | Nhóm           | Template                                | Nội dung                                                   |
-| ----------------------- | -------------- | --------------------------------------- | ---------------------------------------------------------- |
-| `oxc`                   | Linter         | Tất cả                                  | Oxlint + Oxfmt (lint + format nhanh)                       |
-| `biome`                 | Linter         | Tất cả                                  | Script lint + format                                       |
-| `eslint`                | Linter         | Tất cả                                  | ESLint flat config                                         |
-| `zustand`               | State          | Vite React, Astro, Next                 | Ví dụ store Zustand                                        |
-| `pinia`                 | State          | Vite Vue, Nuxt                          | Ví dụ store Pinia                                          |
-| `nanostores`            | State          | Vite, Astro, Next, Nuxt                 | Ví dụ Nanostores                                           |
-| `hookform-zod`          | Forms          | Vite React, Astro, Next                 | React Hook Form + Zod                                      |
-| `vee-validate-zod`      | Forms          | Vite Vue, Nuxt                          | VeeValidate + Zod                                          |
-| `kyjs`                  | HTTP           | Vite, Astro, Next, Nuxt                 | Client Ky                                                  |
-| `axios`                 | HTTP           | Vite, Astro, Next, Nuxt                 | Client Axios                                               |
-| `antd`                  | UI             | Vite React, Astro, Next                 | Ant Design                                                 |
-| `mui`                   | UI             | Vite React, Astro, Next                 | MUI                                                        |
-| `shadcn-ui`             | UI             | Vite React, Astro, Next                 | Tailwind + shadcn/ui                                       |
-| `shadcn-vue`            | UI             | Vite Vue, Nuxt                          | Tailwind + shadcn-vue                                      |
-| `nuxt-ui`               | UI             | Vite Vue, Nuxt                          | Tailwind + Nuxt UI                                         |
-| `storybook`             | Docs / testing | Vite, Astro, Next, Nuxt                 | Config + script Storybook                                  |
-| `docs`                  | Tài liệu       | Tất cả template Node                    | Quy trình README cho agent + `docs:check`                  |
-| `docs-go`               | Tài liệu       | Template Go                             | Quy trình README cho agent (skill `repo-docs`)             |
-| `docs-python`           | Tài liệu       | Template Python                         | Quy trình README cho agent (skill `repo-docs`)             |
-| `vitest`                | Testing        | Vite, Astro, Next, Nuxt                 | Vitest + Testing Library, sample test                      |
-| `tanstack-query`        | Data fetching  | Vite React/Vue/Svelte, Next, Nuxt       | Query provider + example hook                              |
-| `better-auth`           | Auth           | Next, Nuxt, Hono, Astro hybrid          | Better Auth server + client + route handler                |
-| `nest-auth`             | Auth           | Nest                                    | JWT login endpoint + bearer-token guard                    |
-| `github-actions`        | CI             | All Node templates                      | CI workflow from your other recipes                        |
-| `docker`                | Infrastructure | Nest, Hono, Next, Nuxt                  | Dockerfile + compose (+ db service with an ORM)            |
-| `type-orm`              | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid    | TypeORM + skill agent                                      |
-| `mikro-orm`             | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid    | MikroORM + skill agent                                     |
-| `drizzle-orm`           | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid    | Drizzle + script drizzle-kit                               |
-| `prisma`                | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid    | Prisma schema + migrate                                    |
-| `postgres`              | Database       | Template Go                             | `database/sql` + driver pgx                                |
-| `mysql`                 | Database       | Template Go                             | `database/sql` + driver MySQL                              |
-| `mongodb`               | Database       | Template Go                             | MongoDB Go Driver v2                                       |
-| `docker-go`             | Infrastructure | Go templates                            | Dockerfile + compose (+ db service with a database recipe) |
-| `sqlalchemy`            | ORM            | FastAPI                                 | SQLAlchemy 2 + repository adapter                          |
-| `alembic`               | Migrations     | FastAPI (needs `sqlalchemy`)            | Alembic config + first migration                           |
-| `postgres-python`       | Infrastructure | Python templates                        | psycopg 3 + `DATABASE_URL`                                 |
-| `docker-python`         | Infrastructure | Python templates                        | uv Dockerfile + compose                                    |
-| `github-actions-python` | CI             | Python templates                        | `uv sync`, ruff, pytest workflow                           |
-| `github-actions-go`     | CI             | Go templates                            | `go vet` / `go test` / `go build` workflow                 |
-| `goose`                 | Migrations     | Go templates (needs `postgres`/`mysql`) | Embedded SQL migrations + `cmd/migrate`                    |
-| `sqlc`                  | ORM            | Go templates (needs `postgres`/`mysql`) | `sqlc.yaml` + example queries                              |
-| `redis`                 | Infrastructure | Go templates                            | go-redis client + `REDIS_URL`                              |
+| Recipe                  | Nhóm           | Template                             | Nội dung                                                   |
+| ----------------------- | -------------- | ------------------------------------ | ---------------------------------------------------------- |
+| `oxc`                   | Linter         | Tất cả template Node                 | Oxlint + Oxfmt (lint + format nhanh)                       |
+| `biome`                 | Linter         | Tất cả template Node                 | Script lint + format                                       |
+| `eslint`                | Linter         | Tất cả template Node                 | ESLint flat config                                         |
+| `zustand`               | State          | Vite React, Astro, Next              | Ví dụ store Zustand                                        |
+| `pinia`                 | State          | Vite Vue, Nuxt                       | Ví dụ store Pinia                                          |
+| `nanostores`            | State          | Vite, Astro, Next, Nuxt              | Ví dụ Nanostores                                           |
+| `hookform-zod`          | Forms          | Vite React, Astro, Next              | React Hook Form + Zod                                      |
+| `vee-validate-zod`      | Forms          | Vite Vue, Nuxt                       | VeeValidate + Zod                                          |
+| `kyjs`                  | HTTP           | Vite, Astro, Next, Nuxt              | Client Ky                                                  |
+| `axios`                 | HTTP           | Vite, Astro, Next, Nuxt              | Client Axios                                               |
+| `antd`                  | UI             | Vite React, Astro, Next              | Ant Design                                                 |
+| `mui`                   | UI             | Vite React, Astro, Next              | MUI                                                        |
+| `shadcn-ui`             | UI             | Vite React, Astro, Next              | Tailwind + shadcn/ui                                       |
+| `shadcn-vue`            | UI             | Vite Vue, Nuxt                       | Tailwind + shadcn-vue                                      |
+| `nuxt-ui`               | UI             | Vite Vue, Nuxt                       | Tailwind + Nuxt UI                                         |
+| `storybook`             | Docs / testing | Vite, Astro, Next, Nuxt              | Config + script Storybook                                  |
+| `docs`                  | Tài liệu       | Tất cả template Node                 | Quy trình README cho agent + `docs:check`                  |
+| `docs-go`               | Tài liệu       | Template Go                          | Quy trình README cho agent (skill `repo-docs`)             |
+| `docs-python`           | Tài liệu       | Template Python                      | Quy trình README cho agent (skill `repo-docs`)             |
+| `vitest`                | Testing        | Vite, Astro, Next, Nuxt              | Vitest + Testing Library, test mẫu                         |
+| `tanstack-query`        | Data fetching  | Vite React/Vue/Svelte, Next, Nuxt    | Query provider + hook mẫu                                  |
+| `better-auth`           | Auth           | Next, Nuxt, Hono, Astro hybrid       | Better Auth server + client + route handler                |
+| `nest-auth`             | Auth           | Nest                                 | Endpoint đăng nhập JWT + bearer-token guard                |
+| `github-actions`        | CI             | Tất cả template Node                 | Workflow CI theo các recipe đã chọn                        |
+| `docker`                | Hạ tầng        | Nest, Hono, Next, Nuxt               | Dockerfile + compose (+ service DB khi có ORM)             |
+| `type-orm`              | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid | TypeORM + skill agent                                      |
+| `mikro-orm`             | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid | MikroORM + skill agent                                     |
+| `drizzle-orm`           | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid | Drizzle + script drizzle-kit                               |
+| `prisma`                | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid | Prisma schema + migrate                                    |
+| `postgres`              | Database       | Template Go                          | `database/sql` + driver pgx                                |
+| `mysql`                 | Database       | Template Go                          | `database/sql` + driver MySQL                              |
+| `mongodb`               | Database       | Template Go                          | MongoDB Go Driver v2                                       |
+| `docker-go`             | Hạ tầng        | Template Go                          | Dockerfile + compose (+ service DB khi có recipe database) |
+| `sqlalchemy`            | ORM            | FastAPI                              | SQLAlchemy 2 + repository adapter                          |
+| `alembic`               | Migrations     | FastAPI (cần `sqlalchemy`)           | Cấu hình Alembic + migration đầu tiên                      |
+| `postgres-python`       | Hạ tầng        | Template Python                      | psycopg 3 + `DATABASE_URL`                                 |
+| `docker-python`         | Hạ tầng        | Template Python                      | uv Dockerfile + compose                                    |
+| `github-actions-python` | CI             | Template Python                      | Workflow `uv sync`, ruff, pytest                           |
+| `github-actions-go`     | CI             | Template Go                          | Workflow `go vet` / `go test` / `go build`                 |
+| `goose`                 | Migrations     | Template Go (cần `postgres`/`mysql`) | Embedded SQL migrations + `cmd/migrate`                    |
+| `sqlc`                  | ORM            | Template Go (cần `postgres`/`mysql`) | `sqlc.yaml` + query mẫu                                    |
+| `redis`                 | Hạ tầng        | Template Go                          | Client go-redis + `REDIS_URL`                              |
 
 Recipe ORM không gắn cứng driver. Sau khi scaffold, cài driver DB (`pg`, `mysql2`, …) và làm theo skill trong `.agents/skills/<orm>/`.
 
@@ -363,7 +367,7 @@ npm install && npm run dev
 ## FAQ
 
 **Zealakit có tự cài dependency không?**  
-Không. Tool chỉ ghi file; bạn tự `install` bằng package manager của mình.
+Mặc định là không. Ở chế độ tương tác CLI sẽ hỏi trước khi chạy install; với `-y` hoặc `--json` thì bỏ qua trừ khi truyền `--install` tường minh.
 
 **Có chọn hai linter / state / UI kit được không?**  
 Không — các nhóm đó độc quyền. Storybook là ngoại lệ.

@@ -1,7 +1,7 @@
 # Business Requirements Document (BRD): Zealakit AI-Agent-First Repositioning & Structure Compliance
 
-**Document status:** Draft for implementation  
-**Repository:** `zealakit` (`/Users/huynguyen/Workplace/z-projects/zealakit`)  
+**Document status:** Implemented / Historical (`1.0.0-beta.6` on `feat/ai-agent-compliance-pivot`)  
+**Repository:** `zealakit` (root workspace)  
 **Baseline commit:** `10087ce` (`chore/manual-ci-review-and-docs`)  
 **Target milestones:** `1.0.0-beta.6` (pivot + compliance engine + P0/P1 hardening) → `1.0.0` (stable contract)  
 **Date:** 2026-12-08
@@ -45,7 +45,7 @@ Reposition Zealakit as an **AI-Agent-First Project Scaffolder & Structure Compli
 - **Journey:**
   1. **Inspect:** Reads `zealakit.json` (if modifying an existing project) or queries `list_templates` / `list_recipes` (MCP) or `zealakit info --json` (CLI) to identify valid template IDs, recipe IDs, incompatibilities, and `dependsOn` chains.
   2. **Plan (mandatory dry-run):** Runs `plan` (MCP) or `zealakit create ... --dry-run --json` / `zealakit add ... --dry-run --json` and inspects `blockers`, `warnings`, `files`, `packageChanges`, and `changes` (`conflict` diffs).
-  3. **Gate & Execute:** Proceeds to `create` (with `confirm: true`) or `add` (with `dryRun: false`) only when `blockers` is empty and user intent is confirmed. Never passes `--trust-external` or `--overwrite` without explicit user approval.
+  3. **Gate & Execute:** Proceeds to `create` (with `confirm: true`) or `add` (with `dryRun: false`) only when `blockers` is empty and user intent is confirmed. Never passes `--trust-external` or `--overwrite-files` without explicit user approval.
   4. **Verify:** Runs `check` (MCP) or `zealakit check --json` (plus `outdated --json` on existing projects) to verify layout, agent docs, `.cursor` symlink, recipe files, manifest alignment, and `.env` keys.
   5. **Targeted Remediate:** Runs `zealakit check --fix --json` (or MCP `check` with `fix: true`) for `autoFixable: true` items, or applies `fixHint` edits at `path`, then re-runs `check --json`.
   6. **Stop:** Halts after max 2 remediation loops, on unresolved `blockers`, on dirty git tree blocking `add`, or on user-edited file conflicts requiring human choice.
@@ -115,7 +115,7 @@ Reposition Zealakit as an **AI-Agent-First Project Scaffolder & Structure Compli
   - _Acceptance Criteria:_ Running `zealakit create --discover` exits with `ExitCode.USAGE` (`2`) pointing to `zealakit create`; all non-discovery `create` unit, scaffold, and `create --json` contract tests pass.
 
 - **FR-02 (`P0`) — Incremental `add` & Multi-App `stack` Scaffolding:**
-  - `zealakit add <recipes...>` computes diffs against a clean baseline + target stage, preserves user-edited files by default (emitting unified diffs), supports `--overwrite` (with backups), `--dry-run`, `--json`, `--force` (dirty git tree), and `--app <name>` for stack workspaces.
+  - `zealakit add <recipes...>` computes diffs against a clean baseline + target stage, preserves user-edited files by default (emitting unified diffs), supports `--overwrite-files` (with backups), `--dry-run`, `--json`, `--force` (dirty git tree), and `--app <name>` for stack workspaces.
   - `zealakit create <name> --stack <spec>` generates multi-app workspaces with root `zealakit.json` (`schemaVersion: 2`).
   - _Acceptance Criteria:_ `create --stack ... --json` inherits resolved config defaults and `yes: true`, writing valid JSON per `schema/stack-result.schema.json`; `applyAddPlan` wraps rollback restores in `try/catch` so partial restore failures never mask original errors.
 

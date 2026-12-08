@@ -32,7 +32,7 @@ const zealakit = createZealakit({
 ```
 
 - Duplicate or unknown ecosystem ids throw before any registration side effect.
-- Official `register*` functions are idempotent; creating multiple instances does not duplicate registry entries.
+- Each `createZealakit()` call creates an isolated `Registry` instance (scoped via `AsyncLocalStorage`) so multiple instances with different ecosystems never leak state across each other.
 
 ## Metadata
 
@@ -89,7 +89,6 @@ No exit codes are used by the programmatic API.
 const plan = zealakit.project.planAdd("./my-app", ["zustand"]); // read-only
 if (plan.blockers.length === 0) zealakit.project.applyAdd(plan); // conflicts are kept
 const checkReport = zealakit.project.check("./my-app", { strict: false, fix: false }); // ProjectCheckReport
-const doctorReport = await zealakit.project.doctor("./my-app"); // toolchain + project health
 const outdated = zealakit.project.outdated("./my-app");
 ```
 
