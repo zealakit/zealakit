@@ -14,11 +14,11 @@ Options:
                              stdlib-worker
   -w, --with <recipes>       Recipes to apply, comma-separated (e.g. biome).
                              Available: oxc, biome, eslint, zustand, pinia,
-                             nanostores, client-shared-pieces, hookform-zod,
-                             vee-validate-zod, kyjs, axios, tanstack-query,
-                             antd, mui, shadcn-ui, nuxt-ui, shadcn-vue,
-                             tailwindcss, unocss, sass, storybook, vitest,
-                             docker, docs, better-auth, nest-auth,
+                             nanostores, client-shared-pieces, lodash,
+                             hookform-zod, vee-validate-zod, kyjs, axios,
+                             tanstack-query, antd, mui, shadcn-ui, nuxt-ui,
+                             shadcn-vue, tailwindcss, unocss, sass, storybook,
+                             vitest, docker, docs, better-auth, nest-auth,
                              github-actions, type-orm, mikro-orm, drizzle-orm,
                              prisma, zealakit-headless-kit, zealakit-ui-engine,
                              zealakit-overlay, zealakit-notice,

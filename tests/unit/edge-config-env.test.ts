@@ -75,4 +75,19 @@ describe("Domain F — Config Permissions & Environment Isolation", () => {
       /"defaults" must be an object/,
     );
   });
+
+  it("rejects __proto__ / prototype-polluting keys and cannot bypass allowCwdInstall: false", () => {
+    const dir = freshDir("proto-bypass");
+    fs.writeFileSync(
+      path.join(dir, "zealakit.config.json"),
+      '{"defaults":{"__proto__":{"install":true,"git":true}}}',
+    );
+    assert.throws(
+      () =>
+        loadConfigDefaults(dir, { ZEALAKIT_CONFIG_DIR: freshDir("empty-cfg") }, undefined, {
+          allowCwdInstall: false,
+        }),
+      /forbidden key "__proto__"/,
+    );
+  });
 });

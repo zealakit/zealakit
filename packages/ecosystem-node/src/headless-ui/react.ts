@@ -1,10 +1,9 @@
-import { getHeadlessClasses, type HeadlessCssMode, stylesheetFilename } from "./styles.js";
-
-function cxHelper(): string {
-  return `function joinClasses(...parts: Array<string | undefined | false | null>): string {
-  return parts.filter(Boolean).join(" ");
-}`;
-}
+import {
+  getHeadlessClasses,
+  type HeadlessCssMode,
+  renderCnHelper,
+  stylesheetFilename,
+} from "./styles.js";
 
 export function renderReactHeadlessFiles(
   mode: HeadlessCssMode,
@@ -16,9 +15,12 @@ export function renderReactHeadlessFiles(
   const styleImport = sheet ? `import "./${sheet}";\n` : "";
 
   return {
-    "button.tsx": `${clientDirective}${styleImport}import type { ButtonHTMLAttributes } from "react";
+    "cn.ts": renderCnHelper(mode),
 
-${cxHelper()}
+    "button.tsx":
+      mode === "sass"
+        ? `${clientDirective}${styleImport}import { cn } from "./cn";
+import type { ButtonHTMLAttributes } from "react";
 
 export type ButtonVariant = "default" | "outline" | "ghost" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -26,19 +28,6 @@ export type ButtonSize = "sm" | "md" | "lg";
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
-};
-
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  default: "${c.buttonDefault}",
-  outline: "${c.buttonOutline}",
-  ghost: "${c.buttonGhost}",
-  destructive: "${c.buttonDestructive}",
-};
-
-const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "${c.buttonSm}",
-  md: "${c.buttonMd}",
-  lg: "${c.buttonLg}",
 };
 
 export function Button({
@@ -51,27 +40,65 @@ export function Button({
   return (
     <button
       type={type}
-      className={joinClasses("${c.buttonBase}", VARIANT_CLASSES[variant], SIZE_CLASSES[size], className)}
+      className={cn("zk-button", \`zk-button--\${variant}\`, \`zk-button--\${size}\`, className)}
       {...props}
     />
   );
 }
+`
+        : `${clientDirective}${styleImport}import { cva, type VariantProps } from "class-variance-authority";
+import type { ButtonHTMLAttributes } from "react";
+import { cn } from "./cn";
+
+export const buttonVariants = cva("${c.buttonBase}", {
+  variants: {
+    variant: {
+      default: "${c.buttonDefault}",
+      outline: "${c.buttonOutline}",
+      ghost: "${c.buttonGhost}",
+      destructive: "${c.buttonDestructive}",
+    },
+    size: {
+      sm: "${c.buttonSm}",
+      md: "${c.buttonMd}",
+      lg: "${c.buttonLg}",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+    size: "md",
+  },
+});
+
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
+export type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>;
+
+export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
+  VariantProps<typeof buttonVariants>;
+
+export function Button({
+  type = "button",
+  variant,
+  size,
+  className,
+  ...props
+}: ButtonProps) {
+  return <button type={type} className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+}
 `,
 
-    "input.tsx": `${clientDirective}${styleImport}import type { InputHTMLAttributes } from "react";
-
-${cxHelper()}
+    "input.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import type { InputHTMLAttributes } from "react";
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement>;
 
 export function Input({ className, ...props }: InputProps) {
-  return <input className={joinClasses("${c.input}", className)} {...props} />;
+  return <input className={cn("${c.input}", className)} {...props} />;
 }
 `,
 
-    "checkbox.tsx": `${clientDirective}${styleImport}import type { InputHTMLAttributes, ReactNode } from "react";
-
-${cxHelper()}
+    "checkbox.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   label?: ReactNode;
@@ -79,7 +106,7 @@ export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> 
 
 export function Checkbox({ label, className, ...props }: CheckboxProps) {
   return (
-    <label className={joinClasses("${c.checkboxLabel}", className)}>
+    <label className={cn("${c.checkboxLabel}", className)}>
       <input type="checkbox" className="${c.checkboxInput}" {...props} />
       {label ? <span>{label}</span> : null}
     </label>
@@ -87,17 +114,30 @@ export function Checkbox({ label, className, ...props }: CheckboxProps) {
 }
 `,
 
-    "radio-group.tsx": `${clientDirective}${styleImport}import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+    "radio-group.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
+  createContext,
+  useContext,
+  useId,
+  type HTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from "react";
 
-${cxHelper()}
+type RadioGroupContextValue = {
+  name: string;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+};
 
-export type RadioGroupProps = {
+const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+
+export type RadioGroupProps = HTMLAttributes<HTMLDivElement> & {
   name?: string;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
-  className?: string;
-  children?: ReactNode;
 };
 
 export type RadioGroupItemProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
@@ -106,28 +146,71 @@ export type RadioGroupItemProps = Omit<InputHTMLAttributes<HTMLInputElement>, "t
 
 export function RadioGroup({
   name,
+  value,
+  defaultValue,
+  onValueChange,
   className,
   children,
+  ...props
 }: RadioGroupProps) {
   const generatedName = useId();
+  const groupName = name ?? generatedName;
   return (
-    <div role="radiogroup" data-name={name ?? generatedName} className={joinClasses("${c.radioGroup}", className)}>
-      {children}
-    </div>
+    <RadioGroupContext.Provider value={{ name: groupName, value, defaultValue, onValueChange }}>
+      <div role="radiogroup" className={cn("${c.radioGroup}", className)} {...props}>
+        {children}
+      </div>
+    </RadioGroupContext.Provider>
   );
 }
 
-export function RadioGroupItem({ label, className, ...props }: RadioGroupItemProps) {
+export function RadioGroupItem({
+  label,
+  className,
+  name,
+  value,
+  checked,
+  defaultChecked,
+  onChange,
+  ...props
+}: RadioGroupItemProps) {
+  const group = useContext(RadioGroupContext);
+  const resolvedName = name ?? group?.name;
+  const resolvedChecked =
+    checked !== undefined
+      ? checked
+      : group?.value !== undefined
+        ? group.value === String(value ?? "")
+        : undefined;
+  const resolvedDefaultChecked =
+    resolvedChecked === undefined && defaultChecked === undefined && group?.defaultValue !== undefined
+      ? group.defaultValue === String(value ?? "")
+      : defaultChecked;
   return (
-    <label className={joinClasses("${c.radioItem}", className)}>
-      <input type="radio" className="${c.radioInput}" {...props} />
+    <label className={cn("${c.radioItem}", className)}>
+      <input
+        type="radio"
+        name={resolvedName}
+        value={value}
+        checked={resolvedChecked}
+        defaultChecked={resolvedDefaultChecked}
+        onChange={(event) => {
+          onChange?.(event);
+          if (event.target.checked && group?.onValueChange) {
+            group.onValueChange(event.target.value);
+          }
+        }}
+        className="${c.radioInput}"
+        {...props}
+      />
       {label ? <span>{label}</span> : null}
     </label>
   );
 }
 `,
 
-    "overlay.tsx": `${clientDirective}${styleImport}import {
+    "overlay.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
   ContextMenu,
   ContextMenuContent as PrimitiveContextMenuContent,
   type ContextMenuContentProps,
@@ -162,17 +245,15 @@ export function RadioGroupItem({ label, className, ...props }: RadioGroupItemPro
 } from "@zealakit/overlay-react";
 import { X } from "lucide-react";
 
-${cxHelper()}
-
 export function DialogBackdrop({ className, ...props }: DialogBackdropProps) {
-  return <PrimitiveDialogBackdrop className={joinClasses("${c.backdrop}", className)} {...props} />;
+  return <PrimitiveDialogBackdrop className={cn("${c.backdrop}", className)} {...props} />;
 }
 
 export function DialogContent({ className, children, ...props }: DialogContentProps) {
   return (
     <DialogPortal>
       <DialogBackdrop />
-      <PrimitiveDialogContent className={joinClasses("${c.dialogContent}", className)} {...props}>
+      <PrimitiveDialogContent className={cn("${c.dialogContent}", className)} {...props}>
         {children}
         <DialogClose aria-label="Close" className="${c.dialogClose}">
           <X className="${c.iconSm}" aria-hidden="true" />
@@ -183,40 +264,40 @@ export function DialogContent({ className, children, ...props }: DialogContentPr
 }
 
 export function DialogHeader({ className, ...props }: DialogHeaderProps) {
-  return <PrimitiveDialogHeader className={joinClasses("${c.dialogHeader}", className)} {...props} />;
+  return <PrimitiveDialogHeader className={cn("${c.dialogHeader}", className)} {...props} />;
 }
 
 export function DialogTitle({ className, ...props }: DialogTitleProps) {
-  return <PrimitiveDialogTitle className={joinClasses("${c.dialogTitle}", className)} {...props} />;
+  return <PrimitiveDialogTitle className={cn("${c.dialogTitle}", className)} {...props} />;
 }
 
 export function DialogDescription({ className, ...props }: DialogDescriptionProps) {
   return (
     <PrimitiveDialogDescription
-      className={joinClasses("${c.dialogDescription}", className)}
+      className={cn("${c.dialogDescription}", className)}
       {...props}
     />
   );
 }
 
 export function DialogFooter({ className, ...props }: DialogFooterProps) {
-  return <PrimitiveDialogFooter className={joinClasses("${c.dialogFooter}", className)} {...props} />;
+  return <PrimitiveDialogFooter className={cn("${c.dialogFooter}", className)} {...props} />;
 }
 
 export function PopoverContent({ className, ...props }: PopoverContentProps) {
-  return <PrimitivePopoverContent className={joinClasses("${c.popoverContent}", className)} {...props} />;
+  return <PrimitivePopoverContent className={cn("${c.popoverContent}", className)} {...props} />;
 }
 
 export function TooltipContent({ className, ...props }: TooltipContentProps) {
-  return <PrimitiveTooltipContent className={joinClasses("${c.tooltipContent}", className)} {...props} />;
+  return <PrimitiveTooltipContent className={cn("${c.tooltipContent}", className)} {...props} />;
 }
 
 export function ContextMenuContent({ className, ...props }: ContextMenuContentProps) {
-  return <PrimitiveContextMenuContent className={joinClasses("${c.menuContent}", className)} {...props} />;
+  return <PrimitiveContextMenuContent className={cn("${c.menuContent}", className)} {...props} />;
 }
 
 export function ContextMenuItem({ className, ...props }: ContextMenuItemProps) {
-  return <PrimitiveContextMenuItem className={joinClasses("${c.menuItem}", className)} {...props} />;
+  return <PrimitiveContextMenuItem className={cn("${c.menuItem}", className)} {...props} />;
 }
 
 export {
@@ -234,7 +315,8 @@ export {
 };
 `,
 
-    "notice.tsx": `${clientDirective}${styleImport}import {
+    "notice.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
   AlertClose as PrimitiveAlertClose,
   type AlertCloseProps,
   AlertDescription as PrimitiveAlertDescription,
@@ -258,12 +340,10 @@ export {
 } from "@zealakit/notice-react";
 import { Info, X } from "lucide-react";
 
-${cxHelper()}
-
 // Alert and Toast stay decoupled from @zealakit/overlay.
 export function Alert({ className, children, ...props }: AlertRootProps) {
   return (
-    <PrimitiveAlertRoot className={joinClasses("${c.alert}", className)} {...props}>
+    <PrimitiveAlertRoot className={cn("${c.alert}", className)} {...props}>
       <Info className="${c.iconSm}" aria-hidden="true" />
       <div>{children}</div>
     </PrimitiveAlertRoot>
@@ -271,13 +351,13 @@ export function Alert({ className, children, ...props }: AlertRootProps) {
 }
 
 export function AlertTitle({ className, ...props }: AlertTitleProps) {
-  return <PrimitiveAlertTitle className={joinClasses("${c.alertTitle}", className)} {...props} />;
+  return <PrimitiveAlertTitle className={cn("${c.alertTitle}", className)} {...props} />;
 }
 
 export function AlertDescription({ className, ...props }: AlertDescriptionProps) {
   return (
     <PrimitiveAlertDescription
-      className={joinClasses("${c.alertDescription}", className)}
+      className={cn("${c.alertDescription}", className)}
       {...props}
     />
   );
@@ -287,7 +367,7 @@ export function AlertClose({ className, children, ...props }: AlertCloseProps) {
   return (
     <PrimitiveAlertClose
       aria-label="Dismiss alert"
-      className={joinClasses("${c.alertClose}", className)}
+      className={cn("${c.alertClose}", className)}
       {...props}
     >
       {children ?? <X className="${c.iconSm}" aria-hidden="true" />}
@@ -296,21 +376,21 @@ export function AlertClose({ className, children, ...props }: AlertCloseProps) {
 }
 
 export function ToastRegion({ className, ...props }: ToastRegionProps) {
-  return <PrimitiveToastRegion className={joinClasses("${c.toastRegion}", className)} {...props} />;
+  return <PrimitiveToastRegion className={cn("${c.toastRegion}", className)} {...props} />;
 }
 
 export function ToastRoot({ className, ...props }: ToastRootProps) {
-  return <PrimitiveToastRoot className={joinClasses("${c.toastRoot}", className)} {...props} />;
+  return <PrimitiveToastRoot className={cn("${c.toastRoot}", className)} {...props} />;
 }
 
 export function ToastTitle({ className, ...props }: ToastTitleProps) {
-  return <PrimitiveToastTitle className={joinClasses("${c.toastTitle}", className)} {...props} />;
+  return <PrimitiveToastTitle className={cn("${c.toastTitle}", className)} {...props} />;
 }
 
 export function ToastDescription({ className, ...props }: ToastDescriptionProps) {
   return (
     <PrimitiveToastDescription
-      className={joinClasses("${c.toastDescription}", className)}
+      className={cn("${c.toastDescription}", className)}
       {...props}
     />
   );
@@ -320,7 +400,7 @@ export function ToastClose({ className, children, ...props }: ToastCloseProps) {
   return (
     <PrimitiveToastClose
       aria-label="Dismiss notification"
-      className={joinClasses("${c.toastClose}", className)}
+      className={cn("${c.toastClose}", className)}
       {...props}
     >
       {children ?? <X className="${c.iconSm}" aria-hidden="true" />}
@@ -331,11 +411,10 @@ export function ToastClose({ className, children, ...props }: ToastCloseProps) {
 export { toast, useToasts };
 `,
 
-    "native-select.tsx": `${clientDirective}${styleImport}import { NativeSelect, type NativeSelectRootProps } from "@zealakit/omniselect-react/native";
+    "native-select.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import { NativeSelect, type NativeSelectRootProps } from "@zealakit/omniselect-react/native";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
-
-${cxHelper()}
 
 // NativeSelect stays separate from the custom Select entrypoint.
 export type NativeSelectProps<T = unknown> = NativeSelectRootProps<T> & {
@@ -349,7 +428,7 @@ export function NativeSelectField<T = unknown>({
   ...props
 }: NativeSelectProps<T>) {
   return (
-    <div className={joinClasses("${c.nativeSelectRoot}", className)}>
+    <div className={cn("${c.nativeSelectRoot}", className)}>
       <NativeSelect.Root {...props}>
         <NativeSelect.Control className="${c.nativeSelectControl}">{children}</NativeSelect.Control>
         <NativeSelect.Indicator className="${c.nativeSelectIndicator}">
@@ -365,11 +444,10 @@ export const NativeSelectOptionGroup = NativeSelect.OptionGroup;
 export const NativeSelectLabel = NativeSelect.Label;
 `,
 
-    "select.tsx": `${clientDirective}${styleImport}import { Select, type SelectRootProps } from "@zealakit/omniselect-react/select";
+    "select.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import { Select, type SelectRootProps } from "@zealakit/omniselect-react/select";
 import { Check, ChevronDown } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
-
-${cxHelper()}
 
 export function SelectRoot<T = unknown>(props: SelectRootProps<T>) {
   return <Select.Root {...props} />;
@@ -381,7 +459,7 @@ export function SelectTrigger({
   ...props
 }: ComponentPropsWithoutRef<typeof Select.Trigger>) {
   return (
-    <Select.Trigger className={joinClasses("${c.selectTrigger}", className)} {...props}>
+    <Select.Trigger className={cn("${c.selectTrigger}", className)} {...props}>
       {children}
       <Select.Indicator>
         <ChevronDown className="${c.iconSm}" aria-hidden="true" />
@@ -396,7 +474,7 @@ export function SelectContent({
   ...props
 }: ComponentPropsWithoutRef<typeof Select.Popover>) {
   return (
-    <Select.Popover className={joinClasses("${c.selectPopover}", className)} {...props}>
+    <Select.Popover className={cn("${c.selectPopover}", className)} {...props}>
       <Select.List>{children}</Select.List>
     </Select.Popover>
   );
@@ -408,7 +486,7 @@ export function SelectItem({
   ...props
 }: ComponentPropsWithoutRef<typeof Select.Item>) {
   return (
-    <Select.Item className={joinClasses("${c.selectItem}", className)} {...props}>
+    <Select.Item className={cn("${c.selectItem}", className)} {...props}>
       <span>{children}</span>
       <Select.ItemIndicator>
         <Check className="${c.iconSm}" aria-hidden="true" />
@@ -421,7 +499,7 @@ export function SelectEmpty({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof Select.Empty>) {
-  return <Select.Empty className={joinClasses("${c.selectEmpty}", className)} {...props} />;
+  return <Select.Empty className={cn("${c.selectEmpty}", className)} {...props} />;
 }
 
 export const SelectValue = Select.Value;
@@ -430,7 +508,8 @@ export const SelectGroup = Select.Group;
 export const SelectGroupLabel = Select.GroupLabel;
 `,
 
-    "disclosure.tsx": `${clientDirective}${styleImport}import {
+    "disclosure.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
   Accordion as PrimitiveAccordion,
   AccordionContent as PrimitiveAccordionContent,
   type AccordionContentProps,
@@ -447,20 +526,18 @@ export const SelectGroupLabel = Select.GroupLabel;
 } from "@zealakit/disclosure-react";
 import { ChevronDown } from "lucide-react";
 
-${cxHelper()}
-
 export function Accordion({ className, ...props }: AccordionProps) {
-  return <PrimitiveAccordion className={joinClasses("${c.accordion}", className)} {...props} />;
+  return <PrimitiveAccordion className={cn("${c.accordion}", className)} {...props} />;
 }
 
 export function AccordionItem({ className, ...props }: AccordionItemProps) {
-  return <PrimitiveAccordionItem className={joinClasses("${c.accordionItem}", className)} {...props} />;
+  return <PrimitiveAccordionItem className={cn("${c.accordionItem}", className)} {...props} />;
 }
 
 export function AccordionTrigger({ className, children, ...props }: AccordionTriggerProps) {
   return (
     <PrimitiveAccordionTrigger
-      className={joinClasses("${c.accordionTrigger}", className)}
+      className={cn("${c.accordionTrigger}", className)}
       {...props}
     >
       <span>{children}</span>
@@ -472,7 +549,7 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
 export function AccordionContent({ className, ...props }: AccordionContentProps) {
   return (
     <PrimitiveAccordionContent
-      className={joinClasses("${c.accordionContent}", className)}
+      className={cn("${c.accordionContent}", className)}
       {...props}
     />
   );
@@ -481,7 +558,7 @@ export function AccordionContent({ className, ...props }: AccordionContentProps)
 export function CollapsibleTrigger({ className, children, ...props }: CollapsibleTriggerProps) {
   return (
     <PrimitiveCollapsibleTrigger
-      className={joinClasses("${c.collapsibleTrigger}", className)}
+      className={cn("${c.collapsibleTrigger}", className)}
       {...props}
     >
       <span>{children}</span>
@@ -493,7 +570,7 @@ export function CollapsibleTrigger({ className, children, ...props }: Collapsibl
 export function CollapsibleContent({ className, ...props }: CollapsibleContentProps) {
   return (
     <PrimitiveCollapsibleContent
-      className={joinClasses("${c.collapsibleContent}", className)}
+      className={cn("${c.collapsibleContent}", className)}
       {...props}
     />
   );
@@ -502,7 +579,8 @@ export function CollapsibleContent({ className, ...props }: CollapsibleContentPr
 export { Collapsible };
 `,
 
-    "treeview.tsx": `${clientDirective}${styleImport}import {
+    "treeview.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
   Tree as PrimitiveTree,
   TreeEmpty as PrimitiveTreeEmpty,
   TreeItem as PrimitiveTreeItem,
@@ -514,12 +592,10 @@ export { Collapsible };
   useTree,
 } from "@zealakit/treeview-react";
 import { ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
-
-${cxHelper()}
+import type { ComponentPropsWithoutRef } from "react";
 
 export function TreeView<T = unknown>({ className, ...props }: TreeProps<T>) {
-  return <PrimitiveTree className={joinClasses("${c.tree}", className)} {...props} />;
+  return <PrimitiveTree className={cn("${c.tree}", className)} {...props} />;
 }
 
 export function TreeItem<T = unknown>({
@@ -529,23 +605,20 @@ export function TreeItem<T = unknown>({
 }: TreeItemProps<T> & { className?: string }) {
   return (
     <PrimitiveTreeItem asChild {...props}>
-      <div className={joinClasses("${c.treeItem}", className)}>{children}</div>
+      <div className={cn("${c.treeItem}", className)}>{children}</div>
     </PrimitiveTreeItem>
   );
 }
 
 export function TreeItemToggle({
+  asChild: _asChild,
   className,
   children,
   ...props
-}: {
-  asChild?: boolean;
-  className?: string;
-  children?: ReactNode;
-}) {
+}: ComponentPropsWithoutRef<typeof PrimitiveTreeItemToggle> & { className?: string }) {
   return (
-    <PrimitiveTreeItemToggle asChild {...props}>
-      <button type="button" className={joinClasses("${c.treeToggle}", className)}>
+    <PrimitiveTreeItemToggle {...props} asChild>
+      <button type="button" aria-label="Toggle item" className={cn("${c.treeToggle}", className)}>
         {children ?? <ChevronRight className="${c.iconChevron}" aria-hidden="true" />}
       </button>
     </PrimitiveTreeItemToggle>
@@ -553,33 +626,27 @@ export function TreeItemToggle({
 }
 
 export function TreeItemLabel({
+  asChild: _asChild,
   className,
   children,
   ...props
-}: {
-  asChild?: boolean;
-  className?: string;
-  children?: ReactNode;
-}) {
+}: ComponentPropsWithoutRef<typeof PrimitiveTreeItemLabel> & { className?: string }) {
   return (
-    <PrimitiveTreeItemLabel asChild {...props}>
-      <span className={joinClasses("${c.treeLabel}", className)}>{children}</span>
+    <PrimitiveTreeItemLabel {...props} asChild>
+      <span className={cn("${c.treeLabel}", className)}>{children}</span>
     </PrimitiveTreeItemLabel>
   );
 }
 
 export function TreeEmpty({
+  asChild: _asChild,
   className,
   children,
   ...props
-}: {
-  asChild?: boolean;
-  className?: string;
-  children?: ReactNode;
-}) {
+}: ComponentPropsWithoutRef<typeof PrimitiveTreeEmpty> & { className?: string }) {
   return (
-    <PrimitiveTreeEmpty asChild {...props}>
-      <div className={joinClasses("${c.treeEmpty}", className)}>{children}</div>
+    <PrimitiveTreeEmpty {...props} asChild>
+      <div className={cn("${c.treeEmpty}", className)}>{children}</div>
     </PrimitiveTreeEmpty>
   );
 }
@@ -587,7 +654,8 @@ export function TreeEmpty({
 export { TreeItems, useTree };
 `,
 
-    "pattern-input.tsx": `${clientDirective}${styleImport}import {
+    "pattern-input.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
   InputOTP,
   InputOTPGroup as PrimitiveInputOTPGroup,
   InputOTPSeparator,
@@ -599,34 +667,33 @@ export { TreeItems, useTree };
 } from "@zealakit/pattern-input-react";
 import type { ComponentPropsWithoutRef } from "react";
 
-${cxHelper()}
-
 export function MaskedInput({ className, ...props }: MaskedInputComponentProps) {
-  return <PrimitiveMaskedInput className={joinClasses("${c.input}", className)} {...props} />;
+  return <PrimitiveMaskedInput className={cn("${c.input}", className)} {...props} />;
 }
 
 export function NumberInput({ className, ...props }: NumberInputComponentProps) {
-  return <PrimitiveNumberInput className={joinClasses("${c.input}", className)} {...props} />;
+  return <PrimitiveNumberInput className={cn("${c.input}", className)} {...props} />;
 }
 
 export function InputOTPGroup({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveInputOTPGroup>) {
-  return <PrimitiveInputOTPGroup className={joinClasses("${c.otpGroup}", className)} {...props} />;
+  return <PrimitiveInputOTPGroup className={cn("${c.otpGroup}", className)} {...props} />;
 }
 
 export function InputOTPSlot({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveInputOTPSlot>) {
-  return <PrimitiveInputOTPSlot className={joinClasses("${c.otpSlot}", className)} {...props} />;
+  return <PrimitiveInputOTPSlot className={cn("${c.otpSlot}", className)} {...props} />;
 }
 
 export { InputOTP, InputOTPSeparator };
 `,
 
-    "calendar.tsx": `${clientDirective}${styleImport}import {
+    "calendar.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
   Calendar as PrimitiveCalendar,
   CalendarCell as PrimitiveCalendarCell,
   CalendarMonthGrid as PrimitiveCalendarMonthGrid,
@@ -647,10 +714,8 @@ export { InputOTP, InputOTPSeparator };
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
-${cxHelper()}
-
 export function Calendar({ className, ...props }: ComponentPropsWithoutRef<typeof PrimitiveCalendar>) {
-  return <PrimitiveCalendar className={joinClasses("${c.calendar}", className)} {...props} />;
+  return <PrimitiveCalendar className={cn("${c.calendar}", className)} {...props} />;
 }
 
 export function CalendarTitle({
@@ -658,7 +723,7 @@ export function CalendarTitle({
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveCalendarTitle>) {
   return (
-    <PrimitiveCalendarTitle className={joinClasses("${c.calendarTitle}", className)} {...props} />
+    <PrimitiveCalendarTitle className={cn("${c.calendarTitle}", className)} {...props} />
   );
 }
 
@@ -670,7 +735,7 @@ export function CalendarPrevButton({
   return (
     <PrimitiveCalendarPrevButton
       aria-label="Previous period"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <ChevronLeft className="${c.iconSm}" aria-hidden="true" />}
@@ -686,7 +751,7 @@ export function CalendarNextButton({
   return (
     <PrimitiveCalendarNextButton
       aria-label="Next period"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <ChevronRight className="${c.iconSm}" aria-hidden="true" />}
@@ -699,7 +764,7 @@ export function CalendarMonthGrid({
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveCalendarMonthGrid>) {
   return (
-    <PrimitiveCalendarMonthGrid className={joinClasses("${c.calendarGrid}", className)} {...props} />
+    <PrimitiveCalendarMonthGrid className={cn("${c.calendarGrid}", className)} {...props} />
   );
 }
 
@@ -708,7 +773,7 @@ export function CalendarCell({
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveCalendarCell>) {
   return (
-    <PrimitiveCalendarCell className={joinClasses("${c.calendarCell}", className)} {...props} />
+    <PrimitiveCalendarCell className={cn("${c.calendarCell}", className)} {...props} />
   );
 }
 
@@ -716,7 +781,7 @@ export function MiniCalendar({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveMiniCalendar>) {
-  return <PrimitiveMiniCalendar className={joinClasses("${c.datePanel}", className)} {...props} />;
+  return <PrimitiveMiniCalendar className={cn("${c.datePanel}", className)} {...props} />;
 }
 
 export function MiniCalendarPrevButton({
@@ -727,7 +792,7 @@ export function MiniCalendarPrevButton({
   return (
     <PrimitiveMiniCalendarPrevButton
       aria-label="Previous month"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <ChevronLeft className="${c.iconSm}" aria-hidden="true" />}
@@ -743,7 +808,7 @@ export function MiniCalendarNextButton({
   return (
     <PrimitiveMiniCalendarNextButton
       aria-label="Next month"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <ChevronRight className="${c.iconSm}" aria-hidden="true" />}
@@ -762,7 +827,8 @@ export {
 };
 `,
 
-    "date-picker.tsx": `${clientDirective}${styleImport}import {
+    "date-picker.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
   DatePicker,
   DatePickerContent as PrimitiveDatePickerContent,
   DatePickerInput as PrimitiveDatePickerInput,
@@ -777,20 +843,18 @@ export {
 import { Calendar as CalendarIcon } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
-${cxHelper()}
-
 export function DatePickerInput({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveDatePickerInput>) {
-  return <PrimitiveDatePickerInput className={joinClasses("${c.dateInput}", className)} {...props} />;
+  return <PrimitiveDatePickerInput className={cn("${c.dateInput}", className)} {...props} />;
 }
 
 export function DatePickerTrigger({ className, children, ...props }: PickerTriggerProps) {
   return (
     <PrimitiveDatePickerTrigger
       aria-label="Open date picker"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <CalendarIcon className="${c.iconSm}" aria-hidden="true" />}
@@ -799,7 +863,7 @@ export function DatePickerTrigger({ className, children, ...props }: PickerTrigg
 }
 
 export function DatePickerContent({ className, ...props }: PickerContentProps) {
-  return <PrimitiveDatePickerContent className={joinClasses("${c.datePanel}", className)} {...props} />;
+  return <PrimitiveDatePickerContent className={cn("${c.datePanel}", className)} {...props} />;
 }
 
 export function DateRangePickerInput({
@@ -807,7 +871,7 @@ export function DateRangePickerInput({
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveDateRangePickerInput>) {
   return (
-    <PrimitiveDateRangePickerInput className={joinClasses("${c.dateInput}", className)} {...props} />
+    <PrimitiveDateRangePickerInput className={cn("${c.dateInput}", className)} {...props} />
   );
 }
 
@@ -815,7 +879,7 @@ export function DateRangePickerTrigger({ className, children, ...props }: Picker
   return (
     <PrimitiveDateRangePickerTrigger
       aria-label="Open date range picker"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <CalendarIcon className="${c.iconSm}" aria-hidden="true" />}
@@ -825,7 +889,7 @@ export function DateRangePickerTrigger({ className, children, ...props }: Picker
 
 export function DateRangePickerContent({ className, ...props }: PickerContentProps) {
   return (
-    <PrimitiveDateRangePickerContent className={joinClasses("${c.datePanel}", className)} {...props} />
+    <PrimitiveDateRangePickerContent className={cn("${c.datePanel}", className)} {...props} />
   );
 }
 
@@ -836,7 +900,8 @@ export const DateRangePickerPanel = DateRangePicker.Panel;
 export { DatePicker, DateRangePicker };
 `,
 
-    "time-picker.tsx": `${clientDirective}${styleImport}import {
+    "time-picker.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
   type PickerContentProps,
   type PickerTriggerProps,
   TimePicker,
@@ -851,20 +916,18 @@ export { DatePicker, DateRangePicker };
 import { Clock } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
-${cxHelper()}
-
 export function TimePickerInput({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveTimePickerInput>) {
-  return <PrimitiveTimePickerInput className={joinClasses("${c.dateInput}", className)} {...props} />;
+  return <PrimitiveTimePickerInput className={cn("${c.dateInput}", className)} {...props} />;
 }
 
 export function TimePickerTrigger({ className, children, ...props }: PickerTriggerProps) {
   return (
     <PrimitiveTimePickerTrigger
       aria-label="Open time picker"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <Clock className="${c.iconSm}" aria-hidden="true" />}
@@ -873,7 +936,7 @@ export function TimePickerTrigger({ className, children, ...props }: PickerTrigg
 }
 
 export function TimePickerContent({ className, ...props }: PickerContentProps) {
-  return <PrimitiveTimePickerContent className={joinClasses("${c.timePanel}", className)} {...props} />;
+  return <PrimitiveTimePickerContent className={cn("${c.timePanel}", className)} {...props} />;
 }
 
 export function TimeRangePickerInput({
@@ -881,7 +944,7 @@ export function TimeRangePickerInput({
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveTimeRangePickerInput>) {
   return (
-    <PrimitiveTimeRangePickerInput className={joinClasses("${c.dateInput}", className)} {...props} />
+    <PrimitiveTimeRangePickerInput className={cn("${c.dateInput}", className)} {...props} />
   );
 }
 
@@ -889,7 +952,7 @@ export function TimeRangePickerTrigger({ className, children, ...props }: Picker
   return (
     <PrimitiveTimeRangePickerTrigger
       aria-label="Open time range picker"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <Clock className="${c.iconSm}" aria-hidden="true" />}
@@ -899,7 +962,7 @@ export function TimeRangePickerTrigger({ className, children, ...props }: Picker
 
 export function TimeRangePickerContent({ className, ...props }: PickerContentProps) {
   return (
-    <PrimitiveTimeRangePickerContent className={joinClasses("${c.timePanel}", className)} {...props} />
+    <PrimitiveTimeRangePickerContent className={cn("${c.timePanel}", className)} {...props} />
   );
 }
 
@@ -910,7 +973,8 @@ export const TimeRangePickerPanel = TimeRangePicker.Panel;
 export { TimePicker, TimeRangePicker };
 `,
 
-    "datetime-picker.tsx": `${clientDirective}${styleImport}import {
+    "datetime-picker.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
   DateTimePicker,
   DateTimePickerContent as PrimitiveDateTimePickerContent,
   DateTimePickerInput as PrimitiveDateTimePickerInput,
@@ -925,14 +989,12 @@ export { TimePicker, TimeRangePicker };
 import { CalendarClock } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 
-${cxHelper()}
-
 export function DateTimePickerInput({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveDateTimePickerInput>) {
   return (
-    <PrimitiveDateTimePickerInput className={joinClasses("${c.dateInput}", className)} {...props} />
+    <PrimitiveDateTimePickerInput className={cn("${c.dateInput}", className)} {...props} />
   );
 }
 
@@ -940,7 +1002,7 @@ export function DateTimePickerTrigger({ className, children, ...props }: PickerT
   return (
     <PrimitiveDateTimePickerTrigger
       aria-label="Open date and time picker"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <CalendarClock className="${c.iconSm}" aria-hidden="true" />}
@@ -950,7 +1012,7 @@ export function DateTimePickerTrigger({ className, children, ...props }: PickerT
 
 export function DateTimePickerContent({ className, ...props }: PickerContentProps) {
   return (
-    <PrimitiveDateTimePickerContent className={joinClasses("${c.datetimePanel}", className)} {...props} />
+    <PrimitiveDateTimePickerContent className={cn("${c.datetimePanel}", className)} {...props} />
   );
 }
 
@@ -960,7 +1022,7 @@ export function DateTimeRangePickerInput({
 }: ComponentPropsWithoutRef<typeof PrimitiveDateTimeRangePickerInput>) {
   return (
     <PrimitiveDateTimeRangePickerInput
-      className={joinClasses("${c.dateInput}", className)}
+      className={cn("${c.dateInput}", className)}
       {...props}
     />
   );
@@ -970,7 +1032,7 @@ export function DateTimeRangePickerTrigger({ className, children, ...props }: Pi
   return (
     <PrimitiveDateTimeRangePickerTrigger
       aria-label="Open date and time range picker"
-      className={joinClasses("${c.dateNavButton}", className)}
+      className={cn("${c.dateNavButton}", className)}
       {...props}
     >
       {children ?? <CalendarClock className="${c.iconSm}" aria-hidden="true" />}
@@ -981,7 +1043,7 @@ export function DateTimeRangePickerTrigger({ className, children, ...props }: Pi
 export function DateTimeRangePickerContent({ className, ...props }: PickerContentProps) {
   return (
     <PrimitiveDateTimeRangePickerContent
-      className={joinClasses("${c.datetimePanel}", className)}
+      className={cn("${c.datetimePanel}", className)}
       {...props}
     />
   );
@@ -994,17 +1056,16 @@ export const DateTimeRangePickerPanel = DateTimeRangePicker.Panel;
 export { DateTimePicker, DateTimeRangePicker };
 `,
 
-    "datagrid.tsx": `${clientDirective}${styleImport}import { createDataGrid, DataGrid as PrimitiveDataGrid } from "@zealakit/datagrid-react";
+    "datagrid.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import { createDataGrid, DataGrid as PrimitiveDataGrid } from "@zealakit/datagrid-react";
 import type { ComponentPropsWithoutRef } from "react";
-
-${cxHelper()}
 
 export function DataGrid({
   className,
   ...props
 }: ComponentPropsWithoutRef<typeof PrimitiveDataGrid>) {
   return (
-    <div className={joinClasses("${c.dataGrid}", className)}>
+    <div className={cn("${c.dataGrid}", className)}>
       <PrimitiveDataGrid {...props} />
     </div>
   );
@@ -1061,6 +1122,7 @@ export {
   DateTimeRangePickerTrigger,
 } from "./datetime-picker";
 export { Checkbox, type CheckboxProps } from "./checkbox";
+export { cn } from "./cn";
 export { createDataGrid, DataGrid } from "./datagrid";
 export {
   Accordion,

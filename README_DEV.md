@@ -47,14 +47,14 @@ This repo is a pnpm monorepo. The published npm package remains **`zealakit`**
 ```text
 apps/cli/                         # CLI entry (create, check, add, doctor, outdated, skill, mcp, recipe, info)
 apps/api/                         # Programmatic API surface (published as zealakit/api)
-apps/mcp/                         # Local MCP server over stdio JSON-RPC (8 tools)
+apps/mcp/                         # Local MCP server over stdio JSON-RPC (10 tools)
 monitor/                          # Local dependency monitor dashboard (pnpm monitor)
 packages/core/
   src/constants/                  # scopes, ecosystems, categories, ui-frameworks
   src/registry/                   # Catalog filled at startup + scoped adapters/detectors
   src/compat.ts                   # recipe × template compatibility
   src/scaffold/                   # plan → stage → validate → commit
-  src/project/                    # check (structural compliance engine), add, doctor, outdated
+  src/project/                    # check (structural, skill, and utils/lodash boundary engine), add, doctor, outdated
   src/info/                       # shared metadata queries + filters (info --json)
   src/prompts/                    # interactive create step metadata
 packages/ecosystem-node/          # Node templates + recipes + npm adapter
@@ -148,7 +148,18 @@ The kit lints with **Oxlint** and formats with **Oxfmt**.
 
 ## Release
 
-See [docs/release.md](docs/release.md) for the repeatable release checklist.
+Manual npm publish scripts follow the workspace `npm:publish:*` convention (`scripts/npm-publish.ts`) and support target/registry/tag overrides for reuse across future publish targets:
+
+```bash
+pnpm npm:publish:check                                 # lint, typecheck, build, unit tests, pack & tarball inspect (no upload/login)
+pnpm npm:publish:dry                                   # full preflight + pnpm publish --dry-run
+pnpm npm:publish:cli                                   # publish the root `zealakit` CLI/API package
+pnpm npm:publish:all                                   # preflight and publish every configured target in order
+pnpm npm:publish:cli -- --tag next --registry <url>    # override dist-tag / registry (or set NPM_PUBLISH_TAG / NPM_PUBLISH_REGISTRY)
+pnpm npm:publish:cli -- --target-dir <dir> --dry-run   # point to an explicit package directory
+```
+
+Never hardcode tokens or credentials in scripts—authenticate with `npm login` (or user `~/.npmrc`). See [docs/release.md](docs/release.md) for the full release checklist.
 
 ## Verification
 

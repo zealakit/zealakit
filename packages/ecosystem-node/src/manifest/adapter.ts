@@ -20,6 +20,7 @@ import {
 } from "@zealakit/core/ecosystem";
 
 import { isJsonObject } from "../json.js";
+import zealakitUiEngine from "../registry/recipes/zealakit-ui-engine.js";
 import { validateNpmOutput } from "../validation/output.js";
 import { validateProjectName } from "../validation/project-name.js";
 import { mergePackageJson } from "./package-json.js";
@@ -39,14 +40,24 @@ const PNPM_ALLOW_BUILDS = [
 
 function ensurePnpmWorkspaceConfig(targetDir: string, config: ScaffoldConfig): void {
   const file = path.join(targetDir, "pnpm-workspace.yaml");
-  if (fs.existsSync(file)) return;
+  try {
+    fs.lstatSync(file);
+    return;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") return;
+  }
   const lines = ["allowBuilds:", ...PNPM_ALLOW_BUILDS.map((entry) => `  ${entry}`)];
   if (config.recipeIds.includes("zealakit-chrono")) {
+    const uiEngineManifest = zealakitUiEngine.manifest;
+    const uiEngineVersion =
+      (uiEngineManifest && "packages" in uiEngineManifest
+        ? uiEngineManifest.packages?.["@zealakit/ui-engine"]
+        : undefined) ?? "1.0.0-beta.2";
     lines.push(
       "",
       "peerDependencyRules:",
       "  allowedVersions:",
-      '    "@zealakit/ui-engine": "1.0.0-beta.2"',
+      `    "@zealakit/ui-engine": "${uiEngineVersion}"`,
     );
   }
   fs.writeFileSync(file, `${lines.join("\n")}\n`, "utf-8");

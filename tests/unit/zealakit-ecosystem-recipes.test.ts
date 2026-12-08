@@ -334,8 +334,8 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
 
     const headlessKit = getRecipe("zealakit-headless-kit");
     assert.ok(headlessKit);
-    assert.equal(headlessKit.name, "Zealakit Headless");
-    assert.equal(recipeOptionHint(headlessKit), "primitives · icons: lucide");
+    assert.equal(headlessKit.name, "Zealakit Headless (beta)");
+    assert.equal(recipeOptionHint(headlessKit), "unofficial beta · primitives · icons: lucide");
     assert.equal(headlessKit.category, "zealakit");
     assert.equal(headlessKit.default, false);
     assert.equal(headlessKit.exclusive, false);
@@ -467,6 +467,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     }
 
     const expectedReactFiles = [
+      "cn.ts",
       "button.tsx",
       "input.tsx",
       "checkbox.tsx",
@@ -517,8 +518,19 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     assert.equal(fs.existsSync(path.join(appDir, "src/components/feature-shell")), false);
     assert.match(
       fs.readFileSync(path.join(appDir, "src/components/ui/button.tsx"), "utf-8"),
+      /cva\(/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(appDir, "src/components/ui/button.tsx"), "utf-8"),
       /type = "button"/,
     );
+    assert.match(
+      fs.readFileSync(path.join(appDir, "src/components/ui/cn.ts"), "utf-8"),
+      /tailwind-merge/,
+    );
+    assert.equal(pkg.dependencies["class-variance-authority"], "^0.7.1");
+    assert.equal(pkg.dependencies.clsx, "^2.1.1");
+    assert.equal(pkg.dependencies["tailwind-merge"], "^3.7.0");
     assert.match(
       fs.readFileSync(path.join(appDir, "src/components/ui/checkbox.tsx"), "utf-8"),
       /type="checkbox"/,
@@ -566,8 +578,16 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       /import "\.\/headless-ui\.scss";/,
     );
     assert.match(
+      fs.readFileSync(path.join(sassDir, "src/components/ui/button.tsx"), "utf-8"),
+      /zk-button/,
+    );
+    assert.doesNotMatch(
+      fs.readFileSync(path.join(sassDir, "src/components/ui/cn.ts"), "utf-8"),
+      /tailwind-merge/,
+    );
+    assert.match(
       fs.readFileSync(path.join(sassDir, "src/components/ui/headless-ui.scss"), "utf-8"),
-      /\.zk-btn/,
+      /\.zk-button/,
     );
     assert.match(
       fs.readFileSync(path.join(sassDir, "src/components/ui/overlay.tsx"), "utf-8"),
@@ -583,6 +603,14 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     );
     assert.equal(checkProjectStructure(nextDir).summary.errors, 0);
     assert.ok(fs.existsSync(path.join(nextDir, "src/components/ui/headless-ui.css")));
+    assert.match(
+      fs.readFileSync(path.join(nextDir, "src/components/ui/button.tsx"), "utf-8"),
+      /cva\("zk-button"/,
+    );
+    assert.doesNotMatch(
+      fs.readFileSync(path.join(nextDir, "src/components/ui/cn.ts"), "utf-8"),
+      /tailwind-merge/,
+    );
     assert.match(
       fs.readFileSync(path.join(nextDir, "src/components/ui/overlay.tsx"), "utf-8"),
       /^"use client";/,
@@ -612,6 +640,14 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     assert.match(
       fs.readFileSync(path.join(nuxtDir, "app/components/ui/calendar.vue"), "utf-8"),
       /@zealakit\/chrono-vue\/calendar/,
+    );
+    assert.doesNotMatch(
+      fs.readFileSync(path.join(nuxtDir, "app/components/ui/cn.ts"), "utf-8"),
+      /tailwind-merge/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(nuxtDir, "app/components/ui/button.vue"), "utf-8"),
+      /cva\(/,
     );
     assert.match(
       fs.readFileSync(path.join(nuxtDir, "app/components/ui/button.vue"), "utf-8"),

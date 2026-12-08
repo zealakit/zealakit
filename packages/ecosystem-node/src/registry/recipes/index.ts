@@ -11,6 +11,7 @@ import eslint from "./eslint.js";
 import githubActions from "./github-actions.js";
 import hookformZod from "./hookform-zod.js";
 import kyjs from "./kyjs.js";
+import lodash from "./lodash.js";
 import mikroOrm from "./mikro-orm.js";
 import mui from "./mui.js";
 import nanostores from "./nanostores.js";
@@ -54,6 +55,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   pinia,
   nanostores,
   clientSharedPieces,
+  lodash,
   hookformZod,
   veeValidateZod,
   kyjs,

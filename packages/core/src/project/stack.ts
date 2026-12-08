@@ -288,24 +288,38 @@ function writeRootFiles(plan: StackPlan, stageDir: string): void {
   };
   write("package.json", rootPackageJson(plan));
   if (plan.packageManager === "pnpm") {
-    write(
-      "pnpm-workspace.yaml",
-      [
-        "packages:",
-        "  - apps/*",
-        "  - packages/*",
-        "",
-        "allowBuilds:",
-        '  "@parcel/watcher": true',
-        '  "@prisma/engines": true',
-        '  "@swc/core": true',
-        '  "@tailwindcss/oxide": true',
-        "  esbuild: true",
-        "  prisma: true",
-        "  sharp: true",
-        "",
-      ].join("\n"),
+    const hasChrono = plan.members.some((member) =>
+      member.plan.config.recipeIds.includes("zealakit-chrono"),
     );
+    const uiEngineManifest = getRecipe("zealakit-ui-engine")?.manifest;
+    const uiEngineVersion =
+      (uiEngineManifest && "packages" in uiEngineManifest
+        ? uiEngineManifest.packages?.["@zealakit/ui-engine"]
+        : undefined) ?? "1.0.0-beta.2";
+    const workspaceLines = [
+      "packages:",
+      "  - apps/*",
+      "  - packages/*",
+      "",
+      "allowBuilds:",
+      '  "@parcel/watcher": true',
+      '  "@prisma/engines": true',
+      '  "@swc/core": true',
+      '  "@tailwindcss/oxide": true',
+      "  esbuild: true",
+      "  prisma: true",
+      "  sharp: true",
+    ];
+    if (hasChrono) {
+      workspaceLines.push(
+        "",
+        "peerDependencyRules:",
+        "  allowedVersions:",
+        `    "@zealakit/ui-engine": "${uiEngineVersion}"`,
+      );
+    }
+    workspaceLines.push("");
+    write("pnpm-workspace.yaml", workspaceLines.join("\n"));
   }
   const apps = plan.members
     .map((member) => `- \`${member.dir}\` — ${member.spec.templateId}`)

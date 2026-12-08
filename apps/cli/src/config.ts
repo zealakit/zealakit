@@ -60,10 +60,15 @@ function readConfigDefaultsFile(file: string): Record<string, unknown> {
 
 /** Config layers, lowest precedence first: user config, project config, `--config`. */
 function configLayers(cwd: string, env: NodeJS.ProcessEnv, explicit?: string): string[] {
-  const layers = [userConfigFile(env), path.join(cwd, PROJECT_CONFIG_FILE)];
-  if (explicit) layers.push(path.resolve(cwd, explicit));
+  const cwdFile = path.resolve(cwd, PROJECT_CONFIG_FILE);
+  const explicitFile = explicit ? path.resolve(cwd, explicit) : undefined;
+  const layers = [userConfigFile(env)];
+  if (!explicitFile || explicitFile !== cwdFile) layers.push(cwdFile);
+  if (explicitFile) layers.push(explicitFile);
   return layers;
 }
+
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 /** Merged `defaults` from every config layer (later layers win). */
 export function loadConfigDefaults(
@@ -72,20 +77,32 @@ export function loadConfigDefaults(
   explicitConfig?: string,
   options: { allowCwdInstall?: boolean } = {},
 ): ConfigDefaults {
-  const cwdConfigFile = path.join(cwd, PROJECT_CONFIG_FILE);
+  const cwdConfigFile = path.resolve(cwd, PROJECT_CONFIG_FILE);
   const explicitFile = explicitConfig ? path.resolve(cwd, explicitConfig) : undefined;
-  const merged: Record<string, unknown> = {};
+  const merged: Record<string, unknown> = Object.create(null);
   for (const file of configLayers(cwd, env, explicitConfig)) {
-    const defaults = { ...readConfigDefaultsFile(file) };
-    if (options.allowCwdInstall === false && file === cwdConfigFile && file !== explicitFile) {
-      delete defaults.install;
-      delete defaults.git;
+    const rawDefaults = readConfigDefaultsFile(file);
+    for (const key of Object.keys(rawDefaults)) {
+      if (FORBIDDEN_KEYS.has(key)) {
+        throw new Error(`${file}: forbidden key "${key}" in "defaults".`);
+      }
     }
-    const layerPm = defaults.pm ?? defaults.packageManager;
-    delete defaults.pm;
-    delete defaults.packageManager;
-    Object.assign(merged, defaults);
+    const stripCwdInstall =
+      options.allowCwdInstall === false && file === cwdConfigFile && file !== explicitFile;
+    const layerPm = Object.hasOwn(rawDefaults, "pm")
+      ? rawDefaults.pm
+      : Object.hasOwn(rawDefaults, "packageManager")
+        ? rawDefaults.packageManager
+        : undefined;
     if (layerPm !== undefined) merged.packageManager = layerPm;
+    if (!stripCwdInstall) {
+      if (Object.hasOwn(rawDefaults, "install") && rawDefaults.install !== undefined) {
+        merged.install = rawDefaults.install;
+      }
+      if (Object.hasOwn(rawDefaults, "git") && rawDefaults.git !== undefined) {
+        merged.git = rawDefaults.git;
+      }
+    }
   }
   const errors: string[] = [];
   const rawPm = merged.packageManager;

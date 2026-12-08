@@ -1,15 +1,41 @@
-export type HeadlessCssMode = "utility" | "sass" | "vanilla";
+export type HeadlessCssMode = "tailwind" | "unocss" | "sass" | "vanilla";
 
-/** Determine styling strategy from selected recipes: Tailwind/UnoCSS → utility, Sass → sass, else vanilla CSS. */
+/** Determine styling strategy from selected recipes: Tailwind, UnoCSS, Sass, or vanilla CSS. */
 export function resolveHeadlessCssMode(recipeIds: readonly string[]): HeadlessCssMode {
   const ids = new Set(recipeIds);
-  if (ids.has("tailwindcss") || ids.has("unocss")) {
-    return "utility";
+  if (
+    ids.has("tailwindcss") ||
+    ids.has("shadcn-ui") ||
+    ids.has("shadcn-vue") ||
+    ids.has("nuxt-ui")
+  ) {
+    return "tailwind";
+  }
+  if (ids.has("unocss")) {
+    return "unocss";
   }
   if (ids.has("sass")) {
     return "sass";
   }
   return "vanilla";
+}
+
+export function renderCnHelper(mode: HeadlessCssMode): string {
+  if (mode === "tailwind") {
+    return `import { type ClassValue, clsx } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs));
+}
+`;
+  }
+  return `import { type ClassValue, clsx } from "clsx";
+
+export function cn(...inputs: ClassValue[]): string {
+  return clsx(inputs);
+}
+`;
 }
 
 export function stylesheetFilename(mode: HeadlessCssMode): string | undefined {
@@ -162,7 +188,7 @@ const UTILITY_CLASSES: HeadlessClassMap = {
 
   tree: "flex flex-col gap-0.5 text-sm outline-none",
   treeItem:
-    "flex items-center gap-1.5 rounded-md px-2 py-1.5 outline-none data-[selected]:bg-neutral-100 data-[disabled]:opacity-50 dark:data-[selected]:bg-neutral-800",
+    "block rounded-md px-2 py-1.5 outline-none data-[selected]:bg-neutral-100 data-[disabled]:opacity-50 dark:data-[selected]:bg-neutral-800",
   treeToggle:
     "inline-flex h-5 w-5 items-center justify-center rounded-sm hover:bg-neutral-200/60 [&[data-expanded=true]>svg]:rotate-90 dark:hover:bg-neutral-700/60",
   treeLabel: "truncate",
@@ -294,14 +320,14 @@ const SEMANTIC_CLASSES: HeadlessClassMap = {
 
   dataGrid: "zk-datagrid",
 
-  buttonBase: "zk-btn",
-  buttonDefault: "zk-btn-default",
-  buttonOutline: "zk-btn-outline",
-  buttonGhost: "zk-btn-ghost",
-  buttonDestructive: "zk-btn-destructive",
-  buttonSm: "zk-btn-sm",
-  buttonMd: "zk-btn-md",
-  buttonLg: "zk-btn-lg",
+  buttonBase: "zk-button",
+  buttonDefault: "zk-button--default",
+  buttonOutline: "zk-button--outline",
+  buttonGhost: "zk-button--ghost",
+  buttonDestructive: "zk-button--destructive",
+  buttonSm: "zk-button--sm",
+  buttonMd: "zk-button--md",
+  buttonLg: "zk-button--lg",
   checkboxLabel: "zk-checkbox",
   checkboxInput: "zk-checkbox-input",
   radioGroup: "zk-radio-group",
@@ -313,7 +339,7 @@ const SEMANTIC_CLASSES: HeadlessClassMap = {
 };
 
 export function getHeadlessClasses(mode: HeadlessCssMode): HeadlessClassMap {
-  return mode === "utility" ? UTILITY_CLASSES : SEMANTIC_CLASSES;
+  return mode === "tailwind" || mode === "unocss" ? UTILITY_CLASSES : SEMANTIC_CLASSES;
 }
 
 export function renderVanillaCss(): string {
@@ -417,7 +443,7 @@ export function renderVanillaCss(): string {
 .zk-accordion-content, .zk-collapsible-content { padding-bottom: 0.75rem; font-size: 0.875rem; color: var(--zk-muted); }
 
 .zk-tree { display: flex; flex-direction: column; gap: 0.125rem; font-size: 0.875rem; }
-.zk-tree-item { display: flex; align-items: center; gap: 0.375rem; padding: 0.35rem 0.5rem; border-radius: 0.375rem; }
+.zk-tree-item { display: block; padding: 0.35rem 0.5rem; border-radius: 0.375rem; }
 .zk-tree-item[data-selected] { background: var(--zk-surface); }
 .zk-tree-toggle { display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border: 0; background: transparent; cursor: pointer; }
 .zk-tree-toggle[data-expanded="true"] .zk-chevron { transform: rotate(90deg); }
@@ -457,29 +483,29 @@ export function renderVanillaCss(): string {
 
 .zk-datagrid { width: 100%; overflow: auto; border: 1px solid var(--zk-border); border-radius: var(--zk-radius); font-size: 0.875rem; }
 
-.zk-btn {
+.zk-button {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   border: 1px solid transparent; border-radius: var(--zk-radius); font-weight: 500;
   cursor: pointer; transition: background-color 150ms ease, opacity 150ms ease;
 }
-.zk-btn:focus-visible, .zk-input:focus-visible, .zk-checkbox-input:focus-visible, .zk-radio-input:focus-visible {
+.zk-button:focus-visible, .zk-input:focus-visible, .zk-checkbox-input:focus-visible, .zk-radio-input:focus-visible {
   outline: 2px solid var(--zk-accent); outline-offset: 2px;
 }
-.zk-btn:disabled, .zk-input:disabled, .zk-checkbox-input:disabled, .zk-radio-input:disabled {
+.zk-button:disabled, .zk-input:disabled, .zk-checkbox-input:disabled, .zk-radio-input:disabled {
   opacity: 0.5; cursor: not-allowed;
 }
 .zk-input[aria-invalid="true"] { border-color: #dc2626; }
-.zk-btn-default { background: var(--zk-accent); color: var(--zk-accent-fg); }
-.zk-btn-default:hover:not(:disabled) { opacity: 0.9; }
-.zk-btn-outline { border-color: var(--zk-border); background: transparent; color: var(--zk-fg); }
-.zk-btn-outline:hover:not(:disabled) { background: var(--zk-surface); }
-.zk-btn-ghost { background: transparent; color: var(--zk-fg); }
-.zk-btn-ghost:hover:not(:disabled) { background: var(--zk-surface); }
-.zk-btn-destructive { background: #dc2626; color: #ffffff; }
-.zk-btn-destructive:hover:not(:disabled) { background: #b91c1c; }
-.zk-btn-sm { height: 2rem; padding: 0 0.75rem; font-size: 0.75rem; }
-.zk-btn-md { height: 2.25rem; padding: 0 1rem; font-size: 0.875rem; }
-.zk-btn-lg { height: 2.5rem; padding: 0 1.5rem; font-size: 1rem; }
+.zk-button--default { background: var(--zk-accent); color: var(--zk-accent-fg); }
+.zk-button--default:hover:not(:disabled) { opacity: 0.9; }
+.zk-button--outline { border-color: var(--zk-border); background: transparent; color: var(--zk-fg); }
+.zk-button--outline:hover:not(:disabled) { background: var(--zk-surface); }
+.zk-button--ghost { background: transparent; color: var(--zk-fg); }
+.zk-button--ghost:hover:not(:disabled) { background: var(--zk-surface); }
+.zk-button--destructive { background: #dc2626; color: #ffffff; }
+.zk-button--destructive:hover:not(:disabled) { background: #b91c1c; }
+.zk-button--sm { height: 2rem; padding: 0 0.75rem; font-size: 0.75rem; }
+.zk-button--md { height: 2.25rem; padding: 0 1rem; font-size: 0.875rem; }
+.zk-button--lg { height: 2.5rem; padding: 0 1.5rem; font-size: 1rem; }
 
 .zk-checkbox, .zk-radio-item { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer; user-select: none; }
 .zk-checkbox-input, .zk-radio-input { width: 1rem; height: 1rem; accent-color: var(--zk-accent); }
@@ -798,9 +824,7 @@ $zk-radius: 0.5rem !default;
   font-size: 0.875rem;
 
   &-item {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
+    display: block;
     padding: 0.35rem 0.5rem;
     border-radius: 0.375rem;
 
@@ -990,7 +1014,7 @@ $zk-radius: 0.5rem !default;
   font-size: 0.875rem;
 }
 
-.zk-btn {
+.zk-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1011,7 +1035,7 @@ $zk-radius: 0.5rem !default;
     cursor: not-allowed;
   }
 
-  &-default {
+  &--default {
     background: var(--zk-accent);
     color: var(--zk-accent-fg);
 
@@ -1020,7 +1044,7 @@ $zk-radius: 0.5rem !default;
     }
   }
 
-  &-outline {
+  &--outline {
     border-color: var(--zk-border);
     background: transparent;
     color: var(--zk-fg);
@@ -1030,7 +1054,7 @@ $zk-radius: 0.5rem !default;
     }
   }
 
-  &-ghost {
+  &--ghost {
     background: transparent;
     color: var(--zk-fg);
 
@@ -1039,7 +1063,7 @@ $zk-radius: 0.5rem !default;
     }
   }
 
-  &-destructive {
+  &--destructive {
     background: #dc2626;
     color: #ffffff;
 
@@ -1048,19 +1072,19 @@ $zk-radius: 0.5rem !default;
     }
   }
 
-  &-sm {
+  &--sm {
     height: 2rem;
     padding: 0 0.75rem;
     font-size: 0.75rem;
   }
 
-  &-md {
+  &--md {
     height: 2.25rem;
     padding: 0 1rem;
     font-size: 0.875rem;
   }
 
-  &-lg {
+  &--lg {
     height: 2.5rem;
     padding: 0 1.5rem;
     font-size: 1rem;

@@ -16,7 +16,7 @@ Options:
                                 stdlib-worker
   --recipe <recipeId>           Filter by recipe id: oxc, biome, eslint,
                                 zustand, pinia, nanostores,
-                                client-shared-pieces, hookform-zod,
+                                client-shared-pieces, lodash, hookform-zod,
                                 vee-validate-zod, kyjs, axios, tanstack-query,
                                 antd, mui, shadcn-ui, nuxt-ui, shadcn-vue,
                                 tailwindcss, unocss, sass, storybook, vitest,

@@ -1,4 +1,9 @@
-import { getHeadlessClasses, type HeadlessCssMode, stylesheetFilename } from "./styles.js";
+import {
+  getHeadlessClasses,
+  type HeadlessCssMode,
+  renderCnHelper,
+  stylesheetFilename,
+} from "./styles.js";
 
 export function renderVueHeadlessFiles(mode: HeadlessCssMode): Record<string, string> {
   const c = getHeadlessClasses(mode);
@@ -6,8 +11,14 @@ export function renderVueHeadlessFiles(mode: HeadlessCssMode): Record<string, st
   const styleImport = sheet ? `import "./${sheet}";\n` : "";
 
   return {
-    "button.vue": `<script setup lang="ts">
-${styleImport}export type ButtonVariant = "default" | "outline" | "ghost" | "destructive";
+    "cn.ts": renderCnHelper(mode),
+
+    "button.vue":
+      mode === "sass"
+        ? `<script setup lang="ts">
+${styleImport}import { cn } from "./cn";
+
+export type ButtonVariant = "default" | "outline" | "ghost" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const props = withDefaults(
@@ -15,6 +26,59 @@ const props = withDefaults(
     type?: "button" | "submit" | "reset";
     variant?: ButtonVariant;
     size?: ButtonSize;
+    class?: string;
+  }>(),
+  {
+    type: "button",
+    variant: "default",
+    size: "md",
+  },
+);
+</script>
+
+<template>
+  <button
+    :type="props.type"
+    :class="cn('zk-button', \`zk-button--\${props.variant}\`, \`zk-button--\${props.size}\`, props.class)"
+  >
+    <slot />
+  </button>
+</template>
+`
+        : `<script setup lang="ts">
+${styleImport}import { computed } from "vue";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "./cn";
+
+const buttonVariants = cva("${c.buttonBase}", {
+  variants: {
+    variant: {
+      default: "${c.buttonDefault}",
+      outline: "${c.buttonOutline}",
+      ghost: "${c.buttonGhost}",
+      destructive: "${c.buttonDestructive}",
+    },
+    size: {
+      sm: "${c.buttonSm}",
+      md: "${c.buttonMd}",
+      lg: "${c.buttonLg}",
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+    size: "md",
+  },
+});
+
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
+export type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>;
+
+const props = withDefaults(
+  defineProps<{
+    type?: "button" | "submit" | "reset";
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+    class?: string;
   }>(),
   {
     type: "button",
@@ -23,25 +87,13 @@ const props = withDefaults(
   },
 );
 
-const variantClasses: Record<ButtonVariant, string> = {
-  default: "${c.buttonDefault}",
-  outline: "${c.buttonOutline}",
-  ghost: "${c.buttonGhost}",
-  destructive: "${c.buttonDestructive}",
-};
-
-const sizeClasses: Record<ButtonSize, string> = {
-  sm: "${c.buttonSm}",
-  md: "${c.buttonMd}",
-  lg: "${c.buttonLg}",
-};
+const buttonClass = computed(() =>
+  cn(buttonVariants({ variant: props.variant, size: props.size }), props.class),
+);
 </script>
 
 <template>
-  <button
-    :type="props.type"
-    :class="['${c.buttonBase}', variantClasses[props.variant], sizeClasses[props.size]]"
-  >
+  <button :type="props.type" :class="buttonClass">
     <slot />
   </button>
 </template>
@@ -423,6 +475,8 @@ import { CalendarClock } from "lucide-vue-next";
 
     "datagrid.vue": `<script setup lang="ts">
 ${styleImport}import { DataGrid } from "@zealakit/datagrid-vue";
+
+defineOptions({ inheritAttrs: false });
 </script>
 
 <template>
@@ -435,6 +489,7 @@ ${styleImport}import { DataGrid } from "@zealakit/datagrid-vue";
     "index.ts": `export { default as Button } from "./button.vue";
 export { default as CalendarView } from "./calendar.vue";
 export { default as Checkbox } from "./checkbox.vue";
+export { cn } from "./cn";
 export { default as DataGridView } from "./datagrid.vue";
 export { default as DatePickerField } from "./date-picker.vue";
 export { default as DateTimePickerField } from "./datetime-picker.vue";

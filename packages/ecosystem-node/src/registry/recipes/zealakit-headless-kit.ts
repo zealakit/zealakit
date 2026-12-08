@@ -3,8 +3,8 @@ import { defineRecipe } from "./define.js";
 
 export default defineRecipe({
   id: "zealakit-headless-kit",
-  name: "Zealakit Headless",
-  hint: "primitives · icons: lucide",
+  name: "Zealakit Headless (beta)",
+  hint: "unofficial beta · primitives · icons: lucide",
   category: "zealakit",
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
@@ -21,7 +21,10 @@ export default defineRecipe({
     "zealakit-chrono",
     "zealakit-datagrid",
   ],
-  packages: {},
+  packages: {
+    "class-variance-authority": "^0.7.1",
+    clsx: "^2.1.1",
+  },
   overlayPackages: {
     "vite-react": { "lucide-react": "^1.66.0" },
     next: { "lucide-react": "^1.66.0" },

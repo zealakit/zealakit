@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import {
+  buildPublishCommandArgs,
+  defaultDistTag,
+  formatHelp,
+  parsePublishArgs,
+  PUBLISH_TARGETS,
+  resolvePublishTargets,
+  validateManifestForPublish,
+} from "../../scripts/npm-publish.js";
+
+describe("npm:publish:* script helpers", () => {
+  it("infers dist-tags from semver strings", () => {
+    assert.equal(defaultDistTag("1.0.0"), "latest");
+    assert.equal(defaultDistTag("1.0.0-beta.6"), "beta");
+    assert.equal(defaultDistTag("1.0.0-alpha.1"), "alpha");
+    assert.equal(defaultDistTag("1.0.0-rc.2"), "rc");
+    assert.equal(defaultDistTag("1.0.0-canary.0"), "next");
+  });
+
+  it("parses CLI flags and NPM_PUBLISH_* env overrides without hardcoded destinations", () => {
+    const fromEnv = parsePublishArgs(["all"], {
+      NPM_PUBLISH_TAG: "canary",
+      NPM_PUBLISH_REGISTRY: "https://npm.pkg.github.com/",
+      NPM_PUBLISH_ACCESS: "restricted",
+      NPM_PUBLISH_ALLOW_DIRTY: "1",
+      CI: "true",
+    });
+    assert.equal(fromEnv.command, "all");
+    assert.equal(fromEnv.tag, "canary");
+    assert.equal(fromEnv.registry, "https://npm.pkg.github.com");
+    assert.equal(fromEnv.access, "restricted");
+    assert.equal(fromEnv.allowDirty, true);
+    assert.equal(fromEnv.provenance, true);
+
+    const fromCli = parsePublishArgs(
+      [
+        "cli",
+        "--tag",
+        "next",
+        "--registry",
+        "https://registry.example.com/",
+        "--access",
+        "public",
+        "--target-dir",
+        "packages/core",
+        "--dry-run",
+        "--no-provenance",
+        "--otp",
+        "123456",
+        "-y",
+      ],
+      {},
+    );
+    assert.equal(fromCli.command, "cli");
+    assert.equal(fromCli.tag, "next");
+    assert.equal(fromCli.registry, "https://registry.example.com");
+    assert.equal(fromCli.access, "public");
+    assert.equal(fromCli.targetDir, "packages/core");
+    assert.equal(fromCli.dryRun, true);
+    assert.equal(fromCli.provenance, false);
+    assert.equal(fromCli.otp, "123456");
+    assert.equal(fromCli.yes, true);
+
+    const targets = resolvePublishTargets(fromCli);
+    assert.equal(targets.length, 1);
+    assert.equal(targets[0]?.dir, "packages/core");
+  });
+
+  it("builds pnpm publish args cleanly with optional overrides", () => {
+    assert.deepEqual(
+      buildPublishCommandArgs({
+        tag: "beta",
+        access: "public",
+        dryRun: true,
+        allowDirty: true,
+        provenance: false,
+        registry: "https://registry.example.com",
+        otp: "654321",
+      }),
+      [
+        "publish",
+        "--access",
+        "public",
+        "--tag",
+        "beta",
+        "--no-provenance",
+        "--registry",
+        "https://registry.example.com",
+        "--dry-run",
+        "--no-git-checks",
+        "--otp",
+        "654321",
+      ],
+    );
+  });
+
+  it("validates manifests and rejects private packages or workspace:* runtime deps", () => {
+    assert.deepEqual(
+      validateManifestForPublish(
+        { name: "zealakit", version: "1.0.0-beta.6", files: ["dist"] },
+        "package.json",
+      ),
+      { name: "zealakit", version: "1.0.0-beta.6" },
+    );
+    assert.throws(
+      () =>
+        validateManifestForPublish(
+          { name: "priv", version: "1.0.0", private: true, files: ["dist"] },
+          "package.json",
+        ),
+      /private/,
+    );
+    assert.throws(
+      () =>
+        validateManifestForPublish(
+          {
+            name: "bad-dep",
+            version: "1.0.0",
+            files: ["dist"],
+            dependencies: { "@zealakit/core": "workspace:*" },
+          },
+          "package.json",
+        ),
+      /workspace:\*/,
+    );
+    assert.ok(PUBLISH_TARGETS.some((t) => t.id === "cli"));
+    assert.match(formatHelp(), /pnpm npm:publish:check/);
+  });
+});

@@ -1,4 +1,9 @@
-import { getHeadlessClasses, type HeadlessCssMode, stylesheetFilename } from "./styles.js";
+import {
+  getHeadlessClasses,
+  type HeadlessCssMode,
+  renderCnHelper,
+  stylesheetFilename,
+} from "./styles.js";
 
 export function renderSvelteHeadlessFiles(mode: HeadlessCssMode): Record<string, string> {
   const c = getHeadlessClasses(mode);
@@ -6,9 +11,14 @@ export function renderSvelteHeadlessFiles(mode: HeadlessCssMode): Record<string,
   const styleImport = sheet ? `  import "./${sheet}";\n` : "";
 
   return {
-    "button.svelte": `<script lang="ts">
+    "cn.ts": renderCnHelper(mode),
+
+    "button.svelte":
+      mode === "sass"
+        ? `<script lang="ts">
 ${styleImport}  import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
+  import { cn } from "./cn";
 
   export type ButtonVariant = "default" | "outline" | "ghost" | "destructive";
   export type ButtonSize = "sm" | "md" | "lg";
@@ -17,19 +27,6 @@ ${styleImport}  import type { Snippet } from "svelte";
     variant?: ButtonVariant;
     size?: ButtonSize;
     children?: Snippet;
-  };
-
-  const variantClasses: Record<ButtonVariant, string> = {
-    default: "${c.buttonDefault}",
-    outline: "${c.buttonOutline}",
-    ghost: "${c.buttonGhost}",
-    destructive: "${c.buttonDestructive}",
-  };
-
-  const sizeClasses: Record<ButtonSize, string> = {
-    sm: "${c.buttonSm}",
-    md: "${c.buttonMd}",
-    lg: "${c.buttonLg}",
   };
 
   let {
@@ -44,7 +41,61 @@ ${styleImport}  import type { Snippet } from "svelte";
 
 <button
   {type}
-  class="${c.buttonBase} {variantClasses[variant]} {sizeClasses[size]} {className}"
+  class={cn("zk-button", \`zk-button--\${variant}\`, \`zk-button--\${size}\`, className)}
+  {...rest}
+>
+  {#if children}
+    {@render children()}
+  {/if}
+</button>
+`
+        : `<script lang="ts">
+${styleImport}  import { cva, type VariantProps } from "class-variance-authority";
+  import type { Snippet } from "svelte";
+  import type { HTMLButtonAttributes } from "svelte/elements";
+  import { cn } from "./cn";
+
+  const buttonVariants = cva("${c.buttonBase}", {
+    variants: {
+      variant: {
+        default: "${c.buttonDefault}",
+        outline: "${c.buttonOutline}",
+        ghost: "${c.buttonGhost}",
+        destructive: "${c.buttonDestructive}",
+      },
+      size: {
+        sm: "${c.buttonSm}",
+        md: "${c.buttonMd}",
+        lg: "${c.buttonLg}",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "md",
+    },
+  });
+
+  export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
+  export type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>["size"]>;
+
+  type Props = HTMLButtonAttributes &
+    VariantProps<typeof buttonVariants> & {
+      children?: Snippet;
+    };
+
+  let {
+    type = "button",
+    variant = "default",
+    size = "md",
+    class: className = "",
+    children,
+    ...rest
+  }: Props = $props();
+</script>
+
+<button
+  {type}
+  class={cn(buttonVariants({ variant, size }), className)}
   {...rest}
 >
   {#if children}
@@ -55,20 +106,22 @@ ${styleImport}  import type { Snippet } from "svelte";
 
     "input.svelte": `<script lang="ts">
 ${styleImport}  import type { HTMLInputAttributes } from "svelte/elements";
+  import { cn } from "./cn";
 
   type Props = HTMLInputAttributes & {
     value?: string;
   };
 
-  let { value = $bindable(""), class: className = "", ...rest }: Props = $props();
+  let { value = $bindable(""), class: className, ...rest }: Props = $props();
 </script>
 
-<input bind:value class="${c.input} {className}" {...rest} />
+<input bind:value class={cn("${c.input}", className)} {...rest} />
 `,
 
     "checkbox.svelte": `<script lang="ts">
 ${styleImport}  import type { Snippet } from "svelte";
   import type { HTMLInputAttributes } from "svelte/elements";
+  import { cn } from "./cn";
 
   type Props = Omit<HTMLInputAttributes, "type"> & {
     checked?: boolean;
@@ -76,10 +129,10 @@ ${styleImport}  import type { Snippet } from "svelte";
     children?: Snippet;
   };
 
-  let { checked = $bindable(false), label, class: className = "", children, ...rest }: Props = $props();
+  let { checked = $bindable(false), label, class: className, children, ...rest }: Props = $props();
 </script>
 
-<label class="${c.checkboxLabel} {className}">
+<label class={cn("${c.checkboxLabel}", className)}>
   <input bind:checked type="checkbox" class="${c.checkboxInput}" {...rest} />
   {#if label}
     <span>{label}</span>
@@ -467,6 +520,7 @@ ${styleImport}  import { DataGrid } from "@zealakit/datagrid-svelte";
     "index.ts": `export { default as Button } from "./button.svelte";
 export { default as CalendarView } from "./calendar.svelte";
 export { default as Checkbox } from "./checkbox.svelte";
+export { cn } from "./cn";
 export { default as DataGridView } from "./datagrid.svelte";
 export { default as DatePickerField } from "./date-picker.svelte";
 export { default as DateTimePickerField } from "./datetime-picker.svelte";

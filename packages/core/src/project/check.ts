@@ -444,6 +444,105 @@ function analyzeLayout(
       }
     }
   }
+
+  if (
+    template &&
+    (template.ecosystem ?? "node") === "node" &&
+    (template.scope === "client" || template.scope === "hybrid" || template.scope === "server")
+  ) {
+    const srcDir = template.srcDir ?? "src";
+    const isServer = template.scope === "server";
+    const utilsDirRel = isServer ? "src/shared/utils" : `${srcDir}/lib/utils`;
+    const wrapperRel = `${utilsDirRel}/common.ts`;
+    const barrelHint = isServer
+      ? "shared/utils"
+      : template.id === "vite-svelte"
+        ? "$lib/utils"
+        : template.id === "nuxt"
+          ? "~/lib/utils"
+          : "@/lib/utils";
+    const checkLodash = recipes.includes("lodash");
+    const checkUtilsBarrel = Boolean(
+      lstatOrUndefined(path.join(root, utilsDirRel, "index.ts"))?.isFile(),
+    );
+    if (checkLodash || checkUtilsBarrel) {
+      const scanDirs = [path.join(root, srcDir)];
+      if (template.id === "nuxt") {
+        scanDirs.push(path.join(root, "server"), path.join(root, "shared"));
+      }
+      const directLodashRe =
+        /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["']lodash(?:-es)?(?:\/[^"']*)?["']/;
+      const directUtilsChildRe = isServer
+        ? /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["'][^"']*\/shared\/utils\/(?!index(?:\.[mc]?[jt]s)?["'])[^"']+["']/
+        : /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["'][^"']*\/lib\/utils\/(?!index(?:\.[mc]?[jt]s)?["'])[^"']+["']/;
+      const visit = (dir: string): void => {
+        let entries: fs.Dirent[];
+        try {
+          entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+          return;
+        }
+        for (const entry of entries) {
+          if (
+            entry.name === "node_modules" ||
+            entry.name === "dist" ||
+            entry.name === "build" ||
+            entry.name.startsWith(".")
+          ) {
+            continue;
+          }
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            visit(full);
+            continue;
+          }
+          if (!entry.isFile()) continue;
+          if (!/\.(?:[mc]?[jt]sx?|vue|svelte|astro)$/.test(entry.name)) continue;
+          const rel = path.relative(root, full).split(path.sep).join("/");
+          let raw: string;
+          try {
+            raw = fs.readFileSync(full, "utf-8");
+          } catch {
+            continue;
+          }
+          const content = raw.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+          if (checkLodash && rel !== wrapperRel && directLodashRe.test(content)) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "no-direct-lodash-import",
+              path: rel,
+              message: `Direct 'lodash' import in '${rel}' bypasses the project utility wrapper '${wrapperRel}'.`,
+              fixHint: `Import utility helpers from '${barrelHint}' (re-exported by '${utilsDirRel}/index.ts') instead of importing 'lodash' directly.`,
+              autoFixable: false,
+            });
+          }
+          if (
+            checkUtilsBarrel &&
+            !rel.startsWith(`${utilsDirRel}/`) &&
+            directUtilsChildRe.test(content)
+          ) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "no-direct-utils-child-import",
+              path: rel,
+              message: `Direct child import under '${utilsDirRel}/' in '${rel}' bypasses the '${utilsDirRel}/index.ts' barrel.`,
+              fixHint: `Import utility helpers from '${barrelHint}' instead of importing internal child modules under '${utilsDirRel}/'.`,
+              autoFixable: false,
+            });
+          }
+        }
+      };
+      for (const scanRoot of scanDirs) {
+        if (lstatOrUndefined(scanRoot)?.isDirectory()) {
+          visit(scanRoot);
+        }
+      }
+    }
+  }
 }
 
 function analyzeAgentSkills(

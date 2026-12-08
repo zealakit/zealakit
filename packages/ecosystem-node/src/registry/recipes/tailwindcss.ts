@@ -9,6 +9,7 @@ export default defineRecipe({
   exclusive: true,
   packages: {
     tailwindcss: "^4.3.3",
+    "tailwind-merge": "^3.7.0",
   },
   overlayPackages: {
     "vite-react": { "@tailwindcss/vite": "^4.3.3" },

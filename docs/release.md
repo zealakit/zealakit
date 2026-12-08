@@ -63,11 +63,17 @@ npm install /tmp/zealakit-release/zealakit-*.tgz
 ## 5. Publish
 
 ```bash
-pnpm release --dry-run     # full validation + npm publish dry run
-pnpm release               # asks for confirmation; publishes and prints the git tag command
+pnpm npm:publish:check       # lint, docs/skills/exports, typecheck, build, unit tests, pack & tarball inspection (no login)
+pnpm npm:publish:dry         # full preflight + pnpm publish --dry-run
+pnpm npm:publish:cli         # asks for confirmation; publishes `zealakit` and prints the git tag command
+pnpm npm:publish:all         # preflights and publishes all configured targets in order
+pnpm release --dry-run       # full validation (including pack/integration/go/python) + npm publish dry run
+pnpm release                 # legacy single-command release wrapper
 ```
 
-The release script refuses dirty worktrees, already-used versions, and missing npm authentication. It runs the validation suite unless `--skip-tests` is explicitly passed.
+Override dist-tag, registry, access, or package directory via CLI flags (`--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes`) or environment variables (`NPM_PUBLISH_TAG`, `NPM_PUBLISH_REGISTRY`, `NPM_PUBLISH_ACCESS`, `NPM_PUBLISH_TARGET_DIR`, `NPM_PUBLISH_ALLOW_DIRTY`). Never commit tokens; authenticate via `npm login`.
+
+The publish scripts refuse dirty worktrees (unless `--allow-dirty`), already-used versions, `workspace:*` runtime dependencies, and missing npm authentication.
 
 After publishing:
 
