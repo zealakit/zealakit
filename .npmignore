@@ -2,6 +2,7 @@
 # This file strips source, tooling, and local artifacts from included folders.
 
 # Source & tooling (published surface is dist + templates + recipes only)
+dist/**/*.map
 apps/
 packages/
 scripts/
@@ -31,8 +32,13 @@ recipes/tsconfig.json
 recipes/shims.d.ts
 
 # Template / recipe build artifacts (keep the source files)
+templates/**/.cursor/
+recipes/**/.cursor/
 templates/**/dist/
 templates/**/.next/
+templates/**/.svelte-kit/
+templates/**/build/
+templates/**/storybook-static/
 templates/**/coverage/
 templates/**/.turbo/
 templates/**/.vite/

@@ -9,6 +9,7 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "LICENSE",
     "README.md",
     "README_VI.md",
@@ -114,6 +115,5 @@
     },
     "./schema/*": "./schema/*",
     "./package.json": "./package.json"
-  },
-  "types": "./dist/types/apps/api/src/index.d.ts"
+  }
 }

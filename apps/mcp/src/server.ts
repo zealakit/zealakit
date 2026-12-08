@@ -4,7 +4,9 @@ import { StringDecoder } from "node:string_decoder";
 
 import {
   createZealakit,
+  type EcosystemId,
   goEcosystem,
+  type InfoFilter,
   nodeEcosystem,
   pythonEcosystem,
   type ScaffoldConfig,
@@ -61,21 +63,47 @@ function asStringList(value: unknown, label: string): string[] {
   return value as string[];
 }
 
+function isRelativeEscape(rel: string): boolean {
+  return rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel);
+}
+
 /** Resolve `relative` inside `root`; reject anything that escapes (including via symlinks). */
 export function resolveInsideRoot(root: string, relative: string): string {
   if (path.isAbsolute(relative)) throw new ToolError("Paths must be relative to the MCP root.");
   const resolved = path.resolve(root, relative);
   const rel = path.relative(root, resolved);
-  if (rel.startsWith("..") || path.isAbsolute(rel)) {
+  if (isRelativeEscape(rel)) {
     throw new ToolError(`'${relative}' is outside the allowed root.`);
+  }
+  let realRoot: string;
+  try {
+    realRoot = fs.realpathSync(root);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR") {
+      throw new ToolError(`MCP root does not exist or is not accessible: '${root}'.`);
+    }
+    throw error;
   }
   // Follow symlinks for the deepest existing ancestor.
   let probe = resolved;
-  while (!fs.existsSync(probe) && probe !== root) probe = path.dirname(probe);
-  const realProbe = fs.realpathSync(probe);
-  const realRoot = fs.realpathSync(root);
+  while (!fs.existsSync(probe) && probe !== root) {
+    const parent = path.dirname(probe);
+    if (parent === probe) break;
+    probe = parent;
+  }
+  let realProbe: string;
+  try {
+    realProbe = fs.realpathSync(probe);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR") {
+      throw new ToolError(`'${relative}' could not be resolved inside the MCP root.`);
+    }
+    throw error;
+  }
   const realRel = path.relative(realRoot, realProbe);
-  if (realRel.startsWith("..") || path.isAbsolute(realRel)) {
+  if (isRelativeEscape(realRel)) {
     throw new ToolError(`'${relative}' resolves outside the allowed root.`);
   }
   return resolved;
@@ -93,6 +121,16 @@ export function createMcpServer(options: McpServerOptions) {
     recipeIds: asStringList(args.recipeIds, "recipeIds"),
   });
 
+  const filterFrom = (args: Json): InfoFilter => {
+    const filter: InfoFilter = {};
+    if (typeof args.ecosystem === "string") filter.ecosystem = args.ecosystem as EcosystemId;
+    if (typeof args.scope === "string") filter.scope = args.scope as InfoFilter["scope"];
+    if (typeof args.templateId === "string") filter.templateId = args.templateId;
+    if (typeof args.category === "string")
+      filter.category = args.category as InfoFilter["category"];
+    return filter;
+  };
+
   const tools: ToolDefinition[] = [
     {
       name: "list_templates",
@@ -106,7 +144,7 @@ export function createMcpServer(options: McpServerOptions) {
         },
       },
       writes: false,
-      handler: (args) => zealakit.metadata.getTemplates(args as never),
+      handler: (args) => zealakit.metadata.getTemplates(filterFrom(args)),
     },
     {
       name: "list_recipes",
@@ -121,7 +159,7 @@ export function createMcpServer(options: McpServerOptions) {
         },
       },
       writes: false,
-      handler: (args) => zealakit.metadata.getRecipes(args as never),
+      handler: (args) => zealakit.metadata.getRecipes(filterFrom(args)),
     },
     {
       name: "plan",
@@ -133,7 +171,11 @@ export function createMcpServer(options: McpServerOptions) {
         properties: { projectName: str, templateId: str, recipeIds: strList },
       },
       writes: false,
-      handler: (args) => zealakit.scaffold.plan(configFrom(args), { cwd: root }),
+      handler: (args) => {
+        const config = configFrom(args);
+        resolveInsideRoot(root, config.projectName);
+        return zealakit.scaffold.plan(config, { cwd: root });
+      },
     },
     {
       name: "create",
@@ -252,6 +294,7 @@ export function createMcpServer(options: McpServerOptions) {
         throw new ToolError(`Missing required argument '${key}'.`);
       }
     }
+    const sanitized: Json = {};
     const properties = (schema.properties ?? {}) as Record<string, Json>;
     for (const [key, propSchema] of Object.entries(properties)) {
       const value = record[key];
@@ -282,8 +325,9 @@ export function createMcpServer(options: McpServerOptions) {
           break;
         }
       }
+      sanitized[key] = value;
     }
-    return record;
+    return sanitized;
   }
 
   async function callTool(name: unknown, args: unknown): Promise<Json> {
@@ -308,7 +352,27 @@ export function createMcpServer(options: McpServerOptions) {
     if (typeof message !== "object" || message === null || Array.isArray(message)) {
       return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } };
     }
-    const request = message as { id?: unknown; method?: unknown; params?: Json };
+    const request = message as {
+      jsonrpc?: unknown;
+      id?: unknown;
+      method?: unknown;
+      params?: Json;
+    };
+    const validId =
+      request.id === undefined ||
+      request.id === null ||
+      typeof request.id === "string" ||
+      (typeof request.id === "number" && Number.isFinite(request.id));
+    if (!validId) {
+      return { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } };
+    }
+    if (request.jsonrpc !== "2.0") {
+      return {
+        jsonrpc: "2.0",
+        id: request.id ?? null,
+        error: { code: -32600, message: "Invalid Request" },
+      };
+    }
     const hasId = request.id !== undefined && request.id !== null;
     const reply = (result: unknown): Json | undefined =>
       hasId ? { jsonrpc: "2.0", id: request.id, result } : undefined;
@@ -325,7 +389,8 @@ export function createMcpServer(options: McpServerOptions) {
               : MCP_PROTOCOL_VERSION,
           capabilities: { tools: {} },
           serverInfo: { name: "zealakit", version: options.version },
-          instructions: `Scaffold projects with zealakit. All paths are relative to ${root}. Use plan before create; add is a dry run by default.`,
+          instructions:
+            "Scaffold projects with zealakit. All paths are relative to the configured MCP root. Use plan before create; add is a dry run by default.",
         });
       }
       case "ping":
@@ -363,8 +428,20 @@ export async function serveMcp(
   const maxLineBytes = options.maxLineBytes ?? DEFAULT_MAX_LINE_BYTES;
   const decoder = new StringDecoder("utf8");
   let buffer = "";
+  let bufferBytes = 0;
   let droppingOversized = false;
   let queue: Promise<void> = Promise.resolve();
+
+  const runQueued = (task: () => Promise<void> | void): void => {
+    queue = queue
+      .catch(() => {})
+      .then(task)
+      .catch(() => {});
+  };
+
+  const writeResponse = (payload: Json): void => {
+    options.output.write(`${JSON.stringify(payload)}\n`);
+  };
 
   const processLine = async (line: string): Promise<void> => {
     if (line.trim() === "") return;
@@ -372,24 +449,24 @@ export async function serveMcp(
     try {
       message = JSON.parse(line);
     } catch {
-      options.output.write(
-        `${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } })}\n`,
-      );
+      writeResponse({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
       return;
     }
     const response = await server.handle(message);
-    if (response) options.output.write(`${JSON.stringify(response)}\n`);
+    if (response) writeResponse(response);
   };
 
   const enqueue = (line: string): void => {
-    queue = queue.then(() => processLine(line));
+    runQueued(() => processLine(line));
   };
 
   const emitLineTooLong = (): void => {
-    queue = queue.then(() => {
-      options.output.write(
-        `${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Request line exceeds maximum length" } })}\n`,
-      );
+    runQueued(() => {
+      writeResponse({
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Request line exceeds maximum length" },
+      });
     });
   };
 
@@ -400,12 +477,15 @@ export async function serveMcp(
       if (nl === -1) {
         const tail = text.slice(pos);
         if (!droppingOversized) {
-          if (Buffer.byteLength(buffer, "utf8") + Buffer.byteLength(tail, "utf8") > maxLineBytes) {
+          const tailBytes = Buffer.byteLength(tail, "utf8");
+          if (bufferBytes + tailBytes > maxLineBytes) {
             buffer = "";
+            bufferBytes = 0;
             droppingOversized = true;
             emitLineTooLong();
           } else {
             buffer += tail;
+            bufferBytes += tailBytes;
           }
         }
         break;
@@ -415,33 +495,45 @@ export async function serveMcp(
       if (droppingOversized) {
         droppingOversized = false;
         buffer = "";
+        bufferBytes = 0;
         continue;
       }
-      if (Buffer.byteLength(buffer, "utf8") + Buffer.byteLength(segment, "utf8") > maxLineBytes) {
+      if (bufferBytes + Buffer.byteLength(segment, "utf8") > maxLineBytes) {
         buffer = "";
+        bufferBytes = 0;
         emitLineTooLong();
         continue;
       }
       const line = buffer + segment;
       buffer = "";
+      bufferBytes = 0;
       enqueue(line);
     }
   };
 
-  await new Promise<void>((resolve) => {
-    options.input.on("data", (chunk) => {
-      const text = typeof chunk === "string" ? chunk : decoder.write(chunk as Buffer);
-      consumeText(text);
+  const onOutputError = (): void => {};
+  options.output.on("error", onOutputError);
+  try {
+    await new Promise<void>((resolve) => {
+      const finish = (): void => resolve();
+      options.input.on("data", (chunk) => {
+        const text = typeof chunk === "string" ? chunk : decoder.write(chunk as Buffer);
+        consumeText(text);
+      });
+      options.input.on("error", finish);
+      options.input.on("end", () => {
+        const rest = decoder.end();
+        if (rest) consumeText(rest);
+        if (!droppingOversized && buffer.trim() !== "") {
+          enqueue(buffer);
+          buffer = "";
+          bufferBytes = 0;
+        }
+        finish();
+      });
     });
-    options.input.on("end", () => {
-      const rest = decoder.end();
-      if (rest) consumeText(rest);
-      if (!droppingOversized && buffer.trim() !== "") {
-        enqueue(buffer);
-        buffer = "";
-      }
-      resolve();
-    });
-  });
-  await queue;
+    await queue;
+  } finally {
+    options.output.off?.("error", onOutputError);
+  }
 }

@@ -5,11 +5,12 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
+import { PassThrough } from "node:stream";
 import { after, describe, it } from "node:test";
 
 import { PACKAGE_ROOT } from "@zealakit/core/internal";
 
-import { createMcpServer, resolveInsideRoot } from "../../apps/mcp/src/server.js";
+import { createMcpServer, resolveInsideRoot, serveMcp } from "../../apps/mcp/src/server.js";
 import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
@@ -41,9 +42,10 @@ describe("MCP protocol", () => {
       id: 1,
       method: "initialize",
       params: { protocolVersion: "2025-03-26" },
-    })) as { result: { serverInfo: { name: string }; capabilities: object } };
+    })) as { result: { serverInfo: { name: string }; capabilities: object; instructions: string } };
     assert.equal(init.result.serverInfo.name, "zealakit");
     assert.ok("tools" in init.result.capabilities);
+    assert.equal(init.result.instructions.includes(server.root), false);
 
     const list = (await server.handle({ jsonrpc: "2.0", id: 2, method: "tools/list" })) as {
       result: { tools: Array<{ name: string; annotations: { readOnlyHint: boolean } }> };
@@ -85,6 +87,14 @@ describe("MCP protocol", () => {
     assert.equal(unknown.error.code, -32601);
     const invalid = (await server.handle([])) as { error: { code: number } };
     assert.equal(invalid.error.code, -32600);
+    const badVersion = (await server.handle({ jsonrpc: "1.0", id: 10, method: "ping" })) as {
+      error: { code: number };
+    };
+    assert.equal(badVersion.error.code, -32600);
+    const badId = (await server.handle({ jsonrpc: "2.0", id: { bad: true }, method: "ping" })) as {
+      error: { code: number };
+    };
+    assert.equal(badId.error.code, -32600);
   });
 });
 
@@ -166,9 +176,70 @@ describe("MCP tools", () => {
     assert.equal((await call(server, "nope")).isError, true);
     assert.equal((await call(server, "doctor", { projectDir: "/etc" })).isError, true);
 
+    const planEscape = await call(server, "plan", {
+      projectName: "../../etc",
+      templateId: "vite-react",
+    });
+    assert.equal(planEscape.isError, true);
+    assert.match(planEscape.text, /outside the allowed root/);
+
+    assert.equal(resolveInsideRoot(root, "..foo"), path.join(root, "..foo"));
+    const dotDotFooPlan = await call(server, "plan", {
+      projectName: "..foo",
+      templateId: "vite-react",
+    });
+    assert.equal(dotDotFooPlan.isError, false);
+
+    assert.throws(
+      () => resolveInsideRoot(path.join(workRoot, "nonexistent-root"), "app"),
+      /does not exist/,
+    );
+
+    const stripped = await call(server, "list_templates", {
+      ecosystem: "go",
+      injectedExtraKey: "must-be-stripped",
+    });
+    assert.equal(stripped.isError, false);
+
     const outside = newRoot();
     fs.symlinkSync(outside, path.join(root, "link"));
     assert.throws(() => resolveInsideRoot(root, "link/app"), /resolves outside/);
+  });
+
+  it("recovers stream queue after write failures and handles input errors", async () => {
+    const root = newRoot();
+    const input = new PassThrough();
+    const output = new PassThrough();
+    const written: string[] = [];
+    let writes = 0;
+    const origWrite = output.write.bind(output);
+    output.write = ((chunk: unknown, ...rest: unknown[]) => {
+      writes += 1;
+      if (writes === 1) throw new Error("Simulated EPIPE");
+      written.push(String(chunk));
+      return (origWrite as (...args: unknown[]) => boolean)(chunk, ...rest);
+    }) as typeof output.write;
+
+    const serving = serveMcp({ root, version: "t", input, output });
+    input.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" })}\n`);
+    input.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "ping" })}\n`);
+    input.end();
+    await serving;
+
+    const responses = written
+      .join("")
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line));
+    assert.equal(responses.length, 1);
+    assert.equal(responses[0]?.id, 2);
+
+    const badInput = new PassThrough();
+    const badOutput = new PassThrough();
+    const failing = serveMcp({ root, version: "t", input: badInput, output: badOutput });
+    badInput.emit("error", new Error("stream read error"));
+    await failing;
   });
 });
 

@@ -29,6 +29,7 @@ import {
   mergeRequirements,
   normalizeName,
   parseRequirement,
+  readProjectName,
   readStringArray,
   setProjectName,
   writeStringArray,
@@ -36,6 +37,12 @@ import {
 import { isValidPythonProjectName } from "../validation/project-name.js";
 
 type Requirements = Record<string, string>;
+
+type RequirementOwner = {
+  recipeId: string;
+  display: string;
+  canonical: string;
+};
 
 /** Dependencies the selected recipes contribute, as `name -> spec`. */
 function recipeRequirements(config: ScaffoldConfig): {
@@ -45,7 +52,7 @@ function recipeRequirements(config: ScaffoldConfig): {
 } {
   const dependencies: Requirements = {};
   const devDependencies: Requirements = {};
-  const owners = new Map<string, { recipeId: string; value: string }>();
+  const owners = new Map<string, RequirementOwner>();
   const conflicts: ManifestFieldConflict[] = [];
 
   for (const recipeId of config.recipeIds) {
@@ -56,18 +63,25 @@ function recipeRequirements(config: ScaffoldConfig): {
       ["devDependencies", devDependencies, manifest.devDependencies],
     ] as const) {
       for (const [name, spec] of Object.entries(source)) {
-        const key = `${field}:${normalizeName(parseRequirement(name).name)}`;
+        const display = formatRequirement(name, spec);
+        const parsed = parseRequirement(display);
+        const normalized = normalizeName(parsed.name);
+        const extras = parsed.extras.length > 0 ? `[${parsed.extras.join(",")}]` : "";
+        const canonical = `${extras}${parsed.spec.replace(/\s+/g, "")}`;
+        const key = `${field}:${normalized}`;
         const owner = owners.get(key);
-        if (owner && owner.value !== spec) {
-          conflicts.push({
-            field,
-            key: name,
-            left: { recipeId: owner.recipeId, value: owner.value },
-            right: { recipeId, value: spec },
-          });
+        if (owner) {
+          if (owner.canonical !== canonical) {
+            conflicts.push({
+              field,
+              key: normalized,
+              left: { recipeId: owner.recipeId, value: owner.display },
+              right: { recipeId, value: display },
+            });
+          }
           continue;
         }
-        owners.set(key, { recipeId, value: spec });
+        owners.set(key, { recipeId, display, canonical });
         target[name] = spec;
       }
     }
@@ -129,7 +143,12 @@ export const pythonManifestAdapter: ManifestAdapter = {
     const { dependencies, devDependencies, conflicts } = recipeRequirements(config);
     if (conflicts.length > 0) {
       throw new Error(
-        `Conflicting dependency contributions:\n${conflicts.map((c) => `${c.key}: ${c.left.recipeId} vs ${c.right.recipeId}`).join("\n")}`,
+        `Conflicting dependency contributions:\n${conflicts
+          .map(
+            (c) =>
+              `${c.field} '${c.key}': '${c.left.recipeId}' wants '${c.left.value}', '${c.right.recipeId}' wants '${c.right.value}'`,
+          )
+          .join("\n")}`,
       );
     }
     let source = setProjectName(fs.readFileSync(file, "utf-8"), config.projectName);
@@ -158,7 +177,7 @@ export const pythonManifestAdapter: ManifestAdapter = {
     const errors: string[] = [];
     const source = readPyproject(targetDir);
     if (source === undefined) return ["pyproject.toml is missing."];
-    if (!/^\s*name\s*=\s*"/m.test(source)) errors.push("pyproject.toml has no [project] name.");
+    if (readProjectName(source) === undefined) errors.push("pyproject.toml has no [project] name.");
     if (fs.existsSync(path.join(targetDir, "package.json"))) {
       errors.push("Python templates must not include package.json.");
     }
@@ -236,7 +255,9 @@ export const pythonManifestAdapter: ManifestAdapter = {
       (field: string) =>
       (item: string): ProjectDependency => {
         const parsed = parseRequirement(item);
-        return { package: parsed.name, field, range: parsed.spec };
+        const pkg =
+          parsed.extras.length > 0 ? `${parsed.name}[${parsed.extras.join(",")}]` : parsed.name;
+        return { package: pkg, field, range: parsed.spec };
       };
     return [...dependencies.map(toDep("dependencies")), ...dev.map(toDep("dev"))];
   },
