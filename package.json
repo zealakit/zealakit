@@ -80,11 +80,7 @@
     "ai-agents",
     "agent-skills",
     "mcp",
-    "vibe-coding",
-    "monorepo",
-    "polyrepo",
-    "ddd",
-    "clean-architecture"
+    "vibe-coding"
   ],
   "license": "MIT",
   "repository": {
