@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS build
+FROM python:3.12-alpine AS build
 COPY --from=ghcr.io/astral-sh/uv:0.6 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.loc[k] ./
 RUN uv sync --no-dev
 
-FROM python:3.12-slim AS runtime
+FROM python:3.12-alpine AS runtime
 WORKDIR /app
 ENV PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app/src PYTHONUNBUFFERED=1
-RUN useradd --create-home app
+RUN adduser -D app
 COPY --from=build /app/.venv /app/.venv
 COPY src ./src
 USER app
