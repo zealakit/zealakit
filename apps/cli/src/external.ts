@@ -72,11 +72,11 @@ export function describeExternalNetworkSpecs(specs: InspectedExternalSpec[]): st
 export async function loadExternalSpecs(
   specs: string[],
   cwd: string,
-  options: { allowNetwork?: boolean } = {},
+  options: { allowNetwork?: boolean; reservedIds?: ReadonlySet<string> } = {},
 ): Promise<ExternalLoad> {
   const recipes: RecipeConfig[] = [];
   const errors: string[] = [];
-  const seenIds = new Set<string>();
+  const seenIds = new Set<string>(options.reservedIds);
   for (const spec of specs) {
     const resolved = await resolveExternalRecipe(spec, {
       cwd,

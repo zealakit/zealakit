@@ -1,4 +1,4 @@
-import { cancel, confirm, isCancel } from "@clack/prompts";
+import { confirm } from "@clack/prompts";
 import {
   checkTargetDirectory,
   nonEmptyTargetMessage,
@@ -6,6 +6,7 @@ import {
   type ValidationResult,
 } from "@zealakit/core/internal";
 
+import { unwrapPrompt } from "./cli-helpers.js";
 import type { CliOptions } from "./options.js";
 
 /**
@@ -37,14 +38,12 @@ export async function resolveOverwritePolicy(
     };
   }
 
-  const shouldOverwrite = await confirm({
-    message: `Directory "${projectName}" already exists. Overwrite?`,
-    initialValue: false,
-  });
-  if (isCancel(shouldOverwrite)) {
-    cancel("Cancelled.");
-    process.exit(0);
-  }
+  const shouldOverwrite = unwrapPrompt(
+    await confirm({
+      message: `Directory "${projectName}" already exists. Overwrite?`,
+      initialValue: false,
+    }),
+  );
   return shouldOverwrite
     ? { policy: "allow", result: ok }
     : {

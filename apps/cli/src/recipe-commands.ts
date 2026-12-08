@@ -130,55 +130,66 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
 }
 
 function validateRecipe(dir: string, options: { json?: boolean }): void {
-  const loaded = loadRecipeDirectory(path.resolve(dir), { source: path.resolve(dir) });
-  if (!loaded.ok) {
-    if (options.json) emitJsonError("validation", loaded.errors);
-    else printValidationErrors(loaded.errors);
-    process.exit(ExitCode.VALIDATION);
-  }
-  const existing = getRecipe(loaded.recipe.id);
-  if (existing && !existing.external) {
-    const message = `Recipe id '${loaded.recipe.id}' collides with a built-in recipe.`;
-    if (options.json) emitJsonError("validation", [message]);
-    else printValidationErrors([message]);
-    process.exit(ExitCode.VALIDATION);
-  }
-  registerRecipe(loaded.recipe);
+  try {
+    const loaded = loadRecipeDirectory(path.resolve(dir), { source: path.resolve(dir) });
+    if (!loaded.ok) {
+      if (options.json) emitJsonError("validation", loaded.errors);
+      else printValidationErrors(loaded.errors);
+      process.exit(ExitCode.VALIDATION);
+    }
+    const existing = getRecipe(loaded.recipe.id);
+    if (existing && !existing.external) {
+      const message = `Recipe id '${loaded.recipe.id}' collides with a built-in recipe.`;
+      if (options.json) emitJsonError("validation", [message]);
+      else printValidationErrors([message]);
+      process.exit(ExitCode.VALIDATION);
+    }
+    registerRecipe(loaded.recipe);
 
-  const results = validateAgainstTemplates(loaded.recipe.id);
-  const failed = results.filter((result) => result.status === "failed");
-  const ok = results.length > 0 && failed.length === 0;
-  if (options.json) {
-    emitJson(
-      ok
-        ? { ok: true, recipe: loaded.recipe.id, templates: results }
-        : {
-            ok: false,
-            recipe: loaded.recipe.id,
-            templates: results,
-            error: {
-              code: "validation",
-              messages: failed.flatMap((result) => result.errors),
+    const results = validateAgainstTemplates(loaded.recipe.id);
+    const failed = results.filter((result) => result.status === "failed");
+    const ok = results.length > 0 && failed.length === 0;
+    if (options.json) {
+      const errorMessages =
+        results.length === 0
+          ? ["Recipe does not match any registered template."]
+          : failed.flatMap((result) => result.errors);
+      emitJson(
+        ok
+          ? { ok: true, recipe: loaded.recipe.id, templates: results }
+          : {
+              ok: false,
+              recipe: loaded.recipe.id,
+              templates: results,
+              error: {
+                code: "validation",
+                messages: errorMessages,
+              },
             },
-          },
-    );
-  } else {
-    printInfo(
-      `Recipe ${pc.cyan(loaded.recipe.id)} is valid data. Checked against ${results.length} compatible template(s):`,
-    );
-    for (const result of results) {
-      printInfo(`  ${result.status === "ok" ? pc.green("✔") : pc.red("✖")} ${result.template}`);
-      for (const error of result.errors) printInfo(pc.dim(`      ${error.split("\n")[0]}`));
-    }
-    if (results.length === 0) {
-      printInfo(
-        pc.yellow(
-          "No template is compatible with this recipe (check supportedScopes, uiFrameworks and overlays).",
-        ),
       );
+    } else {
+      printInfo(
+        `Recipe ${pc.cyan(loaded.recipe.id)} is valid data. Checked against ${results.length} compatible template(s):`,
+      );
+      for (const result of results) {
+        printInfo(`  ${result.status === "ok" ? pc.green("✔") : pc.red("✖")} ${result.template}`);
+        for (const error of result.errors) printInfo(pc.dim(`      ${error.split("\n")[0]}`));
+      }
+      if (results.length === 0) {
+        printInfo(
+          pc.yellow(
+            "No template is compatible with this recipe (check supportedScopes, uiFrameworks and overlays).",
+          ),
+        );
+      }
     }
+    process.exit(ok ? ExitCode.OK : ExitCode.VALIDATION);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (options.json) emitJsonError("internal", [message]);
+    else printValidationErrors([message]);
+    process.exit(ExitCode.INTERNAL);
   }
-  process.exit(ok ? ExitCode.OK : ExitCode.VALIDATION);
 }
 
 /** `zealakit recipe init|validate` — author external (data-only) recipes. */

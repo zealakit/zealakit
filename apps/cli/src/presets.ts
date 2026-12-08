@@ -169,10 +169,14 @@ export function loadConfigDefaults(
       delete defaults.install;
       delete defaults.git;
     }
+    const layerPm = defaults.pm ?? defaults.packageManager;
+    delete defaults.pm;
+    delete defaults.packageManager;
     Object.assign(merged, defaults);
+    if (layerPm !== undefined) merged.packageManager = layerPm;
   }
   const errors: string[] = [];
-  const rawPm = merged.pm ?? merged.packageManager;
+  const rawPm = merged.packageManager;
   if (rawPm !== undefined && !(typeof rawPm === "string" && isPackageManager(rawPm))) {
     errors.push("defaults.pm must be one of npm, pnpm, yarn, bun.");
   }

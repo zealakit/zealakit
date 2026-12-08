@@ -87,19 +87,22 @@ describe("AI-agent workflow end-to-end", () => {
 
     const added = await callMcp(server, "add", {
       projectDir: "agent-app",
-      recipeIds: ["zustand"],
+      recipeIds: ["zustand", "vitest"],
       dryRun: false,
     });
     assert.equal(added.isError, false, added.text);
     assert.equal(added.json().applied, true);
 
-    // Introduce drift: remove a recipe's section from AGENTS.md and break .cursor symlink, then heal with fix: true.
+    // Introduce drift: remove a recipe's entry from AGENTS.md and break .cursor symlink, then heal with fix: true.
     const agentsMdPath = path.join(root, "agent-app", "AGENTS.md");
     const originalAgentsMd = fs.readFileSync(agentsMdPath, "utf-8");
-    const zustandSectionStart = originalAgentsMd.indexOf("## zustand");
-    if (zustandSectionStart !== -1) {
-      fs.writeFileSync(agentsMdPath, originalAgentsMd.slice(0, zustandSectionStart));
-    }
+    const mutatedAgentsMd = originalAgentsMd.replace(/^.*vitest.*$\n?/im, "");
+    assert.notEqual(
+      mutatedAgentsMd,
+      originalAgentsMd,
+      "expected vitest entry to exist in AGENTS.md",
+    );
+    fs.writeFileSync(agentsMdPath, mutatedAgentsMd);
     const cursorPath = path.join(root, "agent-app", ".cursor");
     if (fs.existsSync(cursorPath)) fs.rmSync(cursorPath, { recursive: true, force: true });
 
@@ -111,6 +114,7 @@ describe("AI-agent workflow end-to-end", () => {
     assert.equal(fixed.json().ok, true, fixed.text);
     assert.ok((fixed.json().appliedFixes as unknown[]).length > 0);
     assert.ok(fs.lstatSync(cursorPath).isSymbolicLink());
+    assert.match(fs.readFileSync(agentsMdPath, "utf-8"), /vitest/i);
 
     const finalCheck = await callMcp(server, "check", { projectDir: "agent-app" });
     assert.equal(finalCheck.json().ok, true, finalCheck.text);
@@ -165,6 +169,15 @@ describe("AI-agent workflow end-to-end", () => {
     assert.equal(stackCheck.status, 0, stackCheck.stdout || stackCheck.stderr);
     assert.equal(stackCheck.stderr, "");
     assert.equal(JSON.parse(stackCheck.stdout).ok, true);
+
+    // Stack creation in --json mode without -y must still succeed non-interactively.
+    const stackNoY = runCli(
+      ["create", "my-stack-noy", "--stack", "web=vite-react,api=hono", "--json"],
+      cwd,
+    );
+    assert.equal(stackNoY.status, 0, stackNoY.stdout || stackNoY.stderr);
+    assert.equal(stackNoY.stderr, "");
+    assert.equal(JSON.parse(stackNoY.stdout).ok, true);
 
     // Structured check failure outside a project emits ProjectCheckReport on stdout with empty stderr.
     const checkMissing = runCli(["check", "--json"], cwd);

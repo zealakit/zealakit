@@ -130,6 +130,44 @@ describe("external recipe trust gate & archive hardening", () => {
     assert.equal(pyBad.ok, false);
     assert.match(pyBad.ok ? "" : pyBad.errors.join("\n"), /direct URL\/VCS/);
 
+    const pyLocalPath = parseRecipeData(
+      {
+        schemaVersion: 1,
+        id: "ext-py-local",
+        name: "Local Py",
+        category: "utils",
+        supportedScopes: ["server"],
+        ecosystem: "python",
+        python: {
+          dev: {
+            localpkg: "@ ./local-wheel",
+          },
+        },
+      },
+      { dir: "/x" },
+    );
+    assert.equal(pyLocalPath.ok, false);
+    assert.match(pyLocalPath.ok ? "" : pyLocalPath.errors.join("\n"), /direct URL\/VCS|local path/);
+
+    const pyDevValid = parseRecipeData(
+      {
+        schemaVersion: 1,
+        id: "ext-py-dev-ok",
+        name: "Valid Py Dev",
+        category: "utils",
+        supportedScopes: ["server"],
+        ecosystem: "python",
+        python: {
+          dev: { pytest: ">=8.0.0" },
+        },
+      },
+      { dir: "/x" },
+    );
+    assert.equal(pyDevValid.ok, true);
+    if (pyDevValid.ok && pyDevValid.recipe.manifest?.ecosystem === "python") {
+      assert.equal(pyDevValid.recipe.manifest.devDependencies?.pytest, ">=8.0.0");
+    }
+
     const goBad = parseRecipeData(
       {
         schemaVersion: 1,
@@ -148,6 +186,25 @@ describe("external recipe trust gate & archive hardening", () => {
     );
     assert.equal(goBad.ok, false);
     assert.match(goBad.ok ? "" : goBad.errors.join("\n"), /invalid or local module/);
+
+    const goDirective = parseRecipeData(
+      {
+        schemaVersion: 1,
+        id: "ext-go-dir",
+        name: "Directive Go",
+        category: "utils",
+        supportedScopes: ["server"],
+        ecosystem: "go",
+        go: {
+          modules: {
+            "replace example.com/a": "v1.0.0",
+          },
+        },
+      },
+      { dir: "/x" },
+    );
+    assert.equal(goDirective.ok, false);
+    assert.match(goDirective.ok ? "" : goDirective.errors.join("\n"), /invalid or local module/);
   });
 
   it("refuses uncached github: specs in create/add/outdated without --trust-external before any network call", async () => {
@@ -264,12 +321,32 @@ describe("external recipe trust gate & archive hardening", () => {
     assert.match(dup.errors.join("\n"), /Duplicate external recipe id/);
   });
 
-  it("reports unreadable config files cleanly and rejects non-object JSON roots", () => {
+  it("reports unreadable config files cleanly, rejects non-object JSON roots, and resolves pm/packageManager per layer", () => {
     const dir = tmp("cfg-err");
     fs.writeFileSync(path.join(dir, "zealakit.config.json"), "[]");
     assert.throws(
       () => loadConfigDefaults(dir, { ZEALAKIT_CONFIG_DIR: path.join(workRoot, "xdg") }),
       /root value must be a JSON object/,
     );
+
+    const dirIsDir = tmp("cfg-eisdir");
+    fs.mkdirSync(path.join(dirIsDir, "zealakit.config.json"));
+    assert.throws(
+      () => loadConfigDefaults(dirIsDir, { ZEALAKIT_CONFIG_DIR: path.join(workRoot, "xdg") }),
+      /Cannot read /,
+    );
+
+    const userCfgDir = tmp("cfg-pm-user");
+    fs.writeFileSync(
+      path.join(userCfgDir, "config.json"),
+      JSON.stringify({ defaults: { pm: "npm" } }),
+    );
+    const projDir = tmp("cfg-pm-proj");
+    fs.writeFileSync(
+      path.join(projDir, "zealakit.config.json"),
+      JSON.stringify({ defaults: { packageManager: "pnpm" } }),
+    );
+    const merged = loadConfigDefaults(projDir, { ZEALAKIT_CONFIG_DIR: userCfgDir });
+    assert.equal(merged.packageManager, "pnpm");
   });
 });

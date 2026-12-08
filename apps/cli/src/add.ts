@@ -220,7 +220,10 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
   const restored = await loadProjectExternals(dir, { allowNetwork });
   if (restored.errors.length > 0) fail(ExitCode.VALIDATION, restored.errors);
 
-  const loaded = await loadExternalSpecs(split.external, dir, { allowNetwork });
+  const loaded = await loadExternalSpecs(split.external, dir, {
+    allowNetwork,
+    reservedIds: new Set(restored.recipes.map((recipe) => recipe.id)),
+  });
   if (loaded.errors.length > 0) fail(ExitCode.VALIDATION, loaded.errors);
   const unique = [...split.builtin, ...loaded.recipes.map((recipe) => recipe.id)];
   const idsCheck = validateRecipeIds(unique);

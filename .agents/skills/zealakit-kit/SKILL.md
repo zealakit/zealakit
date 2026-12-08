@@ -38,7 +38,7 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 | `templates/python/<id>/`   | Python base templates (`fastapi-api`, `python-worker`)                       |
 | `recipes/node/<id>/`       | Optional Node layers applied on top of a template                            |
 | `recipes/go/<id>/`         | 9 Go recipes (`postgres`, `mysql`, `mongodb`, `sqlc`, `goose`, `redis`, `docker-go`, `docs-go`, `github-actions-go`) |
-| `recipes/python/<id>/`     | Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, `docker-python`, `github-actions-python`) |
+| `recipes/python/<id>/`     | 6 Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, `docker-python`, `docs-python`, `github-actions-python`) |
 | `schema/` | JSON Schemas (`zealakit.schema.json`, `check.schema.json`, `recipe.schema.json`, etc.) |
 | `skills/zealakit/` | Bundled consumer agent skill installed via `zealakit skill install` |
 | `scripts/` | Kit tooling (test runner, pack smoke, pack dotfiles, release, skill sync) |

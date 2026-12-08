@@ -143,6 +143,21 @@ describe("monitor server security and helpers", () => {
     const badJsonRes = makeResponse();
     await requestListener(badJsonReq, badJsonRes.res);
     assert.equal(badJsonRes.read().status, 400);
+
+    // Oversized JSON body (> 1 MiB) returns 413 Payload Too Large
+    const bigReq = makeRequest({
+      method: "POST",
+      url: "/api/update",
+      headers: {
+        host: "127.0.0.1:4177",
+        origin: "http://127.0.0.1:4177",
+        "content-type": "application/json",
+      },
+      body: "x".repeat(1024 * 1024 + 16),
+    });
+    const bigRes = makeResponse();
+    await requestListener(bigReq, bigRes.res);
+    assert.equal(bigRes.read().status, 413);
   });
 
   it("validates GET /api/versions?name= and rejects traversal paths with 400", async () => {

@@ -131,6 +131,7 @@ function verifyTarballContents(tarballPath: string): string[] {
 
   const errors: string[] = [];
   if (!packed.has("dist/index.js")) errors.push("tarball is missing dist/index.js");
+  if (!packed.has("dist/api.js")) errors.push("tarball is missing dist/api.js");
   for (const readme of ["README.md", "README_VI.md", "README_CN.md"]) {
     if (!packed.has(readme)) errors.push(`tarball is missing ${readme}`);
   }
@@ -154,6 +155,7 @@ function verifyTarballContents(tarballPath: string): string[] {
   for (const file of packed) {
     if (/^(apps|packages|scripts|tests|monitor)\//.test(file))
       errors.push(`tarball must not ship ${file}`);
+    if (/^dist\/.*\.map$/.test(file)) errors.push(`tarball must not ship sourcemap ${file}`);
   }
   // The npm registry rejects tarballs containing symlinks (HTTP 415).
   const symlinks = execFileSync("tar", ["-tvzf", tarballPath], { encoding: "utf-8" })
@@ -203,7 +205,7 @@ const SMOKE_CASES: SmokeCase[] = [
         };
         return [
           ...expectExit(result, true),
-          ...(info.schemaVersion === 4 && info.command === "info"
+          ...(info.schemaVersion === 5 && info.command === "info"
             ? []
             : ["unexpected info envelope"]),
           ...(info.data.templates.length > 0 && info.data.recipes.length > 0

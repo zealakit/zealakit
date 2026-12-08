@@ -53,14 +53,34 @@ describe("JSON output contracts", () => {
     expectValid("info", JSON.parse(run(["info", "--json"]).stdout));
   });
 
-  it("doctor --json (plain and inside a project)", () => {
+  it("doctor --json (plain, Node, Go, Python, and stack workspace)", () => {
     expectValid("doctor", JSON.parse(run(["doctor", "--json"]).stdout));
-    const created = run(["create", "contract-app", "-t", "vite-react", "-w", "biome", "-y"]);
-    assert.equal(created.status, 0, created.stderr);
-    const project = path.join(created.cwd, "contract-app");
-    const inProject = JSON.parse(run(["doctor", "--json", "--cwd", project]).stdout);
-    assert.ok(inProject.project);
-    expectValid("doctor", inProject);
+
+    for (const [name, template, recipes] of [
+      ["contract-node", "vite-react", "biome"],
+      ["contract-go", "stdlib-api", "postgres"],
+      ["contract-py", "fastapi-api", "sqlalchemy"],
+    ] as const) {
+      const created = run(["create", name, "-t", template, "-w", recipes, "-y"]);
+      assert.equal(created.status, 0, created.stderr);
+      const project = path.join(created.cwd, name);
+      const inProject = JSON.parse(run(["doctor", "--json", "--cwd", project]).stdout);
+      assert.ok(inProject.project, `expected project checks for ${template}`);
+      expectValid("doctor", inProject);
+    }
+
+    const stackCreated = run([
+      "create",
+      "contract-stack",
+      "--stack",
+      "web=vite-react,api=hono",
+      "-y",
+    ]);
+    assert.equal(stackCreated.status, 0, stackCreated.stderr);
+    const stackRoot = path.join(stackCreated.cwd, "contract-stack");
+    const inStack = JSON.parse(run(["doctor", "--json", "--cwd", stackRoot]).stdout);
+    assert.ok(inStack.stack, "expected stack member checks");
+    expectValid("doctor", inStack);
   });
 
   it("create --json success, failure and dry-run", () => {

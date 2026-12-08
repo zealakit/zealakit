@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import { getManifestAdapter, registerRecipe } from "@zealakit/core/internal";
+import { getManifestAdapter, registerRecipe, scaffoldProject } from "@zealakit/core/internal";
 
 import {
   goManifestAdapter,
@@ -196,5 +196,16 @@ describe("Node cross-field conflicts and cross-ecosystem name rules", () => {
     assert.equal(isValidPythonProjectName("tests"), false);
     assert.equal(isValidPythonProjectName("pip"), false);
     assert.equal(isValidPythonProjectName("my_api"), true);
+  });
+
+  it("wires Hono ORM container without duplicating the return statement", async () => {
+    const dir = withTempDir();
+    const out = await scaffoldProject(
+      { projectName: "hono-drizzle", templateId: "hono", recipeIds: ["drizzle-orm"] },
+      dir,
+    );
+    const container = fs.readFileSync(path.join(out, "src/bootstrap/container.ts"), "utf-8");
+    const returnMatches = container.match(/\n {2}return \{/g) ?? [];
+    assert.equal(returnMatches.length, 1, `expected single return {, got:\n${container}`);
   });
 });

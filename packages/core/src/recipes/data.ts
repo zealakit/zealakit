@@ -327,7 +327,9 @@ export function parseRecipeData(
   }
 
   const pyDependencies = stringRecord(py?.dependencies, "python.dependencies", errors);
-  const pyDevDependencies = stringRecord(py?.devDependencies, "python.devDependencies", errors);
+  const pyDevShort = stringRecord(py?.dev, "python.dev", errors);
+  const pyDevLong = stringRecord(py?.devDependencies, "python.devDependencies", errors);
+  const pyDevDependencies = { ...pyDevShort, ...pyDevLong };
   const goModules = stringRecord(go?.modules, "go.modules", errors);
 
   if (ecosystem === "python") {
@@ -336,11 +338,12 @@ export function parseRecipeData(
         const combined = `${pkg}${spec}`;
         if (
           /[\r\n]/.test(combined) ||
-          /@\s*(?:https?|file|git\+|hg\+|svn\+|bzr\+|ssh):/i.test(combined) ||
-          /(?:^|\s)(?:git\+|hg\+|svn\+|bzr\+|https?:|file:)/i.test(spec)
+          /\s/.test(pkg) ||
+          /@\s*(?:https?:|file:|git\+|hg\+|svn\+|bzr\+|ssh:|\.\.?[\\/]|\/|~\/)/i.test(combined) ||
+          /(?:^|\s)(?:git\+|hg\+|svn\+|bzr\+|https?:|file:|ssh:|\.\.?[\\/]|\/|~\/)/i.test(spec)
         ) {
           errors.push(
-            `${label}.${pkg} uses a direct URL/VCS specifier '${spec}', which is not allowed in external recipes.`,
+            `${label}.${pkg} uses an invalid, local path, or direct URL/VCS specifier '${spec}', which is not allowed in external recipes.`,
           );
         }
       }

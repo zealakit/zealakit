@@ -20,7 +20,12 @@ function getIsolatedHome(): string {
 }
 
 function hermeticBaseEnv(overrides: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const { FORCE_COLOR: _forceColor, NO_COLOR: _noColor, ...env } = process.env;
+  const {
+    FORCE_COLOR: _forceColor,
+    NO_COLOR: _noColor,
+    ZEALAKIT_CONFIG_DIR: _configDir,
+    ...env
+  } = process.env;
   const home = overrides.HOME ?? getIsolatedHome();
   const xdgConfigHome = overrides.XDG_CONFIG_HOME ?? path.join(home, ".config");
   return {

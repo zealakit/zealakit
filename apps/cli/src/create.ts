@@ -200,14 +200,11 @@ function assertJsonUsage(projectName: string | undefined, options: CliOptions): 
 /** Fold a saved preset under explicit flags (flags win). */
 function applyPreset(base: CliOptions): CliOptions {
   const json = base.json === true;
-  const isNonInteractive = Boolean(
-    base.yes || base.json || base.with || base.preset || base.dryRun,
-  );
   // Config `defaults` sit below presets and explicit flags. Never trust project CWD install/git silently.
   let options = base;
   try {
     const defaults = loadConfigDefaults(process.cwd(), process.env, base.config, {
-      allowCwdInstall: !isNonInteractive,
+      allowCwdInstall: false,
     });
     options = {
       ...base,
@@ -245,7 +242,7 @@ function applyPreset(base: CliOptions): CliOptions {
     process.exit(ExitCode.VALIDATION);
   }
   const preset = entry.preset;
-  const untrustedProjectPreset = isNonInteractive && entry.source === "project" && !options.config;
+  const untrustedProjectPreset = entry.source === "project" && !options.config;
   const presetInstall = untrustedProjectPreset ? undefined : preset.install;
   const presetGit = untrustedProjectPreset ? undefined : preset.git;
   return {
@@ -297,6 +294,7 @@ async function runCreate(
     usageError(
       "Flag --dry-run requires a project name.",
       "Run: zealakit create <project-name> --dry-run …",
+      options.json === true,
     );
   }
 
@@ -461,19 +459,14 @@ export async function runCreateAction(
     );
   }
 
-  if (rawOptions.stack !== undefined) {
-    await runStackCreate(projectName, {
-      ...rawOptions,
-      yes: json ? true : rawOptions.yes,
-      git: rawOptions.git,
-      install: rawOptions.install,
-    });
-    return;
-  }
-
   const presetOptions = applyPreset(rawOptions);
   // JSON mode never prompts: a non-empty target is refused unless --force.
   const options: CliOptions = json ? { ...presetOptions, yes: true } : presetOptions;
+
+  if (rawOptions.stack !== undefined) {
+    await runStackCreate(projectName, options);
+    return;
+  }
 
   let result: CreateResult;
   try {

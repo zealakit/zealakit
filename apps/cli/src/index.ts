@@ -17,6 +17,7 @@ import { registerCheckCommand } from "./check.js";
 import { attachCreateOptions, runCreateAction } from "./create.js";
 import { runDoctor } from "./doctor.js";
 import { type InfoCommandOptions, runInfo } from "./info.js";
+import { emitJsonError } from "./json-output.js";
 import { readKitManifest } from "./manifest.js";
 import { registerMcpCommand } from "./mcp.js";
 import type { CliOptions } from "./options.js";
@@ -140,6 +141,11 @@ program.parseAsync(process.argv).catch((error) => {
   if (error instanceof CommanderError) {
     process.exit(error.exitCode === 0 ? ExitCode.OK : ExitCode.USAGE);
   }
-  console.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+  const message = error instanceof Error ? (error.stack ?? error.message) : String(error);
+  if (process.argv.includes("--json")) {
+    emitJsonError("internal", [error instanceof Error ? error.message : String(error)]);
+  } else {
+    console.error(message);
+  }
   process.exit(ExitCode.INTERNAL);
 });

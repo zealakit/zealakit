@@ -120,9 +120,9 @@ function formatInfo(response: InfoResponse): string {
 /**
  * `zealakit info` action.
  *
- * - JSON mode: stdout receives exactly one JSON document and nothing else.
- * - Invalid filters exit with `ExitCode.USAGE` (2); diagnostics go to stderr,
- *   so stdout never contains partial or error JSON.
+ * - JSON mode: stdout receives exactly one JSON document (success payload or
+ *   `{ ok: false, error }` envelope) and nothing else.
+ * - Invalid filters exit with `ExitCode.USAGE` (2).
  */
 export function runInfo(options: InfoCommandOptions = {}): ExitCode {
   try {
@@ -145,7 +145,6 @@ export function runInfo(options: InfoCommandOptions = {}): ExitCode {
     else process.stdout.write(`${formatInfo(response)}\n`);
     return ExitCode.OK;
   } catch (error) {
-    // Retrieval/formatting failures keep stdout empty; diagnostics go to stderr.
     const message = error instanceof Error ? error.message : String(error);
     if (options.json) emitJsonError("internal", [message]);
     else printError(message);

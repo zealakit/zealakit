@@ -7,7 +7,6 @@ Options:
 
 Commands:
   list [options]         List available presets
-  save [options] <name>  Save a preset to
-                         ~/.config/zealakit/config.json
+  save [options] <name>  Save a preset to ~/.config/zealakit/config.json
   remove <name>          Remove a user-level preset
   help [command]         display help for command

@@ -355,7 +355,7 @@ function analyzeLayout(
             rule: "recipe-file-present",
             path: relative,
             message: `Recipe '${recipeId}' file '${relative}' is missing.`,
-            fixHint: `Restore '${relative}' via \`zealakit add ${recipeId} --overwrite\` or manual copy.`,
+            fixHint: `Restore '${relative}' via \`zealakit add ${recipeId} --overwrite-files\` or manual copy.`,
             autoFixable: false,
           });
         }

@@ -16,6 +16,7 @@ import type { Command } from "commander";
 import pc from "picocolors";
 
 import { loadProjectExternals } from "./external.js";
+import { emitJson, emitJsonError } from "./json-output.js";
 import { failDiagnostic, printError, printInfo, printValidationErrors } from "./output.js";
 
 export type CheckCommandOptions = {
@@ -165,7 +166,7 @@ function formatCheckHuman(
 
 function exitUsage(reason: string, resolution: string, json: boolean): never {
   if (json) {
-    printInfo(JSON.stringify({ ok: false, error: { code: "usage", messages: [reason] } }, null, 2));
+    emitJsonError("usage", [reason]);
     process.exit(ExitCode.USAGE);
   }
   failDiagnostic({ title: "Invalid usage", reason, resolution }, ExitCode.USAGE);
@@ -281,7 +282,7 @@ export async function runCheck(
     }
 
     if (json) {
-      printInfo(JSON.stringify(output, null, 2));
+      emitJson(output);
     } else if ("schemaVersion" in output) {
       printInfo(formatCheckHuman(output));
     }
@@ -290,7 +291,7 @@ export async function runCheck(
     if (error instanceof ScaffoldValidationError) {
       const messages = error.errors.length > 0 ? error.errors : [error.message];
       if (json) {
-        printInfo(JSON.stringify({ ok: false, error: { code: "validation", messages } }, null, 2));
+        emitJsonError("validation", messages);
       } else {
         printValidationErrors(messages);
       }
@@ -298,9 +299,7 @@ export async function runCheck(
     }
     const message = error instanceof Error ? error.message : String(error);
     if (json) {
-      printInfo(
-        JSON.stringify({ ok: false, error: { code: "internal", messages: [message] } }, null, 2),
-      );
+      emitJsonError("internal", [message]);
     } else {
       printError(message);
     }

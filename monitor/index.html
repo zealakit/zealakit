@@ -954,7 +954,9 @@
 
       function selectedTarget(id) {
         const select = document.querySelector(`select.target-version[data-id="${CSS.escape(id)}"]`);
-        return select?.value || conservativeTarget(rowById(id)) || null;
+        if (select?.value) return select.value;
+        const row = rowById(id);
+        return row ? conservativeTarget(row) || null : null;
       }
 
       function isMajorBump(row, target) {

@@ -1,7 +1,6 @@
 Usage: zealakit preset save [options] <name>
 
-Save a preset to
-~/.config/zealakit/config.json
+Save a preset to ~/.config/zealakit/config.json
 
 Options:
   -t, --template <template>  Template id

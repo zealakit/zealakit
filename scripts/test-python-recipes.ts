@@ -88,7 +88,7 @@ try {
     const config = {
       projectName: `py-${template}-${recipes.length}`,
       templateId: template,
-      recipeIds: withDefaultRecipes(scope, recipes),
+      recipeIds: withDefaultRecipes(scope, recipes, "python"),
     };
     const validation = validateScaffoldConfig(config);
     if (!validation.valid)

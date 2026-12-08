@@ -2,7 +2,7 @@ import { ExitCode, isPackageManager } from "@zealakit/core/internal";
 import type { Command } from "commander";
 
 import { parseRecipeList } from "./cli-helpers.js";
-import { emitJson } from "./json-output.js";
+import { emitJson, emitJsonError } from "./json-output.js";
 import { failDiagnostic, printInfo, printValidationErrors } from "./output.js";
 import {
   formatPreset,
@@ -33,15 +33,22 @@ export function registerPresetCommands(program: Command): void {
     .description("List available presets")
     .option("--json", "Print machine-readable JSON")
     .action((options: { json?: boolean }) => {
-      const entries = listPresets(process.cwd());
-      if (options.json) {
-        emitJson({ ok: true, presets: entries });
-      } else if (entries.length === 0) {
-        printInfo(
-          `No presets yet. Save one with \`zealakit preset save <name> -t <id> -w <recipes>\`.`,
-        );
-      } else {
-        for (const entry of entries) printInfo(formatPreset(entry));
+      try {
+        const entries = listPresets(process.cwd());
+        if (options.json) {
+          emitJson({ ok: true, presets: entries });
+        } else if (entries.length === 0) {
+          printInfo(
+            `No presets yet. Save one with \`zealakit preset save <name> -t <id> -w <recipes>\`.`,
+          );
+        } else {
+          for (const entry of entries) printInfo(formatPreset(entry));
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (options.json) emitJsonError("validation", [message]);
+        else printValidationErrors([message]);
+        process.exit(ExitCode.VALIDATION);
       }
     });
 

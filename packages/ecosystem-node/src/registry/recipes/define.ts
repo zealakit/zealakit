@@ -155,7 +155,10 @@ export function serverOrmWiring({ skill, nest, hono }: ServerOrmWiring): {
         file: "src/bootstrap/container.ts",
         pattern: /export function createContainer\(\): AppContainer \{\n {2}return \{/,
         replacement: (match) =>
-          `${match}\n  // ${hono.call} // wire into adapters after configuring a driver\n  return {`,
+          match.replace(
+            /\n {2}return \{$/,
+            `\n  // ${hono.call} // wire into adapters after configuring a driver\n  return {`,
+          ),
       },
     ],
   };

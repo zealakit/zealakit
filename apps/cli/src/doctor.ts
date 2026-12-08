@@ -15,8 +15,9 @@ import {
 import pc from "picocolors";
 
 import { loadProjectExternals } from "./external.js";
+import { emitJson, emitJsonError } from "./json-output.js";
 import { readKitManifest } from "./manifest.js";
-import { printInfo } from "./output.js";
+import { printError, printInfo } from "./output.js";
 
 export type DoctorOptions = {
   json?: boolean;
@@ -302,8 +303,36 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
   if (stack?.ok) {
     const members: Record<string, DoctorProjectSection> = {};
     for (const [name, member] of Object.entries(stack.manifest.stack)) {
-      const memberDir =
-        stackMemberDir(projectDir, stack.manifest, name) ?? path.join(projectDir, member.dir);
+      const memberDir = stackMemberDir(projectDir, stack.manifest, name);
+      if (!memberDir) {
+        const message = `Stack member '${name}' directory '${member.dir}' escapes workspace root.`;
+        members[name] = {
+          dir: projectDir,
+          isZealakitProject: true,
+          checks: [
+            {
+              id: "manifest",
+              status: "fail",
+              message,
+              fix: "Fix member directory path in root zealakit.json so it stays inside the workspace.",
+            },
+          ],
+          diagnostics: [
+            {
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              path: member.dir,
+              rule: "stack-member-containment",
+              message,
+              fixHint:
+                "Fix member directory path in root zealakit.json so it stays inside the workspace.",
+              autoFixable: false,
+            },
+          ],
+        };
+        continue;
+      }
       const extLoad = await loadProjectExternals(memberDir, { allowNetwork });
       members[name] = inspectDoctorProject(memberDir, extLoad.errors);
     }
@@ -355,11 +384,18 @@ export function doctorExitCode(report: DoctorReport, options: DoctorOptions = {}
 }
 
 export async function runDoctor(options: DoctorOptions = {}): Promise<void> {
-  const report = await buildDoctorReport(options);
-  if (options.json) {
-    printInfo(JSON.stringify(report, null, 2));
-  } else {
-    printInfo(formatDoctorHuman(report));
+  try {
+    const report = await buildDoctorReport(options);
+    if (options.json) {
+      emitJson(report);
+    } else {
+      printInfo(formatDoctorHuman(report));
+    }
+    process.exit(doctorExitCode(report, options));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (options.json) emitJsonError("internal", [message]);
+    else printError(message);
+    process.exit(ExitCode.INTERNAL);
   }
-  process.exit(doctorExitCode(report, options));
 }

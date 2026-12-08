@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
-import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 
@@ -22,9 +21,9 @@ const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
 const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
 const FIXTURES = path.join(PACKAGE_ROOT, "tests/fixtures/help");
-const CONTRACT_HOME = path.join(os.tmpdir(), "zealakit-contract-home");
-const CONTRACT_CONFIG_HOME = path.join(CONTRACT_HOME, ".config");
-const CONTRACT_USER_CONFIG_FILE = path.join(CONTRACT_CONFIG_HOME, "zealakit", "config.json");
+// Use a fixed short config dir so Commander wraps help text identically on macOS, Linux, and Windows.
+const CONTRACT_CONFIG_DIR = "/tmp/zk-cfg";
+const CONTRACT_USER_CONFIG_FILE = path.join(CONTRACT_CONFIG_DIR, "config.json");
 
 const COMMANDS: Array<[string, string[]]> = [
   ["root", []],
@@ -50,7 +49,7 @@ function help(args: string[]): string {
     {
       encoding: "utf-8",
       env: {
-        ...noColorEnv({ HOME: CONTRACT_HOME, XDG_CONFIG_HOME: CONTRACT_CONFIG_HOME }),
+        ...noColorEnv({ ZEALAKIT_CONFIG_DIR: CONTRACT_CONFIG_DIR }),
         COLUMNS: "100",
       },
       timeout: 60_000,

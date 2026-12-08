@@ -23,7 +23,7 @@ npx zealakit@beta create
 Or install it globally:
 
 ```bash
-npm install --global zealakit
+npm install --global zealakit@beta
 ```
 
 Node.js 22.12+ is required for the CLI (see [Requirements](#requirements)).

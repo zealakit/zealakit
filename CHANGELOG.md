@@ -23,6 +23,10 @@ All notable changes. During the beta, contract-affecting changes are listed unde
 - **Python TOML & cross-ecosystem hardening:** replaced regex-based `pyproject.toml` editing with a zero-dependency state-machine scanner preserving comments/CRLF; implemented `goManifestAdapter.planMerges()` and strict Go validation; hardened `monitor/server.ts` CSRF/CSP, npm name validation, bounded registry cache, per-manifest SemVer targets, and bulk rollback for both `package.json` and recipe `.ts` files.
 - **Test hermeticity & packaging:** isolated `HOME` / `XDG_CONFIG_HOME` across CLI-spawning tests, excluded sourcemaps (`!dist/**/*.map`) from the published tarball, pinned Python Dockerfile `uv` tags, and pinned GitHub Actions to commit SHAs.
 
+## 1.0.0-beta.5
+
+- Pre-release alignment between `1.0.0-beta.4` and the `1.0.0-beta.6` agent-first compliance pivot.
+
 ## 1.0.0-beta.4 (unreleased)
 
 ### Added

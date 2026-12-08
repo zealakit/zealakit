@@ -23,7 +23,7 @@ npx zealakit@beta create
 Hoặc cài global:
 
 ```bash
-npm install --global zealakit
+npm install --global zealakit@beta
 ```
 
 CLI cần Node.js 22.12+ (xem [Yêu cầu](#yêu-cầu)).
@@ -206,7 +206,7 @@ zealakit create my-app --preset team-next
 zealakit preset list        # đọc thêm ./zealakit.config.json: { "presets": { … } }
 ```
 
-Preset người dùng nằm ở `~/.config/zealakit/presets.json` (đổi bằng `$ZEALAKIT_CONFIG_DIR`); `zealakit.config.json` trong project ưu tiên khi trùng tên. Ngoài `presets`, file config có thể đặt `defaults` cho mọi lần `create`:
+Preset người dùng nằm ở `~/.config/zealakit/config.json` (đổi bằng `$ZEALAKIT_CONFIG_DIR`); `zealakit.config.json` trong project ưu tiên khi trùng tên. Ngoài `presets`, file config có thể đặt `defaults` cho mọi lần `create`:
 
 ```json
 {
