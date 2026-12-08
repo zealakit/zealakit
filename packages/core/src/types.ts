@@ -3,6 +3,13 @@ import type { PackageManager } from "./package-manager.js";
 
 export type { EcosystemId, RecipeCategory, Scope, UiFramework };
 
+export type StructureRuleSet = {
+  requiredFiles?: string[];
+  requiredDirs?: string[];
+  forbiddenPaths?: string[];
+  requiredEnvKeys?: string[];
+};
+
 export type TemplateConfig = {
   id: string;
   name: string;
@@ -31,6 +38,8 @@ export type TemplateConfig = {
    * Selects the ManifestAdapter used during scaffold.
    */
   ecosystem?: EcosystemId;
+  /** Optional structural verification rules beyond generated file inventory. */
+  structure?: StructureRuleSet;
 };
 
 export type RecipeFileTransform = {
@@ -156,6 +165,8 @@ export type RecipeConfig = {
    * inside that root (`resolveStagingPath` / `assertStagingRealPath`).
    */
   finalize?: (targetDir: string, context: FinalizeContext) => void;
+  /** Optional structural verification rules beyond recipe file inventory. */
+  structure?: StructureRuleSet;
 };
 
 export type ScaffoldConfig = {

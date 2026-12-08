@@ -14,6 +14,7 @@ import {
   type PackagePlan,
   type PostGenerateOptions,
   type PostGenerateResult,
+  type ProjectDependency,
   resolveStagingPath,
   runProcess,
   type ScaffoldConfig,
@@ -176,5 +177,41 @@ export const goManifestAdapter: ManifestAdapter = {
       commands: options.installed ? [devCommand] : ["go mod tidy", devCommand],
       tip: "Run `zealakit doctor` if the Go toolchain is missing.",
     };
+  },
+  readDependencies(projectDir: string): ProjectDependency[] {
+    const file = path.join(projectDir, "go.mod");
+    if (!fs.existsSync(file)) return [];
+    let raw: string;
+    try {
+      raw = fs.readFileSync(file, "utf-8");
+    } catch {
+      return [];
+    }
+    const deps: ProjectDependency[] = [];
+    let inBlock = false;
+    for (const lineRaw of raw.split(/\r?\n/)) {
+      const line = lineRaw.replace(/\/\/.*$/, "").trim();
+      if (/^require\s*\($/.test(line)) {
+        inBlock = true;
+        continue;
+      }
+      if (inBlock && line === ")") {
+        inBlock = false;
+        continue;
+      }
+      const single = /^require\s+(\S+)\s+(v\S+)$/.exec(line);
+      const block = inBlock ? /^(\S+)\s+(v\S+)$/.exec(line) : null;
+      const match = single ?? block;
+      if (match?.[1] && match[2]) {
+        deps.push({ package: match[1], field: "go.mod", range: match[2] });
+      }
+    }
+    return deps;
+  },
+  dependencyStatus(projectDir: string) {
+    const installed = fs.existsSync(path.join(projectDir, "go.sum"));
+    return installed
+      ? { ok: true, message: "go.sum present." }
+      : { ok: false, message: "go.sum is missing.", fix: "go mod tidy" };
   },
 };

@@ -34,6 +34,9 @@ describe("programmatic API public exports", () => {
     assert.equal(typeof zealakit.scaffold.plan, "function");
     assert.equal(typeof zealakit.scaffold.create, "function");
     assert.equal(typeof zealakit.project.check, "function");
+    const nonProject = zealakit.project.check(process.cwd());
+    assert.equal(nonProject.schemaVersion, 1);
+    assert.equal(Array.isArray(nonProject.diagnostics), true);
     assert.ok(zealakit.metadata.getTemplates().length > 0);
   });
 
@@ -42,6 +45,7 @@ describe("programmatic API public exports", () => {
       "ExitCode",
       "ScaffoldCommitError",
       "ScaffoldValidationError",
+      "checkProjectStructure",
       "createZealakit",
       "formatDiagnostic",
     ]);

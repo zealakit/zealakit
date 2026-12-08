@@ -6,6 +6,7 @@ export {
   suggestAlternatives,
 } from "./compat.js";
 export { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "./constants.js";
+export { type ToolchainIssue, type ToolchainStatus } from "./process/run-process.js";
 export {
   type Diagnostic,
   ExitCode,
@@ -42,7 +43,20 @@ export {
   type PackageManager,
 } from "./package-manager.js";
 export { type AddPlan, applyAddPlan, planAddRecipes } from "./project/add.js";
-export { checkProject, compareKitVersions, type ProjectReport } from "./project/checks.js";
+export {
+  type AppliedStructureFix,
+  type CheckCategory,
+  type CheckSummary,
+  type ProjectCheckReport,
+  type StructureDiagnostic,
+} from "./project/check.js";
+export {
+  checkProject,
+  checkProjectStructure,
+  compareKitVersions,
+  type ProjectReport,
+  toLegacyProjectReport,
+} from "./project/checks.js";
 export { unifiedDiff } from "./project/diff.js";
 export {
   buildStackPlan,
@@ -91,6 +105,7 @@ export {
   getRecipeCategories,
   getTemplate,
   getTemplateOverlayId,
+  getToolchainDetector,
   recipeSupportsScope,
   registerRecipe,
   withDefaultRecipes,

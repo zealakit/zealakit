@@ -8,36 +8,62 @@
       "type": "object",
       "required": ["name", "version"],
       "properties": {
-        "name": {
-          "type": "string"
-        },
-        "version": {
-          "type": "string"
-        }
+        "name": { "type": "string" },
+        "version": { "type": "string" }
       }
     },
     "node": {
       "type": "object",
       "required": ["runtime", "status", "version", "message"],
       "properties": {
-        "status": {
-          "enum": ["ready", "missing", "incompatible", "error"]
-        }
+        "status": { "enum": ["ready", "missing", "incompatible", "error"] }
       }
     },
     "go": {
       "type": "object",
       "required": ["available", "status", "message", "issues"],
       "properties": {
-        "available": {
-          "type": "boolean"
-        },
-        "status": {
-          "enum": ["ready", "missing", "incompatible", "error"]
-        }
+        "available": { "type": "boolean" },
+        "status": { "enum": ["ready", "missing", "incompatible", "error"] }
       }
     },
-    "project": {
+    "python": {
+      "type": "object",
+      "required": ["available", "status", "message", "issues"],
+      "properties": {
+        "available": { "type": "boolean" },
+        "status": { "enum": ["ready", "missing", "incompatible", "error"] },
+        "message": { "type": "string" },
+        "issues": { "type": "array" },
+        "uv": { "type": "object" },
+        "python": { "type": "object" }
+      }
+    },
+    "project": { "$ref": "#/definitions/projectSection" },
+    "stack": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/projectSection" }
+    }
+  },
+  "definitions": {
+    "diagnostic": {
+      "type": "object",
+      "required": ["code", "category", "severity", "rule", "message", "autoFixable"],
+      "properties": {
+        "code": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": ["manifest", "layout", "agent-skills", "dependencies", "env", "toolchain"]
+        },
+        "severity": { "type": "string", "enum": ["error", "warn", "info"] },
+        "rule": { "type": "string" },
+        "path": { "type": "string" },
+        "message": { "type": "string" },
+        "fixHint": { "type": "string" },
+        "autoFixable": { "type": "boolean" }
+      }
+    },
+    "projectSection": {
       "type": "object",
       "required": ["dir", "isZealakitProject", "checks"],
       "properties": {
@@ -47,11 +73,13 @@
             "type": "object",
             "required": ["id", "status", "message"],
             "properties": {
-              "status": {
-                "enum": ["ok", "warn", "fail", "info"]
-              }
+              "status": { "enum": ["ok", "warn", "fail", "info"] }
             }
           }
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/diagnostic" }
         }
       }
     }

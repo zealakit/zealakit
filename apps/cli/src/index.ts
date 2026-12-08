@@ -13,6 +13,7 @@ import { registerPythonEcosystem } from "@zealakit/ecosystem-python";
 import { Command, CommanderError } from "commander";
 
 import { registerAddCommand } from "./add.js";
+import { registerCheckCommand } from "./check.js";
 import { attachCreateOptions, runCreateAction } from "./create.js";
 import { runDoctor } from "./doctor.js";
 import { type InfoCommandOptions, runInfo } from "./info.js";
@@ -116,6 +117,7 @@ program
   );
 
 registerPresetCommands(program);
+registerCheckCommand(program);
 registerAddCommand(program);
 registerOutdatedCommand(program);
 registerRecipeCommands(program);

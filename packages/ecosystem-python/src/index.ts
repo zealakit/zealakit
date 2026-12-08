@@ -12,13 +12,25 @@ import { pythonManifestAdapter } from "./manifest/adapter.js";
 import { RECIPE_LIST } from "./registry/recipes/index.js";
 import { templateList } from "./registry/templates.js";
 
-async function detectPythonToolchain(options?: { timeoutMs?: number }): Promise<ToolchainReport> {
-  const report = await detectPythonEnvironment({ timeoutMs: options?.timeoutMs });
+async function detectPythonToolchain(options?: {
+  timeoutMs?: number;
+  minimumVersion?: string;
+}): Promise<ToolchainReport> {
+  const report = await detectPythonEnvironment({
+    timeoutMs: options?.timeoutMs,
+    minimumVersion: options?.minimumVersion,
+  });
   return {
     status: report.status,
     ok: report.status === "ready",
     version: report.python.version ?? report.uv.version,
+    minimumVersion: report.minimumVersion,
+    message: report.message,
     issues: report.issues,
+    details: {
+      uv: report.uv,
+      python: report.python,
+    },
   };
 }
 

@@ -12,13 +12,30 @@ import { goManifestAdapter } from "./manifest/adapter.js";
 import { RECIPE_LIST } from "./registry/recipes/index.js";
 import { templateList } from "./registry/templates.js";
 
-async function detectGoToolchain(options?: { timeoutMs?: number }): Promise<ToolchainReport> {
-  const report = await detectGoEnvironment({ timeoutMs: options?.timeoutMs });
+async function detectGoToolchain(options?: {
+  timeoutMs?: number;
+  minimumVersion?: string;
+}): Promise<ToolchainReport> {
+  const report = await detectGoEnvironment({
+    timeoutMs: options?.timeoutMs,
+    minimumVersion: options?.minimumVersion,
+  });
   return {
     status: report.status,
     ok: report.status === "ready",
     version: report.version,
+    minimumVersion: report.minimumVersion,
+    message: report.message,
     issues: report.issues,
+    details: {
+      versionLabel: report.versionLabel,
+      executablePath: report.executablePath,
+      goroot: report.goroot,
+      gopath: report.gopath,
+      gomodcache: report.gomodcache,
+      goos: report.goos,
+      goarch: report.goarch,
+    },
   };
 }
 

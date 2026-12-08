@@ -249,6 +249,32 @@ export function createMcpServer(options: McpServerOptions) {
       },
     },
     {
+      name: "check",
+      description:
+        "Audit a generated project against zealakit.json (manifest, layout, agent skills, dependencies, env). Read-only by default; pass fix: true to repair safe agent/symlink drift.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          projectDir: str,
+          strict: { type: "boolean", description: "Treat warnings as failures." },
+          fix: { type: "boolean", description: "Auto-fix safe agent/symlink drift." },
+          force: { type: "boolean", description: "Allow fix: true inside a dirty git worktree." },
+        },
+      },
+      writes: true,
+      handler: (args) => {
+        const dir = resolveInsideRoot(
+          root,
+          typeof args.projectDir === "string" ? args.projectDir : ".",
+        );
+        return zealakit.project.check(dir, {
+          strict: args.strict === true,
+          fix: args.fix === true,
+          force: args.force === true,
+        });
+      },
+    },
+    {
       name: "doctor",
       description:
         "Health-check a generated project (manifest, agent docs, recipe files, env, dependencies).",

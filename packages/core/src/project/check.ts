@@ -1,0 +1,1139 @@
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+import { ScaffoldValidationError } from "../diagnostics.js";
+import { PROJECT_MANIFEST_FILE, readProjectManifest } from "../project-manifest.js";
+import { getRecipe, getTemplate } from "../registry/index.js";
+import {
+  ensureCursorAgentsSymlink,
+  getRecipeAgentEntry,
+  hasRecipeAgentEntry,
+  insertAgentEntry,
+} from "../scaffold/agent-docs.js";
+import { DOCS_CHECK_SCRIPT, DOCS_PROFILE_FILE, copyDocsChecker } from "../scaffold/docs-profile.js";
+import {
+  listRecipeFiles,
+  listTemplateFiles,
+  toScaffoldRelativePath,
+} from "../scaffold/inventory.js";
+import { getManifestAdapter } from "../scaffold/manifest.js";
+import {
+  assertStagingRealPath,
+  assertStagingSymlinksSafe,
+  isPathInsideRoot,
+  KIT_VERSION,
+  resolveStagingPath,
+} from "../scaffold/paths.js";
+import { writeStagedFile } from "../scaffold/staged-files.js";
+import type { EcosystemId, StructureRuleSet } from "../types.js";
+import { inferProjectName } from "./add.js";
+
+export type DiagnosticSeverity = "error" | "warn" | "info";
+
+export type CheckCategory =
+  | "manifest"
+  | "layout"
+  | "agent-skills"
+  | "dependencies"
+  | "env"
+  | "toolchain";
+
+export type StructureDiagnostic = {
+  code: string;
+  category: CheckCategory;
+  severity: DiagnosticSeverity;
+  rule: string;
+  path?: string;
+  message: string;
+  fixHint?: string;
+  autoFixable: boolean;
+};
+
+export type CheckSummary = {
+  errors: number;
+  warnings: number;
+  info: number;
+  autoFixable: number;
+};
+
+export type AppliedStructureFix = {
+  code: string;
+  path?: string;
+  action: string;
+};
+
+export type ProjectCheckReport = {
+  schemaVersion: 1;
+  ok: boolean;
+  dir: string;
+  isZealakitProject: boolean;
+  strict: boolean;
+  manifest?: {
+    template: string;
+    ecosystem: EcosystemId;
+    kitVersion: string;
+    recipes: string[];
+  };
+  summary: CheckSummary;
+  diagnostics: StructureDiagnostic[];
+  appliedFixes?: AppliedStructureFix[];
+};
+
+export type CheckProjectOptions = {
+  strict?: boolean;
+  fix?: boolean;
+  force?: boolean;
+  /** Package manager used for suggested install commands. */
+  installCommand?: string;
+};
+
+const FORBIDDEN_META_PATHS = ["overlays", "shared", "scaffold", "pnpm-workspace.yaml"] as const;
+const DOCS_RECIPES = new Set(["docs", "docs-go", "docs-python"]);
+const SKILL_ENTRY_RE = /^\.agents\/skills\/([^/]+)\/SKILL\.md$/;
+
+export function compareKitVersions(a: string, b: string): number {
+  const parse = (version: string) => {
+    const [core = "", pre = ""] = version.split("-", 2);
+    const numbers = core.split(".").map((part) => Number.parseInt(part, 10) || 0);
+    const preParts = pre ? pre.split(".") : [];
+    return { numbers, preParts };
+  };
+  const left = parse(a);
+  const right = parse(b);
+  for (let i = 0; i < 3; i += 1) {
+    const diff = (left.numbers[i] ?? 0) - (right.numbers[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  if (left.preParts.length === 0 && right.preParts.length === 0) return 0;
+  if (left.preParts.length === 0) return 1;
+  if (right.preParts.length === 0) return -1;
+  for (let i = 0; i < Math.max(left.preParts.length, right.preParts.length); i += 1) {
+    const x = left.preParts[i];
+    const y = right.preParts[i];
+    if (x === undefined) return -1;
+    if (y === undefined) return 1;
+    const nx = Number(x);
+    const ny = Number(y);
+    const diff = Number.isNaN(nx) || Number.isNaN(ny) ? x.localeCompare(y) : nx - ny;
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+function lstatOrUndefined(target: string): fs.Stats | undefined {
+  try {
+    return fs.lstatSync(target);
+  } catch {
+    return undefined;
+  }
+}
+
+function statOrUndefined(target: string): fs.Stats | undefined {
+  try {
+    return fs.statSync(target);
+  } catch {
+    return undefined;
+  }
+}
+
+function tryAdapter(ecosystem: string) {
+  try {
+    return getManifestAdapter(ecosystem as EcosystemId);
+  } catch {
+    return undefined;
+  }
+}
+
+function normalizePythonName(name: string): string {
+  return name
+    .replace(/\[.*$/, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[-_.]+/g, "-");
+}
+
+function readEnvKeys(filePath: string): string[] {
+  const stat = statOrUndefined(filePath);
+  if (!stat || !stat.isFile()) return [];
+  try {
+    return fs
+      .readFileSync(filePath, "utf-8")
+      .split(/\r?\n/)
+      .map((line) => /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(line)?.[1])
+      .filter((key): key is string => key !== undefined);
+  } catch {
+    return [];
+  }
+}
+
+function summarize(diagnostics: readonly StructureDiagnostic[]): CheckSummary {
+  let errors = 0;
+  let warnings = 0;
+  let info = 0;
+  let autoFixable = 0;
+  for (const item of diagnostics) {
+    if (item.severity === "error") errors += 1;
+    else if (item.severity === "warn") warnings += 1;
+    else info += 1;
+    if (item.autoFixable) autoFixable += 1;
+  }
+  return { errors, warnings, info, autoFixable };
+}
+
+function buildReport(
+  dir: string,
+  isZealakitProject: boolean,
+  strict: boolean,
+  diagnostics: StructureDiagnostic[],
+  manifest?: ProjectCheckReport["manifest"],
+): ProjectCheckReport {
+  const summary = summarize(diagnostics);
+  return {
+    schemaVersion: 1,
+    ok: summary.errors === 0 && (!strict || summary.warnings === 0),
+    dir,
+    isZealakitProject,
+    strict,
+    ...(manifest ? { manifest } : {}),
+    summary,
+    diagnostics,
+  };
+}
+
+function collectRuleSets(templateId: string, recipeIds: readonly string[]): StructureRuleSet[] {
+  const sets: StructureRuleSet[] = [];
+  const template = getTemplate(templateId);
+  if (template?.structure) sets.push(template.structure);
+  for (const id of recipeIds) {
+    const recipe = getRecipe(id);
+    if (recipe?.structure) sets.push(recipe.structure);
+  }
+  return sets;
+}
+
+type ExpectedSkillSources = Map<string, Array<{ relative: string; sourcePath: string }>>;
+
+function collectExpectedSkills(
+  templateId: string,
+  recipeIds: readonly string[],
+): { skills: ExpectedSkillSources; expectsAgentDocs: boolean } {
+  const skills: ExpectedSkillSources = new Map();
+  let expectsAgentDocs = false;
+
+  const recordFiles = (files: Map<string, { absolutePath: string }>) => {
+    for (const [rawRelative, source] of files) {
+      const relative = toScaffoldRelativePath(rawRelative);
+      if (relative === "AGENTS.md" || relative === "CLAUDE.md") {
+        expectsAgentDocs = true;
+      }
+      const match = /^\.agents\/skills\/([^/]+)\/(.+)$/.exec(relative);
+      if (match?.[1]) {
+        const list = skills.get(match[1]) ?? [];
+        list.push({ relative, sourcePath: source.absolutePath });
+        skills.set(match[1], list);
+      }
+    }
+  };
+
+  const template = getTemplate(templateId);
+  if (template) {
+    try {
+      recordFiles(listTemplateFiles(template.id));
+    } catch {
+      // Unreadable template directory is handled separately.
+    }
+  }
+  for (const recipeId of recipeIds) {
+    if (!getRecipe(recipeId)) continue;
+    if (hasRecipeAgentEntry(recipeId)) expectsAgentDocs = true;
+    if (!template) continue;
+    try {
+      recordFiles(listRecipeFiles(recipeId, template.id, template));
+    } catch {
+      // Incompatible overlay or missing directory skipped cleanly.
+    }
+  }
+
+  // Only treat a folder as an expected skill if a SKILL.md was shipped for it.
+  for (const [skillName, files] of skills) {
+    if (!files.some((item) => SKILL_ENTRY_RE.test(item.relative))) {
+      skills.delete(skillName);
+    }
+  }
+
+  return { skills, expectsAgentDocs };
+}
+
+type AnalysisState = {
+  root: string;
+  strict: boolean;
+  diagnostics: StructureDiagnostic[];
+  missingSkills: Map<string, Array<{ relative: string; sourcePath: string }>>;
+  missingAgentEntries: Map<string, string[]>;
+  missingDocsChecker: boolean;
+  needsCursorRepair: boolean;
+};
+
+function isDirtyGitWorktree(root: string): boolean {
+  const result = spawnSync("git", ["status", "--porcelain"], {
+    cwd: root,
+    encoding: "utf-8",
+    windowsHide: true,
+  });
+  return result.status === 0 && result.stdout.trim().length > 0;
+}
+
+function analyzeLayout(
+  root: string,
+  templateId: string,
+  recipes: readonly string[],
+  diagnostics: StructureDiagnostic[],
+): void {
+  const template = getTemplate(templateId);
+
+  for (const leaked of FORBIDDEN_META_PATHS) {
+    if (lstatOrUndefined(path.join(root, leaked))) {
+      diagnostics.push({
+        code: "LAYOUT_FORBIDDEN_META_DIR",
+        category: "layout",
+        severity: "error",
+        rule: "no-kit-meta-at-root",
+        path: leaked,
+        message: `Generated project contains leaked kit metadata '${leaked}'.`,
+        fixHint: `Remove leaked kit metadata path '${leaked}'.`,
+        autoFixable: false,
+      });
+    }
+  }
+
+  if (template?.srcDir && template.srcDir !== "src" && lstatOrUndefined(path.join(root, "src"))) {
+    diagnostics.push({
+      code: "LAYOUT_SRCDIR_UNFOLDED",
+      category: "layout",
+      severity: "error",
+      rule: "src-folded-into-template-srcdir",
+      path: "src",
+      message: `Template '${template.id}' expects code under '${template.srcDir}/' instead of top-level 'src/'.`,
+      fixHint: `Move files from 'src/' into '${template.srcDir}/' and remove 'src/'.`,
+      autoFixable: false,
+    });
+  }
+
+  try {
+    assertStagingSymlinksSafe(root);
+  } catch (error) {
+    diagnostics.push({
+      code: "LAYOUT_SYMLINK_ESCAPE",
+      category: "layout",
+      severity: "error",
+      rule: "symlinks-stay-inside-root",
+      message: error instanceof Error ? error.message : String(error),
+      fixHint: "Replace escaping symlink with an in-root target or real file.",
+      autoFixable: false,
+    });
+  }
+
+  if (template) {
+    for (const recipeId of recipes) {
+      if (!getRecipe(recipeId)) continue;
+      let files: Map<string, { absolutePath: string }>;
+      try {
+        files = listRecipeFiles(recipeId, template.id, template);
+      } catch {
+        continue;
+      }
+      for (const rawRelative of files.keys()) {
+        const relative = toScaffoldRelativePath(rawRelative);
+        if (relative === ".gitkeep" || relative.endsWith("/.gitkeep")) continue;
+        if (relative === ".cursor" || relative.startsWith(".agents/skills/")) continue;
+        if (!lstatOrUndefined(path.join(root, relative))) {
+          diagnostics.push({
+            code: "LAYOUT_RECIPE_FILE_MISSING",
+            category: "layout",
+            severity: "warn",
+            rule: "recipe-file-present",
+            path: relative,
+            message: `Recipe '${recipeId}' file '${relative}' is missing.`,
+            fixHint: `Restore '${relative}' via \`zealakit add ${recipeId} --overwrite\` or manual copy.`,
+            autoFixable: false,
+          });
+        }
+      }
+    }
+  }
+
+  for (const rules of collectRuleSets(templateId, recipes)) {
+    for (const rel of rules.requiredFiles ?? []) {
+      let target: string;
+      try {
+        target = resolveStagingPath(root, rel);
+      } catch {
+        diagnostics.push({
+          code: "LAYOUT_RULE_VIOLATION",
+          category: "layout",
+          severity: "error",
+          rule: "required-file",
+          path: rel,
+          message: `Required file path '${rel}' escapes project root.`,
+          autoFixable: false,
+        });
+        continue;
+      }
+      const stat = statOrUndefined(target);
+      if (!stat || stat.isDirectory()) {
+        diagnostics.push({
+          code: "LAYOUT_RULE_VIOLATION",
+          category: "layout",
+          severity: "error",
+          rule: "required-file",
+          path: rel,
+          message: `Required file '${rel}' is missing.`,
+          fixHint: `Create '${rel}' per template/recipe structure contract.`,
+          autoFixable: false,
+        });
+      }
+    }
+    for (const rel of rules.requiredDirs ?? []) {
+      let target: string;
+      try {
+        target = resolveStagingPath(root, rel);
+      } catch {
+        diagnostics.push({
+          code: "LAYOUT_RULE_VIOLATION",
+          category: "layout",
+          severity: "error",
+          rule: "required-dir",
+          path: rel,
+          message: `Required directory path '${rel}' escapes project root.`,
+          autoFixable: false,
+        });
+        continue;
+      }
+      const stat = statOrUndefined(target);
+      if (!stat || !stat.isDirectory()) {
+        diagnostics.push({
+          code: "LAYOUT_RULE_VIOLATION",
+          category: "layout",
+          severity: "error",
+          rule: "required-dir",
+          path: rel,
+          message: `Required directory '${rel}' is missing.`,
+          fixHint: `Create directory '${rel}' per template/recipe structure contract.`,
+          autoFixable: false,
+        });
+      }
+    }
+    for (const rel of rules.forbiddenPaths ?? []) {
+      try {
+        const target = resolveStagingPath(root, rel);
+        if (lstatOrUndefined(target)) {
+          diagnostics.push({
+            code: "LAYOUT_RULE_VIOLATION",
+            category: "layout",
+            severity: "error",
+            rule: "forbidden-path",
+            path: rel,
+            message: `Forbidden path '${rel}' exists in project.`,
+            fixHint: `Remove '${rel}' per template/recipe structure contract.`,
+            autoFixable: false,
+          });
+        }
+      } catch {
+        // Out-of-root paths are handled cleanly as non-existent inside root.
+      }
+    }
+  }
+}
+
+function analyzeAgentSkills(
+  state: AnalysisState,
+  templateId: string,
+  recipes: readonly string[],
+): void {
+  const { root, diagnostics } = state;
+  const agentsPath = path.join(root, ".agents");
+  const cursorPath = path.join(root, ".cursor");
+  const agentsLstat = lstatOrUndefined(agentsPath);
+  const agentsStat = statOrUndefined(agentsPath);
+  const cursorLstat = lstatOrUndefined(cursorPath);
+
+  let agentsDirValid = false;
+  if (!agentsLstat) {
+    if (cursorLstat) {
+      diagnostics.push({
+        code: "AGENT_DIR_MISSING",
+        category: "agent-skills",
+        severity: "error",
+        rule: "agents-dir-required-for-cursor",
+        path: ".agents",
+        message: "Generated project has '.cursor' without a '.agents' directory.",
+        fixHint: "Create '.agents/' directory and re-link `.cursor -> .agents`.",
+        autoFixable: false,
+      });
+    }
+  } else if (!agentsStat || !agentsStat.isDirectory()) {
+    diagnostics.push({
+      code: "AGENT_DIR_MISSING",
+      category: "agent-skills",
+      severity: "error",
+      rule: "agents-must-be-directory",
+      path: ".agents",
+      message: "Generated project '.agents' must be a directory.",
+      fixHint: "Replace '.agents' with a directory containing skills and rules.",
+      autoFixable: false,
+    });
+  } else {
+    try {
+      assertStagingRealPath(root, agentsPath);
+      agentsDirValid = true;
+    } catch (error) {
+      diagnostics.push({
+        code: "AGENT_DIR_MISSING",
+        category: "agent-skills",
+        severity: "error",
+        rule: "agents-inside-root",
+        path: ".agents",
+        message: error instanceof Error ? error.message : String(error),
+        fixHint: "Ensure '.agents' resolves inside the project root.",
+        autoFixable: false,
+      });
+    }
+  }
+
+  if (agentsDirValid) {
+    let cursorValid = false;
+    if (cursorLstat?.isSymbolicLink()) {
+      try {
+        const linkTarget = fs.readlinkSync(cursorPath);
+        if (linkTarget === ".agents") {
+          const realRoot = fs.realpathSync(root);
+          const realCursor = fs.realpathSync(cursorPath);
+          cursorValid = isPathInsideRoot(realRoot, realCursor);
+        }
+      } catch {
+        cursorValid = false;
+      }
+    }
+    if (!cursorValid) {
+      state.needsCursorRepair = true;
+      diagnostics.push({
+        code: "AGENT_CURSOR_SYMLINK_INVALID",
+        category: "agent-skills",
+        severity: "error",
+        rule: "cursor-symlink-to-agents",
+        path: ".cursor",
+        message: "'.cursor' must be a symlink pointing to '.agents'.",
+        fixHint: "Run `zealakit check --fix` or `ln -sfn .agents .cursor`.",
+        autoFixable: true,
+      });
+    }
+  }
+
+  const { skills, expectsAgentDocs } = collectExpectedSkills(templateId, recipes);
+
+  if (expectsAgentDocs) {
+    for (const doc of ["AGENTS.md", "CLAUDE.md"] as const) {
+      const docStat = statOrUndefined(path.join(root, doc));
+      if (!docStat || !docStat.isFile()) {
+        diagnostics.push({
+          code: "AGENT_DOC_MISSING",
+          category: "agent-skills",
+          severity: "warn",
+          rule: "agent-doc-present",
+          path: doc,
+          message: `Agent guidance document '${doc}' is missing.`,
+          fixHint: `Restore '${doc}' from the base template.`,
+          autoFixable: false,
+        });
+      }
+    }
+  }
+
+  for (const doc of ["AGENTS.md", "CLAUDE.md"] as const) {
+    const docPath = path.join(root, doc);
+    const docStat = statOrUndefined(docPath);
+    if (!docStat || !docStat.isFile()) continue;
+    let raw: string;
+    try {
+      raw = fs.readFileSync(docPath, "utf-8");
+    } catch {
+      continue;
+    }
+    for (const recipeId of recipes) {
+      if (!getRecipe(recipeId)) continue;
+      const entry = getRecipeAgentEntry(recipeId);
+      if (!entry) continue;
+      const lines = entry
+        .split(/\r?\n/)
+        .map((line) => line.trimEnd())
+        .filter((line) => line.trim().length > 0);
+      const missingLines = lines.filter((line) => !raw.includes(line));
+      if (missingLines.length > 0) {
+        const list = state.missingAgentEntries.get(doc) ?? [];
+        list.push(recipeId);
+        state.missingAgentEntries.set(doc, list);
+        diagnostics.push({
+          code: "AGENT_ENTRY_MISSING",
+          category: "agent-skills",
+          severity: "warn",
+          rule: "recipe-agent-entry-present",
+          path: doc,
+          message: `${doc} is missing agent entry for recipe '${recipeId}'.`,
+          fixHint: `Run \`zealakit check --fix\` to insert missing recipe entry into '${doc}'.`,
+          autoFixable: true,
+        });
+      }
+    }
+  }
+
+  for (const [skillName, sources] of skills) {
+    const targetSkillFile = path.join(root, ".agents", "skills", skillName, "SKILL.md");
+    const skillStat = statOrUndefined(targetSkillFile);
+    if (!skillStat || !skillStat.isFile()) {
+      state.missingSkills.set(skillName, sources);
+      diagnostics.push({
+        code: "AGENT_SKILL_MISSING",
+        category: "agent-skills",
+        severity: "warn",
+        rule: "expected-agent-skill-present",
+        path: `.agents/skills/${skillName}/SKILL.md`,
+        message: `Agent skill '.agents/skills/${skillName}/SKILL.md' is missing.`,
+        fixHint: `Run \`zealakit check --fix\` to restore skill '${skillName}'.`,
+        autoFixable: true,
+      });
+    }
+  }
+
+  if (recipes.some((id) => DOCS_RECIPES.has(id))) {
+    const profilePath = path.join(root, DOCS_PROFILE_FILE);
+    const profileStat = statOrUndefined(profilePath);
+    let profileValid = false;
+    if (profileStat?.isFile()) {
+      try {
+        const parsed: unknown = JSON.parse(fs.readFileSync(profilePath, "utf-8"));
+        profileValid = typeof parsed === "object" && parsed !== null && !Array.isArray(parsed);
+      } catch {
+        profileValid = false;
+      }
+    }
+    if (!profileValid) {
+      diagnostics.push({
+        code: "AGENT_DOCS_PROFILE_INVALID",
+        category: "agent-skills",
+        severity: "warn",
+        rule: "docs-profile-valid",
+        path: DOCS_PROFILE_FILE,
+        message: `Docs profile '${DOCS_PROFILE_FILE}' is missing or invalid JSON.`,
+        fixHint: `Restore valid JSON in '${DOCS_PROFILE_FILE}'.`,
+        autoFixable: false,
+      });
+    }
+
+    const checkerPath = path.join(root, DOCS_CHECK_SCRIPT);
+    const checkerStat = statOrUndefined(checkerPath);
+    if (!checkerStat || !checkerStat.isFile()) {
+      state.missingDocsChecker = true;
+      diagnostics.push({
+        code: "AGENT_DOCS_PROFILE_INVALID",
+        category: "agent-skills",
+        severity: "warn",
+        rule: "docs-checker-script-present",
+        path: DOCS_CHECK_SCRIPT,
+        message: `Docs checker script '${DOCS_CHECK_SCRIPT}' is missing.`,
+        fixHint: `Run \`zealakit check --fix\` to restore '${DOCS_CHECK_SCRIPT}'.`,
+        autoFixable: true,
+      });
+    }
+  }
+}
+
+function manifestFileForEcosystem(ecosystem: EcosystemId): string {
+  return ecosystem === "go" ? "go.mod" : ecosystem === "python" ? "pyproject.toml" : "package.json";
+}
+
+function analyzeDependencies(
+  root: string,
+  ecosystem: EcosystemId,
+  templateId: string,
+  recipes: readonly string[],
+  diagnostics: StructureDiagnostic[],
+  installCommand?: string,
+): void {
+  const manifestRel = manifestFileForEcosystem(ecosystem);
+  const manifestPath = path.join(root, manifestRel);
+  const manifestStat = statOrUndefined(manifestPath);
+
+  if (!manifestStat || !manifestStat.isFile()) {
+    diagnostics.push({
+      code: "DEP_MANIFEST_MISSING",
+      category: "dependencies",
+      severity: "error",
+      rule: "ecosystem-manifest-present",
+      path: manifestRel,
+      message: `Ecosystem manifest '${manifestRel}' is missing.`,
+      fixHint: `Restore missing manifest '${manifestRel}'.`,
+      autoFixable: false,
+    });
+    return;
+  }
+
+  const adapter = tryAdapter(ecosystem);
+  const template = getTemplate(templateId);
+
+  if (template && adapter) {
+    try {
+      const planned = adapter.planMerges({
+        projectName: inferProjectName(root, ecosystem),
+        templateId: template.id,
+        recipeIds: [...recipes],
+      });
+      const actualDeps = adapter.readDependencies?.(root) ?? [];
+
+      if (ecosystem === "python") {
+        const haveDeps = new Set(
+          actualDeps
+            .filter((d) => d.field === "dependencies")
+            .map((d) => normalizePythonName(d.package)),
+        );
+        const haveDev = new Set(
+          actualDeps.filter((d) => d.field === "dev").map((d) => normalizePythonName(d.package)),
+        );
+        for (const [pkg, spec] of Object.entries(planned.dependencies)) {
+          if (!haveDeps.has(normalizePythonName(pkg))) {
+            diagnostics.push({
+              code: "DEP_PACKAGE_MISSING",
+              category: "dependencies",
+              severity: "warn",
+              rule: "declared-dependency-present",
+              path: manifestRel,
+              message: `Declared dependency '${pkg}' (${spec}) is missing from '${manifestRel}'.`,
+              fixHint: `Add '${pkg}${spec}' to '${manifestRel}' dependencies or run \`zealakit add\`.`,
+              autoFixable: false,
+            });
+          }
+        }
+        for (const [pkg, spec] of Object.entries(planned.devDependencies)) {
+          if (!haveDev.has(normalizePythonName(pkg))) {
+            diagnostics.push({
+              code: "DEP_PACKAGE_MISSING",
+              category: "dependencies",
+              severity: "warn",
+              rule: "declared-dev-dependency-present",
+              path: manifestRel,
+              message: `Declared dev dependency '${pkg}' (${spec}) is missing from '${manifestRel}'.`,
+              fixHint: `Add '${pkg}${spec}' to '${manifestRel}' [dependency-groups].dev or run \`zealakit add\`.`,
+              autoFixable: false,
+            });
+          }
+        }
+      } else if (ecosystem === "go") {
+        const haveMods = new Set(actualDeps.map((d) => d.package));
+        for (const [mod, ver] of Object.entries(planned.dependencies)) {
+          if (!haveMods.has(mod)) {
+            diagnostics.push({
+              code: "DEP_PACKAGE_MISSING",
+              category: "dependencies",
+              severity: "warn",
+              rule: "declared-module-present",
+              path: manifestRel,
+              message: `Declared Go module '${mod}' (${ver}) is missing from '${manifestRel}'.`,
+              fixHint: `Add '${mod} ${ver}' to '${manifestRel}' or run \`zealakit add\`.`,
+              autoFixable: false,
+            });
+          }
+        }
+      } else {
+        const haveProd = new Set(
+          actualDeps.filter((d) => d.field === "dependencies").map((d) => d.package),
+        );
+        const haveDev = new Set(
+          actualDeps.filter((d) => d.field === "devDependencies").map((d) => d.package),
+        );
+        const haveAny = new Set([...haveProd, ...haveDev]);
+
+        for (const [pkg, range] of Object.entries(planned.dependencies)) {
+          if (!haveAny.has(pkg)) {
+            diagnostics.push({
+              code: "DEP_PACKAGE_MISSING",
+              category: "dependencies",
+              severity: "warn",
+              rule: "declared-dependency-present",
+              path: manifestRel,
+              message: `Declared dependency '${pkg}' (${range}) is missing from '${manifestRel}'.`,
+              fixHint: `Add '${pkg}' (${range}) to '${manifestRel}' or run \`zealakit add\`.`,
+              autoFixable: false,
+            });
+          }
+        }
+        for (const [pkg, range] of Object.entries(planned.devDependencies)) {
+          if (!haveAny.has(pkg)) {
+            diagnostics.push({
+              code: "DEP_PACKAGE_MISSING",
+              category: "dependencies",
+              severity: "warn",
+              rule: "declared-dev-dependency-present",
+              path: manifestRel,
+              message: `Declared devDependency '${pkg}' (${range}) is missing from '${manifestRel}'.`,
+              fixHint: `Add '${pkg}' (${range}) to '${manifestRel}' or run \`zealakit add\`.`,
+              autoFixable: false,
+            });
+          }
+        }
+
+        try {
+          const rawPkg: unknown = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+          const scripts =
+            typeof rawPkg === "object" &&
+            rawPkg !== null &&
+            !Array.isArray(rawPkg) &&
+            typeof (rawPkg as Record<string, unknown>).scripts === "object" &&
+            (rawPkg as Record<string, unknown>).scripts !== null &&
+            !Array.isArray((rawPkg as Record<string, unknown>).scripts)
+              ? ((rawPkg as Record<string, unknown>).scripts as Record<string, unknown>)
+              : {};
+          for (const scriptName of Object.keys(planned.scripts)) {
+            if (!Object.hasOwn(scripts, scriptName)) {
+              diagnostics.push({
+                code: "DEP_SCRIPT_MISSING",
+                category: "dependencies",
+                severity: "warn",
+                rule: "declared-script-present",
+                path: manifestRel,
+                message: `Script '${scriptName}' from applied recipe is missing from '${manifestRel}'.`,
+                fixHint: `Add script '${scriptName}' to '${manifestRel}'.`,
+                autoFixable: false,
+              });
+            }
+          }
+        } catch {
+          // Malformed package.json is handled cleanly without crashing.
+        }
+      }
+    } catch {
+      // Do not throw if adapter planning fails during read-only check.
+    }
+  }
+
+  const status = adapter?.dependencyStatus?.(root);
+  if (status && !status.ok) {
+    diagnostics.push({
+      code: "DEP_INSTALL_MISSING",
+      category: "dependencies",
+      severity: "info",
+      rule: "dependencies-installed",
+      path: ecosystem === "go" ? "go.sum" : ecosystem === "python" ? ".venv" : "node_modules",
+      message: status.message,
+      fixHint: installCommand ?? status.fix,
+      autoFixable: false,
+    });
+  }
+}
+
+function analyzeEnv(
+  root: string,
+  templateId: string,
+  recipes: readonly string[],
+  diagnostics: StructureDiagnostic[],
+): void {
+  const examplePath = path.join(root, ".env.example");
+  const envPath = path.join(root, ".env");
+  const hasExample = statOrUndefined(examplePath)?.isFile() === true;
+  const hasEnv = statOrUndefined(envPath)?.isFile() === true;
+
+  const requiredKeys = new Set<string>();
+  for (const rules of collectRuleSets(templateId, recipes)) {
+    for (const key of rules.requiredEnvKeys ?? []) requiredKeys.add(key);
+  }
+
+  if (hasExample && !hasEnv) {
+    diagnostics.push({
+      code: "ENV_FILE_MISSING",
+      category: "env",
+      severity: "warn",
+      rule: "env-file-present",
+      path: ".env",
+      message: ".env.example exists but .env does not.",
+      fixHint: "Run `cp .env.example .env` and fill in secrets.",
+      autoFixable: false,
+    });
+  }
+
+  const exampleKeys = hasExample ? readEnvKeys(examplePath) : [];
+  if (hasExample && requiredKeys.size > 0) {
+    const haveExample = new Set(exampleKeys);
+    for (const key of requiredKeys) {
+      if (!haveExample.has(key)) {
+        diagnostics.push({
+          code: "ENV_KEY_MISSING",
+          category: "env",
+          severity: "warn",
+          rule: "required-env-key-present",
+          path: ".env.example",
+          message: `.env.example is missing required key '${key}'.`,
+          fixHint: `Add '${key}=' to .env.example.`,
+          autoFixable: false,
+        });
+      }
+    }
+  }
+
+  for (const key of exampleKeys) requiredKeys.add(key);
+  if (requiredKeys.size === 0) return;
+
+  if (hasEnv) {
+    const have = new Set(readEnvKeys(envPath));
+    for (const key of requiredKeys) {
+      if (!have.has(key)) {
+        diagnostics.push({
+          code: "ENV_KEY_MISSING",
+          category: "env",
+          severity: "warn",
+          rule: "required-env-key-present",
+          path: ".env",
+          message: `.env is missing key '${key}'.`,
+          fixHint: `Add '${key}=' to .env (never commit real secrets).`,
+          autoFixable: false,
+        });
+      }
+    }
+  } else if (!hasExample) {
+    for (const key of requiredKeys) {
+      diagnostics.push({
+        code: "ENV_KEY_MISSING",
+        category: "env",
+        severity: "warn",
+        rule: "required-env-key-present",
+        path: ".env.example",
+        message: `.env.example is missing required key '${key}'.`,
+        fixHint: `Add '${key}=' to .env.example.`,
+        autoFixable: false,
+      });
+    }
+  }
+}
+
+function runReadOnlyAnalysis(
+  root: string,
+  options: CheckProjectOptions,
+): { report: ProjectCheckReport; state: AnalysisState } {
+  const strict = options.strict === true;
+  const state: AnalysisState = {
+    root,
+    strict,
+    diagnostics: [],
+    missingSkills: new Map(),
+    missingAgentEntries: new Map(),
+    missingDocsChecker: false,
+    needsCursorRepair: false,
+  };
+
+  const loaded = readProjectManifest(root);
+  if (!loaded) {
+    state.diagnostics.push({
+      code: "MANIFEST_MISSING",
+      category: "manifest",
+      severity: "error",
+      rule: "manifest-present",
+      path: PROJECT_MANIFEST_FILE,
+      message: `No '${PROJECT_MANIFEST_FILE}' in '${root}'.`,
+      fixHint: `Initialize or restore '${PROJECT_MANIFEST_FILE}' matching schema/zealakit.schema.json.`,
+      autoFixable: false,
+    });
+    return { report: buildReport(root, false, strict, state.diagnostics), state };
+  }
+
+  if (!loaded.ok) {
+    state.diagnostics.push({
+      code: "MANIFEST_INVALID",
+      category: "manifest",
+      severity: "error",
+      rule: "manifest-valid",
+      path: PROJECT_MANIFEST_FILE,
+      message: loaded.errors.join(" "),
+      fixHint: `Fix invalid field(s) reported in '${PROJECT_MANIFEST_FILE}'.`,
+      autoFixable: false,
+    });
+    return { report: buildReport(root, true, strict, state.diagnostics), state };
+  }
+
+  const { manifest } = loaded;
+  const manifestSummary = {
+    template: manifest.template,
+    ecosystem: manifest.ecosystem,
+    kitVersion: manifest.kitVersion,
+    recipes: [...manifest.recipes],
+  };
+
+  if (!getTemplate(manifest.template)) {
+    state.diagnostics.push({
+      code: "MANIFEST_TEMPLATE_UNKNOWN",
+      category: "manifest",
+      severity: "warn",
+      rule: "template-known",
+      path: PROJECT_MANIFEST_FILE,
+      message: `Template '${manifest.template}' is not known to this zealakit version.`,
+      fixHint: "Upgrade zealakit or verify `template` in zealakit.json.",
+      autoFixable: false,
+    });
+  }
+
+  const seenUnknownRecipes = new Set<string>();
+  for (const recipeId of manifest.recipes) {
+    if (!getRecipe(recipeId) && !seenUnknownRecipes.has(recipeId)) {
+      seenUnknownRecipes.add(recipeId);
+      state.diagnostics.push({
+        code: "MANIFEST_RECIPE_UNKNOWN",
+        category: "manifest",
+        severity: "warn",
+        rule: "recipe-known",
+        path: PROJECT_MANIFEST_FILE,
+        message: `Recipe '${recipeId}' in zealakit.json is not registered in this zealakit version.`,
+        fixHint: "Pass `--trust-external` if external, or upgrade zealakit.",
+        autoFixable: false,
+      });
+    }
+  }
+
+  if (compareKitVersions(manifest.kitVersion, KIT_VERSION) > 0) {
+    state.diagnostics.push({
+      code: "MANIFEST_KIT_VERSION_AHEAD",
+      category: "manifest",
+      severity: "warn",
+      rule: "kit-version-compatible",
+      path: PROJECT_MANIFEST_FILE,
+      message: `Project was generated by zealakit ${manifest.kitVersion}, newer than the installed ${KIT_VERSION}.`,
+      fixHint: `Upgrade installed zealakit to >= ${manifest.kitVersion}.`,
+      autoFixable: false,
+    });
+  }
+
+  for (const ext of manifest.externalRecipes ?? []) {
+    if (ext.source.startsWith("github:") && !ext.sha) {
+      state.diagnostics.push({
+        code: "MANIFEST_EXTERNAL_UNPINNED",
+        category: "manifest",
+        severity: "warn",
+        rule: "external-github-pinned",
+        path: PROJECT_MANIFEST_FILE,
+        message: `External recipe '${ext.id}' (${ext.source}) is missing a pinned commit 'sha'.`,
+        fixHint: "Re-apply external recipe or pin commit `sha` in zealakit.json.",
+        autoFixable: false,
+      });
+    }
+  }
+
+  analyzeLayout(root, manifest.template, manifest.recipes, state.diagnostics);
+  analyzeAgentSkills(state, manifest.template, manifest.recipes);
+  analyzeDependencies(
+    root,
+    manifest.ecosystem,
+    manifest.template,
+    manifest.recipes,
+    state.diagnostics,
+    options.installCommand,
+  );
+  analyzeEnv(root, manifest.template, manifest.recipes, state.diagnostics);
+
+  return {
+    report: buildReport(root, true, strict, state.diagnostics, manifestSummary),
+    state,
+  };
+}
+
+function applySafeFixes(state: AnalysisState): AppliedStructureFix[] {
+  const { root } = state;
+  const applied: AppliedStructureFix[] = [];
+
+  if (state.missingSkills.size > 0) {
+    for (const [skillName, files] of state.missingSkills) {
+      for (const item of files) {
+        if (!fs.existsSync(item.sourcePath)) continue;
+        writeStagedFile(root, item.relative, fs.readFileSync(item.sourcePath));
+      }
+      applied.push({
+        code: "AGENT_SKILL_MISSING",
+        path: `.agents/skills/${skillName}/SKILL.md`,
+        action: `Restored skill '${skillName}'`,
+      });
+    }
+  }
+
+  if (state.needsCursorRepair || state.missingSkills.size > 0) {
+    const agentsStat = statOrUndefined(path.join(root, ".agents"));
+    if (agentsStat?.isDirectory()) {
+      ensureCursorAgentsSymlink(root);
+      if (state.needsCursorRepair) {
+        applied.push({
+          code: "AGENT_CURSOR_SYMLINK_INVALID",
+          path: ".cursor",
+          action: "Repaired .cursor -> .agents symlink",
+        });
+      }
+    }
+  }
+
+  for (const [doc, recipeIds] of state.missingAgentEntries) {
+    const filePath = resolveStagingPath(root, doc);
+    if (!fs.existsSync(filePath)) continue;
+    assertStagingRealPath(root, filePath);
+    let current = fs.readFileSync(filePath, "utf-8");
+    const repairedRecipes: string[] = [];
+    for (const recipeId of recipeIds) {
+      const entry = getRecipeAgentEntry(recipeId);
+      if (!entry) continue;
+      const next = insertAgentEntry(current, entry);
+      if (next !== current) {
+        current = next;
+        repairedRecipes.push(recipeId);
+      }
+    }
+    if (repairedRecipes.length > 0) {
+      writeStagedFile(root, doc, current);
+      applied.push({
+        code: "AGENT_ENTRY_MISSING",
+        path: doc,
+        action: `Inserted agent entry for ${repairedRecipes.join(", ")}`,
+      });
+    }
+  }
+
+  if (state.missingDocsChecker && copyDocsChecker(root)) {
+    applied.push({
+      code: "AGENT_DOCS_PROFILE_INVALID",
+      path: DOCS_CHECK_SCRIPT,
+      action: `Restored ${DOCS_CHECK_SCRIPT}`,
+    });
+  }
+
+  return applied;
+}
+
+/**
+ * Audit a project against `zealakit.json`, template/recipe layouts, agent docs/skills,
+ * declared dependencies, and `.env` parity. Offline and read-only unless `fix: true`.
+ */
+export function checkProjectStructure(
+  dir: string,
+  options: CheckProjectOptions = {},
+): ProjectCheckReport {
+  const root = path.resolve(dir);
+  const { report, state } = runReadOnlyAnalysis(root, options);
+
+  if (!options.fix || !report.isZealakitProject || report.summary.autoFixable === 0) {
+    return report;
+  }
+
+  if (!options.force && isDirtyGitWorktree(root)) {
+    const message =
+      "Working tree has uncommitted changes; commit/stash changes or pass --force with --fix.";
+    throw new ScaffoldValidationError(message, [message]);
+  }
+
+  const appliedFixes = applySafeFixes(state);
+  const refreshed = runReadOnlyAnalysis(root, { ...options, fix: false }).report;
+  return {
+    ...refreshed,
+    appliedFixes,
+  };
+}

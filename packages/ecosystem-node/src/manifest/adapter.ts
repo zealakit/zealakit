@@ -13,6 +13,7 @@ import {
   type PackagePlan,
   type PostGenerateOptions,
   type PostGenerateResult,
+  type ProjectDependency,
   runProcess,
   type ScaffoldConfig,
   type ValidationResult,
@@ -112,5 +113,33 @@ export const nodeManifestAdapter: ManifestAdapter = {
         ? [devCommand]
         : [installCommand(options.packageManager), devCommand],
     };
+  },
+  readDependencies(projectDir: string): ProjectDependency[] {
+    const file = path.join(projectDir, "package.json");
+    if (!fs.existsSync(file)) return [];
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(fs.readFileSync(file, "utf-8"));
+    } catch {
+      return [];
+    }
+    if (!isJsonObject(parsed)) return [];
+    const deps: ProjectDependency[] = [];
+    for (const field of ["dependencies", "devDependencies"] as const) {
+      const section = parsed[field];
+      if (!isJsonObject(section)) continue;
+      for (const [pkg, range] of Object.entries(section)) {
+        if (typeof range === "string") {
+          deps.push({ package: pkg, field, range });
+        }
+      }
+    }
+    return deps;
+  },
+  dependencyStatus(projectDir: string) {
+    const installed = fs.existsSync(path.join(projectDir, "node_modules"));
+    return installed
+      ? { ok: true, message: "node_modules present." }
+      : { ok: false, message: "node_modules is missing.", fix: "npm install" };
   },
 };

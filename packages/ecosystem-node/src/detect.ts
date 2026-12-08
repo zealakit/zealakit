@@ -96,12 +96,20 @@ export function detectNodeEnvironment(
   };
 }
 
-export async function detectNodeToolchain(): Promise<ToolchainReport> {
-  const report = detectNodeEnvironment();
+export async function detectNodeToolchain(options?: {
+  minimumVersion?: string;
+  currentVersion?: string;
+}): Promise<ToolchainReport> {
+  const report = detectNodeEnvironment({
+    minimumVersion: options?.minimumVersion,
+    currentVersion: options?.currentVersion,
+  });
   return {
     status: report.status,
     ok: report.status === "ready",
     version: report.version,
+    minimumVersion: report.minimumVersion,
+    message: report.message,
     issues: report.issues,
   };
 }

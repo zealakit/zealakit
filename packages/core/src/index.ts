@@ -28,6 +28,16 @@ export type {
   TemplateMetadata,
 } from "./info/index.js";
 export type { AddPlan, ApplyAddResult, FileChange } from "./project/add.js";
+export {
+  type AppliedStructureFix,
+  type CheckCategory,
+  type CheckProjectOptions,
+  checkProjectStructure,
+  type CheckSummary,
+  type DiagnosticSeverity,
+  type ProjectCheckReport,
+  type StructureDiagnostic,
+} from "./project/check.js";
 export type { ProjectCheck, ProjectReport } from "./project/checks.js";
 export { ScaffoldCommitError, type ScaffoldCommitErrorDetails } from "./scaffold/commit.js";
 export type {
@@ -42,6 +52,8 @@ export type {
   RecipeCategory,
   ScaffoldConfig,
   Scope,
+  StructureRuleSet,
+  UiFramework,
   ValidationResult,
 } from "./types.js";
 export type { OutdatedEntry, OutdatedReport } from "./versions/outdated.js";

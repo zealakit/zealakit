@@ -10,7 +10,11 @@ import {
 } from "./info/index.js";
 import type { PackageManager } from "./package-manager.js";
 import { type AddPlan, type ApplyAddResult, applyAddPlan, planAddRecipes } from "./project/add.js";
-import { checkProject, type ProjectReport } from "./project/checks.js";
+import {
+  type CheckProjectOptions,
+  checkProjectStructure,
+  type ProjectCheckReport,
+} from "./project/check.js";
 import { Registry, runWithRegistry } from "./registry/index.js";
 import { executeScaffoldPlan } from "./scaffold/index.js";
 import { buildScaffoldPlan, type ScaffoldPlan } from "./scaffold/plan.js";
@@ -59,8 +63,8 @@ export type ProjectClient = {
   ) => AddPlan;
   /** Write a plan's changes (conflicting files are kept unless `overwriteFiles`). */
   applyAdd: (plan: AddPlan, options?: { overwriteFiles?: boolean }) => ApplyAddResult;
-  /** Health checks (manifest, agent docs, recipe files, env, dependencies). */
-  check: (projectDir: string) => ProjectReport;
+  /** Structure, compliance, manifest, agent skills, dependency, and env checks. */
+  check: (projectDir: string, options?: CheckProjectOptions) => ProjectCheckReport;
   /** Compare dependency ranges with what the installed kit would generate. */
   outdated: (projectDir: string) => OutdatedReport;
 };
@@ -123,7 +127,8 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
         runWithRegistry(registry, () => planAddRecipes(projectDir, recipeIds, addOptions)),
       applyAdd: (plan, applyOptions) =>
         runWithRegistry(registry, () => applyAddPlan(plan, applyOptions)),
-      check: (projectDir) => runWithRegistry(registry, () => checkProject(projectDir)),
+      check: (projectDir, checkOptions) =>
+        runWithRegistry(registry, () => checkProjectStructure(projectDir, checkOptions)),
       outdated: (projectDir) => runWithRegistry(registry, () => computeOutdated(projectDir)),
     },
     scaffold: {

@@ -1,0 +1,15 @@
+Usage: zealakit check [options] [dir]
+
+Verify project structure, agent skills, dependencies, and env against
+zealakit.json
+
+Options:
+  --json            Machine-readable JSON matching schema/check.schema.json
+  --strict          Treat warnings as failures (exit 3)
+  --fix             Auto-fix safe structural issues (symlinks, agent entries,
+                    skills, docs checker)
+  --force           Allow --fix inside a dirty git working tree
+  --app <name>      Check a single member app in a stack workspace
+  --trust-external  Allow network fetch of uncached external recipes referenced
+                    by zealakit.json
+  -h, --help        display help for command

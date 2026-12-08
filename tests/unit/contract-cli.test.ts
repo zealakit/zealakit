@@ -25,6 +25,7 @@ const FIXTURES = path.join(PACKAGE_ROOT, "tests/fixtures/help");
 const COMMANDS: Array<[string, string[]]> = [
   ["root", []],
   ["create", ["create"]],
+  ["check", ["check"]],
   ["add", ["add"]],
   ["info", ["info"]],
   ["doctor", ["doctor"]],

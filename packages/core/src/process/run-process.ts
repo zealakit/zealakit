@@ -13,10 +13,17 @@ export type ToolchainReport = {
   status: ToolchainStatus;
   ok: boolean;
   version?: string;
+  minimumVersion?: string;
+  message?: string;
   issues: ToolchainIssue[];
+  details?: Record<string, unknown>;
 };
 
-export type ToolchainDetector = (options?: { timeoutMs?: number }) => Promise<ToolchainReport>;
+export type ToolchainDetector = (options?: {
+  timeoutMs?: number;
+  minimumVersion?: string;
+  currentVersion?: string;
+}) => Promise<ToolchainReport>;
 
 export type RunProcessOptions = {
   cwd?: string;

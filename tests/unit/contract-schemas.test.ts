@@ -134,4 +134,41 @@ describe("JSON output contracts", () => {
     );
     expectValid("recipe", recipeData);
   });
+
+  it("check --json validates Node, Go, Python, stack workspaces, and error envelopes", () => {
+    const nodeApp = run(["create", "chk-node", "-t", "vite-react", "-w", "biome", "-y"]);
+    assert.equal(nodeApp.status, 0, nodeApp.stderr);
+    const nodeCheck = run(["check", "--json"], { cwd: path.join(nodeApp.cwd, "chk-node") });
+    assert.equal(nodeCheck.status, 0, nodeCheck.stderr);
+    expectValid("check", JSON.parse(nodeCheck.stdout));
+
+    const goApp = run(["create", "chk-go", "-t", "stdlib-api", "-y"]);
+    assert.equal(goApp.status, 0, goApp.stderr);
+    const goCheck = run(["check", "--json"], { cwd: path.join(goApp.cwd, "chk-go") });
+    assert.equal(goCheck.status, 0, goCheck.stderr);
+    expectValid("check", JSON.parse(goCheck.stdout));
+
+    const pyApp = run(["create", "chk-py", "-t", "fastapi-api", "-y"]);
+    assert.equal(pyApp.status, 0, pyApp.stderr);
+    const pyCheck = run(["check", "--json"], { cwd: path.join(pyApp.cwd, "chk-py") });
+    assert.equal(pyCheck.status, 0, pyCheck.stderr);
+    expectValid("check", JSON.parse(pyCheck.stdout));
+
+    const stackDir = fs.mkdtempSync(path.join(workRoot, "chk-stack-"));
+    const stackCreate = run(["create", "s-app", "--stack", "web=vite-react,api=hono", "-y"], {
+      cwd: stackDir,
+    });
+    assert.equal(stackCreate.status, 0, stackCreate.stderr);
+    const stackCheck = run(["check", "--json"], { cwd: path.join(stackDir, "s-app") });
+    assert.equal(stackCheck.status, 0, stackCheck.stderr);
+    expectValid("check", JSON.parse(stackCheck.stdout));
+
+    const badAppFlag = run(["check", "--app", "web", "--json"]);
+    assert.equal(badAppFlag.status, 2);
+    expectValid("check", JSON.parse(badAppFlag.stdout));
+
+    const missingManifest = run(["check", "--json"]);
+    assert.equal(missingManifest.status, 3);
+    expectValid("check", JSON.parse(missingManifest.stdout));
+  });
 });

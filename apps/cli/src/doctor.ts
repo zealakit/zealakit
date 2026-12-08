@@ -1,18 +1,17 @@
 import path from "node:path";
 
 import {
-  checkProject,
+  checkProjectStructure,
   ExitCode,
+  getToolchainDetector,
   type ProjectReport,
   readStackManifest,
   stackMemberDir,
-} from "@zealakit/core/internal";
-import {
-  detectGoEnvironment,
-  type GoEnvironmentReport,
+  type StructureDiagnostic,
+  toLegacyProjectReport,
+  type ToolchainIssue,
   type ToolchainStatus,
-} from "@zealakit/ecosystem-go";
-import { detectPythonEnvironment, type PythonEnvironmentReport } from "@zealakit/ecosystem-python";
+} from "@zealakit/core/internal";
 import pc from "picocolors";
 
 import { loadProjectExternals } from "./external.js";
@@ -37,65 +36,136 @@ type RuntimeReport = {
   message: string;
 };
 
+type GoEnvironmentDoctor = {
+  available: boolean;
+  status: ToolchainStatus;
+  version?: string;
+  versionLabel?: string;
+  minimumVersion?: string;
+  goroot?: string;
+  gopath?: string;
+  gomodcache?: string;
+  goos?: string;
+  goarch?: string;
+  executablePath?: string;
+  message: string;
+  issues: ToolchainIssue[];
+};
+
+type PythonToolSection = {
+  available: boolean;
+  status: ToolchainStatus;
+  version?: string;
+  executablePath?: string;
+  message: string;
+};
+
+type PythonEnvironmentDoctor = {
+  available: boolean;
+  status: ToolchainStatus;
+  minimumVersion?: string;
+  uv: PythonToolSection;
+  python: PythonToolSection;
+  message: string;
+  issues: ToolchainIssue[];
+};
+
+export type DoctorProjectSection = ProjectReport & {
+  diagnostics?: StructureDiagnostic[];
+};
+
 export type DoctorReport = {
   zealakit: {
     name: string;
     version: string;
   };
   node: RuntimeReport;
-  go: GoEnvironmentReport;
+  go: GoEnvironmentDoctor;
   /** Optional: `uv` and a Python interpreter (needed only for Python templates). */
-  python?: PythonEnvironmentReport;
+  python?: PythonEnvironmentDoctor;
   /** Present when the checked directory contains `zealakit.json`. */
-  project?: ProjectReport;
+  project?: DoctorProjectSection;
   /** Per-app reports when the directory is a stack workspace. */
-  stack?: Record<string, ProjectReport>;
+  stack?: Record<string, DoctorProjectSection>;
 };
 
-function parseNodeMajor(version: string): number | undefined {
-  const match = /^v?(\d+)/.exec(version.trim());
-  return match ? Number(match[1]) : undefined;
-}
-
-function parseEnginesNodeMinimum(enginesNode: string | undefined): number | undefined {
-  if (!enginesNode) return undefined;
-  const match = />?=?\s*v?(\d+)/.exec(enginesNode);
-  return match ? Number(match[1]) : undefined;
-}
-
-function checkNodeRuntime(): RuntimeReport {
+async function detectNodeReport(): Promise<RuntimeReport> {
   const manifest = readKitManifest();
-  const version = process.version;
-  const minimumRaw = manifest.engines?.node;
-  const installedMajor = parseNodeMajor(version);
-  const minimumMajor = parseEnginesNodeMinimum(minimumRaw);
-
-  if (installedMajor === undefined) {
+  const detector = getToolchainDetector("node");
+  if (detector) {
+    const report = await detector({ minimumVersion: manifest.engines?.node });
     return {
       runtime: "node",
-      status: "error",
-      version,
-      minimumVersion: minimumRaw,
-      message: `Could not parse Node.js version '${version}'.`,
+      status: report.status,
+      version: report.version ?? process.version,
+      minimumVersion: report.minimumVersion ?? manifest.engines?.node,
+      message: report.message ?? "Node.js runtime checked.",
     };
   }
-
-  if (minimumMajor !== undefined && installedMajor < minimumMajor) {
-    return {
-      runtime: "node",
-      status: "incompatible",
-      version,
-      minimumVersion: minimumRaw,
-      message: `Node.js ${version} does not satisfy engines.node '${minimumRaw}'.`,
-    };
-  }
-
   return {
     runtime: "node",
-    status: "ready",
-    version,
-    minimumVersion: minimumRaw,
-    message: "Node.js runtime is ready.",
+    status: "error",
+    version: process.version,
+    minimumVersion: manifest.engines?.node,
+    message: "Node toolchain detector is not registered.",
+  };
+}
+
+async function detectGoReport(minGoVersion?: string): Promise<GoEnvironmentDoctor> {
+  const detector = getToolchainDetector("go");
+  if (!detector) {
+    return {
+      available: false,
+      status: "missing",
+      minimumVersion: minGoVersion,
+      message: "Go toolchain detector is not registered.",
+      issues: [],
+    };
+  }
+  const report = await detector({ minimumVersion: minGoVersion });
+  const details = report.details ?? {};
+  return {
+    available: report.ok,
+    status: report.status,
+    ...(report.version !== undefined ? { version: report.version } : {}),
+    ...(typeof details.versionLabel === "string" ? { versionLabel: details.versionLabel } : {}),
+    ...(report.minimumVersion !== undefined ? { minimumVersion: report.minimumVersion } : {}),
+    ...(typeof details.goroot === "string" ? { goroot: details.goroot } : {}),
+    ...(typeof details.gopath === "string" ? { gopath: details.gopath } : {}),
+    ...(typeof details.gomodcache === "string" ? { gomodcache: details.gomodcache } : {}),
+    ...(typeof details.goos === "string" ? { goos: details.goos } : {}),
+    ...(typeof details.goarch === "string" ? { goarch: details.goarch } : {}),
+    ...(typeof details.executablePath === "string"
+      ? { executablePath: details.executablePath }
+      : {}),
+    message: report.message ?? (report.ok ? "Go environment is ready." : "Go is unavailable."),
+    issues: report.issues,
+  };
+}
+
+async function detectPythonReport(): Promise<PythonEnvironmentDoctor | undefined> {
+  const detector = getToolchainDetector("python");
+  if (!detector) return undefined;
+  const report = await detector();
+  const details = report.details ?? {};
+  const uv = (details.uv as PythonToolSection | undefined) ?? {
+    available: false,
+    status: "missing",
+    message: "uv was not checked.",
+  };
+  const python = (details.python as PythonToolSection | undefined) ?? {
+    available: false,
+    status: "missing",
+    message: "python was not checked.",
+  };
+  return {
+    available: report.ok,
+    status: report.status,
+    ...(report.minimumVersion !== undefined ? { minimumVersion: report.minimumVersion } : {}),
+    uv,
+    python,
+    message: report.message ?? "Python environment checked.",
+    issues: report.issues,
   };
 }
 
@@ -189,39 +259,70 @@ function formatDoctorHuman(report: DoctorReport): string {
   return lines.join("\n");
 }
 
+function inspectDoctorProject(dir: string, extErrors: readonly string[]): DoctorProjectSection {
+  const checked = checkProjectStructure(dir);
+  const legacy = toLegacyProjectReport(checked);
+  if (!legacy.isZealakitProject || extErrors.length === 0) {
+    return { ...legacy, diagnostics: checked.diagnostics };
+  }
+  const extraDiagnostics: StructureDiagnostic[] = extErrors.map((message) => ({
+    code: "MANIFEST_EXTERNAL_LOAD_ERROR",
+    category: "manifest",
+    severity: "warn",
+    rule: "external-recipe-resolvable",
+    path: "zealakit.json",
+    message,
+    fixHint: "Pass `--trust-external` to resolve uncached external recipes.",
+    autoFixable: false,
+  }));
+  return {
+    ...legacy,
+    checks: [
+      ...legacy.checks,
+      ...extErrors.map((message) => ({
+        id: "manifest" as const,
+        status: "warn" as const,
+        message,
+        fix: "Pass --trust-external if external network fetch is needed.",
+      })),
+    ],
+    diagnostics: [...checked.diagnostics, ...extraDiagnostics],
+  };
+}
+
 export async function buildDoctorReport(options: DoctorOptions = {}): Promise<DoctorReport> {
   const manifest = readKitManifest();
-  const node = checkNodeRuntime();
-  const go = await detectGoEnvironment({
-    minimumVersion: options.minGoVersion,
-  });
+  const node = await detectNodeReport();
+  const go = await detectGoReport(options.minGoVersion);
+  const python = await detectPythonReport();
+
   const projectDir = path.resolve(options.cwd ?? process.cwd());
   const allowNetwork = options.trustExternal === true;
-  await loadProjectExternals(projectDir, { allowNetwork }); // so external recipe files are checked too
-  const python = await detectPythonEnvironment();
   const stack = readStackManifest(projectDir);
   if (stack?.ok) {
-    const members: Record<string, ProjectReport> = {};
+    const members: Record<string, DoctorProjectSection> = {};
     for (const [name, member] of Object.entries(stack.manifest.stack)) {
       const memberDir =
         stackMemberDir(projectDir, stack.manifest, name) ?? path.join(projectDir, member.dir);
-      await loadProjectExternals(memberDir, { allowNetwork });
-      members[name] = checkProject(memberDir);
+      const extLoad = await loadProjectExternals(memberDir, { allowNetwork });
+      members[name] = inspectDoctorProject(memberDir, extLoad.errors);
     }
     return {
       zealakit: { name: manifest.name, version: manifest.version },
       node,
       go,
-      python,
+      ...(python ? { python } : {}),
       stack: members,
     };
   }
-  const project = checkProject(projectDir);
+
+  const extLoad = await loadProjectExternals(projectDir, { allowNetwork });
+  const project = inspectDoctorProject(projectDir, extLoad.errors);
   return {
     zealakit: { name: manifest.name, version: manifest.version },
     node,
     go,
-    python,
+    ...(python ? { python } : {}),
     ...(project.isZealakitProject ? { project } : {}),
   };
 }

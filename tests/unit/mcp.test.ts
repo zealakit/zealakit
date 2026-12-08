@@ -57,6 +57,7 @@ describe("MCP protocol", () => {
       "plan",
       "create",
       "add",
+      "check",
       "doctor",
       "outdated",
     ]);
@@ -241,6 +242,32 @@ describe("MCP tools", () => {
     badInput.emit("error", new Error("stream read error"));
     await failing;
   });
+
+  it("check verifies compliance read-only and repairs safe drift with fix: true", async () => {
+    const root = newRoot();
+    const server = createMcpServer({ root, version: "t" });
+    await call(server, "create", {
+      projectName: "app",
+      templateId: "vite-react",
+      recipeIds: ["zustand"],
+      confirm: true,
+    });
+
+    fs.rmSync(path.join(root, "app", ".cursor"), { recursive: true, force: true });
+    const strictCheck = (await call(server, "check", { projectDir: "app", strict: true })).json();
+    assert.equal(strictCheck.schemaVersion, 1);
+    assert.equal(strictCheck.ok, false);
+    assert.ok(
+      strictCheck.diagnostics.some(
+        (d: { code: string }) => d.code === "AGENT_CURSOR_SYMLINK_INVALID",
+      ),
+    );
+
+    const fixed = (await call(server, "check", { projectDir: "app", fix: true })).json();
+    assert.equal(fixed.ok, true);
+    assert.ok(Array.isArray(fixed.appliedFixes));
+    assert.ok(fs.lstatSync(path.join(root, "app", ".cursor")).isSymbolicLink());
+  });
 });
 
 describe("zealakit mcp over stdio", () => {
@@ -277,6 +304,6 @@ describe("zealakit mcp over stdio", () => {
     assert.equal(messages.length, 3);
     assert.equal(messages.find((m) => m.id === 1)?.result.serverInfo.name, "zealakit");
     assert.equal(messages.find((m) => m.id === null)?.error.code, -32700);
-    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 7);
+    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 8);
   });
 });
