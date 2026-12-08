@@ -1,10 +1,10 @@
 import fs from "node:fs";
-import path from "node:path";
 
 import { adaptRunCommand, type PackageManager } from "../package-manager.js";
 import { getRecipe, getRecipeCategories, getTemplate } from "../registry/index.js";
 import type { EcosystemId, ScaffoldConfig, TemplateConfig } from "../types.js";
 import { assertStagingRealPath, resolveStagingPath } from "./paths.js";
+import { writeStagedFile } from "./staged-files.js";
 
 /**
  * `repo-docs` profile generation for the docs recipes.
@@ -156,11 +156,7 @@ export function writeDocsProfile(
   const profile = buildDocsProfile(config, options);
   if (!profile) return undefined;
 
-  const file = resolveStagingPath(targetDir, DOCS_PROFILE_FILE);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  assertStagingRealPath(targetDir, path.dirname(file));
-  if (fs.existsSync(file)) assertStagingRealPath(targetDir, file);
-  fs.writeFileSync(file, `${JSON.stringify(profile, null, 2)}\n`, "utf-8");
+  writeStagedFile(targetDir, DOCS_PROFILE_FILE, `${JSON.stringify(profile, null, 2)}\n`);
   return profile;
 }
 
@@ -172,9 +168,6 @@ export function copyDocsChecker(targetDir: string): boolean {
   const source = resolveStagingPath(targetDir, `${DOCS_SKILL_DIR}/check-docs.mjs`);
   if (!fs.existsSync(source)) return false;
   assertStagingRealPath(targetDir, source);
-  const destination = resolveStagingPath(targetDir, DOCS_CHECK_SCRIPT);
-  fs.mkdirSync(path.dirname(destination), { recursive: true });
-  assertStagingRealPath(targetDir, path.dirname(destination));
-  fs.copyFileSync(source, destination);
+  writeStagedFile(targetDir, DOCS_CHECK_SCRIPT, fs.readFileSync(source));
   return true;
 }

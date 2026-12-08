@@ -15,7 +15,7 @@ README_TEMP.md
 /templates/**/coverage
 /templates/**/*.tsbuildinfo
 # Generated on prepack (npm never ships .gitignore)
-/templates/*/_gitignore
+/templates/**/_gitignore
 
 # Test scaffolding output (keep isolation config tracked)
 /.sandbox/**

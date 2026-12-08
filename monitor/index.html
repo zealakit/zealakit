@@ -4,7 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Dependency Monitor · Zealakit</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css"
+      integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU"
+      crossorigin="anonymous"
+    />
     <style>
       :root {
         --pico-font-size: 14px;
@@ -421,8 +426,8 @@
           <h1>Dependency Monitor · Zealakit</h1>
           <p>
             Root + <code>apps/*</code> + <code>packages/*</code> + <code>templates/node/*</code> +
-            recipe registry · <code>templates/go</code>, <code>tests/</code>,
-            <code>.sandbox/</code> excluded ·
+            recipe registry · <code>templates/go</code>, <code>templates/python</code>,
+            <code>tests/</code>, <code>.sandbox/</code> excluded ·
             <span id="last-check">No registry check yet</span>
           </p>
         </div>
@@ -604,7 +609,8 @@
           .replaceAll("&", "&amp;")
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;")
-          .replaceAll('"', "&quot;");
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
       }
 
       function showMessage(text, kind = "") {
@@ -803,9 +809,11 @@
               } />
             </td>
             <td>
-              <a class="dep-name" href="https://www.npmjs.com/package/${encodeURIComponent(
-                row.dependency,
-              )}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.dependency)}</a>
+              <a class="dep-name" href="https://www.npmjs.com/package/${
+                row.dependency.startsWith("@")
+                  ? `@${row.dependency.slice(1).split("/").map(encodeURIComponent).join("/")}`
+                  : encodeURIComponent(row.dependency)
+              }" target="_blank" rel="noopener noreferrer">${escapeHtml(row.dependency)}</a>
             </td>
             <td><code>${escapeHtml(typeLabel(row))}</code></td>
             <td><code>${escapeHtml(row.declared)}</code>${
@@ -946,7 +954,9 @@
 
       function selectedTarget(id) {
         const select = document.querySelector(`select.target-version[data-id="${CSS.escape(id)}"]`);
-        return select?.value || conservativeTarget(rowById(id)) || null;
+        if (select?.value) return select.value;
+        const row = rowById(id);
+        return row ? conservativeTarget(row) || null : null;
       }
 
       function isMajorBump(row, target) {
@@ -966,6 +976,7 @@
             ${updates
               .map((item) => {
                 const row = rowById(item.id);
+                if (!row) return "";
                 return `<li><strong>${escapeHtml(row.dependency)}</strong> in <code>${escapeHtml(
                   locationLabel(row.manifestId),
                 )}</code> (${escapeHtml(typeLabel(row))}): <code>${escapeHtml(
@@ -987,6 +998,7 @@
         els.batchBody.innerHTML = state.batch
           .map((item) => {
             const row = rowById(item.id);
+            if (!row) return "";
             const options = targetOptions(row);
             return `
               <tr data-id="${escapeHtml(item.id)}">
@@ -1037,18 +1049,21 @@
       async function executeUpdates(updates, allowMajor) {
         const payload = {
           dryRun: false,
-          updates: updates.map((item) => {
-            const row = rowById(item.id);
-            return {
-              manifestId: row.manifestId,
-              dependency: row.dependency,
-              depType: row.depType,
-              overlay: row.overlay || null,
-              targetVersion: item.targetVersion,
-              preserveRange: true,
-              allowMajor,
-            };
-          }),
+          updates: updates
+            .map((item) => {
+              const row = rowById(item.id);
+              if (!row) return null;
+              return {
+                manifestId: row.manifestId,
+                dependency: row.dependency,
+                depType: row.depType,
+                overlay: row.overlay || null,
+                targetVersion: item.targetVersion,
+                preserveRange: true,
+                allowMajor,
+              };
+            })
+            .filter(Boolean),
         };
 
         showMessage(`Updating ${updates.length} declaration(s)…`);
@@ -1085,6 +1100,7 @@
                 "@zealakit/core",
                 "@zealakit/ecosystem-node",
                 "@zealakit/ecosystem-go",
+                "@zealakit/ecosystem-python",
               ]
         ).join(", ");
       }
@@ -1121,7 +1137,7 @@ Auto-upgrade mode is enabled. The user explicitly asked you to upgrade the liste
 1. Work through every inventory row. Treat the **Latest** column (not "Proposed target") as the target: upgrade to the newest stable version published on the registry. If a Latest cell is \`—\`, treat it as a registry error, verify the version yourself, and report the row as blocked rather than guessing.
 2. Prefer the newest stable release of every dependency, **including major versions**, as long as the repository still builds, typechecks, tests, and lints.
 3. Apply upgrades by editing only the monitored declarations: root \`package.json\`, \`apps/*/package.json\`, \`packages/*/package.json\`, \`templates/node/*/package.json\`, and the \`packages\` / \`devDependencies\` / \`overlayPackages\` / \`overlayDevDependencies\` objects inside \`packages/ecosystem-node/src/registry/recipes/<id>.ts\` (rows with kind \`recipe\`; the Type column shows the overlay family). Then run \`pnpm install\` from the repository root so \`pnpm-lock.yaml\` is refreshed.
-4. After each batch of upgrades, run \`pnpm build\`, \`pnpm typecheck\`, \`pnpm test\`, and \`pnpm check\` (Biome). Keep iterating until all of them pass. \`pnpm test\` includes the scaffold suites that generate every template and recipe combination, so template and recipe upgrades are verified there; when a template or recipe changed, also build one generated app per affected template (\`pnpm test:sandbox <name> -t <template> -w <recipes> -y\`, then install and build inside \`.sandbox/<name>\`).
+4. After each batch of upgrades, run \`pnpm build\`, \`pnpm typecheck\`, \`pnpm test\`, and \`pnpm check\` (Oxlint + Oxfmt). Keep iterating until all of them pass. \`pnpm test\` includes the scaffold suites that generate every template and recipe combination, so template and recipe upgrades are verified there; when a template or recipe changed, also build one generated app per affected template (\`pnpm test:sandbox create <name> -t <template> -w <recipes> -y\`, then install and build inside \`.sandbox/<name>\`).
 5. If an upgrade cannot be made green with a reasonable, in-scope change, revert **that single dependency** to the highest version that passes verification and record it as "kept", with the failing signal and reason. Never leave the workspace red.
 6. Fix breakages where they actually live: kit source, template source under \`templates/node/<id>/\`, recipe files under \`recipes/node/<id>/\` (shared/overlays), \`fileTransforms\` patterns in the recipe module, types, and config. When a template file changes, check every recipe \`fileTransforms\` pattern that targets it still matches.
 7. Skip no row silently: every row ends as upgraded to latest, upgraded to a lower latest-compatible version, kept, or blocked with a concrete reason.
@@ -1140,8 +1156,8 @@ If proposing a different target than the "Proposed target" column, say why.`;
 
         const constraintsSection = autoUpgrade
           ? `## Constraints
-- Never modify \`dist/\`, \`.sandbox/\`, \`tests/integration/external-consumer\` fixtures, or Go templates (\`templates/go/**\`) through this prompt.
-- Keep \`@zealakit/core\` ecosystem-independent; \`@zealakit/ecosystem-*\` depend on core, and only \`apps/cli\` depends on every package. Never import \`templates/**\` or \`recipes/**\` code into the kit packages.
+- Never modify \`dist/\`, \`.sandbox/\`, \`tests/integration/external-consumer\` fixtures, Go templates (\`templates/go/**\`), or Python templates (\`templates/python/**\`) through this prompt.
+- Keep \`@zealakit/core\` ecosystem-independent; \`@zealakit/ecosystem-*\` depend on core, and \`apps/cli\`, \`apps/api\`, and \`apps/mcp\` wire everything. Never import \`templates/**\` or \`recipes/**\` code into the kit packages.
 - Keep a recipe's versions consistent with the template it overlays (e.g. a React UI kit must support the React major in \`templates/node/vite-react\` and \`templates/node/next\`). Keep the same dependency on the same major across templates unless a template deliberately differs.
 - Respect \`minimumReleaseAge\` / \`minimumReleaseAgeExclude\` in \`pnpm-workspace.yaml\`; never bypass it silently — report releases that are too new as blocked.
 - Do not commit, push, tag, or publish anything.
@@ -1151,26 +1167,26 @@ If proposing a different target than the "Proposed target" column, say why.`;
 - If a package is deprecated, stay on its newest published version unless a documented successor exists, and flag the deprecation in the final report.
 - Report honestly: do not claim a dependency was upgraded unless \`pnpm install\` and the verification chain actually succeeded.`
           : `## Constraints
-- Never modify dist/, .sandbox/, or templates/go/**
+- Never modify dist/, .sandbox/, templates/go/**, or templates/python/**
 - Prefer patch/minor over major unless the user explicitly wants a major bump
 - Keep recipe versions compatible with the templates they overlay, and the same dependency on one major across templates unless deliberate
-- Keep \`@zealakit/core\` ecosystem-independent and the package graph acyclic (core ← ecosystem-* ← apps/cli)
+- Keep \`@zealakit/core\` ecosystem-independent and the package graph acyclic (core ← ecosystem-* ← apps/{cli,api,mcp})
 - Do not automatically apply upgrades or execute commands unless the user explicitly asks after reviewing your recommendation`;
 
         return `You are a senior monorepo dependency-upgrade engineer working on the Zealakit repository.
 
 ## Context
-- Repository: zealakit — recipe-based scaffolding CLI. The published npm package is the root \`zealakit\` (bundled \`dist\` + \`templates/\` + \`recipes/\`); workspace packages are private and bundled by tsup.
+- Repository: zealakit — recipe-based scaffolding CLI. The published npm package is the root \`zealakit\` (bundled \`dist\` + \`templates/\` + \`recipes/\` + \`skills/\` + \`schema/\`); workspace packages are private and bundled by tsup.
 - Workspace packages: ${publishedPackageList()}.
 - Node templates (shipped to users as starter apps): ${templateList()}. Their package.json versions become the generated project's versions.
 - Recipes: npm versions live in \`packages/ecosystem-node/src/registry/recipes/<id>.ts\` (\`defineRecipe\` → \`packages\`, \`devDependencies\`, \`overlayPackages\`, \`overlayDevDependencies\`) and are merged into generated projects; recipe files and \`fileTransforms\` patch template source.
-- Architecture: \`@zealakit/core\` is ecosystem-independent; \`@zealakit/ecosystem-node\` / \`@zealakit/ecosystem-go\` depend on it; \`apps/cli\` wires everything. Templates and recipes are data, never imported by kit code.
-- Tooling stack to consider: TypeScript, tsup, tsx, Biome, node:test, pnpm workspaces with \`minimumReleaseAge\`; template stacks (Vite + React/Vue/Svelte, Astro, Next.js, Nuxt, NestJS, Hono) and recipe stacks (UI kits, state, forms, ORMs, linters, Storybook).
+- Architecture: \`@zealakit/core\` is ecosystem-independent; \`@zealakit/ecosystem-node\` / \`@zealakit/ecosystem-go\` / \`@zealakit/ecosystem-python\` depend on it; \`apps/cli\`, \`apps/api\`, and \`apps/mcp\` wire everything. Templates and recipes are data, never imported by kit code.
+- Tooling stack to consider: TypeScript, tsup, tsx, Oxlint + Oxfmt, node:test, pnpm workspaces with \`minimumReleaseAge\`; template stacks (Vite + React/Vue/Svelte, Astro, Next.js, Nuxt, NestJS, Hono) and recipe stacks (UI kits, state, forms, ORMs, linters, Storybook).
 - Scan time: ${generatedAt}
 - Monitor summary (unique deps): total ${summary.total ?? "—"}, outdated ${summary.outdated ?? "—"}, up to date ${summary.upToDate ?? "—"}, registry errors ${summary.errors ?? "—"}.
 - Prompt scope: ${scopeNote} (${rows.length} row(s)).
 - Session mode: ${autoUpgrade ? "auto-upgrade — apply the upgrades yourself, majors allowed when the verification chain stays green" : "advisory only — inspect and recommend, do not write files"}.
-- Monitoring covers root package.json, apps/*, packages/*, templates/node/*, and recipe registry modules. dist/, .sandbox/, tests/ fixtures, and templates/go/** must never be modified.
+- Monitoring covers root package.json, apps/*, packages/*, templates/node/*, and recipe registry modules. dist/, .sandbox/, tests/ fixtures, templates/go/**, and templates/python/** must never be modified.
 - This prompt was generated by the local Dependency Monitor. It does NOT mean source code was already inspected.
 
 ## Inventory to review
@@ -1185,7 +1201,7 @@ ${investigationIntro}
 2. Whether breaking changes exist between the declared/resolved version and the proposed target.
 3. Whether peer dependency constraints remain compatible (recipe packages vs the framework majors pinned in each template).
 4. Whether the upgrade affects other manifests (kit packages, other templates using the same dependency, recipes overlaying the template).
-5. Whether framework and build-tool versions remain compatible across templates (Vite, React/Vue/Svelte, Astro, Next.js, Nuxt, NestJS, Hono, TypeScript, Biome).
+5. Whether framework and build-tool versions remain compatible across templates (Vite, React/Vue/Svelte, Astro, Next.js, Nuxt, NestJS, Hono, TypeScript, Oxlint + Oxfmt).
 6. For template upgrades: whether recipe overlays (\`recipes/node/<id>/overlays/<template>/\`) and \`fileTransforms\` regex patterns still match the template source, and the scaffold tests still pass.
 7. For kit packages: whether the tsup bundle (\`dist/index.js\`) and the packed tarball (\`pnpm test:pack\`) still work.
 8. Whether template \`AGENTS.md\` / \`.agents\` skills, recipe agent entries, README tables (EN/VI/CN), or docs need updates.
@@ -1249,13 +1265,13 @@ ${constraintsSection}
         void loadDependencies(true);
       });
 
-      for (const el of [els.ecosystem, els.kind, els.package, els.search, els.outdated]) {
+      for (const el of [els.ecosystem, els.kind, els.package, els.outdated]) {
         el.addEventListener("change", () => {
           if (el === els.ecosystem || el === els.kind) renderFilters();
           renderSections();
         });
-        el.addEventListener("input", () => renderSections());
       }
+      els.search.addEventListener("input", () => renderSections());
 
       els.sections.addEventListener("click", (event) => {
         const button = event.target.closest("button.update-one");
@@ -1300,9 +1316,10 @@ ${constraintsSection}
             targetVersion: select?.value || item.targetVersion,
           };
         });
-        const allowMajor = updates.some((item) =>
-          isMajorBump(rowById(item.id), item.targetVersion),
-        );
+        const allowMajor = updates.some((item) => {
+          const row = rowById(item.id);
+          return row ? isMajorBump(row, item.targetVersion) : false;
+        });
         if (allowMajor && !window.confirm("This batch includes major upgrades. Continue?")) {
           return;
         }

@@ -25,7 +25,7 @@
             "required": ["package", "field", "project", "kit", "source", "status"],
             "properties": {
               "field": {
-                "enum": ["dependencies", "devDependencies", "go.mod"]
+                "enum": ["dependencies", "devDependencies", "go.mod", "dev", "pyproject.toml"]
               },
               "status": {
                 "enum": ["behind", "ahead", "different"]

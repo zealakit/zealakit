@@ -21,9 +21,7 @@
         "defaults",
         "ecosystems",
         "scopes",
-        "projectTypes",
         "uiFrameworks",
-        "capabilities",
         "categories",
         "templates",
         "recipes",
@@ -42,13 +40,7 @@
         "scopes": {
           "type": "array"
         },
-        "projectTypes": {
-          "type": "array"
-        },
         "uiFrameworks": {
-          "type": "array"
-        },
-        "capabilities": {
           "type": "array"
         },
         "categories": {

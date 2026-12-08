@@ -1,0 +1,1 @@
+- **Zealakit Quill:** [.agents/skills/zealakit-quill/SKILL.md](.agents/skills/zealakit-quill/SKILL.md) — headless rich-text editor with direct plugin-to-core wiring (`createEditor({ plugins })`)

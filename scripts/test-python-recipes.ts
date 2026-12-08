@@ -67,9 +67,15 @@ function checkWithVenv(dir: string): void {
   run(bin("ruff"), ["format", "--check", "."], dir);
 }
 
+const requireToolchain = process.argv.includes("--require-toolchain");
+
 try {
   const useUv = has("uv", ["--version"]);
   if (!useUv && !has("python3", ["--version"])) {
+    if (requireToolchain) {
+      console.error("✖ Neither uv nor python3 found (--require-toolchain specified).");
+      process.exit(1);
+    }
     console.log("⚠ Neither uv nor python3 found; skipping generated Python validation.");
     process.exit(0);
   }
@@ -82,7 +88,7 @@ try {
     const config = {
       projectName: `py-${template}-${recipes.length}`,
       templateId: template,
-      recipeIds: withDefaultRecipes(scope, recipes),
+      recipeIds: withDefaultRecipes(scope, recipes, "python"),
     };
     const validation = validateScaffoldConfig(config);
     if (!validation.valid)

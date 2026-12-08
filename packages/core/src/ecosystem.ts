@@ -1,13 +1,29 @@
 /** Registration surface for ecosystem packages (Node, Go, …). */
 export type { EcosystemRegistration } from "./client.js";
-export { adaptRunCommand, installCommand, type PackageManager } from "./package-manager.js";
-export { registerRecipe, registerTemplate } from "./registry/catalog.js";
+export {
+  adaptRunCommand,
+  installCommand,
+  isPackageManager,
+  type PackageManager,
+} from "./package-manager.js";
+export {
+  resolveExecutable,
+  runProcess,
+  type RunProcessOptions,
+  type RunProcessResult,
+  type ToolchainDetector,
+  type ToolchainIssue,
+  type ToolchainReport,
+  type ToolchainStatus,
+} from "./process/run-process.js";
+export { registerRecipe, registerTemplate, registerToolchainDetector } from "./registry/catalog.js";
 export {
   getNpmManifest,
   getRecipe,
   getTemplate,
   getTemplateDevCommand,
   getTemplateOverlayId,
+  getToolchainDetector,
 } from "./registry/index.js";
 export { getRecipeAgentEntry } from "./scaffold/agent-docs.js";
 export {
@@ -42,6 +58,7 @@ export {
   setManifestAdapter,
 } from "./scaffold/manifest.js";
 export { assertStagingRealPath, getRecipeDir, resolveStagingPath } from "./scaffold/paths.js";
+export { appendEnvSection, writeStagedFile } from "./scaffold/staged-files.js";
 export type {
   EcosystemId,
   FinalizeContext,

@@ -1,0 +1,1 @@
+- **Zealakit DataGrid:** [.agents/skills/zealakit-datagrid/SKILL.md](.agents/skills/zealakit-datagrid/SKILL.md) — headless spreadsheet-capable grid, immutable `onCellsChange` commits, and virtualization

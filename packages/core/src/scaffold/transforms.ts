@@ -20,14 +20,18 @@ export function stringifyJsonDocument(value: unknown): string {
   const render = (node: unknown, indent: string): string => {
     if (Array.isArray(node)) {
       if (node.length === 0) return "[]";
-      if (node.every((item) => item === null || typeof item !== "object")) {
-        return `[${node.map((item) => JSON.stringify(item)).join(", ")}]`;
+      if (node.every((item) => item === undefined || item === null || typeof item !== "object")) {
+        return `[${node.map((item) => (item === undefined ? "null" : JSON.stringify(item))).join(", ")}]`;
       }
       const inner = `${indent}  `;
-      return `[\n${node.map((item) => `${inner}${render(item, inner)}`).join(",\n")}\n${indent}]`;
+      return `[\n${node
+        .map((item) => `${inner}${item === undefined ? "null" : render(item, inner)}`)
+        .join(",\n")}\n${indent}]`;
     }
     if (node !== null && typeof node === "object") {
-      const entries = Object.entries(node as Record<string, unknown>);
+      const entries = Object.entries(node as Record<string, unknown>).filter(
+        ([, item]) => item !== undefined,
+      );
       if (entries.length === 0) return "{}";
       const inner = `${indent}  `;
       const body = entries
@@ -35,7 +39,7 @@ export function stringifyJsonDocument(value: unknown): string {
         .join(",\n");
       return `{\n${body}\n${indent}}`;
     }
-    return JSON.stringify(node);
+    return JSON.stringify(node) ?? "null";
   };
   return `${render(value, "")}\n`;
 }
@@ -46,6 +50,8 @@ export function transformSource(
   transform: RecipeFileTransform,
   raw: string,
 ): string {
+  const eol = raw.includes("\r\n") ? "\r\n" : "\n";
+
   if (transform.append !== undefined) {
     const line = transform.append.trim();
     if (!line) {
@@ -54,26 +60,35 @@ export function transformSource(
     if (raw.includes(line)) {
       return raw;
     }
-    const appended = transform.append.endsWith("\n") ? transform.append : `${transform.append}\n`;
-    return `${raw.trimEnd()}\n${appended}`;
+    const body = transform.append.replace(/\r?\n$/, "");
+    return `${raw.trimEnd()}${eol}${body}${eol}`;
   }
 
   if (transform.json) {
-    let data: Record<string, unknown>;
+    let parsed: unknown;
     try {
-      data = JSON.parse(raw) as Record<string, unknown>;
+      parsed = JSON.parse(raw);
     } catch {
       throw new Error(`Recipe '${recipeId}' json transform: ${transform.file} is not valid JSON`);
     }
-    transform.json(data);
-    return stringifyJsonDocument(data);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      throw new Error(
+        `Recipe '${recipeId}' json transform: ${transform.file} must contain a JSON object`,
+      );
+    }
+    transform.json(parsed as Record<string, unknown>);
+    return stringifyJsonDocument(parsed);
   }
 
   if (transform.marker !== undefined) {
-    if (transform.insert === undefined || transform.insert.trim() === "") {
-      throw new Error(`Recipe '${recipeId}' marker transform for ${transform.file} has no insert`);
+    if (
+      transform.marker === "" ||
+      transform.insert === undefined ||
+      transform.insert.trim() === ""
+    ) {
+      throw new Error(`Recipe '${recipeId}' marker transform for ${transform.file} is invalid`);
     }
-    const lines = raw.split("\n");
+    const lines = raw.split(/\r?\n/);
     const index = lines.findIndex((line) => line.includes(transform.marker as string));
     if (index === -1) {
       throw new Error(
@@ -82,15 +97,18 @@ export function transformSource(
     }
     const indent = /^\s*/.exec(lines[index] ?? "")?.[0] ?? "";
     const inserted = transform.insert
-      .replace(/\n$/, "")
-      .split("\n")
+      .replace(/\r?\n$/, "")
+      .split(/\r?\n/)
       .map((line) => (line === "" ? line : `${indent}${line}`));
     lines.splice(transform.position === "before" ? index : index + 1, 0, ...inserted);
-    return lines.join("\n");
+    return lines.join(eol);
   }
 
   if (transform.pattern && transform.replacement !== undefined) {
-    const next = raw.replace(transform.pattern, transform.replacement);
+    const next =
+      typeof transform.replacement === "function"
+        ? raw.replace(transform.pattern, transform.replacement)
+        : raw.replace(transform.pattern, transform.replacement);
     if (next === raw) {
       throw new Error(`Recipe '${recipeId}' transform did not match in ${transform.file}`);
     }

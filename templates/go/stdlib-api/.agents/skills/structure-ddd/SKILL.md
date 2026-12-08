@@ -23,7 +23,7 @@ Aligns with [go-stdlib](../go-stdlib/SKILL.md) for HTTP and tooling.
 6. **Interfaces near consumers** — define ports where they are used (often application or domain); implement them in infrastructure.
 7. **Avoid empty abstractions** — do not add repository interfaces until there is real persistence.
 8. **`pkg/` is public API only** — prefer `internal/` for app code.
-9. **Inspect existing code before adding files** — reuse handlers, middleware, and utilities; do not duplicate.
+9. **Inspect manifest & existing code before adding files** — check `go.mod`, `Makefile`, and existing packages; reuse handlers, middleware, and utilities instead of duplicating.
 10. **No third-party web frameworks** — stay on `net/http` unless the user explicitly requests otherwise.
 
 ## Top-level layout
@@ -55,7 +55,7 @@ infrastructure ─────────────────────�
 ```text
 - [ ] internal/domain/<feature>/ … ports + entities as needed
 - [ ] internal/application/<feature>/ … use case / service
-- [ ] internal/presentation/http/handler/ … thin handlers
+- [ ] internal/presentation/http/api/v1/<feature>/ … thin feature handlers (non-domain endpoints go in handler/)
 - [ ] Register routes in presentation/http/router.go
 - [ ] Wire constructors in internal/bootstrap
 - [ ] Add table-driven tests with net/http/httptest

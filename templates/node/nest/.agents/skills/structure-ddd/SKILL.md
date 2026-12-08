@@ -104,7 +104,7 @@ Minimal create-flow files (mirror `feature-a`):
 ## Anti-patterns
 
 - Business logic in controllers or ORM entities
-- Importing `infrastructure/**` from `domain/**` or `application/**` handlers (except via token interface)
+- Importing `infrastructure/**` from `domain/**` or `application/**` (inject ports via tokens defined in `application/` and contracts defined in `domain/`, bound in `bootstrap/modules/*`)
 - Naming adapters after a vendor (`typeorm-item.repository.ts`) when the port is ORM-agnostic
 - Putting Nest feature modules under `domain/` or `application/`
 - Shared kernel that grows into a junk drawer of use-cases

@@ -1,0 +1,1 @@
+- **Zealakit Chrono:** [.agents/skills/zealakit-chrono/SKILL.md](.agents/skills/zealakit-chrono/SKILL.md) — headless date, time, datetime, and calendar primitives (`.`, `./date`, `./time`, `./datetime`, `./calendar`)

@@ -1,20 +1,22 @@
-import { cancel, confirm, intro, isCancel, outro, select, text } from "@clack/prompts";
+import { cancel, confirm, intro, multiselect, outro, select, text } from "@clack/prompts";
 import {
   DEFAULT_TEMPLATE_ID,
   getAllTemplateIds,
+  getManifestAdapter,
   getStepInitialValue,
   getStepOptions,
   getTemplate,
   type PromptStep,
   resolveRecipeDependencies,
+  type ScaffoldConfig,
+  shouldRunStep,
   STEPS_BY_SCOPE,
   type TemplateConfig,
   withDefaultRecipes,
 } from "@zealakit/core/internal";
-import { isValidNpmPackageName } from "@zealakit/ecosystem-node";
 import pc from "picocolors";
 
-import { type DiscoveryPromptResult, runDiscoveryPrompts } from "./discovery/flow.js";
+import { unwrapPrompt } from "./cli-helpers.js";
 import {
   defaultRecipeIdsForScope,
   formatSelectionSummary,
@@ -27,23 +29,15 @@ const NONE = "none";
 
 /** Resolves to `null` (after printing "Cancelled.") when the user aborts. */
 async function ask<T>(prompt: Promise<T>): Promise<Exclude<T, symbol> | null> {
-  const value = await prompt;
-  if (isCancel(value)) {
-    cancel("Cancelled.");
-    return null;
-  }
-  return value as Exclude<T, symbol>;
+  return unwrapPrompt(await prompt) as Exclude<T, symbol> | null;
 }
 
-/** Returns the chosen recipe id, `undefined` for none / skipped, or `null` on cancel. */
-async function runStep(
-  step: PromptStep,
-  template: TemplateConfig,
-): Promise<string | undefined | null> {
+/** Returns chosen recipe ids, `[]` for none/skipped, or `null` on cancel. */
+async function runStep(step: PromptStep, template: TemplateConfig): Promise<string[] | null> {
   const options = getStepOptions(step, template);
   const [first] = options;
   if (!first) {
-    return undefined;
+    return [];
   }
 
   if (step.notice) {
@@ -52,7 +46,27 @@ async function runStep(
 
   if (step.kind === "confirm") {
     const accepted = await ask(confirm({ message: step.message, initialValue: false }));
-    return accepted === null ? null : accepted ? first.id : undefined;
+    return accepted === null ? null : accepted ? [first.id] : [];
+  }
+
+  if (step.kind === "multiselect") {
+    const picked = await ask(
+      multiselect<string>({
+        message: step.message,
+        options: options.map((recipe) => {
+          const hint = recipeOptionHint(recipe);
+          const entry: { value: string; label: string; hint?: string } = {
+            value: recipe.id,
+            label: recipe.name,
+          };
+          if (hint) entry.hint = hint;
+          return entry;
+        }),
+        initialValues: [],
+        required: false,
+      }),
+    );
+    return picked === null ? null : picked;
   }
 
   const initialValue = getStepInitialValue(step, options) ?? NONE;
@@ -74,11 +88,11 @@ async function runStep(
       initialValue,
     }),
   );
-  return choice === null ? null : choice === NONE ? undefined : choice;
+  return choice === null ? null : choice === NONE ? [] : [choice];
 }
 
 async function promptRecipes(template: TemplateConfig): Promise<string[] | null> {
-  const defaults = defaultRecipeIdsForScope(template.scope);
+  const defaults = defaultRecipeIdsForScope(template.scope, template.ecosystem);
   if (defaults.length > 0) {
     console.log(
       pc.dim(
@@ -89,29 +103,29 @@ async function promptRecipes(template: TemplateConfig): Promise<string[] | null>
 
   const recipeIds: string[] = [];
   for (const step of STEPS_BY_SCOPE[template.scope]) {
-    const recipeId = await runStep(step, template);
-    if (recipeId === null) {
+    if (!shouldRunStep(step, recipeIds)) {
+      continue;
+    }
+    const pickedIds = await runStep(step, template);
+    if (pickedIds === null) {
       return null;
     }
-    if (recipeId) {
-      recipeIds.push(recipeId);
-    }
+    recipeIds.push(...pickedIds);
   }
   return recipeIds;
 }
 
-async function promptProjectName(): Promise<string | null> {
+async function promptProjectName(template: TemplateConfig): Promise<string | null> {
+  const adapter = getManifestAdapter(template.ecosystem);
   return ask(
     text({
       message: "What is your project name?",
       placeholder: "my-app",
       validate: (value) => {
         const name = value?.trim() ?? "";
-        if (!name) {
-          return "Project name cannot be empty.";
-        }
-        if (!isValidNpmPackageName(name)) {
-          return "Invalid name. Use lowercase letters, no spaces (npm naming rules).";
+        const check = adapter.validateProjectName(name);
+        if (!check.valid) {
+          return check.errors[0] ?? "Invalid project name.";
         }
       },
     }),
@@ -141,70 +155,31 @@ async function promptTemplate(): Promise<string | null> {
 export type InteractivePromptOptions = {
   projectName?: string;
   templateId?: string;
-  /** Force Project Discovery mode (skips mode picker). */
-  discover?: boolean;
 };
-
-async function promptCreationMode(): Promise<"manual" | "discover" | null> {
-  return ask(
-    select<"manual" | "discover">({
-      message: "How would you like to create your project?",
-      options: [
-        {
-          value: "manual",
-          label: "Choose a template manually",
-          hint: "You pick the template and recipes",
-        },
-        {
-          value: "discover",
-          label: "Project Discovery",
-          hint: "Answer questions; Zealakit recommends a setup",
-        },
-      ],
-      initialValue: "manual",
-    }),
-  );
-}
 
 export async function runInteractivePrompts(
   initial: InteractivePromptOptions = {},
-): Promise<DiscoveryPromptResult> {
-  const forceDiscover = initial.discover === true;
-  const skipModePicker = forceDiscover || Boolean(initial.templateId);
-
-  if (!skipModePicker) {
-    intro(`${pc.bgCyan(pc.black(" zealakit "))} Recipe-based scaffolding`);
-    const mode = await promptCreationMode();
-    if (mode === null) {
-      return { config: null, feedback: null };
-    }
-    if (mode === "discover") {
-      return runDiscoveryPrompts({ projectName: initial.projectName, showIntro: false });
-    }
-  } else if (forceDiscover) {
-    return runDiscoveryPrompts({ projectName: initial.projectName });
-  } else {
-    intro(`${pc.bgCyan(pc.black(" zealakit "))} Recipe-based scaffolding`);
-  }
-
-  const projectName = initial.projectName ?? (await promptProjectName());
-  if (projectName === null) {
-    return { config: null, feedback: null };
-  }
+): Promise<ScaffoldConfig | null> {
+  intro(`${pc.bgCyan(pc.black(" zealakit "))} Recipe-based scaffolding`);
 
   const templateId = initial.templateId ?? (await promptTemplate());
   const template = templateId ? getTemplate(templateId) : undefined;
   if (!template) {
     cancel("Cancelled.");
-    return { config: null, feedback: null };
+    return null;
+  }
+
+  const projectName = initial.projectName ?? (await promptProjectName(template));
+  if (projectName === null) {
+    return null;
   }
 
   const picked = await promptRecipes(template);
   if (picked === null) {
-    return { config: null, feedback: null };
+    return null;
   }
 
-  const withDefaults = withDefaultRecipes(template.scope, picked);
+  const withDefaults = withDefaultRecipes(template.scope, picked, template.ecosystem);
   const resolved = resolveRecipeDependencies(withDefaults);
   const recipeIds = resolved.ok ? resolved.recipeIds : withDefaults;
   const selectedSet = new Set(picked);
@@ -228,12 +203,9 @@ export async function runInteractivePrompts(
     if (shouldProceed === false) {
       cancel("Cancelled.");
     }
-    return { config: null, feedback: null };
+    return null;
   }
 
   outro(pc.green("Creating project..."));
-  return {
-    config: { projectName, templateId: template.id, recipeIds },
-    feedback: null,
-  };
+  return { projectName, templateId: template.id, recipeIds };
 }

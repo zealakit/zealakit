@@ -10,11 +10,15 @@ description: >-
 
 # Project structure
 
-Opinionated App Router layout for a multilingual Next.js app. Page widgets live in route groups. `src/components/` holds optional shared feature chrome (`feature-shell`, only when list/detail UI is truly shared) and design-system primitives (`ui`).
+Opinionated App Router layout for a multilingual Next.js app. Page widgets live in route groups. `src/components/` holds design-system primitives (`ui`) and app-wide shared widgets.
 
 **Naming hard rule:** all source **file and folder** names use **kebab-case** (including `.tsx`). React component **identifiers** use **PascalCase**. Never `HeroBanner.tsx` — use `hero-banner/` exporting `HeroBanner`.
 
 Path alias: `@/*` → `src/*`.
+
+## Inspect first & business-first boundary
+
+Before creating files, inspect `package.json`, `next.config.*`, `tsconfig.json`, and `src/proxy.ts` to verify the installed Next.js / React / i18n versions and conventions. Keep business rules and persistence access in `src/lib/` (and view models in `<group>/_handlers/`), leaving pages, layouts, Route Handlers, and server mutations thin.
 
 ## When to apply
 
@@ -68,8 +72,7 @@ src/
 ├── layouts/                      # App chrome shells (from client-shared-pieces recipe)
 │   ├── console-layout/           # Authenticated app frame (sidebar, header, footer, …)
 │   └── entry-layout/             # Unauthenticated entry (login, sign-up, forgot password, …)
-├── components/
-│   └── feature-shell/            # Optional shared list/detail chrome (add only when reused)
+├── components/                   # App-wide shared UI & UI primitives (`ui/`)
 ├── lib/                          # Non-UI kernel (from client-shared-pieces recipe)
 │   ├── apis/                     # Remote API functions + models
 │   ├── constants/                # Routes, endpoints, storage keys
@@ -210,17 +213,6 @@ layouts/
 - `(site)` and `(landing)` keep their chrome in that group’s `layout.tsx`.
 - Layouts may wrap `children` and shared chrome only.
 - No API calls, no form submit logic, no feature-specific copy beyond chrome labels.
-- Optional list/detail/create chrome may live in `components/feature-shell/` — do not fold that into `layouts/`. Skip `feature-shell` when console pages do not share chrome.
-
-### `src/components/feature-shell/` (**optional**)
-
-Shared composite for list/detail/create/update chrome: capabilities, overlay vs route presentation, busy state.
-
-**Not required** and **not shipped** in this template by default. Add it only when several console screens truly share that chrome. If each page’s UI differs, build route-local widgets under `_components/` instead of forcing a shell.
-
-When used, console pages wrap list/detail/create/update content with this chrome and read its context from the hook.
-
-If a widget is only used by one **nested route** → that route’s `_components/`. If only the group layout / index page uses it → that group’s `_components/`. If multiple routes/groups use it → `[locale]/_shared/`.
 
 ### `src/components/ui/` (when a UI recipe is applied)
 
@@ -339,10 +331,10 @@ Keys use `namespace:PATH.TO.KEY` (e.g. `common:SITE.NAV.HOME`). Add every new ke
 
 | What | Case | Example |
 | --- | --- | --- |
-| Folders | `kebab-case` | `hero-banner/`, `feature-shell/`, `console-layout/` |
+| Folders | `kebab-case` | `hero-banner/`, `console-layout/` |
 | Source files | `kebab-case` | `server.tsx`, `home-hero-banner.module.css` |
 | Component / type identifiers | `PascalCase` | `HeroBanner`, `ConsoleLayout`, `EntryLayout` |
-| Hooks / functions | `camelCase` | `useFeatureShell`; file `use-feature-shell.ts` |
+| Hooks / functions | `camelCase` | `useMediaQuery`; file `use-media-query.ts` |
 
 **Never:** `PascalCase.tsx` filenames, importing both `server` and `client` from the same sibling module, putting page-only widgets in `_shared/` “just in case”.
 
@@ -365,8 +357,7 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
 3. **UI for this group’s `layout.tsx` or index `page.tsx` only?** → `<group>/_components/<widget>/` (omit the folder if neither needs it)
 4. **UI reused across multiple routes / groups?** → `[locale]/_shared/<widget>/`
 5. **Entry or console chrome (sidebar / auth frame)?** → `layouts/<name>-layout/`, rendered from that group’s `layout.tsx`
-6. **List/detail chrome truly shared across console pages?** → optional `components/feature-shell/`; otherwise route `_components/` only
-7. **Primitive control?** → `components/ui/` (when a UI recipe is applied)
+6. **Primitive control?** → `components/ui/` (when a UI recipe is applied)
 8. **SEO / first paint?** → export via `server.tsx`
 9. **Deferred / interactive?** → export via `client.tsx`
 10. **Loading state?** → `skeleton.tsx` + `Suspense`
@@ -403,6 +394,7 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
 | Don’t | Do instead |
 | --- | --- |
 | Put Route Handlers under `app/[locale]/…` | Use `app/api/…` and keep `api` in the `proxy.ts` matcher exclusion |
+| Business rules or raw ORM queries directly inside `app/api/*/route.ts` or Server Actions | Keep handlers/actions thin (validate + auth at edge) and delegate to `src/lib/` services/adapters |
 | Import `./server` from `./client` (or vice versa) | Call sites import one entry; both wrap `template.tsx` |
 | Put `"use client"` on `template.tsx` by default | Keep template presentational; client entry owns interactivity |
 | Dump all widgets in `_shared/` | `_shared/` only for true multi-route / multi-group reuse |
@@ -416,8 +408,7 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
 | Marketing header inside `src/layouts/` | Keep `(site)` chrome in `(site)/layout.tsx` |
 | API calls inside `components/ui` or a page template | `lib/apis` from `_handlers/` |
 | Import the vendor UI package from a page | `@/components/ui` when a UI recipe is applied |
-| Business logic / CRUD in `layouts/` | Page handlers and screens; shared CRUD chrome → optional `feature-shell` |
-| Force `feature-shell` when page UIs diverge | Route-local `_components/` without a shared shell |
+| Business logic / CRUD in `layouts/` | Page handlers and screens |
 | Layouts under `components/layouts/` | Top-level `src/layouts/<name>-layout/` |
 | Login under `(site)` with marketing chrome | `(entry)/auth/...` composing `entry-layout` |
 | Dashboard under `(site)` | `(console)/...` with app chrome |

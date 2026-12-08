@@ -10,9 +10,13 @@ function findPackageRoot(startDir: string): string {
   while (true) {
     const manifest = path.join(dir, "package.json");
     if (fs.existsSync(manifest)) {
-      const { name } = JSON.parse(fs.readFileSync(manifest, "utf-8")) as { name?: string };
-      if (name === "zealakit") {
-        return dir;
+      try {
+        const parsed = JSON.parse(fs.readFileSync(manifest, "utf-8")) as { name?: string };
+        if (parsed?.name === "zealakit") {
+          return dir;
+        }
+      } catch {
+        // Ignore unreadable or malformed ancestor package.json files and keep walking up.
       }
     }
     const parent = path.dirname(dir);
@@ -23,16 +27,33 @@ function findPackageRoot(startDir: string): string {
   }
 }
 
-export const PACKAGE_ROOT = findPackageRoot(path.dirname(fileURLToPath(import.meta.url)));
+let cachedPackageRoot: string | undefined;
+export function getPackageRoot(): string {
+  cachedPackageRoot ??= findPackageRoot(path.dirname(fileURLToPath(import.meta.url)));
+  return cachedPackageRoot;
+}
+
+export const PACKAGE_ROOT = getPackageRoot();
+
 function readKitVersion(): string {
-  const { version } = JSON.parse(
-    fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf-8"),
-  ) as { version?: string };
-  return version ?? "0.0.0";
+  try {
+    const { version } = JSON.parse(
+      fs.readFileSync(path.join(getPackageRoot(), "package.json"), "utf-8"),
+    ) as { version?: string };
+    return version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+let cachedKitVersion: string | undefined;
+export function getKitVersion(): string {
+  cachedKitVersion ??= readKitVersion();
+  return cachedKitVersion;
 }
 
 /** Version of the installed zealakit package (written into `zealakit.json`). */
-export const KIT_VERSION = readKitVersion();
+export const KIT_VERSION = getKitVersion();
 export const TEMPLATES_DIR = path.join(PACKAGE_ROOT, "templates");
 export const RECIPES_DIR = path.join(PACKAGE_ROOT, "recipes");
 
@@ -113,6 +134,84 @@ export function assertStagingRealPath(stagingRoot: string, absolutePath: string)
   }
 }
 
+const MAX_SYMLINK_HOPS = 40;
+
+/**
+ * Walk every existing path segment from `rootDir` down to `targetPath` and
+ * follow chained symlinks (including dangling targets) to ensure nothing
+ * escapes `rootDir`.
+ */
+export function assertPathSegmentsSafe(
+  rootDir: string,
+  targetPath: string,
+  options: { refuseLeafSymlink?: boolean; label?: string } = {},
+): void {
+  const resolvedRoot = path.resolve(rootDir);
+  const resolvedTarget = path.resolve(resolvedRoot, targetPath);
+  const label = options.label ?? targetPath;
+  if (!isPathInsideRoot(resolvedRoot, resolvedTarget)) {
+    throw new Error(`Path '${label}' resolves outside '${resolvedRoot}'.`);
+  }
+
+  const realRoot = fs.realpathSync(resolvedRoot);
+  const rel = path.relative(resolvedRoot, resolvedTarget);
+  if (rel === "") return;
+
+  const segments = rel.split(path.sep);
+  let cur = resolvedRoot;
+  for (let i = 0; i < segments.length; i += 1) {
+    cur = path.join(cur, segments[i] as string);
+    let stat: fs.Stats;
+    try {
+      stat = fs.lstatSync(cur);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+      throw error;
+    }
+
+    if (stat.isSymbolicLink()) {
+      if (i === segments.length - 1 && options.refuseLeafSymlink) {
+        throw new Error(`Refusing to write through symbolic link '${label}'.`);
+      }
+      let linkCur = cur;
+      let hops = 0;
+      while (true) {
+        hops += 1;
+        if (hops > MAX_SYMLINK_HOPS) {
+          throw new Error(`Symbolic link loop detected while resolving '${label}'.`);
+        }
+        const rawLinkTarget = fs.readlinkSync(linkCur);
+        const realParent = fs.realpathSync(path.dirname(linkCur));
+        const nextPath = path.isAbsolute(rawLinkTarget)
+          ? rawLinkTarget
+          : path.resolve(realParent, rawLinkTarget);
+        const insideLogicalRoot =
+          path.isAbsolute(rawLinkTarget) && isPathInsideRoot(resolvedRoot, nextPath);
+        if (!isPathInsideRoot(realRoot, nextPath) && !insideLogicalRoot) {
+          throw new Error(
+            `Refusing to write through symbolic link '${label}' pointing outside '${resolvedRoot}'.`,
+          );
+        }
+        let nextStat: fs.Stats;
+        try {
+          nextStat = fs.lstatSync(nextPath);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+          throw error;
+        }
+        if (nextStat.isSymbolicLink()) {
+          linkCur = nextPath;
+          continue;
+        }
+        assertStagingRealPath(resolvedRoot, nextPath);
+        break;
+      }
+    } else if (i === segments.length - 1) {
+      assertStagingRealPath(resolvedRoot, cur);
+    }
+  }
+}
+
 /**
  * Reject symbolic links in the staged tree that point outside the staging root.
  *
@@ -129,8 +228,13 @@ export function assertStagingSymlinksSafe(stagingRoot: string): void {
       const fullPath = path.join(dir, entry.name);
       if (entry.isSymbolicLink()) {
         const linkTarget = fs.readlinkSync(fullPath);
-        const resolvedTarget = path.resolve(path.dirname(fullPath), linkTarget);
-        if (!isPathInsideRoot(root, resolvedTarget)) {
+        const realDir = fs.realpathSync(path.dirname(fullPath));
+        const resolvedTarget = path.isAbsolute(linkTarget)
+          ? linkTarget
+          : path.resolve(realDir, linkTarget);
+        const insideLogicalRoot =
+          path.isAbsolute(linkTarget) && isPathInsideRoot(root, resolvedTarget);
+        if (!isPathInsideRoot(realRoot, resolvedTarget) && !insideLogicalRoot) {
           throw new Error(
             `Symbolic link '${fullPath}' points outside the staging directory '${root}'.`,
           );

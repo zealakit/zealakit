@@ -1,3 +1,5 @@
+> **[ARCHIVED / Historical]** Historical audit for `schemaVersion: 4` prior to `1.0.0-beta.6` (`INFO_SCHEMA_VERSION` 5 removed Discovery metadata fields). See `docs/internal/SPEC.md` for the current `info` contract.
+
 # Info JSON API audit
 
 Audit of the existing `zealakit info` machine-readable surface against the needs

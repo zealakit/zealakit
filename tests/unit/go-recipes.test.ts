@@ -6,11 +6,8 @@ import {
   checkRecipeCompatibility,
   getInfo,
   getRecipe,
-  getRecipeProfile,
   getTemplate,
   isRecipeCompatible,
-  matchDiscovery,
-  normalizeDiscoveryAnswers,
   validateScaffoldConfig,
 } from "@zealakit/core/internal";
 
@@ -20,33 +17,16 @@ const goRecipes = [
   {
     id: "postgres",
     name: "PostgreSQL",
-    profile: {
-      id: "postgres",
-      capabilities: ["database"],
-      projectTypes: ["server-api", "background-worker"],
-      databases: ["postgresql"],
-    },
     goModules: { "github.com/jackc/pgx/v5": "v5.7.4" },
   },
   {
     id: "mysql",
     name: "MySQL",
-    profile: {
-      id: "mysql",
-      capabilities: [],
-      projectTypes: ["server-api", "background-worker"],
-      databases: ["mysql"],
-    },
     goModules: { "github.com/go-sql-driver/mysql": "v1.9.3" },
   },
   {
     id: "mongodb",
     name: "MongoDB",
-    profile: {
-      id: "mongodb",
-      capabilities: [],
-      projectTypes: ["server-api", "background-worker"],
-    },
     goModules: { "go.mongodb.org/mongo-driver/v2": "v2.8.2" },
   },
 ] as const;
@@ -79,7 +59,6 @@ describe("Go recipe registration", () => {
       assert.deepEqual(recipe.supportedScopes, ["server", "infrastructure"]);
       assert.equal(recipe.category, "infrastructure");
       assert.equal(recipe.exclusive, true);
-      assert.deepEqual(getRecipeProfile(expected.id), expected.profile);
     });
 
     it(`exposes ${expected.id} through Info metadata`, () => {
@@ -136,21 +115,4 @@ describe("Go recipe compatibility", () => {
       }
     });
   }
-
-  it("is recommended by Discovery for a Go API with PostgreSQL", () => {
-    const normalized = normalizeDiscoveryAnswers({
-      projectType: "server-api",
-      apiStorageNeed: "relational",
-      backendRuntime: "go",
-    });
-    assert.equal(normalized.ok, true);
-    if (!normalized.ok) return;
-
-    const result = matchDiscovery(normalized.requirements);
-    assert.ok(result.recommendedRecipeIds.includes("postgres"));
-    const match = result.recipes.find((entry) => entry.recipeId === "postgres");
-    assert.ok(match);
-    assert.equal(match.compatible, true);
-    assert.equal(match.relevant, true);
-  });
 });

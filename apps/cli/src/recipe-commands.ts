@@ -3,6 +3,8 @@ import path from "node:path";
 
 import {
   buildScaffoldPlan,
+  ECOSYSTEMS,
+  type EcosystemId,
   ExitCode,
   getAllTemplates,
   getRecipe,
@@ -17,6 +19,7 @@ import {
 import type { Command } from "commander";
 import pc from "picocolors";
 
+import { emitJson, emitJsonError } from "./json-output.js";
 import { failDiagnostic, printInfo, printValidationErrors } from "./output.js";
 
 type TemplateResult = { template: string; status: "ok" | "failed"; errors: string[] };
@@ -31,10 +34,11 @@ function validateAgainstTemplates(recipeId: string): TemplateResult[] {
     const config = {
       projectName: "recipe-check",
       templateId: template.id,
-      recipeIds: withDefaultRecipes(template.scope, [
-        ...(recipe.requiresAnyOf?.[0] ? [recipe.requiresAnyOf[0]] : []),
-        recipeId,
-      ]),
+      recipeIds: withDefaultRecipes(
+        template.scope,
+        [...(recipe.requiresAnyOf?.[0] ? [recipe.requiresAnyOf[0]] : []), recipeId],
+        template.ecosystem,
+      ),
     };
     const plan = buildScaffoldPlan(config, process.cwd(), { manifest: false });
     if (!planIsReady(plan)) {
@@ -71,10 +75,28 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
     printValidationErrors([`'${root}' already exists and is not empty.`]);
     process.exit(ExitCode.VALIDATION);
   }
-  const ecosystem = options.ecosystem === "go" ? "go" : "node";
+  const requestedEcosystem = options.ecosystem ?? "node";
+  if (!(ECOSYSTEMS as readonly string[]).includes(requestedEcosystem)) {
+    failDiagnostic(
+      {
+        title: "Unknown ecosystem",
+        reason: `Unsupported ecosystem '${requestedEcosystem}'.`,
+        resolution: `Choose one of: ${ECOSYSTEMS.join(", ")}`,
+      },
+      ExitCode.USAGE,
+    );
+  }
+  const ecosystem = requestedEcosystem as EcosystemId;
   fs.mkdirSync(path.join(root, "shared", "src"), { recursive: true });
   fs.mkdirSync(path.join(root, "scaffold"), { recursive: true });
   fs.mkdirSync(path.join(root, ".agents", "skills", name), { recursive: true });
+
+  const branch =
+    ecosystem === "go"
+      ? { go: { modules: {} } }
+      : ecosystem === "python"
+        ? { python: { dependencies: {}, devDependencies: {} } }
+        : { npm: { dependencies: {}, devDependencies: {}, scripts: {} } };
 
   const recipe = {
     $schema: "https://unpkg.com/zealakit/schema/recipe.schema.json",
@@ -83,12 +105,10 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
     name,
     hint: "Describe what this recipe adds",
     category: "utils",
-    supportedScopes: ecosystem === "go" ? ["server", "infrastructure"] : ["client", "hybrid"],
+    supportedScopes: ecosystem === "node" ? ["client", "hybrid"] : ["server", "infrastructure"],
     ecosystem,
     exclusive: false,
-    ...(ecosystem === "go"
-      ? { go: { modules: {} } }
-      : { npm: { dependencies: {}, devDependencies: {}, scripts: {} } }),
+    ...branch,
   };
   fs.writeFileSync(path.join(root, "recipe.json"), `${JSON.stringify(recipe, null, 2)}\n`);
   fs.writeFileSync(
@@ -110,43 +130,66 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
 }
 
 function validateRecipe(dir: string, options: { json?: boolean }): void {
-  const loaded = loadRecipeDirectory(path.resolve(dir), { source: path.resolve(dir) });
-  if (!loaded.ok) {
-    if (options.json) printInfo(JSON.stringify({ ok: false, errors: loaded.errors }, null, 2));
-    else printValidationErrors(loaded.errors);
-    process.exit(ExitCode.VALIDATION);
-  }
-  const existing = getRecipe(loaded.recipe.id);
-  if (existing && !existing.external) {
-    const message = `Recipe id '${loaded.recipe.id}' collides with a built-in recipe.`;
-    if (options.json) printInfo(JSON.stringify({ ok: false, errors: [message] }, null, 2));
-    else printValidationErrors([message]);
-    process.exit(ExitCode.VALIDATION);
-  }
-  registerRecipe(loaded.recipe);
+  try {
+    const loaded = loadRecipeDirectory(path.resolve(dir), { source: path.resolve(dir) });
+    if (!loaded.ok) {
+      if (options.json) emitJsonError("validation", loaded.errors);
+      else printValidationErrors(loaded.errors);
+      process.exit(ExitCode.VALIDATION);
+    }
+    const existing = getRecipe(loaded.recipe.id);
+    if (existing && !existing.external) {
+      const message = `Recipe id '${loaded.recipe.id}' collides with a built-in recipe.`;
+      if (options.json) emitJsonError("validation", [message]);
+      else printValidationErrors([message]);
+      process.exit(ExitCode.VALIDATION);
+    }
+    registerRecipe(loaded.recipe);
 
-  const results = validateAgainstTemplates(loaded.recipe.id);
-  const failed = results.filter((result) => result.status === "failed");
-  const ok = results.length > 0 && failed.length === 0;
-  if (options.json) {
-    printInfo(JSON.stringify({ ok, recipe: loaded.recipe.id, templates: results }, null, 2));
-  } else {
-    printInfo(
-      `Recipe ${pc.cyan(loaded.recipe.id)} is valid data. Checked against ${results.length} compatible template(s):`,
-    );
-    for (const result of results) {
-      printInfo(`  ${result.status === "ok" ? pc.green("✔") : pc.red("✖")} ${result.template}`);
-      for (const error of result.errors) printInfo(pc.dim(`      ${error.split("\n")[0]}`));
-    }
-    if (results.length === 0) {
-      printInfo(
-        pc.yellow(
-          "No template is compatible with this recipe (check supportedScopes, uiFrameworks and overlays).",
-        ),
+    const results = validateAgainstTemplates(loaded.recipe.id);
+    const failed = results.filter((result) => result.status === "failed");
+    const ok = results.length > 0 && failed.length === 0;
+    if (options.json) {
+      const errorMessages =
+        results.length === 0
+          ? ["Recipe does not match any registered template."]
+          : failed.flatMap((result) => result.errors);
+      emitJson(
+        ok
+          ? { ok: true, recipe: loaded.recipe.id, templates: results }
+          : {
+              ok: false,
+              recipe: loaded.recipe.id,
+              templates: results,
+              error: {
+                code: "validation",
+                messages: errorMessages,
+              },
+            },
       );
+    } else {
+      printInfo(
+        `Recipe ${pc.cyan(loaded.recipe.id)} is valid data. Checked against ${results.length} compatible template(s):`,
+      );
+      for (const result of results) {
+        printInfo(`  ${result.status === "ok" ? pc.green("✔") : pc.red("✖")} ${result.template}`);
+        for (const error of result.errors) printInfo(pc.dim(`      ${error.split("\n")[0]}`));
+      }
+      if (results.length === 0) {
+        printInfo(
+          pc.yellow(
+            "No template is compatible with this recipe (check supportedScopes, uiFrameworks and overlays).",
+          ),
+        );
+      }
     }
+    process.exit(ok ? ExitCode.OK : ExitCode.VALIDATION);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (options.json) emitJsonError("internal", [message]);
+    else printValidationErrors([message]);
+    process.exit(ExitCode.INTERNAL);
   }
-  process.exit(ok ? ExitCode.OK : ExitCode.VALIDATION);
 }
 
 /** `zealakit recipe init|validate` — author external (data-only) recipes. */
@@ -159,7 +202,7 @@ export function registerRecipeCommands(program: Command): void {
     .command("init <name>")
     .description("Create a recipe folder with recipe.json, shared/, scaffold/ and an agent skill")
     .option("--dir <dir>", "Target directory (default: ./<name>)")
-    .option("--ecosystem <ecosystem>", "node (default) or go")
+    .option("--ecosystem <ecosystem>", "node (default), go, or python")
     .action((name: string, options: { dir?: string; ecosystem?: string }) =>
       initRecipe(name, options),
     );

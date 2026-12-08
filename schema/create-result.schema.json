@@ -52,7 +52,8 @@
           "required": ["packageManager", "install", "git"],
           "properties": {
             "packageManager": {
-              "enum": ["npm", "pnpm", "yarn", "bun"]
+              "type": ["string", "null"],
+              "enum": ["npm", "pnpm", "yarn", "bun", "go", "uv", null]
             },
             "install": {
               "enum": ["skipped", "ok", "failed"]

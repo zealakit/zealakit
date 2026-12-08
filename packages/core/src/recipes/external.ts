@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
+
 import type { RecipeConfig } from "../types.js";
 import { loadRecipeDirectory } from "./data.js";
 
@@ -11,11 +11,21 @@ export type ExternalSource =
 
 const GITHUB_NAME = /^[A-Za-z0-9_.-]+$/;
 const GITHUB_REF = /^[A-Za-z0-9._/-]+$/;
+const SHA_RE = /^[0-9a-f]{40}$/;
+
+function isValidGithubSegment(value: string | undefined): value is string {
+  return Boolean(value && value !== "." && value !== ".." && GITHUB_NAME.test(value));
+}
 
 /** A `-w` entry is external when it names a path or a `github:` source (built-in ids never do). */
 export function isExternalRecipeSpec(spec: string): boolean {
   return (
-    spec.startsWith("github:") || spec.startsWith(".") || spec.startsWith("/") || spec.includes("/")
+    spec.startsWith("github:") ||
+    spec.startsWith(".") ||
+    spec.startsWith("/") ||
+    spec.includes("/") ||
+    spec.includes("\\") ||
+    /^[A-Za-z]:/.test(spec)
   );
 }
 
@@ -28,7 +38,7 @@ export function parseExternalSpec(spec: string, cwd: string): ParsedSpec {
   const [location = "", ...refParts] = spec.slice("github:".length).split("#");
   const ref = refParts.join("#") || undefined;
   const [owner, repo, ...rest] = location.split("/");
-  if (!owner || !repo || !GITHUB_NAME.test(owner) || !GITHUB_NAME.test(repo)) {
+  if (!isValidGithubSegment(owner) || !isValidGithubSegment(repo)) {
     return { ok: false, error: `'${spec}' is not a valid github:owner/repo[/path][#ref] source.` };
   }
   if (rest.some((part) => part === ".." || part === "." || part === "")) {
@@ -43,12 +53,59 @@ export function parseExternalSpec(spec: string, cwd: string): ParsedSpec {
   return { ok: true, source: { kind: "github", owner, repo, subPath: rest.join("/"), ref } };
 }
 
+export type InspectedExternalSpec =
+  | { kind: "path"; spec: string; dir: string; requiresNetwork: false }
+  | {
+      kind: "github";
+      spec: string;
+      owner: string;
+      repo: string;
+      ref: string;
+      cached: boolean;
+      cachePath?: string;
+      requiresNetwork: boolean;
+    }
+  | { kind: "invalid"; spec: string; error: string; requiresNetwork: false };
+
+/** Inspect a spec without performing any network request or tar extraction. */
+export function inspectExternalSpec(
+  spec: string,
+  options: { cwd: string; cacheDir: string },
+): InspectedExternalSpec {
+  const parsed = parseExternalSpec(spec, options.cwd);
+  if (!parsed.ok) {
+    return { kind: "invalid", spec, error: parsed.error, requiresNetwork: false };
+  }
+  const { source } = parsed;
+  if (source.kind === "path") {
+    return { kind: "path", spec, dir: source.dir, requiresNetwork: false };
+  }
+  const ref = source.ref ?? "HEAD";
+  const isPinnedSha = SHA_RE.test(ref);
+  const cachePath = isPinnedSha
+    ? path.join(options.cacheDir, "github", source.owner, source.repo, ref)
+    : undefined;
+  const cached = Boolean(cachePath && fs.existsSync(cachePath));
+  return {
+    kind: "github",
+    spec,
+    owner: source.owner,
+    repo: source.repo,
+    ref,
+    cached,
+    ...(cachePath ? { cachePath } : {}),
+    requiresNetwork: !cached,
+  };
+}
+
 export type FetchLike = (
   url: string,
-  init?: { headers?: Record<string, string> },
+  init?: { headers?: Record<string, string>; signal?: AbortSignal },
 ) => Promise<{
   ok: boolean;
   status: number;
+  headers?: { get(name: string): string | null };
+  body?: ReadableStream<Uint8Array> | null;
   text(): Promise<string>;
   arrayBuffer(): Promise<ArrayBuffer>;
 }>;
@@ -58,25 +115,168 @@ export type ResolveExternalOptions = {
   /** Where downloaded GitHub tarballs are cached (under the zealakit config dir). */
   cacheDir: string;
   fetch?: FetchLike;
+  /** Allow network fetch and tarball extraction for `github:` sources (default: true). */
+  allowNetwork?: boolean;
+  /** HTTP timeout in milliseconds (default: 15000). */
+  timeoutMs?: number;
+  /** Max compressed archive size in bytes (default: 16 MiB). */
+  maxArchiveBytes?: number;
+  /** Max decompressed archive size in bytes (default: 32 MiB). */
+  maxExtractedBytes?: number;
+  /** Max entry count in archive (default: 2000). */
+  maxEntries?: number;
 };
 
 export type ResolveExternalResult =
   | { ok: true; recipe: RecipeConfig }
   | { ok: false; errors: string[] };
 
+const DEFAULT_TIMEOUT_MS = 15_000;
+const DEFAULT_MAX_ARCHIVE_BYTES = 16 * 1024 * 1024;
+const DEFAULT_MAX_EXTRACTED_BYTES = 32 * 1024 * 1024;
+const DEFAULT_MAX_ENTRIES = 2000;
+
 /**
- * Archive entries that are links, absolute paths, or climb out of the archive.
+ * Archive entries that are links, special files, absolute paths, Windows paths, or climb out of the archive.
  * `names` comes from `tar -tzf`, `verbose` from `tar -tvzf` (first column = entry type).
  */
 export function unsafeArchiveEntries(names: string, verbose: string): string[] {
   const bad: string[] = [];
   for (const name of names.split("\n").filter(Boolean)) {
-    if (name.startsWith("/") || name.split("/").includes("..")) bad.push(name);
+    if (
+      name.includes("\r") ||
+      name.startsWith("/") ||
+      name.includes("\\") ||
+      /^[A-Za-z]:/.test(name) ||
+      name.split(/[\\/]/).includes("..")
+    ) {
+      bad.push(name);
+    }
   }
   for (const line of verbose.split("\n").filter(Boolean)) {
-    if (line[0] === "l" || line[0] === "h") bad.push(`${line.trim()} (link)`);
+    const kind = line[0];
+    if (kind === "l" || kind === "h") bad.push(`${line.trim()} (link)`);
+    else if (kind === "p" || kind === "b" || kind === "c" || kind === "s") {
+      bad.push(`${line.trim()} (special)`);
+    }
   }
   return bad;
+}
+
+/** Check entry count and reported decompressed byte total from `tar -tvzf` output. */
+export function checkArchiveBudget(
+  names: string,
+  verbose: string,
+  maxEntries: number,
+  maxExtractedBytes: number,
+): string | undefined {
+  const entries = names.split("\n").filter(Boolean);
+  if (entries.length > maxEntries) {
+    return `Archive exceeds maximum entry count (${entries.length} > ${maxEntries}).`;
+  }
+  let totalBytes = 0;
+  for (const line of verbose.split("\n").filter(Boolean)) {
+    // GNU tar: `-rw-r--r-- root/root 1234 2026-12-04 10:00 file` (3rd token)
+    // BSD/macOS bsdtar: `-rw-r--r-- 0 root wheel 1234 Dec 4 10:00 file` (5th token)
+    const match =
+      line.match(/^\S+\s+\S+\/\S+\s+(\d+)\s+/) ?? line.match(/^\S+\s+\d+\s+\S+\s+\S+\s+(\d+)\s+/);
+    if (!match) {
+      // Links (`l`/`h`) or special entries may format differently and are rejected by unsafeArchiveEntries.
+      // Fail closed for unparseable regular/directory lines rather than counting 0 bytes.
+      if (line[0] === "-" || line[0] === "d") {
+        return `Could not verify archive entry size in listing: ${line.trim()}`;
+      }
+      continue;
+    }
+    totalBytes += Number(match[1]);
+    if (totalBytes > maxExtractedBytes) {
+      return `Archive exceeds maximum decompressed size (${totalBytes} > ${maxExtractedBytes} bytes).`;
+    }
+  }
+  return undefined;
+}
+
+function measureExtractedTree(dir: string, maxEntries: number, maxBytes: number): string | undefined {
+  let entries = 0;
+  let bytes = 0;
+  const stack = [dir];
+  while (stack.length > 0) {
+    const current = stack.pop()!;
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      entries += 1;
+      if (entries > maxEntries) {
+        return `Extracted archive exceeds maximum entry count (${maxEntries}).`;
+      }
+      const full = path.join(current, entry.name);
+      const stat = fs.lstatSync(full);
+      if (stat.isSymbolicLink()) {
+        return `Extracted archive contains a symbolic link (${path.relative(dir, full)}).`;
+      }
+      if (!stat.isDirectory() && !stat.isFile()) {
+        return `Extracted archive contains an unsupported file type (${path.relative(dir, full)}).`;
+      }
+      if (stat.isDirectory()) {
+        stack.push(full);
+      } else {
+        bytes += stat.size;
+        if (bytes > maxBytes) {
+          return `Extracted archive exceeds maximum decompressed size (${maxBytes} bytes).`;
+        }
+      }
+    }
+  }
+  return undefined;
+}
+
+async function readBoundedResponseBuffer(
+  response: Awaited<ReturnType<FetchLike>>,
+  maxArchiveBytes: number,
+): Promise<{ ok: true; buffer: Buffer } | { ok: false; error: string }> {
+  const contentLength = response.headers?.get?.("content-length");
+  if (contentLength !== null && contentLength !== undefined) {
+    const declared = Number(contentLength);
+    if (Number.isFinite(declared) && declared > maxArchiveBytes) {
+      return {
+        ok: false,
+        error: `Archive download exceeds maximum allowed size (${declared} > ${maxArchiveBytes} bytes).`,
+      };
+    }
+  }
+
+  if (response.body) {
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          total += value.byteLength;
+          if (total > maxArchiveBytes) {
+            await reader.cancel().catch(() => {});
+            return {
+              ok: false,
+              error: `Archive download exceeds maximum allowed size (${total} > ${maxArchiveBytes} bytes).`,
+            };
+          }
+          chunks.push(value);
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    return { ok: true, buffer: Buffer.concat(chunks, total) };
+  }
+
+  const buffer = Buffer.from(await response.arrayBuffer());
+  if (buffer.byteLength > maxArchiveBytes) {
+    return {
+      ok: false,
+      error: `Archive download exceeds maximum allowed size (${buffer.byteLength} > ${maxArchiveBytes} bytes).`,
+    };
+  }
+  return { ok: true, buffer };
 }
 
 async function downloadAndExtract(
@@ -85,30 +285,91 @@ async function downloadAndExtract(
   sha: string,
   destination: string,
   fetchImpl: FetchLike,
+  limits: {
+    timeoutMs: number;
+    maxArchiveBytes: number;
+    maxExtractedBytes: number;
+    maxEntries: number;
+  },
 ): Promise<string[]> {
-  const response = await fetchImpl(`https://codeload.github.com/${owner}/${repo}/tar.gz/${sha}`);
+  let response: Awaited<ReturnType<FetchLike>>;
+  try {
+    response = await fetchImpl(`https://codeload.github.com/${owner}/${repo}/tar.gz/${sha}`, {
+      signal: AbortSignal.timeout(limits.timeoutMs),
+    });
+  } catch (error) {
+    return [
+      `Could not download ${owner}/${repo}@${sha}: ${error instanceof Error ? error.message : String(error)}`,
+    ];
+  }
   if (!response.ok)
     return [`Could not download ${owner}/${repo}@${sha} (HTTP ${response.status}).`];
 
-  const work = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-recipe-"));
+  const payload = await readBoundedResponseBuffer(response, limits.maxArchiveBytes);
+  if (!payload.ok) return [payload.error];
+
+  const parentDir = path.dirname(destination);
+  fs.mkdirSync(parentDir, { recursive: true });
+  const work = fs.mkdtempSync(path.join(parentDir, `.tmp-${sha.slice(0, 8)}-`));
   try {
     const archive = path.join(work, "recipe.tar.gz");
-    fs.writeFileSync(archive, Buffer.from(await response.arrayBuffer()));
+    fs.writeFileSync(archive, payload.buffer);
 
     const tarOptions = { encoding: "utf-8" as const, maxBuffer: 64 * 1024 * 1024 };
-    const unsafe = unsafeArchiveEntries(
-      execFileSync("tar", ["-tzf", archive], tarOptions),
-      execFileSync("tar", ["-tvzf", archive], tarOptions),
-    );
+    let names: string;
+    let verbose: string;
+    try {
+      names = execFileSync("tar", ["-tzf", archive], tarOptions);
+      verbose = execFileSync("tar", ["-tvzf", archive], tarOptions);
+    } catch (error) {
+      return [
+        `Could not inspect archive for ${owner}/${repo}@${sha}: ${error instanceof Error ? error.message : String(error)}`,
+      ];
+    }
+    const unsafe = unsafeArchiveEntries(names, verbose);
     if (unsafe.length > 0) {
       return [`Refusing archive with links or unsafe paths: ${unsafe.slice(0, 5).join(", ")}`];
+    }
+    const budgetError = checkArchiveBudget(
+      names,
+      verbose,
+      limits.maxEntries,
+      limits.maxExtractedBytes,
+    );
+    if (budgetError) {
+      return [budgetError];
     }
 
     const extracted = path.join(work, "extracted");
     fs.mkdirSync(extracted);
-    execFileSync("tar", ["-xzf", archive, "-C", extracted, "--strip-components=1"]);
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.renameSync(extracted, destination);
+    try {
+      execFileSync("tar", [
+        "-xzf",
+        archive,
+        "-C",
+        extracted,
+        "--strip-components=1",
+        "--no-same-owner",
+        "--no-same-permissions",
+      ]);
+    } catch (error) {
+      return [
+        `Could not extract archive for ${owner}/${repo}@${sha}: ${error instanceof Error ? error.message : String(error)}`,
+      ];
+    }
+
+    const treeError = measureExtractedTree(extracted, limits.maxEntries, limits.maxExtractedBytes);
+    if (treeError) {
+      return [treeError];
+    }
+
+    if (!fs.existsSync(destination)) {
+      try {
+        fs.renameSync(extracted, destination);
+      } catch (error) {
+        if (!fs.existsSync(destination)) throw error;
+      }
+    }
     return [];
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
@@ -129,37 +390,86 @@ export async function resolveExternalRecipe(
     return loaded.ok ? { ok: true, recipe: loaded.recipe } : { ok: false, errors: loaded.errors };
   }
 
-  const fetchImpl = options.fetch ?? (globalThis.fetch as unknown as FetchLike);
   const ref = source.ref ?? "HEAD";
-  const shaResponse = await fetchImpl(
-    `https://api.github.com/repos/${source.owner}/${source.repo}/commits/${encodeURIComponent(ref)}`,
-    { headers: { Accept: "application/vnd.github.sha", "User-Agent": "zealakit" } },
-  );
-  if (!shaResponse.ok) {
-    return {
-      ok: false,
-      errors: [
-        `Could not resolve '${ref}' in ${source.owner}/${source.repo} (HTTP ${shaResponse.status}).`,
-      ],
-    };
-  }
-  const sha = (await shaResponse.text()).trim();
-  if (!/^[0-9a-f]{40}$/.test(sha)) {
-    return {
-      ok: false,
-      errors: [`Unexpected commit response for ${source.owner}/${source.repo}@${ref}.`],
-    };
-  }
+  const pinnedCachedDir = SHA_RE.test(ref)
+    ? path.join(options.cacheDir, "github", source.owner, source.repo, ref)
+    : undefined;
 
-  const cached = path.join(options.cacheDir, "github", source.owner, source.repo, sha);
-  if (!fs.existsSync(cached)) {
-    const errors = await downloadAndExtract(source.owner, source.repo, sha, cached, fetchImpl);
-    if (errors.length > 0) return { ok: false, errors };
+  let sha: string;
+  let cached: string;
+
+  if (pinnedCachedDir && fs.existsSync(pinnedCachedDir)) {
+    sha = ref;
+    cached = pinnedCachedDir;
+  } else {
+    if (options.allowNetwork === false) {
+      return {
+        ok: false,
+        errors: ["Refusing to fetch external GitHub recipe without --trust-external."],
+      };
+    }
+
+    const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const maxArchiveBytes = options.maxArchiveBytes ?? DEFAULT_MAX_ARCHIVE_BYTES;
+    const maxExtractedBytes = options.maxExtractedBytes ?? DEFAULT_MAX_EXTRACTED_BYTES;
+    const maxEntries = options.maxEntries ?? DEFAULT_MAX_ENTRIES;
+
+    const fetchImpl = options.fetch ?? (globalThis.fetch as unknown as FetchLike);
+    let shaResponse: Awaited<ReturnType<FetchLike>>;
+    try {
+      shaResponse = await fetchImpl(
+        `https://api.github.com/repos/${source.owner}/${source.repo}/commits/${encodeURIComponent(ref)}`,
+        {
+          headers: { Accept: "application/vnd.github.sha", "User-Agent": "zealakit" },
+          signal: AbortSignal.timeout(timeoutMs),
+        },
+      );
+    } catch (error) {
+      return {
+        ok: false,
+        errors: [
+          `Could not resolve '${ref}' in ${source.owner}/${source.repo}: ${error instanceof Error ? error.message : String(error)}`,
+        ],
+      };
+    }
+    if (!shaResponse.ok) {
+      return {
+        ok: false,
+        errors: [
+          `Could not resolve '${ref}' in ${source.owner}/${source.repo} (HTTP ${shaResponse.status}).`,
+        ],
+      };
+    }
+    const shaText = await shaResponse.text();
+    if (shaText.length > 4096) {
+      return {
+        ok: false,
+        errors: [`Unexpected commit response for ${source.owner}/${source.repo}@${ref}.`],
+      };
+    }
+    sha = shaText.trim();
+    if (!SHA_RE.test(sha)) {
+      return {
+        ok: false,
+        errors: [`Unexpected commit response for ${source.owner}/${source.repo}@${ref}.`],
+      };
+    }
+
+    cached = path.join(options.cacheDir, "github", source.owner, source.repo, sha);
+    if (!fs.existsSync(cached)) {
+      const errors = await downloadAndExtract(source.owner, source.repo, sha, cached, fetchImpl, {
+        timeoutMs,
+        maxArchiveBytes,
+        maxExtractedBytes,
+        maxEntries,
+      });
+      if (errors.length > 0) return { ok: false, errors };
+    }
   }
 
   const dir = path.join(cached, source.subPath);
   const rel = path.relative(cached, dir);
-  if (rel.startsWith("..") || path.isAbsolute(rel)) {
+  if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
     return { ok: false, errors: ["The recipe path escapes the repository."] };
   }
   const loaded = loadRecipeDirectory(dir, { source: spec, ref: source.ref, sha });

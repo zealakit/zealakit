@@ -49,7 +49,6 @@ describe("oxc recipe", () => {
     assert.deepEqual(getRecipeCategories(recipe), ["linter"]);
     assert.equal(recipe.exclusive, true);
     assert.deepEqual(recipe.supportedScopes, ["client", "server", "hybrid"]);
-    assert.equal(recipe.discovery?.alwaysRelevant, true);
     const npm = getNpmManifest(recipe);
     assert.ok(npm);
     assert.deepEqual(npm.devDependencies, {
@@ -66,7 +65,7 @@ describe("oxc recipe", () => {
     });
   });
 
-  it("is the prompt default and ranked first by Discovery", () => {
+  it("is the prompt default", () => {
     const template = getTemplate("vite-react");
     assert.ok(template);
     const step = STEPS_BY_SCOPE.client.find(

@@ -1,10 +1,9 @@
 import path from "node:path";
 
-import { confirm, isCancel, text } from "@clack/prompts";
+import { confirm } from "@clack/prompts";
 import {
   buildScaffoldPlan,
   DEFAULT_TEMPLATE_ID,
-  type DiscoverySessionDraft,
   detectPackageManager,
   ExitCode,
   executeScaffoldPlan,
@@ -14,13 +13,11 @@ import {
   getTemplate,
   HYBRID_ORM_WARNING,
   hybridOrmSelections,
-  isPackageManager,
   PACKAGE_MANAGERS,
   type PackageManager,
   type PostGenerateResult,
   planIsReady,
   type RecipeConfig,
-  recordDiscoverySession,
   type ScaffoldConfig,
   type ScaffoldPlan,
   ScaffoldValidationError,
@@ -29,8 +26,16 @@ import {
 import type { Command } from "commander";
 import pc from "picocolors";
 
-import { runDiscoveryQuery } from "./discovery/query.js";
-import { describeExternals, loadExternalSpecs, splitRecipeList } from "./external.js";
+import { parsePackageManagerOption, parseRecipeList, unwrapPrompt } from "./cli-helpers.js";
+import { loadConfigDefaults } from "./config.js";
+import {
+  describeExternalNetworkSpecs,
+  describeExternals,
+  inspectExternalSpecs,
+  loadExternalSpecs,
+  splitRecipeList,
+} from "./external.js";
+import { emitJson, emitJsonError, jsonErrorCodeForExit } from "./json-output.js";
 import type { CliOptions } from "./options.js";
 import {
   failDiagnostic,
@@ -40,7 +45,6 @@ import {
   printWarning,
 } from "./output.js";
 import { type GitResult, initGitRepository } from "./post-generate.js";
-import { getPreset, loadConfigDefaults, savePreset, validatePreset } from "./presets.js";
 import { formatScaffoldPreview } from "./preview.js";
 import { runInteractivePrompts } from "./prompts.js";
 import { runStackCreate } from "./stack.js";
@@ -50,27 +54,7 @@ type ResolvedCreateConfig = {
   config: ScaffoldConfig;
   /** True when the user answered prompts (so we may also ask about install/git). */
   interactive: boolean;
-  discoveryFeedback: DiscoverySessionDraft | null;
 };
-
-function recordDiscoveryOutcome(draft: DiscoverySessionDraft | null, succeeded: boolean): void {
-  if (!draft) return;
-  try {
-    recordDiscoverySession(draft, {
-      status: succeeded ? "completed" : "generation_failed",
-      generationSucceeded: succeeded,
-    });
-  } catch {
-    // Feedback must never interrupt scaffolding.
-  }
-}
-
-function parseRecipeList(raw: string): string[] {
-  return raw
-    .split(",")
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
-}
 
 /**
  * Non-interactive when a project name is given together with `-w` or `-y`;
@@ -81,49 +65,24 @@ export async function resolveScaffoldConfig(
   options: CliOptions,
 ): Promise<ResolvedCreateConfig | null> {
   if (options.yes && !projectName) {
-    failDiagnostic(
-      {
-        title: "Invalid usage",
-        reason: "Flag -y requires a project name.",
-        resolution: "Run: zealakit create <project-name> -y …",
-      },
-      ExitCode.USAGE,
-    );
-  }
-
-  if (options.discover && (options.yes || options.with || options.dryRun)) {
-    failDiagnostic(
-      {
-        title: "Invalid usage",
-        reason:
-          "Project Discovery is interactive and cannot be combined with -y, -w, or --dry-run.",
-        resolution: "Run: zealakit create --discover",
-      },
-      ExitCode.USAGE,
-    );
-  }
-
-  if (options.discover && options.template) {
-    failDiagnostic(
-      {
-        title: "Invalid usage",
-        reason: "Use either --discover or --template, not both.",
-        resolution: "Run: zealakit create --discover   or   zealakit create --template <id>",
-      },
-      ExitCode.USAGE,
+    usageError(
+      "Flag -y requires a project name.",
+      "Run: zealakit create <project-name> -y …",
+      options.json === true,
     );
   }
 
   if (options.template) {
     const templateCheck = validateTemplate(options.template);
     if (!templateCheck.valid) {
-      printValidationErrors(templateCheck.errors);
+      if (options.json) emitJsonError("validation", templateCheck.errors);
+      else printValidationErrors(templateCheck.errors);
       process.exit(ExitCode.VALIDATION);
     }
   }
 
   const recipesFlag = options.with?.trim();
-  if (projectName && (recipesFlag || options.yes || options.dryRun || options.preset)) {
+  if (projectName && (recipesFlag || options.yes || options.dryRun)) {
     return {
       interactive: false,
       config: {
@@ -131,22 +90,19 @@ export async function resolveScaffoldConfig(
         templateId: options.template ?? DEFAULT_TEMPLATE_ID,
         recipeIds: parseRecipeList(recipesFlag ?? ""),
       },
-      discoveryFeedback: null,
     };
   }
 
   const prompted = await runInteractivePrompts({
     projectName,
     templateId: options.template,
-    discover: options.discover === true,
   });
-  if (!prompted.config) {
+  if (!prompted) {
     return null;
   }
   return {
     interactive: true,
-    config: prompted.config,
-    discoveryFeedback: prompted.feedback,
+    config: prompted,
   };
 }
 
@@ -214,77 +170,52 @@ export function exitCodeForError(error: unknown): ExitCode {
   return error instanceof ScaffoldValidationError ? ExitCode.VALIDATION : ExitCode.INTERNAL;
 }
 
-function usageError(reason: string, resolution: string): never {
+function usageError(reason: string, resolution: string, json = false): never {
+  if (json) {
+    emitJsonError("usage", [reason]);
+    process.exit(ExitCode.USAGE);
+  }
   return failDiagnostic({ title: "Invalid usage", reason, resolution }, ExitCode.USAGE);
 }
 
 function assertJsonUsage(projectName: string | undefined, options: CliOptions): void {
-  if (options.discover) {
-    if (projectName || options.template || options.with || options.yes || options.dryRun) {
-      usageError(
-        "JSON Discovery mode reads the whole request from stdin and cannot be combined with a project name, -t, -w, -y, or --dry-run.",
-        'Put "project.name", "selection", and "confirmation" in the JSON request instead.',
-      );
-    }
-    return;
-  }
-  if (!projectName || !(options.yes || options.with || options.preset || options.dryRun)) {
+  if (
+    !projectName ||
+    !(options.yes || options.with || options.dryRun || options.stack !== undefined)
+  ) {
     usageError(
-      "Flag --json is non-interactive: it needs a project name plus -y, -w, --preset or --dry-run.",
+      "Flag --json is non-interactive: it needs a project name plus -y, -w, --dry-run, or --stack.",
       "Run: zealakit create <project-name> -t <template> -w <recipes> --json",
+      true,
     );
   }
 }
 
-/** Fold a saved preset under explicit flags (flags win). */
-function applyPreset(base: CliOptions): CliOptions {
-  // Config `defaults` sit below presets and explicit flags.
-  let options = base;
+/** Fold config `defaults` under explicit flags (flags win). */
+function applyConfigDefaults(base: CliOptions): CliOptions {
+  const json = base.json === true;
+  // Never trust project CWD install/git silently.
   try {
-    const defaults = loadConfigDefaults(process.cwd(), process.env, base.config);
-    options = {
+    const defaults = loadConfigDefaults(process.cwd(), process.env, base.config, {
+      allowCwdInstall: false,
+    });
+    return {
       ...base,
       pm: base.pm ?? defaults.packageManager,
       install: base.install ?? defaults.install,
       git: base.git ?? defaults.git,
     };
   } catch (error) {
-    printValidationErrors([error instanceof Error ? error.message : String(error)]);
+    const message = error instanceof Error ? error.message : String(error);
+    if (json) emitJsonError("validation", [message]);
+    else printValidationErrors([message]);
     process.exit(ExitCode.VALIDATION);
   }
-  if (!options.preset) return options;
-  let entry: ReturnType<typeof getPreset>;
-  try {
-    entry = getPreset(options.preset, process.cwd(), process.env, options.config);
-  } catch (error) {
-    printValidationErrors([error instanceof Error ? error.message : String(error)]);
-    process.exit(ExitCode.VALIDATION);
-  }
-  if (!entry) {
-    usageError(
-      `Preset '${options.preset}' was not found.`,
-      "Run `zealakit preset list` to see available presets.",
-    );
-  }
-  const errors = validatePreset(entry.name, entry.preset);
-  if (errors.length > 0) {
-    printValidationErrors(errors);
-    process.exit(ExitCode.VALIDATION);
-  }
-  const preset = entry.preset;
-  return {
-    ...options,
-    template: options.template ?? preset.template,
-    with: options.with ?? preset.recipes?.join(","),
-    pm: options.pm ?? preset.packageManager,
-    install: options.install ?? preset.install,
-    git: options.git ?? preset.git,
-  };
 }
 
 async function askYesNo(message: string, initialValue = true): Promise<boolean> {
-  const answer = await confirm({ message, initialValue });
-  if (isCancel(answer)) {
+  const answer = unwrapPrompt(await confirm({ message, initialValue }));
+  if (answer === null) {
     process.exit(ExitCode.OK);
   }
   return answer;
@@ -299,8 +230,6 @@ type CreateResult =
       plan: ScaffoldPlan;
       targetDir: string;
       post: PostGenerateSummary;
-      /** The user answered prompts (so offering to save a preset makes sense). */
-      interactive: boolean;
     };
 
 function failed(code: ExitCode, messages: string[]): CreateResult {
@@ -311,42 +240,58 @@ function failed(code: ExitCode, messages: string[]): CreateResult {
 async function runCreate(
   projectName: string | undefined,
   options: CliOptions,
-  session: { feedback: DiscoverySessionDraft | null },
 ): Promise<CreateResult> {
   const resolved = await resolveScaffoldConfig(projectName, options);
   if (!resolved) {
     return { kind: "cancelled" };
   }
-  session.feedback = resolved.discoveryFeedback;
 
   if (options.dryRun && !resolved.config.projectName) {
     usageError(
       "Flag --dry-run requires a project name.",
       "Run: zealakit create <project-name> --dry-run …",
+      options.json === true,
     );
   }
 
-  let packageManager: PackageManager;
-  if (options.pm !== undefined) {
-    if (!isPackageManager(options.pm)) {
-      usageError(
-        `Unknown package manager '${options.pm}'.`,
-        `Use one of: ${PACKAGE_MANAGERS.join(", ")}.`,
-      );
-    }
-    packageManager = options.pm;
-  } else {
-    packageManager = detectPackageManager(process.env.npm_config_user_agent);
-  }
+  const packageManager =
+    parsePackageManagerOption(options.pm, Boolean(options.json)) ??
+    detectPackageManager(process.env.npm_config_user_agent);
 
-  // External recipes (`./dir`, `github:owner/repo/path#ref`) are loaded as data and
-  // registered under their own id before the plan is built.
+  // External recipes (`./dir`, `github:owner/repo/path#ref`) are inspected offline first.
+  // Any uncached GitHub fetch requires `--trust-external` or interactive confirmation BEFORE network/tar.
   const split = splitRecipeList(resolved.config.recipeIds);
   let externals: RecipeConfig[] = [];
+  let trustedByNetworkPrompt = false;
   if (split.external.length > 0) {
-    const loaded = await loadExternalSpecs(split.external, process.cwd());
+    const inspected = inspectExternalSpecs(split.external, process.cwd());
+    const invalidSpecs = inspected.filter((item) => item.kind === "invalid");
+    if (invalidSpecs.length > 0) {
+      const errors = invalidSpecs.map((item) => `${item.spec}: ${item.error}`);
+      if (!options.json) printValidationErrors(errors);
+      return failed(ExitCode.VALIDATION, errors);
+    }
+    const needsNetwork = inspected.some((item) => item.requiresNetwork);
+    let allowNetwork = options.trustExternal === true;
+    if (needsNetwork && !allowNetwork) {
+      if (options.dryRun || options.yes || options.json || !process.stdin.isTTY) {
+        const message =
+          "External GitHub recipes require network download: pass --trust-external to fetch and apply them non-interactively.";
+        if (!options.json) printValidationErrors([message]);
+        return failed(ExitCode.USAGE, [message]);
+      }
+      printInfo(describeExternalNetworkSpecs(inspected));
+      if (!(await askYesNo("Fetch and apply these uncached external GitHub recipes?", false))) {
+        printInfo("Cancelled; no network calls were made and no files were changed.");
+        return { kind: "cancelled" };
+      }
+      allowNetwork = true;
+      trustedByNetworkPrompt = true;
+    }
+
+    const loaded = await loadExternalSpecs(split.external, process.cwd(), { allowNetwork });
     if (loaded.errors.length > 0) {
-      printValidationErrors(loaded.errors);
+      if (!options.json) printValidationErrors(loaded.errors);
       return failed(ExitCode.VALIDATION, loaded.errors);
     }
     externals = loaded.recipes;
@@ -374,16 +319,16 @@ async function runCreate(
   }
 
   if (!planIsReady(plan)) {
-    printValidationErrors(plan.blockers);
+    if (!options.json) printValidationErrors(plan.blockers);
     return failed(ExitCode.VALIDATION, plan.blockers);
   }
 
-  if (externals.length > 0 && options.trustExternal !== true) {
+  if (externals.length > 0 && options.trustExternal !== true && !trustedByNetworkPrompt) {
     // Never apply untrusted recipes silently: a person must confirm, or opt in with a flag.
     if (options.yes || !process.stdin.isTTY) {
       const message =
         "External recipes need confirmation: pass --trust-external to apply them non-interactively.";
-      printValidationErrors([message]);
+      if (!options.json) printValidationErrors([message]);
       return failed(ExitCode.USAGE, [message]);
     }
     printInfo(describeExternals(externals));
@@ -395,7 +340,7 @@ async function runCreate(
 
   const overwrite = await resolveOverwritePolicy(plan.config.projectName, process.cwd(), options);
   if (!overwrite.result.valid) {
-    printValidationErrors(overwrite.result.errors);
+    if (!options.json) printValidationErrors(overwrite.result.errors);
     return failed(ExitCode.VALIDATION, overwrite.result.errors);
   }
 
@@ -440,7 +385,6 @@ async function runCreate(
 
   return {
     kind: "created",
-    interactive: resolved.interactive,
     plan,
     targetDir,
     post: {
@@ -452,16 +396,6 @@ async function runCreate(
   };
 }
 
-const EXIT_CODE_NAMES: Record<number, string> = {
-  [ExitCode.USAGE]: "usage",
-  [ExitCode.VALIDATION]: "validation",
-  [ExitCode.INTERNAL]: "internal",
-};
-
-function printJson(value: unknown): void {
-  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
-}
-
 /** Shared create / root-scaffold action. */
 export async function runCreateAction(
   projectName: string | undefined,
@@ -470,34 +404,44 @@ export async function runCreateAction(
   const json = rawOptions.json === true;
   if (json) {
     assertJsonUsage(projectName, rawOptions);
-    if (rawOptions.discover) {
-      process.exit(await runDiscoveryQuery());
-    }
   }
 
-  const presetOptions = applyPreset(rawOptions);
+  if (rawOptions.stack !== undefined && rawOptions.template) {
+    usageError(
+      "Flag --stack cannot be combined with -t/--template.",
+      "Pass template ids inside --stack (for example --stack web=vite-react,api=hono).",
+      json,
+    );
+  }
+  if (rawOptions.mode !== undefined && rawOptions.stack === undefined) {
+    usageError(
+      "Flag --mode requires --stack.",
+      "Run: zealakit create <name> --stack web=next,api=hono --mode polyrepo -y",
+      json,
+    );
+  }
+
+  const defaultedOptions = applyConfigDefaults(rawOptions);
   // JSON mode never prompts: a non-empty target is refused unless --force.
-  const options: CliOptions = json ? { ...presetOptions, yes: true } : presetOptions;
+  const options: CliOptions = json ? { ...defaultedOptions, yes: true } : defaultedOptions;
 
   if (rawOptions.stack !== undefined) {
-    await runStackCreate(projectName, {
-      ...rawOptions,
-      git: rawOptions.git,
-      install: rawOptions.install,
-    });
+    await runStackCreate(projectName, options);
+    return;
   }
 
-  const session: { feedback: DiscoverySessionDraft | null } = { feedback: null };
   let result: CreateResult;
   try {
-    result = await runCreate(projectName, options, session);
+    result = await runCreate(projectName, options);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (error instanceof ScaffoldValidationError) {
-      // Validation messages are already actionable; keep them verbatim.
-      printError(message);
-    } else {
-      printError(message.includes("\n") ? message : formatSimpleInternal(message));
+    if (!json) {
+      if (error instanceof ScaffoldValidationError) {
+        // Validation messages are already actionable; keep them verbatim.
+        printError(message);
+      } else {
+        printError(message.includes("\n") ? message : formatSimpleInternal(message));
+      }
     }
     result = failed(exitCodeForError(error), [message]);
   }
@@ -509,16 +453,13 @@ export async function runCreateAction(
     case "failed":
       code = result.code;
       if (json) {
-        printJson({
-          ok: false,
-          error: { code: EXIT_CODE_NAMES[code] ?? "internal", messages: result.messages },
-        });
+        emitJsonError(jsonErrorCodeForExit(code), result.messages);
       }
       break;
     case "dry-run": {
       code = planIsReady(result.plan) ? ExitCode.OK : ExitCode.VALIDATION;
       if (json) {
-        printJson({ ok: code === ExitCode.OK, ...result.plan });
+        emitJson({ ok: code === ExitCode.OK, ...result.plan });
       } else {
         printInfo(formatScaffoldPreview(result.plan));
       }
@@ -526,40 +467,8 @@ export async function runCreateAction(
     }
     case "created": {
       const { plan, targetDir, post } = result;
-      let presetName = options.savePreset;
-      if (!presetName && result.interactive && !json && !options.yes && process.stdin.isTTY) {
-        // Off by default: only an explicit "yes" and a name saves anything.
-        const wants = await confirm({
-          message: "Save these choices as a preset?",
-          initialValue: false,
-        });
-        if (wants === true) {
-          const name = await text({
-            message: "Preset name:",
-            validate: (value) =>
-              value && /^[a-z0-9][a-z0-9._-]*$/i.test(value)
-                ? undefined
-                : "Use letters, digits, '.', '_' or '-'.",
-          });
-          if (typeof name === "string") presetName = name;
-        }
-      }
-      if (presetName) {
-        try {
-          savePreset(presetName, {
-            template: plan.config.templateId,
-            recipes: plan.selectedIds,
-            packageManager: post.packageManager,
-          });
-          post.warnings.push(`Saved preset '${presetName}'.`);
-        } catch (error) {
-          post.warnings.push(
-            `Could not save preset: ${error instanceof Error ? error.message : String(error)}`,
-          );
-        }
-      }
       if (json) {
-        printJson({
+        emitJson({
           ok: true,
           outputDirectory: targetDir,
           template: plan.config.templateId,
@@ -568,7 +477,12 @@ export async function runCreateAction(
           files: plan.files.length,
           warnings: [...plan.warnings, ...post.warnings],
           postGenerate: {
-            packageManager: post.packageManager,
+            packageManager:
+              getTemplate(plan.config.templateId)?.ecosystem === "go"
+                ? "go"
+                : getTemplate(plan.config.templateId)?.ecosystem === "python"
+                  ? "uv"
+                  : post.packageManager,
             install: post.install,
             git: post.git,
           },
@@ -581,10 +495,6 @@ export async function runCreateAction(
     }
   }
 
-  // Dry-run and cancelled flows have no generation to report on.
-  if (result.kind === "created" || result.kind === "failed") {
-    recordDiscoveryOutcome(session.feedback, result.kind === "created");
-  }
   process.exit(code);
 }
 
@@ -614,23 +524,15 @@ export function attachCreateOptions(command: Command): Command {
     .option("--no-manifest", "Do not write zealakit.json into the project")
     .option(
       "--config <file>",
-      "Config file with `defaults` and `presets` (highest precedence over project/user config)",
+      "Config file with `defaults` (highest precedence over project/user config)",
     )
     .option(
       "--stack <members>",
       "Create a workspace of several apps, e.g. web=next,api=hono (recipes: -w web:mui,api:prisma)",
     )
+    .option("--mode <mode>", "Multi-app topology for --stack: monorepo (default) or polyrepo")
     .option(
       "--trust-external",
       "Apply external (path or github:) recipes without asking; required with -y or --json",
-    )
-    .option(
-      "--preset <name>",
-      "Apply a saved preset (see `zealakit preset list`); flags override it",
-    )
-    .option("--save-preset <name>", "Save the chosen template and recipes as a user preset")
-    .option(
-      "--discover",
-      "Project Discovery: answer a few questions and get template/recipe recommendations",
     );
 }

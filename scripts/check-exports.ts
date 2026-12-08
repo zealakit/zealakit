@@ -20,7 +20,10 @@ const CONSUMER_DIRS = [
   "scripts",
   "monitor",
 ];
-const IMPORT_RE = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"@zealakit\/core\/internal"/g;
+const STATEMENT_RE =
+  /(?:import|export)\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']@zealakit\/core\/internal["']/g;
+const NAMESPACE_IMPORT_RE =
+  /import\s+\*\s+as\s+[A-Za-z_$][\w$]*\s+from\s+["']@zealakit\/core\/internal["']/;
 const EXPORT_RE = /export\s+(type\s+)?\{([^}]*)\}\s+from\s+"[^"]+";\n/g;
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -35,12 +38,27 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-function importedNames(): Set<string> {
+function collectAllExportedNames(source: string): string[] {
+  const names: string[] = [];
+  for (const match of source.matchAll(EXPORT_RE)) {
+    for (const raw of (match[2] ?? "").split(",")) {
+      const trimmed = raw.trim();
+      if (trimmed) names.push(specifierName(trimmed));
+    }
+  }
+  return names;
+}
+
+function importedNames(internalSource: string): Set<string> {
   const used = new Set<string>();
   for (const dir of CONSUMER_DIRS) {
     for (const file of walk(path.join(ROOT, dir))) {
       const source = fs.readFileSync(file, "utf-8");
-      for (const match of source.matchAll(IMPORT_RE)) {
+      if (NAMESPACE_IMPORT_RE.test(source)) {
+        for (const name of collectAllExportedNames(internalSource)) used.add(name);
+        return used;
+      }
+      for (const match of source.matchAll(STATEMENT_RE)) {
         for (const raw of (match[1] ?? "").split(",")) {
           const name = raw
             .trim()
@@ -62,8 +80,8 @@ function specifierName(raw: string): string {
     .pop() as string;
 }
 
-const used = importedNames();
 const source = fs.readFileSync(INTERNAL, "utf-8");
+const used = importedNames(source);
 const dead: string[] = [];
 
 const pruned = source.replace(

@@ -1,5 +1,4 @@
-import type { FinalizeContext } from "@zealakit/core/ecosystem";
-import { writeStagedFile } from "../shared.js";
+import { type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
 import { defineRecipe } from "./define.js";
 
 export const WORKFLOW_FILE = ".github/workflows/ci.yml";
@@ -40,7 +39,6 @@ ${steps.join("\n")}
 
 export default defineRecipe({
   id: "github-actions-python",
-  discovery: { capabilities: [], projectTypes: ["server-api", "background-worker"] },
   name: "GitHub Actions",
   hint: "CI workflow: uv sync, ruff, pytest",
   category: "ci",

@@ -22,15 +22,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@a3252b78c4d4c883546d87b3fc92ae87f3ee5eff # v4.0.0
         with:
           run_install: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.0.2
         with:
           node-version: 24
           cache: pnpm
@@ -42,20 +42,42 @@ jobs:
       - name: Check code quality
         run: pnpm check
 
+      - name: Check docs, exports, and skills
+        run: |
+          pnpm check:exports
+          pnpm check:skills
+          pnpm docs:check
+
       - name: Typecheck
         run: pnpm typecheck
 
       - name: Run tests
         run: pnpm test
 
+      - name: Setup Go
+        uses: actions/setup-go@f111fdb80a11e209e194810793766456dfc40786 # v5.0.0
+        with:
+          go-version: "1.22.x"
+          cache: false
+
+      - name: Setup Python
+        uses: actions/setup-python@35fa3ca4a59f51508dae76c12e84c98e29a39a04 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v6
+
+      - name: Validate generated Go and Python recipes
+        run: |
+          pnpm test:go --require-toolchain
+          pnpm test:python --require-toolchain
+
       - name: Run pack smoke tests
         run: pnpm test:pack
 
       - name: Run external consumer integration tests
         run: pnpm test:integration
-
-      - name: Build CLI
-        run: pnpm build
 
       - name: Publish to npm
         run: |

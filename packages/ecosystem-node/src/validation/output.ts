@@ -8,11 +8,7 @@ import {
   type ScaffoldConfig,
 } from "@zealakit/core/ecosystem";
 
-type JsonObject = Record<string, unknown>;
-
-function isJsonObject(value: unknown): value is JsonObject {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+import { isJsonObject } from "../json.js";
 
 /** Read an optional `Record<string, string>` field, reporting invalid shapes. */
 function readStringRecord(
@@ -89,7 +85,7 @@ export function validateNpmOutput(targetDir: string, config: ScaffoldConfig): st
       continue;
     }
 
-    if (recipe.manifest.ecosystem !== "node") continue;
+    if (recipe.manifest?.ecosystem !== "node") continue;
     const npm = recipe.manifest;
 
     for (const [name, version] of Object.entries({

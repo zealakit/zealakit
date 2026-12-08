@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/zealakit@1.0.0-beta.6/schema/zealakit.schema.json",
+  "schemaVersion": 1,
+  "kitVersion": "1.0.0-beta.6",
+  "ecosystem": "python",
+  "template": "fastapi-api",
+  "recipes": [
+    "postgres-python",
+    "sqlalchemy"
+  ],
+  "requestedRecipes": [
+    "postgres-python",
+    "sqlalchemy"
+  ],
+  "createdAt": "2026-12-08T03:26:12.073Z"
+}

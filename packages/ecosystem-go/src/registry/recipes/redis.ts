@@ -9,10 +9,6 @@ const GO_MODULES = {
 
 export default defineGoRecipe({
   id: "redis",
-  discovery: {
-    capabilities: [],
-    projectTypes: ["server-api", "background-worker"],
-  },
   name: "Redis",
   hint: "go-redis client + REDIS_URL config",
   category: "infrastructure",

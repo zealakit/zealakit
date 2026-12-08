@@ -1,4 +1,9 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
+import type { ToolchainDetector } from "../process/run-process.js";
+import type { ManifestAdapter } from "../scaffold/manifest.js";
 import type {
+  EcosystemId,
   NpmRecipeManifest,
   RecipeCategory,
   RecipeConfig,
@@ -10,6 +15,8 @@ import type {
 export class Registry {
   private readonly templateMap = new Map<string, TemplateConfig>();
   private readonly recipeMap = new Map<string, RecipeConfig>();
+  private readonly adapterMap = new Map<EcosystemId, ManifestAdapter>();
+  private readonly detectorMap = new Map<EcosystemId, ToolchainDetector>();
 
   registerTemplate(template: TemplateConfig): void {
     this.templateMap.set(template.id, template);
@@ -19,9 +26,31 @@ export class Registry {
     this.recipeMap.set(recipe.id, recipe);
   }
 
+  registerAdapter(ecosystem: EcosystemId, adapter: ManifestAdapter): void {
+    this.adapterMap.set(ecosystem, adapter);
+  }
+
+  getAdapter(ecosystem: EcosystemId): ManifestAdapter | undefined {
+    return this.adapterMap.get(ecosystem);
+  }
+
+  registerDetector(ecosystem: EcosystemId, detector: ToolchainDetector): void {
+    this.detectorMap.set(ecosystem, detector);
+  }
+
+  getDetector(ecosystem: EcosystemId): ToolchainDetector | undefined {
+    return this.detectorMap.get(ecosystem);
+  }
+
+  detectors(): Array<[EcosystemId, ToolchainDetector]> {
+    return [...this.detectorMap.entries()];
+  }
+
   clear(): void {
     this.templateMap.clear();
     this.recipeMap.clear();
+    this.adapterMap.clear();
+    this.detectorMap.clear();
   }
 
   getTemplate(id: string): TemplateConfig | undefined {
@@ -41,27 +70,60 @@ export class Registry {
   }
 }
 
-/** Process-wide registry that ecosystem packages register into. */
-const registry = new Registry();
+/** Process-wide registry that ecosystem packages register into by default. */
+const defaultRegistry = new Registry();
+const registryStorage = new AsyncLocalStorage<Registry>();
+
+function activeRegistry(): Registry {
+  return registryStorage.getStore() ?? defaultRegistry;
+}
+
+/** Run `fn` against an isolated `Registry` instance (propagates across async awaits). */
+export function runWithRegistry<T>(registry: Registry, fn: () => T): T {
+  return registryStorage.run(registry, fn);
+}
 
 export function registerTemplate(template: TemplateConfig): void {
-  registry.registerTemplate(template);
+  activeRegistry().registerTemplate(template);
 }
 
 export function registerRecipe(recipe: RecipeConfig): void {
-  registry.registerRecipe(recipe);
+  activeRegistry().registerRecipe(recipe);
+}
+
+export function registerManifestAdapter(ecosystem: EcosystemId, adapter: ManifestAdapter): void {
+  activeRegistry().registerAdapter(ecosystem, adapter);
+}
+
+export function getRegisteredManifestAdapter(ecosystem: EcosystemId): ManifestAdapter | undefined {
+  return activeRegistry().getAdapter(ecosystem);
+}
+
+export function registerToolchainDetector(
+  ecosystem: EcosystemId,
+  detector: ToolchainDetector,
+): void {
+  activeRegistry().registerDetector(ecosystem, detector);
+}
+
+export function getToolchainDetector(ecosystem: EcosystemId): ToolchainDetector | undefined {
+  return activeRegistry().getDetector(ecosystem);
+}
+
+export function getAllToolchainDetectors(): Array<[EcosystemId, ToolchainDetector]> {
+  return activeRegistry().detectors();
 }
 
 export function clearRegistry(): void {
-  registry.clear();
+  activeRegistry().clear();
 }
 
 export function getTemplate(id: string): TemplateConfig | undefined {
-  return registry.getTemplate(id);
+  return activeRegistry().getTemplate(id);
 }
 
 export function getAllTemplates(): TemplateConfig[] {
-  return registry.templates();
+  return activeRegistry().templates();
 }
 
 export function getAllTemplateIds(): string[] {
@@ -69,11 +131,11 @@ export function getAllTemplateIds(): string[] {
 }
 
 export function getRecipe(id: string): RecipeConfig | undefined {
-  return registry.getRecipe(id);
+  return activeRegistry().getRecipe(id);
 }
 
 export function getAllRecipes(): RecipeConfig[] {
-  return registry.recipes();
+  return activeRegistry().recipes();
 }
 
 export function getAllRecipeIds(): string[] {
@@ -96,10 +158,20 @@ export function recipeSupportsScope(recipe: RecipeConfig, scope: Scope): boolean
   return recipe.supportedScopes === "all" || recipe.supportedScopes.includes(scope);
 }
 
-/** Prepend default recipes for the scope; keeps user order and drops duplicates. */
-export function withDefaultRecipes(scope: Scope, recipeIds: string[]): string[] {
+/** Prepend default recipes for the scope (and optional ecosystem); keeps user order and drops duplicates. */
+export function withDefaultRecipes(
+  scope: Scope,
+  recipeIds: string[],
+  ecosystem?: EcosystemId,
+): string[] {
   const defaults = getAllRecipes()
-    .filter((recipe) => recipe.default && recipeSupportsScope(recipe, scope))
+    .filter(
+      (recipe) =>
+        recipe.default &&
+        recipeSupportsScope(recipe, scope) &&
+        (ecosystem === undefined ||
+          (recipe.ecosystem ?? recipe.manifest.ecosystem ?? "node") === ecosystem),
+    )
     .map((recipe) => recipe.id);
 
   return [...new Set([...defaults, ...recipeIds])];

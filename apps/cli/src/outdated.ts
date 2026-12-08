@@ -11,6 +11,8 @@ import type { Command } from "commander";
 import pc from "picocolors";
 
 import { loadProjectExternals } from "./external.js";
+import { emitJson, emitJsonError } from "./json-output.js";
+import { readKitManifest } from "./manifest.js";
 import { printInfo, printValidationErrors } from "./output.js";
 
 function formatReport(report: OutdatedReport): string {
@@ -73,54 +75,59 @@ export function registerOutdatedCommand(program: Command): void {
       "Compare this project's template/recipe dependency ranges with the installed kit (report only)",
     )
     .option("--cwd <dir>", "Project directory (default: current directory)")
+    .option("--trust-external", "Allow network fetch of uncached external recipes")
     .option("--json", "Machine-readable output")
-    .action(async (options: { cwd?: string; json?: boolean }) => {
-      const dir = path.resolve(options.cwd ?? process.cwd());
-      const stack = readStackManifest(dir);
-      let report: OutdatedReport;
-      if (stack?.ok) {
-        // Aggregate every app; entries are tagged with the app they belong to.
-        report = {
-          kitVersion: { project: stack.manifest.kitVersion, installed: "", status: "same" },
-          entries: [],
-          blockers: [],
-        };
-        for (const name of Object.keys(stack.manifest.stack)) {
-          const memberDir = stackMemberDir(dir, stack.manifest, name);
-          if (!memberDir) continue;
-          const restoredMember = await loadProjectExternals(memberDir);
-          const memberReport = computeOutdated(memberDir);
-          report.kitVersion = memberReport.kitVersion;
-          report.entries.push(
-            ...memberReport.entries.map((entry) => ({
-              ...entry,
-              source: `${name}/${entry.source}`,
-            })),
-          );
-          report.blockers.push(
-            ...memberReport.blockers.map((b) => `[${name}] ${b}`),
-            ...restoredMember.errors,
-          );
+    .action(async (options: { cwd?: string; json?: boolean; trustExternal?: boolean }) => {
+      try {
+        const dir = path.resolve(options.cwd ?? process.cwd());
+        const allowNetwork = options.trustExternal === true;
+        const stack = readStackManifest(dir);
+        let report: OutdatedReport;
+        if (stack?.ok) {
+          // Aggregate every app; entries are tagged with the app they belong to.
+          report = {
+            kitVersion: {
+              project: stack.manifest.kitVersion,
+              installed: readKitManifest().version,
+              status: "same",
+            },
+            entries: [],
+            blockers: [],
+          };
+          for (const name of Object.keys(stack.manifest.stack)) {
+            const memberDir = stackMemberDir(dir, stack.manifest, name);
+            if (!memberDir) continue;
+            const restoredMember = await loadProjectExternals(memberDir, { allowNetwork });
+            const memberReport = computeOutdated(memberDir);
+            report.kitVersion = memberReport.kitVersion;
+            report.entries.push(
+              ...memberReport.entries.map((entry) => ({
+                ...entry,
+                source: `${name}/${entry.source}`,
+              })),
+            );
+            report.blockers.push(
+              ...memberReport.blockers.map((b) => `[${name}] ${b}`),
+              ...restoredMember.errors,
+            );
+          }
+        } else {
+          const restored = await loadProjectExternals(dir, { allowNetwork });
+          report = computeOutdated(dir);
+          report.blockers.push(...restored.errors);
         }
-      } else {
-        const restored = await loadProjectExternals(dir);
-        report = computeOutdated(dir);
-        report.blockers.push(...restored.errors);
+        if (report.blockers.length > 0) {
+          if (options.json) emitJsonError("validation", report.blockers);
+          else printValidationErrors(report.blockers);
+          process.exit(ExitCode.VALIDATION);
+        }
+        if (options.json) emitJson({ ok: true, ...report });
+        else printInfo(formatReport(report));
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (options.json) emitJsonError("internal", [message]);
+        else printValidationErrors([message]);
+        process.exit(ExitCode.INTERNAL);
       }
-      if (report.blockers.length > 0) {
-        if (options.json)
-          printInfo(
-            JSON.stringify(
-              { ok: false, error: { code: "validation", messages: report.blockers } },
-              null,
-              2,
-            ),
-          );
-        else printValidationErrors(report.blockers);
-        process.exit(ExitCode.VALIDATION);
-      }
-      printInfo(
-        options.json ? JSON.stringify({ ok: true, ...report }, null, 2) : formatReport(report),
-      );
     });
 }

@@ -1,11 +1,11 @@
 ---
 name: project-structure
 description: >-
-  Defines folder layout, file naming, routing, optional feature-shell chrome,
-  and form placement for this SPA. Use when adding features, placing files,
-  naming routes/composables/components, wiring APIs, building forms/schemas, or
-  answering “where does this belong?”. Does not prescribe a UI kit, HTTP client,
-  or state library — those come from recipes.
+  Defines folder layout, file naming, routing, and form placement for this SPA.
+  Use when adding features, placing files, naming routes/composables/components,
+  wiring APIs, building forms/schemas, or answering “where does this belong?”.
+  Does not prescribe a UI kit, HTTP client, or state library — those come from
+  recipes.
 ---
 
 # Project structure
@@ -55,8 +55,7 @@ src/
 ├── layouts/                 # App chrome shells (from client-shared-pieces recipe)
 │   ├── console-layout/      # Authenticated app frame (sidebar, header, footer, …)
 │   └── entry-layout/        # Unauthenticated entry (login, sign-up, forgot password, …)
-├── components/
-│   └── feature-shell/       # Optional shared list/detail chrome (see below)
+├── components/              # App-wide shared UI & UI primitives (`ui/`)
 ├── lib/                     # Non-UI kernel (from client-shared-pieces recipe)
 │   ├── apis/                # Remote API functions + models
 │   ├── constants/           # Routes, endpoints, locale codes, storage keys
@@ -73,10 +72,10 @@ Folders added by recipes (same **role**, library may vary):
 | --- | --- | --- |
 | `src/layouts/`, `src/lib/` | Shared client kernel (default recipe `shared/`) | — |
 | `src/configs/i18n.ts` | Client bootstrap (default recipe `overlays/vite-vue`) | — |
-| `src/stores/` | Client / session UI state (not server cache) | Zustand, Nanostores, … |
+| `src/stores/` | Client / session UI state (not server cache) | Pinia, Nanostores, … |
 | `src/lib/schemas/` | Validation schemas for forms / payloads | Zod, Valibot, … |
 | `src/lib/fetcher/` | Shared HTTP client instance + interceptors | Ky, Axios, … |
-| `src/components/ui/` | Design-system primitive wrappers | Ant Design, MUI, shadcn/ui, … |
+| `src/components/ui/` | Design-system primitive wrappers | Nuxt UI, shadcn-vue, … |
 
 Optional later (create when needed; do not invent a dump drawer): `queries/`.
 
@@ -97,8 +96,8 @@ Assemble the route tree. Stay thin — **no feature UI here**.
 
 | Unit | Role |
 | --- | --- |
-| `index.vue` | Create the router, compose area arrays |
-| `auth.vue` / `overview.vue` / `feature-a.vue` / `feature-b.vue` | Split route tables by area |
+| `index.ts` | Create the router, compose area arrays |
+| `auth.ts` / `overview.ts` / `feature-a.ts` / `feature-b.ts` | Split route tables by area |
 
 **Rules**
 
@@ -119,16 +118,14 @@ features/<feature>/
 │   └── <widget-name>/
 │       └── index.vue
 ├── composables/
-│   ├── use-<feature>-shell-context.ts
 │   └── use-<kebab>.ts
 └── types/                    # Feature-only types (optional)
 ```
 
-Auth-style features skip shell and use one file per screen: `login.vue`, `sign-up.vue`, `forgot-password.vue`.
+Auth-style features use one file per screen: `login.vue`, `sign-up.vue`, `forgot-password.vue`.
 
 | Unit | Role |
 | --- | --- |
-| `shell.vue` | **Optional** feature boundary when using shared `FeatureShell` + nested `<RouterView />` |
 | `list.vue` / `detail.vue` | One screen = one file at the feature root |
 | `components/` | Feature-private UI; do not import from another feature’s `components/` |
 | `composables/` | Feature logic |
@@ -136,25 +133,6 @@ Auth-style features skip shell and use one file per screen: `login.vue`, `sign-u
 **Rule:** Feature A must not deep-import Feature B internals. Share via `components/`, `lib/`, or `stores/`.
 
 Default-export the screen component; router files lazy-import that module.
-
-**Examples in this template**
-
-| Feature | Shell? | Role |
-| --- | --- | --- |
-| `feature-a/` | Yes — `shell.vue` + `FeatureShell` | Reference when several screens share list/detail/create chrome |
-| `feature-b/` | No — routes use `<RouterView />` only | Reference when UI is unique; skip shell rather than force a bad fit |
-
-### `src/components/feature-shell/` (**optional**)
-
-Shared composite for list/detail/create/update chrome: capabilities, overlay vs route presentation, busy state.
-
-**Not required.** Use it only when multiple screens (or features) truly share that chrome. If layouts, interactions, or presentation differ, build plain feature screens like `feature-b/` — do not wrap everything in `FeatureShell` “for consistency”.
-
-When you do use it:
-
-- Add `features/<feature>/shell.vue` that wraps `<FeatureShell>…<RouterView /></FeatureShell>`
-- Screens read context via a feature hook alias (e.g. `useFeatureAShell`)
-- If a widget is only used by one feature → keep it under that feature’s `components/`
 
 ### `src/layouts/`
 
@@ -178,7 +156,6 @@ layouts/
 - One kebab-case folder per layout; export the layout component from `index.vue`.
 - Layouts may wrap an `<RouterView />` (or children) and shared chrome only.
 - No API calls, no form submit logic, no feature-specific copy beyond chrome labels.
-- Optional feature chrome (list/detail/create) stays in `components/feature-shell/` or `features/<feature>/shell.vue` — do not fold that into `layouts/`.
 
 ### `src/components/ui/` (when a UI recipe is applied)
 
@@ -238,16 +215,16 @@ Global stylesheets and token files. Component-scoped styles live next to the com
 
 | What | Case | Example |
 | --- | --- | --- |
-| Folders | `kebab-case` | `feature-a/`, `feature-shell/`, `console-layout/` |
-| Source files | `kebab-case` | `use-feature-a-shell-context.ts` |
-| Component / type identifiers | `PascalCase` | `FeatureAShell`, `ConsoleLayout`, `ExampleModel` |
-| Hooks / functions | `camelCase` | `useFeatureShell`; file `use-feature-shell.ts` |
+| Folders | `kebab-case` | `feature-a/`, `console-layout/` |
+| Source files | `kebab-case` | `use-sth-in-feature.ts` |
+| Component / type identifiers | `PascalCase` | `FeatureAList`, `ConsoleLayout`, `ExampleModel` |
+| Composables / functions | `camelCase` | `useSthInFeature`; file `use-sth-in-feature.ts` |
 
 **Exceptions:** dotfiles / tooling (`package.json`, lint configs, `tsconfig.json`, bundler config), `index.html`, `main.ts`, locale `*.json` names.
 
 | Artifact | Pattern | Example |
 | --- | --- | --- |
-| Feature screens | `<intent>.vue` at feature root | `shell.vue`, `list.vue`, `login.vue` |
+| Feature screens | `<intent>.vue` at feature root | `list.vue`, `detail.vue`, `login.vue` |
 | Router area | `app/router/<area>.ts` | `feature-a.ts`, `feature-b.ts` |
 | Component folder | `kebab-case/` + `index.vue` | `some-comp/index.vue` |
 | App layout | `layouts/<name>-layout/` + `index.vue` | `layouts/entry-layout/index.vue` |
@@ -281,12 +258,11 @@ Use `interface` only for declaration merging (ambient `.d.ts`). Prefer `import t
 1. **Tied to one URL / screen?** → `app/features/<feature>/<intent>.vue`
 2. **UI only that feature uses?** → `features/<feature>/components/`
 3. **App chrome around many routes (sidebar / auth frame)?** → `layouts/<name>-layout/`
-4. **List/detail chrome truly shared across screens/features?** → optional `components/feature-shell/` (+ `shell.vue`). Otherwise plain screens like `feature-b/`
-5. **Reusable composite?** → `components/<shared-widget>/`
-6. **Primitive control?** → `components/ui/` (when present)
-7. **API / path constant / schema / pure helper?** → `lib/`
-8. **Session or UI global state?** → `stores/`
-9. **Copy / static JSON?** → `assets/locales/`
+4. **Reusable composite?** → `components/<shared-widget>/`
+5. **Primitive control?** → `components/ui/` (when present)
+6. **API / path constant / schema / pure helper?** → `lib/`
+7. **Session or UI global state?** → `stores/`
+8. **Copy / static JSON?** → `assets/locales/`
 
 ---
 
@@ -295,7 +271,6 @@ Use `interface` only for declaration merging (ambient `.d.ts`). Prefer `import t
 ```
 [ ] Create src/app/features/<feature>/
 [ ] Add list.vue (and detail/create/update as needed)
-[ ] Only if chrome is shared: add shell.vue + FeatureShell (see feature-a); else skip (see feature-b)
 [ ] Register lazy routes in app/router/<feature>.ts using CONSTANTS.ROUTES
 [ ] Compose the area into app/router/index.ts
 [ ] Add lib/constants/routes + lib/constants/apis as needed
@@ -318,14 +293,13 @@ Form validation: a form recipe may add a skill under `.agents/skills/`.
 | `src/pages/` + `LoginPage.vue` | `app/features/auth/login.vue` |
 | `src/api/` / `src/utils/` as roots | `lib/apis/` / `lib/utils/` |
 | Inline routes in a fat app entry | `app/router/` + thin `app/index.vue` |
-| Magic URL/API strings in JSX | `CONSTANTS.ROUTES` / `CONSTANTS.APIS` |
+| Magic URL/API strings in templates | `CONSTANTS.ROUTES` / `CONSTANTS.APIS` |
 | Import another feature’s `components/` | Promote to `components/` or `lib/` |
 | `PascalCase.vue` filenames | `kebab-case.vue` + PascalCase export |
 | `interface` for props/models by default | `type` |
 | Hardcoded validation strings in schemas | Schema factory with `t` (form recipe skill, when present) |
 | API calls inside `components/ui` | `lib/apis` + feature/route |
-| Business logic / CRUD in `layouts/` | Feature composables / screens; shared CRUD chrome → optional `feature-shell` |
-| Force `FeatureShell` when UI diverges | Plain screens (`feature-b`) without shell |
+| Business logic / CRUD in `layouts/` | Feature composables / screens |
 | Layouts under `components/layouts/` | Top-level `src/layouts/<name>-layout/` |
 | Bind a folder to one library forever | Same folder, recipe picks the library |
 

@@ -11,6 +11,7 @@ import {
 } from "@zealakit/core/internal";
 import pc from "picocolors";
 
+import { emitJson, emitJsonError } from "./json-output.js";
 import { readKitManifest } from "./manifest.js";
 import { printError } from "./output.js";
 
@@ -22,13 +23,10 @@ export type InfoCommandOptions = {
   json?: boolean;
   ecosystem?: string;
   scope?: string;
-  projectType?: string;
   uiFramework?: string;
-  capability?: string;
   template?: string;
   recipe?: string;
   category?: string;
-  discover?: boolean;
 };
 
 /** CLI/package metadata is CLI-owned; core never reads the root package.json. */
@@ -43,7 +41,6 @@ export function readCliMetadata(): CliMetadata {
     engines: manifest.engines ?? {},
     usage: {
       create: "zealakit create",
-      discover: "zealakit create --discover",
       scaffold: "zealakit create <project-name> -t <template> -w <recipe,recipe> -y",
       dryRun: "zealakit create <project-name> -t <template> -w <recipe,recipe> --dry-run",
       info: "zealakit info --json",
@@ -55,13 +52,10 @@ function toFilterInput(options: InfoCommandOptions): InfoFilterInput {
   return {
     ...(options.ecosystem !== undefined ? { ecosystem: options.ecosystem } : {}),
     ...(options.scope !== undefined ? { scope: options.scope } : {}),
-    ...(options.projectType !== undefined ? { projectType: options.projectType } : {}),
     ...(options.uiFramework !== undefined ? { uiFramework: options.uiFramework } : {}),
-    ...(options.capability !== undefined ? { capability: options.capability } : {}),
     ...(options.template !== undefined ? { templateId: options.template } : {}),
     ...(options.recipe !== undefined ? { recipeId: options.recipe } : {}),
     ...(options.category !== undefined ? { category: options.category } : {}),
-    ...(options.discover ? { discovery: true } : {}),
   };
 }
 
@@ -119,12 +113,6 @@ function formatInfo(response: InfoResponse): string {
     );
   }
 
-  if (response.filters.discovery) {
-    lines.push(
-      "",
-      pc.dim("Discovery profiles included (templates[].discovery, recipes[].discovery)."),
-    );
-  }
   lines.push("", pc.dim("Use --json for the full machine-readable schema."));
   return lines.join("\n");
 }
@@ -132,29 +120,34 @@ function formatInfo(response: InfoResponse): string {
 /**
  * `zealakit info` action.
  *
- * - JSON mode: stdout receives exactly one JSON document and nothing else.
- * - Invalid filters exit with `ExitCode.USAGE` (2); diagnostics go to stderr,
- *   so stdout never contains partial or error JSON.
+ * - JSON mode: stdout receives exactly one JSON document (success payload or
+ *   `{ ok: false, error }` envelope) and nothing else.
+ * - Invalid filters exit with `ExitCode.USAGE` (2).
  */
 export function runInfo(options: InfoCommandOptions = {}): ExitCode {
   try {
     const query = queryMetadata(toFilterInput(options), { cli: readCliMetadata() });
     if (!query.ok) {
-      for (const message of query.errors) {
-        printError(message);
+      if (options.json) {
+        emitJsonError("usage", query.errors);
+      } else {
+        for (const message of query.errors) {
+          printError(message);
+        }
+        printError("Run `zealakit info --help` to see available values.");
       }
-      printError("Run `zealakit info --help` to see available values.");
       return ExitCode.USAGE;
     }
 
     const response = toInfoResponse(query);
     // Build the whole document first so a failure never writes partial JSON.
-    const output = options.json ? JSON.stringify(response, null, 2) : formatInfo(response);
-    process.stdout.write(`${output}\n`);
+    if (options.json) emitJson(response);
+    else process.stdout.write(`${formatInfo(response)}\n`);
     return ExitCode.OK;
   } catch (error) {
-    // Retrieval/formatting failures keep stdout empty; diagnostics go to stderr.
-    printError(error instanceof Error ? error.message : String(error));
+    const message = error instanceof Error ? error.message : String(error);
+    if (options.json) emitJsonError("internal", [message]);
+    else printError(message);
     return ExitCode.INTERNAL;
   }
 }

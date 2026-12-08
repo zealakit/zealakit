@@ -10,6 +10,9 @@
     "schemaVersion": {
       "const": 2
     },
+    "mode": {
+      "const": "monorepo"
+    },
     "kitVersion": {
       "type": "string"
     },

@@ -1,16 +1,11 @@
 import { checkRecipeCompatibility } from "../compat.js";
 import {
-  CAPABILITIES,
   ECOSYSTEM_LABELS,
   ECOSYSTEMS,
-  PROJECT_TYPES,
   RECIPE_CATEGORIES,
   SCOPES,
-  SUPPORTED_PROJECT_TYPES,
   UI_FRAMEWORKS,
 } from "../constants.js";
-import { resolveRecipeProfile, resolveTemplateProfile } from "../profiles/index.js";
-import type { ResolvedRecipeProfile, ResolvedTemplateProfile } from "../profiles/types.js";
 import { getStepInitialValue, getStepOptions, STEPS_BY_SCOPE } from "../prompts/steps.js";
 import {
   DEFAULT_TEMPLATE_ID,
@@ -26,7 +21,7 @@ import {
   recipeSupportsScope,
   withDefaultRecipes,
 } from "../registry/index.js";
-import { getRecipeAgentEntry } from "../scaffold/agent-docs.js";
+import { hasRecipeAgentEntry } from "../scaffold/agent-docs.js";
 import type { RecipeConfig, RecipeFileTransform, TemplateConfig } from "../types.js";
 import {
   compareStrings,
@@ -36,12 +31,9 @@ import {
   matchesTemplateFilter,
   normalizeInfoFilter,
   orderInfoFilter,
-  recipeSupportsProjectType,
-  templateSupportsProjectType,
 } from "./filters.js";
 import { getRuleMetadata } from "./rules.js";
 import {
-  type CapabilityMetadata,
   type EcosystemMetadata,
   INFO_COMMAND,
   INFO_NONE_VALUE,
@@ -52,7 +44,6 @@ import {
   type InfoOptions,
   type InfoResponse,
   type MetadataQueryResult,
-  type ProjectTypeMetadata,
   type PromptStepMetadata,
   type RecipeCategoryMetadata,
   type RecipeMetadata,
@@ -66,7 +57,12 @@ type SelectionState = {
   templates: TemplateConfig[];
   recipes: RecipeConfig[];
   recipeIds: ReadonlySet<string>;
+  compat: Map<string, ReturnType<typeof checkRecipeCompatibility>>;
 };
+
+function compatKey(templateId: string, recipeId: string): string {
+  return `${templateId}\0${recipeId}`;
+}
 
 function selectTemplates(filter: InfoFilter): TemplateConfig[] {
   return getAllTemplateIds().flatMap((id) => {
@@ -83,11 +79,19 @@ function selectRecipes(filter: InfoFilter): RecipeConfig[] {
 }
 
 function createState(filter: InfoFilter): SelectionState {
+  const templates = selectTemplates(filter);
   const recipes = selectRecipes(filter);
+  const compat = new Map<string, ReturnType<typeof checkRecipeCompatibility>>();
+  for (const template of templates) {
+    for (const recipe of recipes) {
+      compat.set(compatKey(template.id, recipe.id), checkRecipeCompatibility(recipe, template));
+    }
+  }
   return {
-    templates: selectTemplates(filter),
+    templates,
     recipes,
     recipeIds: new Set(recipes.map((recipe) => recipe.id)),
+    compat,
   };
 }
 
@@ -121,59 +125,16 @@ function sortTransformedFiles(
   return out;
 }
 
-function cloneTemplateProfile(profile: ResolvedTemplateProfile): ResolvedTemplateProfile {
-  return {
-    ...profile,
-    projectTypes: [...profile.projectTypes],
-    ...(profile.purposes ? { purposes: [...profile.purposes] } : {}),
-    ...(profile.frontendModes ? { frontendModes: [...profile.frontendModes] } : {}),
-    ...(profile.backend
-      ? {
-          backend: {
-            runtimes: [...profile.backend.runtimes],
-            ...(profile.backend.frameworks ? { frameworks: [...profile.backend.frameworks] } : {}),
-          },
-        }
-      : {}),
-    capabilities: [...profile.capabilities],
-    ...(profile.databases ? { databases: [...profile.databases] } : {}),
-    ...(profile.deploymentTargets ? { deploymentTargets: [...profile.deploymentTargets] } : {}),
-    ...(profile.architectureLevels ? { architectureLevels: [...profile.architectureLevels] } : {}),
-    ...(profile.trafficExpectations
-      ? { trafficExpectations: [...profile.trafficExpectations] }
-      : {}),
-    scopes: [...profile.scopes],
-    ...(profile.frontend
-      ? {
-          frontend: {
-            frameworks: [...profile.frontend.frameworks],
-            modes: [...profile.frontend.modes],
-          },
-        }
-      : {}),
-  };
-}
-
-function cloneRecipeProfile(profile: ResolvedRecipeProfile): ResolvedRecipeProfile {
-  return {
-    ...profile,
-    capabilities: [...profile.capabilities],
-    ...(profile.projectTypes ? { projectTypes: [...profile.projectTypes] } : {}),
-    ...(profile.requires ? { requires: [...profile.requires] } : {}),
-    ...(profile.excludes ? { excludes: [...profile.excludes] } : {}),
-    ...(profile.databases ? { databases: [...profile.databases] } : {}),
-    categories: [...profile.categories],
-    scopes: profile.scopes === "all" ? "all" : [...profile.scopes],
-    ...(profile.uiFrameworks ? { uiFrameworks: [...profile.uiFrameworks] } : {}),
-    dependsOn: [...profile.dependsOn],
-    conflicts: [...profile.conflicts],
-  };
-}
-
 // ── Entity metadata ─────────────────────────────────────────────────────────
 
-function compatibleRecipeIds(template: TemplateConfig, recipeIds: string[]): string[] {
+function compatibleRecipeIds(
+  template: TemplateConfig,
+  recipeIds: string[],
+  state: SelectionState,
+): string[] {
   return recipeIds.filter((id) => {
+    const key = compatKey(template.id, id);
+    if (state.compat.has(key)) return state.compat.get(key) === undefined;
     const recipe = getRecipe(id);
     return recipe ? checkRecipeCompatibility(recipe, template) === undefined : false;
   });
@@ -199,6 +160,19 @@ function promptStepsMetadata(
           noneLabel: step.noneLabel,
           initialValue: getStepInitialValue(step, options) ?? null,
           options: options.map((recipe) => recipe.id),
+          ...(step.when ? { when: step.when } : {}),
+          ...(step.notice ? { notice: step.notice } : {}),
+        },
+      ];
+    }
+    if (step.kind === "multiselect") {
+      return [
+        {
+          kind: "multiselect",
+          promptGroup: step.promptGroup,
+          message: step.message,
+          initialValues: [],
+          options: options.map((recipe) => recipe.id),
           ...(step.notice ? { notice: step.notice } : {}),
         },
       ];
@@ -215,15 +189,7 @@ function promptStepsMetadata(
   });
 }
 
-function buildTemplateMetadata(
-  template: TemplateConfig,
-  state: SelectionState,
-  filter: InfoFilter,
-): TemplateMetadata {
-  const discovery: ResolvedTemplateProfile | undefined = filter.discovery
-    ? resolveTemplateProfile(template.id)
-    : undefined;
-
+function buildTemplateMetadata(template: TemplateConfig, state: SelectionState): TemplateMetadata {
   return {
     id: template.id,
     name: template.name,
@@ -237,10 +203,11 @@ function buildTemplateMetadata(
     srcDir: template.srcDir ?? "src",
     devCommand: getTemplateDevCommand(template),
     isDefault: template.id === DEFAULT_TEMPLATE_ID,
-    defaultRecipes: withDefaultRecipes(template.scope, []).filter((id) => state.recipeIds.has(id)),
-    compatibleRecipes: compatibleRecipeIds(template, [...state.recipeIds]),
+    defaultRecipes: withDefaultRecipes(template.scope, [], getTemplateEcosystem(template)).filter(
+      (id) => state.recipeIds.has(id),
+    ),
+    compatibleRecipes: compatibleRecipeIds(template, [...state.recipeIds], state),
     promptSteps: promptStepsMetadata(template, state.recipeIds),
-    ...(discovery ? { discovery: cloneTemplateProfile(discovery) } : {}),
   };
 }
 
@@ -259,16 +226,15 @@ function conflictsFor(recipe: RecipeConfig, visibleRecipeIds: ReadonlySet<string
   return [...conflicts];
 }
 
-function buildRecipeMetadata(
-  recipe: RecipeConfig,
-  state: SelectionState,
-  filter: InfoFilter,
-): RecipeMetadata {
+function buildRecipeMetadata(recipe: RecipeConfig, state: SelectionState): RecipeMetadata {
   const compatibleTemplates: string[] = [];
   const incompatibleTemplates: RecipeMetadata["incompatibleTemplates"] = [];
 
   for (const template of state.templates) {
-    const issue = checkRecipeCompatibility(recipe, template);
+    const key = compatKey(template.id, recipe.id);
+    const issue = state.compat.has(key)
+      ? state.compat.get(key)
+      : checkRecipeCompatibility(recipe, template);
     if (issue) {
       incompatibleTemplates.push({ templateId: template.id, ...issue });
     } else {
@@ -276,9 +242,6 @@ function buildRecipeMetadata(
     }
   }
 
-  const discovery: ResolvedRecipeProfile | undefined = filter.discovery
-    ? resolveRecipeProfile(recipe.id)
-    : undefined;
   const categories = getRecipeCategories(recipe);
   const npm = recipe.manifest.ecosystem === "node" ? recipe.manifest : undefined;
   const go = recipe.manifest.ecosystem === "go" ? recipe.manifest : undefined;
@@ -293,6 +256,8 @@ function buildRecipeMetadata(
     categories,
     exclusive: recipe.exclusive ?? false,
     default: recipe.default ?? false,
+    headless: recipe.headless ?? false,
+    promptGroup: recipe.promptGroup ?? null,
     dependsOn: [...(recipe.dependsOn ?? [])],
     supportedScopes: recipe.supportedScopes === "all" ? "all" : [...recipe.supportedScopes],
     uiFrameworks: recipe.uiFrameworks ? [...recipe.uiFrameworks] : null,
@@ -306,8 +271,7 @@ function buildRecipeMetadata(
     overlayDevDependencies: sortNestedRecord(npm?.overlayDevDependencies),
     scripts: sortRecord(npm?.scripts),
     transformedFiles: sortTransformedFiles(recipe.fileTransforms),
-    hasAgentEntry: getRecipeAgentEntry(recipe.id) !== undefined,
-    ...(discovery ? { discovery: cloneRecipeProfile(discovery) } : {}),
+    hasAgentEntry: hasRecipeAgentEntry(recipe.id),
   };
 }
 
@@ -340,23 +304,6 @@ function buildScopeMetadata(state: SelectionState, filter: InfoFilter): ScopeMet
   }));
 }
 
-function buildProjectTypeMetadata(
-  state: SelectionState,
-  filter: InfoFilter,
-): ProjectTypeMetadata[] {
-  const projectTypes = filter.projectType ? [filter.projectType] : [...PROJECT_TYPES];
-  return projectTypes.map((id) => ({
-    id,
-    supported: (SUPPORTED_PROJECT_TYPES as readonly string[]).includes(id),
-    templates: state.templates
-      .filter((template) => templateSupportsProjectType(template, id))
-      .map((template) => template.id),
-    recipes: state.recipes
-      .filter((recipe) => recipeSupportsProjectType(recipe, id))
-      .map((recipe) => recipe.id),
-  }));
-}
-
 function buildUiFrameworkMetadata(
   state: SelectionState,
   filter: InfoFilter,
@@ -369,19 +316,6 @@ function buildUiFrameworkMetadata(
       .map((template) => template.id),
     recipes: state.recipes
       .filter((recipe) => recipe.uiFrameworks?.includes(id))
-      .map((recipe) => recipe.id),
-  }));
-}
-
-function buildCapabilityMetadata(state: SelectionState, filter: InfoFilter): CapabilityMetadata[] {
-  const capabilities = filter.capability ? [filter.capability] : [...CAPABILITIES];
-  return capabilities.map((id) => ({
-    id,
-    templates: state.templates
-      .filter((template) => resolveTemplateProfile(template.id)?.capabilities.includes(id))
-      .map((template) => template.id),
-    recipes: state.recipes
-      .filter((recipe) => resolveRecipeProfile(recipe.id)?.capabilities.includes(id))
       .map((recipe) => recipe.id),
   }));
 }
@@ -425,13 +359,13 @@ export function getRecipeIds(filter: InfoFilter = {}): string[] {
 /** Normalized template metadata (no registry objects exposed). */
 export function getTemplateMetadata(filter: InfoFilter = {}): TemplateMetadata[] {
   const state = createState(filter);
-  return state.templates.map((template) => buildTemplateMetadata(template, state, filter));
+  return state.templates.map((template) => buildTemplateMetadata(template, state));
 }
 
 /** Normalized recipe metadata (no registry objects exposed). */
 export function getRecipeMetadata(filter: InfoFilter = {}): RecipeMetadata[] {
   const state = createState(filter);
-  return state.recipes.map((recipe) => buildRecipeMetadata(recipe, state, filter));
+  return state.recipes.map((recipe) => buildRecipeMetadata(recipe, state));
 }
 
 export function getEcosystemMetadata(filter: InfoFilter = {}): EcosystemMetadata[] {
@@ -442,16 +376,8 @@ export function getScopeMetadata(filter: InfoFilter = {}): ScopeMetadata[] {
   return buildScopeMetadata(createState(filter), filter);
 }
 
-export function getProjectTypeMetadata(filter: InfoFilter = {}): ProjectTypeMetadata[] {
-  return buildProjectTypeMetadata(createState(filter), filter);
-}
-
 export function getUiFrameworkMetadata(filter: InfoFilter = {}): UiFrameworkMetadata[] {
   return buildUiFrameworkMetadata(createState(filter), filter);
-}
-
-export function getCapabilityMetadata(filter: InfoFilter = {}): CapabilityMetadata[] {
-  return buildCapabilityMetadata(createState(filter), filter);
 }
 
 export function getRecipeCategoryMetadata(filter: InfoFilter = {}): RecipeCategoryMetadata[] {
@@ -463,8 +389,8 @@ export function getInfoRules(filter: InfoFilter = {}): RuleMetadata[] {
 }
 
 /**
- * Shared metadata snapshot. This is the single entry point for `zealakit info`,
- * Discovery-adjacent tooling, and external JSON consumers.
+ * Shared metadata snapshot. This is the single entry point for `zealakit info`
+ * and external JSON consumers.
  *
  * All keys are always present; filtered sections become empty arrays. Relation
  * ids (compatible recipes, template lists, category members, rule recipes) are
@@ -479,14 +405,10 @@ export function getInfo(filter: InfoFilter = {}, options: InfoOptions = {}): Inf
     defaults: { templateId: DEFAULT_TEMPLATE_ID, noneValue: INFO_NONE_VALUE },
     ecosystems: buildEcosystemMetadata(state, effectiveFilter),
     scopes: buildScopeMetadata(state, effectiveFilter),
-    projectTypes: buildProjectTypeMetadata(state, effectiveFilter),
     uiFrameworks: buildUiFrameworkMetadata(state, effectiveFilter),
-    capabilities: buildCapabilityMetadata(state, effectiveFilter),
     categories: buildCategoryMetadata(state, effectiveFilter),
-    templates: state.templates.map((template) =>
-      buildTemplateMetadata(template, state, effectiveFilter),
-    ),
-    recipes: state.recipes.map((recipe) => buildRecipeMetadata(recipe, state, effectiveFilter)),
+    templates: state.templates.map((template) => buildTemplateMetadata(template, state)),
+    recipes: state.recipes.map((recipe) => buildRecipeMetadata(recipe, state)),
     rules: getRuleMetadata(state.recipeIds),
   };
 

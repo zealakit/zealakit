@@ -1,15 +1,5 @@
 import { ECOSYSTEMS } from "./constants.js";
 import {
-  DISCOVERY_API_SCHEMA_VERSION,
-  type DiscoveryApiErrorCode,
-  type DiscoveryApiResponse,
-  type DiscoveryQuestionsData,
-  type DiscoveryRecommendationsData,
-  type DiscoveryValidationData,
-  handleDiscoveryRequest,
-} from "./discovery/api/index.js";
-import type { DiscoveryAnswers } from "./discovery/questionnaire/types.js";
-import {
   type EcosystemMetadata,
   getEcosystemMetadata,
   getRecipeMetadata,
@@ -20,7 +10,20 @@ import {
 } from "./info/index.js";
 import type { PackageManager } from "./package-manager.js";
 import { type AddPlan, type ApplyAddResult, applyAddPlan, planAddRecipes } from "./project/add.js";
-import { checkProject, type ProjectReport } from "./project/checks.js";
+import {
+  type CheckProjectOptions,
+  checkProjectStructure,
+  type ProjectCheckReport,
+} from "./project/check.js";
+import {
+  buildStackPlan,
+  executeStackPlan,
+  parseStackSpec,
+  type StackMemberSpec,
+  type StackMode,
+  type StackPlan,
+} from "./project/stack.js";
+import { Registry, runWithRegistry } from "./registry/index.js";
 import { executeScaffoldPlan } from "./scaffold/index.js";
 import { buildScaffoldPlan, type ScaffoldPlan } from "./scaffold/plan.js";
 import type { EcosystemId, ScaffoldConfig } from "./types.js";
@@ -38,25 +41,12 @@ export type EcosystemRegistration = {
 
 export type ZealakitOptions = {
   /**
-   * Ecosystems to register for this process. Registration is process-global
-   * (the existing registry is the single source of truth); creating multiple
-   * instances does not duplicate entries.
+   * Ecosystems to register for this client. Each `createZealakit()` instance
+   * isolates templates, recipes, manifest adapters, and toolchain detectors
+   * inside its own `Registry` via `AsyncLocalStorage`.
    */
   ecosystems?: readonly EcosystemRegistration[];
 };
-
-/** Structured error raised by Discovery API operations. */
-export class ZealakitApiError extends Error {
-  readonly code: DiscoveryApiErrorCode;
-  readonly details: string[];
-
-  constructor(error: { code: DiscoveryApiErrorCode; message: string; details: string[] }) {
-    super(error.message);
-    this.name = "ZealakitApiError";
-    this.code = error.code;
-    this.details = [...error.details];
-  }
-}
 
 export type MetadataQuery = {
   getEcosystems: (filter?: InfoFilter) => EcosystemMetadata[];
@@ -64,17 +54,27 @@ export type MetadataQuery = {
   getRecipes: (filter?: InfoFilter) => RecipeMetadata[];
 };
 
-export type DiscoveryQuery = {
-  /** Next applicable question (or `null` when complete). */
-  getQuestions: (options?: { answers?: DiscoveryAnswers }) => Promise<DiscoveryQuestionsData>;
-  getRecommendations: (options: {
-    answers: DiscoveryAnswers;
-  }) => Promise<DiscoveryRecommendationsData>;
-  /** Returns validation data; an invalid selection is `data.valid === false`, not an exception. */
-  validateSelection: (options: {
-    answers?: DiscoveryAnswers;
-    selection: { templateId: string; recipeIds: string[] };
-  }) => Promise<DiscoveryValidationData>;
+export type StackCreateInput = {
+  projectName: string;
+  mode?: StackMode;
+  members: StackMemberSpec[];
+  packageManager?: PackageManager;
+  manifest?: boolean;
+};
+
+export type StackExecutionResult = {
+  outputDirectory: string;
+  projectName: string;
+  mode: StackMode;
+  members: Array<{
+    name: string;
+    dir: string;
+    outputDirectory: string;
+    templateId: string;
+    ecosystem: EcosystemId;
+    recipeIds: string[];
+    contractFiles: string[];
+  }>;
 };
 
 export type ScaffoldClient = {
@@ -82,6 +82,13 @@ export type ScaffoldClient = {
   plan: (config: ScaffoldConfig, options?: { cwd?: string }) => ScaffoldPlan;
   /** Explicit execution through the existing scaffold pipeline. */
   create: (config: ScaffoldConfig, options?: { cwd?: string }) => Promise<ScaffoldExecutionResult>;
+  /** Read-only multi-app preflight (`monorepo` or `polyrepo`). */
+  planStack: (input: StackCreateInput, options?: { cwd?: string }) => StackPlan;
+  /** Explicit multi-app execution (`monorepo` or `polyrepo`). */
+  createStack: (
+    input: StackCreateInput,
+    options?: { cwd?: string },
+  ) => Promise<StackExecutionResult>;
 };
 
 /** Operations on a project that was already generated (it has a `zealakit.json`). */
@@ -94,8 +101,8 @@ export type ProjectClient = {
   ) => AddPlan;
   /** Write a plan's changes (conflicting files are kept unless `overwriteFiles`). */
   applyAdd: (plan: AddPlan, options?: { overwriteFiles?: boolean }) => ApplyAddResult;
-  /** Health checks (manifest, agent docs, recipe files, env, dependencies). */
-  check: (projectDir: string) => ProjectReport;
+  /** Structure, compliance, manifest, agent skills, dependency, and env checks. */
+  check: (projectDir: string, options?: CheckProjectOptions) => ProjectCheckReport;
   /** Compare dependency ranges with what the installed kit would generate. */
   outdated: (projectDir: string) => OutdatedReport;
 };
@@ -111,7 +118,6 @@ export type Zealakit = {
   /** Ecosystems registered through this instance. */
   ecosystems: readonly EcosystemId[];
   metadata: MetadataQuery;
-  discovery: DiscoveryQuery;
   scaffold: ScaffoldClient;
   project: ProjectClient;
 };
@@ -133,84 +139,110 @@ function validateEcosystems(ecosystems: readonly EcosystemRegistration[]): Ecosy
   return [...ids];
 }
 
-function unwrap<T>(response: DiscoveryApiResponse, operation: string): T {
-  if (!response.ok) {
-    throw new ZealakitApiError(response.error);
-  }
-  if (response.operation !== operation) {
-    throw new Error(`Unexpected Discovery operation '${response.operation}'.`);
-  }
-  return response.data as T;
-}
-
 /**
- * Create a programmatic Zealakit client over the existing registry, Discovery
- * engine, metadata query layer, and scaffold pipeline.
+ * Create a programmatic Zealakit client over the existing registry,
+ * metadata query layer, and scaffold pipeline.
  */
 export function createZealakit(options: ZealakitOptions = {}): Zealakit {
   const ecosystems = validateEcosystems(options.ecosystems ?? []);
+  const registry = new Registry();
   // Register only after the whole option set validated, so failures are side-effect free.
-  for (const ecosystem of options.ecosystems ?? []) {
-    ecosystem.register();
-  }
+  runWithRegistry(registry, () => {
+    for (const ecosystem of options.ecosystems ?? []) {
+      ecosystem.register();
+    }
+  });
 
   return {
     ecosystems,
     metadata: {
-      getEcosystems: (filter = {}) => getEcosystemMetadata(filter),
-      getTemplates: (filter = {}) => getTemplateMetadata(filter),
-      getRecipes: (filter = {}) => getRecipeMetadata(filter),
-    },
-    discovery: {
-      async getQuestions(queryOptions = {}) {
-        const response = await handleDiscoveryRequest({
-          schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-          operation: "questions",
-          answers: queryOptions.answers ?? {},
-        });
-        return unwrap<DiscoveryQuestionsData>(response, "questions");
-      },
-      async getRecommendations({ answers }) {
-        const response = await handleDiscoveryRequest({
-          schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-          operation: "recommendations",
-          answers,
-        });
-        return unwrap<DiscoveryRecommendationsData>(response, "recommendations");
-      },
-      async validateSelection({ answers, selection }) {
-        const response = await handleDiscoveryRequest({
-          schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-          operation: "validate",
-          ...(answers === undefined ? {} : { answers }),
-          selection,
-        });
-        return unwrap<DiscoveryValidationData>(response, "validate");
-      },
+      getEcosystems: (filter = {}) => runWithRegistry(registry, () => getEcosystemMetadata(filter)),
+      getTemplates: (filter = {}) => runWithRegistry(registry, () => getTemplateMetadata(filter)),
+      getRecipes: (filter = {}) => runWithRegistry(registry, () => getRecipeMetadata(filter)),
     },
     project: {
       planAdd: (projectDir, recipeIds, addOptions) =>
-        planAddRecipes(projectDir, recipeIds, addOptions),
-      applyAdd: (plan, applyOptions) => applyAddPlan(plan, applyOptions),
-      check: (projectDir) => checkProject(projectDir),
-      outdated: (projectDir) => computeOutdated(projectDir),
+        runWithRegistry(registry, () => planAddRecipes(projectDir, recipeIds, addOptions)),
+      applyAdd: (plan, applyOptions) =>
+        runWithRegistry(registry, () => applyAddPlan(plan, applyOptions)),
+      check: (projectDir, checkOptions) =>
+        runWithRegistry(registry, () => checkProjectStructure(projectDir, checkOptions)),
+      outdated: (projectDir) => runWithRegistry(registry, () => computeOutdated(projectDir)),
     },
     scaffold: {
       plan(config, planOptions = {}) {
-        return buildScaffoldPlan(config, planOptions.cwd ?? process.cwd());
+        return runWithRegistry(registry, () =>
+          buildScaffoldPlan(config, planOptions.cwd ?? process.cwd()),
+        );
       },
       async create(config, createOptions = {}) {
         const cwd = createOptions.cwd ?? process.cwd();
-        // One plan drives validation and execution. Programmatic callers never
-        // get a prompt: a non-empty target is refused.
-        const plan = buildScaffoldPlan(config, cwd);
-        const outputDirectory = await executeScaffoldPlan(plan, { overwrite: "refuse" });
-        return {
-          outputDirectory,
-          projectName: config.projectName,
-          templateId: config.templateId,
-          recipeIds: [...config.recipeIds],
-        };
+        return runWithRegistry(registry, async () => {
+          // One plan drives validation and execution. Programmatic callers never
+          // get a prompt: a non-empty target is refused.
+          const plan = buildScaffoldPlan(config, cwd);
+          const outputDirectory = await executeScaffoldPlan(plan, { overwrite: "refuse" });
+          return {
+            outputDirectory,
+            projectName: config.projectName,
+            templateId: config.templateId,
+            recipeIds: [...plan.config.recipeIds],
+          };
+        });
+      },
+      planStack(input, planOptions = {}) {
+        const cwd = planOptions.cwd ?? process.cwd();
+        return runWithRegistry(registry, () => {
+          const specString = input.members.map((m) => `${m.name}=${m.templateId}`).join(",");
+          const recipeEntries = input.members.flatMap((m) =>
+            (m.recipeIds ?? []).map((r) => `${m.name}:${r}`),
+          );
+          const parsed = parseStackSpec(specString, recipeEntries, { mode: input.mode });
+          const plan = buildStackPlan(input.projectName, input.members, {
+            cwd,
+            mode: input.mode,
+            packageManager: input.packageManager,
+            manifest: input.manifest,
+          });
+          if (!parsed.ok) {
+            plan.blockers = [...new Set([...parsed.errors, ...plan.blockers])];
+          }
+          return plan;
+        });
+      },
+      async createStack(input, createOptions = {}) {
+        const cwd = createOptions.cwd ?? process.cwd();
+        return runWithRegistry(registry, () => {
+          const specString = input.members.map((m) => `${m.name}=${m.templateId}`).join(",");
+          const recipeEntries = input.members.flatMap((m) =>
+            (m.recipeIds ?? []).map((r) => `${m.name}:${r}`),
+          );
+          const parsed = parseStackSpec(specString, recipeEntries, { mode: input.mode });
+          const plan = buildStackPlan(input.projectName, input.members, {
+            cwd,
+            mode: input.mode,
+            packageManager: input.packageManager,
+            manifest: input.manifest,
+          });
+          if (!parsed.ok) {
+            plan.blockers = [...new Set([...parsed.errors, ...plan.blockers])];
+          }
+          const outputDirectory = executeStackPlan(plan, { overwrite: "refuse" });
+          return {
+            outputDirectory,
+            projectName: plan.projectName,
+            mode: plan.mode,
+            members: plan.members.map((member) => ({
+              name: member.spec.name,
+              dir: member.dir,
+              outputDirectory: member.targetDir,
+              templateId: member.plan.config.templateId,
+              ecosystem: member.ecosystem,
+              recipeIds: [...member.plan.config.recipeIds],
+              contractFiles: [...member.contractFiles],
+            })),
+          };
+        });
       },
     },
   };

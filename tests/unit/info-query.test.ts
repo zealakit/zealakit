@@ -5,15 +5,12 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import {
-  CAPABILITIES,
   ECOSYSTEMS,
   getAllRecipeIds,
   getAllTemplateIds,
-  getCapabilityMetadata,
   getEcosystemMetadata,
   getInfo,
   getNpmManifest,
-  getProjectTypeMetadata,
   getRecipe,
   getRecipeCategoryMetadata,
   getRecipeIds,
@@ -25,13 +22,10 @@ import {
   INFO_SCHEMA_VERSION,
   normalizeInfoFilter,
   PACKAGE_ROOT,
-  PROJECT_TYPES,
   queryMetadata,
   RECIPE_CATEGORIES,
   type RecipeConfig,
   recipeSupportsScope,
-  resolveRecipeProfile,
-  resolveTemplateProfile,
   SCOPES,
   UI_FRAMEWORKS,
   withDefaultRecipes,
@@ -51,7 +45,7 @@ describe("metadata retrieval", () => {
     );
   });
 
-  it("exposes every ecosystem, scope, project type, framework and category", () => {
+  it("exposes every ecosystem, scope, framework and category", () => {
     assert.deepEqual(
       getEcosystemMetadata().map((ecosystem) => ecosystem.id),
       [...ECOSYSTEMS],
@@ -61,16 +55,8 @@ describe("metadata retrieval", () => {
       [...SCOPES],
     );
     assert.deepEqual(
-      getProjectTypeMetadata().map((projectType) => projectType.id),
-      [...PROJECT_TYPES],
-    );
-    assert.deepEqual(
       getUiFrameworkMetadata().map((framework) => framework.id),
       [...UI_FRAMEWORKS],
-    );
-    assert.deepEqual(
-      getCapabilityMetadata().map((capability) => capability.id),
-      [...CAPABILITIES],
     );
     assert.deepEqual(
       getRecipeCategoryMetadata().map((category) => category.id),
@@ -113,35 +99,19 @@ describe("metadata retrieval", () => {
     ]);
   });
 
-  it("exposes Discovery profiles only when requested", () => {
-    const plain = getInfo();
-    assert.ok(plain.data.templates.every((template) => template.discovery === undefined));
-
-    const discovery = getInfo({ discovery: true });
-    assert.equal(discovery.filters.discovery, true);
-    for (const template of discovery.data.templates) {
-      assert.deepEqual(template.discovery, resolveTemplateProfile(template.id));
-    }
-    for (const recipe of discovery.data.recipes) {
-      assert.deepEqual(recipe.discovery, resolveRecipeProfile(recipe.id));
-    }
-  });
-
   it("does not expose mutable registry objects", () => {
-    const info = getInfo({ discovery: true });
+    const info = getInfo();
     const template = info.data.templates[0];
     assert.ok(template);
-    template.discovery?.capabilities.push("database");
     template.compatibleRecipes.push("mutated");
 
     const recipe = info.data.recipes[0];
     assert.ok(recipe);
     recipe.packages.mutated = "0.0.0";
-    recipe.discovery?.conflicts.push("mutated");
 
-    assert.ok(!resolveTemplateProfile(template.id)?.capabilities.includes("database"));
+    const again = getInfo();
+    assert.ok(!again.data.templates[0]?.compatibleRecipes.includes("mutated"));
     assert.deepEqual(getNpmManifest(getRecipe(recipe.id) as RecipeConfig)?.packages, {});
-    assert.ok(!resolveRecipeProfile(recipe.id)?.conflicts.includes("__mutated__"));
   });
 });
 
@@ -216,23 +186,6 @@ describe("metadata filtering", () => {
     );
   });
 
-  it("filters by project type using Discovery profiles", () => {
-    const info = getInfo({ projectType: "server-api" });
-    for (const template of info.data.templates) {
-      assert.ok(resolveTemplateProfile(template.id)?.projectTypes.includes("server-api"));
-    }
-    for (const recipe of info.data.recipes) {
-      const profile = resolveRecipeProfile(recipe.id);
-      assert.ok(!profile?.projectTypes || profile.projectTypes.includes("server-api"));
-    }
-  });
-
-  it("returns empty sections for unsupported project types", () => {
-    const info = getInfo({ projectType: "complete-product" });
-    assert.deepEqual(info.data.templates, []);
-    assert.deepEqual(info.data.recipes, []);
-  });
-
   it("filters by UI framework", () => {
     const info = getInfo({ uiFramework: "vue" });
     assert.ok(info.data.templates.length > 0);
@@ -242,50 +195,14 @@ describe("metadata filtering", () => {
     }
   });
 
-  it("filters by capability using Discovery profile metadata", () => {
-    const ui = getInfo({ capability: "web-ui" });
-    assert.ok(ui.data.templates.length > 0);
-    assert.ok(ui.data.templates.every((template) => template.discovery === undefined));
-    for (const template of ui.data.templates) {
-      assert.ok(resolveTemplateProfile(template.id)?.capabilities.includes("web-ui"));
-    }
-    for (const recipe of ui.data.recipes) {
-      assert.ok(resolveRecipeProfile(recipe.id)?.capabilities.includes("web-ui"));
-    }
-    assert.deepEqual(
-      ui.data.capabilities.map((capability) => capability.id),
-      ["web-ui"],
-    );
-
-    const database = getInfo({ capability: "database" });
-    assert.deepEqual(database.data.templates, []);
-    assert.ok(database.data.recipes.length > 0);
-    assert.ok(database.data.recipes.some((recipe) => recipe.id === "postgres"));
-    assert.ok(
-      database.data.recipes.every(
-        (recipe) =>
-          recipe.categories.includes("orm") || recipe.id === "postgres" || recipe.id === "mysql",
-      ),
-    );
-
-    const httpApi = getInfo({ capability: "http-api" });
-    const httpApiTemplateIds = new Set(httpApi.data.templates.map((template) => template.id));
-    assert.ok(httpApiTemplateIds.has("stdlib-api"));
-    assert.ok(httpApiTemplateIds.has("gin-api"));
-    assert.ok(httpApiTemplateIds.has("nest"));
-  });
-
   it("combines filters with AND semantics", () => {
     const info = getInfo({
       ecosystem: "node",
       scope: "server",
-      projectType: "server-api",
       category: "orm",
-      discovery: true,
     });
     assert.ok(info.data.templates.length > 0);
     assert.ok(info.data.recipes.length > 0);
-    assert.ok(info.data.templates.every((template) => template.discovery !== undefined));
     for (const recipe of info.data.recipes) {
       assert.ok(recipe.categories.includes("orm"));
       assert.ok(recipe.supportedScopes === "all" || recipe.supportedScopes.includes("server"));
@@ -303,8 +220,8 @@ describe("metadata filtering", () => {
   it("is deterministic across calls", () => {
     assert.equal(JSON.stringify(getInfo()), JSON.stringify(getInfo()));
     assert.equal(
-      JSON.stringify(getInfo({ scope: "server", discovery: true })),
-      JSON.stringify(getInfo({ scope: "server", discovery: true })),
+      JSON.stringify(getInfo({ scope: "server" })),
+      JSON.stringify(getInfo({ scope: "server" })),
     );
     assert.equal(JSON.stringify(getRecipeMetadata()), JSON.stringify(getRecipeMetadata()));
   });
@@ -315,26 +232,20 @@ describe("filter validation", () => {
     const result = normalizeInfoFilter({
       ecosystem: "node",
       scope: "server",
-      projectType: "server-api",
       uiFramework: "react",
-      capability: "http-api",
       templateId: "nest",
       recipeId: "biome",
       category: "linter",
-      discovery: true,
     });
     assert.equal(result.ok, true);
     if (!result.ok) return;
     assert.deepEqual(result.filter, {
       ecosystem: "node",
       scope: "server",
-      projectType: "server-api",
       uiFramework: "react",
-      capability: "http-api",
       templateId: "nest",
       recipeId: "biome",
       category: "linter",
-      discovery: true,
     });
   });
 
@@ -342,38 +253,22 @@ describe("filter validation", () => {
     const result = normalizeInfoFilter({
       ecosystem: "deno",
       scope: "desktop",
-      projectType: "complete",
       uiFramework: "sveltekit",
-      capability: "magic",
       templateId: "nope",
       recipeId: "nope",
       category: "magic",
     });
     assert.equal(result.ok, false);
     if (result.ok) return;
-    assert.equal(result.errors.length, 8);
-  });
-
-  it("treats discovery=false as a no-op", () => {
-    const result = normalizeInfoFilter({ discovery: false });
-    assert.equal(result.ok, true);
-    if (!result.ok) return;
-    assert.deepEqual(result.filter, {});
+    assert.equal(result.errors.length, 6);
   });
 
   it("orders echoed filters deterministically", () => {
     const info = getInfo({
-      discovery: true,
       recipeId: "biome",
       ecosystem: "node",
-      capability: "database",
     });
-    assert.deepEqual(Object.keys(info.filters), [
-      "ecosystem",
-      "capability",
-      "recipeId",
-      "discovery",
-    ]);
+    assert.deepEqual(Object.keys(info.filters), ["ecosystem", "recipeId"]);
     assert.equal(info.schemaVersion, INFO_SCHEMA_VERSION);
     assert.equal(info.command, "info");
   });
@@ -385,7 +280,6 @@ describe("raw metadata queries", () => {
       ecosystem: "node",
       scope: "server",
       recipeId: "biome",
-      discovery: true,
     });
     assert.equal(result.ok, true);
     if (!result.ok) return;
@@ -394,14 +288,11 @@ describe("raw metadata queries", () => {
       ecosystem: "node",
       scope: "server",
       recipeId: "biome",
-      discovery: true,
     });
     assert.deepEqual(
       result.data.templates.map((template) => template.id),
       getTemplateMetadata(result.filter).map((template) => template.id),
     );
-    assert.ok(result.data.templates.every((template) => template.discovery !== undefined));
-    assert.ok(result.data.recipes.every((recipe) => recipe.discovery !== undefined));
   });
 
   it("reports every invalid filter value", () => {
@@ -420,32 +311,9 @@ describe("raw metadata queries", () => {
   });
 });
 
-describe("Discovery metadata retrieval", () => {
-  it("attaches resolved profiles only when requested", () => {
-    for (const template of getTemplateMetadata({ discovery: true })) {
-      assert.deepEqual(template.discovery, resolveTemplateProfile(template.id));
-    }
-    for (const recipe of getRecipeMetadata({ discovery: true })) {
-      assert.deepEqual(recipe.discovery, resolveRecipeProfile(recipe.id));
-    }
-    assert.ok(getTemplateMetadata().every((template) => template.discovery === undefined));
-    assert.ok(getRecipeMetadata().every((recipe) => recipe.discovery === undefined));
-  });
-
-  it("supports ecosystem-scoped discovery metadata", () => {
-    const goTemplates = getTemplateMetadata({ ecosystem: "go", discovery: true });
-    assert.ok(goTemplates.length > 0);
-    assert.ok(goTemplates.every((template) => template.ecosystem === "go"));
-    assert.ok(goTemplates.every((template) => template.discovery !== undefined));
-    const goRecipes = getRecipeMetadata({ ecosystem: "go" });
-    assert.ok(goRecipes.length > 0);
-    assert.ok(goRecipes.every((recipe) => recipe.ecosystem === "go"));
-  });
-});
-
 describe("serialization and architecture", () => {
   it("returns JSON-serializable metadata without runtime-only values", () => {
-    const info = getInfo({ discovery: true });
+    const info = getInfo();
     const serialized = JSON.parse(JSON.stringify(info));
     // Optional undefined fields disappear in JSON; the serialized form must be stable.
     assert.deepEqual(JSON.parse(JSON.stringify(serialized)), serialized);

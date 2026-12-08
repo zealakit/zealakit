@@ -1,45 +1,30 @@
 ---
 name: nuxt
 description: >-
-  Nuxt app conventions, auto-imports, layouts, pages, and server routes.
-  Use when adding pages, layouts, composables, server/api handlers, or Nuxt
-  config. Prefer official Nuxt docs over older Nuxt 2/3 patterns.
+  Business-first Nuxt app and Nitro server patterns for this project: app/
+  layout, thin pages and server/api routes, composables, i18n, and runtime
+  boundaries — without locking into version-specific syntax.
 ---
 
-# Nuxt
+# Nuxt (Business- & Pattern-First)
 
-Ground truth: [Directory structure](https://nuxt.com/docs/4.x/directory-structure), [Guide](https://nuxt.com/docs/4.x/guide), [API](https://nuxt.com/docs/4.x/api).
+Prioritize **business intent, thin pages/handlers, and clear client/server boundaries**. Let the repository's manifest and configs determine exact Nuxt/Nitro APIs for the installed version.
 
-## Hard rules
+## Inspect first
 
-- Vue app code under **`app/`** (`pages/`, `layouts/`, `components/`, `composables/`, `assets/`, plus recipe `lib/` / `stores/` / `components/ui/`)
-- Server handlers under **`server/`** (`api/`, `routes/`, …)
-- Prefer Nuxt auto-imports (`useRoute`, components, composables) — do not re-import Vue Router APIs unless needed
-- Pick layout with `definePageMeta({ layout: "…" })`
-- Aliases `@/` and `~/` both mean **`app/*`** (default `srcDir`). Do not introduce a parallel top-level `src/`
+Before writing code, inspect:
+- `package.json`, `nuxt.config.ts`, and `tsconfig.json` for the installed Nuxt, Vue, and module versions (such as i18n or UI recipes).
+- Existing files under `app/`, `server/api/`, and `i18n/locales/` to match live project conventions.
 
-## Layouts in this template
+## Layout & boundary principles
 
-| Layout | Role |
-| --- | --- |
-| `default` | Public site chrome |
-| `entry` | Auth entry (login / sign-up / forgot password) |
-| `console` | Authenticated console chrome |
+1. **Preserve the native layout:** Client code lives under `app/` (`pages/`, `layouts/`, `components/`, `composables/`, plus recipe folders `lib/`, `stores/`). Server endpoints live under `server/`. Locale JSON lives under `i18n/locales/`. Never invent a top-level `src/` tree.
+2. **Business logic outside pages & layouts:** Keep layouts pure chrome. Put reusable client logic and API orchestration in `app/composables/` and `app/lib/`; keep pages thin.
+3. **Thin server routes:** Endpoints under `server/api/` validate input, verify auth at the edge, and delegate business rules and persistence to `server/utils/` (or dedicated service modules). Never leak secrets or server-only modules into `app/`.
+4. **Locale-aware navigation & copy:** Keep UI copy in `i18n/locales/<lang>/` (matching keys across all languages) and build locale-aware links through the project's i18n helpers rather than hardcoding locale prefixes.
+5. **UI primitives & TypeScript:** Import UI primitives from `@/components/ui` (or Nuxt auto-imports) when a UI recipe is installed; prefer `type` aliases over `interface` (except declaration merging) and `kebab-case` filenames.
 
-## Features
+## Related
 
-- `feature-a` — list + detail pages with optional `<FeatureAShell>`
-- `feature-b` — same routes **without** shell (when UI diverges)
-
-## i18n
-
-Official module: [`@nuxtjs/i18n`](https://i18n.nuxtjs.org/) (Vue I18n). Configured in `nuxt.config.ts` (`modules` + `i18n`).
-
-- Locale messages: `i18n/locales/<lang>.ts` (lazy loaders) + `i18n/locales/<lang>/*.json` namespaces (`common`, `action`, `field`, `message`)
-- Keys: `$t('common.TEST')` / `t('action.CREATE.LABEL')` via `useI18n()`
-- Links: always use `useLocalePath()` / `$localePath` (and `useSwitchLocalePath` for language switch) — never hardcode `/vi/...`
-- Strategy: `prefix_except_default` (`en` at `/`, `vi` at `/vi/...`). Nitro `server/api/*` stays unprefixed
-
-## Server
-
-Example: `server/api/health.get.ts` → `GET /api/health` (not under a locale prefix).
+- Folder roles & anti-patterns → [project-structure](../project-structure/SKILL.md)
+- Micro-design & boundaries → [solid](../solid/SKILL.md), [clean-architecture](../clean-architecture/SKILL.md)

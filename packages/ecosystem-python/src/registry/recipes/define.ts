@@ -3,7 +3,7 @@ import type { PythonRecipeManifest, RecipeConfig } from "@zealakit/core/ecosyste
 const PYTHON_RECIPE_PREFIX = "python/";
 
 /** Authoring shape: dependencies stay flat; `defineRecipe` folds them into `manifest`. */
-export type PythonRecipeInput = Omit<RecipeConfig, "manifest"> &
+export type PythonRecipeInput = Omit<RecipeConfig, "manifest" | "ecosystem"> &
   Partial<Omit<PythonRecipeManifest, "ecosystem">>;
 
 export function defineRecipe(input: PythonRecipeInput): RecipeConfig {

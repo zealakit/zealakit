@@ -1,34 +1,17 @@
-# Routing
+# Routing (Pattern-First)
 
-## Feature sub-app
+Inspect `src/presentation/http/api/v1/feature-a/feature-a.routes.ts` and `src/bootstrap/create-app.ts` to match the installed Hono version's exact router API.
 
-```typescript
-// presentation/http/api/v1/feature-a/feature-a.routes.ts
-export function createFeatureAHttpRoutes(deps: FeatureADeps): Hono {
-  const routes = new Hono({ strict: false });
-  routes.post("/items", async (c) => { /* … */ });
-  return routes;
-}
-```
+## Do
 
-Use `{ strict: false }` on the root app and feature sub-apps so `/path` and `/path/` match the same route.
+- Export a factory function per feature (`create<Feature>Routes(deps)`) that accepts only the application handlers it needs.
+- Mount versioned feature sub-routers under `/api/v1/<feature>` from `src/bootstrap/create-app.ts`.
+- Keep each route handler focused on three steps: validate/parse transport input → execute one application command/query → map the result to a response DTO and status code.
+- Validate payloads and params at the edge before constructing application commands.
 
-## Mounting
+## Don't
 
-```typescript
-// bootstrap/create-app.ts
-const app = new Hono({ strict: false });
-app.route("/api/v1/feature-a", createFeatureARoutes(container.featureA));
-```
-
-Full path: `POST /api/v1/feature-a/items` (trailing slash OK when `strict: false`).
-
-## Context
-
-- `c.req.json()` for JSON bodies
-- `c.json(body, status)` for responses
-- Prefer explicit status codes (`201` for create)
-
-## Path alias
-
-Cross-layer imports: `@/application/...` with `.js` extensions under `nodenext`.
+- Import concrete infrastructure adapters or ORM clients inside route files.
+- Pass Hono context or raw HTTP request objects into `src/application/` or `src/domain/`.
+- Put multi-step business orchestration or domain invariant checks inside route callbacks.
+- Hardcode cross-feature route dependencies; mount each bounded context independently in `bootstrap/`.

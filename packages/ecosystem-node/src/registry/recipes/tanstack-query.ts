@@ -8,7 +8,6 @@ const VUE_IMPORT = {
 
 export default defineRecipe({
   id: "tanstack-query",
-  discovery: { capabilities: ["external-api"], projectTypes: ["ui"] },
   name: "TanStack Query",
   hint: "Server-state fetching and caching (works beside Ky/Axios)",
   category: "fetcher",

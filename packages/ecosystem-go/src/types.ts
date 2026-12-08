@@ -1,5 +1,6 @@
-/** Shared status vocabulary for optional toolchain checks (Go today; others later). */
-export type ToolchainStatus = "ready" | "missing" | "incompatible" | "error";
+import type { RunProcessResult, ToolchainStatus } from "@zealakit/core/ecosystem";
+
+export type { ToolchainStatus };
 
 export type GoEnvironmentIssue = {
   code: string;
@@ -28,7 +29,7 @@ export type GoEnvironmentReport = {
 export type DetectGoEnvironmentOptions = {
   /** When set, versions below this mark status `incompatible`. */
   minimumVersion?: string;
-  /** Override command runner (tests). Defaults to a timed `spawn` of argv. */
+  /** Override command runner (tests). Defaults to core `runProcess`. */
   runCommand?: RunCommand;
   /** Override PATH lookup for the `go` binary (tests). */
   resolveExecutable?: () => string | undefined;
@@ -36,12 +37,7 @@ export type DetectGoEnvironmentOptions = {
   timeoutMs?: number;
 };
 
-export type RunCommandResult = {
-  exitCode: number;
-  stdout: string;
-  stderr: string;
-  /** Set when the process could not be started (e.g. ENOENT). */
-  spawnError?: NodeJS.ErrnoException;
+export type RunCommandResult = Omit<RunProcessResult, "timedOut"> & {
   timedOut?: boolean;
 };
 

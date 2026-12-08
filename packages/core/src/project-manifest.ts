@@ -8,6 +8,21 @@ import type { EcosystemId, ExternalRecipeInfo } from "./types.js";
 export const PROJECT_MANIFEST_FILE = "zealakit.json";
 export const PROJECT_MANIFEST_SCHEMA_VERSION = 1;
 
+export type ProjectTopologySibling = {
+  name: string;
+  repo: string;
+  template: string;
+  ecosystem: EcosystemId;
+};
+
+export type ProjectTopology = {
+  mode: "polyrepo";
+  group: string;
+  member: string;
+  contractStrategy: "openapi-json-schema";
+  siblings: ProjectTopologySibling[];
+};
+
 /** Record of how a project was generated; read by `add` / `upgrade` / `doctor`. */
 export type ProjectManifest = {
   $schema: string;
@@ -22,6 +37,8 @@ export type ProjectManifest = {
   createdAt: string;
   /** Recipes that came from outside the kit (data-only); re-resolved by `add` / `doctor` / `outdated`. */
   externalRecipes?: Array<ExternalRecipeInfo & { id: string }>;
+  /** Optional multi-service topology metadata when scaffolded in `--mode polyrepo`. */
+  topology?: ProjectTopology;
 };
 
 export type ProjectManifestInput = {
@@ -32,6 +49,7 @@ export type ProjectManifestInput = {
   kitVersion?: string;
   createdAt?: string;
   externalRecipes?: Array<ExternalRecipeInfo & { id: string }>;
+  topology?: ProjectTopology;
 };
 
 export function projectManifestSchemaUrl(kitVersion: string = KIT_VERSION): string {
@@ -52,6 +70,7 @@ export function buildProjectManifest(input: ProjectManifestInput): ProjectManife
     ...(input.externalRecipes && input.externalRecipes.length > 0
       ? { externalRecipes: input.externalRecipes }
       : {}),
+    ...(input.topology ? { topology: input.topology } : {}),
   };
 }
 
@@ -121,6 +140,51 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
       });
     }
   }
+  let topology: ProjectTopology | undefined;
+  if (data.topology !== undefined) {
+    const raw = data.topology;
+    const isRecord = (v: unknown): v is Record<string, unknown> =>
+      typeof v === "object" && v !== null && !Array.isArray(v);
+    const valid =
+      isRecord(raw) &&
+      raw.mode === "polyrepo" &&
+      typeof raw.group === "string" &&
+      raw.group.length > 0 &&
+      typeof raw.member === "string" &&
+      raw.member.length > 0 &&
+      raw.contractStrategy === "openapi-json-schema" &&
+      Array.isArray(raw.siblings) &&
+      raw.siblings.every(
+        (s) =>
+          isRecord(s) &&
+          typeof s.name === "string" &&
+          s.name.length > 0 &&
+          typeof s.repo === "string" &&
+          s.repo.length > 0 &&
+          typeof s.template === "string" &&
+          s.template.length > 0 &&
+          (ECOSYSTEMS as readonly string[]).includes(s.ecosystem as string),
+      );
+    if (!valid) {
+      errors.push(
+        `${PROJECT_MANIFEST_FILE} field 'topology' must be { mode: "polyrepo", group, member, contractStrategy: "openapi-json-schema", siblings[] }.`,
+      );
+    } else {
+      const top = raw as Record<string, unknown>;
+      topology = {
+        mode: "polyrepo",
+        group: top.group as string,
+        member: top.member as string,
+        contractStrategy: "openapi-json-schema",
+        siblings: (top.siblings as Array<Record<string, unknown>>).map((s) => ({
+          name: s.name as string,
+          repo: s.repo as string,
+          template: s.template as string,
+          ecosystem: s.ecosystem as EcosystemId,
+        })),
+      };
+    }
+  }
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -137,6 +201,7 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
       requestedRecipes: [...(data.requestedRecipes as string[])],
       createdAt: data.createdAt as string,
       ...(externalRecipes ? { externalRecipes } : {}),
+      ...(topology ? { topology } : {}),
     },
   };
 }

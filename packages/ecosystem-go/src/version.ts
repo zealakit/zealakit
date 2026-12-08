@@ -4,10 +4,10 @@ export type GoSemVer = {
   patch: number;
 };
 
-const GO_VERSION_RE = /^go?v?(\d+)\.(\d+)(?:\.(\d+))?/i;
-const PLAIN_VERSION_RE = /^v?(\d+)\.(\d+)(?:\.(\d+))?/;
+const GO_VERSION_RE = /^go(\d+)\.(\d+)(?:\.(\d+))?(?:(alpha|beta|rc)(\d+))?$/i;
+const PLAIN_VERSION_RE = /^v?(\d+)\.(\d+)(?:\.(\d+))?(?:-(?:alpha|beta|rc)[.\d]*)?$/i;
 
-/** Parse `go1.25.1`, `1.25.1`, or `v1.25.1` into numeric components. */
+/** Parse `go1.25.1`, `go1.24rc1`, `1.25.1`, or `v1.25.1` into numeric components. */
 export function parseGoVersion(input: string): GoSemVer | undefined {
   const trimmed = input.trim();
   if (!trimmed) return undefined;
@@ -24,9 +24,9 @@ export function parseGoVersion(input: string): GoSemVer | undefined {
   return { major, minor, patch };
 }
 
-/** Extract the `go1.x.y` token from `go version` stdout. */
+/** Extract the `go1.x.y` (or prerelease `go1.24rc1`) token from `go version` stdout. */
 export function extractGoVersionLabel(versionOutput: string): string | undefined {
-  const match = /\bgo(\d+\.\d+(?:\.\d+)?)\b/.exec(versionOutput);
+  const match = /\bgo(\d+\.\d+(?:\.\d+)?(?:(?:alpha|beta|rc)\d+)?)\b/i.exec(versionOutput);
   return match ? `go${match[1]}` : undefined;
 }
 

@@ -43,7 +43,6 @@ templateSuite("vite-svelte", {
         "src/features/feature-a/composables/use-feature-a-filter.svelte.ts",
         "src/layouts/console-layout/index.svelte",
         "src/layouts/entry-layout/index.svelte",
-        "src/components/feature-shell/index.svelte",
         "src/configs/routes.ts",
         "src/configs/env.ts",
         "src/configs/i18n.svelte.ts",
@@ -139,7 +138,7 @@ templateSuite("vite-svelte", {
           "DEFAULT_LOCALE",
         ],
         "src/stores/session.svelte.ts": ["$state", "signIn", "signOut"],
-        "src/components/feature-shell/index.svelte": ["$props()", "{@render children()}"],
+        "src/layouts/console-layout/index.svelte": ["$props()", "{@render children()}"],
         "src/configs/routes.ts": ['overview: "/"', "featureADetail"],
         "svelte.config.js": [
           "@sveltejs/adapter-static",

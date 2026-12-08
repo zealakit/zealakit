@@ -21,7 +21,7 @@ adaptations:
 
 ## What it never does
 
-- Scan or modify `templates/go/**` (no npm manifests), `tests/**`, `scripts/**`, `.sandbox/**`, `dist/**`
+- Scan or modify `templates/go/**` or `templates/python/**` (no npm manifests), `tests/**`, `scripts/**`, `.sandbox/**`, `dist/**`
 - Publish to npm
 - Auto-upgrade on server start
 - Accept arbitrary filesystem paths or shell commands from the browser
@@ -151,7 +151,7 @@ Zealakit-specific content in `buildPrompt()`:
 | Upgrade write path       | root/apps/packages/templates `package.json` + recipe buckets in `registry/recipes/<id>.ts`, then `pnpm install`                                                                |
 | Verification             | `pnpm build` → `pnpm typecheck` → `pnpm test` (includes scaffold suites for every template/recipe) → `pnpm check` (Oxlint + Oxfmt); plus a sandbox build per affected template |
 | Investigation            | recipe ↔ template framework majors, overlays and `fileTransforms` still matching template source, tsup bundle / `pnpm test:pack`                                               |
-| Constraints              | no `dist/`, `.sandbox/`, `templates/go/**`; keep recipe versions compatible with templates; respect `minimumReleaseAge`                                                        |
+| Constraints              | no `dist/`, `.sandbox/`, `templates/go/**`, `templates/python/**`; keep recipe versions compatible with templates; respect `minimumReleaseAge`                                 |
 
 Find leftover strings from other ports before shipping changes:
 
@@ -162,6 +162,10 @@ grep -n "overlay-core\|Overlay repository\|examples/\|pnpm lint\|css-doctor" mon
 ## Security model
 
 - Bind `127.0.0.1` only; reject non-local `Host` headers (403)
+- Enforce same-origin `Origin` / `Referer` + exact `application/json` `Content-Type` on `POST` mutations (including `/api/refresh`) and cap request bodies at 1 MiB (413)
+- Serve HTML with a strict Content-Security-Policy (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`) and SRI integrity hash on Pico CSS
+- Validate npm package names on `/api/versions` (400 on invalid/traversal names) and bound the registry cache (LRU cap of 500 entries)
+- Serialize mutations with an in-process mutex lock and roll back both `package.json` and recipe `.ts` files on bulk/install failures
 - Writes only to discovered manifests / registered recipe modules (no client-supplied paths)
 - `overlay` must be a plain identifier and is only accepted for recipe manifests
 - `execFile` with fixed argv (`pnpm install`) — no user-controlled shell strings
@@ -170,7 +174,7 @@ grep -n "overlay-core\|Overlay repository\|examples/\|pnpm lint\|css-doctor" mon
 ## Acceptance checklist
 
 1. `pnpm monitor` serves the UI on localhost
-2. Root, `apps/cli`, `packages/*`, 9 Node templates, and 20 recipes appear; Go templates and tests do not
+2. Root, `apps/cli`, `packages/*`, 9 Node templates, and 28 Node recipes appear; Go/Python templates and tests do not
 3. Recipe rows equal the registry data (`RECIPE_LIST` packages/devDependencies/overlay buckets)
 4. `POST /api/update` with `"dryRun": true` returns `from`/`to` without writing (package.json and recipe rows)
 5. A real recipe update changes only that version string and the next load shows it
@@ -180,10 +184,10 @@ grep -n "overlay-core\|Overlay repository\|examples/\|pnpm lint\|css-doctor" mon
 
 ## Current Zealakit defaults
 
-| Setting         | Value                                                                                                    |
-| --------------- | -------------------------------------------------------------------------------------------------------- |
-| Package manager | pnpm (`packageManager` in root `package.json`)                                                           |
-| Scope           | root + `apps/cli` + `packages/{core,ecosystem-node,ecosystem-go}` + `templates/node/*` + recipe registry |
-| Excluded        | `templates/go/**`, `tests/**`, `scripts/**`, `.sandbox/**`, `dist/**`                                    |
-| URL             | http://127.0.0.1:4177 (was 4000 before the sync)                                                         |
-| Runner          | `tsx monitor/server.ts`                                                                                  |
+| Setting         | Value                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Package manager | pnpm (`packageManager` in root `package.json`)                                                                            |
+| Scope           | root + `apps/cli` + `packages/{core,ecosystem-node,ecosystem-go,ecosystem-python}` + `templates/node/*` + recipe registry |
+| Excluded        | `templates/go/**`, `templates/python/**`, `tests/**`, `scripts/**`, `.sandbox/**`, `dist/**`                              |
+| URL             | http://127.0.0.1:4177 (was 4000 before the sync)                                                                          |
+| Runner          | `tsx monitor/server.ts`                                                                                                   |

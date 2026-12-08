@@ -5,19 +5,19 @@ Developer-facing notes for working on this repository. End-user docs live in [RE
 ## Metadata for tooling
 
 ```bash
-npx zealakit@latest info --json
-npx zealakit@latest info --json --scope server
-npx zealakit@latest info --json --template nest
-npx zealakit@latest info --json --discover
+npx zealakit@beta info --json
+npx zealakit@beta info --json --scope server
+npx zealakit@beta info --json --template nest
 ```
 
 `info` reads the live registry through the shared metadata layer in
 `packages/core/src/info/` (no duplicated mapping in the CLI). JSON output is one
-versioned envelope, and stdout contains nothing else — no ANSI, no prompts:
+versioned envelope (`schemaVersion: 5`), and stdout contains nothing else — no
+ANSI, no prompts. Invalid filters in `--json` mode emit `{ "ok": false, "error": { "code": "usage", "messages": [...] } }` on stdout with empty stderr and exit `2`.
 
 ```jsonc
 {
-  "schemaVersion": 4,
+  "schemaVersion": 5,
   "command": "info",
   "filters": { "scope": "server" }, // echo of the applied filter
   "data": {
@@ -25,46 +25,19 @@ versioned envelope, and stdout contains nothing else — no ANSI, no prompts:
     "defaults": { "templateId": "vite-react", "noneValue": "none" },
     "ecosystems": [{ "id": "node", "label": "Node.js", "templates": [], "recipes": [] }],
     "scopes": [{ "id": "server", "templates": [], "recipes": [] }],
-    "projectTypes": [{ "id": "server-api", "supported": true, "templates": [], "recipes": [] }],
     "uiFrameworks": [{ "id": "react", "templates": [], "recipes": [] }],
-    "capabilities": [{ "id": "database", "templates": [], "recipes": [] }],
     "categories": [{ "id": "orm", "exclusive": true, "recipes": [], "…": "…" }],
-    "templates": [{ "id": "nest", "promptSteps": [], "discovery": { "…": "…" } }],
-    "recipes": [{ "id": "prisma", "templates": [], "discovery": { "…": "…" } }],
+    "templates": [{ "id": "nest", "promptSteps": [] }],
+    "recipes": [{ "id": "prisma", "templates": [] }],
     "rules": [{ "id": "scope-match", "description": "…" }]
   }
 }
 ```
 
-- Filters: `--ecosystem`, `--scope`, `--project-type`, `--ui-framework`,
-  `--capability`, `--template`, `--recipe`, `--category`, `--discover`. They combine with AND
-  semantics; unknown values exit `2` with diagnostics on stderr (stdout stays
-  empty) instead of being ignored.
-- `--discover` only attaches Discovery profiles (`templates[].discovery`,
-  `recipes[].discovery`) and keeps Discovery-eligible entries. It never asks
-  questionnaire questions, runs scoring, or generates a project.
-- `schemaVersion` changes only on breaking changes; field names inside `data`
-  are stable. Full contract and migration notes: [docs/internal/metadata-query-layer.md](docs/internal/metadata-query-layer.md).
-- The root alias `zealakit --info --json` is kept for compatibility but has no
-  filters; use `zealakit info` for filtered queries.
+- Filters: `--ecosystem`, `--scope`, `--ui-framework`, `--template`, `--recipe`, `--category`. They combine with AND semantics.
+- The root alias `zealakit --info --json` is kept for compatibility but has no filters; use `zealakit info` for filtered queries.
 
-Without `--json`, `info` prints a human-readable summary that respects the same
-filters.
-
-## Discovery JSON API
-
-Stateless Discovery operations are exposed through the existing `discovery`
-command group:
-
-```bash
-echo '{"schemaVersion":1,"operation":"questions","answers":{}}' | pnpm -s zealakit discovery query
-```
-
-Operations: `questions`, `recommendations`, `validate`, `scaffold`; one JSON
-response on stdout, schema version `1`. The caller resubmits accumulated
-answers. `scaffold` requires `confirmation.confirmed: true` and reuses the normal
-scaffold pipeline. Contract and exit codes:
-[docs/discovery-json-api.md](docs/discovery-json-api.md).
+Without `--json`, `info` prints a human-readable summary that respects the same filters.
 
 ## Repository layout
 
@@ -72,42 +45,46 @@ This repo is a pnpm monorepo. The published npm package remains **`zealakit`**
 (root); workspace packages are private and bundled into `dist/`.
 
 ```text
-apps/cli/                         # CLI entry (flags, prompts, formatting, doctor)
+apps/cli/                         # CLI entry (create, check, add, doctor, outdated, skill, mcp, recipe, info)
+apps/api/                         # Programmatic API surface (published as zealakit/api)
+apps/mcp/                         # Local MCP server over stdio JSON-RPC (10 tools)
+monitor/                          # Local dependency monitor dashboard (pnpm monitor)
 packages/core/
-  src/constants/                  # scopes, ecosystems, categories, discovery enums
-  src/registry/                   # mutable catalog filled at startup
+  src/constants/                  # scopes, ecosystems, categories, ui-frameworks
+  src/registry/                   # Catalog filled at startup + scoped adapters/detectors
   src/compat.ts                   # recipe × template compatibility
   src/scaffold/                   # plan → stage → validate → commit
-  src/profiles/                   # Discovery profiles (advisory metadata)
+  src/project/                    # check (structural, skill, and utils/lodash boundary engine), add, doctor, outdated
   src/info/                       # shared metadata queries + filters (info --json)
   src/prompts/                    # interactive create step metadata
-  src/discovery/                  # questionnaire + matching/scoring
-packages/ecosystem-node/          # Node registry + npm package.json adapter
-packages/ecosystem-go/            # Go templates + recipes + toolchain detection
+packages/ecosystem-node/          # Node templates + recipes + npm adapter
+packages/ecosystem-go/            # Go templates + recipes + go.mod adapter & toolchain detection
+packages/ecosystem-python/        # Python templates + recipes + uv/pyproject.toml adapter
 templates/node/<id>/              # Node base templates
-templates/go/stdlib-api/          # Go stdlib HTTP API template
-templates/go/gin-api/             # Go Gin HTTP API template
-templates/go/stdlib-worker/       # Go stdlib background worker
+templates/go/<id>/                # Go base templates (stdlib-api, gin-api, stdlib-worker)
+templates/python/<id>/            # Python base templates (fastapi-api, python-worker)
 recipes/node/<id>/                # Node recipes
-recipes/go/                       # Go recipes (postgres, mysql, mongodb)
-docs/                             # maintainer contracts (metadata query layer)
+recipes/go/<id>/                  # Go recipes (postgres, mysql, mongodb, redis, goose, sqlc, docker-go, docs-go, github-actions-go)
+recipes/python/<id>/              # Python recipes (sqlalchemy, alembic, postgres-python, docker-python, docs-python, github-actions-python)
+recipes/_shared/                  # Canonical shared skills (repo-docs, solid, clean-architecture) synced to kit + targets
+schema/                           # JSON Schemas for manifests and all --json outputs
+skills/zealakit/                  # Bundled consumer coding-agent skill (SKILL.md + reference.md)
+docs/                             # Reference contracts & maintainer docs
 ```
 
 Metadata ownership is intentional:
 
-| Data                                                | Owner                          |
-| --------------------------------------------------- | ------------------------------ |
-| Scopes, project types, categories, ecosystems       | `packages/core/src/constants/` |
-| Template/recipe registry entries                    | `packages/ecosystem-*`         |
-| Discovery evaluation profiles                       | `packages/core/src/profiles/`  |
-| Query, normalization, filtering                     | `packages/core/src/info/`      |
-| Human/JSON output, CLI flags, package.json metadata | `apps/cli/src/info.ts`         |
-| Hard constraints, scoring, ranking                  | `packages/core/src/discovery/` |
+| Data                                                | Owner                                |
+| --------------------------------------------------- | ------------------------------------ |
+| Scopes, categories, ui-frameworks, ecosystems       | `packages/core/src/constants/`       |
+| Template/recipe registry entries & `structureRules` | `packages/ecosystem-*`               |
+| Query, normalization, filtering                     | `packages/core/src/info/`            |
+| Compliance diagnostics & safe auto-fixes            | `packages/core/src/project/check.ts` |
+| Human/JSON output, CLI flags, package.json metadata | `apps/cli/src/`                      |
 
 Adding a template or recipe does not require touching `info`: register it in the
-ecosystem package and add its Discovery profile — the query layer, prompts, and
-`info --json` pick it up automatically. New enums still belong in
-`packages/core/src/constants/`, never in a query or CLI file.
+ecosystem package — the query layer, prompts, structural checker, and
+`info --json` pick it up automatically.
 
 ## Documentation and packaging
 
@@ -118,28 +95,20 @@ Public documentation lives at the repository root:
 - `README_CN.md` — Chinese.
 - `README_DEV.md` — this maintainer document; never shipped.
 
-The root `package.json` `files` allowlist includes the three public READMEs,
-`dist/`, `templates/`, `recipes/`, and excludes `README_DEV.md`. `npm` uses
-`README.md` as the package README. Do not copy docs into `dist/`; `tsup` owns
-that directory.
+The root `package.json` `files` allowlist ships `dist/` (excluding `*.map`),
+`README.md`, `README_VI.md`, `README_CN.md`, `LICENSE`, `templates/`,
+`recipes/`, `schema/`, and `skills/`, and excludes `README_DEV.md`. Do not
+copy docs into `dist/`; `tsup` owns that directory.
 
 ### Docs system
 
 READMEs and `docs/` follow the `repo-docs` skill
 ([.agents/skills/repo-docs/SKILL.md](.agents/skills/repo-docs/SKILL.md)). The
-repository-specific facts (unit, layout, languages, link style) live in
-`.agents/skills/repo-docs/profile.json`; rules reference that file, not literal
-values.
+repository-specific facts live in `.agents/skills/repo-docs/profile.json`.
 
-- `pnpm docs:check` validates the READMEs (H1, required sections and order,
-  absolute links, translation parity, scripts/env tables).
-- `docs/internal/` holds maintainer audits and reviews; reference pages
-  (`stability.md`, `mcp.md`, `external-recipes.md`, `programmatic-api.md`,
-  `release.md`, `discovery-json-api.md`) stay in `docs/`.
-- The same skill ships to generated projects through the `docs`, `docs-go` and
-  `docs-python` recipes. Canonical source:
-  `recipes/_shared/repo-docs/`; run `pnpm sync:skills` after editing it.
-  `pnpm check:skills` fails when a committed copy drifted.
+- `pnpm docs:check` validates the READMEs (H1, required sections and order, absolute links, translation parity, scripts/env tables).
+- `docs/internal/` holds specs (`BRD.md`, `SPEC.md`) and archived audits; reference pages (`stability.md`, `mcp.md`, `external-recipes.md`, `programmatic-api.md`, `release.md`) live in `docs/`.
+- The `repo-docs`, `solid`, and `clean-architecture` skills live canonically in `recipes/_shared/`. Run `pnpm sync:skills` after editing them (`pnpm check:skills` verifies all 34 synced targets across the kit, docs recipes, and all 14 templates). Template-specific skills stay business-/pattern-first, version-agnostic, and DDD-preserving.
 
 Release artifact flow:
 
@@ -151,72 +120,67 @@ npm pack
 Inspect the tarball before publishing:
 
 ```bash
-tar -tzf zealakit-*.tgz | grep -E 'package/(README|LICENSE|dist)/'
+tar -tzf zealakit-*.tgz | grep -E 'package/(README|LICENSE|dist|schema|skills)/'
 tar -tzf zealakit-*.tgz | grep README_DEV # must be empty
 ```
 
-The package is assembled from the repository root, not from `apps/cli/dist`.
-Build output is generated; do not edit it by hand.
+The package is assembled from the repository root, not from `apps/cli/dist`. Build output is generated; do not edit it by hand.
 
 ## Working on the metadata layer
 
-- Put retrieval/normalization in `packages/core/src/info/queries.ts`, filter
-  validation in `filters.ts`, and stable types in `types.ts`. Do not special-case
-  ids in `getInfo`.
-- Return snapshots: clone arrays/maps and sort keys deterministically; never
-  expose registry objects by reference.
-- Discovery retrieves candidates via `getTemplateIds()` / `getRecipeIds()`.
-  Constraints, scoring, and ranking stay in `discovery/` — do not move them into
-  `info/`.
-- Tests: `tests/unit/info-query.test.ts` (core queries/filters) and
-  `tests/unit/info.test.ts` (CLI + JSON contract); `pnpm test info` covers both
-  files (file-path suites match the pattern too).
-- After changing the JSON shape, bump `INFO_SCHEMA_VERSION` and update
-  `docs/internal/metadata-query-layer.md` and `scripts/test-e2e-pack.ts`.
+- Put retrieval/normalization in `packages/core/src/info/queries.ts`, filter validation in `filters.ts`, and stable types in `types.ts`. Do not special-case ids in `getInfo`.
+- Return snapshots: clone arrays/maps and sort keys deterministically; never expose registry objects by reference.
+- Tests: `tests/unit/info-query.test.ts` (core queries/filters) and `tests/unit/info.test.ts` (CLI + JSON contract).
+- After changing any JSON shape, bump the relevant schema version and update `schema/*.schema.json`, `docs/stability.md`, and `scripts/test-e2e-pack.ts`.
 
 ## Editor setup
 
 The kit lints with **Oxlint** and formats with **Oxfmt**.
 
-- Install the Oxc VS Code extension (`oxc.oxc-vscode`); `.vscode/extensions.json`
-  recommends it.
-- Format on save is enabled in `.vscode/settings.json`; Oxfmt reads
-  `.oxfmtrc.json` (100 columns, 2 spaces, double quotes, sorted imports).
-- Oxlint reads `.oxlintrc.json`. Rules that conflict with house style are
-  disabled with a one-line reason next to them — add a reason, not a silent
-  override.
-- Type-aware linting is not enabled: `pnpm typecheck` already runs `tsc` over
-  every workspace package.
+- Install the Oxc VS Code extension (`oxc.oxc-vscode`); `.vscode/extensions.json` recommends it.
+- Format on save is enabled in `.vscode/settings.json`; Oxfmt reads `.oxfmtrc.json` (100 columns, 2 spaces, double quotes, sorted imports).
+- Oxlint reads `.oxlintrc.json`. Rules that conflict with house style are disabled with a one-line reason next to them — add a reason, not a silent override.
+- Type-aware linting is not enabled: `pnpm typecheck` runs `tsc --noEmit` across every workspace package, app, tests, scripts, and monitor.
 
-## Programmatic API
+## Programmatic API & MCP
 
-`@zealakit/core` exposes `createZealakit()` for TypeScript consumers (metadata,
-Discovery, plan, scaffold) without the CLI; register ecosystems explicitly with
-`nodeEcosystem` / `goEcosystem`. See [docs/programmatic-api.md](docs/programmatic-api.md).
-The published `zealakit` package remains CLI-only in this release.
+`zealakit/api` (`apps/api/src/index.ts`, re-exporting `@zealakit/core` + ecosystems) is published alongside the CLI in the root `zealakit` tarball with bundled `.d.ts` declarations. See [docs/programmatic-api.md](docs/programmatic-api.md) and [docs/mcp.md](docs/mcp.md).
 
 ## Release
 
-See [docs/release.md](docs/release.md) for the repeatable release checklist.
+Manual npm publish scripts follow the workspace `npm:publish:*` convention (`scripts/npm-publish.ts`) and support target/registry/tag overrides for reuse across future publish targets:
+
+```bash
+pnpm npm:publish:check                                 # lint, typecheck, build, unit tests, pack & tarball inspect (no upload/login)
+pnpm npm:publish:dry                                   # full preflight + pnpm publish --dry-run
+pnpm npm:publish:cli                                   # publish the root `zealakit` CLI/API package
+pnpm npm:publish:all                                   # preflight and publish every configured target in order
+pnpm npm:publish:cli -- --tag next --registry <url>    # override dist-tag / registry (or set NPM_PUBLISH_TAG / NPM_PUBLISH_REGISTRY)
+pnpm npm:publish:cli -- --target-dir <dir> --dry-run   # point to an explicit package directory
+```
+
+Never hardcode tokens or credentials in scripts—authenticate with `npm login` (or user `~/.npmrc`). See [docs/release.md](docs/release.md) for the full release checklist.
 
 ## Verification
 
 ```bash
-pnpm check        # Oxlint + Oxfmt (lint + format check)
-pnpm lint:fix     # apply Oxlint fixes
-pnpm format       # rewrite files with Oxfmt
-pnpm docs:check   # README layout / links / translation parity
-pnpm check:skills # repo-docs skill copies match recipes/_shared
-pnpm typecheck    # core, ecosystems, cli, tests, scripts, monitor
-pnpm test         # unit + in-process scaffold tests
-pnpm test:pack    # build → pack → tarball smoke test (release gate)
-pnpm test:integration  # install the packed CLI in an independent fixture
-pnpm test:go           # generated Go recipes: go mod tidy / test / vet
+pnpm check                  # Oxlint + Oxfmt (lint + format check)
+pnpm lint:fix               # apply Oxlint fixes
+pnpm format                 # rewrite files with Oxfmt
+pnpm docs:check             # README layout / links / translation parity
+pnpm check:skills           # shared skill copies (repo-docs, solid, clean-architecture) match recipes/_shared
+pnpm check:exports          # verify zero dead exports in @zealakit/core/internal
+pnpm typecheck              # core, ecosystems, cli, api, mcp, tests, scripts, monitor
+pnpm test                   # unit + in-process scaffold + matrix tests
+pnpm test:pack              # build → pack → tarball smoke + zealakit/api test
+pnpm test:integration       # install the packed CLI in an independent fixture
+pnpm test:go                # generated Go recipes: go mod tidy / test / vet
+pnpm test:python            # generated Python recipes: uv sync / pytest / ruff
 ```
 
-Check the environment (Go is optional; TypeScript workflows work without it):
+Check the environment:
 
 ```bash
-npx zealakit@latest doctor
-npx zealakit@latest doctor --json
+npx zealakit@beta doctor
+npx zealakit@beta doctor --json
 ```

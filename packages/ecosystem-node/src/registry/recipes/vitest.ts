@@ -21,7 +21,6 @@ const REACT = {
 
 export default defineRecipe({
   id: "vitest",
-  discovery: { capabilities: [], projectTypes: ["ui"] },
   name: "Vitest",
   hint: "Unit and component tests",
   category: "testing",

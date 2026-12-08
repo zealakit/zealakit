@@ -9,11 +9,6 @@ const GO_MODULES = {
 
 export default defineGoRecipe({
   id: "postgres",
-  discovery: {
-    capabilities: ["database"],
-    projectTypes: ["server-api", "background-worker"],
-    databases: ["postgresql"],
-  },
   name: "PostgreSQL",
   hint: "database/sql + pgx stdlib driver",
   category: "infrastructure",

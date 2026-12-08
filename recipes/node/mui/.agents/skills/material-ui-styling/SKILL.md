@@ -11,6 +11,11 @@ metadata:
 
 Agent skill for picking the correct styling layer in Material UI (narrowest scope first). SKILL.md is the entry and index; AGENTS.md is the full guide.
 
+## Project defaults (this recipe)
+
+- Keep direct `@mui/material/*` imports inside `src/components/ui/` wrappers per [mui/SKILL.md](../mui/SKILL.md). Feature screens and layouts import wrappers from `@/components/ui`, not `@mui/material` directly.
+- When `AGENTS.md` mentions direct one-level `@mui/material/Button` imports "in application code", apply that optimization inside `src/components/ui/` wrapper modules rather than bypassing the UI primitive boundary.
+
 ## When to apply
 
 - Choosing among `sx`, `styled()`, theme `components`, or global CSS for a change

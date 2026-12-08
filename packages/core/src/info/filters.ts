@@ -1,15 +1,5 @@
 import { checkRecipeCompatibility } from "../compat.js";
-import type { Capability, ProjectType } from "../constants.js";
-import {
-  CAPABILITIES,
-  ECOSYSTEMS,
-  isSupportedProjectType,
-  PROJECT_TYPES,
-  RECIPE_CATEGORIES,
-  SCOPES,
-  UI_FRAMEWORKS,
-} from "../constants.js";
-import { getRecipeProfile, getTemplateProfile } from "../profiles/index.js";
+import { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "../constants.js";
 import {
   getRecipe,
   getRecipesByCategory,
@@ -65,27 +55,11 @@ export function normalizeInfoFilter(input: InfoFilterInput = {}): NormalizeInfoF
     }
   }
 
-  if (input.projectType !== undefined) {
-    if (isMember(PROJECT_TYPES, input.projectType)) {
-      filter.projectType = input.projectType;
-    } else {
-      errors.push(describeAllowed("project type", input.projectType, PROJECT_TYPES));
-    }
-  }
-
   if (input.uiFramework !== undefined) {
     if (isMember(UI_FRAMEWORKS, input.uiFramework)) {
       filter.uiFramework = input.uiFramework;
     } else {
       errors.push(describeAllowed("UI framework", input.uiFramework, UI_FRAMEWORKS));
-    }
-  }
-
-  if (input.capability !== undefined) {
-    if (isMember(CAPABILITIES, input.capability)) {
-      filter.capability = input.capability;
-    } else {
-      errors.push(describeAllowed("capability", input.capability, CAPABILITIES));
     }
   }
 
@@ -117,11 +91,6 @@ export function normalizeInfoFilter(input: InfoFilterInput = {}): NormalizeInfoF
     }
   }
 
-  // `discovery: false` is a no-op (profiles are opt-in, never opt-out).
-  if (input.discovery === true) {
-    filter.discovery = true;
-  }
-
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -133,13 +102,10 @@ export function orderInfoFilter(filter: InfoFilter): InfoFilter {
   const ordered: InfoFilter = {};
   if (filter.ecosystem) ordered.ecosystem = filter.ecosystem;
   if (filter.scope) ordered.scope = filter.scope;
-  if (filter.projectType) ordered.projectType = filter.projectType;
   if (filter.uiFramework) ordered.uiFramework = filter.uiFramework;
-  if (filter.capability) ordered.capability = filter.capability;
   if (filter.templateId) ordered.templateId = filter.templateId;
   if (filter.recipeId) ordered.recipeId = filter.recipeId;
   if (filter.category) ordered.category = filter.category;
-  if (filter.discovery) ordered.discovery = true;
   return ordered;
 }
 
@@ -148,47 +114,9 @@ export function compareStrings(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Whether a template's Discovery profile covers `projectType` (unsupported → false). */
-export function templateProvidesCapability(
-  template: TemplateConfig,
-  capability: Capability,
-): boolean {
-  return Boolean(getTemplateProfile(template.id)?.capabilities.includes(capability));
-}
-
-export function recipeProvidesCapability(recipe: RecipeConfig, capability: Capability): boolean {
-  return Boolean(getRecipeProfile(recipe.id)?.capabilities.includes(capability));
-}
-
-export function templateSupportsProjectType(
-  template: TemplateConfig,
-  projectType: ProjectType,
-): boolean {
-  if (!isSupportedProjectType(projectType)) {
-    return false;
-  }
-  const profile = getTemplateProfile(template.id);
-  return Boolean(profile?.projectTypes.includes(projectType));
-}
-
 /**
- * Whether a recipe's Discovery profile covers `projectType`.
- * An omitted `projectTypes` means "every supported project type".
- */
-export function recipeSupportsProjectType(recipe: RecipeConfig, projectType: ProjectType): boolean {
-  if (!isSupportedProjectType(projectType)) {
-    return false;
-  }
-  const profile = getRecipeProfile(recipe.id);
-  if (!profile) {
-    return false;
-  }
-  return !profile.projectTypes || profile.projectTypes.includes(projectType);
-}
-
-/**
- * Hard filter for a registered template. Only reads registry + profiles;
- * compatibility with a recipe/category delegates to `compat.ts`.
+ * Hard filter for a registered template. Compatibility with a recipe/category
+ * delegates to `compat.ts`.
  */
 export function matchesTemplateFilter(template: TemplateConfig, filter: InfoFilter): boolean {
   if (filter.ecosystem && getTemplateEcosystem(template) !== filter.ecosystem) {
@@ -201,17 +129,6 @@ export function matchesTemplateFilter(template: TemplateConfig, filter: InfoFilt
     return false;
   }
   if (filter.uiFramework && template.uiFramework !== filter.uiFramework) {
-    return false;
-  }
-  if (filter.capability && !templateProvidesCapability(template, filter.capability)) {
-    return false;
-  }
-
-  if (filter.projectType && !templateSupportsProjectType(template, filter.projectType)) {
-    return false;
-  }
-
-  if (filter.discovery && !getTemplateProfile(template.id)) {
     return false;
   }
 
@@ -234,7 +151,7 @@ export function matchesTemplateFilter(template: TemplateConfig, filter: InfoFilt
   return true;
 }
 
-/** Hard filter for a registered recipe; mirrors registry + Discovery profile metadata. */
+/** Hard filter for a registered recipe. */
 export function matchesRecipeFilter(recipe: RecipeConfig, filter: InfoFilter): boolean {
   if (filter.ecosystem && getRecipeEcosystem(recipe) !== filter.ecosystem) {
     return false;
@@ -255,23 +172,12 @@ export function matchesRecipeFilter(recipe: RecipeConfig, filter: InfoFilter): b
   ) {
     return false;
   }
-  if (filter.capability && !recipeProvidesCapability(recipe, filter.capability)) {
-    return false;
-  }
 
   if (filter.templateId) {
     const template = getTemplate(filter.templateId);
     if (!template || checkRecipeCompatibility(recipe, template)) {
       return false;
     }
-  }
-
-  if (filter.projectType && !recipeSupportsProjectType(recipe, filter.projectType)) {
-    return false;
-  }
-
-  if (filter.discovery && !getRecipeProfile(recipe.id)) {
-    return false;
   }
 
   return true;

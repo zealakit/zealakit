@@ -1,12 +1,23 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { PROJECT_MANIFEST_FILE, readProjectManifest } from "../project-manifest.js";
-import { getRecipe, getTemplate } from "../registry/index.js";
-import { listRecipeFiles } from "../scaffold/inventory.js";
-import { getManifestAdapter } from "../scaffold/manifest.js";
-import { KIT_VERSION } from "../scaffold/paths.js";
-import { validateAgentConfiguration } from "../scaffold/validate-output.js";
+import {
+  checkProjectStructure,
+  type CheckProjectOptions,
+  type ProjectCheckReport,
+} from "./check.js";
+
+export {
+  checkProjectStructure,
+  compareKitVersions,
+  type AppliedStructureFix,
+  type CheckCategory,
+  type CheckProjectOptions,
+  type CheckSummary,
+  type DiagnosticSeverity,
+  type ProjectCheckReport,
+  type StructureDiagnostic,
+} from "./check.js";
 
 export type ProjectCheckStatus = "ok" | "warn" | "fail" | "info";
 
@@ -25,201 +36,166 @@ export type ProjectReport = {
   checks: ProjectCheck[];
 };
 
-/** Compare `1.0.0-beta.4` style versions; negative when `a` is older than `b`. */
-export function compareKitVersions(a: string, b: string): number {
-  const parse = (version: string) => {
-    const [core = "", pre = ""] = version.split("-", 2);
-    const numbers = core.split(".").map((part) => Number.parseInt(part, 10) || 0);
-    const preParts = pre ? pre.split(".") : [];
-    return { numbers, preParts };
-  };
-  const left = parse(a);
-  const right = parse(b);
-  for (let i = 0; i < 3; i += 1) {
-    const diff = (left.numbers[i] ?? 0) - (right.numbers[i] ?? 0);
-    if (diff !== 0) return diff;
+/**
+ * Convert a structured `ProjectCheckReport` into the legacy `ProjectCheck[]` view
+ * used by `doctor` without duplicating any inspection logic.
+ */
+export function toLegacyProjectReport(
+  report: ProjectCheckReport,
+  options: { installCommand?: string } = {},
+): ProjectReport {
+  if (!report.isZealakitProject) {
+    return { dir: report.dir, isZealakitProject: false, checks: [] };
   }
-  // A release outranks any of its prereleases.
-  if (left.preParts.length === 0 && right.preParts.length === 0) return 0;
-  if (left.preParts.length === 0) return 1;
-  if (right.preParts.length === 0) return -1;
-  for (let i = 0; i < Math.max(left.preParts.length, right.preParts.length); i += 1) {
-    const x = left.preParts[i];
-    const y = right.preParts[i];
-    if (x === undefined) return -1;
-    if (y === undefined) return 1;
-    const nx = Number(x);
-    const ny = Number(y);
-    const diff = Number.isNaN(nx) || Number.isNaN(ny) ? x.localeCompare(y) : nx - ny;
-    if (diff !== 0) return diff;
+
+  const invalidManifest = report.diagnostics.find((d) => d.code === "MANIFEST_INVALID");
+  if (invalidManifest) {
+    return {
+      dir: report.dir,
+      isZealakitProject: true,
+      checks: [
+        {
+          id: "manifest",
+          status: "fail",
+          message: invalidManifest.message,
+          ...(invalidManifest.fixHint ? { fix: invalidManifest.fixHint } : {}),
+        },
+      ],
+    };
   }
-  return 0;
-}
 
-function envKeys(file: string): string[] {
-  return fs
-    .readFileSync(file, "utf-8")
-    .split(/\r?\n/)
-    .map((line) => /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(line)?.[1])
-    .filter((key): key is string => key !== undefined);
-}
-
-function tryAdapter(ecosystem: string) {
-  try {
-    return getManifestAdapter(ecosystem as never);
-  } catch {
-    return undefined;
-  }
-}
-
-export type CheckProjectOptions = {
-  /** Package manager used for the suggested install command. */
-  installCommand?: string;
-};
-
-/** Health checks for a generated project directory. Never throws. */
-export function checkProject(dir: string, options: CheckProjectOptions = {}): ProjectReport {
-  const root = path.resolve(dir);
   const checks: ProjectCheck[] = [];
-  const loaded = readProjectManifest(root);
-  if (!loaded) {
-    return { dir: root, isZealakitProject: false, checks };
-  }
-  if (!loaded.ok) {
-    checks.push({
-      id: "manifest",
-      status: "fail",
-      message: loaded.errors.join(" "),
-      fix: `Fix ${PROJECT_MANIFEST_FILE} (schema: schema/zealakit.schema.json).`,
-    });
-    return { dir: root, isZealakitProject: true, checks };
-  }
-  const { manifest } = loaded;
+  const manifest = report.manifest;
   checks.push({
     id: "manifest",
     status: "ok",
-    message: `${PROJECT_MANIFEST_FILE}: ${manifest.template} + ${manifest.recipes.length} recipe(s).`,
+    message: manifest
+      ? `zealakit.json: ${manifest.template} + ${manifest.recipes.length} recipe(s).`
+      : "zealakit.json parsed.",
   });
 
-  const cmp = compareKitVersions(manifest.kitVersion, KIT_VERSION);
+  const ahead = report.diagnostics.find((d) => d.code === "MANIFEST_KIT_VERSION_AHEAD");
   checks.push(
-    cmp > 0
+    ahead
       ? {
           id: "kit-version",
           status: "warn",
-          message: `Project was generated by zealakit ${manifest.kitVersion}, newer than the installed ${KIT_VERSION}.`,
-          fix: "npx zealakit@latest …",
+          message: ahead.message,
+          ...(ahead.fixHint ? { fix: ahead.fixHint } : {}),
         }
       : {
           id: "kit-version",
           status: "ok",
-          message: `Generated by zealakit ${manifest.kitVersion} (installed ${KIT_VERSION}).`,
+          message: manifest
+            ? `Generated by zealakit ${manifest.kitVersion}.`
+            : "Kit version compatible.",
         },
   );
 
-  const agentErrors: string[] = [];
-  validateAgentConfiguration(root, agentErrors);
-  checks.push(
-    agentErrors.length > 0
-      ? {
-          id: "agent-docs",
-          status: "fail",
-          message: agentErrors.join(" "),
-          fix: "ln -sfn .agents .cursor",
-        }
-      : { id: "agent-docs", status: "ok", message: "Agent docs layout is intact." },
-  );
+  const agentIssues = report.diagnostics.filter((d) => d.category === "agent-skills");
+  if (agentIssues.some((d) => d.severity === "error")) {
+    const firstFix = agentIssues.find((d) => d.fixHint)?.fixHint ?? "ln -sfn .agents .cursor";
+    checks.push({
+      id: "agent-docs",
+      status: "fail",
+      message: agentIssues.map((d) => d.message).join(" "),
+      fix: firstFix,
+    });
+  } else if (agentIssues.length > 0) {
+    const firstFix = agentIssues.find((d) => d.fixHint)?.fixHint;
+    checks.push({
+      id: "agent-docs",
+      status: "warn",
+      message: agentIssues.map((d) => d.message).join(" "),
+      ...(firstFix ? { fix: firstFix } : {}),
+    });
+  } else {
+    checks.push({ id: "agent-docs", status: "ok", message: "Agent docs layout is intact." });
+  }
 
-  const template = getTemplate(manifest.template);
-  if (!template) {
+  const layoutOrUnknown = report.diagnostics.filter(
+    (d) => d.category === "layout" || d.code === "MANIFEST_TEMPLATE_UNKNOWN",
+  );
+  if (layoutOrUnknown.length > 0) {
+    const hasError = layoutOrUnknown.some((d) => d.severity === "error");
     checks.push({
       id: "recipe-files",
-      status: "warn",
-      message: `Template '${manifest.template}' is not known to this zealakit version; recipe files were not checked.`,
+      status: hasError ? "fail" : "warn",
+      message: layoutOrUnknown
+        .map((d) => d.message)
+        .slice(0, 5)
+        .join(" "),
     });
   } else {
-    const missing: string[] = [];
-    for (const recipeId of manifest.recipes) {
-      if (!getRecipe(recipeId)) continue;
-      try {
-        for (const relative of listRecipeFiles(recipeId, template.id, template).keys()) {
-          if (relative.includes("/.gitkeep") || relative === ".gitkeep") continue;
-          if (
-            !fs.existsSync(path.join(root, relative)) &&
-            !fs.existsSync(path.join(root, relative.replace(/\/_gitignore$/, "/.gitignore")))
-          ) {
-            missing.push(`${recipeId}: ${relative}`);
-          }
-        }
-      } catch {
-        // A recipe without an overlay for this template contributes no files.
-      }
-    }
-    checks.push(
-      missing.length > 0
-        ? {
-            id: "recipe-files",
-            status: "warn",
-            message: `${missing.length} recipe file(s) missing (removed on purpose?): ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? ", …" : ""}`,
-          }
-        : { id: "recipe-files", status: "ok", message: "All recipe files are present." },
-    );
+    checks.push({ id: "recipe-files", status: "ok", message: "All recipe files are present." });
   }
 
-  const example = path.join(root, ".env.example");
-  if (fs.existsSync(example)) {
-    const env = path.join(root, ".env");
-    if (!fs.existsSync(env)) {
-      checks.push({
-        id: "env",
-        status: "warn",
-        message: ".env.example exists but .env does not.",
-        fix: "cp .env.example .env",
-      });
-    } else {
-      const have = new Set(envKeys(env));
-      const missing = envKeys(example).filter((key) => !have.has(key));
-      checks.push(
-        missing.length > 0
-          ? {
-              id: "env",
-              status: "warn",
-              message: `.env is missing: ${missing.join(", ")}.`,
-              fix: "Add the missing keys from .env.example.",
-            }
-          : { id: "env", status: "ok", message: ".env has every key from .env.example." },
-      );
-    }
+  const envIssues = report.diagnostics.filter((d) => d.category === "env");
+  const missingEnvFile = envIssues.find((d) => d.code === "ENV_FILE_MISSING");
+  const missingEnvKeys = envIssues.filter((d) => d.code === "ENV_KEY_MISSING");
+  if (missingEnvFile) {
+    checks.push({
+      id: "env",
+      status: "warn",
+      message: missingEnvFile.message,
+      fix: "cp .env.example .env",
+    });
+  } else if (missingEnvKeys.length > 0) {
+    const keyNames = missingEnvKeys.map((d) => {
+      const m = /'([^']+)'/.exec(d.message);
+      return m?.[1] ?? d.message;
+    });
+    checks.push({
+      id: "env",
+      status: "warn",
+      message: `.env is missing: ${keyNames.join(", ")}.`,
+      fix: "Add the missing keys from .env.example.",
+    });
+  } else if (fs.existsSync(path.join(report.dir, ".env.example"))) {
+    checks.push({ id: "env", status: "ok", message: ".env has every key from .env.example." });
   }
 
-  const adapterStatus = tryAdapter(manifest.ecosystem)?.dependencyStatus?.(root);
-  if (adapterStatus) {
+  const depIssues = report.diagnostics.filter((d) => d.category === "dependencies");
+  const manifestMissing = depIssues.find((d) => d.code === "DEP_MANIFEST_MISSING");
+  const depWarn = depIssues.filter(
+    (d) => d.code === "DEP_PACKAGE_MISSING" || d.code === "DEP_SCRIPT_MISSING",
+  );
+  const installMissing = depIssues.find((d) => d.code === "DEP_INSTALL_MISSING");
+  if (manifestMissing) {
     checks.push({
       id: "dependencies",
-      status: adapterStatus.ok ? "ok" : "info",
-      message: adapterStatus.message,
-      ...(adapterStatus.fix ? { fix: adapterStatus.fix } : {}),
+      status: "fail",
+      message: manifestMissing.message,
+      ...(manifestMissing.fixHint ? { fix: manifestMissing.fixHint } : {}),
     });
-  } else if (manifest.ecosystem === "go") {
-    const hasSum = fs.existsSync(path.join(root, "go.sum"));
-    checks.push(
-      hasSum
-        ? { id: "dependencies", status: "ok", message: "go.sum present." }
-        : { id: "dependencies", status: "info", message: "go.sum is missing.", fix: "go mod tidy" },
-    );
+  } else if (depWarn.length > 0) {
+    checks.push({
+      id: "dependencies",
+      status: "warn",
+      message: depWarn.map((d) => d.message).join(" "),
+      ...(depWarn[0]?.fixHint ? { fix: depWarn[0].fixHint } : {}),
+    });
+  } else if (installMissing) {
+    checks.push({
+      id: "dependencies",
+      status: "info",
+      message: installMissing.message,
+      fix: options.installCommand ?? installMissing.fixHint,
+    });
   } else {
-    const installed = fs.existsSync(path.join(root, "node_modules"));
-    checks.push(
-      installed
-        ? { id: "dependencies", status: "ok", message: "node_modules present." }
-        : {
-            id: "dependencies",
-            status: "info",
-            message: "node_modules is missing.",
-            fix: options.installCommand ?? "npm install",
-          },
-    );
+    const installedMsg =
+      manifest?.ecosystem === "go"
+        ? "go.sum present."
+        : manifest?.ecosystem === "python"
+          ? ".venv present."
+          : "node_modules present.";
+    checks.push({ id: "dependencies", status: "ok", message: installedMsg });
   }
 
-  return { dir: root, isZealakitProject: true, checks };
+  return { dir: report.dir, isZealakitProject: true, checks };
+}
+
+/** Health checks for a generated project directory. Never throws. */
+export function checkProject(dir: string, options: CheckProjectOptions = {}): ProjectReport {
+  return toLegacyProjectReport(checkProjectStructure(dir, { ...options, fix: false }), options);
 }

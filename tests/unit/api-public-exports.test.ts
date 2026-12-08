@@ -8,57 +8,65 @@ import {
   ScaffoldCommitError,
   ScaffoldValidationError,
   type Zealakit,
-  ZealakitApiError,
 } from "@zealakit/core";
 import * as ecosystemApi from "@zealakit/core/ecosystem";
 import { goEcosystem, registerGoEcosystem } from "@zealakit/ecosystem-go";
 import { nodeEcosystem, registerNodeEcosystem } from "@zealakit/ecosystem-node";
+import { pythonEcosystem, registerPythonEcosystem } from "@zealakit/ecosystem-python";
 
 describe("programmatic API public exports", () => {
   it("exposes the documented factory, classes, and registration handles", () => {
     assert.equal(typeof createZealakit, "function");
-    assert.equal(typeof ZealakitApiError, "function");
     assert.equal(typeof ScaffoldValidationError, "function");
     assert.equal(typeof ScaffoldCommitError, "function");
     assert.equal(typeof registerNodeEcosystem, "function");
     assert.equal(typeof registerGoEcosystem, "function");
+    assert.equal(typeof registerPythonEcosystem, "function");
 
     const node: EcosystemRegistration = nodeEcosystem;
     const go: EcosystemRegistration = goEcosystem;
+    const python: EcosystemRegistration = pythonEcosystem;
     assert.equal(node.id, "node");
     assert.equal(go.id, "go");
+    assert.equal(python.id, "python");
   });
 
-  it("creates a usable instance from public imports", async () => {
-    const zealakit: Zealakit = createZealakit({ ecosystems: [nodeEcosystem, goEcosystem] });
-    assert.deepEqual([...zealakit.ecosystems].sort(), ["go", "node"]);
+  it("creates a usable instance from public imports", () => {
+    const zealakit: Zealakit = createZealakit({
+      ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem],
+    });
+    assert.deepEqual([...zealakit.ecosystems].sort(), ["go", "node", "python"]);
     assert.equal(typeof zealakit.metadata.getTemplates, "function");
-    assert.equal(typeof zealakit.discovery.getQuestions, "function");
     assert.equal(typeof zealakit.scaffold.plan, "function");
     assert.equal(typeof zealakit.scaffold.create, "function");
-
-    const questions = await zealakit.discovery.getQuestions();
-    assert.equal(questions.question?.id, "projectType");
+    assert.equal(typeof zealakit.project.check, "function");
+    const nonProject = zealakit.project.check(process.cwd());
+    assert.equal(nonProject.schemaVersion, 1);
+    assert.equal(Array.isArray(nonProject.diagnostics), true);
+    assert.ok(zealakit.metadata.getTemplates().length > 0);
+    const pyPlan = zealakit.scaffold.plan({
+      projectName: "py-demo",
+      templateId: "fastapi-api",
+      recipeIds: ["sqlalchemy"],
+    });
+    assert.deepEqual(pyPlan.blockers, []);
   });
 
   it("locks the runtime surface of each entry point", () => {
     assert.deepEqual(Object.keys(publicApi).sort(), [
-      "DISCOVERY_API_ERROR_CODES",
-      "DISCOVERY_API_SCHEMA_VERSION",
-      "DISCOVERY_OPERATIONS",
       "ExitCode",
       "ScaffoldCommitError",
       "ScaffoldValidationError",
-      "ZealakitApiError",
+      "checkProjectStructure",
       "createZealakit",
       "formatDiagnostic",
-      "handleDiscoveryRequest",
     ]);
     assert.deepEqual(Object.keys(ecosystemApi).sort(), [
       "DOCS_CHECK_SCRIPT",
       "DOCS_PROFILE_FILE",
       "DOCS_SKILL_DIR",
       "adaptRunCommand",
+      "appendEnvSection",
       "assertStagingRealPath",
       "buildDocsProfile",
       "copyDocsChecker",
@@ -73,12 +81,18 @@ describe("programmatic API public exports", () => {
       "getTemplate",
       "getTemplateDevCommand",
       "getTemplateOverlayId",
+      "getToolchainDetector",
       "installCommand",
+      "isPackageManager",
       "registerRecipe",
       "registerTemplate",
+      "registerToolchainDetector",
+      "resolveExecutable",
       "resolveStagingPath",
+      "runProcess",
       "setManifestAdapter",
       "writeDocsProfile",
+      "writeStagedFile",
     ]);
   });
 });

@@ -50,7 +50,7 @@ export function checkRecipeCompatibility(
   if (overlay.kind === "missing") {
     return {
       code: "overlay",
-      message: `Recipe '${recipe.id}' has no overlay for template '${template.id}' (expected recipes/${recipe.id}/overlays/${overlay.overlayId}/). Available: ${overlay.available.join(", ") || "(none)"}.`,
+      message: `Recipe '${recipe.id}' has no overlay for template '${template.id}' (expected recipes/${recipe.path ?? recipe.id}/overlays/${overlay.overlayId}/). Available: ${overlay.available.join(", ") || "(none)"}.`,
     };
   }
 

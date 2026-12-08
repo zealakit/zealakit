@@ -1,6 +1,6 @@
 {
   "name": "zealakit",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-beta.7",
   "description": "Recipe-based scaffolding CLI for multi-ecosystem project templates",
   "type": "module",
   "main": "./dist/index.js",
@@ -9,12 +9,14 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "LICENSE",
     "README.md",
     "README_VI.md",
     "README_CN.md",
     "templates",
     "recipes",
+    "skills",
     "schema",
     "!README_DEV.md",
     "!recipes/tsconfig.json",
@@ -44,7 +46,7 @@
     "check:skills": "tsx scripts/sync-shared-skills.ts --check",
     "sync:skills": "tsx scripts/sync-shared-skills.ts",
     "docs:check": "node .agents/skills/repo-docs/check-docs.mjs",
-    "typecheck": "tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/ecosystem-node/tsconfig.json && tsc --noEmit -p packages/ecosystem-go/tsconfig.json && tsc --noEmit -p packages/ecosystem-python/tsconfig.json && tsc --noEmit -p apps/cli/tsconfig.json && tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p monitor/tsconfig.json",
+    "typecheck": "tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/ecosystem-node/tsconfig.json && tsc --noEmit -p packages/ecosystem-go/tsconfig.json && tsc --noEmit -p packages/ecosystem-python/tsconfig.json && tsc --noEmit -p apps/cli/tsconfig.json && tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/mcp/tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p monitor/tsconfig.json",
     "test": "tsx scripts/test.ts",
     "test:unit": "tsx scripts/test.ts --unit",
     "test:scaffold": "tsx scripts/test.ts --scaffold",
@@ -56,6 +58,10 @@
     "prepack": "tsx scripts/pack-dotfiles.ts add",
     "postpack": "tsx scripts/pack-dotfiles.ts remove",
     "prepublishOnly": "pnpm build",
+    "npm:publish:check": "tsx scripts/npm-publish.ts check",
+    "npm:publish:cli": "tsx scripts/npm-publish.ts cli",
+    "npm:publish:all": "tsx scripts/npm-publish.ts all",
+    "npm:publish:dry": "tsx scripts/npm-publish.ts all --dry-run",
     "release": "tsx scripts/publish.ts",
     "test:sandbox": "rm -rf .sandbox/*/ && mkdir -p .sandbox && cd .sandbox && tsx ../apps/cli/src/index.ts"
   },
@@ -66,12 +72,30 @@
   "keywords": [
     "cli",
     "scaffold",
+    "scaffolding",
+    "boilerplate",
+    "project-generator",
+    "recipes",
+    "ai-agents",
+    "mcp",
+    "vibe-coding",
+    "monorepo",
+    "polyrepo",
     "typescript",
     "vite",
     "react",
+    "vue",
+    "svelte",
     "next",
+    "nuxt",
+    "astro",
     "nestjs",
-    "hono"
+    "hono",
+    "golang",
+    "python",
+    "fastapi",
+    "ddd",
+    "clean-architecture"
   ],
   "license": "MIT",
   "repository": {
@@ -114,6 +138,5 @@
     },
     "./schema/*": "./schema/*",
     "./package.json": "./package.json"
-  },
-  "types": "./dist/types/apps/api/src/index.d.ts"
+  }
 }

@@ -18,7 +18,7 @@ description: >-
 4. Only `bootstrap/` builds concrete adapters (`container.py`).
 5. Routers stay thin: no business rules in `presentation/`.
 6. Define ports (`Protocol` / ABC) next to their consumer; implement them in `infrastructure/`.
-7. Inspect existing modules before adding new ones.
+7. Inspect `pyproject.toml`, `.env.example`, `src/app/bootstrap/`, and existing modules before adding new ones so you match live Python/dependency versions and model domain invariants first.
 
 ## Layout
 

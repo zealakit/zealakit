@@ -1,9 +1,4 @@
-import fs from "node:fs";
-import {
-  assertStagingRealPath,
-  type FinalizeContext,
-  resolveStagingPath,
-} from "@zealakit/core/ecosystem";
+import { type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
 import { defineRecipe } from "./define.js";
 
 const ORM_RECIPES = ["prisma", "drizzle-orm", "type-orm", "mikro-orm"];
@@ -48,14 +43,11 @@ export function hasOrmRecipe(recipeIds: readonly string[]): boolean {
 
 function finalizeCompose(targetDir: string, { config }: FinalizeContext): void {
   if (!hasOrmRecipe(config.recipeIds)) return;
-  const file = resolveStagingPath(targetDir, "compose.yaml");
-  if (fs.existsSync(file)) assertStagingRealPath(targetDir, file);
-  fs.writeFileSync(file, COMPOSE_WITH_DB, "utf-8");
+  writeStagedFile(targetDir, "compose.yaml", COMPOSE_WITH_DB);
 }
 
 export default defineRecipe({
   id: "docker",
-  discovery: { capabilities: [], projectTypes: ["server-api", "ui"] },
   name: "Docker",
   hint: "Multi-stage Dockerfile + compose (adds a db service with an ORM)",
   category: "infrastructure",

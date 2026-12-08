@@ -5,11 +5,12 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
+import { PassThrough } from "node:stream";
 import { after, describe, it } from "node:test";
 
 import { PACKAGE_ROOT } from "@zealakit/core/internal";
 
-import { createMcpServer, resolveInsideRoot } from "../../apps/mcp/src/server.js";
+import { createMcpServer, resolveInsideRoot, serveMcp } from "../../apps/mcp/src/server.js";
 import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
@@ -41,9 +42,10 @@ describe("MCP protocol", () => {
       id: 1,
       method: "initialize",
       params: { protocolVersion: "2025-03-26" },
-    })) as { result: { serverInfo: { name: string }; capabilities: object } };
+    })) as { result: { serverInfo: { name: string }; capabilities: object; instructions: string } };
     assert.equal(init.result.serverInfo.name, "zealakit");
     assert.ok("tools" in init.result.capabilities);
+    assert.equal(init.result.instructions.includes(server.root), false);
 
     const list = (await server.handle({ jsonrpc: "2.0", id: 2, method: "tools/list" })) as {
       result: { tools: Array<{ name: string; annotations: { readOnlyHint: boolean } }> };
@@ -52,10 +54,12 @@ describe("MCP protocol", () => {
     assert.deepEqual(names, [
       "list_templates",
       "list_recipes",
-      "recommend",
       "plan",
       "create",
+      "plan_stack",
+      "create_stack",
       "add",
+      "check",
       "doctor",
       "outdated",
     ]);
@@ -86,6 +90,14 @@ describe("MCP protocol", () => {
     assert.equal(unknown.error.code, -32601);
     const invalid = (await server.handle([])) as { error: { code: number } };
     assert.equal(invalid.error.code, -32600);
+    const badVersion = (await server.handle({ jsonrpc: "1.0", id: 10, method: "ping" })) as {
+      error: { code: number };
+    };
+    assert.equal(badVersion.error.code, -32600);
+    const badId = (await server.handle({ jsonrpc: "2.0", id: { bad: true }, method: "ping" })) as {
+      error: { code: number };
+    };
+    assert.equal(badId.error.code, -32600);
   });
 });
 
@@ -167,15 +179,149 @@ describe("MCP tools", () => {
     assert.equal((await call(server, "nope")).isError, true);
     assert.equal((await call(server, "doctor", { projectDir: "/etc" })).isError, true);
 
+    const planEscape = await call(server, "plan", {
+      projectName: "../../etc",
+      templateId: "vite-react",
+    });
+    assert.equal(planEscape.isError, true);
+    assert.match(planEscape.text, /outside the allowed root/);
+
+    assert.equal(resolveInsideRoot(root, "..foo"), path.join(root, "..foo"));
+    const dotDotFooPlan = await call(server, "plan", {
+      projectName: "..foo",
+      templateId: "vite-react",
+    });
+    assert.equal(dotDotFooPlan.isError, false);
+
+    assert.throws(
+      () => resolveInsideRoot(path.join(workRoot, "nonexistent-root"), "app"),
+      /does not exist/,
+    );
+
+    const stripped = await call(server, "list_templates", {
+      ecosystem: "go",
+      injectedExtraKey: "must-be-stripped",
+    });
+    assert.equal(stripped.isError, false);
+
     const outside = newRoot();
     fs.symlinkSync(outside, path.join(root, "link"));
     assert.throws(() => resolveInsideRoot(root, "link/app"), /resolves outside/);
   });
 
-  it("returns structured Discovery errors as tool errors", async () => {
-    const server = createMcpServer({ root: newRoot(), version: "t" });
-    const bad = await call(server, "recommend", { answers: { projectType: "nope" } });
-    assert.equal(bad.isError, true);
+  it("recovers stream queue after write failures and handles input errors", async () => {
+    const root = newRoot();
+    const input = new PassThrough();
+    const output = new PassThrough();
+    const written: string[] = [];
+    let writes = 0;
+    const origWrite = output.write.bind(output);
+    output.write = ((chunk: unknown, ...rest: unknown[]) => {
+      writes += 1;
+      if (writes === 1) throw new Error("Simulated EPIPE");
+      written.push(String(chunk));
+      return (origWrite as (...args: unknown[]) => boolean)(chunk, ...rest);
+    }) as typeof output.write;
+
+    const serving = serveMcp({ root, version: "t", input, output });
+    input.write(`${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping" })}\n`);
+    input.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "ping" })}\n`);
+    input.end();
+    await serving;
+
+    const responses = written
+      .join("")
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => JSON.parse(line));
+    assert.equal(responses.length, 1);
+    assert.equal(responses[0]?.id, 2);
+
+    const badInput = new PassThrough();
+    const badOutput = new PassThrough();
+    const failing = serveMcp({ root, version: "t", input: badInput, output: badOutput });
+    badInput.emit("error", new Error("stream read error"));
+    await failing;
+  });
+
+  it("check verifies compliance read-only and repairs safe drift with fix: true", async () => {
+    const root = newRoot();
+    const server = createMcpServer({ root, version: "t" });
+    await call(server, "create", {
+      projectName: "app",
+      templateId: "vite-react",
+      recipeIds: ["zustand"],
+      confirm: true,
+    });
+
+    fs.rmSync(path.join(root, "app", ".cursor"), { recursive: true, force: true });
+    const strictCheck = (await call(server, "check", { projectDir: "app", strict: true })).json();
+    assert.equal(strictCheck.schemaVersion, 1);
+    assert.equal(strictCheck.ok, false);
+    assert.ok(
+      strictCheck.diagnostics.some(
+        (d: { code: string }) => d.code === "AGENT_CURSOR_SYMLINK_INVALID",
+      ),
+    );
+
+    const fixed = (await call(server, "check", { projectDir: "app", fix: true })).json();
+    assert.equal(fixed.ok, true);
+    assert.ok(Array.isArray(fixed.appliedFixes));
+    assert.ok(fs.lstatSync(path.join(root, "app", ".cursor")).isSymbolicLink());
+  });
+
+  it("plans and creates cross-ecosystem polyrepo stacks via plan_stack and create_stack", async () => {
+    const root = newRoot();
+    const server = createMcpServer({ root, version: "0.0.0-test" });
+
+    const planned = await call(server, "plan_stack", {
+      projectName: "shop",
+      mode: "polyrepo",
+      members: [
+        { name: "web", templateId: "vite-react", recipeIds: ["zustand"] },
+        { name: "api", templateId: "gin-api", recipeIds: ["postgres"] },
+      ],
+    });
+    assert.equal(planned.isError, false, planned.text);
+    const planJson = planned.json();
+    assert.equal(planJson.ok, true);
+    assert.equal(planJson.mode, "polyrepo");
+    assert.equal(fs.existsSync(path.join(root, "shop-web")), false);
+
+    const escaped = await call(server, "plan_stack", {
+      projectName: "../outside",
+      mode: "polyrepo",
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "gin-api" },
+      ],
+    });
+    assert.equal(escaped.isError, true);
+
+    const unconfirmed = await call(server, "create_stack", {
+      projectName: "shop",
+      mode: "polyrepo",
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "gin-api" },
+      ],
+      confirm: false,
+    });
+    assert.equal(unconfirmed.isError, true);
+
+    const created = await call(server, "create_stack", {
+      projectName: "shop",
+      mode: "polyrepo",
+      members: [
+        { name: "web", templateId: "vite-react", recipeIds: ["zustand"] },
+        { name: "api", templateId: "gin-api", recipeIds: ["postgres"] },
+      ],
+      confirm: true,
+    });
+    assert.equal(created.isError, false, created.text);
+    assert.ok(fs.existsSync(path.join(root, "shop-web/contracts/README.md")));
+    assert.ok(fs.existsSync(path.join(root, "shop-api/contracts/openapi.yaml")));
   });
 });
 
@@ -213,6 +359,6 @@ describe("zealakit mcp over stdio", () => {
     assert.equal(messages.length, 3);
     assert.equal(messages.find((m) => m.id === 1)?.result.serverInfo.name, "zealakit");
     assert.equal(messages.find((m) => m.id === null)?.error.code, -32700);
-    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 8);
+    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 10);
   });
 });

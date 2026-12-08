@@ -4,12 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import {
-  createZealakit,
-  DISCOVERY_API_SCHEMA_VERSION,
-  handleDiscoveryRequest,
-  ScaffoldValidationError,
-} from "@zealakit/core";
+import { createZealakit, ScaffoldValidationError } from "@zealakit/core";
 import { nodeEcosystem } from "@zealakit/ecosystem-node";
 
 const zealakit = createZealakit({ ecosystems: [nodeEcosystem] });
@@ -39,37 +34,10 @@ describe("programmatic API — Node-only consumer", () => {
     const first = templates[0];
     assert.ok(first);
     first.compatibleRecipes.push("mutated");
-    first.discovery = undefined;
 
     const again = zealakit.metadata.getTemplates({ templateId: "vite-react" });
     assert.ok(again[0]);
     assert.ok(!again[0].compatibleRecipes.includes("mutated"));
-  });
-
-  it("matches the JSON Discovery contract", async () => {
-    const answers = {
-      projectType: "server-api" as const,
-      backendRuntime: "node" as const,
-      apiStorageNeed: "none" as const,
-    };
-    const questions = await zealakit.discovery.getQuestions({ answers: {} });
-    assert.equal(questions.question?.id, "projectType");
-
-    const recommendations = await zealakit.discovery.getRecommendations({ answers });
-    const json = await handleDiscoveryRequest({
-      schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-      operation: "recommendations",
-      answers,
-    });
-    assert.equal(json.ok, true);
-    if (!json.ok) return;
-    assert.deepEqual(recommendations, json.data);
-
-    const validation = await zealakit.discovery.validateSelection({
-      answers,
-      selection: { templateId: "nest", recipeIds: ["biome"] },
-    });
-    assert.equal(validation.valid, true);
   });
 
   it("plans without writing files", () => {
@@ -123,18 +91,5 @@ describe("programmatic API — Node-only consumer", () => {
       ScaffoldValidationError,
     );
     assert.equal(fs.readFileSync(path.join(cwd, "existing", "keep.txt"), "utf-8"), "user");
-  });
-
-  it("throws structured Discovery errors", async () => {
-    await assert.rejects(
-      () =>
-        zealakit.discovery.getRecommendations({
-          answers: { projectType: "nope" as never },
-        }),
-      (error: unknown) =>
-        error instanceof Error &&
-        "code" in error &&
-        (error as { code: string }).code === "INVALID_ANSWERS",
-    );
   });
 });

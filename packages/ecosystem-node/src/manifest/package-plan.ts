@@ -43,7 +43,7 @@ export function planPackageMerges(config: ScaffoldConfig): PackagePlan {
 
   for (const recipeId of config.recipeIds) {
     const recipe = getRecipe(recipeId);
-    if (recipe?.manifest.ecosystem !== "node") continue;
+    if (recipe?.manifest?.ecosystem !== "node") continue;
     const npm = recipe.manifest;
     mergeField("dependencies", conflicts, depOwners, dependencies, recipeId, npm.packages);
     mergeField(
@@ -71,6 +71,18 @@ export function planPackageMerges(config: ScaffoldConfig): PackagePlan {
       npm.overlayDevDependencies?.[overlayId],
     );
     mergeField("scripts", conflicts, scriptOwners, scripts, recipeId, npm.scripts);
+  }
+
+  for (const [pkg, devOwner] of devOwners) {
+    const depOwner = depOwners.get(pkg);
+    if (depOwner && depOwner.value !== devOwner.value) {
+      conflicts.push({
+        field: "dependencies",
+        key: pkg,
+        left: depOwner,
+        right: devOwner,
+      });
+    }
   }
 
   return {

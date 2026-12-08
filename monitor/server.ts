@@ -17,7 +17,7 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 import {
@@ -34,8 +34,28 @@ const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(moduleDir, "..");
 const HOST = "127.0.0.1";
 const PREFERRED_PORT = 4177;
+const MAX_JSON_BODY_BYTES = 1024 * 1024;
+const REGISTRY_CACHE_MAX = 500;
+const REGISTRY_CACHE_TTL_MS = 15 * 60 * 1000;
+const REGISTRY_FETCH_CONCURRENCY = 8;
+const REGISTRY_TIMEOUT_MS = 10_000;
+const STRICT_SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
+const NPM_PACKAGE_NAME = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 const INDEX_HTML = path.join(moduleDir, "index.html");
 const RECIPES_REGISTRY_DIR = "packages/ecosystem-node/src/registry/recipes";
+const HTML_CSP =
+  "default-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:";
+
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+    this.name = "HttpError";
+  }
+}
 
 /** Workspace folders scanned one level deep (explicit, never a recursive walk). */
 const WORKSPACE_DIRS = ["apps", "packages"] as const;
@@ -126,12 +146,47 @@ const DEP_TYPES: DepType[] = [
 /** Recipe modules only declare runtime + dev dependencies. */
 const RECIPE_DEP_TYPES: DepType[] = ["dependencies", "devDependencies"];
 
-const registryCache = new Map<
-  string,
-  { ok: true; info: RegistryInfo } | { ok: false; error: string }
->();
+type CachedRegistryEntry =
+  | {
+      ok: true;
+      cachedAt: number;
+      latest: string | null;
+      versions: string[];
+      deprecatedByVersion: Record<string, string | boolean>;
+      packageDeprecated: string | boolean;
+    }
+  | {
+      ok: false;
+      cachedAt: number;
+      error: string;
+    };
 
+const registryCache = new Map<string, CachedRegistryEntry>();
 let lastRegistryCheckAt: string | null = null;
+let mutationInFlight = false;
+
+function getCachedRegistry(name: string): CachedRegistryEntry | undefined {
+  const entry = registryCache.get(name);
+  if (!entry) return undefined;
+  if (Date.now() - entry.cachedAt > REGISTRY_CACHE_TTL_MS) {
+    registryCache.delete(name);
+    return undefined;
+  }
+  // Refresh LRU recency.
+  registryCache.delete(name);
+  registryCache.set(name, entry);
+  return entry;
+}
+
+function setCachedRegistry(name: string, entry: CachedRegistryEntry): void {
+  if (registryCache.has(name)) {
+    registryCache.delete(name);
+  } else if (registryCache.size >= REGISTRY_CACHE_MAX) {
+    const oldest = registryCache.keys().next().value;
+    if (oldest !== undefined) registryCache.delete(oldest);
+  }
+  registryCache.set(name, entry);
+}
 
 function sendJson(res: ServerResponse, status: number, body: unknown): void {
   const payload = JSON.stringify(body);
@@ -143,28 +198,74 @@ function sendJson(res: ServerResponse, status: number, body: unknown): void {
   res.end(payload);
 }
 
-function sendText(res: ServerResponse, status: number, body: string, contentType: string): void {
+function sendText(
+  res: ServerResponse,
+  status: number,
+  body: string,
+  contentType: string,
+  extraHeaders: Record<string, string> = {},
+): void {
   res.writeHead(status, {
     "Content-Type": contentType,
     "Cache-Control": "no-store",
     "Content-Length": Buffer.byteLength(body),
+    ...extraHeaders,
   });
   res.end(body);
 }
 
 async function readJsonBody(req: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];
+  let totalBytes = 0;
   for await (const chunk of req) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    totalBytes += buf.byteLength;
+    if (totalBytes > MAX_JSON_BODY_BYTES) {
+      throw new HttpError(413, `Request body exceeds maximum size (${MAX_JSON_BODY_BYTES} bytes).`);
+    }
+    chunks.push(buf);
   }
   const raw = Buffer.concat(chunks).toString("utf8").trim();
   if (!raw) return {};
-  return JSON.parse(raw) as unknown;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    throw new HttpError(400, "Invalid JSON request body");
+  }
 }
 
 function isLocalHost(req: IncomingMessage): boolean {
   const host = (req.headers.host ?? "").split(":")[0]?.toLowerCase();
   return host === "127.0.0.1" || host === "localhost";
+}
+
+export function isAllowedMutationRequest(req: IncomingMessage): boolean {
+  const origin = req.headers.origin;
+  if (origin !== undefined) {
+    try {
+      const parsed = new URL(origin);
+      const hostname = parsed.hostname.toLowerCase();
+      if (
+        (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
+        (hostname !== "127.0.0.1" && hostname !== "localhost")
+      ) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+  const fetchSite = req.headers["sec-fetch-site"];
+  if (typeof fetchSite === "string" && fetchSite !== "same-origin" && fetchSite !== "none") {
+    return false;
+  }
+  const contentType = req.headers["content-type"];
+  const mediaType =
+    typeof contentType === "string" ? contentType.toLowerCase().split(";")[0]?.trim() : undefined;
+  if (mediaType !== "application/json") {
+    return false;
+  }
+  return true;
 }
 
 function readManifestName(absolutePath: string, fallback: string): string {
@@ -281,21 +382,21 @@ function discoverManifests(): ManifestInfo[] {
   return manifests;
 }
 
-function assertApprovedManifest(manifestId: string): ManifestInfo {
-  const match = discoverManifests().find((item) => item.id === manifestId);
+function assertApprovedManifest(
+  manifestId: string,
+  discover: () => ManifestInfo[] = discoverManifests,
+): ManifestInfo {
+  const match = discover().find((item) => item.id === manifestId);
   if (!match) {
-    throw new Error(`Unknown or disallowed manifest id: ${manifestId}`);
+    throw new HttpError(400, `Unknown or disallowed manifest id: ${manifestId}`);
   }
   return match;
 }
 
-function parseSemVer(input: string): SemVer | null {
-  const token =
-    input
-      .trim()
-      .match(/v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/)?.[0]
-      ?.replace(/^v/, "") ?? "";
-  const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(token);
+export function parseSemVer(input: string): SemVer | null {
+  const match = /^(?:\^|~|>=|<=|>|<|=|v)?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(
+    input.trim(),
+  );
   if (!match) return null;
   return {
     major: Number(match[1]),
@@ -306,14 +407,37 @@ function parseSemVer(input: string): SemVer | null {
   };
 }
 
-function compareSemVer(a: SemVer, b: SemVer): number {
+export function isValidNpmPackageName(name: string): boolean {
+  return (
+    name.length > 0 &&
+    name.length <= 214 &&
+    !name.includes("..") &&
+    !name.includes("\\") &&
+    NPM_PACKAGE_NAME.test(name)
+  );
+}
+
+export function compareSemVer(a: SemVer, b: SemVer): number {
   if (a.major !== b.major) return a.major - b.major;
   if (a.minor !== b.minor) return a.minor - b.minor;
   if (a.patch !== b.patch) return a.patch - b.patch;
   if (a.prerelease === b.prerelease) return 0;
   if (a.prerelease === null) return 1;
   if (b.prerelease === null) return -1;
-  return a.prerelease.localeCompare(b.prerelease);
+  const partsA = a.prerelease.split(".");
+  const partsB = b.prerelease.split(".");
+  const len = Math.min(partsA.length, partsB.length);
+  for (let i = 0; i < len; i++) {
+    const pa = partsA[i] ?? "";
+    const pb = partsB[i] ?? "";
+    if (pa === pb) continue;
+    const aNum = /^\d+$/.test(pa);
+    const bNum = /^\d+$/.test(pb);
+    if (aNum && bNum) return Number(pa) - Number(pb);
+    if (aNum !== bNum) return aNum ? -1 : 1;
+    return pa < pb ? -1 : 1;
+  }
+  return partsA.length - partsB.length;
 }
 
 function maxStable(versions: string[], predicate?: (v: SemVer) => boolean): string | null {
@@ -373,14 +497,56 @@ function failedRegistryInfo(classification: UpdateClass, error: string): Registr
   };
 }
 
+export function computeRegistryInfoForDeclaration(
+  entry: Extract<CachedRegistryEntry, { ok: true }>,
+  declared: string,
+): RegistryInfo {
+  const { versions, latest, deprecatedByVersion, packageDeprecated } = entry;
+  const baseline = parseSemVer(declared);
+  const latestPatch = baseline
+    ? maxStable(versions, (v) => v.major === baseline.major && v.minor === baseline.minor)
+    : null;
+  const latestMinor = baseline ? maxStable(versions, (v) => v.major === baseline.major) : null;
+  const latestMajor = maxStable(versions);
+  const deprecated = (latest && deprecatedByVersion[latest]) || packageDeprecated || false;
+
+  const base: Omit<RegistryInfo, "classification" | "error"> = {
+    latest: latest ?? null,
+    latestPatch,
+    latestMinor,
+    latestMajor,
+    versions,
+    deprecated: deprecated === false ? false : deprecated,
+  };
+  return { ...base, classification: classify(declared, base) };
+}
+
+async function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = Array.from<R>({ length: items.length });
+  let nextIndex = 0;
+  async function runWorker(): Promise<void> {
+    while (nextIndex < items.length) {
+      const idx = nextIndex++;
+      results[idx] = await worker(items[idx] as T);
+    }
+  }
+  const workers = Array.from({ length: Math.min(limit, items.length) }, () => runWorker());
+  await Promise.all(workers);
+  return results;
+}
+
 async function fetchRegistry(dependency: string, declared: string): Promise<RegistryInfo> {
   if (isSkippableSpec(declared)) {
     return failedRegistryInfo("skipped", "Non-registry version specification");
   }
 
-  const cached = registryCache.get(dependency);
+  const cached = getCachedRegistry(dependency);
   if (cached?.ok) {
-    return { ...cached.info, classification: classify(declared, cached.info) };
+    return computeRegistryInfoForDeclaration(cached, declared);
   }
   if (cached && !cached.ok) {
     return failedRegistryInfo("registry-check-failed", cached.error);
@@ -394,10 +560,11 @@ async function fetchRegistry(dependency: string, declared: string): Promise<Regi
   try {
     const response = await fetch(`https://registry.npmjs.org/${encoded}`, {
       headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(REGISTRY_TIMEOUT_MS),
     });
     if (!response.ok) {
       const error = `Registry HTTP ${response.status} for ${dependency}`;
-      registryCache.set(dependency, { ok: false, error });
+      setCachedRegistry(dependency, { ok: false, cachedAt: Date.now(), error });
       return failedRegistryInfo("registry-check-failed", error);
     }
 
@@ -407,38 +574,37 @@ async function fetchRegistry(dependency: string, declared: string): Promise<Regi
       deprecated?: string;
     };
 
-    const versions = Object.keys(doc.versions ?? {}).filter((version) => {
-      const parsed = parseSemVer(version);
-      return Boolean(parsed && !parsed.prerelease);
-    });
-    const latest = doc["dist-tags"]?.latest ?? maxStable(versions);
-    const baseline = parseSemVer(declared);
-    const latestPatch = baseline
-      ? maxStable(versions, (v) => v.major === baseline.major && v.minor === baseline.minor)
-      : null;
-    const latestMinor = baseline ? maxStable(versions, (v) => v.major === baseline.major) : null;
-    const latestMajor = maxStable(versions);
-    const deprecated = (latest && doc.versions?.[latest]?.deprecated) || doc.deprecated || false;
-
-    const base: Omit<RegistryInfo, "classification" | "error"> = {
-      latest: latest ?? null,
-      latestPatch,
-      latestMinor,
-      latestMajor,
-      versions: versions.sort((a, b) => {
+    const versions = Object.keys(doc.versions ?? {})
+      .filter((version) => {
+        const parsed = parseSemVer(version);
+        return Boolean(parsed && !parsed.prerelease);
+      })
+      .sort((a, b) => {
         const pa = parseSemVer(a);
         const pb = parseSemVer(b);
         if (!pa || !pb) return a.localeCompare(b);
         return compareSemVer(pb, pa);
-      }),
-      deprecated: deprecated === false ? false : deprecated,
+      });
+    const latest = doc["dist-tags"]?.latest ?? maxStable(versions) ?? null;
+    const deprecatedByVersion: Record<string, string | boolean> = {};
+    for (const [ver, meta] of Object.entries(doc.versions ?? {})) {
+      if (meta?.deprecated) deprecatedByVersion[ver] = meta.deprecated;
+    }
+
+    const entry: Extract<CachedRegistryEntry, { ok: true }> = {
+      ok: true,
+      cachedAt: Date.now(),
+      latest,
+      versions,
+      deprecatedByVersion,
+      packageDeprecated: doc.deprecated || false,
     };
 
-    registryCache.set(dependency, { ok: true, info: { ...base, classification: "up-to-date" } });
-    return { ...base, classification: classify(declared, base) };
+    setCachedRegistry(dependency, entry);
+    return computeRegistryInfoForDeclaration(entry, declared);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    registryCache.set(dependency, { ok: false, error: message });
+    setCachedRegistry(dependency, { ok: false, cachedAt: Date.now(), error: message });
     return failedRegistryInfo("registry-check-failed", message);
   }
 }
@@ -654,13 +820,75 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** Strip line and block comments outside string literals, replacing them with spaces to keep offsets aligned. */
+function maskTsComments(source: string): string {
+  const chars = [...source];
+  let quote: '"' | "'" | "`" | null = null;
+  let escaped = false;
+  let inLine = false;
+  let inBlock = false;
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i] ?? "";
+    const next = chars[i + 1] ?? "";
+    if (inLine) {
+      if (ch === "\n") inLine = false;
+      else chars[i] = " ";
+      continue;
+    }
+    if (inBlock) {
+      if (ch === "*" && next === "/") {
+        chars[i] = " ";
+        chars[i + 1] = " ";
+        inBlock = false;
+        i++;
+      } else if (ch !== "\n") {
+        chars[i] = " ";
+      }
+      continue;
+    }
+    if (quote) {
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === "\\") {
+        escaped = true;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      chars[i] = " ";
+      chars[i + 1] = " ";
+      inLine = true;
+      i++;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      chars[i] = " ";
+      chars[i + 1] = " ";
+      inBlock = true;
+      i++;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === "`") {
+      quote = ch;
+    }
+  }
+  return chars.join("");
+}
+
 /** The object literal passed to `defineRecipe(` — the editable recipe block. */
-function findRecipeBlockRange(source: string, recipeId: string): { start: number; end: number } {
-  const callIndex = source.indexOf("defineRecipe({");
-  if (callIndex === -1) {
+export function findRecipeBlockRange(
+  source: string,
+  recipeId: string,
+): { start: number; end: number } {
+  const match = /\bdefineRecipe\s*\(\s*\{/.exec(maskTsComments(source));
+  if (!match) {
     throw new Error(`defineRecipe({ … }) not found in ${recipeRegistryFile(recipeId)}`);
   }
-  const openIndex = source.indexOf("{", callIndex);
+  const openIndex = source.indexOf("{", match.index);
   return { start: openIndex, end: findMatchingBrace(source, openIndex) };
 }
 
@@ -668,22 +896,24 @@ function findRecipeBlockRange(source: string, recipeId: string): { start: number
  * Locate the `{ … }` that holds one dependency bucket inside the recipe block.
  * Returns null when the recipe does not declare that bucket.
  */
-function findBucket(
+export function findBucket(
   recipeBlock: string,
   depType: DepType,
   overlay: string | null,
 ): { block: string; offset: number } | null {
+  const maskedBlock = maskTsComments(recipeBlock);
   if (overlay) {
     const field = depType === "dependencies" ? "overlayPackages" : "overlayDevDependencies";
-    const fieldMatch = new RegExp(`(?:^|\\n)\\s*${field}\\s*:\\s*\\{`).exec(recipeBlock);
+    const fieldMatch = new RegExp(`(?:^|\\n)\\s*${field}\\s*:\\s*\\{`).exec(maskedBlock);
     if (!fieldMatch) return null;
     const fieldOpen = recipeBlock.indexOf("{", fieldMatch.index);
     const fieldClose = findMatchingBrace(recipeBlock, fieldOpen);
     const fieldBlock = recipeBlock.slice(fieldOpen, fieldClose + 1);
+    const maskedField = maskTsComments(fieldBlock);
 
     const escapedOverlay = escapeRegExp(overlay);
     const overlayMatch = new RegExp(`\\n\\s*(["']?)${escapedOverlay}\\1\\s*:\\s*\\{`).exec(
-      fieldBlock,
+      maskedField,
     );
     if (!overlayMatch) return null;
     const overlayOpen = fieldBlock.indexOf("{", overlayMatch.index);
@@ -696,21 +926,22 @@ function findBucket(
 
   const field = depType === "dependencies" ? "packages" : "devDependencies";
   // Anchor to a line start so `packages` never matches `overlayPackages`.
-  const fieldMatch = new RegExp(`(?:^|\\n)\\s*${field}\\s*:\\s*\\{`).exec(recipeBlock);
+  const fieldMatch = new RegExp(`(?:^|\\n)\\s*${field}\\s*:\\s*\\{`).exec(maskedBlock);
   if (!fieldMatch) return null;
   const fieldOpen = recipeBlock.indexOf("{", fieldMatch.index);
   const fieldClose = findMatchingBrace(recipeBlock, fieldOpen);
   return { block: recipeBlock.slice(fieldOpen, fieldClose + 1), offset: fieldOpen };
 }
 
-/** `"name": "range"` / `'name': "range"` / `name: "range"` entries in one bucket. */
-function readBucketEntries(block: string): Record<string, string> {
+/** `"name": "range"` / `'name': 'range'` / `name: "range"` entries in one bucket, ignoring comments. */
+export function readBucketEntries(block: string): Record<string, string> {
   const entries: Record<string, string> = {};
+  const masked = maskTsComments(block);
   const pattern =
-    /(["'])((?:@[\w.-]+\/)?[\w.-]+)\1\s*:\s*"([^"]+)"|\b([A-Za-z_][\w-]*)\s*:\s*"([^"]+)"/g;
-  for (const match of block.matchAll(pattern)) {
-    const name = match[2] ?? match[4];
-    const version = match[3] ?? match[5];
+    /(["'])((?:@[\w.-]+\/)?[\w.-]+)\1\s*:\s*(["'])([^"'\\]+)\3|\b([A-Za-z_][\w-]*)\s*:\s*(["'])([^"'\\]+)\6/g;
+  for (const match of masked.matchAll(pattern)) {
+    const name = match[2] ?? match[5];
+    const version = match[4] ?? match[7];
     if (name && version) entries[name] = version;
   }
   return entries;
@@ -718,7 +949,7 @@ function readBucketEntries(block: string): Record<string, string> {
 
 function bucketVersionPattern(dependency: string): RegExp {
   const name = escapeRegExp(dependency);
-  return new RegExp(`((?:"${name}"|'${name}'|\\b${name})\\s*:\\s*")([^"]+)(")`);
+  return new RegExp(`((?:"${name}"|'${name}'|\\b${name})\\s*:\\s*)(["'])([^"'\\n]+)\\2`);
 }
 
 function recipeOverlayKeys(recipe: RecipeConfig | undefined, depType: DepType): string[] {
@@ -765,29 +996,37 @@ function rowId(
   return `${manifestId}::${depType}${overlay ? `@${overlay}` : ""}::${dependency}`;
 }
 
-function listDeclarations(): DeclaredDependency[] {
-  const manifests = discoverManifests();
+function listRecipeDeclarationsForManifest(manifest: ManifestInfo): DeclaredDependency[] {
+  const out: DeclaredDependency[] = [];
+  for (const item of listRecipeDeclarations(manifest)) {
+    out.push({
+      id: rowId(manifest.id, item.depType, item.overlay, item.dependency),
+      dependency: item.dependency,
+      manifestId: manifest.id,
+      packageName: manifest.name,
+      kind: manifest.kind,
+      depType: item.depType,
+      overlay: item.overlay,
+      declared: item.declared,
+      // Recipe versions are written into generated projects, not installed here.
+      resolved: null,
+      ecosystem: "node",
+      local: isSkippableSpec(item.declared),
+    });
+  }
+  return out;
+}
+
+function listDeclarations(
+  discover: () => ManifestInfo[] = discoverManifests,
+): DeclaredDependency[] {
+  const manifests = discover();
   const lockResolved = readResolvedFromLockfile();
   const rows: DeclaredDependency[] = [];
 
   for (const manifest of manifests) {
     if (manifest.kind === "recipe") {
-      for (const item of listRecipeDeclarations(manifest)) {
-        rows.push({
-          id: rowId(manifest.id, item.depType, item.overlay, item.dependency),
-          dependency: item.dependency,
-          manifestId: manifest.id,
-          packageName: manifest.name,
-          kind: manifest.kind,
-          depType: item.depType,
-          overlay: item.overlay,
-          declared: item.declared,
-          // Recipe versions are written into generated projects, not installed here.
-          resolved: null,
-          ecosystem: "node",
-          local: isSkippableSpec(item.declared),
-        });
-      }
+      rows.push(...listRecipeDeclarationsForManifest(manifest));
       continue;
     }
 
@@ -826,17 +1065,19 @@ async function buildDependencyRows(options?: { refresh?: boolean }): Promise<Dep
   }
   const declarations = listDeclarations();
 
-  // Warm cache once per unique dependency (using first declared sample).
+  // Warm cache once per unique dependency with bounded concurrency.
   const sampleDeclared = new Map<string, string>();
   for (const item of declarations) {
     if (!sampleDeclared.has(item.dependency)) {
       sampleDeclared.set(item.dependency, item.declared);
     }
   }
-  await Promise.all(
-    [...sampleDeclared].map(async ([name, declared]) => {
+  await mapWithConcurrency(
+    [...sampleDeclared],
+    REGISTRY_FETCH_CONCURRENCY,
+    async ([name, declared]) => {
       await fetchRegistry(name, declared);
-    }),
+    },
   );
 
   lastRegistryCheckAt = new Date().toISOString();
@@ -900,42 +1141,45 @@ function summarize(rows: DependencyRow[]) {
   };
 }
 
-function validateUpdateRequest(input: unknown): UpdateRequest {
+function validateUpdateRequest(
+  input: unknown,
+  discover: () => ManifestInfo[] = discoverManifests,
+): UpdateRequest {
   if (!input || typeof input !== "object") {
-    throw new Error("Invalid update payload");
+    throw new HttpError(400, "Invalid update payload");
   }
   const body = input as Record<string, unknown>;
   const { manifestId, dependency, depType, targetVersion, overlay } = body;
 
   if (typeof manifestId !== "string" || !manifestId) {
-    throw new Error("manifestId is required");
+    throw new HttpError(400, "manifestId is required");
   }
   if (typeof dependency !== "string" || !dependency) {
-    throw new Error("dependency is required");
+    throw new HttpError(400, "dependency is required");
   }
   if (!DEP_TYPES.includes(depType as DepType)) {
-    throw new Error("depType is invalid");
+    throw new HttpError(400, "depType is invalid");
   }
   if (
     overlay !== undefined &&
     overlay !== null &&
     (typeof overlay !== "string" || !/^[\w-]+$/.test(overlay))
   ) {
-    throw new Error("overlay is invalid");
+    throw new HttpError(400, "overlay is invalid");
   }
   if (typeof targetVersion !== "string" || !targetVersion.trim()) {
-    throw new Error("targetVersion is required");
+    throw new HttpError(400, "targetVersion is required");
   }
   if (targetVersion.includes("..") || targetVersion.includes("/") || /\s/.test(targetVersion)) {
-    throw new Error("targetVersion looks unsafe");
+    throw new HttpError(400, "targetVersion looks unsafe");
   }
 
-  const manifest = assertApprovedManifest(manifestId);
+  const manifest = assertApprovedManifest(manifestId, discover);
   if (manifest.kind === "recipe" && !RECIPE_DEP_TYPES.includes(depType as DepType)) {
-    throw new Error("Recipe modules only declare dependencies and devDependencies");
+    throw new HttpError(400, "Recipe modules only declare dependencies and devDependencies");
   }
   if (manifest.kind !== "recipe" && overlay) {
-    throw new Error("overlay is only valid for recipe manifests");
+    throw new HttpError(400, "overlay is only valid for recipe manifests");
   }
 
   return {
@@ -955,37 +1199,50 @@ type UpdateResult = {
   lockfileSynced: boolean;
 };
 
+type AppliedUpdateResult = UpdateResult & {
+  manifestKind: ManifestKind;
+  manifestPath?: string;
+  originalContent?: string;
+};
+
 async function applyRecipeUpdate(
   manifest: ManifestInfo,
   request: UpdateRequest,
   options: { dryRun: boolean },
-): Promise<UpdateResult> {
+): Promise<AppliedUpdateResult> {
   const source = await fsp.readFile(manifest.absolutePath, "utf8");
   const { start, end } = findRecipeBlockRange(source, manifest.recipeId ?? manifest.id);
   const recipeBlock = source.slice(start, end + 1);
   const bucket = findBucket(recipeBlock, request.depType, request.overlay);
   const where = `${request.depType}${request.overlay ? ` (overlay ${request.overlay})` : ""}`;
   if (!bucket) {
-    throw new Error(`${where} not declared in ${manifest.relativePath}`);
+    throw new HttpError(400, `${where} not declared in ${manifest.relativePath}`);
   }
   const pattern = bucketVersionPattern(request.dependency);
-  const match = pattern.exec(bucket.block);
-  if (!match) {
-    throw new Error(`${request.dependency} not found in ${where} of ${manifest.relativePath}`);
+  const match = pattern.exec(maskTsComments(bucket.block));
+  if (!match || match.index === undefined) {
+    throw new HttpError(
+      400,
+      `${request.dependency} not found in ${where} of ${manifest.relativePath}`,
+    );
   }
 
-  const from = match[2] ?? "";
-  const exact = request.targetVersion;
-  if (!parseSemVer(exact)) {
-    throw new Error(`Invalid target version: ${exact}`);
+  const prefixLen = match[1]?.length ?? 0;
+  const quote = match[2] ?? '"';
+  const from = match[3] ?? "";
+  const exact = request.targetVersion.trim();
+  if (!STRICT_SEMVER.test(exact)) {
+    throw new HttpError(400, `Invalid target version: ${exact}`);
   }
   const to = request.preserveRange ? preserveRange(from, exact) : exact;
 
   if (options.dryRun || from === to) {
-    return { dryRun: options.dryRun, from, to, lockfileSynced: false };
+    return { dryRun: options.dryRun, from, to, lockfileSynced: false, manifestKind: "recipe" };
   }
 
-  const updatedBucket = bucket.block.replace(pattern, `$1${to}$3`);
+  const valueStart = match.index + prefixLen + quote.length;
+  const valueEnd = valueStart + from.length;
+  const updatedBucket = bucket.block.slice(0, valueStart) + to + bucket.block.slice(valueEnd);
   const updatedRecipe =
     recipeBlock.slice(0, bucket.offset) +
     updatedBucket +
@@ -996,14 +1253,22 @@ async function applyRecipeUpdate(
     "utf8",
   );
   // Recipe versions are scaffold-time data: nothing in this workspace installs them.
-  return { dryRun: false, from, to, lockfileSynced: false };
+  return {
+    dryRun: false,
+    from,
+    to,
+    lockfileSynced: false,
+    manifestKind: "recipe",
+    manifestPath: manifest.absolutePath,
+    originalContent: source,
+  };
 }
 
 async function applyUpdate(
   request: UpdateRequest,
-  options: { dryRun: boolean },
-): Promise<UpdateResult> {
-  const manifest = assertApprovedManifest(request.manifestId);
+  options: { dryRun: boolean; skipInstall?: boolean; discover?: () => ManifestInfo[] },
+): Promise<AppliedUpdateResult> {
+  const manifest = assertApprovedManifest(request.manifestId, options.discover);
   if (manifest.kind === "recipe") {
     return applyRecipeUpdate(manifest, request, options);
   }
@@ -1012,35 +1277,50 @@ async function applyUpdate(
   const json = JSON.parse(original) as Record<string, Record<string, string> | undefined>;
   const block = json[request.depType];
   if (!block || !(request.dependency in block)) {
-    throw new Error(`${request.dependency} not found in ${request.depType} of ${manifest.id}`);
+    throw new HttpError(
+      400,
+      `${request.dependency} not found in ${request.depType} of ${manifest.id}`,
+    );
   }
 
   const from = block[request.dependency] ?? "";
-  const exact = request.targetVersion;
-  if (!parseSemVer(exact)) {
-    throw new Error(`Invalid target version: ${exact}`);
+  const exact = request.targetVersion.trim();
+  if (!STRICT_SEMVER.test(exact)) {
+    throw new HttpError(400, `Invalid target version: ${exact}`);
   }
   const to = request.preserveRange ? preserveRange(from, exact) : exact;
 
   if (options.dryRun) {
-    return { dryRun: true, from, to, lockfileSynced: false };
+    return { dryRun: true, from, to, lockfileSynced: false, manifestKind: manifest.kind };
   }
   if (from === to) {
-    return { dryRun: false, from, to, lockfileSynced: false };
+    return { dryRun: false, from, to, lockfileSynced: false, manifestKind: manifest.kind };
   }
 
   block[request.dependency] = to;
   await fsp.writeFile(manifest.absolutePath, `${JSON.stringify(json, null, 2)}\n`, "utf8");
 
+  if (options.skipInstall) {
+    return {
+      dryRun: false,
+      from,
+      to,
+      lockfileSynced: false,
+      manifestKind: manifest.kind,
+      manifestPath: manifest.absolutePath,
+      originalContent: original,
+    };
+  }
+
   try {
     // Root, apps/*, packages/*, and templates/node/* are workspace importers:
     // refresh the lockfile from manifests without upgrading unrelated ranges.
-    await execFileAsync("pnpm", ["install"], {
+    await execFileAsync("pnpm", ["install", "--ignore-scripts"], {
       cwd: ROOT,
       timeout: 300_000,
       maxBuffer: 20 * 1024 * 1024,
     });
-    return { dryRun: false, from, to, lockfileSynced: true };
+    return { dryRun: false, from, to, lockfileSynced: true, manifestKind: manifest.kind };
   } catch (error) {
     await fsp.writeFile(manifest.absolutePath, original, "utf8");
     throw new Error(
@@ -1052,8 +1332,126 @@ async function applyUpdate(
   }
 }
 
-function findDeclaration(request: UpdateRequest): DeclaredDependency | undefined {
-  return listDeclarations().find(
+export async function executeBulkUpdates(
+  updates: unknown[],
+  options: {
+    dryRun: boolean;
+    discover?: () => ManifestInfo[];
+    runInstall?: () => Promise<void>;
+  },
+): Promise<Array<UpdateRequest & UpdateResult>> {
+  const discover = options.discover ?? discoverManifests;
+  const runInstall =
+    options.runInstall ??
+    (async () => {
+      await execFileAsync("pnpm", ["install", "--ignore-scripts"], {
+        cwd: ROOT,
+        timeout: 300_000,
+        maxBuffer: 20 * 1024 * 1024,
+      });
+    });
+
+  const results: Array<UpdateRequest & UpdateResult & { manifestKind: ManifestKind }> = [];
+  const modifiedBackups: Array<{ path: string; originalContent: string }> = [];
+  const seenBackupPaths = new Set<string>();
+  let hasPackageJsonChanges = false;
+
+  const restoreAll = async () => {
+    for (let i = modifiedBackups.length - 1; i >= 0; i--) {
+      const backup = modifiedBackups[i];
+      if (!backup) continue;
+      try {
+        await fsp.writeFile(backup.path, backup.originalContent, "utf8");
+      } catch {
+        // Best-effort restore of remaining backups.
+      }
+    }
+  };
+
+  try {
+    for (const item of updates) {
+      const request = validateUpdateRequest(item, discover);
+      assertMajorAllowed(
+        request,
+        Boolean(
+          item &&
+          typeof item === "object" &&
+          (item as { allowMajor?: boolean }).allowMajor === true,
+        ),
+        discover,
+      );
+      const { manifestPath, originalContent, manifestKind, ...resItem } = await applyUpdate(
+        request,
+        {
+          dryRun: options.dryRun,
+          skipInstall: true,
+          discover,
+        },
+      );
+      if (manifestPath && originalContent !== undefined) {
+        if (!seenBackupPaths.has(manifestPath)) {
+          seenBackupPaths.add(manifestPath);
+          modifiedBackups.push({ path: manifestPath, originalContent });
+        }
+        if (manifestKind !== "recipe") {
+          hasPackageJsonChanges = true;
+        }
+      }
+      results.push({ ...request, ...resItem, manifestKind });
+    }
+  } catch (error) {
+    if (!options.dryRun && modifiedBackups.length > 0) {
+      await restoreAll();
+    }
+    throw error;
+  }
+
+  if (!options.dryRun && hasPackageJsonChanges) {
+    try {
+      await runInstall();
+      for (const entry of results) {
+        if (entry.manifestKind !== "recipe" && !entry.dryRun && entry.from !== entry.to) {
+          entry.lockfileSynced = true;
+        }
+      }
+    } catch (error) {
+      await restoreAll();
+      throw new Error(
+        `Package manager bulk update failed; restored modified manifests. ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        { cause: error },
+      );
+    }
+  }
+
+  return results.map(({ manifestKind: _kind, ...rest }) => rest);
+}
+
+function assertMajorAllowed(
+  request: UpdateRequest,
+  allowMajor: boolean,
+  discover: () => ManifestInfo[] = discoverManifests,
+): void {
+  const current = findDeclaration(request, discover);
+  if (!current) {
+    throw new HttpError(400, `Declaration not found for ${request.dependency}`);
+  }
+  const currentParsed = parseSemVer(current.declared);
+  const targetParsed = parseSemVer(request.targetVersion);
+  if (currentParsed && targetParsed && targetParsed.major > currentParsed.major && !allowMajor) {
+    throw new HttpError(
+      400,
+      `Refusing major upgrade for ${request.dependency} (${currentParsed.raw} → ${targetParsed.raw}) without allowMajor`,
+    );
+  }
+}
+
+function findDeclaration(
+  request: UpdateRequest,
+  discover: () => ManifestInfo[] = discoverManifests,
+): DeclaredDependency | undefined {
+  return listDeclarations(discover).find(
     (row) =>
       row.manifestId === request.manifestId &&
       row.dependency === request.dependency &&
@@ -1094,6 +1492,9 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
   }
 
   if (method === "POST" && pathname === "/api/refresh") {
+    if (!isAllowedMutationRequest(req)) {
+      throw new HttpError(403, "Forbidden cross-origin or non-JSON mutation request");
+    }
     registryCache.clear();
     const rows = await buildDependencyRows({ refresh: true });
     sendJson(res, 200, { dependencies: rows, summary: summarize(rows), lastRegistryCheckAt });
@@ -1102,9 +1503,8 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
 
   if (method === "GET" && pathname === "/api/versions") {
     const name = url.searchParams.get("name");
-    if (!name) {
-      sendJson(res, 400, { error: "name query param is required" });
-      return;
+    if (!name || !isValidNpmPackageName(name)) {
+      throw new HttpError(400, "name query param must be a valid npm package name");
     }
     const sample = listDeclarations().find((item) => item.dependency === name)?.declared ?? "0.0.0";
     const info = await fetchRegistry(name, sample);
@@ -1113,65 +1513,70 @@ async function handleApi(req: IncomingMessage, res: ServerResponse, url: URL): P
   }
 
   if (method === "POST" && pathname === "/api/update") {
-    const body = await readJsonBody(req);
-    const dryRun =
-      Boolean((body as { dryRun?: boolean }).dryRun) || url.searchParams.get("dryRun") === "1";
-    const request = validateUpdateRequest(body);
-    const result = await applyUpdate(request, { dryRun });
-    sendJson(res, 200, { ok: true, ...request, ...result });
-    return;
+    if (!isAllowedMutationRequest(req)) {
+      throw new HttpError(403, "Forbidden cross-origin or non-JSON mutation request");
+    }
+    if (mutationInFlight) {
+      throw new HttpError(409, "Another dependency update is already in progress");
+    }
+    mutationInFlight = true;
+    try {
+      const body = await readJsonBody(req);
+      const dryRun =
+        Boolean((body as { dryRun?: boolean }).dryRun) || url.searchParams.get("dryRun") === "1";
+      const request = validateUpdateRequest(body);
+      assertMajorAllowed(request, (body as { allowMajor?: boolean }).allowMajor === true);
+      const {
+        manifestKind: _kind,
+        manifestPath: _path,
+        originalContent: _orig,
+        ...result
+      } = await applyUpdate(request, { dryRun });
+      sendJson(res, 200, { ok: true, ...request, ...result });
+      return;
+    } finally {
+      mutationInFlight = false;
+    }
   }
 
   if (method === "POST" && pathname === "/api/update-bulk") {
-    const body = (await readJsonBody(req)) as { dryRun?: boolean; updates?: unknown[] };
-    const dryRun = Boolean(body.dryRun);
-    if (!Array.isArray(body.updates) || body.updates.length === 0) {
-      sendJson(res, 400, { error: "updates array is required" });
+    if (!isAllowedMutationRequest(req)) {
+      throw new HttpError(403, "Forbidden cross-origin or non-JSON mutation request");
+    }
+    if (mutationInFlight) {
+      throw new HttpError(409, "Another dependency update is already in progress");
+    }
+    mutationInFlight = true;
+    try {
+      const body = (await readJsonBody(req)) as { dryRun?: boolean; updates?: unknown[] };
+      const dryRun = Boolean(body.dryRun);
+      if (!Array.isArray(body.updates) || body.updates.length === 0) {
+        throw new HttpError(400, "updates array is required");
+      }
+      const results = await executeBulkUpdates(body.updates, { dryRun });
+      sendJson(res, 200, { ok: true, dryRun, results });
       return;
+    } finally {
+      mutationInFlight = false;
     }
-
-    const results = [];
-    for (const item of body.updates) {
-      const request = validateUpdateRequest(item);
-      // Refuse silent major upgrades unless target is explicit exact chosen by client.
-      const current = findDeclaration(request);
-      if (!current) {
-        throw new Error(`Declaration not found for ${request.dependency}`);
-      }
-      const currentParsed = parseSemVer(current.declared);
-      const targetParsed = parseSemVer(request.targetVersion);
-      if (
-        currentParsed &&
-        targetParsed &&
-        targetParsed.major > currentParsed.major &&
-        (item as { allowMajor?: boolean }).allowMajor !== true
-      ) {
-        throw new Error(
-          `Refusing major upgrade for ${request.dependency} (${currentParsed.raw} → ${targetParsed.raw}) without allowMajor`,
-        );
-      }
-      results.push({ ...request, ...(await applyUpdate(request, { dryRun })) });
-    }
-
-    sendJson(res, 200, { ok: true, dryRun, results });
-    return;
   }
 
   sendJson(res, 404, { error: `Unknown API route: ${pathname}` });
 }
 
-async function requestListener(req: IncomingMessage, res: ServerResponse): Promise<void> {
+export async function requestListener(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
     if (!isLocalHost(req)) {
-      sendJson(res, 403, { error: "Host not allowed" });
-      return;
+      throw new HttpError(403, "Host not allowed");
     }
 
     const url = new URL(req.url ?? "/", `http://${HOST}`);
 
     if ((req.method ?? "GET") === "GET" && url.pathname === "/") {
       const html = await fsp.readFile(INDEX_HTML, "utf8");
-      sendText(res, 200, html, "text/html; charset=utf-8");
+      sendText(res, 200, html, "text/html; charset=utf-8", {
+        "Content-Security-Policy": HTML_CSP,
+      });
       return;
     }
 
@@ -1182,7 +1587,8 @@ async function requestListener(req: IncomingMessage, res: ServerResponse): Promi
 
     sendJson(res, 404, { error: "Not found" });
   } catch (error) {
-    sendJson(res, 500, { error: error instanceof Error ? error.message : String(error) });
+    const status = error instanceof HttpError ? error.status : 500;
+    sendJson(res, status, { error: error instanceof Error ? error.message : String(error) });
   }
 }
 
@@ -1208,4 +1614,6 @@ function listen(port: number): void {
   });
 }
 
-listen(PREFERRED_PORT);
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  listen(PREFERRED_PORT);
+}

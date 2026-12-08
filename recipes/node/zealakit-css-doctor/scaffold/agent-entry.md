@@ -1,0 +1,1 @@
+- **Zealakit CSS Doctor:** [.agents/skills/zealakit-css-doctor/SKILL.md](.agents/skills/zealakit-css-doctor/SKILL.md) — CSS static diagnostics (`css:check`), health score, and build-time splitting adapters

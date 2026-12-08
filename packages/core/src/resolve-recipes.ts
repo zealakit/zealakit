@@ -38,7 +38,6 @@ export function resolveRecipeDependencies(
   const visited = new Set<string>();
   const stack: string[] = [];
   const ordered: string[] = [];
-  const requiredBy = new Map<string, string>();
 
   function visit(id: string, from: string | undefined): RecipeResolveError | undefined {
     const recipe = lookup(id);
@@ -56,9 +55,6 @@ export function resolveRecipeDependencies(
     visiting.add(id);
     stack.push(id);
     for (const dep of recipe.dependsOn ?? []) {
-      if (!requiredBy.has(dep) && !selected.includes(dep)) {
-        requiredBy.set(dep, id);
-      }
       const error = visit(dep, id);
       if (error) {
         return error;

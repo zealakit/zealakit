@@ -21,10 +21,14 @@ const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
 const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
 const FIXTURES = path.join(PACKAGE_ROOT, "tests/fixtures/help");
+// Use a fixed short config dir so Commander wraps help text identically on macOS, Linux, and Windows.
+const CONTRACT_CONFIG_DIR = "/tmp/zk-cfg";
+const CONTRACT_USER_CONFIG_FILE = path.join(CONTRACT_CONFIG_DIR, "config.json");
 
 const COMMANDS: Array<[string, string[]]> = [
   ["root", []],
   ["create", ["create"]],
+  ["check", ["check"]],
   ["add", ["add"]],
   ["info", ["info"]],
   ["doctor", ["doctor"]],
@@ -32,9 +36,8 @@ const COMMANDS: Array<[string, string[]]> = [
   ["mcp", ["mcp"]],
   ["recipe", ["recipe"]],
   ["recipe-init", ["recipe", "init"]],
-  ["preset", ["preset"]],
-  ["preset-save", ["preset", "save"]],
-  ["discovery", ["discovery"]],
+  ["skill", ["skill"]],
+  ["skill-install", ["skill", "install"]],
 ];
 
 function help(args: string[]): string {
@@ -43,12 +46,15 @@ function help(args: string[]): string {
     ["--import", TSX_LOADER, CLI_ENTRY, ...args, "--help"],
     {
       encoding: "utf-8",
-      env: { ...noColorEnv(), COLUMNS: "100" },
+      env: {
+        ...noColorEnv({ ZEALAKIT_CONFIG_DIR: CONTRACT_CONFIG_DIR }),
+        COLUMNS: "100",
+      },
       timeout: 60_000,
     },
   );
   assert.equal(result.status, 0, result.stderr);
-  return result.stdout;
+  return result.stdout.split(CONTRACT_USER_CONFIG_FILE).join("~/.config/zealakit/config.json");
 }
 
 describe("CLI help snapshots", () => {

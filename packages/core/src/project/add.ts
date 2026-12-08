@@ -11,10 +11,10 @@ import {
 } from "../project-manifest.js";
 import { getRecipe } from "../registry/index.js";
 import { getRecipeAgentEntry, insertAgentEntry } from "../scaffold/agent-docs.js";
-import { type StagedProject, stagePlan } from "../scaffold/index.js";
+import { stagePlan } from "../scaffold/index.js";
 import { walkFiles } from "../scaffold/inventory.js";
 import { getManifestAdapter } from "../scaffold/manifest.js";
-import { KIT_VERSION } from "../scaffold/paths.js";
+import { assertPathSegmentsSafe, isPathInsideRoot, KIT_VERSION } from "../scaffold/paths.js";
 import { buildScaffoldPlan, planIsReady } from "../scaffold/plan.js";
 import type { EcosystemId, ScaffoldConfig } from "../types.js";
 import { unifiedDiff } from "./diff.js";
@@ -35,7 +35,7 @@ export type FileChange = {
 
 export type AddPlan = {
   projectDir: string;
-  manifest: ProjectManifest;
+  manifest: ProjectManifest | undefined;
   /** Config the project would have after `add` (resolved apply order). */
   config: ScaffoldConfig;
   /** Recipes actually being added (requested, not yet applied). */
@@ -64,6 +64,15 @@ export function inferProjectName(projectDir: string, ecosystem: EcosystemId): st
       const module = /^module\s+(\S+)/m.exec(goMod)?.[1];
       if (module)
         return module.startsWith("example.com/") ? module.slice("example.com/".length) : module;
+    } else if (ecosystem === "python") {
+      const pyproject = fs.readFileSync(path.join(projectDir, "pyproject.toml"), "utf-8");
+      const projectSection =
+        /^\s*\[\s*project\s*\][^\r\n]*\r?\n([\s\S]*?)(?=^\s*\[|(?![\s\S]))/m.exec(pyproject)?.[1];
+      const name = projectSection
+        ? /^\s*name\s*=\s*(?:"([^"]+)"|'([^']+)')/m.exec(projectSection)
+        : null;
+      const value = name?.[1] ?? name?.[2];
+      if (value) return value;
     } else {
       const pkg = JSON.parse(fs.readFileSync(path.join(projectDir, "package.json"), "utf-8")) as {
         name?: unknown;
@@ -119,13 +128,27 @@ function mergePackageJson(
     return undefined;
   }
   for (const section of PACKAGE_SECTIONS) {
-    const next = (newJson[section] ?? {}) as Record<string, string>;
-    const prev = (oldJson[section] ?? {}) as Record<string, string>;
-    const target = { ...((project[section] ?? {}) as Record<string, string>) };
-    for (const [key, value] of Object.entries(next)) {
-      if (prev[key] !== value) {
-        target[key] = value;
-        packageChanges[section].push(key);
+    const next = (Object.hasOwn(newJson, section) ? newJson[section] : undefined) as
+      | Record<string, string>
+      | undefined;
+    const prev = (Object.hasOwn(oldJson, section) ? oldJson[section] : undefined) as
+      | Record<string, string>
+      | undefined;
+    const existingSection = (Object.hasOwn(project, section) ? project[section] : undefined) as
+      | Record<string, string>
+      | undefined;
+    const target: Record<string, string> = Object.assign(
+      Object.create(null) as Record<string, string>,
+      existingSection ?? {},
+    );
+    if (next) {
+      for (const [key, value] of Object.entries(next)) {
+        if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
+        const prevValue = prev && Object.hasOwn(prev, key) ? prev[key] : undefined;
+        if (prevValue !== value) {
+          target[key] = value;
+          packageChanges[section].push(key);
+        }
       }
     }
     if (Object.keys(target).length > 0) project[section] = target;
@@ -142,21 +165,13 @@ function appendMerge(current: Buffer, before: Buffer, after: Buffer, relative: s
     .toString("utf-8")
     .split("\n")
     .filter((line) => !had.has(line) && !present.has(line));
+  while (added.length > 0 && added[0] === "") added.shift();
+  while (added.length > 0 && added[added.length - 1] === "") added.pop();
   if (added.length === 0) return current;
   // go.sum is a flat list; everything else gets a blank-line separated block.
   const separator = relative === "go.sum" ? "\n" : "\n\n";
-  return Buffer.from(
-    `${existing.trimEnd()}${separator}${added.filter((l) => l !== "").join("\n")}\n`,
-    "utf-8",
-  );
-}
-
-function stage(config: ScaffoldConfig): { staged: StagedProject; blockers: string[] } {
-  const plan = buildScaffoldPlan(config, os.tmpdir(), { manifest: false });
-  if (!planIsReady(plan)) {
-    return { staged: { dir: "", dispose: () => {} }, blockers: plan.blockers };
-  }
-  return { staged: stagePlan(plan), blockers: [] };
+  const prefix = existing.trimEnd();
+  return Buffer.from(`${prefix ? `${prefix}${separator}` : ""}${added.join("\n")}\n`, "utf-8");
 }
 
 /**
@@ -176,7 +191,7 @@ export function planAddRecipes(
   const loaded = readProjectManifest(root);
   const empty = (blockers: string[], manifest?: ProjectManifest): AddPlan => ({
     projectDir: root,
-    manifest: manifest as ProjectManifest,
+    manifest,
     config: {
       projectName: path.basename(root),
       templateId: manifest?.template ?? "",
@@ -216,20 +231,22 @@ export function planAddRecipes(
 
   if (toAdd.length === 0) return result;
 
-  const oldStage = stage(baseConfig);
-  if (oldStage.blockers.length > 0) {
-    result.blockers.push(...oldStage.blockers);
+  const oldPlan = buildScaffoldPlan(baseConfig, os.tmpdir(), { manifest: false });
+  if (!planIsReady(oldPlan)) {
+    result.blockers.push(...oldPlan.blockers);
     return result;
   }
-  let newStage: ReturnType<typeof stage> | undefined;
+  const newPlan = buildScaffoldPlan(newConfig, os.tmpdir(), { manifest: false });
+  if (!planIsReady(newPlan)) {
+    result.blockers.push(...newPlan.blockers);
+    return result;
+  }
+
+  const oldStaged = stagePlan(oldPlan);
+  let newStaged: ReturnType<typeof stagePlan> | undefined;
   try {
-    newStage = stage(newConfig);
-    if (newStage.blockers.length > 0) {
-      result.blockers.push(...newStage.blockers);
-      return result;
-    }
-    // The effective config (with `dependsOn` resolved) comes from a plan, not the raw input.
-    const effective = buildScaffoldPlan(newConfig, os.tmpdir(), { manifest: false }).config;
+    newStaged = stagePlan(newPlan);
+    const effective = newPlan.config;
     result.config = effective;
     result.added = toAdd;
     result.autoInjected = effective.recipeIds.filter(
@@ -242,11 +259,11 @@ export function planAddRecipes(
         `Project was generated by zealakit ${manifest.kitVersion}; changes are computed against the installed kit's output, so files that differ will show as conflicts.`,
       );
     }
-    computeChanges(root, oldStage.staged.dir, newStage.staged.dir, result);
+    computeChanges(root, oldStaged.dir, newStaged.dir, result);
     return result;
   } finally {
-    oldStage.staged.dispose();
-    newStage?.staged.dispose();
+    oldStaged.dispose();
+    newStaged?.dispose();
   }
 }
 
@@ -298,13 +315,14 @@ function computeChanges(projectDir: string, oldDir: string, newDir: string, plan
       continue;
     }
 
-    const adapterMerge = before
-      ? getManifestAdapter(plan.manifest.ecosystem).mergeProjectFile?.(relative, {
-          current,
-          before,
-          after,
-        })
-      : undefined;
+    const adapterMerge =
+      before && plan.manifest
+        ? getManifestAdapter(plan.manifest.ecosystem).mergeProjectFile?.(relative, {
+            current,
+            before,
+            after,
+          })
+        : undefined;
     if (adapterMerge) {
       for (const key of PACKAGE_SECTIONS)
         plan.packageChanges[key].push(...adapterMerge.changed[key]);
@@ -369,17 +387,18 @@ export type ApplyAddResult = {
 };
 
 function resolveInside(root: string, relative: string): string {
-  const target = path.resolve(root, relative);
-  const rel = path.relative(root, target);
-  if (rel.startsWith("..") || path.isAbsolute(rel)) {
+  const resolvedRoot = path.resolve(root);
+  const target = path.resolve(resolvedRoot, relative);
+  if (!isPathInsideRoot(resolvedRoot, target)) {
     throw new Error(`Refusing to write outside the project: ${relative}`);
   }
+  assertPathSegmentsSafe(resolvedRoot, target, { refuseLeafSymlink: true, label: relative });
   return target;
 }
 
 /** Existing `externalRecipes` plus any newly added external recipe, keyed by id. */
 function mergeExternals(plan: AddPlan): Pick<ProjectManifest, "externalRecipes"> {
-  const byId = new Map((plan.manifest.externalRecipes ?? []).map((item) => [item.id, item]));
+  const byId = new Map((plan.manifest?.externalRecipes ?? []).map((item) => [item.id, item]));
   for (const id of plan.config.recipeIds) {
     const external = getRecipe(id)?.external;
     if (external) byId.set(id, { id, ...external });
@@ -394,6 +413,8 @@ function mergeExternals(plan: AddPlan): Pick<ProjectManifest, "externalRecipes">
  */
 export function applyAddPlan(plan: AddPlan, options: ApplyAddOptions = {}): ApplyAddResult {
   if (plan.blockers.length > 0) throw new Error(plan.blockers.join("\n"));
+  const manifest = plan.manifest;
+  if (!manifest) throw new Error(`Missing ${PROJECT_MANIFEST_FILE} manifest in AddPlan.`);
   const root = plan.projectDir;
   const stamp = (options.now ?? new Date()).toISOString().replace(/[:.]/g, "-");
   const backupDir = path.join(root, ".zealakit", `backup-${stamp}`);
@@ -434,31 +455,46 @@ export function applyAddPlan(plan: AddPlan, options: ApplyAddOptions = {}): Appl
       fs.writeFileSync(target, change.after);
     }
 
-    const manifestFile = path.join(root, PROJECT_MANIFEST_FILE);
+    const manifestFile = resolveInside(root, PROJECT_MANIFEST_FILE);
     const manifestBackup = path.join(backupDir, PROJECT_MANIFEST_FILE);
     fs.mkdirSync(backupDir, { recursive: true });
     fs.copyFileSync(manifestFile, manifestBackup);
     fs.writeFileSync(
       manifestFile,
       serializeProjectManifest({
-        ...plan.manifest,
+        ...manifest,
         recipes: plan.config.recipeIds,
         ...mergeExternals(plan),
         requestedRecipes: [
-          ...plan.manifest.requestedRecipes,
-          ...plan.added.filter((id) => !plan.manifest.requestedRecipes.includes(id)),
+          ...manifest.requestedRecipes,
+          ...plan.added.filter((id) => !manifest.requestedRecipes.includes(id)),
         ],
       }),
       "utf-8",
     );
   } catch (error) {
     for (const relative of backedUp) {
-      fs.copyFileSync(path.join(backupDir, relative), path.join(root, relative));
+      try {
+        fs.copyFileSync(path.join(backupDir, relative), path.join(root, relative));
+      } catch {
+        // Best-effort rollback so all other backed up files and created files still restore.
+      }
     }
     const manifestBackup = path.join(backupDir, PROJECT_MANIFEST_FILE);
-    if (fs.existsSync(manifestBackup))
-      fs.copyFileSync(manifestBackup, path.join(root, PROJECT_MANIFEST_FILE));
-    for (const file of createdNow) fs.rmSync(file, { force: true });
+    if (fs.existsSync(manifestBackup)) {
+      try {
+        fs.copyFileSync(manifestBackup, path.join(root, PROJECT_MANIFEST_FILE));
+      } catch {
+        // Preserve the original apply failure.
+      }
+    }
+    for (const file of createdNow) {
+      try {
+        fs.rmSync(file, { force: true });
+      } catch {
+        // Preserve the original apply failure.
+      }
+    }
     throw error;
   }
 

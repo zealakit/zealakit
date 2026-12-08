@@ -22,7 +22,7 @@ type CommandResult = { exitCode: number; output: string };
 type SmokeCase = {
   name: string;
   args: string[];
-  /** Optional JSON request written to stdin (Discovery JSON mode). */
+  /** Optional JSON request written to stdin. */
   input?: string;
   /** Expected project directory for JSON scaffold cases. */
   appDirName?: string;
@@ -62,7 +62,7 @@ async function runOrThrow(command: string, args: string[], cwd: string): Promise
   return result.output;
 }
 
-/** Packs with pnpm, not npm: npm silently drops symlinks, pnpm (= `pnpm publish`) keeps them. */
+/** Packs with pnpm, matching `pnpm publish` (which runs prepack/postpack dotfile conversion and ships zero symlinks). */
 async function packCli(): Promise<string> {
   console.log(dim("→ Building + packing CLI..."));
   await runOrThrow("pnpm", ["run", "build"], PROJECT_ROOT);
@@ -131,11 +131,18 @@ function verifyTarballContents(tarballPath: string): string[] {
 
   const errors: string[] = [];
   if (!packed.has("dist/index.js")) errors.push("tarball is missing dist/index.js");
+  if (!packed.has("dist/api.js")) errors.push("tarball is missing dist/api.js");
   for (const readme of ["README.md", "README_VI.md", "README_CN.md"]) {
     if (!packed.has(readme)) errors.push(`tarball is missing ${readme}`);
   }
   if (!packed.has("schema/zealakit.schema.json")) {
     errors.push("tarball is missing schema/zealakit.schema.json");
+  }
+  if (!packed.has("skills/zealakit/SKILL.md")) {
+    errors.push("tarball is missing skills/zealakit/SKILL.md");
+  }
+  if (!packed.has("skills/zealakit/reference.md")) {
+    errors.push("tarball is missing skills/zealakit/reference.md");
   }
   if (packed.has("README_DEV.md")) errors.push("tarball must not include README_DEV.md");
   for (const file of tracked) {
@@ -146,7 +153,9 @@ function verifyTarballContents(tarballPath: string): string[] {
     if (!packed.has(expected)) errors.push(`tarball is missing ${expected}`);
   }
   for (const file of packed) {
-    if (/^(src|scripts|tests|monitor)\//.test(file)) errors.push(`tarball must not ship ${file}`);
+    if (/^(apps|packages|scripts|tests|monitor)\//.test(file))
+      errors.push(`tarball must not ship ${file}`);
+    if (/^dist\/.*\.map$/.test(file)) errors.push(`tarball must not ship sourcemap ${file}`);
   }
   // The npm registry rejects tarballs containing symlinks (HTTP 415).
   const symlinks = execFileSync("tar", ["-tvzf", tarballPath], { encoding: "utf-8" })
@@ -196,7 +205,7 @@ const SMOKE_CASES: SmokeCase[] = [
         };
         return [
           ...expectExit(result, true),
-          ...(info.schemaVersion === 4 && info.command === "info"
+          ...(info.schemaVersion === 5 && info.command === "info"
             ? []
             : ["unexpected info envelope"]),
           ...(info.data.templates.length > 0 && info.data.recipes.length > 0
@@ -209,23 +218,23 @@ const SMOKE_CASES: SmokeCase[] = [
     },
   },
   {
-    name: "create --discover --json questions",
-    args: ["create", "--discover", "--json"],
-    input: JSON.stringify({ schemaVersion: 1, operation: "questions", answers: {} }),
-    check: (result) => {
+    name: "create --dry-run --json",
+    args: ["create", "smoke-dry-json", "-t", "vite-react", "-w", "oxc", "--dry-run", "--json"],
+    check: (result, appDir) => {
       try {
         const response = JSON.parse(result.output) as {
-          schemaVersion: number;
           ok: boolean;
-          operation: string;
+          config: { templateId: string };
+          files: unknown[];
         };
         return [
           ...expectExit(result, true),
-          ...(response.schemaVersion === 1 &&
-          response.ok === true &&
-          response.operation === "questions"
+          ...expectNoApp(appDir),
+          ...(response.ok === true &&
+          response.config?.templateId === "vite-react" &&
+          Array.isArray(response.files)
             ? []
-            : ["unexpected Discovery response"]),
+            : ["unexpected create --dry-run --json response"]),
         ];
       } catch (error) {
         return [`stdout is not pure JSON: ${(error as Error).message}`];
@@ -233,24 +242,17 @@ const SMOKE_CASES: SmokeCase[] = [
     },
   },
   {
-    name: "create --discover --json scaffold",
-    args: ["create", "--discover", "--json"],
+    name: "create --json",
+    args: ["create", "smoke-json", "-t", "vite-react", "-w", "oxc", "-y", "--json"],
     appDirName: "smoke-json",
-    input: JSON.stringify({
-      schemaVersion: 1,
-      operation: "scaffold",
-      selection: { templateId: "vite-react", recipeIds: [] },
-      project: { name: "smoke-json" },
-      confirmation: { confirmed: true },
-    }),
     check: (result, appDir) => {
       try {
-        const response = JSON.parse(result.output) as { ok: boolean; operation: string };
+        const response = JSON.parse(result.output) as { ok: boolean; template: string };
         return [
           ...expectExit(result, true),
-          ...(response.ok === true && response.operation === "scaffold"
+          ...(response.ok === true && response.template === "vite-react"
             ? []
-            : ["unexpected scaffold response"]),
+            : ["unexpected create --json response"]),
           ...expectFiles(appDir, ["package.json", "AGENTS.md"]),
         ];
       } catch (error) {
@@ -430,10 +432,17 @@ async function verifyPublishedApi(): Promise<string[]> {
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createZealakit, goEcosystem, nodeEcosystem, ScaffoldValidationError } from "zealakit/api";
+import {
+  createZealakit,
+  goEcosystem,
+  nodeEcosystem,
+  pythonEcosystem,
+  ScaffoldValidationError,
+} from "zealakit/api";
 
-const zealakit = createZealakit({ ecosystems: [nodeEcosystem, goEcosystem] });
+const zealakit = createZealakit({ ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem] });
 assert.ok(zealakit.metadata.getTemplates().length > 0);
+assert.deepEqual([...zealakit.ecosystems].sort(), ["go", "node", "python"]);
 const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-api-"));
 const config = { projectName: "api-app", templateId: "vite-react", recipeIds: ["biome"] };
 assert.equal(zealakit.scaffold.plan(config, { cwd }).blockers.length, 0);
@@ -442,7 +451,12 @@ assert.ok(fs.existsSync(path.join(created.outputDirectory, "zealakit.json")));
 await assert.rejects(() => zealakit.scaffold.create(config, { cwd }), ScaffoldValidationError);
 const added = zealakit.project.planAdd(created.outputDirectory, ["zustand"]);
 assert.deepEqual(added.blockers, []);
-assert.ok(zealakit.project.check(created.outputDirectory).isZealakitProject);
+assert.equal(zealakit.project.check(created.outputDirectory).ok, true);
+const pyPlan = zealakit.scaffold.plan(
+  { projectName: "py-api-app", templateId: "fastapi-api", recipeIds: ["sqlalchemy"] },
+  { cwd },
+);
+assert.equal(pyPlan.blockers.length, 0);
 fs.rmSync(cwd, { recursive: true, force: true });
 console.log("api ok");
 `,

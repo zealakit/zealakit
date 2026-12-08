@@ -1,6 +1,6 @@
 import type { ValidationResult } from "@zealakit/core/ecosystem";
 
-const NPM_NAME_PATTERN = /^(?:@(?:[a-z0-9-*~][a-z0-9-*._~]*)\/)?[a-z0-9-~][a-z0-9-._~]*$/;
+const NPM_NAME_PATTERN = /^(?:@(?:[a-z0-9-~][a-z0-9-._~]*)\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 
 const RESERVED_NAMES = new Set([
   "node_modules",
@@ -9,16 +9,23 @@ const RESERVED_NAMES = new Set([
   "package-lock.json",
 ]);
 
+const WINDOWS_RESERVED = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i;
+
 export function isValidNpmPackageName(name: string): boolean {
-  return (
-    name.length > 0 &&
-    name.length <= 214 &&
-    name === name.toLowerCase() &&
-    !name.startsWith(".") &&
-    !name.startsWith("_") &&
-    !RESERVED_NAMES.has(name) &&
-    NPM_NAME_PATTERN.test(name)
-  );
+  if (
+    name.length === 0 ||
+    name.length > 214 ||
+    name !== name.toLowerCase() ||
+    name.startsWith(".") ||
+    name.startsWith("_") ||
+    name.endsWith(".") ||
+    RESERVED_NAMES.has(name) ||
+    !NPM_NAME_PATTERN.test(name)
+  ) {
+    return false;
+  }
+  const segments = name.startsWith("@") ? name.slice(1).split("/") : [name];
+  return !segments.some((segment) => segment.endsWith(".") || WINDOWS_RESERVED.test(segment));
 }
 
 export function validateProjectName(name: string): ValidationResult {

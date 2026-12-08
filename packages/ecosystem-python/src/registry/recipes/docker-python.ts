@@ -1,5 +1,4 @@
-import type { FinalizeContext } from "@zealakit/core/ecosystem";
-import { writeStagedFile } from "../shared.js";
+import { type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
 import { defineRecipe } from "./define.js";
 
 const PORTS: Record<string, number | undefined> = {
@@ -45,7 +44,6 @@ export function composeFor(templateId: string, recipeIds: readonly string[]): st
 
 export default defineRecipe({
   id: "docker-python",
-  discovery: { capabilities: [], projectTypes: ["server-api", "background-worker"] },
   name: "Docker",
   hint: "Multi-stage uv Dockerfile + compose (adds a db service with postgres-python)",
   category: "infrastructure",

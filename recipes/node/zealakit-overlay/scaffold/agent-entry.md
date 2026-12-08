@@ -1,0 +1,1 @@
+- **Zealakit Overlay:** [.agents/skills/zealakit-overlay/SKILL.md](.agents/skills/zealakit-overlay/SKILL.md) — headless `Popover`, `Tooltip`, `Dialog`, and `ContextMenu` on `@zealakit/ui-engine`

@@ -1,8 +1,20 @@
-import type { EcosystemId, RecipeCategory, Scope, UiFramework } from "./constants.js";
+import type {
+  EcosystemId,
+  RecipeCategory,
+  RecipePromptGroup,
+  Scope,
+  UiFramework,
+} from "./constants.js";
 import type { PackageManager } from "./package-manager.js";
-import type { RecipeProfile, TemplateProfile } from "./profiles/types.js";
 
-export type { EcosystemId, RecipeCategory, Scope, UiFramework };
+export type { EcosystemId, RecipeCategory, RecipePromptGroup, Scope, UiFramework };
+
+export type StructureRuleSet = {
+  requiredFiles?: string[];
+  requiredDirs?: string[];
+  forbiddenPaths?: string[];
+  requiredEnvKeys?: string[];
+};
 
 export type TemplateConfig = {
   id: string;
@@ -32,13 +44,8 @@ export type TemplateConfig = {
    * Selects the ManifestAdapter used during scaffold.
    */
   ecosystem?: EcosystemId;
-  /** Discovery metadata (authored next to the template; `id` is implied). */
-  discovery?: Omit<TemplateProfile, "id">;
-  /**
-   * Set to `false` for templates Discovery must not recommend (no profile needed).
-   * They stay available with `-t <id>`, `info`, `add` and the API.
-   */
-  discoverable?: boolean;
+  /** Optional structural verification rules beyond generated file inventory. */
+  structure?: StructureRuleSet;
 };
 
 export type RecipeFileTransform = {
@@ -46,7 +53,7 @@ export type RecipeFileTransform = {
   file: string;
   /** Regex replacement (mutually exclusive with `append`) */
   pattern?: RegExp;
-  replacement?: string;
+  replacement?: string | ((substring: string, ...args: string[]) => string);
   /** Append this text if missing — does not overwrite existing content */
   append?: string;
   /**
@@ -130,6 +137,10 @@ export type RecipeConfig = {
   exclusive?: boolean;
   /** Always applied for matching template scopes (not shown in prompts) */
   default?: boolean;
+  /** True for unstyled/headless UI kits that lack built-in CSS and trigger an optional CSS prompt. */
+  headless?: boolean;
+  /** Optional prompt group tagging recipes surfaced in interactive create wizards. */
+  promptGroup?: RecipePromptGroup;
   /**
    * Other recipe ids that must be applied with this one (transitive).
    * Missing / circular dependencies fail before any files are written.
@@ -152,8 +163,6 @@ export type RecipeConfig = {
   ecosystem?: EcosystemId;
   /** Set for recipes loaded from `recipe.json` outside the kit. */
   external?: ExternalRecipeInfo;
-  /** Discovery metadata (authored next to the recipe; `id` is implied). */
-  discovery?: Omit<RecipeProfile, "id">;
   /** Ecosystem-specific package/module contributions; each adapter reads its own branch. */
   manifest: RecipeManifest;
   /** Regex replacements applied per overlay (or template id) after the recipe overlay is copied */
@@ -166,13 +175,14 @@ export type RecipeConfig = {
    * inside that root (`resolveStagingPath` / `assertStagingRealPath`).
    */
   finalize?: (targetDir: string, context: FinalizeContext) => void;
+  /** Optional structural verification rules beyond recipe file inventory. */
+  structure?: StructureRuleSet;
 };
 
 export type ScaffoldConfig = {
   projectName: string;
   templateId: string;
   recipeIds: string[];
-  targetDir?: string;
   /** Package manager the project will use; recipes (e.g. CI) may tailor output to it. */
   packageManager?: PackageManager;
 };

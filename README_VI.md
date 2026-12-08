@@ -4,64 +4,73 @@
   <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit logo" />
 </p>
 
-**Scaffold dự án đa ecosystem theo kiểu ghép recipe.**
+**Công cụ scaffold project đa ecosystem theo kiểu ghép recipe.**
 
-Chọn template, thêm đúng những recipe cần dùng, nhận project sẵn sàng cài đặt — kèm dependencies, scripts và tài liệu cho AI agent. Không cần cài CLI global.
+Chỉ cần chọn một template, ghép thêm đúng những recipe bạn cần, là có ngay một project sẵn sàng chạy — đầy đủ dependencies, scripts và tài liệu cho AI agent. Không bắt buộc cài CLI global.
 
 [English](https://github.com/zealakit/zealakit/blob/main/README.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/README_VI.md) · [中文](https://github.com/zealakit/zealakit/blob/main/README_CN.md)
+
+> **Bắt đầu nhanh — chọn cách phù hợp với bạn:**
+>
+> - **Tạo cùng AI** — nhờ Cursor, Claude Code hoặc AI assistant tự lên kế hoạch, tạo và cập nhật project cho bạn. → [Làm việc với AI agents](#làm-việc-với-ai-agents)
+> - **Tạo thủ công** — chạy `npx zealakit@beta create` rồi tự chọn template và tính năng theo từng bước. → [Bắt đầu nhanh](#bắt-đầu-nhanh) · [Các lệnh CLI](#các-lệnh-cli)
 
 ---
 
 ## Cài đặt
 
-Không cần cài global — chạy CLI bằng `npx`:
+Không cần cài global — chạy thẳng CLI qua `npx`:
 
 ```bash
 npx zealakit@beta create
 ```
 
-Hoặc cài global:
+Hoặc cài global nếu bạn hay dùng thường xuyên:
 
 ```bash
-npm install --global zealakit
+npm install --global zealakit@beta
 ```
 
-CLI cần Node.js 22.12+ (xem [Yêu cầu](#yêu-cầu)).
+CLI yêu cầu Node.js 22.12+ (xem mục [Yêu cầu](#yêu-cầu)).
 
 ---
 
-## Vì sao dùng Zealakit?
+## Vì sao nên dùng Zealakit?
 
-Hầu hết starter hoặc quá trống, hoặc nhồi quá nhiều thứ không cần. Zealakit cho phép bạn ghép:
+Đa số starter ngoài kia hoặc quá sơ sài, hoặc nhồi sẵn cả đống thứ bạn chẳng đụng tới. Zealakit tách rõ hai lớp để bạn tự ghép:
 
-1. **Template** — Vite + React, Vite + Vue, SvelteKit, Astro + React (client hoặc hybrid), Next.js, Nuxt, NestJS, Hono, hoặc starter Go API/worker
-2. **Recipe** — lớp tùy chọn (Biome, Zustand, shadcn/ui, Drizzle, Storybook, …)
+1. **Template** — Vite + React, Vite + Vue, SvelteKit, Astro + React (client hoặc hybrid), Next.js, Nuxt, NestJS, Hono, Go API/worker, hoặc Python FastAPI/worker
+2. **Recipes** — các lớp tính năng tùy chọn (Oxc, Biome, Zustand, shadcn/ui, Drizzle, SQLAlchemy, Alembic, Storybook, …)
 
-Mỗi recipe mang theo file, package, script và hướng dẫn agent (khi có). Kết quả là một project độc lập bình thường — dùng `npm`, `pnpm`, `yarn` hoặc `bun`.
+Mỗi recipe sẽ tự thêm files, packages, scripts và agent docs (`AGENTS.md`, `.agents/skills/`) khi cần. Tạo xong, bạn có thể chạy `zealakit check` để rà lại layout, manifest, dependencies và agent scaffolding, hoặc chạy `zealakit skill install` để trang bị sẵn Zealakit skill cho coding agent. Project tạo ra hoàn toàn độc lập — bạn cứ dùng `npm`, `pnpm`, `yarn`, `bun`, `go` hay `uv` như bình thường.
 
 ---
 
 ## Yêu cầu
 
-- **Node.js 22.12+** cho CLI. Template Nuxt yêu cầu Node.js 22.22+.
-- **Go 1.22+** cho template Go (tuỳ chọn; workflow TypeScript không cần Go).
+- **Node.js 22.12+** để chạy CLI. Riêng template Nuxt cần Node.js 22.22+.
+- **Go 1.22+** cho các template Go (tùy chọn; workflow Node.js và Python không cần Go).
+- **Python 3.11+ & [uv](https://docs.astral.sh/uv/)** cho các template Python (`fastapi-api`, `python-worker`; tùy chọn với các ecosystem khác).
 
 ---
 
 ## Bắt đầu nhanh
 
 ```bash
-# Tương tác (chọn template thủ công, hoặc Project Discovery)
+# Chạy chế độ interactive
 npx zealakit@beta create
 
-# Gợi ý setup từ yêu cầu của bạn
-npx zealakit@beta create --discover
-
-# Tạo từ một template cụ thể
+# Tạo nhanh từ một template cụ thể
 npx zealakit@beta create --template next
+
+# Kiểm tra cấu trúc và compliance của project Zealakit có sẵn
+npx zealakit@beta check
+
+# Cài bundled skill của Zealakit cho AI coding agent vào project
+npx zealakit@beta skill install
 ```
 
-Sau khi generate:
+Sau khi scaffold xong:
 
 ```bash
 cd my-app
@@ -69,163 +78,129 @@ npm install
 npm run dev
 ```
 
-### Không tương tác
+### Chạy non-interactive
 
 ```bash
 npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook -y
 npx zealakit@beta create api -t nest -w oxc,drizzle-orm -y
 ```
 
-### Xem trước (không ghi file)
+### Preview trước (không ghi file)
 
 ```bash
 npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 ```
 
-- Không có `-w` / `-y` → CLI hỏi tương tác.
-- `-y` bắt buộc có tên project và bỏ qua bước xác nhận.
-- Lệnh gốc `npx zealakit@latest my-app …` vẫn dùng được để tương thích ngược.
+- Không truyền `-w` / `-y` thì CLI chạy chế độ interactive và hỏi từng bước.
+- Dùng `-y` cần truyền kèm tên project và sẽ bỏ qua các prompt xác nhận.
+- Luôn gọi rõ subcommand `create` (`npx zealakit@beta create <name> …`); cú pháp cũ `npx zealakit <name>` đã bị gỡ bỏ.
 
 ---
 
-## Project Discovery
-
-**Project Discovery** ưu tiên ý định sản phẩm — kể cả người không chuyên kỹ thuật dùng AI hỗ trợ coding. Câu hỏi nói về bạn muốn sản phẩm làm gì (loại website, hành vi người dùng, có lưu dữ liệu không, ai dùng service), không hỏi jargon SPA/SSR, chọn ORM, hay architecture level.
-
-Zealakit chuyển câu trả lời thành yêu cầu kỹ thuật nội bộ, rồi gợi ý template và chỉ những recipe phù hợp. Bạn xem lại và có thể đổi trước khi ghi file.
-
-Dùng Discovery khi chưa chắc starter nào khớp. Prefer `--template` khi đã biết stack.
-
-```bash
-npx zealakit@beta create --discover
-```
-
-### Loại dự án
-
-| Loại                      | Trạng thái | Câu hỏi tiếp theo (ngôn ngữ đời thường)                                                                          |
-| ------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| **UI / Website**          | Hỗ trợ     | Loại website, khách làm được gì, tài khoản/dữ liệu khi cần, tần suất đổi nội dung, preference công nghệ tùy chọn |
-| **Backend / API Service** | Hỗ trợ     | Service làm gì, ai dùng, cần lưu trữ gì, đăng nhập khi liên quan, TypeScript hoặc Go tùy chọn                    |
-| **Background / Worker**   | Hỗ trợ     | Việc chạy nền, khi nào chạy, nhu cầu dữ liệu, TypeScript hoặc Go tùy chọn                                        |
-| **Complete Product**      | Sắp có     | Toàn bộ sản phẩm (từ website đơn giản đến nhiều service) — **chưa** gợi ý / generate                             |
-
-Câu hỏi của nhánh khác không hiện. Đổi loại dự án gốc sẽ xóa câu trả lời không còn hợp lệ. Tiến trình chỉ tính câu hỏi của nhánh đang active.
-
-**Not sure** / **Recommend for me** / **No preference** nghĩa là bỏ qua preference đó — không tạo hard constraint giả.
-
-**API có sẵn vs backend do Zealakit tạo:** nếu website nói chuyện với API bạn đã có, đó là _dùng API bên ngoài_ — **không** khiến Zealakit sinh backend. UI mới cần lưu dữ liệu có thể cần starter hybrid (có data), không chỉ frontend-only.
-
-Tổ hợp chưa hỗ trợ (worker TypeScript, NoSQL, …) cho kết quả **không có template tương thích** kèm giải thích rõ, không fallback gây hiểu nhầm.
-
-Cách hoạt động:
-
-1. Chọn muốn tạo gì (UI / Website, Backend / API Service, hoặc Background / Worker).
-2. Trả lời câu hỏi ý định theo nhánh (chỉ những gì liên quan).
-3. Zealakit resolve yêu cầu kỹ thuật, rồi xếp hạng template **tương thích** kèm giải thích ngắn.
-4. Xem recipe gợi ý — không pre-select thứ không cần.
-5. Xác nhận setup đề xuất (hoặc quay lại chỉnh).
-6. **Đặt tên project** chỉ sau khi bạn chấp nhận setup (đặt tên không chạy lại matching).
-7. Generate dùng cùng pipeline scaffold như create thủ công.
-
-Bạn luôn giữ quyền kiểm soát: Discovery không cài template/recipe nào bạn chưa chấp nhận ở bước xác nhận.
-
-### Phản hồi Discovery cục bộ
-
-Các phiên Discovery hoàn tất có thể ghi **tóm tắt chỉ trên máy** để bạn nhận ra khoảng trống gợi ý theo thời gian. Không upload; không analytics đám mây.
-
-**Được ghi (chỉ ID và cờ):** trạng thái phiên, ID template/recipe được gợi ý và đã chọn, bạn có đổi gợi ý ban đầu hay không, thành công/thất bại khi generate, và thời lượng (nếu có).
-
-**Không bao giờ ghi:** mã nguồn project, nội dung file, biến môi trường, credential, dữ liệu cá nhân, đường dẫn tuyệt đối, hay câu trả lời thô của questionnaire.
-
-| Lệnh                                  | Mục đích                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------ |
-| `zealakit discovery stats`            | Tóm tắt offline (số phiên, template/recipe hay chọn, tín hiệu chẩn đoán) |
-| `zealakit discovery feedback status`  | Đang bật/tắt và vị trí lưu dữ liệu                                       |
-| `zealakit discovery feedback disable` | Ngừng ghi phiên mới (stats cũ vẫn đọc được)                              |
-| `zealakit discovery feedback enable`  | Bật lại thu thập                                                         |
-| `zealakit discovery feedback clear`   | Xóa các bản ghi phiên đã giữ                                             |
-
-Lưu trữ: `~/.config/zealakit/discovery-feedback.json` (hoặc `%APPDATA%\zealakit\` trên Windows; ghi đè bằng `ZEALAKIT_CONFIG_DIR`). Giữ tối đa 100 phiên. Có thể tắt qua `ZEALAKIT_DISCOVERY_FEEDBACK=0`. Lỗi ghi feedback không bao giờ chặn generate project.
-
-Tín hiệu từ `discovery stats` chỉ mang tính gợi ý — **không** tự chỉnh trọng số matching.
-
----
-
-## Lệnh
+## Các lệnh CLI
 
 ```text
-npx zealakit@beta create [tên-project] [options]
+npx zealakit@beta create [project-name] [options]
 ```
 
-| Option                       | Mô tả                                                                                        |
-| ---------------------------- | -------------------------------------------------------------------------------------------- |
-| `--discover`                 | Project Discovery — gợi ý template/recipe từ yêu cầu của bạn                                 |
-| `-t, --template <id>`        | Tự chọn template gốc (mặc định: `vite-react`)                                                |
-| `-w, --with <recipes>`       | Danh sách recipe, cách nhau bởi dấu phẩy (vd. `biome,zustand`)                               |
-| `-y, --yes`                  | Không hỏi; từ chối thư mục đích không rỗng (cần tên project)                                 |
-| `--force`                    | Ghi đè thư mục đích không rỗng mà không hỏi                                                  |
-| `--pm <manager>`             | `npm`, `pnpm`, `yarn` hoặc `bun` cho cài đặt và các bước tiếp theo (mặc định: tự phát hiện)  |
-| `--install` / `--no-install` | Cài dependency sau khi tạo (`go mod tidy` với Go). Hỏi khi interactive; tắt khi dùng `-y`    |
-| `--git` / `--no-git`         | `git init` và commit đầu tiên. Hỏi khi interactive; tắt khi dùng `-y`                        |
-| `--no-manifest`              | Không ghi `zealakit.json` vào project                                                        |
-| `--preset <name>`            | Dùng preset đã lưu; flag truyền vào sẽ ghi đè preset                                         |
-| `--save-preset <name>`       | Lưu template và recipe đã chọn thành preset người dùng                                       |
-| `--json`                     | Chỉ non-interactive (cần `-y`, `-w`, `--preset` hoặc `--dry-run`): một kết quả JSON ở stdout |
-| `--dry-run`                  | Xem trước kế hoạch, không ghi file                                                           |
-| `-h, --help`                 | Xem trợ giúp                                                                                 |
-| `-V, --version`              | Xem phiên bản                                                                                |
+| Option                       | Mô tả                                                                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-t, --template <id>`        | Tự chọn base template (mặc định: `vite-react`)                                                                                                  |
+| `-w, --with <recipes>`       | Danh sách recipe ID, cách nhau bằng dấu phẩy (vd. `oxc,zustand`)                                                                                |
+| `-y, --yes`                  | Chạy non-interactive; báo lỗi nếu thư mục đích không rỗng (cần tên project)                                                                     |
+| `--force`                    | Ghi đè thư mục đích không rỗng mà không hỏi lại                                                                                                 |
+| `--pm <manager>`             | Chọn `npm`, `pnpm`, `yarn` hoặc `bun` khi cài packages và gợi ý bước tiếp theo (mặc định: tự detect)                                            |
+| `--install` / `--no-install` | Cài dependencies ngay sau khi scaffold (`go mod tidy` / `uv sync`). Interactive sẽ hỏi; `-y` mặc định tắt                                       |
+| `--git` / `--no-git`         | Chạy `git init` và tạo initial commit. Interactive sẽ hỏi; `-y` mặc định tắt                                                                    |
+| `--no-manifest`              | Không tạo file `zealakit.json` trong project                                                                                                    |
+| `--config <file>`            | Đọc `defaults` từ một file JSON config chỉ định                                                                                                 |
+| `--stack <members>`          | Tạo multi-app stack (vd. `web=next,api=hono`)                                                                                                   |
+| `--mode <mode>`              | Chọn topology cho `--stack`: `monorepo` (mặc định, Node workspace) hoặc `polyrepo` (các sibling repo độc lập, hỗ trợ đa ecosystem)              |
+| `--trust-external`           | Cho phép tải và giải nén external recipe (path/`github:`) ở chế độ non-interactive                                                              |
+| `--json`                     | Chỉ chạy non-interactive (cần `-y`, `-w`, `--dry-run` hoặc `--stack`): in đúng 1 JSON result hoặc `{ ok: false, error }` ra stdout, stderr rỗng |
+| `--dry-run`                  | Preview plan mà không ghi bất kỳ file nào                                                                                                       |
+| `-h, --help`                 | Xem hướng dẫn lệnh                                                                                                                              |
+| `-V, --version`              | Xem version hiện tại                                                                                                                            |
+
+### `zealakit check`
+
+Rà soát xem cấu trúc project, manifest, dependencies, `.env` và docs/skills cho AI agent có khớp với `zealakit.json` hay không (mặc định chạy offline):
+
+```bash
+zealakit check                  # kiểm tra layout và compliance rules của project
+zealakit check --strict         # coi mọi warning (vd. agent docs tùy chọn) là error
+zealakit check --fix            # tự sửa symlink .cursor, agent-entry bị thiếu và skills (cần git tree sạch hoặc --force)
+zealakit check --json           # xuất diagnostics dạng JSON (`schemaVersion: 1`, `code`, `severity`, `fixHint`)
+```
+
+Trả về exit code `0` khi đạt chuẩn (không có error; warning chỉ làm fail khi bật `--strict`) và `3` khi có lỗi compliance hoặc thiếu `zealakit.json`. Chạy được trên cả stack workspace hoặc lọc riêng từng app với `--app <name>`.
+
+### `zealakit skill install`
+
+Cài bundled coding-agent skill của Zealakit (`skills/zealakit/SKILL.md` và `reference.md`) vào `.agents/skills/zealakit/` (kèm symlink `.cursor -> .agents`) để AI agent chạy đúng workflow: pre-flight version check → inspect → plan → create/add → check & remediate:
+
+```bash
+zealakit skill install
+zealakit skill install --dir ./my-app --force --json
+```
 
 ### `zealakit add`
 
-Thêm recipe vào project đã tạo (cần `zealakit.json`):
+Thêm recipes vào một project đã scaffold từ trước (yêu cầu có `zealakit.json`):
 
 ```bash
-zealakit add zustand tanstack-query     # xem diff rồi xác nhận
-zealakit add vitest --dry-run           # chỉ xem trước
-zealakit add github-actions -y --json   # không tương tác, đầu ra JSON
+zealakit add zustand tanstack-query          # xem diff trước rồi mới xác nhận
+zealakit add vitest --dry-run                # chỉ preview, không sửa file
+zealakit add github-actions -y --json        # chạy non-interactive, output JSON
 ```
 
-`add` tạo lại project bằng kit đang cài, có và không có recipe mới, rồi chỉ áp dụng phần khác biệt — project nguyên bản sẽ giống hệt `create -w <tất cả recipe>`. Dependency và script được merge vào `package.json`; file bạn đã sửa **không bao giờ bị ghi đè âm thầm** (hiển thị là conflict kèm patch để tự áp dụng, hoặc dùng `--overwrite-files`; bản gốc được backup). Từ chối chạy khi git tree chưa sạch trừ khi có `--force`. `zealakit doctor` chạy trong project sẽ kiểm tra thêm manifest, symlink `.cursor`, file recipe, `.env` và dependency.
+Cách hoạt động khá gọn: `add` dùng kit hiện tại để dựng lại project ở bản trước và bản sau khi thêm recipes, rồi chỉ áp đúng phần diff vào project của bạn — nhờ vậy một project chưa chỉnh sửa sẽ cho ra kết quả y hệt lúc chạy `create -w <tất cả recipes>`. Dependencies và scripts được merge vào manifest (`package.json`, `go.mod` hoặc `pyproject.toml`), còn agent docs sẽ tự chèn thêm các entry mới. Những file bạn đã sửa tay **không bao giờ bị ghi đè âm thầm**: CLI sẽ liệt kê dưới dạng `conflict` kèm patch để bạn tự merge (hoặc truyền `--overwrite-files`; bản gốc luôn được backup và rollback nếu có lỗi). Lệnh cũng từ chối chạy trên git tree đang dirty trừ khi bạn truyền `--force`. Các option hỗ trợ: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
 
-### Recipe ngoài, stack, MCP và API
+### External recipes, stacks, MCP và API
 
-- **Recipe ngoài**: `-w ./my-recipe` hoặc `-w github:owner/repo/path#ref` — chỉ là dữ liệu (không chạy code), luôn cần xác nhận (`--trust-external` khi không tương tác). Xem [`docs/external-recipes.md`](https://github.com/zealakit/zealakit/blob/main/docs/external-recipes.md); tạo bằng `zealakit recipe init|validate`.
-- **Stack**: `zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` tạo workspace với `apps/web`, `apps/api`, `packages/contracts` và `zealakit.json` `schemaVersion: 2`; dùng `zealakit add <recipe> --app web`.
-- **MCP**: `zealakit mcp --root <dir>` (xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)); **API**: `import { createZealakit } from "zealakit/api"`.
-- Dạng cũ `zealakit [name] -t …` đã bị **gỡ bỏ**: dùng `zealakit create`.
+- **External recipes** — dùng `-w ./my-recipe` hoặc `-w github:owner/repo/path#ref`; dạng data-only (không thực thi code), luôn hỏi xác nhận (hoặc cần `--trust-external` khi chạy non-interactive) trước khi fetch/extract. Xem thêm [`docs/external-recipes.md`](https://github.com/zealakit/zealakit/blob/main/docs/external-recipes.md) và tạo nhanh bằng `zealakit recipe init|validate`.
+- **Stacks** — một lệnh tạo nhiều app, chọn giữa hai topology qua `--mode <monorepo|polyrepo>`:
+  - `monorepo` (mặc định): `zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` tạo `apps/web`, `apps/api` (mỗi app là một project Zealakit bình thường), `packages/contracts` và file root `zealakit.json` với `schemaVersion: 2`. Khi thêm recipe dùng `zealakit add <recipe> --app web`; `check`, `doctor`, `outdated` đều quét toàn bộ apps. Chỉ hỗ trợ Node templates.
+  - `polyrepo`: `zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y` tạo các sibling repo độc lập (`shop-web/`, `shop-api/`), hỗ trợ kết hợp tự do Node, Go và Python, tự init Git riêng cho từng repo (bỏ qua bằng `--no-git`), tạo sẵn `contracts/` (`README.md` + `openapi.yaml` ở repo server/hybrid), và chạy trực tiếp `zealakit add|check|doctor|outdated` bên trong từng repo.
+- **MCP** — `zealakit mcp --root <dir>` mở 10 MCP tools (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`) kèm cơ chế xác nhận an toàn trước khi ghi file. Xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md).
+- **Programmatic API** — dùng `import { createZealakit } from "zealakit/api"` để gọi trực tiếp từ code; xem [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md).
+
+Cú pháp root cũ `zealakit [name] -t …` và subcommand `discovery` đã bị **gỡ bỏ**: hãy dùng `zealakit create`.
 
 ### `zealakit outdated`
 
-`zealakit outdated` so sánh range dependency của project (từ template/recipe) với những gì kit đang cài sẽ ghi hôm nay; chỉ báo cáo, không sửa file (`--json` cho máy đọc).
+So sánh dependency ranges trong project của bạn (từ template và recipes) với những gì phiên bản kit hiện tại sẽ tạo ra hôm nay (`package | project | kit | source | status`, có hỗ trợ `--json`), đồng thời báo nếu project được scaffold bằng bản kit cũ hơn. Lệnh chỉ xuất report và không bao giờ tự sửa file. Truyền thêm `--trust-external` nếu project có dùng external recipe `github:` chưa nằm trong cache.
 
 ### `zealakit doctor`
 
-Chạy trong project đã tạo (hoặc `--cwd`) để kiểm tra thêm `zealakit.json`, phiên bản kit, symlink `.cursor → .agents`, file recipe bị thiếu, `.env` so với `.env.example` và dependency đã cài. Lỗi thoát `3`; cảnh báo thì không.
+Chạy `zealakit doctor` ở bất kỳ đâu để kiểm tra toolchain Node/Go/Python (`uv`). Khi chạy bên trong một project Zealakit (hoặc truyền `--cwd`), lệnh sẽ gắn thêm `diagnostics[]` và kiểm tra `zealakit.json`, symlink `.cursor → .agents`, file recipe bị thiếu, đối chiếu `.env` với `.env.example`, và dependencies đã cài. Gặp error sẽ thoát với exit code `3`; warning thì không.
 
 ### Truy vấn metadata (`zealakit info`)
 
-`zealakit info` in template, recipe, ecosystem, category và quy tắc tương thích từ registry. Thêm `--json` để nhận envelope có `schemaVersion: 4`.
+`zealakit info` liệt kê templates, recipes, ecosystems, categories và các compatibility rules từ registry. Thêm `--json` để lấy JSON envelope có version (`schemaVersion: 5`, `command: "info"`, `filters`, `data`) phục vụ UI ngoài hoặc AI agent.
 
 ```bash
 zealakit info --json --ecosystem node
 zealakit info --json --scope server
 zealakit info --json --template nest
 zealakit info --json --recipe biome
+zealakit info --json --category orm
 ```
 
-Các filter kết hợp bằng AND; giá trị sai thoát `2` và không in JSON ra stdout.
+Các filter kết hợp theo logic AND; truyền giá trị không hợp lệ sẽ thoát với exit code `2` (trong mode `--json`, trả `{ "ok": false, "error": { "code": "usage", "messages": [...] } }` ra stdout và để stderr rỗng). Các filter này cũng áp dụng cho bản output thường.
 
-Lệnh khác: `zealakit preset`, `zealakit info`, `zealakit doctor`, `zealakit discovery stats`, `zealakit discovery feedback`.
+Các template Python dùng [uv](https://docs.astral.sh/uv/) (`uv sync`, `uv run …`); `zealakit doctor` sẽ kiểm tra xem máy đã có `uv` chưa, và `--install` sẽ chạy `uv sync`.
 
-**Quy tắc**
+Các lệnh khác: `zealakit check`, `zealakit add`, `zealakit skill install`, `zealakit recipe`, `zealakit info`, `zealakit doctor`, `zealakit outdated`, `zealakit mcp`.
 
-- `--discover` không kết hợp với `--template`, `-w`, `-y`, hoặc `--dry-run` (Discovery là interactive).
-- Tên project theo quy ước npm (chữ thường, không khoảng trắng).
-- Thư mục đã có nội dung sẽ hỏi trước khi ghi đè; với `-y` sẽ bị từ chối.
-- Recipe sai hoặc xung đột bị từ chối **trước khi** ghi file.
-- Generate ghi vào thư mục tạm, validate, rồi mới commit — lỗi giữa chừng không để lại project mới bị dở dang.
-- `--dry-run` dùng cùng logic resolve/validate như generate thật (kể cả recipe mặc định và `dependsOn`), in preview, thoát `0` nếu sẵn sàng hoặc `3` nếu bị chặn.
-- Mã thoát: `0` thành công hoặc hủy, `2` dùng sai flag, `3` lỗi validate/tương thích, `1` lỗi bất ngờ.
+**Quy tắc chung**
+
+- Tên project tuân theo quy ước npm (chữ thường, không khoảng trắng) và tránh các tên module dành riêng của Windows hoặc từng ecosystem.
+- Thư mục đích đã có sẵn file sẽ hỏi trước khi ghi đè; với `-y` sẽ bị từ chối trừ khi truyền `--force`.
+- Recipe không hợp lệ hoặc conflict với nhau sẽ bị chặn **trước khi** ghi bất kỳ file nào.
+- Quá trình scaffold luôn stage ra thư mục tạm, validate xong xuôi rồi mới commit — nếu lỗi giữa chừng sẽ không để lại một thư mục project dang dở.
+- `--dry-run` chạy chung logic resolve và validate với lệnh thật (bao gồm default recipes và `dependsOn`), in preview rồi thoát `0` nếu sẵn sàng hoặc `3` nếu có blocker.
+- Exit codes: `0` thành công hoặc hủy, `2` sai cú pháp/flag, `3` lỗi validation/compatibility/compliance, `1` lỗi nội bộ bất ngờ.
 
 ---
 
@@ -233,32 +208,25 @@ Lệnh khác: `zealakit preset`, `zealakit info`, `zealakit doctor`, `zealakit d
 
 ### `zealakit.json`
 
-Mỗi project được tạo ra đều ghi `zealakit.json` (`kitVersion`, `template`, `recipes` đã resolve, `requestedRecipes`, `createdAt`); schema đi kèm package (`schema/zealakit.schema.json`), tắt bằng `--no-manifest`. Cài đặt hoặc git thất bại không làm hỏng việc tạo project (file đã được ghi, chỉ in cảnh báo, exit code vẫn là `0`).
+Mỗi project sinh ra đều lưu lại manifest `zealakit.json` (`kitVersion`, `template`, danh sách `recipes` đã resolve, `requestedRecipes`, `createdAt`). File schema đi kèm sẵn trong package (`schema/zealakit.schema.json`). Bạn có thể tắt bằng `--no-manifest`.
 
-### Preset
+Nếu bước cài dependencies hoặc `git init` gặp lỗi, quá trình scaffold vẫn không bị fail: project đã nằm gọn trên ổ đĩa, CLI chỉ in warning và giữ exit code `0`.
 
-```bash
-zealakit preset save team-next -t next -w biome,zustand --pm pnpm
-zealakit create my-app --preset team-next
-zealakit preset list        # đọc thêm ./zealakit.config.json: { "presets": { … } }
-```
+### Cấu hình mặc định (Config defaults)
 
-Preset người dùng nằm ở `~/.config/zealakit/presets.json` (đổi bằng `$ZEALAKIT_CONFIG_DIR`); `zealakit.config.json` trong project ưu tiên khi trùng tên. Ngoài `presets`, file config có thể đặt `defaults` cho mọi lần `create`:
+Config được đọc theo thứ tự `~/.config/zealakit/config.json` (đổi thư mục qua `$ZEALAKIT_CONFIG_DIR`), `./zealakit.config.json`, và file truyền qua `--config <file>` — file đứng sau sẽ override file trước. Để an toàn, `defaults` trong `./zealakit.config.json` không bao giờ tự chạy `install` hoặc `git` âm thầm nếu bạn không truyền `--install`/`--git` hoặc `--config` một cách tường minh:
 
 ```json
 {
-  "defaults": { "pm": "pnpm", "git": true, "install": true },
-  "presets": {
-    "team-next": { "template": "next", "recipes": ["biome", "mui", "vitest", "github-actions"] }
-  }
+  "defaults": { "pm": "pnpm", "git": true, "install": true }
 }
 ```
 
-CLI, các JSON output và `zealakit.json` được khóa bằng contract test + JSON Schema trong `schema/` — xem [`docs/stability.md`](https://github.com/zealakit/zealakit/blob/main/docs/stability.md).
+CLI surface, các JSON outputs và `zealakit.json` đều được bảo vệ bởi contract tests cùng JSON Schema trong `schema/` — xem thêm [`docs/stability.md`](https://github.com/zealakit/zealakit/blob/main/docs/stability.md).
 
 ---
 
-## Template
+## Templates
 
 | ID                   | Loại       | Stack                              | Lệnh dev                                             |
 | -------------------- | ---------- | ---------------------------------- | ---------------------------------------------------- |
@@ -273,98 +241,104 @@ CLI, các JSON output và `zealakit.json` được khóa bằng contract test + 
 | `hono`               | Server     | Hono + TypeScript                  | `npm run dev`                                        |
 | `stdlib-api`         | Server     | Go HTTP API (stdlib)               | `make run`                                           |
 | `gin-api`            | Server     | Go HTTP API (Gin)                  | `make run`                                           |
+| `stdlib-worker`      | Infra      | Go background worker (stdlib)      | `make run`                                           |
 | `fastapi-api`        | Server     | FastAPI + uv + pytest + ruff       | `uv run uvicorn app.main:app --reload --app-dir src` |
 | `python-worker`      | Infra      | Python asyncio worker (uv)         | `uv run python -m app.main`                          |
-| `stdlib-worker`      | Infra      | Go background worker (stdlib)      | `make run`                                           |
 
-Mọi project Node đều có TypeScript, path alias và tài liệu agent (`.agents/`, `AGENTS.md`). Template Go kèm agent docs và Makefile; recipe Go gồm PostgreSQL (`database/sql` + pgx), MySQL (`database/sql` + go-sql-driver/mysql) và MongoDB (Go Driver v2 chính thức).
+Mọi project Node đều có sẵn TypeScript, path aliases và agent docs (`.agents/`, `AGENTS.md`, kèm hai skill `solid` và `clean-architecture` đã sync sẵn cùng template skills viết theo pattern & business logic, không khóa cứng version framework và giữ nguyên cấu trúc DDD). Các template Go đi kèm agent docs và Makefile; recipes cho Go hỗ trợ PostgreSQL (`database/sql` + pgx), MySQL (`database/sql` + go-sql-driver/mysql), MongoDB (Go Driver v2), Redis, `sqlc` và `goose`. Các template Python (`fastapi-api`, `python-worker`) dùng `uv`, `pytest`, `ruff`, chia sẵn các layer DDD và có đầy đủ agent docs.
 
 ---
 
-## Recipe
+## Recipes
 
-Mỗi nhóm độc quyền (linter, state, UI kit, HTTP client, ORM, …) chỉ chọn **tối đa một** recipe.
+Với mỗi exclusive category (linter, state, UI kit, HTTP client, ORM, …), bạn chỉ chọn **tối đa một** recipe.
 
 Ngoại lệ:
 
-- **`storybook`** — có thể dùng kèm UI kit
-- **`client-shared-pieces`** — tự thêm trên Vite, Astro, Next và Nuxt
+- **`storybook`**, **`vitest`**, **`tanstack-query`**, **`docker`**, **`docker-go`**, **`goose`**, **`redis`**, **`alembic`**, **`postgres-python`**, **`docker-python`** — thuộc nhóm non-exclusive, kết hợp thoải mái với mọi recipe tương thích (`tanstack-query` dùng chung được với cả Ky/Axios)
+- **`client-shared-pieces`** — tự động được thêm vào các template Vite, Astro, Next và Nuxt
 
-| Recipe                  | Nhóm           | Template                                | Nội dung                                                   |
-| ----------------------- | -------------- | --------------------------------------- | ---------------------------------------------------------- |
-| `oxc`                   | Linter         | Tất cả                                  | Oxlint + Oxfmt (lint + format nhanh)                       |
-| `biome`                 | Linter         | Tất cả                                  | Script lint + format                                       |
-| `eslint`                | Linter         | Tất cả                                  | ESLint flat config                                         |
-| `zustand`               | State          | Vite React, Astro, Next                 | Ví dụ store Zustand                                        |
-| `pinia`                 | State          | Vite Vue, Nuxt                          | Ví dụ store Pinia                                          |
-| `nanostores`            | State          | Vite, Astro, Next, Nuxt                 | Ví dụ Nanostores                                           |
-| `hookform-zod`          | Forms          | Vite React, Astro, Next                 | React Hook Form + Zod                                      |
-| `vee-validate-zod`      | Forms          | Vite Vue, Nuxt                          | VeeValidate + Zod                                          |
-| `kyjs`                  | HTTP           | Vite, Astro, Next, Nuxt                 | Client Ky                                                  |
-| `axios`                 | HTTP           | Vite, Astro, Next, Nuxt                 | Client Axios                                               |
-| `antd`                  | UI             | Vite React, Astro, Next                 | Ant Design                                                 |
-| `mui`                   | UI             | Vite React, Astro, Next                 | MUI                                                        |
-| `shadcn-ui`             | UI             | Vite React, Astro, Next                 | Tailwind + shadcn/ui                                       |
-| `shadcn-vue`            | UI             | Vite Vue, Nuxt                          | Tailwind + shadcn-vue                                      |
-| `nuxt-ui`               | UI             | Vite Vue, Nuxt                          | Tailwind + Nuxt UI                                         |
-| `storybook`             | Docs / testing | Vite, Astro, Next, Nuxt                 | Config + script Storybook                                  |
-| `docs`                  | Tài liệu       | Tất cả template Node                    | Quy trình README cho agent + `docs:check`                  |
-| `docs-go`               | Tài liệu       | Template Go                             | Quy trình README cho agent (skill `repo-docs`)             |
-| `docs-python`           | Tài liệu       | Template Python                         | Quy trình README cho agent (skill `repo-docs`)             |
-| `vitest`                | Testing        | Vite, Astro, Next, Nuxt                 | Vitest + Testing Library, sample test                      |
-| `tanstack-query`        | Data fetching  | Vite React/Vue/Svelte, Next, Nuxt       | Query provider + example hook                              |
-| `better-auth`           | Auth           | Next, Nuxt, Hono, Astro hybrid          | Better Auth server + client + route handler                |
-| `nest-auth`             | Auth           | Nest                                    | JWT login endpoint + bearer-token guard                    |
-| `github-actions`        | CI             | All Node templates                      | CI workflow from your other recipes                        |
-| `docker`                | Infrastructure | Nest, Hono, Next, Nuxt                  | Dockerfile + compose (+ db service with an ORM)            |
-| `type-orm`              | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid    | TypeORM + skill agent                                      |
-| `mikro-orm`             | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid    | MikroORM + skill agent                                     |
-| `drizzle-orm`           | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid    | Drizzle + script drizzle-kit                               |
-| `prisma`                | ORM            | Nest, Hono, Next, Nuxt, Astro hybrid    | Prisma schema + migrate                                    |
-| `postgres`              | Database       | Template Go                             | `database/sql` + driver pgx                                |
-| `mysql`                 | Database       | Template Go                             | `database/sql` + driver MySQL                              |
-| `mongodb`               | Database       | Template Go                             | MongoDB Go Driver v2                                       |
-| `docker-go`             | Infrastructure | Go templates                            | Dockerfile + compose (+ db service with a database recipe) |
-| `sqlalchemy`            | ORM            | FastAPI                                 | SQLAlchemy 2 + repository adapter                          |
-| `alembic`               | Migrations     | FastAPI (needs `sqlalchemy`)            | Alembic config + first migration                           |
-| `postgres-python`       | Infrastructure | Python templates                        | psycopg 3 + `DATABASE_URL`                                 |
-| `docker-python`         | Infrastructure | Python templates                        | uv Dockerfile + compose                                    |
-| `github-actions-python` | CI             | Python templates                        | `uv sync`, ruff, pytest workflow                           |
-| `github-actions-go`     | CI             | Go templates                            | `go vet` / `go test` / `go build` workflow                 |
-| `goose`                 | Migrations     | Go templates (needs `postgres`/`mysql`) | Embedded SQL migrations + `cmd/migrate`                    |
-| `sqlc`                  | ORM            | Go templates (needs `postgres`/`mysql`) | `sqlc.yaml` + example queries                              |
-| `redis`                 | Infrastructure | Go templates                            | go-redis client + `REDIS_URL`                              |
+| Recipe                            | Category          | Templates                                | Nội dung đi kèm                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------- | ----------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `oxc`                             | Linter            | Tất cả Node templates                    | Oxlint + Oxfmt (lint + format tốc độ cao)                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `biome`                           | Linter            | Tất cả Node templates                    | Scripts lint + format                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `eslint`                          | Linter            | Tất cả Node templates                    | ESLint flat config                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `zustand`                         | State             | Vite React, Astro, Next                  | Zustand store mẫu                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `pinia`                           | State             | Vite Vue, Nuxt                           | Pinia store mẫu                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `nanostores`                      | State             | Vite, Astro, Next, Nuxt                  | Nanostores mẫu                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `hookform-zod`                    | Forms             | Vite React, Astro, Next                  | React Hook Form + Zod                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `vee-validate-zod`                | Forms             | Vite Vue, Nuxt                           | VeeValidate + Zod                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `kyjs`                            | HTTP              | Vite, Astro, Next, Nuxt                  | Ky client                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `axios`                           | HTTP              | Vite, Astro, Next, Nuxt                  | Axios client                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `antd`                            | UI                | Vite React, Astro, Next                  | Cấu hình Ant Design                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `mui`                             | UI                | Vite React, Astro, Next                  | Cấu hình MUI                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `shadcn-ui`                       | UI                | Vite React, Astro, Next                  | Tailwind + shadcn/ui                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `shadcn-vue`                      | UI                | Vite Vue, Nuxt                           | Tailwind + shadcn-vue                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `nuxt-ui`                         | UI                | Vite Vue, Nuxt                           | Tailwind + Nuxt UI                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `storybook`                       | Docs / testing    | Vite, Astro, Next, Nuxt                  | Config + scripts Storybook (trong multiselect `Dev Tools` tùy chọn)                                                                                                                                                                                                                                                                                                                                                                                               |
+| `docs`                            | Documentation     | Tất cả Node templates                    | README workflow cho agent + `docs:check`                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `docs-go`                         | Documentation     | Go templates                             | README workflow cho agent (skill `repo-docs`)                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `docs-python`                     | Documentation     | Python templates                         | README workflow cho agent (skill `repo-docs`)                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `vitest`                          | Testing           | Vite, Astro, Next, Nuxt                  | Vitest + Testing Library, kèm test mẫu                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `tanstack-query`                  | Data fetching     | Vite React/Vue/Svelte, Next, Nuxt        | Query provider + hook mẫu                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `better-auth`                     | Auth              | Next, Nuxt, Hono, Astro hybrid           | Better Auth server + client + route handler                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `nest-auth`                       | Auth              | Nest                                     | Endpoint login JWT + bearer-token guard                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `github-actions`                  | CI                | Tất cả Node templates                    | CI workflow tự dựng theo các recipes bạn chọn                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `docker`                          | Infrastructure    | Nest, Hono, Next, Nuxt                   | Dockerfile + compose (tự thêm service DB nếu có ORM)                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `type-orm`                        | ORM               | Nest, Hono, Next, Nuxt, Astro hybrid     | TypeORM setup + agent skill                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `mikro-orm`                       | ORM               | Nest, Hono, Next, Nuxt, Astro hybrid     | MikroORM setup + agent skill                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `drizzle-orm`                     | ORM               | Nest, Hono, Next, Nuxt, Astro hybrid     | Drizzle + scripts `drizzle-kit`                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `prisma`                          | ORM               | Nest, Hono, Next, Nuxt, Astro hybrid     | Prisma schema + scripts migrate                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `postgres`                        | Database          | Go templates                             | `database/sql` + pgx driver                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `mysql`                           | Database          | Go templates                             | `database/sql` + MySQL driver                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `mongodb`                         | Database          | Go templates                             | Official MongoDB Go Driver v2                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `docker-go`                       | Infrastructure    | Go templates                             | Dockerfile + compose (tự thêm service DB khi có DB recipe)                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `sqlalchemy`                      | ORM               | FastAPI                                  | SQLAlchemy 2 + repository adapter (mặc định SQLite)                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `alembic`                         | Migrations        | FastAPI (cần `sqlalchemy`)               | Config Alembic + migration đầu tiên                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `postgres-python`                 | Infrastructure    | Python templates                         | psycopg 3 + `DATABASE_URL`                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `docker-python`                   | Infrastructure    | Python templates                         | uv Dockerfile + compose (tự thêm DB khi có `postgres-python`)                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `github-actions-python`           | CI                | Python templates                         | Workflow `uv sync`, ruff, pytest                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `github-actions-go`               | CI                | Go templates                             | Workflow `go vet` / `go test` / `go build`                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `goose`                           | Migrations        | Go templates (cần `postgres`/`mysql`)    | Embedded SQL migrations + `cmd/migrate`                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `sqlc`                            | ORM               | Go templates (cần `postgres`/`mysql`)    | `sqlc.yaml` + queries mẫu                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `redis`                           | Infrastructure    | Go templates                             | go-redis client + `REDIS_URL`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `tailwindcss` / `unocss` / `sass` | CSS               | Node client & hybrid                     | Thư viện CSS / styling tùy chọn (hiện tự động sau headless UI kit hoặc chọn qua `-w`)                                                                                                                                                                                                                                                                                                                                                                             |
+| `lodash`                          | Utils (opt-in)    | Node client, hybrid, server              | Utility helpers độc lập thư viện tại `lib/utils/common.ts` (FE) hoặc `shared/utils/common.ts` (BE), re-export qua `utils/index.ts` (`check` kiểm tra import qua barrel `utils`)                                                                                                                                                                                                                                                                                   |
+| `zealakit-*` (14 recipe)          | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | Các gói `@zealakit/*` tùy chọn: **`Zealakit Headless (beta)`** (`zealakit-headless-kit`, bản beta chưa chính thức — có thể thay đổi; 8 primitive headless + `ui-engine` + icon Lucide) ngay trong `Select UI kit:` (mặc định `No UI kit`), cùng đầy đủ 13 recipe lẻ qua `-w`/`add` (`overlay`, `notice`, `omniselect`, `disclosure`, `treeview`, `pattern-input`, `chrono`, `datagrid`, `ui-engine`, `quill`, `pdf`, `media`, `css-doctor` vào `devDependencies`) |
 
-Recipe ORM không gắn cứng driver. Sau khi scaffold, cài driver DB (`pg`, `mysql2`, …) và làm theo skill trong `.agents/skills/<orm>/`.
+Các recipe ORM đều theo hướng driver-agnostic (không khóa cứng DB driver). Sau khi scaffold, bạn chỉ cần cài DB driver phù hợp (`pg`, `mysql2`, …) rồi làm theo hướng dẫn trong `.agents/skills/<orm>/`.
 
-**Lưu ý hybrid:** ORM trên Next, Nuxt, Astro hybrid, v.v. chỉ phù hợp project **nhỏ** — không mạnh bằng backend framework thuần. Nên dùng backend framework cho API production. CLI cảnh báo ở chế độ tương tác và `--dry-run`.
+**Lưu ý với template hybrid:** Dùng ORM trực tiếp trên Next, Nuxt, Astro hybrid, v.v. chỉ nên áp dụng cho app **nhỏ** — không mạnh và tách bạch bằng backend framework chuyên dụng. Với API production, bạn nên chọn một backend framework riêng. CLI cũng sẽ nhắc lại điều này ở chế độ interactive và `--dry-run`.
 
-### Ví dụ
+### Ví dụ nhanh
 
 ```bash
-# SPA: Biome, Zustand, form, Ky
-npx zealakit@latest web -t vite-react -w biome,zustand,hookform-zod,kyjs -y
+# SPA: Oxc, Zustand, forms, Ky
+npx zealakit@beta create web -t vite-react -w oxc,zustand,hookform-zod,kyjs -y
 
-# Vue SPA: Biome, Pinia, VeeValidate, Ky, shadcn-vue
-npx zealakit@latest web-vue -t vite-vue -w biome,pinia,vee-validate-zod,kyjs,shadcn-vue -y
+# Vue SPA: Oxc, Pinia, VeeValidate, Ky, shadcn-vue
+npx zealakit@beta create web-vue -t vite-vue -w oxc,pinia,vee-validate-zod,kyjs,shadcn-vue -y
 
-# Nuxt: Biome, Pinia, VeeValidate, Ky, Nuxt UI
-npx zealakit@latest web-nuxt -t nuxt -w biome,pinia,vee-validate-zod,kyjs,nuxt-ui -y
+# Nuxt: Oxc, Pinia, VeeValidate, Ky, Nuxt UI
+npx zealakit@beta create web-nuxt -t nuxt -w oxc,pinia,vee-validate-zod,kyjs,nuxt-ui -y
 
 # Next.js: shadcn/ui + Storybook
-npx zealakit@latest next-web -t next -w biome,shadcn-ui,storybook -y
+npx zealakit@beta create next-web -t next -w oxc,shadcn-ui,storybook -y
 
-# Astro + React islands: Biome + shadcn/ui
-npx zealakit@latest my-astro-app -t astro-react-client -w biome,shadcn-ui -y
+# Astro + React islands: Oxc + shadcn/ui
+npx zealakit@beta create my-astro-app -t astro-react-client -w oxc,shadcn-ui -y
 
-# Astro hybrid (SSR + ORM tùy chọn): Biome + Drizzle
-npx zealakit@latest my-astro-hybrid -t astro-react-hybrid -w biome,drizzle-orm -y
+# Astro hybrid (SSR + ORM tùy chọn): Oxc + Drizzle
+npx zealakit@beta create my-astro-hybrid -t astro-react-hybrid -w oxc,drizzle-orm -y
 
 # Nest API: Drizzle
-npx zealakit@latest api-nest -t nest -w biome,drizzle-orm -y
+npx zealakit@beta create api-nest -t nest -w oxc,drizzle-orm -y
 
 # Hono API: TypeORM
-npx zealakit@latest api-hono -t hono -w biome,type-orm -y
+npx zealakit@beta create api-hono -t hono -w oxc,type-orm -y
+
+# Python FastAPI: SQLAlchemy + Alembic
+npx zealakit@beta create api-py -t fastapi-api -w sqlalchemy,alembic -y
 ```
 
 ---
@@ -374,15 +348,15 @@ npx zealakit@latest api-hono -t hono -w biome,type-orm -y
 ```text
 my-app/
 ├─ src/
-├─ .agents/          # Skill & rule cho coding agent
+├─ .agents/          # Skills & rules cho coding agent
 ├─ AGENTS.md
 ├─ package.json
 └─ …
 ```
 
-Zealakit chỉ chạy lúc tạo project. App sinh ra không phụ thuộc runtime vào Zealakit và không ép buộc package manager.
+Zealakit chỉ tham gia ở bước scaffold. Project sinh ra là một app hoàn toàn độc lập — không có runtime dependency vào Zealakit và không ép dùng package manager nào cả.
 
-Cài và chạy bằng client bạn chọn:
+Cài dependencies và chạy thử bằng package manager bạn thích:
 
 ```bash
 cd my-app
@@ -394,32 +368,69 @@ npm install && npm run dev
 
 ---
 
-## FAQ
+## Làm việc với AI agents
 
-**Zealakit có tự cài dependency không?**  
-Không. Tool chỉ ghi file; bạn tự `install` bằng package manager của mình.
+Bạn không cần nhớ cờ CLI hay quy tắc thư mục — chỉ cần nói với AI assistant (Cursor, Claude Code, Zed, Codex, …) điều bạn muốn làm, các file hướng dẫn đi kèm của Zealakit sẽ giữ cho project gọn gàng đúng chuẩn.
 
-**Có chọn hai linter / state / UI kit được không?**  
-Không — các nhóm đó độc quyền. Storybook là ngoại lệ.
+### 1. Cứ nhắn cho AI bằng ngôn ngữ tự nhiên
 
-**Sửa code sau khi generate được không?**  
-Được. Coi như một project bình thường.
+- **Tạo app mới:**
+  > _"Dùng zealakit để tạo app với yêu cầu: \<yêu cầu của bạn\>"_
+- **Thêm tính năng sau này:**
+  > _"Dùng zealakit để thêm form validation, quản lý state hoặc Storybook vào project này."_
+- **Làm feature mới:**
+  > _"Làm màn hình lọc đơn hàng theo đúng cấu trúc project và kiểm tra lại bằng zealakit."_
 
-**Hỗ trợ monorepo chưa?**  
-Chưa. Mỗi lần chạy tạo một project độc lập.
+**AI sẽ tự xử lý thế nào:** AI sẽ phân tích yêu cầu của bạn, hỏi lại vài câu làm rõ trọng tâm (kiểu "grill-me") nếu có điểm nào còn mơ hồ hoặc thiếu trước khi quyết định, tự chọn đúng template, recipe và kiến trúc ở hậu trường thông qua CLI/MCP của Zealakit, rồi scaffold/cập nhật và kiểm tra tuân thủ — bạn không cần đọc tài liệu dài hay nhớ cờ CLI.
+
+### 2. Kết nối AI editor (chỉ cần làm 1 lần)
+
+- **MCP (Cursor, Claude Code, Zed, …):** thêm `zealakit mcp --root .` vào `.cursor/mcp.json` hoặc `.mcp.json` (xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)) để AI dùng đủ 10 tool có cấu trúc (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`).
+- **CLI + Skills:** chạy `zealakit skill install` trong workspace để cài `.agents/skills/zealakit/` (và `.cursor -> .agents`) giúp AI biết cách dùng `zealakit info`, `--dry-run`, `add` và `check`.
+
+### 3. Bên dưới hoạt động thế nào (cho dev & team)
+
+- **Ngữ cảnh có sẵn:** mỗi project đi kèm `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*` và `.cursor -> .agents` — không có `feature-shell` dư thừa và đã gỡ bỏ `preset` cũ.
+- **Mặc định opt-in sạch sẽ:** `Select UI kit:` mặc định là `No UI kit`; **`Zealakit Headless (beta)`** (bản beta chưa chính thức, có thể tiếp tục điều chỉnh) mở bước chọn CSS (`Tailwind CSS`, `UnoCSS`, `Sass`, hoặc `No CSS library`) với các wrapper `cva` + `cn` (`button`, `input`, `checkbox`, `radio-group` và primitive `@zealakit/*`). `Dev Tools` (`Storybook`, `CSS Doctor`) mặc định rỗng (`[]`).
+- **Ranh giới wrapper rõ ràng:** UI đặt trong `components/ui`, helper dùng chung (`common.ts` từ `lodash` tùy chọn, `cn`, `api.ts`, `assert-never.ts`) import qua barrel `utils/index.ts` (không import file con hay `lodash` trực tiếp), còn gọi HTTP đi qua lớp `lib/apis` / fetcher.
+- **Kiểm tra sau khi AI sửa code:**
+
+```bash
+zealakit check                  # kiểm tra layout, manifest, skills, luật wrapper/barrel
+zealakit doctor                 # kiểm tra toolchain + sức khỏe project
+pnpm exec oxlint --deny-warnings
+pnpm exec oxfmt --check
+pnpm typecheck
+```
 
 ---
 
-## Mã thoát
+## FAQ
 
-| Mã  | Ý nghĩa                                          |
-| --- | ------------------------------------------------ |
-| `0` | Thành công, hoặc người dùng hủy prompt           |
-| `1` | Lỗi nội bộ bất ngờ                               |
-| `2` | Dùng sai (flag lạ, giá trị sai, recipe xung đột) |
-| `3` | Lỗi validate, tương thích hoặc kiểm tra project  |
+**Zealakit có tự cài dependencies không?**  
+Mặc định là không. Ở chế độ interactive, CLI sẽ hỏi trước khi chạy install; còn với `-y` hoặc `--json` thì bỏ qua trừ khi bạn truyền `--install` tường minh.
 
-Mã thoát thuộc hợp đồng ổn định — xem [`docs/stability.md`](https://github.com/zealakit/zealakit/blob/main/docs/stability.md).
+**Có chọn cùng lúc hai linter / state library / UI kit được không?**  
+Không — các category này là exclusive (chỉ chọn 1). Các nhóm không độc quyền gồm `Dev Tools` (`storybook`, `zealakit-css-doctor`), `utils` (`lodash`), các primitive `zealakit-*`, `vitest`, `tanstack-query` và nhóm hạ tầng (`docker`, …).
+
+**Scaffold xong có chỉnh sửa code thoải mái không?**  
+Thoải mái — cứ xem nó như một project bình thường do bạn tự tạo.
+
+**Có hỗ trợ monorepo / polyrepo / multi-app không?**  
+Có — dùng `--stack web=next,api=hono` (`--mode monorepo` mặc định tạo `apps/web`, `apps/api`, `packages/contracts` và root `zealakit.json` `schemaVersion: 2`; `--mode polyrepo` tạo các sibling repo độc lập `shop-web/`, `shop-api/` hỗ trợ kết hợp Node/Go/Python kèm boundary `contracts/`). Mỗi app bên trong vẫn là một project Zealakit độc lập.
+
+---
+
+## Exit codes
+
+| Code | Ý nghĩa                                                   |
+| ---- | --------------------------------------------------------- |
+| `0`  | Thành công, hoặc người dùng hủy prompt interactive        |
+| `1`  | Lỗi nội bộ bất ngờ                                        |
+| `2`  | Dùng sai (flag lạ, giá trị không hợp lệ, recipe conflict) |
+| `3`  | Lỗi validation, compatibility hoặc project check          |
+
+Các exit code nằm trong stability contract — xem [`docs/stability.md`](https://github.com/zealakit/zealakit/blob/main/docs/stability.md).
 
 ---
 

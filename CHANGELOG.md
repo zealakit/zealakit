@@ -2,7 +2,41 @@
 
 All notable changes. During the beta, contract-affecting changes are listed under **Breaking** (see `docs/stability.md`).
 
-## 1.0.0-beta.4 (unreleased)
+## 1.0.0-beta.6 (unreleased)
+
+### Breaking
+
+- **Removed Project Discovery subsystem:** deleted `zealakit discovery` commands, `--discover` flags on `create`/`info`, `zealakit.discovery` programmatic API, MCP `recommend` tool, `schema/discovery-response.schema.json`, `docs/discovery-json-api.md`, and `ZealakitApiError`.
+- **`INFO_SCHEMA_VERSION` bumped from `4` to `5`:** removed Discovery fields (`projectTypes`, `capabilities`, `discovery`) from `zealakit info --json`.
+- **`zealakit.project.check()` signature change:** now executes the deterministic structural compliance engine returning `ProjectCheckReport` (`schemaVersion: 1`, `summary`, `diagnostics`, `appliedFixes?`). Legacy check rows remain available via CLI `zealakit doctor` and core internal `toLegacyProjectReport()`.
+- **`zealakit [info|create|...]` `--json` error envelope:** invalid usage and validation errors in `--json` mode emit `{ ok: false, error: { code, messages } }` on stdout with empty stderr.
+
+### Added
+
+- **Structural & Agent-Compliance Engine (`zealakit check`, MCP `check`, `schema/check.schema.json`):** verifies directory/file layout, `.agents/skills/*`, `.cursor -> .agents` symlink, recipe `agent-entry` markers in `AGENTS.md`/`CLAUDE.md`, manifest/dependency/script alignment across Node/Go/Python, and `.env` vs `.env.example` parity, with dirty-git-guarded `--fix` and `--strict`.
+- **Consumer Coding-Agent Skill (`skills/zealakit/SKILL.md`, `skills/zealakit/reference.md`) & `zealakit skill install`:** ships an installable consumer skill guiding agents through pre-flight version check → inspect → plan --json → create/add → check --json → remediate.
+- **DDD-Aware `solid` & `clean-architecture` Shared Skills (`recipes/_shared/{solid,clean-architecture}`) & Version-Agnostic Template Skills:** synced across the kit and all 14 templates via `scripts/sync-shared-skills.ts`, with template skills refactored to be business- and pattern-first without version-locked framework syntax.
+- **Polyrepo & Monorepo Stack Topologies (`--mode monorepo|polyrepo`, MCP `plan_stack`/`create_stack`, `zealakit.scaffold.planStack`/`createStack`):** extended `--stack` beyond Node-only monorepos (`mode: "monorepo"`, default) to support cross-ecosystem `--mode polyrepo` sibling repositories (`<project>-<app>/`) mixing Node, Go, and Python apps with independent Git initialization, `contracts/` OpenAPI/JSON Schema boundary scaffolding, and additive `topology` metadata in `zealakit.json`.
+- **Strictly Opt-In `lodash` Recipe (`category: "utils"`, `default: false`):** added `lodash` across Node FE (`client`/`hybrid`) and BE (`server`) templates with structure-aware, library-agnostic placement (`src/lib/utils/common.ts`, `app/lib/utils/common.ts` for Nuxt, and `src/shared/utils/common.ts` for Hono/Nest, re-exported via `utils/index.ts`) plus `no-direct-lodash-import` and `no-direct-utils-child-import` enforcement in `zealakit check` and `.agents/skills/lodash/SKILL.md`.
+- **Dev Tools Multiselect (`promptGroup: "dev-tools"`):** replaced the standalone `Add Storybook` boolean prompt on `client`/`hybrid` templates with an optional `Select dev tools (optional — Enter for none):` multiselect (default `[]`) offering `Storybook` (`storybook`) and `Zealakit CSS Doctor` (`zealakit-css-doctor`, installed in `devDependencies`).
+- **Strictly Opt-In `@zealakit/*` Ecosystem Category (`category: "zealakit"`) & `Zealakit Headless (beta)` UI Kit + Conditional CSS Prompt:** added 14 optional `zealakit-*` recipes with `default: false` — surfacing **`Zealakit Headless (beta)`** (`zealakit-headless-kit`, unofficial beta release, `headless: true`, `promptGroup: "zealakit-headless"`, bundling all 8 general client headless UI primitives + `@zealakit/ui-engine` + framework-specific Lucide icons) inside `Select UI kit:` (with `No UI kit` remaining the default), plus a metadata-driven conditional `Select CSS / styling:` step (`tailwindcss`, `unocss`, `sass`, or `No CSS library` default) triggered whenever a `headless: true` UI kit is selected, while keeping all 13 individual `zealakit-*` recipes intact for granular `-w` / `add` / MCP / API selection.
+- **Python matrix, pack, fixture & CI parity:** Python templates (`fastapi-api`, `python-worker`) and recipes validated in matrix tests, `tests/fixtures/projects/fastapi-api-beta6`, external consumer tests, `test:pack`, and CI Python + `uv` workflow jobs.
+
+### Removed
+
+- **Presets (`zealakit preset`, `--preset`, `--save-preset`, and post-scaffold save prompt):** removed preset persistence, CLI subcommands, create flags, and the interactive `"Save these choices as a preset?"` prompt. `--config <file>` and `defaults` in `zealakit.config.json` / `~/.config/zealakit/config.json` remain intact.
+
+### Fixed
+
+- **Security & isolation:** gated `create`, `add`, and `outdated` external GitHub recipe network fetches/extractions strictly behind `--trust-external` or interactive confirmation; hardened tar/zip archive path checks; scoped manifest adapters and toolchain detectors per `Registry` / `createZealakit()` instance; filtered `withDefaultRecipes` by ecosystem; prevented untrusted `./zealakit.config.json` from enabling silent `install: true`.
+- **Python TOML & cross-ecosystem hardening:** replaced regex-based `pyproject.toml` editing with a zero-dependency state-machine scanner preserving comments/CRLF; implemented `goManifestAdapter.planMerges()` and strict Go validation; hardened `monitor/server.ts` CSRF/CSP, npm name validation, bounded registry cache, per-manifest SemVer targets, and bulk rollback for both `package.json` and recipe `.ts` files.
+- **Test hermeticity & packaging:** isolated `HOME` / `XDG_CONFIG_HOME` across CLI-spawning tests, excluded sourcemaps (`!dist/**/*.map`) from the published tarball, pinned Python Dockerfile `uv` tags, and pinned GitHub Actions to commit SHAs.
+
+## 1.0.0-beta.5
+
+- Pre-release alignment between `1.0.0-beta.4` and the `1.0.0-beta.6` agent-first compliance pivot.
+
+## 1.0.0-beta.4
 
 ### Added
 
@@ -20,7 +54,7 @@ All notable changes. During the beta, contract-affecting changes are listed unde
 
 ### Changed
 
-- The kit repository uses **Oxlint + Oxfmt** instead of Biome (`pnpm check`, `pnpm lint:fix`, `pnpm fmt`). Generated projects are unchanged; the `biome` recipe still ships Biome.
+- The kit repository uses **Oxlint + Oxfmt** instead of Biome (`pnpm check`, `pnpm lint:fix`, `pnpm format`). Generated projects are unchanged; the `biome` recipe still ships Biome.
 - `@zealakit/core` is split into `.`, `./ecosystem` and `./internal`; core no longer prompts, colors output or exits.
 - `-y` now documents "non-interactive, refuses a non-empty target"; `--force` overwrites.
 

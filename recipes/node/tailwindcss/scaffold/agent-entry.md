@@ -1,0 +1,1 @@
+- **Tailwind CSS:** [.agents/skills/tailwindcss/SKILL.md](.agents/skills/tailwindcss/SKILL.md) — utility-first styling and design tokens

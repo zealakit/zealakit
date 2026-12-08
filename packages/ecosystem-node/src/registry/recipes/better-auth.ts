@@ -1,8 +1,9 @@
-import { appendEnvExample, defineRecipe } from "./define.js";
+import { appendEnvSection } from "@zealakit/core/ecosystem";
+
+import { defineRecipe } from "./define.js";
 
 export default defineRecipe({
   id: "better-auth",
-  discovery: { capabilities: ["auth"], projectTypes: ["ui", "server-api"] },
   name: "Better Auth",
   hint: "Email/password auth with route handler and client (in-memory until you add a database)",
   category: "auth",
@@ -28,7 +29,7 @@ export default defineRecipe({
     ],
   },
   finalize(targetDir) {
-    appendEnvExample(
+    appendEnvSection(
       targetDir,
       "BETTER_AUTH_SECRET",
       `# Better Auth

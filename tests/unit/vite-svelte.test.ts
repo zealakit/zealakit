@@ -6,18 +6,14 @@ import {
   getInfo,
   getRecipe,
   getTemplate,
-  getTemplateProfile,
+  INFO_SCHEMA_VERSION,
   isRecipeCompatible,
-  matchDiscovery,
-  normalizeDiscoveryAnswers,
   queryMetadata,
-  resolveTemplateProfile,
   validateScaffoldConfig,
   withDefaultRecipes,
 } from "@zealakit/core/internal";
 
 const template = getTemplate("vite-svelte");
-const profile = getTemplateProfile("vite-svelte");
 
 describe("vite-svelte registration and metadata", () => {
   it("is registered as a Node client template with the Svelte framework", () => {
@@ -29,30 +25,13 @@ describe("vite-svelte registration and metadata", () => {
     assert.equal(template.path, "node/vite-svelte");
   });
 
-  it("has a Discovery profile with SPA / Vite / web-ui metadata", () => {
-    assert.ok(profile);
-    assert.deepEqual(profile.projectTypes, ["ui"]);
-    assert.deepEqual(profile.frontendModes, ["spa"]);
-    assert.equal(profile.delivery, "vite");
-    assert.deepEqual(profile.capabilities, ["web-ui"]);
-    assert.deepEqual(profile.architectureLevels, ["minimal"]);
-
-    const resolved = resolveTemplateProfile("vite-svelte");
-    assert.ok(resolved);
-    assert.equal(resolved.scope, "client");
-    assert.equal(resolved.uiFramework, "svelte");
-    assert.equal(resolved.ecosystem, "node");
-    assert.deepEqual(resolved.frontend, { frameworks: ["svelte"], modes: ["spa"] });
-  });
-
   it("is visible through metadata queries and filters", () => {
-    const info = getInfo({ templateId: "vite-svelte", discovery: true });
-    assert.equal(info.schemaVersion, 4);
+    const info = getInfo({ templateId: "vite-svelte" });
+    assert.equal(info.schemaVersion, INFO_SCHEMA_VERSION);
     assert.deepEqual(
       info.data.templates.map((entry) => entry.id),
       ["vite-svelte"],
     );
-    assert.ok(info.data.templates[0]?.discovery, "discovery profile is attached");
 
     const byFramework = queryMetadata({ uiFramework: "svelte" });
     assert.equal(byFramework.ok, true);
@@ -62,28 +41,6 @@ describe("vite-svelte registration and metadata", () => {
         ["vite-svelte"],
       );
     }
-
-    const jsonInfo = getInfo({ discovery: true, uiFramework: "svelte" });
-    assert.deepEqual(
-      jsonInfo.data.templates.map((entry) => entry.id),
-      ["vite-svelte"],
-    );
-  });
-
-  it("is recommended by Discovery for an explicit Svelte UI preference", () => {
-    const normalized = normalizeDiscoveryAnswers({
-      projectType: "ui",
-      uiTechPreference: "svelte",
-    });
-    assert.equal(normalized.ok, true);
-    if (!normalized.ok) return;
-
-    const result = matchDiscovery(normalized.requirements);
-    assert.equal(result.recommendedTemplateId, "vite-svelte");
-    assert.deepEqual(
-      result.templates.filter((entry) => entry.compatible).map((entry) => entry.templateId),
-      ["vite-svelte"],
-    );
   });
 
   it("accepts framework-agnostic recipes and rejects React/Vue-only recipes", () => {

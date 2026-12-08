@@ -9,7 +9,6 @@ const GO_MODULES = {
 
 export default defineGoRecipe({
   id: "mongodb",
-  discovery: { capabilities: [], projectTypes: ["server-api", "background-worker"] },
   name: "MongoDB",
   hint: "official MongoDB Go Driver v2",
   category: "infrastructure",

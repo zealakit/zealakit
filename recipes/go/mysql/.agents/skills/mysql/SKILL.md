@@ -47,12 +47,13 @@ user:password@tcp(localhost:3306)/app?parseTime=true&charset=utf8mb4&loc=UTC
 
 ## Queries
 
-- Prefer explicit SQL in the infrastructure adapter that owns the resource.
+- Prefer explicit SQL in the infrastructure adapter (`internal/infrastructure/persistence/<feature>/`) that owns the resource.
+- Keep `database/sql`, `go-sql-driver/mysql`, and `internal/infrastructure/database` out of `domain/` and `application/`.
 - Always pass `context.Context` and check errors.
-- Use `QueryRowContext(...).Scan(...)`; handle `sql.ErrNoRows` explicitly.
+- Use `QueryRowContext(...).Scan(...)`; translate `sql.ErrNoRows` and scanned rows into domain errors/entities at the adapter boundary.
 - Use parameters (`?`) — never concatenate user input.
 - Set `parseTime=true` in the DSN when scanning `DATETIME`/`TIMESTAMP` into `time.Time`.
-- Do not add an ORM or a generic repository abstraction for a single use case.
+- Do not add an ORM or a generic `Repository[T]` CRUD abstraction for a single use case; define small consumer-owned ports in `domain/` or `application/` and implement them in `infrastructure/`.
 
 ## Tests
 

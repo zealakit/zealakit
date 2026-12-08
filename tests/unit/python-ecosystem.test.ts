@@ -85,7 +85,8 @@ describe("pyproject editing", () => {
     ]);
     assert.deepEqual(parseRequirement("uvicorn[standard]>=0.30"), {
       name: "uvicorn",
-      spec: "[standard]>=0.30",
+      extras: ["standard"],
+      spec: ">=0.30",
     });
   });
 });

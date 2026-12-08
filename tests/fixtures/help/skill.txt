@@ -1,0 +1,11 @@
+Usage: zealakit skill [options] [command]
+
+Manage the bundled Zealakit coding-agent skill (SKILL.md)
+
+Options:
+  -h, --help         display help for command
+
+Commands:
+  install [options]  Install skills/zealakit/{SKILL.md,reference.md} into
+                     .agents/skills/zealakit/
+  help [command]     display help for command

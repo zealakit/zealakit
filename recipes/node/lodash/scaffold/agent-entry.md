@@ -1,0 +1,1 @@
+- **Common Utils (Lodash wrapper):** [.agents/skills/lodash/SKILL.md](.agents/skills/lodash/SKILL.md) — utility helpers in `lib/utils/common.ts` (FE) or `shared/utils/common.ts` (BE), re-exported via `utils/index.ts`; always import from `utils` (never direct child files like `utils/common` or direct `lodash`)

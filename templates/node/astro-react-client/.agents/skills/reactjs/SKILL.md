@@ -1,26 +1,29 @@
 ---
 name: reactjs
 description: >-
-  React island patterns for this Astro project: local state, accessible
-  controls, and keeping interactivity out of static pages. Use when writing or
-  refactoring .tsx islands rendered from .astro files.
+  Business-first React island patterns inside this Astro app. Use when adding
+  or refactoring interactive React widgets — keeping business logic pure and
+  islands small and decoupled.
 ---
 
-# React islands
+# React Islands in Astro (Business- & Pattern-First)
 
-React runs **inside Astro islands**, not as the application framework.
+React is used **only for interactive islands** in this Astro project. Everything static stays in Astro per [astro](../astro/SKILL.md).
 
-## Practices
+## Inspect first
 
-1. Keep island state local (`useState` / recipe stores) unless sharing across islands is required (then Nanostores / Zustand — still island-scoped providers).
-2. Prefer small, focused components over large client trees.
-3. Use accessible markup (`button type="button"`, labels, etc.).
-4. Do not import server-only modules or private env into islands.
-5. Colocate islands under `src/components/<name>/index.tsx` (kebab-case folder; split helpers in the same folder as needed).
-6. When a UI recipe is installed, import primitives from `@/components/ui`.
+Before writing code, inspect `package.json`, `astro.config.mjs`, and existing islands under `src/components/` to match the installed React version and any installed UI/store/form recipes.
 
-## Anti-patterns
+## Core principles
 
-- Hydrating a whole page layout with React
-- Replacing Astro pages with a client router
-- Shipping unused client JS “just in case”
+1. **Pure logic outside islands:** Keep business rules, formatting, validation schemas, and remote API calls in `src/lib/`—islands should stay thin interactive wrappers.
+2. **Small, serializable boundaries:** Pass only minimal serializable props from `.astro` pages into an island; never import server-only modules or secrets into client island bundles.
+3. **Minimal state:** Keep widget state local by default; use a shared client store (e.g., from an installed store recipe under `src/stores/`) only when multiple islands genuinely need synchronized state.
+4. **UI primitives & accessibility:** Import design-system primitives from `@/components/ui` when a UI recipe is installed; keep interactive controls accessible (semantic buttons, labels, keyboard support).
+5. **Conventions:** Place islands at `src/components/<name>/index.tsx` (`kebab-case` folders, `PascalCase` exports) and prefer `type` aliases over `interface`.
+
+## Related
+
+- Astro rendering & hydration → [astro](../astro/SKILL.md)
+- Folder roles → [project-structure](../project-structure/SKILL.md)
+- Micro-design & boundaries → [solid](../solid/SKILL.md), [clean-architecture](../clean-architecture/SKILL.md)

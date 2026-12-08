@@ -1,9 +1,4 @@
-import fs from "node:fs";
-import {
-  assertStagingRealPath,
-  type FinalizeContext,
-  resolveStagingPath,
-} from "@zealakit/core/ecosystem";
+import { type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
 import { defineGoRecipe } from "./define.js";
 
 type Database = {
@@ -57,16 +52,26 @@ const DATABASES: Database[] = [
   },
 ];
 
+const REDIS_SERVICE = `    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10`;
+
 const TEMPLATE_PORTS: Record<string, { env: string; port: number } | undefined> = {
   "stdlib-api": { env: "HTTP_PORT", port: 8080 },
   "gin-api": { env: "APP_PORT", port: 8080 },
   "stdlib-worker": undefined,
 };
 
-/** compose.yaml for `templateId`, with a `db` service when a database recipe is selected. */
+/** compose.yaml for `templateId`, with `db` / `redis` services when selected. */
 export function composeFor(templateId: string, recipeIds: readonly string[]): string {
   const http = TEMPLATE_PORTS[templateId];
   const database = DATABASES.find((candidate) => recipeIds.includes(candidate.recipe));
+  const hasRedis = recipeIds.includes("redis");
 
   const app = ["  app:", "    build: ."];
   if (http) {
@@ -77,25 +82,28 @@ export function composeFor(templateId: string, recipeIds: readonly string[]): st
   for (const [key, value] of Object.entries(database?.env ?? {})) {
     environment.push(`      ${key}: "${value}"`);
   }
+  if (hasRedis) {
+    environment.push('      REDIS_URL: "redis://redis:6379/0"');
+  }
   if (environment.length > 0) app.push("    environment:", ...environment);
-  if (database) {
-    app.push("    depends_on:", "      db:", "        condition: service_healthy");
+  if (database || hasRedis) {
+    app.push("    depends_on:");
+    if (database) app.push("      db:", "        condition: service_healthy");
+    if (hasRedis) app.push("      redis:", "        condition: service_healthy");
   }
 
   const lines = ["services:", ...app];
   if (database) lines.push("", "  db:", database.service);
+  if (hasRedis) lines.push("", "  redis:", REDIS_SERVICE);
   return `${lines.join("\n")}\n`;
 }
 
 function finalizeCompose(targetDir: string, { config }: FinalizeContext): void {
-  const file = resolveStagingPath(targetDir, "compose.yaml");
-  if (fs.existsSync(file)) assertStagingRealPath(targetDir, file);
-  fs.writeFileSync(file, composeFor(config.templateId, config.recipeIds), "utf-8");
+  writeStagedFile(targetDir, "compose.yaml", composeFor(config.templateId, config.recipeIds));
 }
 
 export default defineGoRecipe({
   id: "docker-go",
-  discovery: { capabilities: [], projectTypes: ["server-api", "background-worker"] },
   name: "Docker",
   hint: "Multi-stage Dockerfile + compose (adds a db service with a database recipe)",
   category: "infrastructure",

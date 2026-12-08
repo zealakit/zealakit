@@ -10,6 +10,10 @@
     { "path": "./packages/ecosystem-node" },
     { "path": "./packages/ecosystem-python" },
     { "path": "./apps/api" },
-    { "path": "./apps/cli" }
+    { "path": "./apps/cli" },
+    { "path": "./apps/mcp" },
+    { "path": "./tests" },
+    { "path": "./scripts" },
+    { "path": "./monitor" }
   ]
 }

@@ -4,13 +4,14 @@ import {
   type FinalizeContext,
   resolveStagingPath,
 } from "@zealakit/core/ecosystem";
+import { isJsonObject } from "../../json.js";
 import { defineRecipe } from "./define.js";
 
 const LINT_CONFIG = ".oxlintrc.json";
 const FORMAT_CONFIG = ".oxfmtrc.json";
 
 /** Recipes that bring Tailwind classes; Oxfmt sorts them when one is present. */
-const TAILWIND_RECIPES = new Set(["shadcn-ui", "shadcn-vue", "nuxt-ui"]);
+const TAILWIND_RECIPES = new Set(["shadcn-ui", "shadcn-vue", "nuxt-ui", "tailwindcss"]);
 
 /**
  * Render JSON the way Oxfmt does for these small config files: objects stay
@@ -46,9 +47,12 @@ function updateConfig(
   const file = resolveStagingPath(targetDir, relative);
   if (!fs.existsSync(file)) return;
   assertStagingRealPath(targetDir, file);
-  const data = JSON.parse(fs.readFileSync(file, "utf-8")) as Record<string, unknown>;
-  mutate(data);
-  fs.writeFileSync(file, `${renderJsonConfig(data)}\n`, "utf-8");
+  const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf-8"));
+  if (!isJsonObject(parsed)) {
+    throw new Error(`${relative} must contain a JSON object.`);
+  }
+  mutate(parsed);
+  fs.writeFileSync(file, `${renderJsonConfig(parsed)}\n`, "utf-8");
 }
 
 /**
@@ -60,7 +64,10 @@ function finalizeOxc(targetDir: string, { config }: FinalizeContext): void {
 
   if (recipeIds.has("vitest")) {
     updateConfig(targetDir, LINT_CONFIG, (data) => {
-      const plugins = Array.isArray(data.plugins) ? (data.plugins as string[]) : [];
+      const plugins =
+        Array.isArray(data.plugins) && data.plugins.every((p) => typeof p === "string")
+          ? (data.plugins as string[])
+          : [];
       if (!plugins.includes("vitest")) plugins.push("vitest");
       data.plugins = plugins;
     });
@@ -75,7 +82,6 @@ function finalizeOxc(targetDir: string, { config }: FinalizeContext): void {
 
 export default defineRecipe({
   id: "oxc",
-  discovery: { capabilities: [], alwaysRelevant: true },
   name: "Oxlint + Oxfmt",
   hint: "Fast lint + format — recommended",
   category: "linter",

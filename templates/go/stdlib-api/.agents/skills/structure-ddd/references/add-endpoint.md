@@ -5,9 +5,8 @@
 Example: `GET /api/v1/ping`
 
 1. Add `internal/presentation/http/handler/ping.go`.
-2. Register in `router.go`: `mux.HandleFunc("GET /api/v1/ping", handler.Ping)`.
-3. Add an `httptest` test.
-4. Run `go test ./...`.
+2. Register the route in `internal/presentation/http/router.go` following the existing route-registration pattern.
+3. Add an `httptest` test and run `go test ./...`.
 
 Do **not** create a domain entity just to return a static JSON payload.
 

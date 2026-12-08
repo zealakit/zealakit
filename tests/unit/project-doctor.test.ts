@@ -10,6 +10,7 @@ import { after, describe, it } from "node:test";
 import {
   checkProject,
   compareKitVersions,
+  getToolchainDetector,
   PACKAGE_ROOT,
   scaffoldProject,
   withDefaultRecipes,
@@ -110,9 +111,29 @@ describe("zealakit doctor in a project", () => {
       );
     const ok = run();
     assert.equal(ok.status, 0, ok.stderr);
-    assert.equal(JSON.parse(ok.stdout).project.isZealakitProject, true);
+    const report = JSON.parse(ok.stdout);
+    assert.equal(report.project.isZealakitProject, true);
+    assert.ok(Array.isArray(report.project.diagnostics));
 
     fs.rmSync(path.join(dir, ".cursor"), { recursive: true, force: true });
-    assert.equal(run().status, 3);
+    const failing = run();
+    assert.equal(failing.status, 3);
+    assert.ok(
+      JSON.parse(failing.stdout).project.diagnostics.some(
+        (d: { code: string }) => d.code === "AGENT_CURSOR_SYMLINK_INVALID",
+      ),
+    );
+  });
+
+  it("checks full Node minor/patch semver against engines.node (>=22.12.0)", async () => {
+    const nodeDetector = getToolchainDetector("node");
+    assert.ok(nodeDetector);
+    const oldNode = await nodeDetector({ currentVersion: "v22.0.0", minimumVersion: ">=22.12.0" });
+    assert.equal(oldNode.status, "incompatible");
+    const goodNode = await nodeDetector({
+      currentVersion: "v22.12.0",
+      minimumVersion: ">=22.12.0",
+    });
+    assert.equal(goodNode.status, "ready");
   });
 });

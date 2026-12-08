@@ -9,6 +9,7 @@
 | `sqlc` | `sqlc.yaml` + example queries (ORM category) | needs `postgres` or `mysql`; run `sqlc generate` |
 | `redis` | `github.com/redis/go-redis/v9` | `REDIS_URL`, `REDIS_DIAL_TIMEOUT` |
 | `docker-go` | multi-stage `Dockerfile` + `compose.yaml` | adds a `db` service for the database recipe |
+| `docs-go` | agent-ready README workflow (`repo-docs` skill) | `profile.json` + `.agents/skills/repo-docs` |
 | `github-actions-go` | CI workflow (`go vet`, `go test`, `go build`) | — |
 
 Select one database recipe when scaffolding:

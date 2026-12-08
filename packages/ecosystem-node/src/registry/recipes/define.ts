@@ -1,11 +1,10 @@
-import fs from "node:fs";
-import {
-  assertStagingRealPath,
-  type NpmRecipeManifest,
-  type RecipeConfig,
-  type RecipeFileTransform,
-  resolveStagingPath,
+import type {
+  NpmRecipeManifest,
+  RecipeConfig,
+  RecipeFileTransform,
 } from "@zealakit/core/ecosystem";
+
+import { isJsonObject } from "../../json.js";
 
 const NODE_RECIPE_PREFIX = "node/";
 
@@ -42,12 +41,12 @@ export function viteReactAppProvider(provider: string, file: string): RecipeFile
     {
       file: "src/main.tsx",
       pattern: /import App from "\.\/app";/,
-      replacement: `import App from "./app";\nimport { ${provider} } from "./app/${file}";`,
+      replacement: (match) => `${match}\nimport { ${provider} } from "./app/${file}";`,
     },
     {
       file: "src/main.tsx",
       pattern: /<App \/>/g,
-      replacement: `<${provider}><App /></${provider}>`,
+      replacement: () => `<${provider}><App /></${provider}>`,
     },
   ];
 }
@@ -64,23 +63,26 @@ export function nextUiProviders({ registry, theme }: NextUiProviders): RecipeFil
     {
       file: "src/app/layout.tsx",
       pattern: /import "\.\/globals\.css";/,
-      replacement: `import { ${registry.name} } from "${registry.from}";\nimport "./globals.css";`,
+      replacement: (match) =>
+        `import { ${registry.name} } from "${registry.from}";\n${match}`,
     },
     {
       file: "src/app/layout.tsx",
       // Wrap the JSX `{children}` itself so other recipes can wrap it too, in any order.
       pattern: /\{children\}/,
-      replacement: `<${registry.name}>{children}</${registry.name}>`,
+      replacement: () => `<${registry.name}>{children}</${registry.name}>`,
     },
     {
       file: "src/app/[locale]/layout.tsx",
       pattern: /import \{ hasLocale, NextIntlClientProvider \} from "next-intl";/,
-      replacement: `import { hasLocale, NextIntlClientProvider } from "next-intl";\nimport { ${theme.name} } from "@/app/${theme.file}";`,
+      replacement: (match) =>
+        `${match}\nimport { ${theme.name} } from "@/app/${theme.file}";`,
     },
     {
       file: "src/app/[locale]/layout.tsx",
       pattern: /return <NextIntlClientProvider>\{children\}<\/NextIntlClientProvider>;/,
-      replacement: `return (\n    <NextIntlClientProvider>\n      <${theme.name}>{children}</${theme.name}>\n    </NextIntlClientProvider>\n  );`,
+      replacement: () =>
+        `return (\n    <NextIntlClientProvider>\n      <${theme.name}>{children}</${theme.name}>\n    </NextIntlClientProvider>\n  );`,
     },
   ];
 }
@@ -95,7 +97,7 @@ export function nuxtConfigKeys(block: string): RecipeFileTransform {
   return {
     file: "nuxt.config.ts",
     pattern: /\n\}\);\s*$/,
-    replacement: `\n${block}});\n`,
+    replacement: () => `\n${block}});\n`,
   };
 }
 
@@ -103,7 +105,10 @@ export function nuxtConfigKeys(block: string): RecipeFileTransform {
 export const ENABLE_TS_DECORATORS: RecipeFileTransform = {
   file: "tsconfig.json",
   json: (data) => {
-    const options = (data.compilerOptions ?? {}) as Record<string, unknown>;
+    if (data.compilerOptions !== undefined && !isJsonObject(data.compilerOptions)) {
+      throw new Error("tsconfig.json compilerOptions must be a JSON object.");
+    }
+    const options = isJsonObject(data.compilerOptions) ? data.compilerOptions : {};
     data.compilerOptions = options;
     options.experimentalDecorators = true;
     options.emitDecoratorMetadata = true;
@@ -129,36 +134,32 @@ export function serverOrmWiring({ skill, nest, hono }: ServerOrmWiring): {
       {
         file: "src/bootstrap/app.module.ts",
         pattern: /import \{ Module \} from "@nestjs\/common";/,
-        replacement: `import { Module } from "@nestjs/common";\n${note}\n// import { ${nest.module} } from "${nest.from}";`,
+        replacement: (match) =>
+          `${match}\n${note}\n// import { ${nest.module} } from "${nest.from}";`,
       },
       {
         file: "src/bootstrap/app.module.ts",
         // Anchor on the opening bracket so other recipes can add modules in any order.
         pattern: /imports: \[/,
-        replacement: `imports: [\n    // ${nest.module},\n    `,
+        replacement: (match) => `${match}\n    // ${nest.module},\n    `,
       },
     ],
     hono: [
       {
         file: "src/bootstrap/container.ts",
         pattern: /import \{ createFeatureA \} from "\.\/modules\/feature-a\.js";/,
-        replacement: `${note}\n// import { ${hono.factory} } from "${hono.from}";\nimport { createFeatureA } from "./modules/feature-a.js";`,
+        replacement: (match) =>
+          `${note}\n// import { ${hono.factory} } from "${hono.from}";\n${match}`,
       },
       {
         file: "src/bootstrap/container.ts",
         pattern: /export function createContainer\(\): AppContainer \{\n {2}return \{/,
-        replacement: `export function createContainer(): AppContainer {\n  // ${hono.call} // wire into adapters after configuring a driver\n  return {`,
+        replacement: (match) =>
+          match.replace(
+            /\n {2}return \{$/,
+            `\n  // ${hono.call} // wire into adapters after configuring a driver\n  return {`,
+          ),
       },
     ],
   };
-}
-
-/** Append an env section to `.env.example` once (no-op when the file or the marker exists). */
-export function appendEnvExample(targetDir: string, marker: string, section: string): void {
-  const file = resolveStagingPath(targetDir, ".env.example");
-  if (!fs.existsSync(file)) return;
-  assertStagingRealPath(targetDir, file);
-  const raw = fs.readFileSync(file, "utf-8");
-  if (raw.includes(marker)) return;
-  fs.writeFileSync(file, `${raw.trimEnd()}\n\n${section.trimEnd()}\n`, "utf-8");
 }

@@ -1,25 +1,16 @@
-# Middleware and errors
+# Middleware and error handling
 
-## Middleware placement
+Inspect `src/bootstrap/create-app.ts` and existing middleware under `src/presentation/http/` to match the project's current error-handling and logging setup.
 
-Put reusable Hono middleware under `presentation/http/middleware/`. Apply at app or feature route level from bootstrap/presentation — not from domain/application.
+## Do
 
-## Error mapping
+- Register cross-cutting middleware (request ID, structured logging, security headers, auth verification) in `src/bootstrap/create-app.ts` or `src/presentation/http/middleware/`.
+- Translate typed domain/application errors (e.g., validation, not-found, conflict, unauthorized) into consistent HTTP status codes and JSON error payloads at one central presentation error boundary.
+- Return generic messages for unexpected 5xx failures while logging structured diagnostics server-side.
+- Verify authentication tokens/sessions at the middleware edge and pass a plain actor DTO inward.
 
-- Domain throws plain `Error` (or domain-specific errors) with messages/invariants.
-- Catch or use `app.onError` in presentation/bootstrap to map to HTTP status + JSON body.
-- Do not leak stack traces in production responses.
+## Don't
 
-## Example pattern
-
-```typescript
-app.onError((err, c) => {
-  if (err.message === "Item name cannot be empty") {
-    return c.json({ message: err.message }, 400);
-  }
-  console.error(err);
-  return c.json({ message: "Internal Server Error" }, 500);
-});
-```
-
-Keep mapping thin; add richer error types as the app grows.
+- Match error strings with brittle string equality when typed domain error classes or error codes can express the failure contract clearly.
+- Throw HTTP status errors from `src/domain/` or `src/application/`.
+- Leak stack traces, SQL/ORM errors, or internal file paths in HTTP responses.

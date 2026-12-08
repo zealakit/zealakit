@@ -2,11 +2,12 @@ import { defineRecipe } from "./define.js";
 
 export default defineRecipe({
   id: "storybook",
-  discovery: { capabilities: [], projectTypes: ["ui"] },
   name: "Storybook",
+  hint: "Component docs and UI testing",
   category: ["ui", "testing", "documentation"],
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
+  promptGroup: "dev-tools",
   packages: {},
   overlayDevDependencies: {
     "vite-react": {

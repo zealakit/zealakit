@@ -69,7 +69,7 @@ Do not invent constant groups. Use existing `CONSTANTS` (`ROUTES`, `APIS`, `LOCA
 Build the schema **inside** the hook where `t` is available, then pass it to `zodResolver`.
 
 ```ts
-// app/features/feature-a/hooks/use-feature-a-form.ts
+// features/feature-a/hooks/use-feature-a-form.ts
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -101,18 +101,19 @@ Rebuild the schema when `t` changes (`useMemo(..., [t])`) so messages follow the
 
 ## Wire in the screen
 
-Keep the screen thin: call the hook, submit handler → `apis.*`.
+Keep the screen thin: call the form hook and delegate submission to a feature submit/mutation hook (using `useMutation` when `tanstack-query` is installed) rather than calling `apis.*` directly inside presentational JSX.
 
 ```tsx
-import { apis } from "@/lib/apis";
+import { useCreateExampleMutation } from "@/lib/query/use-example-query";
 import { useFeatureACreateForm } from "./hooks/use-feature-a-form";
 
 export function FeatureACreate() {
   const { form, t } = useFeatureACreateForm();
+  const createExample = useCreateExampleMutation();
   const { handleSubmit } = form;
 
   const onSubmit = handleSubmit(async (values) => {
-    await apis.example.createExample(values);
+    await createExample.mutateAsync(values);
   });
 
   return (

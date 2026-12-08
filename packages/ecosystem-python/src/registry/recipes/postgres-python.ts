@@ -1,13 +1,8 @@
-import { appendEnvSection } from "../shared.js";
+import { appendEnvSection } from "@zealakit/core/ecosystem";
 import { defineRecipe } from "./define.js";
 
 export default defineRecipe({
   id: "postgres-python",
-  discovery: {
-    capabilities: [],
-    projectTypes: ["server-api", "background-worker"],
-    databases: ["postgresql"],
-  },
   name: "PostgreSQL",
   hint: "psycopg 3 driver and DATABASE_URL",
   category: "infrastructure",

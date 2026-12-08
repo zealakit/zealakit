@@ -1,8 +1,9 @@
-import { appendEnvExample, defineRecipe } from "./define.js";
+import { appendEnvSection } from "@zealakit/core/ecosystem";
+
+import { defineRecipe } from "./define.js";
 
 export default defineRecipe({
   id: "nest-auth",
-  discovery: { capabilities: ["auth"], projectTypes: ["server-api"] },
   name: "Nest JWT auth",
   hint: "Login endpoint + bearer-token guard (@nestjs/jwt)",
   category: "auth",
@@ -28,7 +29,7 @@ export default defineRecipe({
     ],
   },
   finalize(targetDir) {
-    appendEnvExample(
+    appendEnvSection(
       targetDir,
       "JWT_SECRET",
       `# Auth (JWT)

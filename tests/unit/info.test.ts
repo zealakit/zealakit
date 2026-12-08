@@ -168,18 +168,6 @@ describe("buildInfoResponse", () => {
     assert.ok(ormStep.notice);
     assert.ok(ormStep.options.includes("prisma"));
   });
-
-  it("omits Discovery profiles unless requested", () => {
-    assert.ok(response.data.templates.every((template) => template.discovery === undefined));
-    assert.ok(response.data.recipes.every((recipe) => recipe.discovery === undefined));
-  });
-
-  it("includes Discovery profiles with --discover", () => {
-    const discovery = buildInfoResponse({ discover: true });
-    assert.equal(discovery.filters.discovery, true);
-    assert.ok(discovery.data.templates.every((template) => template.discovery?.id === template.id));
-    assert.ok(discovery.data.recipes.every((recipe) => recipe.discovery?.id === recipe.id));
-  });
 });
 
 describe("zealakit info filters", () => {
@@ -214,27 +202,6 @@ describe("zealakit info filters", () => {
       response.data.ecosystems.map((ecosystem) => ecosystem.id),
       ["go"],
     );
-  });
-
-  it("filters by Discovery capability", () => {
-    const result = runCli(["info", "--json", "--capability", "database"]);
-    assert.equal(result.status, 0, result.stderr);
-    const response = parseJson(result.stdout);
-    assert.deepEqual(response.filters, { capability: "database" });
-    assert.deepEqual(response.data.templates, []);
-    assert.ok(response.data.recipes.length > 0);
-    assert.ok(response.data.recipes.some((recipe) => recipe.id === "postgres"));
-    assert.ok(
-      response.data.recipes.every(
-        (recipe) =>
-          recipe.categories.includes("orm") || recipe.id === "postgres" || recipe.id === "mysql",
-      ),
-    );
-    assert.deepEqual(
-      response.data.capabilities.map((capability) => capability.id),
-      ["database"],
-    );
-    assert.equal(response.schemaVersion, INFO_SCHEMA_VERSION);
   });
 
   it("filters by template id", () => {
@@ -289,24 +256,29 @@ describe("zealakit info filters", () => {
     assert.ok(response.data.categories.every((category) => category.recipes.length === 0));
   });
 
-  it("rejects invalid filters on stderr with exit 2 and empty stdout", () => {
+  it("rejects invalid filters with JSON error envelope, exit 2 and empty stderr", () => {
     const result = runCli(["info", "--json", "--scope", "desktop"]);
     assert.equal(result.status, 2);
-    assert.equal(result.stdout, "");
-    assert.match(result.stderr, /Unknown scope 'desktop'/);
+    assert.equal(result.stderr, "");
+    const payload = JSON.parse(result.stdout);
+    assert.equal(payload.ok, false);
+    assert.equal(payload.error.code, "usage");
+    assert.match(payload.error.messages[0], /Unknown scope 'desktop'/);
   });
 
-  it("rejects unknown ecosystem, template and recipe ids", () => {
+  it("rejects unknown ecosystem, template and recipe ids in JSON mode", () => {
     for (const args of [
       ["info", "--json", "--ecosystem", "deno"],
       ["info", "--json", "--template", "nope"],
       ["info", "--json", "--recipe", "nope"],
-      ["info", "--json", "--capability", "magic"],
     ]) {
       const result = runCli(args);
       assert.equal(result.status, 2, args.join(" "));
-      assert.equal(result.stdout, "");
-      assert.ok(result.stderr.length > 0, `${args.join(" ")} should report on stderr`);
+      assert.equal(result.stderr, "");
+      const payload = JSON.parse(result.stdout);
+      assert.equal(payload.ok, false);
+      assert.equal(payload.error.code, "usage");
+      assert.ok(payload.error.messages.length > 0, `${args.join(" ")} should report messages`);
     }
   });
 });
@@ -363,18 +335,7 @@ describe("info --json without a TTY", () => {
   it("applies filters in a non-TTY environment", () => {
     const result = spawnSync(
       process.execPath,
-      [
-        "--import",
-        "tsx",
-        CLI_ENTRY,
-        "info",
-        "--json",
-        "--discover",
-        "--ecosystem",
-        "node",
-        "--scope",
-        "server",
-      ],
+      ["--import", "tsx", CLI_ENTRY, "info", "--json", "--ecosystem", "node", "--scope", "server"],
       {
         cwd: PACKAGE_ROOT,
         encoding: "utf-8",
@@ -392,64 +353,15 @@ describe("info --json without a TTY", () => {
         (template) => template.ecosystem === "node" && template.scope === "server",
       ),
     );
-    for (const template of response.data.templates) {
-      assert.equal(template.discovery?.id, template.id);
-    }
-    for (const recipe of response.data.recipes) {
-      assert.equal(recipe.discovery?.id, recipe.id);
-    }
   });
 });
 
-describe("info discovery metadata filtering", () => {
-  it("includes only Discovery profiles for the filtered result", () => {
-    const result = runCli(["info", "--json", "--discover", "--template", "next"]);
-    assert.equal(result.status, 0, result.stderr);
-    const response = parseJson(result.stdout);
-    assert.deepEqual(
-      response.data.templates.map((template) => template.id),
-      ["next"],
-    );
-    assert.equal(response.data.templates[0]?.discovery?.id, "next");
-    for (const recipe of response.data.recipes) {
-      assert.equal(recipe.discovery?.id, recipe.id);
-      assert.deepEqual(recipe.templates, ["next"]);
-    }
-  });
-
-  it("does not run Discovery scoring or ranking", () => {
-    const result = runCli(["info", "--json", "--discover", "--scope", "server"]);
-    assert.equal(result.status, 0, result.stderr);
-    const response = parseJson(result.stdout);
-    const forbidden = new Set([
-      "score",
-      "reasons",
-      "recommendedTemplateId",
-      "recommendedRecipeIds",
-    ]);
-    const hasForbiddenKey = (value: unknown): boolean => {
-      if (Array.isArray(value)) return value.some(hasForbiddenKey);
-      if (value !== null && typeof value === "object") {
-        return Object.entries(value).some(
-          ([key, entry]) => forbidden.has(key) || hasForbiddenKey(entry),
-        );
-      }
-      return false;
-    };
-    assert.equal(hasForbiddenKey(response), false);
-  });
-
+describe("info human metadata filtering", () => {
   it("filters the human-readable summary without changing its format", () => {
     const result = runCli(["info", "--scope", "server"]);
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /Filters/);
     assert.match(result.stdout, /nest/);
     assert.doesNotMatch(result.stdout, /vite-react/);
-  });
-
-  it("supports --discover in human mode with a note", () => {
-    const result = runCli(["info", "--discover"]);
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /Discovery profiles included/);
   });
 });

@@ -1,5 +1,9 @@
 import type { PackageManager } from "../package-manager.js";
-import { getTemplate } from "../registry/index.js";
+import {
+  getRegisteredManifestAdapter,
+  getTemplate,
+  registerManifestAdapter,
+} from "../registry/catalog.js";
 import type { EcosystemId, ScaffoldConfig, ValidationResult } from "../types.js";
 
 export type ManifestFieldConflict = {
@@ -100,17 +104,15 @@ export type ManifestAdapter = {
   dependencyStatus?(projectDir: string): DependencyStatus;
 };
 
-const adapters = new Map<EcosystemId, ManifestAdapter>();
-
 export function setManifestAdapter(ecosystem: EcosystemId, next: ManifestAdapter): void {
-  adapters.set(ecosystem, next);
+  registerManifestAdapter(ecosystem, next);
 }
 
 export function getManifestAdapter(ecosystem: EcosystemId = "node"): ManifestAdapter {
-  const adapter = adapters.get(ecosystem);
+  const adapter = getRegisteredManifestAdapter(ecosystem);
   if (!adapter) {
     throw new Error(
-      `No manifest adapter registered for ecosystem '${ecosystem}'. Call registerNodeEcosystem() / registerGoEcosystem() before scaffolding.`,
+      `No manifest adapter registered for ecosystem '${ecosystem}'. Call registerNodeEcosystem() / registerGoEcosystem() / registerPythonEcosystem() before scaffolding.`,
     );
   }
   return adapter;

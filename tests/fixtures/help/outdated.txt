@@ -4,6 +4,7 @@ Compare this project's template/recipe dependency ranges with the installed kit
 (report only)
 
 Options:
-  --cwd <dir>  Project directory (default: current directory)
-  --json       Machine-readable output
-  -h, --help   display help for command
+  --cwd <dir>       Project directory (default: current directory)
+  --trust-external  Allow network fetch of uncached external recipes
+  --json            Machine-readable output
+  -h, --help        display help for command

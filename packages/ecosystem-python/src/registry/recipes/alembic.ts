@@ -2,11 +2,6 @@ import { defineRecipe } from "./define.js";
 
 export default defineRecipe({
   id: "alembic",
-  discovery: {
-    capabilities: [],
-    projectTypes: ["server-api"],
-    databases: ["postgresql", "sqlite"],
-  },
   name: "Alembic",
   hint: "Database migrations for SQLAlchemy",
   category: "infrastructure",

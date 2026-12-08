@@ -77,11 +77,6 @@ DROP TABLE IF EXISTS example;
 
 export default defineGoRecipe({
   id: "goose",
-  discovery: {
-    capabilities: [],
-    projectTypes: ["server-api", "background-worker"],
-    databases: ["postgresql", "mysql"],
-  },
   name: "goose migrations",
   hint: "Embedded SQL migrations + cmd/migrate (needs postgres or mysql)",
   category: "infrastructure",

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { assertStagingRealPath, resolveStagingPath } from "@zealakit/core/ecosystem";
+import { isJsonObject } from "../../json.js";
 import { defineRecipe } from "./define.js";
 
 /**
@@ -14,17 +15,16 @@ function dropNestedRootFlag(targetDir: string): void {
   }
   assertStagingRealPath(targetDir, biomeConfigPath);
 
-  const biomeConfig = JSON.parse(fs.readFileSync(biomeConfigPath, "utf-8")) as Record<
-    string,
-    unknown
-  >;
+  const biomeConfig: unknown = JSON.parse(fs.readFileSync(biomeConfigPath, "utf-8"));
+  if (!isJsonObject(biomeConfig)) {
+    throw new Error("biome.json must contain a JSON object.");
+  }
   delete biomeConfig.root;
   fs.writeFileSync(biomeConfigPath, `${JSON.stringify(biomeConfig, null, 2)}\n`, "utf-8");
 }
 
 export default defineRecipe({
   id: "biome",
-  discovery: { capabilities: [], alwaysRelevant: true },
   name: "Biome",
   hint: "Fast, all-in-one",
   category: "linter",

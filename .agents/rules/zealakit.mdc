@@ -9,16 +9,16 @@ This repository is the **zealakit scaffolding CLI**, not a generated app.
 
 Before changing structure, recipes, templates, or packages:
 
-1. Read [.agents/skills/zealakit/SKILL.md](../skills/zealakit/SKILL.md)
-2. When adding/changing templates or recipes, also read [.agents/skills/zealakit/extending.md](../skills/zealakit/extending.md)
+1. Read [.agents/skills/zealakit-kit/SKILL.md](../skills/zealakit-kit/SKILL.md)
+2. When adding/changing templates or recipes, also read [.agents/skills/zealakit-kit/extending.md](../skills/zealakit-kit/extending.md)
 3. Before creating or editing `README*.md` or `docs/`, read [.agents/skills/repo-docs/SKILL.md](../skills/repo-docs/SKILL.md) and run `pnpm docs:check`
 
 Hard rules:
 
-- Single source for scopes/categories/discovery enums: `packages/core/src/constants/` (facade `constants.ts`)
-- Discovery profiles: `packages/core/src/profiles/` (one profile per registered template/recipe)
-- Discovery: `packages/core/src/discovery/` (questionnaire + `matchDiscovery`); CLI `zealakit create --discover` in `apps/cli/src/discovery/`
-- Register Node templates/recipes in `packages/ecosystem-node/src/registry/`
+- Single source for scopes/categories/frameworks/ecosystems: `packages/core/src/constants/` (facade `constants.ts`)
+- Structure & compliance engine lives in `packages/core/src/project/check.ts` (`zealakit check`)
+- Bundled consumer skill lives in `skills/zealakit/` (installed explicitly via `zealakit skill install`)
+- Register Node/Go/Python templates and recipes in `packages/ecosystem-*/src/registry/`
 - Recipe `overlays/<id>/` must match `getTemplateOverlayId(template)`
 - Templates live under `templates/<ecosystem>/`; recipes under `recipes/<ecosystem>/`
 - Agent skills/rules live in **`.agents/`**; **`.cursor` → `.agents`** symlink everywhere (kit root, templates, recipes, generated apps)
