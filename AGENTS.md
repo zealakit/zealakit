@@ -5,29 +5,28 @@ It is **not** a consumer frontend app. Skills under `templates/` and `recipes/` 
 
 ## Always follow
 
-- **Kit architecture:** [.agents/skills/zealakit/SKILL.md](.agents/skills/zealakit/SKILL.md) — layout, registry, scaffolder, conventions
-- **Extending:** [.agents/skills/zealakit/extending.md](.agents/skills/zealakit/extending.md) — add templates/recipes/overlays
+- **Kit architecture:** [.agents/skills/zealakit-kit/SKILL.md](.agents/skills/zealakit-kit/SKILL.md) — layout, registry, scaffolder, conventions
+- **Extending:** [.agents/skills/zealakit-kit/extending.md](.agents/skills/zealakit-kit/extending.md) — add templates/recipes/overlays
+- **Consumer skill:** [skills/zealakit/SKILL.md](skills/zealakit/SKILL.md) — bundled skill for consumer agents (`zealakit skill install`)
 - **Docs:** [.agents/skills/repo-docs/SKILL.md](.agents/skills/repo-docs/SKILL.md) — load before creating or editing README / docs
 - **Rules:** [.agents/rules/](.agents/rules/)
 
 ## Quick map
 
-| Area                                                   | Path                                                                                                                                       |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| CLI                                                    | `apps/cli/`                                                                                                                                |
-| Core engine                                            | `packages/core/`                                                                                                                           |
-| Node ecosystem                                         | `packages/ecosystem-node/`                                                                                                                 |
-| Go ecosystem                                           | `packages/ecosystem-go/`                                                                                                                   |
-| Templates                                              | `templates/node/` + `templates/go/{stdlib-api,gin-api,stdlib-worker}`                                                                      |
-| Recipes                                                | `recipes/node/` + `recipes/go/{postgres,mysql,mongodb}`                                                                                    |
-| Tests                                                  | `tests/` (`pnpm test`), pack smoke `scripts/test-e2e-pack.ts`                                                                              |
-| Dep monitor                                            | `monitor/` (`pnpm monitor`)                                                                                                                |
-| Scopes / categories / discovery enums                  | `packages/core/src/constants/` (facade `constants.ts`)                                                                                     |
-| Template / Recipe discovery profiles                   | `packages/core/src/profiles/`                                                                                                              |
-| Discovery (intent questionnaire → resolver → matching) | `packages/core/src/discovery/` (non-technical answers; `resolveDiscoveryRequirements`; match by `ui` / `server-api` / `background-worker`) |
-| Discovery CLI UI                                       | `apps/cli/src/discovery/` (`zealakit create --discover`)                                                                                   |
-| Discovery local feedback                               | `packages/core/src/discovery/feedback/` + `zealakit discovery stats` / `feedback`                                                          |
-| Project types (Discovery)                              | `packages/core/src/constants/project-types.ts` — distinct from template `Scope`                                                            |
+| Area                             | Path                                                                             |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| CLI                              | `apps/cli/`                                                                      |
+| Core engine                      | `packages/core/`                                                                 |
+| Node ecosystem                   | `packages/ecosystem-node/`                                                       |
+| Go ecosystem                     | `packages/ecosystem-go/`                                                         |
+| Python ecosystem                 | `packages/ecosystem-python/`                                                     |
+| Templates                        | `templates/node/` + `templates/go/` + `templates/python/`                        |
+| Recipes                          | `recipes/node/` + `recipes/go/` + `recipes/python/`                              |
+| Bundled agent skill              | `skills/zealakit/` (installed to consumer projects via `zealakit skill install`) |
+| Tests                            | `tests/` (`pnpm test`), pack smoke `scripts/test-e2e-pack.ts`                    |
+| Dep monitor                      | `monitor/` (`pnpm monitor`)                                                      |
+| Scopes / categories / frameworks | `packages/core/src/constants/` (facade `constants.ts`)                           |
+| Compliance engine                | `packages/core/src/project/check.ts` (`zealakit check`)                          |
 
 Published package is the **root** `zealakit` npm package (`dist` + `templates` + `recipes`). Workspace packages are private and bundled into `dist/`.
 

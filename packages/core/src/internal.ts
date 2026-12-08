@@ -135,12 +135,14 @@ export type { PostGenerateResult } from "./scaffold/manifest.js";
 export {
   assertStagingRealPath,
   assertStagingSymlinksSafe,
+  getPackageRoot,
   getRecipeDir,
   getTemplateDir,
   isPathInsideRoot,
   PACKAGE_ROOT,
   resolveStagingPath,
 } from "./scaffold/paths.js";
+export { writeStagedFile } from "./scaffold/staged-files.js";
 export {
   applyFileTransforms,
   getRecipeTransforms,

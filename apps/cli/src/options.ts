@@ -1,6 +1,5 @@
 /** Raw options for `zealakit create` / the root scaffold command. */
 export type CliOptions = {
-  projectName?: string;
   template?: string;
   with?: string;
   /** Non-interactive: never prompts; a non-empty target is refused unless `--force`. */
@@ -8,7 +7,6 @@ export type CliOptions = {
   /** Overwrite a non-empty target without asking. */
   force?: boolean;
   dryRun?: boolean;
-  info?: boolean;
   json?: boolean;
   /** Package manager for install / next-step commands (default: detected). */
   pm?: string;

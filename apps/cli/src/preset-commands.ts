@@ -1,6 +1,8 @@
 import { ExitCode, isPackageManager } from "@zealakit/core/internal";
 import type { Command } from "commander";
 
+import { parseRecipeList } from "./cli-helpers.js";
+import { emitJson } from "./json-output.js";
 import { failDiagnostic, printInfo, printValidationErrors } from "./output.js";
 import {
   formatPreset,
@@ -20,13 +22,6 @@ type SaveOptions = {
   git?: boolean;
 };
 
-function parseList(raw: string): string[] {
-  return raw
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
 /** `zealakit preset list|save|remove` — saved `create` configurations. */
 export function registerPresetCommands(program: Command): void {
   const preset = program
@@ -40,7 +35,7 @@ export function registerPresetCommands(program: Command): void {
     .action((options: { json?: boolean }) => {
       const entries = listPresets(process.cwd());
       if (options.json) {
-        printInfo(JSON.stringify({ presets: entries }, null, 2));
+        emitJson({ ok: true, presets: entries });
       } else if (entries.length === 0) {
         printInfo(
           `No presets yet. Save one with \`zealakit preset save <name> -t <id> -w <recipes>\`.`,
@@ -63,7 +58,7 @@ export function registerPresetCommands(program: Command): void {
     .action((name: string, options: SaveOptions) => {
       const value: Preset = {
         ...(options.template ? { template: options.template } : {}),
-        ...(options.with ? { recipes: parseList(options.with) } : {}),
+        ...(options.with ? { recipes: parseRecipeList(options.with) } : {}),
         ...(options.pm && isPackageManager(options.pm) ? { packageManager: options.pm } : {}),
         ...(options.install !== undefined ? { install: options.install } : {}),
         ...(options.git !== undefined ? { git: options.git } : {}),

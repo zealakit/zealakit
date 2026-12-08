@@ -19,6 +19,8 @@ Commands:
                                    ./zealakit.config.json)
   check [options] [dir]            Verify project structure, agent skills,
                                    dependencies, and env against zealakit.json
+  skill                            Manage the bundled Zealakit coding-agent
+                                   skill (SKILL.md)
   add [options] <recipes...>       Add recipes to an existing project (reads
                                    zealakit.json; previews a diff first)
   outdated [options]               Compare this project's template/recipe

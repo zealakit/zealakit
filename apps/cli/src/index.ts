@@ -24,6 +24,7 @@ import { registerOutdatedCommand } from "./outdated.js";
 import { failDiagnostic } from "./output.js";
 import { registerPresetCommands } from "./preset-commands.js";
 import { registerRecipeCommands } from "./recipe-commands.js";
+import { registerSkillCommands } from "./skill-commands.js";
 
 registerNodeEcosystem();
 registerPythonEcosystem();
@@ -118,6 +119,7 @@ program
 
 registerPresetCommands(program);
 registerCheckCommand(program);
+registerSkillCommands(program);
 registerAddCommand(program);
 registerOutdatedCommand(program);
 registerRecipeCommands(program);

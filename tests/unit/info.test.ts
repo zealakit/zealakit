@@ -256,14 +256,17 @@ describe("zealakit info filters", () => {
     assert.ok(response.data.categories.every((category) => category.recipes.length === 0));
   });
 
-  it("rejects invalid filters on stderr with exit 2 and empty stdout", () => {
+  it("rejects invalid filters with JSON error envelope, exit 2 and empty stderr", () => {
     const result = runCli(["info", "--json", "--scope", "desktop"]);
     assert.equal(result.status, 2);
-    assert.equal(result.stdout, "");
-    assert.match(result.stderr, /Unknown scope 'desktop'/);
+    assert.equal(result.stderr, "");
+    const payload = JSON.parse(result.stdout);
+    assert.equal(payload.ok, false);
+    assert.equal(payload.error.code, "usage");
+    assert.match(payload.error.messages[0], /Unknown scope 'desktop'/);
   });
 
-  it("rejects unknown ecosystem, template and recipe ids", () => {
+  it("rejects unknown ecosystem, template and recipe ids in JSON mode", () => {
     for (const args of [
       ["info", "--json", "--ecosystem", "deno"],
       ["info", "--json", "--template", "nope"],
@@ -271,8 +274,11 @@ describe("zealakit info filters", () => {
     ]) {
       const result = runCli(args);
       assert.equal(result.status, 2, args.join(" "));
-      assert.equal(result.stdout, "");
-      assert.ok(result.stderr.length > 0, `${args.join(" ")} should report on stderr`);
+      assert.equal(result.stderr, "");
+      const payload = JSON.parse(result.stdout);
+      assert.equal(payload.ok, false);
+      assert.equal(payload.error.code, "usage");
+      assert.ok(payload.error.messages.length > 0, `${args.join(" ")} should report messages`);
     }
   });
 });

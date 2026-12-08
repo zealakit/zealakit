@@ -12,6 +12,6 @@
   "sections": [],
   "docsDir": { "enabled": false, "pages": [] },
   "internalSkills": ".agents/skills",
-  "userSkills": null,
+  "userSkills": "skills",
   "check": "pnpm docs:check"
 }

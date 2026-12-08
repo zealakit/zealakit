@@ -1,0 +1,9 @@
+Usage: zealakit skill install [options]
+
+Install skills/zealakit/{SKILL.md,reference.md} into .agents/skills/zealakit/
+
+Options:
+  --dir <dir>  Target project directory (default: current directory)
+  --force      Overwrite existing .agents/skills/zealakit/ files
+  --json       Machine-readable output
+  -h, --help   display help for command

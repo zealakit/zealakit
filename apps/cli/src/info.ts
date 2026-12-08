@@ -11,6 +11,7 @@ import {
 } from "@zealakit/core/internal";
 import pc from "picocolors";
 
+import { emitJson, emitJsonError } from "./json-output.js";
 import { readKitManifest } from "./manifest.js";
 import { printError } from "./output.js";
 
@@ -127,21 +128,27 @@ export function runInfo(options: InfoCommandOptions = {}): ExitCode {
   try {
     const query = queryMetadata(toFilterInput(options), { cli: readCliMetadata() });
     if (!query.ok) {
-      for (const message of query.errors) {
-        printError(message);
+      if (options.json) {
+        emitJsonError("usage", query.errors);
+      } else {
+        for (const message of query.errors) {
+          printError(message);
+        }
+        printError("Run `zealakit info --help` to see available values.");
       }
-      printError("Run `zealakit info --help` to see available values.");
       return ExitCode.USAGE;
     }
 
     const response = toInfoResponse(query);
     // Build the whole document first so a failure never writes partial JSON.
-    const output = options.json ? JSON.stringify(response, null, 2) : formatInfo(response);
-    process.stdout.write(`${output}\n`);
+    if (options.json) emitJson(response);
+    else process.stdout.write(`${formatInfo(response)}\n`);
     return ExitCode.OK;
   } catch (error) {
     // Retrieval/formatting failures keep stdout empty; diagnostics go to stderr.
-    printError(error instanceof Error ? error.message : String(error));
+    const message = error instanceof Error ? error.message : String(error);
+    if (options.json) emitJsonError("internal", [message]);
+    else printError(message);
     return ExitCode.INTERNAL;
   }
 }

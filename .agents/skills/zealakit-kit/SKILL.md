@@ -1,12 +1,11 @@
 ---
-
-name: zealakit
+name: zealakit-kit
 description: >-
-Zealakit repo architecture: recipe-based scaffolding CLI (templates, recipes,
-overlays, registry, scaffolder, monitor). Use when working in this repository
-root — editing apps/, packages/, templates/, recipes/, scripts/, or monitor/ —
-or when asking where files belong, how scaffolding works, or how to extend the
-kit. Not for coding inside a generated consumer app.
+  Zealakit repo architecture: recipe-based scaffolding CLI (templates, recipes,
+  overlays, registry, scaffolder, compliance engine, monitor). Use when working
+  in this repository root — editing apps/, packages/, templates/, recipes/,
+  scripts/, or monitor/ — or when asking where files belong, how scaffolding
+  works, or how to extend the kit. Not for coding inside a generated consumer app.
 ---
 
 # Zealakit
@@ -27,10 +26,10 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 
 | Path                       | Role                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------- |
-| `apps/cli/`                | Commander CLI entry, prompts, info, preview, add, outdated, external, stack  |
-| `apps/api/`                | Public programmatic API (`zealakit/api`)                                     |
-| `apps/mcp/`                | Model Context Protocol server (`zealakit mcp`, JSON-RPC 2.0 over stdio)      |
-| `packages/core/`           | Ecosystem-independent engine (scaffold, compat, registry catalog, contracts) |
+| `apps/cli/` | Commander CLI entry, prompts, info, check, add, doctor, outdated, external, stack, skill |
+| `apps/api/` | Public programmatic API (`zealakit/api`) |
+| `apps/mcp/` | Model Context Protocol server (`zealakit mcp`, JSON-RPC 2.0 over stdio) |
+| `packages/core/` | Ecosystem-independent engine (scaffold, compat, registry catalog, check, contracts) |
 | `packages/ecosystem-node/` | Node (TS/JS) templates+recipes registry, npm manifest adapter                |
 | `packages/ecosystem-go/`   | Go templates + recipes registry + toolchain detection                        |
 | `packages/ecosystem-python/` | Python templates + recipes registry + `uv`/Python toolchain detection      |
@@ -40,13 +39,14 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 | `recipes/node/<id>/`       | Optional Node layers applied on top of a template                            |
 | `recipes/go/<id>/`         | 9 Go recipes (`postgres`, `mysql`, `mongodb`, `sqlc`, `goose`, `redis`, `docker-go`, `docs-go`, `github-actions-go`) |
 | `recipes/python/<id>/`     | Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, `docker-python`, `github-actions-python`) |
-| `schema/`                  | JSON Schemas (`zealakit.schema.json`, `zealakit-stack.schema.json`, `recipe.schema.json`, `stack-result.schema.json`, etc.) |
-| `scripts/`                 | Kit tooling (test runner, pack smoke, pack dotfiles, release, skill sync)    |
-| `tests/`                   | `unit/` + in-process `scaffold/` tests (`pnpm test`)                         |
-| `monitor/`                 | Internal dependency dashboard (`pnpm monitor`)                               |
-| `dist/`                    | Built CLI + API (`tsup` + `tsc`) — do not hand-edit                          |
+| `schema/` | JSON Schemas (`zealakit.schema.json`, `check.schema.json`, `recipe.schema.json`, etc.) |
+| `skills/zealakit/` | Bundled consumer agent skill installed via `zealakit skill install` |
+| `scripts/` | Kit tooling (test runner, pack smoke, pack dotfiles, release, skill sync) |
+| `tests/` | `unit/` + in-process `scaffold/` tests (`pnpm test`) |
+| `monitor/` | Internal dependency dashboard (`pnpm monitor`) |
+| `dist/` | Built CLI + API (`tsup` + `tsc`) — do not hand-edit |
 
-Published package (root `zealakit`): `dist` + `templates` + `recipes` + `schema`. Workspace packages are private and bundled into `dist/`.
+Published package (root `zealakit`): `dist` + `templates` + `recipes` + `skills` + `schema`. Workspace packages are private and bundled into `dist/`.
 
 ## Packages
 
@@ -54,10 +54,9 @@ Published package (root `zealakit`): `dist` + `templates` + `recipes` + `schema`
 
 | Area                      | Role                                                                         |
 | ------------------------- | ---------------------------------------------------------------------------- |
-| `constants/` / `types.ts` | Scopes, UI frameworks, categories, ecosystems, discovery enums, config types |
-| `profiles/`               | Discovery Template/Recipe profiles + validation                              |
-| `discovery/`              | Questionnaire + matching/scoring engine                                      |
+| `constants/` / `types.ts` | Scopes, UI frameworks, categories, ecosystems, config & check rule types     |
 | `info/`                   | Shared metadata query layer (`getInfo`, filters, `INFO_SCHEMA_VERSION`)      |
+| `project/check.ts`        | Offline Project Structure & Compliance Engine (23 rules + safe `--fix`)      |
 | `prompts/`                | `STEPS_BY_SCOPE` interactive create flow metadata                            |
 | `compat.ts`               | Can recipe X go on template Y?                                               |
 | `resolve-recipes.ts`      | Expand `dependsOn`, cycles, order                                            |
@@ -98,12 +97,12 @@ Published package (root `zealakit`): `dist` + `templates` + `recipes` + `schema`
 | File                                      | Role                                                                      |
 | ----------------------------------------- | ------------------------------------------------------------------------- |
 | `index.ts`                                | Commander entry; registers Node, Python + Go ecosystems then `parseAsync` |
-| `doctor.ts`                               | `zealakit doctor` — Node, Python + optional Go environment check          |
-| `create.ts` / `prompts.ts`                | `zealakit create` (root scaffold form was removed)                        |
-| `add.ts` / `outdated.ts`                  | `zealakit add` & `zealakit outdated` for existing projects and stacks     |
-| `external.ts` / `stack.ts`                | External recipe loading (`github:` / path) and stack workspace planning   |
-| `discovery/`                              | Project Discovery UI (`create --discover`)                                |
-| `info.ts` / `preview.ts` / `manifest.ts`  | Metadata, dry-run, kit package.json                                       |
+| `doctor.ts` / `check.ts` | `zealakit doctor` + `zealakit check` structure/compliance verification |
+| `create.ts` / `prompts.ts` | `zealakit create` (root scaffold form was removed) |
+| `add.ts` / `outdated.ts` | `zealakit add` & `zealakit outdated` for existing projects and stacks |
+| `external.ts` / `stack.ts` | External recipe loading (`github:` / path) and stack workspace planning |
+| `skill-commands.ts` / `json-output.ts` | Consumer skill installer (`zealakit skill install`) and `--json` envelopes |
+| `info.ts` / `preview.ts` / `manifest.ts` | Metadata, dry-run, kit package.json |
 
 Imports use ESM `.js` extensions in TypeScript source (`from "./types.js"`).
 
@@ -146,7 +145,7 @@ Registry fields (`RecipeConfig`): `packages`, `devDependencies`, `overlayPackage
 - `finalize(targetDir)` runs after all recipes are copied (e.g. Biome drops nested `root: false`).
 - npm never packs `.gitignore`: `prepack` ships templates' `_gitignore`, the scaffolder renames it back.
 
-Categories / scopes / discovery enums: always use / extend `packages/core/src/constants/` — never duplicate string unions elsewhere.
+Categories / scopes / UI framework / ecosystem enums: always use / extend `packages/core/src/constants/` — never duplicate string unions elsewhere.
 
 ## Coding conventions (kit)
 

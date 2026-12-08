@@ -48,8 +48,14 @@ describe("zealakit create --json", () => {
   it("requires a project name and non-interactive flags for --json on create", () => {
     const result = run(["--json"]);
     assert.equal(result.status, 2);
-    assert.equal(result.stdout, "");
-    assert.match(result.stderr ?? "", /non-interactive/i);
+    assert.equal(result.stderr, "");
+    const out = parse(result.stdout) as {
+      ok: boolean;
+      error: { code: string; messages: string[] };
+    };
+    assert.equal(out.ok, false);
+    assert.equal(out.error.code, "usage");
+    assert.match(out.error.messages[0] ?? "", /non-interactive/i);
   });
 
   it("prints one JSON result, writes zealakit.json, and keeps stdout clean", () => {

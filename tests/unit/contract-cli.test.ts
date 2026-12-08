@@ -35,6 +35,8 @@ const COMMANDS: Array<[string, string[]]> = [
   ["recipe-init", ["recipe", "init"]],
   ["preset", ["preset"]],
   ["preset-save", ["preset", "save"]],
+  ["skill", ["skill"]],
+  ["skill-install", ["skill", "install"]],
 ];
 
 function help(args: string[]): string {

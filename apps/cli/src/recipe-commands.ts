@@ -19,6 +19,7 @@ import {
 import type { Command } from "commander";
 import pc from "picocolors";
 
+import { emitJson, emitJsonError } from "./json-output.js";
 import { failDiagnostic, printInfo, printValidationErrors } from "./output.js";
 
 type TemplateResult = { template: string; status: "ok" | "failed"; errors: string[] };
@@ -131,14 +132,14 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
 function validateRecipe(dir: string, options: { json?: boolean }): void {
   const loaded = loadRecipeDirectory(path.resolve(dir), { source: path.resolve(dir) });
   if (!loaded.ok) {
-    if (options.json) printInfo(JSON.stringify({ ok: false, errors: loaded.errors }, null, 2));
+    if (options.json) emitJsonError("validation", loaded.errors);
     else printValidationErrors(loaded.errors);
     process.exit(ExitCode.VALIDATION);
   }
   const existing = getRecipe(loaded.recipe.id);
   if (existing && !existing.external) {
     const message = `Recipe id '${loaded.recipe.id}' collides with a built-in recipe.`;
-    if (options.json) printInfo(JSON.stringify({ ok: false, errors: [message] }, null, 2));
+    if (options.json) emitJsonError("validation", [message]);
     else printValidationErrors([message]);
     process.exit(ExitCode.VALIDATION);
   }
@@ -148,7 +149,19 @@ function validateRecipe(dir: string, options: { json?: boolean }): void {
   const failed = results.filter((result) => result.status === "failed");
   const ok = results.length > 0 && failed.length === 0;
   if (options.json) {
-    printInfo(JSON.stringify({ ok, recipe: loaded.recipe.id, templates: results }, null, 2));
+    emitJson(
+      ok
+        ? { ok: true, recipe: loaded.recipe.id, templates: results }
+        : {
+            ok: false,
+            recipe: loaded.recipe.id,
+            templates: results,
+            error: {
+              code: "validation",
+              messages: failed.flatMap((result) => result.errors),
+            },
+          },
+    );
   } else {
     printInfo(
       `Recipe ${pc.cyan(loaded.recipe.id)} is valid data. Checked against ${results.length} compatible template(s):`,

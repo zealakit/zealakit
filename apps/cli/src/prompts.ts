@@ -1,4 +1,4 @@
-import { cancel, confirm, intro, isCancel, outro, select, text } from "@clack/prompts";
+import { cancel, confirm, intro, outro, select, text } from "@clack/prompts";
 import {
   DEFAULT_TEMPLATE_ID,
   getAllTemplateIds,
@@ -15,6 +15,7 @@ import {
 } from "@zealakit/core/internal";
 import pc from "picocolors";
 
+import { unwrapPrompt } from "./cli-helpers.js";
 import {
   defaultRecipeIdsForScope,
   formatSelectionSummary,
@@ -27,12 +28,7 @@ const NONE = "none";
 
 /** Resolves to `null` (after printing "Cancelled.") when the user aborts. */
 async function ask<T>(prompt: Promise<T>): Promise<Exclude<T, symbol> | null> {
-  const value = await prompt;
-  if (isCancel(value)) {
-    cancel("Cancelled.");
-    return null;
-  }
-  return value as Exclude<T, symbol>;
+  return unwrapPrompt(await prompt) as Exclude<T, symbol> | null;
 }
 
 /** Returns the chosen recipe id, `undefined` for none / skipped, or `null` on cancel. */

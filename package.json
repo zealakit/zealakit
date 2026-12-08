@@ -16,6 +16,7 @@
     "README_CN.md",
     "templates",
     "recipes",
+    "skills",
     "schema",
     "!README_DEV.md",
     "!recipes/tsconfig.json",
