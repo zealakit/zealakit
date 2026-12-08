@@ -40,7 +40,6 @@ ${steps.join("\n")}
 
 export default defineRecipe({
   id: "github-actions-python",
-  discovery: { capabilities: [], projectTypes: ["server-api", "background-worker"] },
   name: "GitHub Actions",
   hint: "CI workflow: uv sync, ruff, pytest",
   category: "ci",

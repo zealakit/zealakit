@@ -73,8 +73,8 @@ export async function runStackCreate(
       ExitCode.USAGE,
     );
   if (!projectName) usage("--stack needs a project name.");
-  if (options.discover || options.template || options.preset) {
-    usage("--stack cannot be combined with --discover, --template or --preset.");
+  if (options.template || options.preset) {
+    usage("--stack cannot be combined with --template or --preset.");
   }
   if (!options.yes && !options.dryRun)
     usage("--stack is non-interactive: pass -y to create, or --dry-run to preview.");

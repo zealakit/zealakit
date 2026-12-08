@@ -1,13 +1,9 @@
 import type { TemplateConfig } from "@zealakit/core/ecosystem";
 
-/**
- * Python templates are not Discovery-ranked yet: `discoverable: false` keeps them out of
- * the questionnaire (whose ranking is pinned by tests) but available everywhere else.
- */
+/** Python base templates (registered in interactive picker order). */
 export const templateList: TemplateConfig[] = [
   {
     id: "fastapi-api",
-    discoverable: false,
     name: "FastAPI",
     label: "FastAPI + Python",
     scope: "server",
@@ -19,7 +15,6 @@ export const templateList: TemplateConfig[] = [
   },
   {
     id: "python-worker",
-    discoverable: false,
     name: "Python worker",
     label: "Python background worker",
     scope: "infrastructure",

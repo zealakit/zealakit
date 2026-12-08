@@ -8,7 +8,6 @@ function finalizeDocs(targetDir: string, { config }: FinalizeContext): void {
 
 export default defineRecipe({
   id: "docs-python",
-  discovery: { capabilities: [], alwaysRelevant: true },
   name: "Docs skill",
   hint: "Agent-ready README + docs system (repo-docs skill)",
   category: "documentation",

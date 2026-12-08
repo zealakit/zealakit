@@ -1,13 +1,5 @@
 import type { IncompatibilityCode } from "../compat.js";
-import type {
-  Capability,
-  EcosystemId,
-  ProjectType,
-  RecipeCategory,
-  Scope,
-  UiFramework,
-} from "../constants.js";
-import type { ResolvedRecipeProfile, ResolvedTemplateProfile } from "../profiles/types.js";
+import type { EcosystemId, RecipeCategory, Scope, UiFramework } from "../constants.js";
 
 /**
  * Public metadata contract for `zealakit info` / `getInfo()`.
@@ -20,8 +12,9 @@ import type { ResolvedRecipeProfile, ResolvedTemplateProfile } from "../profiles
  * - 4: `{ schemaVersion, command, filters, data }` envelope; adds ecosystems,
  *      project types, typed discovery profiles, and query filters.
  *      Additive within v4: `data.capabilities` and the `capability` filter.
+ * - 5: removes Discovery profiles, `projectTypes`, `capabilities`, and `--discover`.
  */
-export const INFO_SCHEMA_VERSION = 4 as const;
+export const INFO_SCHEMA_VERSION = 5 as const;
 
 export type InfoSchemaVersion = typeof INFO_SCHEMA_VERSION;
 
@@ -32,7 +25,6 @@ export const INFO_COMMAND = "info" as const;
 
 export type CliUsageMetadata = {
   create: string;
-  discover: string;
   scaffold: string;
   dryRun: string;
   info: string;
@@ -64,26 +56,10 @@ export type ScopeMetadata = {
   recipes: string[];
 };
 
-export type ProjectTypeMetadata = {
-  id: ProjectType;
-  /** Whether a Discovery questionnaire + matching path exists for this type. */
-  supported: boolean;
-  templates: string[];
-  recipes: string[];
-};
-
 export type UiFrameworkMetadata = {
   id: UiFramework;
   templates: string[];
   /** Recipes that explicitly target this framework (agnostic recipes are omitted). */
-  recipes: string[];
-};
-
-export type CapabilityMetadata = {
-  id: Capability;
-  /** Templates whose Discovery profile declares this capability. */
-  templates: string[];
-  /** Recipes whose Discovery profile declares they add this capability. */
   recipes: string[];
 };
 
@@ -142,11 +118,6 @@ export type TemplateMetadata = {
   /** Compatible recipes (restricted to visible recipes). */
   compatibleRecipes: string[];
   promptSteps: PromptStepMetadata[];
-  /**
-   * Authored ResolvedTemplateProfile, present only when Discovery metadata was
-   * requested (`discovery: true` / `--discover`). Read-only snapshot.
-   */
-  discovery?: ResolvedTemplateProfile;
 };
 
 export type IncompatibleTemplateMetadata = {
@@ -184,11 +155,6 @@ export type RecipeMetadata = {
   /** Keyed by template or overlay id, sorted; values are unique file paths. */
   transformedFiles: Record<string, string[]>;
   hasAgentEntry: boolean;
-  /**
-   * Derived ResolvedRecipeProfile, present only when Discovery metadata was
-   * requested (`discovery: true` / `--discover`). Read-only snapshot.
-   */
-  discovery?: ResolvedRecipeProfile;
 };
 
 export type RuleMetadata = {
@@ -210,28 +176,20 @@ export type InfoDefaults = {
 export type InfoFilter = {
   ecosystem?: EcosystemId;
   scope?: Scope;
-  projectType?: ProjectType;
   uiFramework?: UiFramework;
-  /** Discovery capability a template or recipe must provide. */
-  capability?: Capability;
   templateId?: string;
   recipeId?: string;
   category?: RecipeCategory;
-  /** Include Discovery profiles and keep only entities that have one. */
-  discovery?: boolean;
 };
 
 /** Raw (string) filter input, typically from CLI flags. */
 export type InfoFilterInput = {
   ecosystem?: string;
   scope?: string;
-  projectType?: string;
   uiFramework?: string;
-  capability?: string;
   templateId?: string;
   recipeId?: string;
   category?: string;
-  discovery?: boolean;
 };
 
 export type NormalizeInfoFilterResult =
@@ -244,9 +202,7 @@ export type InfoData = {
   defaults: InfoDefaults;
   ecosystems: EcosystemMetadata[];
   scopes: ScopeMetadata[];
-  projectTypes: ProjectTypeMetadata[];
   uiFrameworks: UiFrameworkMetadata[];
-  capabilities: CapabilityMetadata[];
   categories: RecipeCategoryMetadata[];
   templates: TemplateMetadata[];
   recipes: RecipeMetadata[];

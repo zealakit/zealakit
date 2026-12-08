@@ -6,15 +6,11 @@ export {
   matchesTemplateFilter,
   normalizeInfoFilter,
   orderInfoFilter,
-  recipeSupportsProjectType,
-  templateSupportsProjectType,
 } from "./filters.js";
 export {
-  getCapabilityMetadata,
   getEcosystemMetadata,
   getInfo,
   getInfoRules,
-  getProjectTypeMetadata,
   getRecipeCategoryMetadata,
   getRecipeIds,
   getRecipeMetadata,
@@ -26,7 +22,6 @@ export {
 } from "./queries.js";
 export { getRuleMetadata } from "./rules.js";
 export {
-  type CapabilityMetadata,
   type CliMetadata,
   type CliUsageMetadata,
   type ConfirmPromptStepMetadata,
@@ -45,7 +40,6 @@ export {
   type InfoSchemaVersion,
   type MetadataQueryResult,
   type NormalizeInfoFilterResult,
-  type ProjectTypeMetadata,
   type PromptStepMetadata,
   type RecipeCategoryMetadata,
   type RecipeMetadata,

@@ -27,7 +27,6 @@ function writeWorkflow(targetDir: string, { config }: FinalizeContext): void {
 
 export default defineRecipe({
   id: "github-actions",
-  discovery: { capabilities: [], projectTypes: ["ui", "server-api"] },
   name: "GitHub Actions",
   hint: "CI workflow: install, lint, test, build (follows your other recipes)",
   category: "ci",

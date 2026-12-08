@@ -97,26 +97,6 @@ describe("JSON output contracts", () => {
     expectValid("outdated", JSON.parse(missing.stdout));
   });
 
-  it("Discovery JSON API success and error envelopes", () => {
-    const ok = run(["create", "--discover", "--json"], {
-      input: JSON.stringify({ schemaVersion: 1, operation: "questions", answers: {} }),
-    });
-    expectValid("discovery-response", JSON.parse(ok.stdout));
-    const bad = run(["create", "--discover", "--json"], {
-      input: JSON.stringify({ schemaVersion: 99, operation: "questions", answers: {} }),
-    });
-    const parsed = JSON.parse(bad.stdout);
-    assert.equal(parsed.ok, false);
-    expectValid("discovery-response", parsed);
-  });
-
-  it("discovery query reads the same contract", () => {
-    const out = run(["discovery", "query"], {
-      input: JSON.stringify({ schemaVersion: 1, operation: "questions", answers: {} }),
-    });
-    expectValid("discovery-response", JSON.parse(out.stdout));
-  });
-
   it("zealakit, zealakit-stack, stack-result, and recipe schemas", () => {
     const created = run(["create", "node-app", "-t", "vite-react", "-y"]);
     assert.equal(created.status, 0, created.stderr);

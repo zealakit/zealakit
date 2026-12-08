@@ -6,11 +6,6 @@
  */
 export {
   createZealakit,
-  DISCOVERY_API_ERROR_CODES,
-  DISCOVERY_API_SCHEMA_VERSION,
-  type DiscoveryAnswers,
-  type DiscoveryApiErrorCode,
-  type DiscoveryQuery,
   type EcosystemId,
   type EcosystemMetadata,
   type EcosystemRegistration,
@@ -28,7 +23,6 @@ export {
   type TemplateMetadata,
   type ValidationResult,
   type Zealakit,
-  ZealakitApiError,
   type ZealakitOptions,
 } from "../../../packages/core/src/index.js";
 

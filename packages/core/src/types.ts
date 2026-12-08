@@ -1,6 +1,5 @@
 import type { EcosystemId, RecipeCategory, Scope, UiFramework } from "./constants.js";
 import type { PackageManager } from "./package-manager.js";
-import type { RecipeProfile, TemplateProfile } from "./profiles/types.js";
 
 export type { EcosystemId, RecipeCategory, Scope, UiFramework };
 
@@ -32,13 +31,6 @@ export type TemplateConfig = {
    * Selects the ManifestAdapter used during scaffold.
    */
   ecosystem?: EcosystemId;
-  /** Discovery metadata (authored next to the template; `id` is implied). */
-  discovery?: Omit<TemplateProfile, "id">;
-  /**
-   * Set to `false` for templates Discovery must not recommend (no profile needed).
-   * They stay available with `-t <id>`, `info`, `add` and the API.
-   */
-  discoverable?: boolean;
 };
 
 export type RecipeFileTransform = {
@@ -152,8 +144,6 @@ export type RecipeConfig = {
   ecosystem?: EcosystemId;
   /** Set for recipes loaded from `recipe.json` outside the kit. */
   external?: ExternalRecipeInfo;
-  /** Discovery metadata (authored next to the recipe; `id` is implied). */
-  discovery?: Omit<RecipeProfile, "id">;
   /** Ecosystem-specific package/module contributions; each adapter reads its own branch. */
   manifest: RecipeManifest;
   /** Regex replacements applied per overlay (or template id) after the recipe overlay is copied */

@@ -24,7 +24,6 @@ function dropNestedRootFlag(targetDir: string): void {
 
 export default defineRecipe({
   id: "biome",
-  discovery: { capabilities: [], alwaysRelevant: true },
   name: "Biome",
   hint: "Fast, all-in-one",
   category: "linter",

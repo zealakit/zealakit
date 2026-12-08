@@ -1,23 +1,11 @@
 export {
   checkRecipeCompatibility,
   getCompatibleRecipes,
-  getConflictingRecipes,
   getRecipeIncompatibility,
   isRecipeCompatible,
   suggestAlternatives,
 } from "./compat.js";
-export {
-  API_TRAFFIC_EXPECTATIONS,
-  type BackendFramework,
-  type BackendRuntime,
-  CAPABILITIES,
-  DEFAULT_BACKEND_ECOSYSTEM_PREFERENCE,
-  ECOSYSTEMS,
-  PROJECT_TYPES,
-  RECIPE_CATEGORIES,
-  SCOPES,
-  UI_FRAMEWORKS,
-} from "./constants.js";
+export { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "./constants.js";
 export {
   type Diagnostic,
   ExitCode,
@@ -27,64 +15,9 @@ export {
   unknownTemplateDiagnostic,
 } from "./diagnostics.js";
 export {
-  DISCOVERY_API_ERROR_CODES,
-  DISCOVERY_API_SCHEMA_VERSION,
-  type DiscoveryApiErrorCode,
-  type DiscoveryApiErrorResponse,
-  type DiscoveryApiResponse,
-  type DiscoveryQuestionsData,
-  type DiscoveryRecommendationsData,
-  type DiscoveryScaffoldData,
-  type DiscoveryValidationData,
-  handleDiscoveryRequest,
-} from "./discovery/api/index.js";
-export {
-  buildDiscoverySessionRecord,
-  clearDiscoveryFeedbackSessions,
-  computeDiscoveryFeedbackStats,
-  createProjectNaming,
-  DISCOVERY_FEEDBACK_MAX_SESSIONS,
-  DISCOVERY_QUESTIONS,
-  type DiscoveryAnswers,
-  type DiscoveryQuestion,
-  type DiscoveryResult,
-  type DiscoverySessionDraft,
-  type DiscoverySessionRecord,
-  didChangeDiscoveryRecommendations,
-  formatDiscoveryFeedbackStats,
-  formatDiscoveryFeedbackStatus,
-  formatNoCompatibleTemplateMessage,
-  formatUnsupportedProjectTypeMessage,
-  getDiscoveryFeedbackStats,
-  getDiscoveryFeedbackStatus,
-  getQuestionOptions,
-  getTemplateMatchDiagnostics,
-  getVisibleQuestions,
-  isDiscoveryFeedbackEnabled,
-  loadDiscoveryFeedbackStore,
-  matchDiscovery,
-  NO_PREFERENCE,
-  normalizeDiscoveryAnswers,
-  type ProjectNaming,
-  type ProjectRequirements,
-  parseDiscoveryFeedbackStore,
-  pruneDiscoveryAnswers,
-  type RecipeMatchResult,
-  recordDiscoverySession,
-  resolveDiscoveryRequirements,
-  saveDiscoveryFeedbackStore,
-  setDiscoveryFeedbackEnabled,
-  TEMPLATE_SCORE_WEIGHTS,
-  type TemplateMatchResult,
-  trimDiscoverySessions,
-  validateDiscoveryAnswers,
-} from "./discovery/index.js";
-export {
   type CliMetadata,
-  getCapabilityMetadata,
   getEcosystemMetadata,
   getInfo,
-  getProjectTypeMetadata,
   getRecipeCategoryMetadata,
   getRecipeIds,
   getRecipeMetadata,
@@ -109,17 +42,6 @@ export {
   PACKAGE_MANAGERS,
   type PackageManager,
 } from "./package-manager.js";
-export {
-  getAllRecipeProfiles,
-  getAllTemplateProfiles,
-  getRecipeProfile,
-  getTemplateProfile,
-  type RecipeProfile,
-  resolveRecipeProfile,
-  resolveTemplateProfile,
-  type TemplateProfile,
-  validateProfiles,
-} from "./profiles/index.js";
 export { type AddPlan, applyAddPlan, planAddRecipes } from "./project/add.js";
 export { checkProject, compareKitVersions, type ProjectReport } from "./project/checks.js";
 export { unifiedDiff } from "./project/diff.js";

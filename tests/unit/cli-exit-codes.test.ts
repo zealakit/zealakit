@@ -136,11 +136,4 @@ describe("create command exit codes", () => {
     assert.equal(result.status, ExitCode.OK);
     assert.deepEqual(fs.readdirSync(cwd), []);
   });
-
-  it("returns 0 when the user cancels the Discovery flow", () => {
-    const cwd = caseDir();
-    const result = runCli(["create", "--discover"], cwd, { stdinMode: "ignore" });
-    assert.equal(result.status, ExitCode.OK);
-    assert.deepEqual(fs.readdirSync(cwd), []);
-  });
 });

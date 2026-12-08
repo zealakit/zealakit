@@ -1,7 +1,6 @@
 Usage: zealakit [options] [command]
 
-Recipe-based project scaffolding. Start with `zealakit create` (supports
---discover and --template).
+Recipe-based project scaffolding. Start with `zealakit create`.
 
 Options:
   -V, --version                    output the version number
@@ -11,15 +10,11 @@ Options:
 
 Commands:
   create [options] [project-name]  Create a new project. Modes: interactive
-                                   prompts, --discover (recommendations), or
-                                   --template <id>.
+                                   prompts or `--template <id>`.
   info [options]                   Print kit metadata: templates, recipes,
-                                   ecosystems, categories, Discovery profiles
+                                   ecosystems, categories
   doctor [options]                 Check Zealakit runtime and optional Go
                                    toolchain availability
-  discovery                        Local Project Discovery feedback and
-                                   stateless JSON queries (offline; no network
-                                   uploads)
   preset                           Manage saved create presets (user-level plus
                                    ./zealakit.config.json)
   add [options] <recipes...>       Add recipes to an existing project (reads

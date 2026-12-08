@@ -52,7 +52,6 @@ describe("MCP protocol", () => {
     assert.deepEqual(names, [
       "list_templates",
       "list_recipes",
-      "recommend",
       "plan",
       "create",
       "add",
@@ -171,12 +170,6 @@ describe("MCP tools", () => {
     fs.symlinkSync(outside, path.join(root, "link"));
     assert.throws(() => resolveInsideRoot(root, "link/app"), /resolves outside/);
   });
-
-  it("returns structured Discovery errors as tool errors", async () => {
-    const server = createMcpServer({ root: newRoot(), version: "t" });
-    const bad = await call(server, "recommend", { answers: { projectType: "nope" } });
-    assert.equal(bad.isError, true);
-  });
 });
 
 describe("zealakit mcp over stdio", () => {
@@ -213,6 +206,6 @@ describe("zealakit mcp over stdio", () => {
     assert.equal(messages.length, 3);
     assert.equal(messages.find((m) => m.id === 1)?.result.serverInfo.name, "zealakit");
     assert.equal(messages.find((m) => m.id === null)?.error.code, -32700);
-    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 8);
+    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 7);
   });
 });

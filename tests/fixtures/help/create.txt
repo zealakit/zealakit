@@ -1,7 +1,6 @@
 Usage: zealakit create [options] [project-name]
 
-Create a new project. Modes: interactive prompts, --discover (recommendations),
-or --template <id>.
+Create a new project. Modes: interactive prompts or `--template <id>`.
 
 Arguments:
   project-name               Project name (npm naming rules)
@@ -48,10 +47,7 @@ Options:
                              flags override it
   --save-preset <name>       Save the chosen template and recipes as a user
                              preset
-  --discover                 Project Discovery: answer a few questions and get
-                             template/recipe recommendations
-  --json                     Machine-readable output: with --discover read one
-                             JSON request from stdin; otherwise non-interactive
-                             (needs -y, -w, --preset or --dry-run) and print one
-                             JSON result on stdout
+  --json                     Machine-readable output: non-interactive (needs -y,
+                             -w, --preset or --dry-run) and print one JSON
+                             result on stdout
   -h, --help                 display help for command

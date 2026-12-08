@@ -46,11 +46,6 @@ INSERT INTO example (name) VALUES (?);
 
 export default defineGoRecipe({
   id: "sqlc",
-  discovery: {
-    capabilities: [],
-    projectTypes: ["server-api", "background-worker"],
-    databases: ["postgresql", "mysql"],
-  },
   name: "sqlc",
   hint: "Type-safe queries generated from SQL (needs postgres or mysql)",
   category: "orm",

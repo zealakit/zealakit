@@ -2,11 +2,6 @@ import { defineRecipe } from "./define.js";
 
 export default defineRecipe({
   id: "sqlalchemy",
-  discovery: {
-    capabilities: [],
-    projectTypes: ["server-api"],
-    databases: ["postgresql", "sqlite"],
-  },
   name: "SQLAlchemy",
   hint: "SQLAlchemy 2 ORM with a repository adapter (SQLite by default)",
   category: "orm",

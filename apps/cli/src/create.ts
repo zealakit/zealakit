@@ -4,7 +4,6 @@ import { confirm, isCancel, text } from "@clack/prompts";
 import {
   buildScaffoldPlan,
   DEFAULT_TEMPLATE_ID,
-  type DiscoverySessionDraft,
   detectPackageManager,
   ExitCode,
   executeScaffoldPlan,
@@ -20,7 +19,6 @@ import {
   type PostGenerateResult,
   planIsReady,
   type RecipeConfig,
-  recordDiscoverySession,
   type ScaffoldConfig,
   type ScaffoldPlan,
   ScaffoldValidationError,
@@ -29,7 +27,6 @@ import {
 import type { Command } from "commander";
 import pc from "picocolors";
 
-import { runDiscoveryQuery } from "./discovery/query.js";
 import { describeExternals, loadExternalSpecs, splitRecipeList } from "./external.js";
 import type { CliOptions } from "./options.js";
 import {
@@ -50,20 +47,7 @@ type ResolvedCreateConfig = {
   config: ScaffoldConfig;
   /** True when the user answered prompts (so we may also ask about install/git). */
   interactive: boolean;
-  discoveryFeedback: DiscoverySessionDraft | null;
 };
-
-function recordDiscoveryOutcome(draft: DiscoverySessionDraft | null, succeeded: boolean): void {
-  if (!draft) return;
-  try {
-    recordDiscoverySession(draft, {
-      status: succeeded ? "completed" : "generation_failed",
-      generationSucceeded: succeeded,
-    });
-  } catch {
-    // Feedback must never interrupt scaffolding.
-  }
-}
 
 function parseRecipeList(raw: string): string[] {
   return raw
@@ -91,29 +75,6 @@ export async function resolveScaffoldConfig(
     );
   }
 
-  if (options.discover && (options.yes || options.with || options.dryRun)) {
-    failDiagnostic(
-      {
-        title: "Invalid usage",
-        reason:
-          "Project Discovery is interactive and cannot be combined with -y, -w, or --dry-run.",
-        resolution: "Run: zealakit create --discover",
-      },
-      ExitCode.USAGE,
-    );
-  }
-
-  if (options.discover && options.template) {
-    failDiagnostic(
-      {
-        title: "Invalid usage",
-        reason: "Use either --discover or --template, not both.",
-        resolution: "Run: zealakit create --discover   or   zealakit create --template <id>",
-      },
-      ExitCode.USAGE,
-    );
-  }
-
   if (options.template) {
     const templateCheck = validateTemplate(options.template);
     if (!templateCheck.valid) {
@@ -131,22 +92,19 @@ export async function resolveScaffoldConfig(
         templateId: options.template ?? DEFAULT_TEMPLATE_ID,
         recipeIds: parseRecipeList(recipesFlag ?? ""),
       },
-      discoveryFeedback: null,
     };
   }
 
   const prompted = await runInteractivePrompts({
     projectName,
     templateId: options.template,
-    discover: options.discover === true,
   });
-  if (!prompted.config) {
+  if (!prompted) {
     return null;
   }
   return {
     interactive: true,
-    config: prompted.config,
-    discoveryFeedback: prompted.feedback,
+    config: prompted,
   };
 }
 
@@ -219,15 +177,6 @@ function usageError(reason: string, resolution: string): never {
 }
 
 function assertJsonUsage(projectName: string | undefined, options: CliOptions): void {
-  if (options.discover) {
-    if (projectName || options.template || options.with || options.yes || options.dryRun) {
-      usageError(
-        "JSON Discovery mode reads the whole request from stdin and cannot be combined with a project name, -t, -w, -y, or --dry-run.",
-        'Put "project.name", "selection", and "confirmation" in the JSON request instead.',
-      );
-    }
-    return;
-  }
   if (!projectName || !(options.yes || options.with || options.preset || options.dryRun)) {
     usageError(
       "Flag --json is non-interactive: it needs a project name plus -y, -w, --preset or --dry-run.",
@@ -315,13 +264,11 @@ function failed(code: ExitCode, messages: string[]): CreateResult {
 async function runCreate(
   projectName: string | undefined,
   options: CliOptions,
-  session: { feedback: DiscoverySessionDraft | null },
 ): Promise<CreateResult> {
   const resolved = await resolveScaffoldConfig(projectName, options);
   if (!resolved) {
     return { kind: "cancelled" };
   }
-  session.feedback = resolved.discoveryFeedback;
 
   if (options.dryRun && !resolved.config.projectName) {
     usageError(
@@ -475,9 +422,6 @@ export async function runCreateAction(
   const json = rawOptions.json === true;
   if (json) {
     assertJsonUsage(projectName, rawOptions);
-    if (rawOptions.discover) {
-      process.exit(await runDiscoveryQuery());
-    }
   }
 
   const presetOptions = applyPreset(rawOptions);
@@ -492,10 +436,9 @@ export async function runCreateAction(
     });
   }
 
-  const session: { feedback: DiscoverySessionDraft | null } = { feedback: null };
   let result: CreateResult;
   try {
-    result = await runCreate(projectName, options, session);
+    result = await runCreate(projectName, options);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (error instanceof ScaffoldValidationError) {
@@ -586,10 +529,6 @@ export async function runCreateAction(
     }
   }
 
-  // Dry-run and cancelled flows have no generation to report on.
-  if (result.kind === "created" || result.kind === "failed") {
-    recordDiscoveryOutcome(session.feedback, result.kind === "created");
-  }
   process.exit(code);
 }
 
@@ -633,9 +572,5 @@ export function attachCreateOptions(command: Command): Command {
       "--preset <name>",
       "Apply a saved preset (see `zealakit preset list`); flags override it",
     )
-    .option("--save-preset <name>", "Save the chosen template and recipes as a user preset")
-    .option(
-      "--discover",
-      "Project Discovery: answer a few questions and get template/recipe recommendations",
-    );
+    .option("--save-preset <name>", "Save the chosen template and recipes as a user preset");
 }

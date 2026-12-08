@@ -22,13 +22,10 @@ export type InfoCommandOptions = {
   json?: boolean;
   ecosystem?: string;
   scope?: string;
-  projectType?: string;
   uiFramework?: string;
-  capability?: string;
   template?: string;
   recipe?: string;
   category?: string;
-  discover?: boolean;
 };
 
 /** CLI/package metadata is CLI-owned; core never reads the root package.json. */
@@ -43,7 +40,6 @@ export function readCliMetadata(): CliMetadata {
     engines: manifest.engines ?? {},
     usage: {
       create: "zealakit create",
-      discover: "zealakit create --discover",
       scaffold: "zealakit create <project-name> -t <template> -w <recipe,recipe> -y",
       dryRun: "zealakit create <project-name> -t <template> -w <recipe,recipe> --dry-run",
       info: "zealakit info --json",
@@ -55,13 +51,10 @@ function toFilterInput(options: InfoCommandOptions): InfoFilterInput {
   return {
     ...(options.ecosystem !== undefined ? { ecosystem: options.ecosystem } : {}),
     ...(options.scope !== undefined ? { scope: options.scope } : {}),
-    ...(options.projectType !== undefined ? { projectType: options.projectType } : {}),
     ...(options.uiFramework !== undefined ? { uiFramework: options.uiFramework } : {}),
-    ...(options.capability !== undefined ? { capability: options.capability } : {}),
     ...(options.template !== undefined ? { templateId: options.template } : {}),
     ...(options.recipe !== undefined ? { recipeId: options.recipe } : {}),
     ...(options.category !== undefined ? { category: options.category } : {}),
-    ...(options.discover ? { discovery: true } : {}),
   };
 }
 
@@ -119,12 +112,6 @@ function formatInfo(response: InfoResponse): string {
     );
   }
 
-  if (response.filters.discovery) {
-    lines.push(
-      "",
-      pc.dim("Discovery profiles included (templates[].discovery, recipes[].discovery)."),
-    );
-  }
   lines.push("", pc.dim("Use --json for the full machine-readable schema."));
   return lines.join("\n");
 }

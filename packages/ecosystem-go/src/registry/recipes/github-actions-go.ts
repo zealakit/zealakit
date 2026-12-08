@@ -54,7 +54,6 @@ function writeWorkflow(targetDir: string, { config }: FinalizeContext): void {
 
 export default defineGoRecipe({
   id: "github-actions-go",
-  discovery: { capabilities: [], projectTypes: ["server-api", "background-worker"] },
   name: "GitHub Actions",
   hint: "CI workflow: go vet, go test, go build",
   category: "ci",

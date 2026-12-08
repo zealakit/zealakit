@@ -75,7 +75,6 @@ function finalizeOxc(targetDir: string, { config }: FinalizeContext): void {
 
 export default defineRecipe({
   id: "oxc",
-  discovery: { capabilities: [], alwaysRelevant: true },
   name: "Oxlint + Oxfmt",
   hint: "Fast lint + format — recommended",
   category: "linter",

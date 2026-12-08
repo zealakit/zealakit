@@ -9,11 +9,6 @@ const GO_MODULES = {
 
 export default defineGoRecipe({
   id: "mysql",
-  discovery: {
-    capabilities: [],
-    projectTypes: ["server-api", "background-worker"],
-    databases: ["mysql"],
-  },
   name: "MySQL",
   hint: "database/sql + go-sql-driver/mysql",
   category: "infrastructure",

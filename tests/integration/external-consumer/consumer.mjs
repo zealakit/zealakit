@@ -79,7 +79,7 @@ async function main() {
 
   // ── CLI surface ──────────────────────────────────────────────────────────
   const help = runOk(await run(["--help"]), "--help");
-  for (const command of ["create", "info", "doctor", "discovery"]) {
+  for (const command of ["create", "info", "doctor"]) {
     assert.ok(help.stdout.includes(command), `--help should list ${command}`);
   }
   pass("CLI help output");
@@ -103,13 +103,12 @@ async function main() {
   // ── Info JSON ────────────────────────────────────────────────────────────
   const info = parseInfo(await run(["info", "--json"]), "info --json");
 
-  assert.equal(info.schemaVersion, 4);
+  assert.equal(info.schemaVersion, 5);
   assert.equal(info.command, "info");
   assert.deepEqual(info.filters, {});
   assert.ok(Array.isArray(info.data.ecosystems) && info.data.ecosystems.length > 0);
   assert.ok(Array.isArray(info.data.templates) && info.data.templates.length > 0);
   assert.ok(Array.isArray(info.data.recipes) && info.data.recipes.length > 0);
-  assert.ok(Array.isArray(info.data.capabilities) && info.data.capabilities.length > 0);
   assert.equal(typeof info.data.cli?.version, "string");
   pass("info JSON envelope and catalog");
 
@@ -183,27 +182,6 @@ async function main() {
   );
   assert.ok(byTemplate.data.recipes.every((entry) => entry.templates.includes(template.id)));
   pass("template filter and relation ids");
-
-  const capability = info.data.capabilities.find((entry) => entry.templates.length > 0);
-  assert.ok(capability, "expected a capability with template members");
-  const byCapability = parseInfo(
-    await run(["info", "--json", "--capability", capability.id]),
-    "info --capability",
-  );
-  assert.deepEqual(byCapability.filters, { capability: capability.id });
-  assert.deepEqual(
-    byCapability.data.capabilities.map((entry) => entry.id),
-    [capability.id],
-  );
-  assert.ok(byCapability.data.templates.every((entry) => capability.templates.includes(entry.id)));
-  pass("capability filter");
-
-  const withDiscovery = parseInfo(
-    await run(["info", "--json", "--discover", "--template", template.id]),
-    "info --discover",
-  );
-  assert.equal(withDiscovery.data.templates[0]?.discovery?.id, template.id);
-  pass("Discovery profile metadata");
 
   const first = await run(["info", "--json"]);
   const second = await run(["info", "--json"]);

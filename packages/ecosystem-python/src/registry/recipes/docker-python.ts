@@ -45,7 +45,6 @@ export function composeFor(templateId: string, recipeIds: readonly string[]): st
 
 export default defineRecipe({
   id: "docker-python",
-  discovery: { capabilities: [], projectTypes: ["server-api", "background-worker"] },
   name: "Docker",
   hint: "Multi-stage uv Dockerfile + compose (adds a db service with postgres-python)",
   category: "infrastructure",

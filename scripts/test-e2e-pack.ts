@@ -22,7 +22,7 @@ type CommandResult = { exitCode: number; output: string };
 type SmokeCase = {
   name: string;
   args: string[];
-  /** Optional JSON request written to stdin (Discovery JSON mode). */
+  /** Optional JSON request written to stdin. */
   input?: string;
   /** Expected project directory for JSON scaffold cases. */
   appDirName?: string;
@@ -209,23 +209,23 @@ const SMOKE_CASES: SmokeCase[] = [
     },
   },
   {
-    name: "create --discover --json questions",
-    args: ["create", "--discover", "--json"],
-    input: JSON.stringify({ schemaVersion: 1, operation: "questions", answers: {} }),
-    check: (result) => {
+    name: "create --dry-run --json",
+    args: ["create", "smoke-dry-json", "-t", "vite-react", "-w", "oxc", "--dry-run", "--json"],
+    check: (result, appDir) => {
       try {
         const response = JSON.parse(result.output) as {
-          schemaVersion: number;
           ok: boolean;
-          operation: string;
+          config: { templateId: string };
+          files: unknown[];
         };
         return [
           ...expectExit(result, true),
-          ...(response.schemaVersion === 1 &&
-          response.ok === true &&
-          response.operation === "questions"
+          ...expectNoApp(appDir),
+          ...(response.ok === true &&
+          response.config?.templateId === "vite-react" &&
+          Array.isArray(response.files)
             ? []
-            : ["unexpected Discovery response"]),
+            : ["unexpected create --dry-run --json response"]),
         ];
       } catch (error) {
         return [`stdout is not pure JSON: ${(error as Error).message}`];
@@ -233,24 +233,17 @@ const SMOKE_CASES: SmokeCase[] = [
     },
   },
   {
-    name: "create --discover --json scaffold",
-    args: ["create", "--discover", "--json"],
+    name: "create --json",
+    args: ["create", "smoke-json", "-t", "vite-react", "-w", "oxc", "-y", "--json"],
     appDirName: "smoke-json",
-    input: JSON.stringify({
-      schemaVersion: 1,
-      operation: "scaffold",
-      selection: { templateId: "vite-react", recipeIds: [] },
-      project: { name: "smoke-json" },
-      confirmation: { confirmed: true },
-    }),
     check: (result, appDir) => {
       try {
-        const response = JSON.parse(result.output) as { ok: boolean; operation: string };
+        const response = JSON.parse(result.output) as { ok: boolean; template: string };
         return [
           ...expectExit(result, true),
-          ...(response.ok === true && response.operation === "scaffold"
+          ...(response.ok === true && response.template === "vite-react"
             ? []
-            : ["unexpected scaffold response"]),
+            : ["unexpected create --json response"]),
           ...expectFiles(appDir, ["package.json", "AGENTS.md"]),
         ];
       } catch (error) {

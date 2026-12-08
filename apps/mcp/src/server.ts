@@ -9,7 +9,6 @@ import {
   pythonEcosystem,
   type ScaffoldConfig,
   type Zealakit,
-  ZealakitApiError,
 } from "../../api/src/index.js";
 
 /**
@@ -104,7 +103,6 @@ export function createMcpServer(options: McpServerOptions) {
         properties: {
           ecosystem: { enum: ["node", "go", "python"] },
           scope: str,
-          discovery: { type: "boolean" },
         },
       },
       writes: false,
@@ -124,19 +122,6 @@ export function createMcpServer(options: McpServerOptions) {
       },
       writes: false,
       handler: (args) => zealakit.metadata.getRecipes(args as never),
-    },
-    {
-      name: "recommend",
-      description:
-        "Discovery: recommend a template and recipes from questionnaire answers (use the `questions` operation in the CLI JSON API to learn the answer keys).",
-      inputSchema: {
-        type: "object",
-        required: ["answers"],
-        properties: { answers: { type: "object" } },
-      },
-      writes: false,
-      handler: async (args) =>
-        zealakit.discovery.getRecommendations({ answers: (args.answers ?? {}) as never }),
     },
     {
       name: "plan",
@@ -313,12 +298,7 @@ export function createMcpServer(options: McpServerOptions) {
       const result = await tool.handler(validated);
       return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
     } catch (error) {
-      const message =
-        error instanceof ZealakitApiError
-          ? `${error.code}: ${error.message}\n${error.details.join("\n")}`
-          : error instanceof Error
-            ? error.message
-            : String(error);
+      const message = error instanceof Error ? error.message : String(error);
       return { isError: true, content: [{ type: "text", text: message }] };
     }
   }

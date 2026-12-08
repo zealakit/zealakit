@@ -30,17 +30,6 @@ describe("programmatic API — Go-only consumer", () => {
     assert.ok(recipes.every((recipe) => recipe.ecosystem === "go"));
   });
 
-  it("supports Discovery for Go backends", async () => {
-    const recommendations = await zealakit.discovery.getRecommendations({
-      answers: { projectType: "server-api", backendRuntime: "go", apiStorageNeed: "none" },
-    });
-    assert.ok(["gin-api", "stdlib-api"].includes(recommendations.recommendedTemplateId ?? ""));
-    const validation = await zealakit.discovery.validateSelection({
-      selection: { templateId: "gin-api", recipeIds: [] },
-    });
-    assert.equal(validation.valid, true);
-  });
-
   it("plans without writing files", () => {
     const cwd = caseDir();
     const plan = zealakit.scaffold.plan(

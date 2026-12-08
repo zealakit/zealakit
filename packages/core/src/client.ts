@@ -1,15 +1,5 @@
 import { ECOSYSTEMS } from "./constants.js";
 import {
-  DISCOVERY_API_SCHEMA_VERSION,
-  type DiscoveryApiErrorCode,
-  type DiscoveryApiResponse,
-  type DiscoveryQuestionsData,
-  type DiscoveryRecommendationsData,
-  type DiscoveryValidationData,
-  handleDiscoveryRequest,
-} from "./discovery/api/index.js";
-import type { DiscoveryAnswers } from "./discovery/questionnaire/types.js";
-import {
   type EcosystemMetadata,
   getEcosystemMetadata,
   getRecipeMetadata,
@@ -46,36 +36,10 @@ export type ZealakitOptions = {
   ecosystems?: readonly EcosystemRegistration[];
 };
 
-/** Structured error raised by Discovery API operations. */
-export class ZealakitApiError extends Error {
-  readonly code: DiscoveryApiErrorCode;
-  readonly details: string[];
-
-  constructor(error: { code: DiscoveryApiErrorCode; message: string; details: string[] }) {
-    super(error.message);
-    this.name = "ZealakitApiError";
-    this.code = error.code;
-    this.details = [...error.details];
-  }
-}
-
 export type MetadataQuery = {
   getEcosystems: (filter?: InfoFilter) => EcosystemMetadata[];
   getTemplates: (filter?: InfoFilter) => TemplateMetadata[];
   getRecipes: (filter?: InfoFilter) => RecipeMetadata[];
-};
-
-export type DiscoveryQuery = {
-  /** Next applicable question (or `null` when complete). */
-  getQuestions: (options?: { answers?: DiscoveryAnswers }) => Promise<DiscoveryQuestionsData>;
-  getRecommendations: (options: {
-    answers: DiscoveryAnswers;
-  }) => Promise<DiscoveryRecommendationsData>;
-  /** Returns validation data; an invalid selection is `data.valid === false`, not an exception. */
-  validateSelection: (options: {
-    answers?: DiscoveryAnswers;
-    selection: { templateId: string; recipeIds: string[] };
-  }) => Promise<DiscoveryValidationData>;
 };
 
 export type ScaffoldClient = {
@@ -112,7 +76,6 @@ export type Zealakit = {
   /** Ecosystems registered through this instance. */
   ecosystems: readonly EcosystemId[];
   metadata: MetadataQuery;
-  discovery: DiscoveryQuery;
   scaffold: ScaffoldClient;
   project: ProjectClient;
 };
@@ -134,19 +97,9 @@ function validateEcosystems(ecosystems: readonly EcosystemRegistration[]): Ecosy
   return [...ids];
 }
 
-function unwrap<T>(response: DiscoveryApiResponse, operation: string): T {
-  if (!response.ok) {
-    throw new ZealakitApiError(response.error);
-  }
-  if (response.operation !== operation) {
-    throw new Error(`Unexpected Discovery operation '${response.operation}'.`);
-  }
-  return response.data as T;
-}
-
 /**
- * Create a programmatic Zealakit client over the existing registry, Discovery
- * engine, metadata query layer, and scaffold pipeline.
+ * Create a programmatic Zealakit client over the existing registry,
+ * metadata query layer, and scaffold pipeline.
  */
 export function createZealakit(options: ZealakitOptions = {}): Zealakit {
   const ecosystems = validateEcosystems(options.ecosystems ?? []);
@@ -164,39 +117,6 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
       getEcosystems: (filter = {}) => runWithRegistry(registry, () => getEcosystemMetadata(filter)),
       getTemplates: (filter = {}) => runWithRegistry(registry, () => getTemplateMetadata(filter)),
       getRecipes: (filter = {}) => runWithRegistry(registry, () => getRecipeMetadata(filter)),
-    },
-    discovery: {
-      async getQuestions(queryOptions = {}) {
-        const response = await runWithRegistry(registry, () =>
-          handleDiscoveryRequest({
-            schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-            operation: "questions",
-            answers: queryOptions.answers ?? {},
-          }),
-        );
-        return unwrap<DiscoveryQuestionsData>(response, "questions");
-      },
-      async getRecommendations({ answers }) {
-        const response = await runWithRegistry(registry, () =>
-          handleDiscoveryRequest({
-            schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-            operation: "recommendations",
-            answers,
-          }),
-        );
-        return unwrap<DiscoveryRecommendationsData>(response, "recommendations");
-      },
-      async validateSelection({ answers, selection }) {
-        const response = await runWithRegistry(registry, () =>
-          handleDiscoveryRequest({
-            schemaVersion: DISCOVERY_API_SCHEMA_VERSION,
-            operation: "validate",
-            ...(answers === undefined ? {} : { answers }),
-            selection,
-          }),
-        );
-        return unwrap<DiscoveryValidationData>(response, "validate");
-      },
     },
     project: {
       planAdd: (projectDir, recipeIds, addOptions) =>

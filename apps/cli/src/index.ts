@@ -1,14 +1,11 @@
 import {
-  CAPABILITIES,
   ECOSYSTEMS,
   ExitCode,
   getRecipeIds,
   getTemplateIds,
-  PROJECT_TYPES,
   RECIPE_CATEGORIES,
   SCOPES,
   UI_FRAMEWORKS,
-  validateProfiles,
 } from "@zealakit/core/internal";
 import { registerGoEcosystem } from "@zealakit/ecosystem-go";
 import { registerNodeEcosystem } from "@zealakit/ecosystem-node";
@@ -17,7 +14,6 @@ import { Command, CommanderError } from "commander";
 
 import { registerAddCommand } from "./add.js";
 import { attachCreateOptions, runCreateAction } from "./create.js";
-import { registerDiscoveryCommands } from "./discovery/commands.js";
 import { runDoctor } from "./doctor.js";
 import { type InfoCommandOptions, runInfo } from "./info.js";
 import { readKitManifest } from "./manifest.js";
@@ -32,41 +28,23 @@ registerNodeEcosystem();
 registerPythonEcosystem();
 registerGoEcosystem();
 
-// Fail fast on authored Discovery metadata drift at application startup.
-const profiles = validateProfiles();
-if (!profiles.valid) {
-  failDiagnostic(
-    {
-      title: "Invalid Discovery profiles",
-      reason: profiles.errors.join("\n"),
-      resolution:
-        "Fix the `discovery` metadata on the template/recipe definitions in the ecosystem packages.",
-    },
-    ExitCode.INTERNAL,
-  );
-}
-
 const program = new Command();
 
 program
   .name("zealakit")
-  .description(
-    "Recipe-based project scaffolding. Start with `zealakit create` (supports --discover and --template).",
-  )
+  .description("Recipe-based project scaffolding. Start with `zealakit create`.")
   .version(readKitManifest().version)
   .enablePositionalOptions();
 
-// Primary documented entry: `zealakit create [--discover | --template …]`
+// Primary documented entry: `zealakit create [--template …]`
 attachCreateOptions(
   program
     .command("create")
-    .description(
-      "Create a new project. Modes: interactive prompts, --discover (recommendations), or --template <id>.",
-    ),
+    .description("Create a new project. Modes: interactive prompts or `--template <id>`."),
 )
   .option(
     "--json",
-    "Machine-readable output: with --discover read one JSON request from stdin; otherwise non-interactive (needs -y, -w, --preset or --dry-run) and print one JSON result on stdout",
+    "Machine-readable output: non-interactive (needs -y, -w, --preset or --dry-run) and print one JSON result on stdout",
   )
   .action(async (projectName: string | undefined, options: CliOptions) => {
     await runCreateAction(projectName, options);
@@ -99,23 +77,14 @@ program
 
 program
   .command("info")
-  .description("Print kit metadata: templates, recipes, ecosystems, categories, Discovery profiles")
+  .description("Print kit metadata: templates, recipes, ecosystems, categories")
   .option("--json", "Print only machine-readable JSON (stdout contains nothing else)")
   .option("--ecosystem <ecosystem>", `Filter by ecosystem: ${ECOSYSTEMS.join(", ")}`)
   .option("--scope <scope>", `Filter by template scope: ${SCOPES.join(", ")}`)
-  .option(
-    "--project-type <projectType>",
-    `Filter by Discovery project type: ${PROJECT_TYPES.join(", ")}`,
-  )
   .option("--ui-framework <uiFramework>", `Filter by UI framework: ${UI_FRAMEWORKS.join(", ")}`)
-  .option("--capability <capability>", `Filter by Discovery capability: ${CAPABILITIES.join(", ")}`)
   .option("--template <templateId>", `Filter by template id: ${getTemplateIds().join(", ")}`)
   .option("--recipe <recipeId>", `Filter by recipe id: ${getRecipeIds().join(", ")}`)
   .option("--category <category>", `Filter by recipe category: ${RECIPE_CATEGORIES.join(", ")}`)
-  .option(
-    "--discover",
-    "Include Discovery profiles and keep only Discovery-eligible entries (no questionnaire, no scoring)",
-  )
   .action((options: InfoCommandOptions) => {
     process.exitCode = runInfo(options);
   });
@@ -146,7 +115,6 @@ program
     },
   );
 
-registerDiscoveryCommands(program);
 registerPresetCommands(program);
 registerAddCommand(program);
 registerOutdatedCommand(program);

@@ -28,6 +28,4 @@ export type CliOptions = {
   preset?: string;
   /** Save the chosen template/recipes as a user preset after success. */
   savePreset?: string;
-  /** Enter Project Discovery mode (interactive recommendations). */
-  discover?: boolean;
 };

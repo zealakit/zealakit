@@ -55,7 +55,6 @@ function finalizeCompose(targetDir: string, { config }: FinalizeContext): void {
 
 export default defineRecipe({
   id: "docker",
-  discovery: { capabilities: [], projectTypes: ["server-api", "ui"] },
   name: "Docker",
   hint: "Multi-stage Dockerfile + compose (adds a db service with an ORM)",
   category: "infrastructure",

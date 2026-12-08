@@ -95,7 +95,6 @@ function finalizeCompose(targetDir: string, { config }: FinalizeContext): void {
 
 export default defineGoRecipe({
   id: "docker-go",
-  discovery: { capabilities: [], projectTypes: ["server-api", "background-worker"] },
   name: "Docker",
   hint: "Multi-stage Dockerfile + compose (adds a db service with a database recipe)",
   category: "infrastructure",

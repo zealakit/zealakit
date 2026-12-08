@@ -1,7 +1,6 @@
 Usage: zealakit info [options]
 
-Print kit metadata: templates, recipes, ecosystems, categories, Discovery
-profiles
+Print kit metadata: templates, recipes, ecosystems, categories
 
 Options:
   --json                        Print only machine-readable JSON (stdout
@@ -9,12 +8,7 @@ Options:
   --ecosystem <ecosystem>       Filter by ecosystem: node, go, python
   --scope <scope>               Filter by template scope: client, server,
                                 hybrid, infrastructure
-  --project-type <projectType>  Filter by Discovery project type: ui,
-                                server-api, background-worker, complete-product
   --ui-framework <uiFramework>  Filter by UI framework: react, vue, svelte
-  --capability <capability>     Filter by Discovery capability: http-api,
-                                web-ui, database, external-api,
-                                background-processing, auth
   --template <templateId>       Filter by template id: vite-react, vite-vue,
                                 vite-svelte, astro-react-client,
                                 astro-react-hybrid, next, nuxt, nest, hono,
@@ -35,7 +29,4 @@ Options:
   --category <category>         Filter by recipe category: linter, state, ui,
                                 form, fetcher, orm, infrastructure, utils,
                                 testing, documentation, auth, ci
-  --discover                    Include Discovery profiles and keep only
-                                Discovery-eligible entries (no questionnaire, no
-                                scoring)
   -h, --help                    display help for command
