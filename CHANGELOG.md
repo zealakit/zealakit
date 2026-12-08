@@ -14,7 +14,7 @@ All notable changes. During the beta, contract-affecting changes are listed unde
 ### Added
 
 - **Structural & Agent-Compliance Engine (`zealakit check`, MCP `check`, `schema/check.schema.json`):** verifies directory/file layout, `.agents/skills/*`, `.cursor -> .agents` symlink, recipe `agent-entry` markers in `AGENTS.md`/`CLAUDE.md`, manifest/dependency/script alignment across Node/Go/Python, and `.env` vs `.env.example` parity, with dirty-git-guarded `--fix` and `--strict`.
-- **Consumer Coding-Agent Skill (`skills/zealakit/SKILL.md`, `skills/zealakit/reference.md`) & `zealakit skill install`:** ships an installable consumer skill guiding agents through inspect → plan --json → create/add → check --json → remediate.
+- **Consumer Coding-Agent Skill (`skills/zealakit/SKILL.md`, `skills/zealakit/reference.md`) & `zealakit skill install`:** ships an installable consumer skill guiding agents through pre-flight version check → inspect → plan --json → create/add → check --json → remediate.
 - **DDD-Aware `solid` & `clean-architecture` Shared Skills (`recipes/_shared/{solid,clean-architecture}`) & Version-Agnostic Template Skills:** synced across the kit and all 14 templates via `scripts/sync-shared-skills.ts`, with template skills refactored to be business- and pattern-first without version-locked framework syntax.
 - **Python matrix, pack, fixture & CI parity:** Python templates (`fastapi-api`, `python-worker`) and recipes validated in matrix tests, `tests/fixtures/projects/fastapi-api-beta6`, external consumer tests, `test:pack`, and CI Python + `uv` workflow jobs.
 

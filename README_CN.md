@@ -133,7 +133,7 @@ zealakit check --json           # 结构化诊断（schemaVersion: 1, code, seve
 
 ### `zealakit skill install`
 
-将内置 Zealakit Agent Skill（`skills/zealakit/SKILL.md` 与 `reference.md`）安装到 `.agents/skills/zealakit/`（并维护 `.cursor -> .agents` 软链）：
+将内置 Zealakit Agent Skill（`skills/zealakit/SKILL.md` 与 `reference.md`）安装到 `.agents/skills/zealakit/`（并维护 `.cursor -> .agents` 软链），引导 AI Agent 执行版本检查 → inspect → plan → create/add → check 闭环：
 
 ```bash
 zealakit skill install

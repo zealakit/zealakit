@@ -133,7 +133,7 @@ Exits `0` when compliant (with no errors, or warnings unless `--strict`) and `3`
 
 ### `zealakit skill install`
 
-Install Zealakit's bundled coding-agent skill (`skills/zealakit/SKILL.md` and `reference.md`) into `.agents/skills/zealakit/` (and `.cursor -> .agents` symlink) so AI agents follow the inspect → plan → create/add → check remediation workflow:
+Install Zealakit's bundled coding-agent skill (`skills/zealakit/SKILL.md` and `reference.md`) into `.agents/skills/zealakit/` (and `.cursor -> .agents` symlink) so AI agents follow the version-check → inspect → plan → create/add → check remediation workflow:
 
 ```bash
 zealakit skill install

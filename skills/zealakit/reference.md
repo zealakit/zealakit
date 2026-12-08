@@ -2,6 +2,44 @@
 
 Machine-readable interfaces, exit codes, and compliance diagnostics for coding agents.
 
+## Pre-Flight Version Check & Upgrade
+
+Run once per session before invoking `zealakit` commands:
+
+- **Installed version:** `zealakit --version` (global) or `./node_modules/.bin/zealakit --version` (local).
+- **Registry channel lookup:** `npm view zealakit dist-tags --json` (or `pnpm view zealakit dist-tags --json`), matching the active dist-tag (`beta` for `-beta.*`, `next` for other prereleases, `latest` for stable or when stable supersedes a prerelease in the same major). Fallback for `latest`: `npm view zealakit version` / `pnpm view zealakit version`.
+- **Offline fallback:** If the registry lookup fails or times out, log a brief warning and continue with the installed version.
+
+| Install Method            | Upgrade / Invocation Command                                            |
+| ------------------------- | ----------------------------------------------------------------------- |
+| Global (`pnpm`)           | `pnpm add -g zealakit@<tag>`                                            |
+| Global (`npm`)            | `npm i -g zealakit@<tag>`                                               |
+| Project `devDependencies` | `pnpm add -D zealakit@<tag>` or `npm i -D zealakit@<tag>`               |
+| Ephemeral runner          | `npx -y zealakit@<tag> <cmd>` or `pnpm dlx zealakit@<tag> <cmd>`        |
+| Installed workspace skill | `zealakit skill install --force` (if `.agents/skills/zealakit/` exists) |
+
+- Only auto-upgrade within the **same major** version; pause and ask for confirmation on a **major** jump (e.g., `1.x` -> `2.x`).
+- If `zealakit check` reports `MANIFEST_KIT_VERSION_AHEAD`, the project's `zealakit.json` `kitVersion` is newer than the installed CLI—run the upgrade path above and re-run `zealakit check --json`.
+
+## Pre-Flight Version Check & Upgrade
+
+Run once per session before invoking `zealakit` commands:
+
+- **Installed version:** `zealakit --version` (global) or `./node_modules/.bin/zealakit --version` (local).
+- **Registry channel lookup:** `npm view zealakit dist-tags --json` (or `pnpm view zealakit dist-tags --json`), matching the active dist-tag (`beta` for `-beta.*`, `next` for other prereleases, `latest` for stable or when stable supersedes a prerelease in the same major). Fallback for `latest`: `npm view zealakit version` / `pnpm view zealakit version`.
+- **Offline fallback:** If the registry lookup fails or times out, log a brief warning and continue with the installed version.
+
+| Install Method            | Upgrade / Invocation Command                                            |
+| ------------------------- | ----------------------------------------------------------------------- |
+| Global (`pnpm`)           | `pnpm add -g zealakit@<tag>`                                            |
+| Global (`npm`)            | `npm i -g zealakit@<tag>`                                               |
+| Project `devDependencies` | `pnpm add -D zealakit@<tag>` or `npm i -D zealakit@<tag>`               |
+| Ephemeral runner          | `npx -y zealakit@<tag> <cmd>` or `pnpm dlx zealakit@<tag> <cmd>`        |
+| Installed workspace skill | `zealakit skill install --force` (if `.agents/skills/zealakit/` exists) |
+
+- Only auto-upgrade within the **same major** version; pause and ask for confirmation on a **major** jump (e.g., `1.x` -> `2.x`).
+- If `zealakit check` reports `MANIFEST_KIT_VERSION_AHEAD`, the project's `zealakit.json` `kitVersion` is newer than the installed CLI—run the upgrade path above and re-run `zealakit check --json`.
+
 ## MCP Server (`zealakit mcp`)
 
 JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:

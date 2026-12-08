@@ -170,7 +170,7 @@ Reposition Zealakit as an **AI-Agent-First Project Scaffolder & Structure Compli
 
 - **FR-11 (`P0`) — Consumer Zealakit Agent Skill (`skills/zealakit/SKILL.md` `[NEW]`):**
   - Rename existing maintainer skill `.agents/skills/zealakit/` → `.agents/skills/zealakit-kit/` `[NEW]` to eliminate name/purpose ambiguity.
-  - Create consumer skill `skills/zealakit/SKILL.md` `[NEW]` + `skills/zealakit/reference.md` `[NEW]`, shipped inside the published `zealakit` npm package (`"skills"` in `package.json:files`), documenting the exact 6-step agent loop: Inspect → Dry-Run Plan → Gated Execute → Structure Check → Targeted Remediation → Stop Conditions.
+  - Create consumer skill `skills/zealakit/SKILL.md` `[NEW]` + `skills/zealakit/reference.md` `[NEW]`, shipped inside the published `zealakit` npm package (`"skills"` in `package.json:files`), documenting the agent operating loop: Step 0 Pre-Flight Version Check & Upgrade → Inspect → Dry-Run Plan → Gated Execute → Structure Check → Targeted Remediation → Stop Conditions.
   - Provide `zealakit skill install [--dir <path>]` `[NEW]` (and optionally install into `.agents/skills/zealakit/` during scaffold/check) so projects and agent harnesses can install/sync the skill locally.
   - _Acceptance Criteria:_ Skill passes `repo-docs` style/link checks; an agent executing solely from `SKILL.md` instructions completes a `plan` → `create` → `add` → `check` loop using valid flags and MCP tool names.
 

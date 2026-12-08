@@ -11,6 +11,21 @@ description: >-
 
 Follow this exact loop. Never guess template/recipe IDs or write without a plan.
 
+## 0. Mandatory Pre-Flight Version Check & Upgrade
+
+Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `outdated`, `info`), verify once per session that the installed `zealakit` CLI is up to date:
+
+1. **Check Installed vs. Latest Version**:
+   - Check the installed version with `zealakit --version` (or `./node_modules/.bin/zealakit --version` if installed locally; for ephemeral `npx` / `pnpm dlx` usage, prefer invoking `zealakit@<tag>` directly).
+   - Compare against the npm registry using the project's package manager or global install tool: run `npm view zealakit dist-tags --json` (or `pnpm view zealakit dist-tags --json`) and match the release channel to the installed version (`beta` for `-beta.*`, `next` for other prereleases, or `latest` for stable—upgrading to `latest` if a stable release supersedes an installed prerelease within the same major). Fall back to `npm view zealakit version` / `pnpm view zealakit version` when querying `latest`.
+   - If the registry check fails or times out (offline environment), log a brief warning and proceed with the currently installed version.
+2. **Upgrade Policy**:
+   - **Up to date**: Proceed immediately to Step 1.
+   - **Newer patch / minor / pre-release within the same major** (e.g., `1.0.0-beta.5` -> `1.0.0-beta.6`, `1.0.0-beta.6` -> `1.0.0`, or `1.0.0` -> `1.1.0`): Upgrade automatically using the matching install method (`pnpm add -g zealakit@<tag>`, `npm i -g zealakit@<tag>`, updating local `devDependencies`, or running `npx -y zealakit@<tag>` / `pnpm dlx zealakit@<tag>` when invoked ephemerally), then verify with `zealakit --version`.
+   - **Post-upgrade skill refresh**: After upgrading `zealakit`, if `.agents/skills/zealakit/` is already installed in the target workspace, refresh it via `zealakit skill install --force`.
+   - **Newer major version** (e.g., `1.x` -> `2.x`): Do NOT upgrade blindly—inform the user of the major version jump and potential breaking changes, and ask for confirmation before upgrading.
+3. **Once per Session**: Run this check once at the start of a task/session rather than repeating it on every subsequent `zealakit` call in the same turn. (If using `zealakit mcp` and upgrading mid-session, note that the host must restart the MCP server to pick up the new version.)
+
 ## 1. Inspect
 
 - Existing project: read `zealakit.json` first; inspect drift with MCP `check` / `outdated` or `zealakit check --json`.
@@ -41,6 +56,7 @@ Follow this exact loop. Never guess template/recipe IDs or write without a plan.
 
 Stop immediately and report to the user when:
 
+- A newer **major** version of `zealakit` is available and requires user confirmation before upgrading.
 - Any `blockers` remain unresolved.
 - Two remediation iterations fail to clear `summary.errors`.
 - `zealakit add` reports a dirty git tree or user-edited `conflict` files.

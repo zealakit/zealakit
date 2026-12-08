@@ -89,4 +89,33 @@ describe("zealakit skill install", () => {
     assert.match(res.stdout, /Installed Zealakit consumer skill/);
     assert.ok(fs.existsSync(path.join(targetDir, ".agents/skills/zealakit/SKILL.md")));
   });
+
+  it("ships Step 0 pre-flight version check, dist-tag awareness, and skill refresh rules", () => {
+    const projectDir = fs.mkdtempSync(path.join(workRoot, "step0-"));
+    const res = runCli(["skill", "install", "--json"], projectDir);
+    assert.equal(res.status, 0, res.stderr);
+
+    const skillMd = fs.readFileSync(
+      path.join(projectDir, ".agents/skills/zealakit/SKILL.md"),
+      "utf-8",
+    );
+    const referenceMd = fs.readFileSync(
+      path.join(projectDir, ".agents/skills/zealakit/reference.md"),
+      "utf-8",
+    );
+
+    assert.match(skillMd, /## 0\. Mandatory Pre-Flight Version Check & Upgrade/);
+    assert.match(skillMd, /zealakit --version/);
+    assert.match(skillMd, /dist-tags --json/);
+    assert.match(skillMd, /npm view zealakit version/);
+    assert.match(skillMd, /offline/i);
+    assert.match(skillMd, /same major/i);
+    assert.match(skillMd, /zealakit skill install --force/);
+    assert.match(skillMd, /major version/i);
+    assert.match(skillMd, /Once per Session/);
+
+    assert.match(referenceMd, /## Pre-Flight Version Check & Upgrade/);
+    assert.match(referenceMd, /dist-tags --json/);
+    assert.match(referenceMd, /MANIFEST_KIT_VERSION_AHEAD/);
+  });
 });
