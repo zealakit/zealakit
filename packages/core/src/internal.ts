@@ -72,6 +72,8 @@ export {
 export {
   checkArchiveBudget,
   type FetchLike,
+  type InspectedExternalSpec,
+  inspectExternalSpec,
   isExternalRecipeSpec,
   parseExternalSpec,
   resolveExternalRecipe,

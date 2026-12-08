@@ -27,7 +27,13 @@ import {
 import type { Command } from "commander";
 import pc from "picocolors";
 
-import { describeExternals, loadExternalSpecs, splitRecipeList } from "./external.js";
+import {
+  describeExternalNetworkSpecs,
+  describeExternals,
+  inspectExternalSpecs,
+  loadExternalSpecs,
+  splitRecipeList,
+} from "./external.js";
 import type { CliOptions } from "./options.js";
 import {
   failDiagnostic,
@@ -187,11 +193,14 @@ function assertJsonUsage(projectName: string | undefined, options: CliOptions): 
 
 /** Fold a saved preset under explicit flags (flags win). */
 function applyPreset(base: CliOptions): CliOptions {
-  // Config `defaults` sit below presets and explicit flags.
+  const isNonInteractive = Boolean(
+    base.yes || base.json || base.with || base.preset || base.dryRun,
+  );
+  // Config `defaults` sit below presets and explicit flags. Never trust project CWD install/git silently.
   let options = base;
   try {
     const defaults = loadConfigDefaults(process.cwd(), process.env, base.config, {
-      allowCwdInstall: base.yes !== true,
+      allowCwdInstall: !isNonInteractive,
     });
     options = {
       ...base,
@@ -223,15 +232,16 @@ function applyPreset(base: CliOptions): CliOptions {
     process.exit(ExitCode.VALIDATION);
   }
   const preset = entry.preset;
-  const presetInstall =
-    base.yes === true && entry.source === "project" && !options.config ? undefined : preset.install;
+  const untrustedProjectPreset = isNonInteractive && entry.source === "project" && !options.config;
+  const presetInstall = untrustedProjectPreset ? undefined : preset.install;
+  const presetGit = untrustedProjectPreset ? undefined : preset.git;
   return {
     ...options,
     template: options.template ?? preset.template,
     with: options.with ?? preset.recipes?.join(","),
     pm: options.pm ?? preset.packageManager,
     install: options.install ?? presetInstall,
-    git: options.git ?? preset.git,
+    git: options.git ?? presetGit,
   };
 }
 
@@ -290,12 +300,37 @@ async function runCreate(
     packageManager = detectPackageManager(process.env.npm_config_user_agent);
   }
 
-  // External recipes (`./dir`, `github:owner/repo/path#ref`) are loaded as data and
-  // registered under their own id before the plan is built.
+  // External recipes (`./dir`, `github:owner/repo/path#ref`) are inspected offline first.
+  // Any uncached GitHub fetch requires `--trust-external` or interactive confirmation BEFORE network/tar.
   const split = splitRecipeList(resolved.config.recipeIds);
   let externals: RecipeConfig[] = [];
+  let trustedByNetworkPrompt = false;
   if (split.external.length > 0) {
-    const allowNetwork = options.dryRun ? options.trustExternal === true : true;
+    const inspected = inspectExternalSpecs(split.external, process.cwd());
+    const invalidSpecs = inspected.filter((item) => item.kind === "invalid");
+    if (invalidSpecs.length > 0) {
+      const errors = invalidSpecs.map((item) => `${item.spec}: ${item.error}`);
+      printValidationErrors(errors);
+      return failed(ExitCode.VALIDATION, errors);
+    }
+    const needsNetwork = inspected.some((item) => item.requiresNetwork);
+    let allowNetwork = options.trustExternal === true;
+    if (needsNetwork && !allowNetwork) {
+      if (options.dryRun || options.yes || options.json || !process.stdin.isTTY) {
+        const message =
+          "External GitHub recipes require network download: pass --trust-external to fetch and apply them non-interactively.";
+        printValidationErrors([message]);
+        return failed(ExitCode.USAGE, [message]);
+      }
+      printInfo(describeExternalNetworkSpecs(inspected));
+      if (!(await askYesNo("Fetch and apply these uncached external GitHub recipes?", false))) {
+        printInfo("Cancelled; no network calls were made and no files were changed.");
+        return { kind: "cancelled" };
+      }
+      allowNetwork = true;
+      trustedByNetworkPrompt = true;
+    }
+
     const loaded = await loadExternalSpecs(split.external, process.cwd(), { allowNetwork });
     if (loaded.errors.length > 0) {
       printValidationErrors(loaded.errors);
@@ -330,7 +365,7 @@ async function runCreate(
     return failed(ExitCode.VALIDATION, plan.blockers);
   }
 
-  if (externals.length > 0 && options.trustExternal !== true) {
+  if (externals.length > 0 && options.trustExternal !== true && !trustedByNetworkPrompt) {
     // Never apply untrusted recipes silently: a person must confirm, or opt in with a flag.
     if (options.yes || !process.stdin.isTTY) {
       const message =

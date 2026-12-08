@@ -47,18 +47,30 @@ type ConfigFile = { defaults: Record<string, unknown>; presets: Record<string, u
 function readConfigFile(file: string): ConfigFile {
   const empty: ConfigFile = { defaults: {}, presets: {} };
   if (!fs.existsSync(file)) return empty;
+  let raw: string;
+  try {
+    raw = fs.readFileSync(file, "utf-8");
+  } catch (error) {
+    throw new Error(
+      `Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
   let json: unknown;
   try {
-    json = JSON.parse(fs.readFileSync(file, "utf-8"));
+    json = JSON.parse(raw);
   } catch (error) {
     throw new Error(
       `${file} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error },
     );
   }
-  const root = (json ?? {}) as { presets?: unknown; defaults?: unknown };
   const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
+  if (!isObject(json)) {
+    throw new Error(`${file}: root value must be a JSON object.`);
+  }
+  const root = json as { presets?: unknown; defaults?: unknown };
   if (root.presets !== undefined && !isObject(root.presets)) {
     throw new Error(`${file}: "presets" must be an object keyed by preset name.`);
   }
@@ -155,11 +167,13 @@ export function loadConfigDefaults(
     const defaults = { ...readConfigFile(file).defaults };
     if (options.allowCwdInstall === false && file === cwdConfigFile && file !== explicitFile) {
       delete defaults.install;
+      delete defaults.git;
     }
     Object.assign(merged, defaults);
   }
   const errors: string[] = [];
-  if (merged.pm !== undefined && !(typeof merged.pm === "string" && isPackageManager(merged.pm))) {
+  const rawPm = merged.pm ?? merged.packageManager;
+  if (rawPm !== undefined && !(typeof rawPm === "string" && isPackageManager(rawPm))) {
     errors.push("defaults.pm must be one of npm, pnpm, yarn, bun.");
   }
   for (const flag of ["install", "git"] as const) {
@@ -169,7 +183,7 @@ export function loadConfigDefaults(
   }
   if (errors.length > 0) throw new Error(errors.join("\n"));
   return {
-    ...(merged.pm ? { packageManager: merged.pm as PackageManager } : {}),
+    ...(rawPm ? { packageManager: rawPm as PackageManager } : {}),
     ...(merged.install !== undefined ? { install: merged.install as boolean } : {}),
     ...(merged.git !== undefined ? { git: merged.git as boolean } : {}),
   };
@@ -218,10 +232,10 @@ export function savePreset(
 
 export function removePreset(name: string, env: NodeJS.ProcessEnv = process.env): boolean {
   const presets = readUserPresets(env);
-  if (!(name in presets)) return false;
+  if (!Object.hasOwn(presets, name)) return false;
   delete presets[name];
-  fs.rmSync(path.join(userConfigDir(env), LEGACY_USER_PRESETS_FILE), { force: true });
   writeUserPresets(presets, env);
+  fs.rmSync(path.join(userConfigDir(env), LEGACY_USER_PRESETS_FILE), { force: true });
   return true;
 }
 

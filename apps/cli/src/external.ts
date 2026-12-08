@@ -2,6 +2,8 @@ import path from "node:path";
 
 import {
   getRecipe,
+  type InspectedExternalSpec,
+  inspectExternalSpec,
   isExternalRecipeSpec,
   type RecipeConfig,
   readProjectManifest,
@@ -19,16 +21,51 @@ export function externalCacheDir(env: NodeJS.ProcessEnv = process.env): string {
   return path.join(userConfigDir(env), "recipes");
 }
 
-/** Register a loaded external recipe; built-in ids can never be replaced. */
-function register(recipe: RecipeConfig, errors: string[]): void {
+/** Register a loaded external recipe; built-in and duplicate external ids cannot be replaced. */
+function register(recipe: RecipeConfig, errors: string[], seenIds: Set<string>): boolean {
+  if (seenIds.has(recipe.id)) {
+    errors.push(`Duplicate external recipe id '${recipe.id}'.`);
+    return false;
+  }
   const existing = getRecipe(recipe.id);
   if (existing && !existing.external) {
     errors.push(
       `External recipe id '${recipe.id}' collides with a built-in recipe; rename it in recipe.json.`,
     );
-    return;
+    return false;
   }
+  seenIds.add(recipe.id);
   registerRecipe(recipe);
+  return true;
+}
+
+/** Inspect external specs offline without performing network fetches or tar extraction. */
+export function inspectExternalSpecs(specs: string[], cwd: string): InspectedExternalSpec[] {
+  const cacheDir = externalCacheDir();
+  return specs.map((spec) => inspectExternalSpec(spec, { cwd, cacheDir }));
+}
+
+/** Inspect a project manifest's recorded external recipes offline. */
+export function inspectProjectExternals(projectDir: string): InspectedExternalSpec[] {
+  const loaded = readProjectManifest(projectDir);
+  if (!loaded?.ok || !loaded.manifest.externalRecipes) return [];
+  const specs = loaded.manifest.externalRecipes.map((item) =>
+    item.sha && item.source.startsWith("github:")
+      ? `${item.source.split("#")[0]}#${item.sha}`
+      : item.source,
+  );
+  return inspectExternalSpecs(specs, projectDir);
+}
+
+/** Human summary for uncached `github:` sources before any network fetch happens. */
+export function describeExternalNetworkSpecs(specs: InspectedExternalSpec[]): string {
+  const lines = [pc.yellow(pc.bold("Uncached external GitHub recipes (network fetch required)"))];
+  for (const item of specs) {
+    if (item.kind === "github" && item.requiresNetwork) {
+      lines.push(`  ${pc.cyan(item.spec)}  (${item.owner}/${item.repo}@${item.ref})`);
+    }
+  }
+  return lines.join("\n");
 }
 
 /** Resolve every external spec (path or github:), register the recipes, report errors. */
@@ -39,6 +76,7 @@ export async function loadExternalSpecs(
 ): Promise<ExternalLoad> {
   const recipes: RecipeConfig[] = [];
   const errors: string[] = [];
+  const seenIds = new Set<string>();
   for (const spec of specs) {
     const resolved = await resolveExternalRecipe(spec, {
       cwd,
@@ -49,8 +87,9 @@ export async function loadExternalSpecs(
       errors.push(...resolved.errors.map((message) => `${spec}: ${message}`));
       continue;
     }
-    register(resolved.recipe, errors);
-    recipes.push(resolved.recipe);
+    if (register(resolved.recipe, errors, seenIds)) {
+      recipes.push(resolved.recipe);
+    }
   }
   return { recipes, errors };
 }

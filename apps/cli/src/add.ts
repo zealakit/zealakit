@@ -21,7 +21,10 @@ import type { Command } from "commander";
 import pc from "picocolors";
 
 import {
+  describeExternalNetworkSpecs,
   describeExternals,
+  inspectExternalSpecs,
+  inspectProjectExternals,
   loadExternalSpecs,
   loadProjectExternals,
   splitRecipeList,
@@ -175,8 +178,8 @@ function emit(json: boolean | undefined, value: unknown, human: () => void): voi
   else human();
 }
 
-async function ask(message: string): Promise<boolean> {
-  const answer = await confirm({ message, initialValue: true });
+async function ask(message: string, initialValue = true): Promise<boolean> {
+  const answer = await confirm({ message, initialValue });
   if (isCancel(answer)) process.exit(ExitCode.OK);
   return answer;
 }
@@ -212,12 +215,40 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
     ]);
   }
 
+  const split = splitRecipeList([...new Set(recipeIds)]);
+  const projectInspected = inspectProjectExternals(dir);
+  const newInspected = inspectExternalSpecs(split.external, dir);
+  const allInspected = [...projectInspected, ...newInspected];
+  const invalidSpecs = allInspected.filter((item) => item.kind === "invalid");
+  if (invalidSpecs.length > 0) {
+    fail(
+      ExitCode.VALIDATION,
+      invalidSpecs.map((item) => `${item.spec}: ${item.error}`),
+    );
+  }
+
+  const needsNetwork = allInspected.some((item) => item.requiresNetwork);
+  let allowNetwork = options.trustExternal === true;
+  let trustedByNetworkPrompt = false;
+  if (needsNetwork && !allowNetwork) {
+    if (options.dryRun || options.yes || json || !process.stdin.isTTY) {
+      fail(ExitCode.USAGE, [
+        "External GitHub recipes require network download: pass --trust-external to fetch them non-interactively.",
+      ]);
+    }
+    printInfo(describeExternalNetworkSpecs(allInspected));
+    if (!(await ask("Fetch and apply these uncached external GitHub recipes?", false))) {
+      printInfo("Cancelled; no network calls were made and no files were changed.");
+      process.exit(ExitCode.OK);
+    }
+    allowNetwork = true;
+    trustedByNetworkPrompt = true;
+  }
+
   // Recipes the project was generated with from outside the kit must be known to plan.
-  const allowNetwork = options.dryRun ? options.trustExternal === true : true;
   const restored = await loadProjectExternals(dir, { allowNetwork });
   if (restored.errors.length > 0) fail(ExitCode.VALIDATION, restored.errors);
 
-  const split = splitRecipeList([...new Set(recipeIds)]);
   const loaded = await loadExternalSpecs(split.external, dir, { allowNetwork });
   if (loaded.errors.length > 0) fail(ExitCode.VALIDATION, loaded.errors);
   const unique = [...split.builtin, ...loaded.recipes.map((recipe) => recipe.id)];
@@ -266,14 +297,14 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
 
   if (!json) printInfo(formatPreview(plan));
 
-  if (loaded.recipes.length > 0 && !options.trustExternal) {
+  if (loaded.recipes.length > 0 && !options.trustExternal && !trustedByNetworkPrompt) {
     if (options.yes || json || !process.stdin.isTTY) {
       fail(ExitCode.USAGE, [
         "External recipes need confirmation: pass --trust-external to apply them non-interactively.",
       ]);
     }
     printInfo(describeExternals(loaded.recipes));
-    if (!(await ask("Apply these external recipes?"))) {
+    if (!(await ask("Apply these external recipes?", false))) {
       printInfo("Cancelled; no files were changed.");
       process.exit(ExitCode.OK);
     }

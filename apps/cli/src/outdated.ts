@@ -11,6 +11,7 @@ import type { Command } from "commander";
 import pc from "picocolors";
 
 import { loadProjectExternals } from "./external.js";
+import { readKitManifest } from "./manifest.js";
 import { printInfo, printValidationErrors } from "./output.js";
 
 function formatReport(report: OutdatedReport): string {
@@ -73,22 +74,28 @@ export function registerOutdatedCommand(program: Command): void {
       "Compare this project's template/recipe dependency ranges with the installed kit (report only)",
     )
     .option("--cwd <dir>", "Project directory (default: current directory)")
+    .option("--trust-external", "Allow network fetch of uncached external recipes")
     .option("--json", "Machine-readable output")
-    .action(async (options: { cwd?: string; json?: boolean }) => {
+    .action(async (options: { cwd?: string; json?: boolean; trustExternal?: boolean }) => {
       const dir = path.resolve(options.cwd ?? process.cwd());
+      const allowNetwork = options.trustExternal === true;
       const stack = readStackManifest(dir);
       let report: OutdatedReport;
       if (stack?.ok) {
         // Aggregate every app; entries are tagged with the app they belong to.
         report = {
-          kitVersion: { project: stack.manifest.kitVersion, installed: "", status: "same" },
+          kitVersion: {
+            project: stack.manifest.kitVersion,
+            installed: readKitManifest().version,
+            status: "same",
+          },
           entries: [],
           blockers: [],
         };
         for (const name of Object.keys(stack.manifest.stack)) {
           const memberDir = stackMemberDir(dir, stack.manifest, name);
           if (!memberDir) continue;
-          const restoredMember = await loadProjectExternals(memberDir);
+          const restoredMember = await loadProjectExternals(memberDir, { allowNetwork });
           const memberReport = computeOutdated(memberDir);
           report.kitVersion = memberReport.kitVersion;
           report.entries.push(
@@ -103,7 +110,7 @@ export function registerOutdatedCommand(program: Command): void {
           );
         }
       } else {
-        const restored = await loadProjectExternals(dir);
+        const restored = await loadProjectExternals(dir, { allowNetwork });
         report = computeOutdated(dir);
         report.blockers.push(...restored.errors);
       }

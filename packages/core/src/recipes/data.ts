@@ -319,15 +319,55 @@ export function parseRecipeData(
     }
   }
 
+  const pyDependencies = stringRecord(py?.dependencies, "python.dependencies", errors);
+  const pyDevDependencies = stringRecord(py?.devDependencies, "python.devDependencies", errors);
+  const goModules = stringRecord(go?.modules, "go.modules", errors);
+
+  if (ecosystem === "python") {
+    const checkPythonDeps = (record: Record<string, string>, label: string): void => {
+      for (const [pkg, spec] of Object.entries(record)) {
+        const combined = `${pkg}${spec}`;
+        if (
+          /[\r\n]/.test(combined) ||
+          /@\s*(?:https?|file|git\+|hg\+|svn\+|bzr\+|ssh):/i.test(combined) ||
+          /(?:^|\s)(?:git\+|hg\+|svn\+|bzr\+|https?:|file:)/i.test(spec)
+        ) {
+          errors.push(
+            `${label}.${pkg} uses a direct URL/VCS specifier '${spec}', which is not allowed in external recipes.`,
+          );
+        }
+      }
+    };
+    checkPythonDeps(pyDependencies, "python.dependencies");
+    checkPythonDeps(pyDevDependencies, "python.devDependencies");
+  }
+
+  if (ecosystem === "go") {
+    for (const [mod, ver] of Object.entries(goModules)) {
+      if (
+        /[\r\n\s]/.test(mod) ||
+        /[\r\n\s]/.test(ver) ||
+        mod.startsWith("./") ||
+        mod.startsWith("../") ||
+        mod.startsWith("/") ||
+        /^(?:replace|exclude|retract|module|go|require)\b/i.test(mod)
+      ) {
+        errors.push(
+          `go.modules.${mod} uses an invalid or local module/version specifier '${ver}', which is not allowed in external recipes.`,
+        );
+      }
+    }
+  }
+
   const manifest =
     ecosystem === "python"
       ? ({
           ecosystem: "python",
-          dependencies: stringRecord(py?.dependencies, "python.dependencies", errors),
-          devDependencies: stringRecord(py?.devDependencies, "python.devDependencies", errors),
+          dependencies: pyDependencies,
+          devDependencies: pyDevDependencies,
         } as const)
       : ecosystem === "go"
-        ? ({ ecosystem: "go", goModules: stringRecord(go?.modules, "go.modules", errors) } as const)
+        ? ({ ecosystem: "go", goModules } as const)
         : ({
             ecosystem: "node",
             packages: npmDependencies,
