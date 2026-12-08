@@ -1,5 +1,5 @@
-import { resolveGoExecutable } from "./resolve-executable.js";
-import { defaultRunCommand } from "./run-command.js";
+import { resolveExecutable as resolveCoreExecutable, runProcess } from "@zealakit/core/ecosystem";
+
 import type {
   DetectGoEnvironmentOptions,
   GoEnvironmentIssue,
@@ -12,6 +12,15 @@ import {
   parseGoVersion,
   satisfiesMinimumGoVersion,
 } from "./version.js";
+
+/** Resolve `go` on PATH without spawning a shell (`which` / `where`). */
+export function resolveGoExecutable(): string | undefined {
+  return resolveCoreExecutable("go");
+}
+
+/** Safe argv-based process runner backed by `@zealakit/core/ecosystem`. */
+export const defaultRunCommand: RunCommand = (file, args, options = {}) =>
+  runProcess(file, args, options);
 
 const DEFAULT_TIMEOUT_MS = 5_000;
 const INSTALL_URL = "https://go.dev/doc/install";

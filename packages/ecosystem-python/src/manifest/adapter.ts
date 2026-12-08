@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -18,6 +17,7 @@ import {
   type ProjectDependency,
   type ProjectFileMerge,
   resolveStagingPath,
+  runProcess,
   type ScaffoldConfig,
   type ValidationResult,
 } from "@zealakit/core/ecosystem";
@@ -204,20 +204,29 @@ export const pythonManifestAdapter: ManifestAdapter = {
     options: PostGenerateOptions,
   ): Promise<PostGenerateResult> {
     if (!options.install) return { install: "skipped" };
-    const result = spawnSync("uv", ["sync"], {
+    const result = await runProcess("uv", ["sync"], {
       cwd: targetDir,
-      stdio: ["ignore", 2, 2],
-      shell: process.platform === "win32",
+      timeoutMs: 180_000,
+      stdio: "inherit-stderr",
     });
-    if (result.error) {
+    if (result.timedOut) {
+      return {
+        install: "failed",
+        message: "uv sync timed out after 180s.",
+      };
+    }
+    if (result.spawnError) {
       return {
         install: "failed",
         message: "uv was not found (install: https://docs.astral.sh/uv/).",
       };
     }
-    return result.status === 0
+    return result.exitCode === 0
       ? { install: "ok" }
-      : { install: "failed", message: `uv sync exited with code ${result.status}` };
+      : {
+          install: "failed",
+          message: result.stderr.trim() || `uv sync exited with code ${result.exitCode}`,
+        };
   },
 
   nextSteps(config: ScaffoldConfig, options: NextStepsOptions): NextSteps {

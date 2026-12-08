@@ -62,6 +62,8 @@ describe("docker-go", () => {
     assert.match(composeFor("stdlib-api", ["postgres"]), /image: postgres:/);
     assert.match(composeFor("gin-api", ["mysql"]), /image: mysql:8/);
     assert.match(composeFor("stdlib-api", ["mongodb"]), /MONGODB_URI: "mongodb:\/\/db:27017"/);
+    assert.match(composeFor("stdlib-api", ["redis"]), /image: redis:7-alpine/);
+    assert.match(composeFor("stdlib-api", ["redis"]), /REDIS_URL: "redis:\/\/redis:6379\/0"/);
     assert.match(composeFor("gin-api", []), /APP_PORT: "8080"/);
     assert.doesNotMatch(composeFor("gin-api", []), /db:/);
   });

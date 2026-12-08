@@ -551,7 +551,12 @@ export async function runCreateAction(
           files: plan.files.length,
           warnings: [...plan.warnings, ...post.warnings],
           postGenerate: {
-            packageManager: post.packageManager,
+            packageManager:
+              getTemplate(plan.config.templateId)?.ecosystem === "go"
+                ? "go"
+                : getTemplate(plan.config.templateId)?.ecosystem === "python"
+                  ? "uv"
+                  : post.packageManager,
             install: post.install,
             git: post.git,
           },

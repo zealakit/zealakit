@@ -117,15 +117,31 @@ function npmSource(
   return `template:${templateId}`;
 }
 
-function adapterSource(name: string, recipeIds: string[], templateId: string): string {
+function adapterSource(
+  name: string,
+  field: string,
+  recipeIds: string[],
+  templateId: string,
+): string {
+  const overlay = getTemplateOverlayId(templateId);
+  const key = name.toLowerCase();
   for (let index = recipeIds.length - 1; index >= 0; index -= 1) {
     const id = recipeIds[index] as string;
     const manifest = getRecipe(id)?.manifest;
-    if (manifest?.ecosystem === "python") {
-      const key = name.toLowerCase();
+    if (!manifest) continue;
+    if (manifest.ecosystem === "python") {
       const has = (record: { [name: string]: string }) =>
         Object.keys(record).some((n) => n.toLowerCase() === key);
       if (has(manifest.dependencies) || has(manifest.devDependencies)) return `recipe:${id}`;
+    } else if (manifest.ecosystem === "go") {
+      if (Object.hasOwn(manifest.goModules, name)) return `recipe:${id}`;
+    } else if (manifest.ecosystem === "node") {
+      const own = field === "dependencies" ? manifest.packages : manifest.devDependencies;
+      const extra =
+        field === "dependencies"
+          ? manifest.overlayPackages?.[overlay]
+          : manifest.overlayDevDependencies?.[overlay];
+      if (Object.hasOwn(own, name) || (extra && Object.hasOwn(extra, name))) return `recipe:${id}`;
     }
   }
   return `template:${templateId}`;
@@ -202,7 +218,7 @@ export function computeOutdated(projectDir: string): OutdatedReport {
             field: dep.field as OutdatedEntry["field"],
             project: current.range,
             kit: dep.range,
-            source: adapterSource(dep.package, manifest.recipes, manifest.template),
+            source: adapterSource(dep.package, dep.field, manifest.recipes, manifest.template),
             status: statusFor(current.range, dep.range),
           });
         }

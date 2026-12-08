@@ -2,16 +2,30 @@ import {
   type EcosystemRegistration,
   registerRecipe,
   registerTemplate,
+  registerToolchainDetector,
   setManifestAdapter,
+  type ToolchainReport,
 } from "@zealakit/core/ecosystem";
 
+import { detectPythonEnvironment } from "./detect.js";
 import { pythonManifestAdapter } from "./manifest/adapter.js";
 import { RECIPE_LIST } from "./registry/recipes/index.js";
 import { templateList } from "./registry/templates.js";
 
+async function detectPythonToolchain(options?: { timeoutMs?: number }): Promise<ToolchainReport> {
+  const report = await detectPythonEnvironment({ timeoutMs: options?.timeoutMs });
+  return {
+    status: report.status,
+    ok: report.status === "ready",
+    version: report.python.version ?? report.uv.version,
+    issues: report.issues,
+  };
+}
+
 /** Register Python templates, recipes and the pyproject.toml manifest adapter with core. */
 export function registerPythonEcosystem(): void {
   setManifestAdapter("python", pythonManifestAdapter);
+  registerToolchainDetector("python", detectPythonToolchain);
   for (const template of templateList) {
     registerTemplate(template);
   }
@@ -26,7 +40,12 @@ export const pythonEcosystem: EcosystemRegistration = {
   register: registerPythonEcosystem,
 };
 
-export { detectPythonEnvironment, type PythonEnvironmentReport } from "./detect.js";
+export {
+  type DetectPythonEnvironmentOptions,
+  detectPythonEnvironment,
+  type PythonEnvironmentReport,
+  type PythonToolStatus,
+} from "./detect.js";
 export { pythonManifestAdapter } from "./manifest/adapter.js";
 export { defineRecipe } from "./registry/recipes/define.js";
 export { RECIPE_LIST } from "./registry/recipes/index.js";

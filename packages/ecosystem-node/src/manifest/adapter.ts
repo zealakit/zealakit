@@ -6,21 +6,25 @@ import {
   getTemplate,
   getTemplateDevCommand,
   installCommand,
+  isPackageManager,
   type ManifestAdapter,
   type NextSteps,
   type NextStepsOptions,
   type PackagePlan,
   type PostGenerateOptions,
   type PostGenerateResult,
+  runProcess,
   type ScaffoldConfig,
   type ValidationResult,
 } from "@zealakit/core/ecosystem";
 
-import { runCapture, runStreaming } from "../run-command.js";
+import { isJsonObject } from "../json.js";
 import { validateNpmOutput } from "../validation/output.js";
 import { validateProjectName } from "../validation/project-name.js";
 import { mergePackageJson } from "./package-json.js";
 import { planPackageMerges } from "./package-plan.js";
+
+const STRICT_SEMVER_RE = /^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 
 export const nodeManifestAdapter: ManifestAdapter = {
   planMerges(config: ScaffoldConfig): PackagePlan {
@@ -41,21 +45,61 @@ export const nodeManifestAdapter: ManifestAdapter = {
     options: PostGenerateOptions,
   ): Promise<PostGenerateResult> {
     const pm = options.packageManager;
+    if (!isPackageManager(pm)) {
+      return {
+        install: "failed",
+        message: `Unsupported package manager '${String(pm)}'.`,
+      };
+    }
+
     // npm records no `packageManager`; pnpm/yarn (corepack) do.
     if (pm === "pnpm" || pm === "yarn") {
-      const version = runCapture(pm, ["--version"], targetDir);
-      if (version.ok && /^\d+\.\d+\.\d+/.test(version.stdout)) {
+      const versionResult = await runProcess(pm, ["--version"], {
+        cwd: targetDir,
+        timeoutMs: 15_000,
+      });
+      const versionText = versionResult.stdout.trim();
+      const match =
+        !versionResult.timedOut && !versionResult.spawnError && versionResult.exitCode === 0
+          ? STRICT_SEMVER_RE.exec(versionText)
+          : null;
+      if (match?.[1]) {
         const file = path.join(targetDir, "package.json");
-        const pkg = JSON.parse(fs.readFileSync(file, "utf-8")) as Record<string, unknown>;
-        pkg.packageManager = `${pm}@${version.stdout}`;
-        fs.writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`, "utf-8");
+        try {
+          const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf-8"));
+          if (!isJsonObject(parsed)) {
+            return { install: "failed", message: "package.json must contain a JSON object." };
+          }
+          parsed.packageManager = `${pm}@${match[1]}`;
+          fs.writeFileSync(file, `${JSON.stringify(parsed, null, 2)}\n`, "utf-8");
+        } catch (error) {
+          return {
+            install: "failed",
+            message: `Failed to update package.json packageManager field: ${error instanceof Error ? error.message : String(error)}`,
+          };
+        }
       }
     }
     if (!options.install) {
       return { install: "skipped" };
     }
-    const result = runStreaming(pm, ["install"], targetDir);
-    return result.ok ? { install: "ok" } : { install: "failed", message: result.message };
+    const result = await runProcess(pm, ["install"], {
+      cwd: targetDir,
+      timeoutMs: 300_000,
+      stdio: "inherit-stderr",
+    });
+    if (result.timedOut) {
+      return { install: "failed", message: `${pm} install timed out.` };
+    }
+    if (result.spawnError) {
+      return { install: "failed", message: `${pm}: ${result.spawnError.message}` };
+    }
+    return result.exitCode === 0
+      ? { install: "ok" }
+      : {
+          install: "failed",
+          message: result.stderr.trim() || `${pm} install exited with code ${result.exitCode}`,
+        };
   },
   nextSteps(config: ScaffoldConfig, options: NextStepsOptions): NextSteps {
     const template = getTemplate(config.templateId);

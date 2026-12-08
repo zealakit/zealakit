@@ -1,10 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
-import {
-  assertStagingRealPath,
-  type FinalizeContext,
-  resolveStagingPath,
-} from "@zealakit/core/ecosystem";
+import { type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
 import { defineGoRecipe } from "./define.js";
 
 export const WORKFLOW_FILE = ".github/workflows/ci.yml";
@@ -46,10 +40,7 @@ ${steps.join("\n")}
 }
 
 function writeWorkflow(targetDir: string, { config }: FinalizeContext): void {
-  const file = resolveStagingPath(targetDir, WORKFLOW_FILE);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  assertStagingRealPath(targetDir, path.dirname(file));
-  fs.writeFileSync(file, renderGoWorkflow({ recipeIds: config.recipeIds }), "utf-8");
+  writeStagedFile(targetDir, WORKFLOW_FILE, renderGoWorkflow({ recipeIds: config.recipeIds }));
 }
 
 export default defineGoRecipe({

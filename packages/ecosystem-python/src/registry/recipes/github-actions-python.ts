@@ -1,5 +1,4 @@
-import type { FinalizeContext } from "@zealakit/core/ecosystem";
-import { writeStagedFile } from "../shared.js";
+import { type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
 import { defineRecipe } from "./define.js";
 
 export const WORKFLOW_FILE = ".github/workflows/ci.yml";

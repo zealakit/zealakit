@@ -2,9 +2,11 @@ import {
   type EcosystemRegistration,
   registerRecipe,
   registerTemplate,
+  registerToolchainDetector,
   setManifestAdapter,
 } from "@zealakit/core/ecosystem";
 
+import { detectNodeToolchain } from "./detect.js";
 import { nodeManifestAdapter } from "./manifest/adapter.js";
 import { RECIPE_LIST } from "./registry/recipes/index.js";
 import { templateList } from "./registry/templates.js";
@@ -12,6 +14,7 @@ import { templateList } from "./registry/templates.js";
 /** Register Node templates, recipes, and the npm manifest adapter with core. */
 export function registerNodeEcosystem(): void {
   setManifestAdapter("node", nodeManifestAdapter);
+  registerToolchainDetector("node", detectNodeToolchain);
   for (const template of templateList) {
     registerTemplate(template);
   }
@@ -25,6 +28,12 @@ export const nodeEcosystem: EcosystemRegistration = {
   id: "node",
   register: registerNodeEcosystem,
 };
+
+export {
+  type DetectNodeEnvironmentOptions,
+  detectNodeEnvironment,
+  type NodeEnvironmentReport,
+} from "./detect.js";
 
 export {
   appendExport,

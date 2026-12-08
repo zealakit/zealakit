@@ -73,6 +73,18 @@ export function planPackageMerges(config: ScaffoldConfig): PackagePlan {
     mergeField("scripts", conflicts, scriptOwners, scripts, recipeId, npm.scripts);
   }
 
+  for (const [pkg, devOwner] of devOwners) {
+    const depOwner = depOwners.get(pkg);
+    if (depOwner && depOwner.value !== devOwner.value) {
+      conflicts.push({
+        field: "dependencies",
+        key: pkg,
+        left: depOwner,
+        right: devOwner,
+      });
+    }
+  }
+
   return {
     dependencies,
     devDependencies,

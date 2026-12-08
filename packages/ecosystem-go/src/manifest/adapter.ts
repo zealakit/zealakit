@@ -4,31 +4,39 @@ import path from "node:path";
 import {
   assertStagingRealPath,
   emptyPackagePlan,
+  getRecipe,
   getTemplate,
   getTemplateDevCommand,
   type ManifestAdapter,
+  type ManifestFieldConflict,
   type NextSteps,
   type NextStepsOptions,
   type PackagePlan,
   type PostGenerateOptions,
   type PostGenerateResult,
   resolveStagingPath,
+  runProcess,
   type ScaffoldConfig,
   type ValidationResult,
 } from "@zealakit/core/ecosystem";
 
-import { defaultRunCommand } from "../run-command.js";
 import { validateGoOutput } from "../validation/output.js";
 import { isValidGoProjectName } from "../validation/project-name.js";
 
-function modulePathForProject(projectName: string): string {
-  return projectName.includes(".") ? projectName : `example.com/${projectName}`;
+export function modulePathForProject(projectName: string): string {
+  return (projectName.split("/")[0] ?? "").includes(".")
+    ? projectName
+    : `example.com/${projectName}`;
 }
 
 /** Read the `module` path from go.mod contents. */
 export function readGoModulePath(goMod: string): string | undefined {
-  const match = /^module\s+(\S+)/m.exec(goMod);
-  return match?.[1];
+  for (const raw of goMod.split(/\r?\n/)) {
+    const line = raw.replace(/\/\/.*$/, "").trim();
+    const match = /^module\s+(?:"([^"]+)"|(\S+))$/.exec(line);
+    if (match) return match[1] ?? match[2];
+  }
+  return undefined;
 }
 
 function rewriteGoSources(targetDir: string, fromModule: string, toModule: string): void {
@@ -71,14 +79,42 @@ function applyGoModuleRewrite(targetDir: string, projectName: string): void {
   rewriteGoSources(targetDir, fromModule, modulePath);
 
   const rewritten = fs.readFileSync(goModPath, "utf-8");
-  if (!/^module\s+\S+/m.test(rewritten)) {
+  if (!readGoModulePath(rewritten)) {
     throw new Error("go.mod is missing a module declaration after rewrite.");
   }
 }
 
 export const goManifestAdapter: ManifestAdapter = {
-  planMerges(_config: ScaffoldConfig): PackagePlan {
-    return emptyPackagePlan();
+  planMerges(config: ScaffoldConfig): PackagePlan {
+    const dependencies: Record<string, string> = {};
+    const owners = new Map<string, { recipeId: string; value: string }>();
+    const conflicts: ManifestFieldConflict[] = [];
+
+    for (const recipeId of config.recipeIds) {
+      const manifest = getRecipe(recipeId)?.manifest;
+      if (manifest?.ecosystem !== "go") continue;
+      for (const [mod, version] of Object.entries(manifest.goModules)) {
+        const existing = owners.get(mod);
+        if (existing && existing.value !== version) {
+          conflicts.push({
+            field: "dependencies",
+            key: mod,
+            left: existing,
+            right: { recipeId, value: version },
+          });
+          continue;
+        }
+        owners.set(mod, { recipeId, value: version });
+        dependencies[mod] = version;
+      }
+    }
+
+    return {
+      ...emptyPackagePlan(),
+      dependencies,
+      addedDependencies: Object.keys(dependencies).sort(),
+      conflicts,
+    };
   },
   applyMerges(targetDir: string, config: ScaffoldConfig): void {
     applyGoModuleRewrite(targetDir, config.projectName);
@@ -108,10 +144,17 @@ export const goManifestAdapter: ManifestAdapter = {
     if (!options.install) {
       return { install: "skipped" };
     }
-    const result = await defaultRunCommand("go", ["mod", "tidy"], {
+    const result = await runProcess("go", ["mod", "tidy"], {
       cwd: targetDir,
       timeoutMs: 180_000,
+      stdio: "inherit-stderr",
     });
+    if (result.timedOut) {
+      return {
+        install: "failed",
+        message: "go mod tidy timed out after 180s.",
+      };
+    }
     if (result.spawnError) {
       return {
         install: "failed",

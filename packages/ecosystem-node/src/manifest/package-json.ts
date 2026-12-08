@@ -7,13 +7,8 @@ import {
   type ScaffoldConfig,
 } from "@zealakit/core/ecosystem";
 
+import { isJsonObject, type JsonObject } from "../json.js";
 import { planPackageMerges } from "./package-plan.js";
-
-type JsonObject = Record<string, unknown>;
-
-function isJsonObject(value: unknown): value is JsonObject {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function describeConflict(conflict: ManifestFieldConflict): string {
   return `${conflict.field} '${conflict.key}': '${conflict.left.recipeId}' wants '${conflict.left.value}', '${conflict.right.recipeId}' wants '${conflict.right.value}'`;

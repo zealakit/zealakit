@@ -43,16 +43,13 @@ export function writeStagedFile(
 }
 
 /**
- * Append a recipe's `.env.example` section if none of its variable lines are
- * already present, validating every read and write inside `targetDir`.
+ * Append a recipe's `.env.example` section if `marker` is not already present,
+ * validating every read and write inside `targetDir` (no-op when `.env.example`
+ * does not exist in the template).
  */
-export function appendEnvSection(
-  targetDir: string,
-  header: string,
-  lines: readonly string[],
-): void {
+export function appendEnvSection(targetDir: string, marker: string, section: string): void {
   const file = resolveStagingPath(targetDir, ".env.example");
-  let existing = "";
+  let existing: string;
   try {
     const stat = fs.lstatSync(file);
     if (stat.isSymbolicLink()) {
@@ -61,15 +58,14 @@ export function appendEnvSection(
     assertStagingRealPath(targetDir, file);
     existing = fs.readFileSync(file, "utf-8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      throw error;
-    }
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    throw error;
   }
 
-  const block = [header, ...lines].join("\n");
-  if (existing.includes(header)) return;
+  if (existing.includes(marker)) return;
   const eol = existing.includes("\r\n") ? "\r\n" : "\n";
-  const normalizedBlock = eol === "\r\n" ? block.replace(/\n/g, "\r\n") : block;
+  const body = section.trimEnd();
+  const normalizedBlock = eol === "\r\n" ? body.replace(/\r?\n/g, "\r\n") : body;
   const trimmed = existing.trimEnd();
   const next = trimmed
     ? `${trimmed}${eol}${eol}${normalizedBlock}${eol}`

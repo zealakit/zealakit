@@ -198,7 +198,7 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
   const projectDir = path.resolve(options.cwd ?? process.cwd());
   const allowNetwork = options.trustExternal === true;
   await loadProjectExternals(projectDir, { allowNetwork }); // so external recipe files are checked too
-  const python = detectPythonEnvironment();
+  const python = await detectPythonEnvironment();
   const stack = readStackManifest(projectDir);
   if (stack?.ok) {
     const members: Record<string, ProjectReport> = {};

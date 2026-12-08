@@ -1,4 +1,4 @@
-import { appendEnvSection } from "../shared.js";
+import { appendEnvSection } from "@zealakit/core/ecosystem";
 import { defineRecipe } from "./define.js";
 
 export default defineRecipe({

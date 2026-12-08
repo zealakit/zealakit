@@ -38,7 +38,7 @@ export type RecipeFileTransform = {
   file: string;
   /** Regex replacement (mutually exclusive with `append`) */
   pattern?: RegExp;
-  replacement?: string;
+  replacement?: string | ((substring: string, ...args: string[]) => string);
   /** Append this text if missing — does not overwrite existing content */
   append?: string;
   /**

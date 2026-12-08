@@ -105,7 +105,10 @@ export function transformSource(
   }
 
   if (transform.pattern && transform.replacement !== undefined) {
-    const next = raw.replace(transform.pattern, transform.replacement);
+    const next =
+      typeof transform.replacement === "function"
+        ? raw.replace(transform.pattern, transform.replacement)
+        : raw.replace(transform.pattern, transform.replacement);
     if (next === raw) {
       throw new Error(`Recipe '${recipeId}' transform did not match in ${transform.file}`);
     }

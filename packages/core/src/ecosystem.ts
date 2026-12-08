@@ -1,6 +1,11 @@
 /** Registration surface for ecosystem packages (Node, Go, …). */
 export type { EcosystemRegistration } from "./client.js";
-export { adaptRunCommand, installCommand, type PackageManager } from "./package-manager.js";
+export {
+  adaptRunCommand,
+  installCommand,
+  isPackageManager,
+  type PackageManager,
+} from "./package-manager.js";
 export {
   resolveExecutable,
   runProcess,

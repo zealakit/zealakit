@@ -67,6 +67,7 @@ describe("programmatic API public exports", () => {
       "getTemplateOverlayId",
       "getToolchainDetector",
       "installCommand",
+      "isPackageManager",
       "registerRecipe",
       "registerTemplate",
       "registerToolchainDetector",

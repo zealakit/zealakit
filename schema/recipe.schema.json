@@ -56,6 +56,23 @@
     "go": {
       "type": "object"
     },
+    "python": {
+      "type": "object",
+      "properties": {
+        "dependencies": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "devDependencies": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "dev": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
     "transforms": {
       "type": "object"
     }
