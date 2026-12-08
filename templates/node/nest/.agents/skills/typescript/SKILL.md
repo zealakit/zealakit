@@ -15,7 +15,7 @@ Assume modern TypeScript fluency. Prefer [structure-ddd](../structure-ddd/SKILL.
 1. **`strict` on** — don’t weaken for convenience.
 2. **`unknown` > `any`** — narrow at boundaries (HTTP, ORM, env).
 3. **Erasable types** — prefer `type` / `interface` / `import type`; avoid emit-only features unless required.
-4. **Prefer `type` for app models**; use `interface` when Nest/DI or declaration merging needs it.
+4. **Prefer `type` over `interface`** for app models, DTOs, and ports (TS `type` works with `implements` and `import type` for Nest token-injected ports); use `interface` only when declaration merging requires it.
 5. **Discriminated unions** over boolean flag soup.
 6. **No `enum` by default** — prefer `as const` + union types.
 7. **ESM + `nodenext`** — keep `.js` extensions on relative and `@/` imports.

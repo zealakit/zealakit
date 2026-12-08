@@ -57,5 +57,5 @@ go run ./cmd/worker
 
 1. Add a new type implementing `worker.Processor`.
 2. Wire it in `internal/bootstrap/app.go` instead of `ExampleProcessor`.
-3. Keep domain logic out of `cmd/` and out of the ticker loop.
+3. Keep domain logic out of `cmd/` and out of the ticker loop; as logic or persistence grows, hide external I/O behind narrow consumer-defined ports in `internal/domain/` or `internal/application/` implemented under `internal/infrastructure/` and wired in `internal/bootstrap/app.go`.
 4. Inspect existing packages before adding duplicates.

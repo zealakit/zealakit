@@ -19,6 +19,6 @@ description: Add and extend authentication with Better Auth. Use when wiring sig
 ## Conventions
 
 - **No database is configured**, so users live in memory and are lost on restart. Before shipping, pass a `database` adapter to `betterAuth({ … })` (Drizzle, Prisma, Kysely, or a raw driver) and run the Better Auth CLI to generate the schema.
-- Read the session on the server with `auth.api.getSession({ headers })`; never trust client-only checks.
+- Read the session on the server at the presentation/middleware edge with `auth.api.getSession({ headers })` and pass a plain actor/session DTO inward; keep `better-auth` imports out of `domain/` and `application/`, and never trust client-only checks.
 - Add providers (`socialProviders`) and features (2FA, organizations) through Better Auth plugins; keep configuration in the single `auth` module.
 - Keep the secret out of the repo and out of client bundles.

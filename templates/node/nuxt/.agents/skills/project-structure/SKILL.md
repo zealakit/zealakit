@@ -91,3 +91,6 @@ app/
 | PascalCase filenames | kebab-case files |
 | Force a feature shell when UIs diverge | Plain pages like `feature-b` |
 | Import recipe UI via deep vendor paths | `@/components/ui/button` (or Nuxt auto-import) |
+| Business logic or API calls inside `app/layouts/*.vue` | Keep layouts pure chrome; put logic in composables and pages |
+| Fat `server/api/*` handlers with inline DB/ORM queries | Keep Nitro handlers thin and delegate business rules/persistence to `server/utils/` |
+| `interface` for models/props by default | Prefer `type` aliases (`interface` only for declaration merging) |

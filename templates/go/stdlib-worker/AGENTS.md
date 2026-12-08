@@ -5,6 +5,8 @@ This project uses Cursor skills and rules for **where files go** and **how to wr
 ## Always follow
 
 - **Worker:** [.agents/skills/go-worker/SKILL.md](.agents/skills/go-worker/SKILL.md) — ticker runner, Processor, config, slog, graceful shutdown
+- **SOLID:** [.agents/skills/solid/SKILL.md](.agents/skills/solid/SKILL.md) — pragmatic module, port, and adapter design
+- **Clean Architecture:** [.agents/skills/clean-architecture/SKILL.md](.agents/skills/clean-architecture/SKILL.md) — layer boundaries and Dependency Rule (preserving existing layout)
 - **Rules:** [.agents/rules/](.agents/rules/)
 
 Entry: `cmd/worker/main.go`. Composition root: `internal/bootstrap`. Module path comes from `go.mod` (rewritten at scaffold time).

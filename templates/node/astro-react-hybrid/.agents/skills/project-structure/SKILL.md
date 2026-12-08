@@ -141,3 +141,5 @@ Split helpers in the same folder as the component grows. `components/ui/` stays 
 - [ ] Layouts and shared components are folders with `index.astro` / `index.tsx`
 - [ ] Localized pages live under `pages/<locale>/`
 - [ ] React islands use an intentional hydration directive
+- [ ] TypeScript uses `type` aliases over `interface` (except ambient declaration merging)
+- [ ] `src/pages/api/*`, `src/actions/*`, and `.astro` frontmatter stay thin (delegate business rules and DB/ORM calls to `src/lib/`)

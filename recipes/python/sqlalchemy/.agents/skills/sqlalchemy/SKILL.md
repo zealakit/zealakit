@@ -6,12 +6,12 @@ description: SQLAlchemy 2 persistence for this service. Use when adding models, 
 # SQLAlchemy
 
 - `infrastructure/persistence/database.py` — engine + session factory from `DATABASE_URL` (default `sqlite:///./app.db`).
-- `infrastructure/persistence/models.py` — declarative `Base` and ORM models (persistence only; never import them from `domain/`).
+- `infrastructure/persistence/models.py` — declarative `Base` and ORM models (persistence only; never import ORM models or SQLAlchemy `Session` outside `infrastructure/`).
 - `infrastructure/persistence/feature_a/sqlalchemy_item_repository.py` — implements the `ItemRepository` port.
 
 ## Conventions
 
-- One session per unit of work; commit in the repository method or the use case, never in routers.
+- One session per unit of work; commit inside the repository adapter or via a `UnitOfWork` port (never pass a SQLAlchemy `Session` into `application/` use cases or commit in routers).
 - Map ORM rows to domain entities at the repository boundary.
 - Tables are created with `Base.metadata.create_all` for local development. Use the `alembic` recipe for real migrations (it sets `AUTO_CREATE_TABLES = False` in `database.py`).
 - Set `DATABASE_URL` for other databases (for example `postgresql+psycopg://…` with the `postgres-python` recipe).

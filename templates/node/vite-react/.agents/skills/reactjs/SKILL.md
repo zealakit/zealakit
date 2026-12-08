@@ -26,9 +26,10 @@ Do **not** create `ProductCard.tsx`. Prefer `product-card/` exporting `ProductCa
 
 1. Keep route-level screens lean; put reusable UI under `src/components/` (and `ui/` when a UI recipe is applied).
 2. Colocate feature state with the feature; use recipe stores (Zustand / Nanostores) only when sharing is real — don’t invent global state for local UI.
-3. Fetch via the project’s HTTP client (`src/lib/fetcher` when present); don’t hardcode secrets in the client bundle.
-4. Prefer accessible controls (`button type="button"`, labels, keyboard paths).
-5. Import UI primitives from `@/components/ui` when a kit recipe is installed; avoid unnecessary mega-barrels.
+3. Keep presentational components decoupled from data fetching and business rules — call `src/lib/apis/` via feature hooks/queries (using `src/lib/fetcher` when present) and never hardcode secrets in the client bundle.
+4. Prefer `type` aliases over `interface` for props and models (`interface` only for declaration merging).
+5. Prefer accessible controls (`button type="button"`, labels, keyboard paths).
+6. Import UI primitives from `@/components/ui` when a kit recipe is installed; avoid unnecessary mega-barrels.
 
 ## Performance priorities (highest first)
 

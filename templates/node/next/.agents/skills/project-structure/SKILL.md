@@ -403,6 +403,7 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
 | Don’t | Do instead |
 | --- | --- |
 | Put Route Handlers under `app/[locale]/…` | Use `app/api/…` and keep `api` in the `proxy.ts` matcher exclusion |
+| Business rules or raw ORM queries directly inside `app/api/*/route.ts` or Server Actions | Keep handlers/actions thin (validate + auth at edge) and delegate to `src/lib/` services/adapters |
 | Import `./server` from `./client` (or vice versa) | Call sites import one entry; both wrap `template.tsx` |
 | Put `"use client"` on `template.tsx` by default | Keep template presentational; client entry owns interactivity |
 | Dump all widgets in `_shared/` | `_shared/` only for true multi-route / multi-group reuse |

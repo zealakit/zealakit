@@ -3,17 +3,34 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * One canonical copy of the `repo-docs` skill lives in `recipes/_shared/`;
- * every docs recipe ships a byte-identical copy so the packed tarball needs no
- * extra lookup and generated projects own their skill. The kit repository also
- * keeps a copy at `.agents/skills/repo-docs/`, with its own `profile.json`.
+ * Canonical shared skills live in `recipes/_shared/<skill>/`; every target
+ * ships a byte-identical copy so the packed tarball needs no extra lookup and
+ * generated projects own their skills. The kit repository also keeps copies
+ * under `.agents/skills/<skill>/` (preserving repo-owned files like
+ * `profile.json`).
  *
- *   pnpm sync:skills           copy `_shared` → each target
- *   pnpm sync:skills --check   fail when a committed copy drifted
+ *   pnpm sync:skills           copy `_shared/<skill>` → each target
+ *   pnpm sync:skills --check   fail when any committed copy drifted
  */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE = path.join(ROOT, "recipes/_shared/repo-docs");
+
+const TEMPLATE_DIRS = [
+  "templates/go/gin-api",
+  "templates/go/stdlib-api",
+  "templates/go/stdlib-worker",
+  "templates/node/astro-react-client",
+  "templates/node/astro-react-hybrid",
+  "templates/node/hono",
+  "templates/node/nest",
+  "templates/node/next",
+  "templates/node/nuxt",
+  "templates/node/vite-react",
+  "templates/node/vite-svelte",
+  "templates/node/vite-vue",
+  "templates/python/fastapi-api",
+  "templates/python/python-worker",
+] as const;
 
 type Target = {
   /** Directory that owns the skill folder. */
@@ -24,22 +41,55 @@ type Target = {
   preserve: string[];
 };
 
-const TARGETS: Target[] = [
-  { dir: ROOT, skillPath: ".agents/skills/repo-docs", preserve: ["profile.json"] },
+type SharedSkillGroup = {
+  name: string;
+  source: string;
+  targets: Target[];
+};
+
+function templateSkillTargets(skillName: string): Target[] {
+  return [
+    { dir: ROOT, skillPath: `.agents/skills/${skillName}`, preserve: [] },
+    ...TEMPLATE_DIRS.map((rel) => ({
+      dir: path.join(ROOT, rel),
+      skillPath: `.agents/skills/${skillName}`,
+      preserve: [],
+    })),
+  ];
+}
+
+const GROUPS: SharedSkillGroup[] = [
   {
-    dir: path.join(ROOT, "recipes/node/docs"),
-    skillPath: ".agents/skills/repo-docs",
-    preserve: [],
+    name: "repo-docs",
+    source: path.join(ROOT, "recipes/_shared/repo-docs"),
+    targets: [
+      { dir: ROOT, skillPath: ".agents/skills/repo-docs", preserve: ["profile.json"] },
+      {
+        dir: path.join(ROOT, "recipes/node/docs"),
+        skillPath: ".agents/skills/repo-docs",
+        preserve: [],
+      },
+      {
+        dir: path.join(ROOT, "recipes/go/docs-go"),
+        skillPath: ".agents/skills/repo-docs",
+        preserve: [],
+      },
+      {
+        dir: path.join(ROOT, "recipes/python/docs-python"),
+        skillPath: ".agents/skills/repo-docs",
+        preserve: [],
+      },
+    ],
   },
   {
-    dir: path.join(ROOT, "recipes/go/docs-go"),
-    skillPath: ".agents/skills/repo-docs",
-    preserve: [],
+    name: "solid",
+    source: path.join(ROOT, "recipes/_shared/solid"),
+    targets: templateSkillTargets("solid"),
   },
   {
-    dir: path.join(ROOT, "recipes/python/docs-python"),
-    skillPath: ".agents/skills/repo-docs",
-    preserve: [],
+    name: "clean-architecture",
+    source: path.join(ROOT, "recipes/_shared/clean-architecture"),
+    targets: templateSkillTargets("clean-architecture"),
   },
 ];
 
@@ -63,25 +113,25 @@ function readOrUndefined(file: string): Buffer | undefined {
   return fs.existsSync(file) ? fs.readFileSync(file) : undefined;
 }
 
-function checkTarget(target: Target): string[] {
+function checkTarget(group: SharedSkillGroup, target: Target): string[] {
   const destination = path.join(target.dir, target.skillPath);
   const preserved = new Set(target.preserve);
   const problems: string[] = [];
-  const expected = listFiles(SOURCE).filter((relative) => !preserved.has(relative));
+  const expected = listFiles(group.source).filter((relative) => !preserved.has(relative));
   const actual = listFiles(destination).filter((relative) => !preserved.has(relative));
 
   for (const relative of expected) {
-    const want = readOrUndefined(path.join(SOURCE, relative));
+    const want = readOrUndefined(path.join(group.source, relative));
     const got = readOrUndefined(path.join(destination, relative));
     if (!got) {
       problems.push(`${relative}: missing`);
     } else if (want && !want.equals(got)) {
-      problems.push(`${relative}: differs from recipes/_shared/repo-docs`);
+      problems.push(`${relative}: differs from recipes/_shared/${group.name}`);
     }
   }
   for (const relative of actual) {
     if (!expected.includes(relative)) {
-      problems.push(`${relative}: not in recipes/_shared/repo-docs`);
+      problems.push(`${relative}: not in recipes/_shared/${group.name}`);
     }
   }
   for (const relative of preserved) {
@@ -92,7 +142,7 @@ function checkTarget(target: Target): string[] {
   return problems;
 }
 
-function copyTarget(target: Target): void {
+function copyTarget(group: SharedSkillGroup, target: Target): void {
   const destination = path.join(target.dir, target.skillPath);
   const kept = new Map<string, Buffer>();
   for (const relative of target.preserve) {
@@ -101,7 +151,7 @@ function copyTarget(target: Target): void {
   }
   fs.rmSync(destination, { recursive: true, force: true });
   fs.mkdirSync(path.dirname(destination), { recursive: true });
-  fs.cpSync(SOURCE, destination, {
+  fs.cpSync(group.source, destination, {
     recursive: true,
     filter: (src) => !IGNORED.has(path.basename(src)),
   });
@@ -113,20 +163,23 @@ function copyTarget(target: Target): void {
 const check = process.argv.includes("--check");
 let failed = false;
 
-for (const target of TARGETS) {
-  const label = target.dir === ROOT ? ".agents/skills/repo-docs" : path.relative(ROOT, target.dir);
-  if (check) {
-    const problems = checkTarget(target);
-    if (problems.length > 0) {
-      failed = true;
-      console.error(`✖ ${label}: ${problems.length} drifted file(s)`);
-      for (const problem of problems) console.error(`  - ${problem}`);
+for (const group of GROUPS) {
+  for (const target of group.targets) {
+    const label =
+      target.dir === ROOT ? target.skillPath : `${path.relative(ROOT, target.dir)} (${group.name})`;
+    if (check) {
+      const problems = checkTarget(group, target);
+      if (problems.length > 0) {
+        failed = true;
+        console.error(`✖ ${label}: ${problems.length} drifted file(s)`);
+        for (const problem of problems) console.error(`  - ${problem}`);
+      } else {
+        console.log(`✔ ${label}`);
+      }
     } else {
-      console.log(`✔ ${label}`);
+      copyTarget(group, target);
+      console.log(`→ ${label}`);
     }
-  } else {
-    copyTarget(target);
-    console.log(`→ ${label}`);
   }
 }
 

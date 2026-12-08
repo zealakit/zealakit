@@ -58,6 +58,7 @@ Read `MONGODB_DATABASE` from configuration; the example uses `app` for brevity.
 
 ## Queries
 
-- Always pass a `context.Context` and check errors.
+- Keep `mongo-driver`, `bson`, and `internal/infrastructure/database` confined to `infrastructure/` adapters (`internal/infrastructure/persistence/<feature>/`); never import them in `domain/` or `application/`.
+- Always pass a `context.Context` and check errors; translate `mongo.ErrNoDocuments` and BSON documents into domain errors/entities at the adapter boundary.
 - Use `bson.M`/typed structs for documents; no ODM.
-- Do not add a generic repository abstraction for a single use case.
+- Do not add a generic `Repository[T]` CRUD abstraction for a single use case; define small consumer-owned ports in `domain/` or `application/` and implement them in `infrastructure/`.

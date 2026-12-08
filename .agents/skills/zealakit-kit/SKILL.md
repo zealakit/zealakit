@@ -108,10 +108,10 @@ Imports use ESM `.js` extensions in TypeScript source (`from "./types.js"`).
 
 ## Templates
 
-- Registered in `packages/ecosystem-node/src/registry/templates.ts`.
-- Folder: `templates/<path>/` where `path` is `node/<id>`.
-- `overlay` defaults to `id` via `getTemplateOverlayId()` — recipe overlay folder under `recipes/node/*/overlays/<overlay>/`.
-- Current templates: `vite-react` / `vite-vue` / `vite-svelte` / `astro-react-client` (`client`), `astro-react-hybrid` / `next` / `nuxt` (`hybrid`), `nest` / `hono` (`server`).
+- Registered in `packages/ecosystem-{node,go,python}/src/registry/templates.ts`.
+- Folder: `templates/<path>/` where `path` is `<ecosystem>/<id>`.
+- `overlay` defaults to `id` via `getTemplateOverlayId()` — recipe overlay folder under `recipes/<ecosystem>/*/overlays/<overlay>/`.
+- Current templates: Node (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`, `astro-react-hybrid`, `next`, `nuxt`, `nest`, `hono`), Go (`stdlib-api`, `gin-api`, `stdlib-worker`), Python (`fastapi-api`, `python-worker`).
 - Template-owned agent docs live under that template (`.agents/`, `AGENTS.md`) and ship into generated apps — **do not confuse with this kit’s root skills**.
 - Everywhere agent skills/rules live in **`.agents/`**. **`.cursor`** is always a **symlink → `.agents`** (Cursor IDE compatibility).
 
@@ -159,7 +159,7 @@ Categories / scopes / UI framework / ecosystem enums: always use / extend `packa
 
 | Do                                                                          | Don’t                                                      |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Register templates/recipes in `packages/ecosystem-node/src/registry/`       | Add a template folder without registry entry               |
+| Register templates/recipes in `packages/ecosystem-{node,go,python}/src/registry/` | Add a template folder without registry entry |
 | Put cross-template recipe files in `shared/`                                | Put Next-only wiring in `shared/`                          |
 | Add an overlay per supported family (`vite-react`, `next`, `nest`)          | Assume missing overlay is OK if `overlays/` exists         |
 | Keep kit root `.agents/` (+ `.cursor` → `.agents`) for zealakit maintainers | Put kit maintainer docs only under `templates/*`           |
@@ -175,4 +175,6 @@ Detailed checklists: [extending.md](extending.md).
 ## Related
 
 - Root agent entry: [AGENTS.md](../../../AGENTS.md)
+- SOLID design: [.agents/skills/solid/SKILL.md](../solid/SKILL.md)
+- Clean Architecture: [.agents/skills/clean-architecture/SKILL.md](../clean-architecture/SKILL.md)
 - Rule: [.agents/rules/zealakit.mdc](../../rules/zealakit.mdc)

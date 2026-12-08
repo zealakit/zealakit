@@ -8,6 +8,8 @@ This project uses Cursor skills and rules for **where files go** and **how to wr
 - **Hono:** [.agents/skills/hono/SKILL.md](.agents/skills/hono/SKILL.md) — routes, middleware, Node adapter, testing
 - **TypeScript:** [.agents/skills/typescript/SKILL.md](.agents/skills/typescript/SKILL.md) — project typing conventions (not a language handbook)
 - **JavaScript:** [.agents/skills/javascript/SKILL.md](.agents/skills/javascript/SKILL.md) — project ESM/async/naming defaults
+- **SOLID:** [.agents/skills/solid/SKILL.md](.agents/skills/solid/SKILL.md) — pragmatic module, port, and adapter design
+- **Clean Architecture:** [.agents/skills/clean-architecture/SKILL.md](.agents/skills/clean-architecture/SKILL.md) — layer boundaries and Dependency Rule (preserving existing DDD layout)
 - **Rules:** [.agents/rules/](.agents/rules/)
 
 Entry: `src/bootstrap/main.ts`. Path alias: `@/*` → `src/*`. Keep `.js` extensions under `nodenext` (e.g. `@/application/.../handler.js`).

@@ -22,11 +22,11 @@
 **Must not:** `hono`, ORM decorators, `fetch`/HTTP clients, `process.env`, route factories.
 
 ```typescript
-// ✅ domain port
-export interface ItemRepository {
+// ✅ domain port (prefer `type` over `interface` per typescript/SKILL.md)
+export type ItemRepository = {
   save(item: Item): Promise<void>;
   findById(id: ItemId): Promise<Item | null>;
-}
+};
 ```
 
 ## Application

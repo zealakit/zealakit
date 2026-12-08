@@ -23,6 +23,7 @@ make sqlc-vet      # sqlc vet
 ## Conventions
 
 - Write queries in `.sql`, never edit generated files.
-- Wrap `*sql.DB` from `database.Open` with `sqlc.New(db)` in the composition root and inject the `Querier` into application adapters.
+- Wrap `*sql.DB` from `database.Open` with `sqlc.New(db)` in the composition root (`internal/bootstrap`) and inject `*sqlc.Queries` into thin infrastructure repository adapters (`internal/infrastructure/persistence/<feature>/`) that implement narrow consumer-defined ports in `domain/` or `application/`.
+- Never import `internal/infrastructure/persistence/sqlc` or leak generated sqlc structs / `sql.ErrNoRows` into `domain/` or `application/`; translate rows and errors inside the persistence adapter.
 - One query file per aggregate; name queries `Verb+Noun` and use `:one`, `:many`, `:exec`.
 - Run `sqlc generate` after every schema or query change and commit the result.

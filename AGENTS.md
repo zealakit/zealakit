@@ -9,6 +9,8 @@ It is **not** a consumer frontend app. Skills under `templates/` and `recipes/` 
 - **Extending:** [.agents/skills/zealakit-kit/extending.md](.agents/skills/zealakit-kit/extending.md) — add templates/recipes/overlays
 - **Consumer skill:** [skills/zealakit/SKILL.md](skills/zealakit/SKILL.md) — bundled skill for consumer agents (`zealakit skill install`)
 - **Docs:** [.agents/skills/repo-docs/SKILL.md](.agents/skills/repo-docs/SKILL.md) — load before creating or editing README / docs
+- **SOLID:** [.agents/skills/solid/SKILL.md](.agents/skills/solid/SKILL.md) — pragmatic module, port, adapter, and component design
+- **Clean Architecture:** [.agents/skills/clean-architecture/SKILL.md](.agents/skills/clean-architecture/SKILL.md) — layer boundaries and Dependency Rule (preserving existing layout)
 - **Rules:** [.agents/rules/](.agents/rules/)
 
 ## Quick map

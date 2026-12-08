@@ -19,7 +19,7 @@ Aligns with [typescript](../typescript/SKILL.md) and [javascript](../javascript/
 1. **Feature Nest modules** — one `bootstrap/modules/<feature>.module.ts` per bounded context. Source files stay **layer-first** per [structure-ddd](../structure-ddd/SKILL.md).
 2. **No circular module imports** — extract shared modules or use domain events.
 3. **Constructor injection only** — no service locator (`ModuleRef.get` in business code).
-4. **Interfaces via injection tokens** — bind domain ports in infrastructure.
+4. **Ports via injection tokens** — define port contracts in `domain/` (or `application/`), implement them in `infrastructure/`, and bind tokens only in `bootstrap/modules/<feature>.module.ts`.
 5. **Single-responsibility services** — split orchestration (application) from domain rules.
 6. **Controllers are adapters** — map HTTP ↔ application use cases; no business logic.
 7. **Validate at the edge** — DTOs + pipes for input; throw Nest HTTP exceptions at presentation or map domain errors there.

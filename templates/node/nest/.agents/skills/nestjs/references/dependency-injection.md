@@ -3,8 +3,8 @@
 ## Do
 
 - **Constructor injection only** for application/domain collaborators
-- Bind domain ports with **injection tokens** (`Symbol.for(...)`) in feature modules
-- Prefer `providedIn` / module `providers` that are explicit and testable
+- Bind domain ports with **injection tokens** (`Symbol.for(...)`) in `bootstrap/modules/<feature>.module.ts`
+- Keep module `providers` explicit, private by default, and testable
 - Keep default scope (`SINGLETON`) unless request-scoped state is required
 - Honor ISP/LSP: narrow ports; substitutable adapters
 

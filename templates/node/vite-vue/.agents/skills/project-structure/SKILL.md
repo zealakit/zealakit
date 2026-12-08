@@ -73,10 +73,10 @@ Folders added by recipes (same **role**, library may vary):
 | --- | --- | --- |
 | `src/layouts/`, `src/lib/` | Shared client kernel (default recipe `shared/`) | — |
 | `src/configs/i18n.ts` | Client bootstrap (default recipe `overlays/vite-vue`) | — |
-| `src/stores/` | Client / session UI state (not server cache) | Zustand, Nanostores, … |
+| `src/stores/` | Client / session UI state (not server cache) | Pinia, Nanostores, … |
 | `src/lib/schemas/` | Validation schemas for forms / payloads | Zod, Valibot, … |
 | `src/lib/fetcher/` | Shared HTTP client instance + interceptors | Ky, Axios, … |
-| `src/components/ui/` | Design-system primitive wrappers | Ant Design, MUI, shadcn/ui, … |
+| `src/components/ui/` | Design-system primitive wrappers | Nuxt UI, shadcn-vue, … |
 
 Optional later (create when needed; do not invent a dump drawer): `queries/`.
 
@@ -97,8 +97,8 @@ Assemble the route tree. Stay thin — **no feature UI here**.
 
 | Unit | Role |
 | --- | --- |
-| `index.vue` | Create the router, compose area arrays |
-| `auth.vue` / `overview.vue` / `feature-a.vue` / `feature-b.vue` | Split route tables by area |
+| `index.ts` | Create the router, compose area arrays |
+| `auth.ts` / `overview.ts` / `feature-a.ts` / `feature-b.ts` | Split route tables by area |
 
 **Rules**
 
@@ -241,7 +241,7 @@ Global stylesheets and token files. Component-scoped styles live next to the com
 | Folders | `kebab-case` | `feature-a/`, `feature-shell/`, `console-layout/` |
 | Source files | `kebab-case` | `use-feature-a-shell-context.ts` |
 | Component / type identifiers | `PascalCase` | `FeatureAShell`, `ConsoleLayout`, `ExampleModel` |
-| Hooks / functions | `camelCase` | `useFeatureShell`; file `use-feature-shell.ts` |
+| Composables / functions | `camelCase` | `useFeatureShell`; file `use-feature-shell.ts` |
 
 **Exceptions:** dotfiles / tooling (`package.json`, lint configs, `tsconfig.json`, bundler config), `index.html`, `main.ts`, locale `*.json` names.
 
@@ -318,7 +318,7 @@ Form validation: a form recipe may add a skill under `.agents/skills/`.
 | `src/pages/` + `LoginPage.vue` | `app/features/auth/login.vue` |
 | `src/api/` / `src/utils/` as roots | `lib/apis/` / `lib/utils/` |
 | Inline routes in a fat app entry | `app/router/` + thin `app/index.vue` |
-| Magic URL/API strings in JSX | `CONSTANTS.ROUTES` / `CONSTANTS.APIS` |
+| Magic URL/API strings in templates | `CONSTANTS.ROUTES` / `CONSTANTS.APIS` |
 | Import another feature’s `components/` | Promote to `components/` or `lib/` |
 | `PascalCase.vue` filenames | `kebab-case.vue` + PascalCase export |
 | `interface` for props/models by default | `type` |

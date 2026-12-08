@@ -34,7 +34,7 @@ This project uses **Gin** for HTTP routing and **Go Standard Library** for loggi
 ## Hard rules
 
 1. Keep Gin (`*gin.Context`, binding, middleware) inside `presentation/http`.
-2. Do **not** pass `*gin.Context` into application/domain packages (add those packages only when real business logic appears).
+2. Do **not** pass `*gin.Context` into application/domain packages. When real business logic appears, add `internal/domain/<feature>/` and `internal/application/<feature>/` inside the existing `internal/` tree (`presentation → application → domain ← infrastructure`, wired in `internal/bootstrap`) without duplicating folders.
 3. Handlers stay thin: bind → call logic → `response.JSON` / `response.Error`.
 4. Prefer `response.*` helpers over ad-hoc `c.JSON` for errors.
 5. Do not use `gin.Default()` — it duplicates logger/recovery with ours.
