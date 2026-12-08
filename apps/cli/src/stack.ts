@@ -3,12 +3,17 @@ import path from "node:path";
 
 import {
   buildStackPlan,
+  DEFAULT_STACK_MODE,
   detectPackageManager,
   ExitCode,
   executeStackPlan,
+  getManifestAdapterForConfig,
+  isStackMode,
   type PackageManager,
   parseStackSpec,
   ScaffoldValidationError,
+  STACK_MODES,
+  type StackMode,
   type StackPlan,
 } from "@zealakit/core/internal";
 import pc from "picocolors";
@@ -27,21 +32,34 @@ import { initGitRepository } from "./post-generate.js";
 import { resolveOverwritePolicy } from "./target-dir.js";
 
 function formatPreview(plan: StackPlan): string {
+  const isPolyrepo = plan.mode === "polyrepo";
   const lines = [
-    pc.bold("Zealakit — Stack Preview"),
+    pc.bold(isPolyrepo ? "Zealakit — Stack Preview (Polyrepo)" : "Zealakit — Stack Preview"),
     "",
-    `Workspace  ${plan.projectName}  (${plan.packageManager})`,
+    isPolyrepo
+      ? `Group      ${plan.projectName}  (mode: polyrepo, independent repositories)`
+      : `Workspace  ${plan.projectName}  (${plan.packageManager}, mode: monorepo)`,
   ];
   for (const member of plan.members) {
+    const label = isPolyrepo ? `${member.dir}/` : member.dir;
+    const contractsNote =
+      member.contractFiles.length > 0 ? `  +${member.contractFiles.join(", ")}` : "";
     lines.push(
-      `  apps/${member.spec.name}  ${member.plan.config.templateId}  [${member.plan.selectedIds.join(", ") || "defaults only"}]  ${member.plan.files.length} files`,
+      `  ${label}  ${member.plan.config.templateId} (${member.ecosystem})  [${member.plan.selectedIds.join(", ") || "defaults only"}]  ${member.plan.files.length} files${contractsNote}`,
     );
   }
-  lines.push(
-    "  packages/contracts  shared types + typed client",
-    "",
-    `Workspace files: ${plan.rootFiles.join(", ")}`,
-  );
+  if (!isPolyrepo) {
+    lines.push(
+      "  packages/contracts  shared types + typed client",
+      "",
+      `Workspace files: ${plan.rootFiles.join(", ")}`,
+    );
+  } else {
+    lines.push(
+      "",
+      "Each sibling repository gets its own zealakit.json, AGENTS.md, .agents/skills/, and contracts/ boundary.",
+    );
+  }
   for (const warning of plan.warnings) lines.push(pc.yellow(`⚠ ${warning}`));
   for (const blocker of plan.blockers) lines.push(pc.red(blocker));
   lines.push(
@@ -57,7 +75,13 @@ function installCommand(pm: PackageManager): string {
   return `${pm} install`;
 }
 
-/** `zealakit create <name> --stack web=next,api=hono -w web:mui,api:prisma` */
+function aggregateStatus(values: Array<"ok" | "skipped" | "failed">): "ok" | "skipped" | "failed" {
+  if (values.includes("failed")) return "failed";
+  if (values.includes("ok")) return "ok";
+  return "skipped";
+}
+
+/** `zealakit create <name> --stack web=next,api=hono [--mode monorepo|polyrepo] -w web:mui,api:prisma` */
 export async function runStackCreate(
   projectName: string | undefined,
   options: CliOptions,
@@ -82,7 +106,8 @@ export async function runStackCreate(
       {
         title: "Invalid usage",
         reason,
-        resolution: "Run: zealakit create <name> --stack web=next,api=hono -w web:mui,api:prisma",
+        resolution:
+          "Run: zealakit create <name> --stack web=next,api=hono [--mode monorepo|polyrepo] -w web:mui,api:prisma",
       },
       ExitCode.USAGE,
     );
@@ -91,11 +116,20 @@ export async function runStackCreate(
   if (options.template || options.preset) {
     return usage("--stack cannot be combined with --template or --preset.");
   }
-  if (!options.yes && !options.dryRun)
+  if (!options.yes && !options.dryRun) {
     return usage("--stack is non-interactive: pass -y to create, or --dry-run to preview.");
+  }
+
+  let mode: StackMode = DEFAULT_STACK_MODE;
+  if (options.mode !== undefined) {
+    if (!isStackMode(options.mode)) {
+      return usage(`Invalid --mode '${options.mode}'. Expected one of: ${STACK_MODES.join(", ")}.`);
+    }
+    mode = options.mode;
+  }
 
   const recipes = parseRecipeList(options.with);
-  const spec = parseStackSpec(options.stack ?? "", recipes);
+  const spec = parseStackSpec(options.stack ?? "", recipes, { mode });
   if (!spec.ok) {
     return fail(ExitCode.VALIDATION, spec.errors);
   }
@@ -112,6 +146,8 @@ export async function runStackCreate(
     plan = buildStackPlan(projectName as string, spec.members, {
       cwd: process.cwd(),
       packageManager,
+      mode,
+      manifest: options.manifest !== false,
     });
   } catch (error) {
     return fail(
@@ -124,13 +160,17 @@ export async function runStackCreate(
     if (json) {
       emitJson({
         ok: plan.blockers.length === 0,
+        mode: plan.mode,
         projectName: plan.projectName,
         packageManager,
         members: plan.members.map((member) => ({
           name: member.spec.name,
+          dir: member.dir,
           template: member.plan.config.templateId,
+          ecosystem: member.ecosystem,
           recipes: member.plan.config.recipeIds,
           files: member.plan.files.length,
+          ...(plan.mode === "polyrepo" ? { contractFiles: member.contractFiles } : {}),
         })),
         rootFiles: plan.rootFiles,
         blockers: plan.blockers,
@@ -143,21 +183,41 @@ export async function runStackCreate(
   }
 
   if (plan.blockers.length > 0) fail(ExitCode.VALIDATION, plan.blockers);
-  const overwrite = await resolveOverwritePolicy(plan.projectName, process.cwd(), {
-    yes: true,
-    force: options.force,
-  });
-  if (!overwrite.result.valid) fail(ExitCode.VALIDATION, overwrite.result.errors);
+
+  let overwritePolicy: "refuse" | "allow" = "refuse";
+  if (plan.mode === "monorepo") {
+    const overwrite = await resolveOverwritePolicy(plan.projectName, process.cwd(), {
+      yes: true,
+      force: options.force,
+    });
+    if (!overwrite.result.valid) fail(ExitCode.VALIDATION, overwrite.result.errors);
+    overwritePolicy = overwrite.policy;
+  } else {
+    const overwriteErrors: string[] = [];
+    for (const member of plan.members) {
+      const overwrite = await resolveOverwritePolicy(member.dir, process.cwd(), {
+        yes: true,
+        force: options.force,
+      });
+      if (!overwrite.result.valid) {
+        overwriteErrors.push(...overwrite.result.errors);
+      } else {
+        overwritePolicy = overwrite.policy;
+      }
+    }
+    if (overwriteErrors.length > 0) fail(ExitCode.VALIDATION, overwriteErrors);
+  }
 
   let target: string;
   try {
-    target = executeStackPlan(plan, { overwrite: overwrite.policy });
+    target = executeStackPlan(plan, { overwrite: overwritePolicy });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (json)
+    if (json) {
       fail(error instanceof ScaffoldValidationError ? ExitCode.VALIDATION : ExitCode.INTERNAL, [
         message,
       ]);
+    }
     printError(message);
     process.exit(
       error instanceof ScaffoldValidationError ? ExitCode.VALIDATION : ExitCode.INTERNAL,
@@ -165,34 +225,129 @@ export async function runStackCreate(
   }
 
   const warnings: string[] = [...plan.warnings];
-  let install: "skipped" | "ok" | "failed" = "skipped";
-  if (options.install) {
-    const run = spawnSync(packageManager, ["install"], {
-      cwd: target,
-      stdio: json ? ["ignore", "pipe", "pipe"] : ["ignore", 2, 2],
-      shell: process.platform === "win32",
-      windowsHide: true,
-    });
-    install = run.status === 0 ? "ok" : "failed";
-    if (install === "failed")
-      warnings.push(
-        `Install failed; run \`${installCommand(packageManager)}\` in the workspace root.`,
+
+  if (plan.mode === "monorepo") {
+    let install: "skipped" | "ok" | "failed" = "skipped";
+    if (options.install) {
+      const run = spawnSync(packageManager, ["install"], {
+        cwd: target,
+        stdio: json ? ["ignore", "pipe", "pipe"] : ["ignore", 2, 2],
+        shell: process.platform === "win32",
+        windowsHide: true,
+      });
+      install = run.status === 0 ? "ok" : "failed";
+      if (install === "failed") {
+        warnings.push(
+          `Install failed; run \`${installCommand(packageManager)}\` in the workspace root.`,
+        );
+      }
+    }
+    let git: "ok" | "skipped" | "failed" = "skipped";
+    if (options.git) {
+      const result = initGitRepository(target);
+      git = result.git;
+      if (git !== "ok") warnings.push(`git: ${result.message ?? git}`);
+    }
+    const nextSteps = [
+      `cd ${path.relative(process.cwd(), target) || projectName}`,
+      ...(install === "ok" ? [] : [installCommand(packageManager)]),
+    ];
+
+    if (json) {
+      emitJson({
+        ok: true,
+        mode: plan.mode,
+        outputDirectory: target,
+        packageManager,
+        stack: Object.fromEntries(
+          plan.members.map((member) => [
+            member.spec.name,
+            {
+              dir: member.dir,
+              template: member.plan.config.templateId,
+              recipes: member.plan.config.recipeIds,
+            },
+          ]),
+        ),
+        warnings,
+        postGenerate: { install, git },
+        nextSteps,
+      });
+    } else {
+      printInfo("");
+      printInfo(
+        `${pc.green("✔")} Stack ${pc.cyan(plan.projectName)} (monorepo) created: ${plan.members.map((member) => member.dir).join(", ")}`,
       );
+      for (const warning of warnings) printWarning(`⚠ ${warning}`);
+      printInfo("");
+      printInfo(pc.bold("Next steps:"));
+      for (const step of nextSteps) printInfo(`  ${pc.cyan(step)}`);
+      printInfo("");
+    }
+    process.exit(ExitCode.OK);
   }
-  let git: "ok" | "skipped" | "failed" = "skipped";
-  if (options.git) {
-    const result = initGitRepository(target);
-    git = result.git;
-    if (git !== "ok") warnings.push(`git: ${result.message ?? git}`);
+
+  // Polyrepo mode: independent per-repo post-generate install & git init (git enabled unless --no-git)
+  const shouldInitGit = options.git !== false;
+  const memberPost = new Map<
+    string,
+    { install: "skipped" | "ok" | "failed"; git: "ok" | "skipped" | "failed" }
+  >();
+  const nextSteps: string[] = [];
+
+  for (const member of plan.members) {
+    let memberInstall: "skipped" | "ok" | "failed" = "skipped";
+    if (options.install) {
+      const adapter = getManifestAdapterForConfig(member.plan.config);
+      if (adapter.postGenerate) {
+        try {
+          const res = await adapter.postGenerate(member.targetDir, member.plan.config, {
+            packageManager,
+            install: true,
+          });
+          memberInstall = res.install;
+          if (res.install === "failed") {
+            warnings.push(`[${member.dir}] Install failed (${res.message ?? "unknown error"}).`);
+          }
+        } catch (error) {
+          memberInstall = "failed";
+          warnings.push(
+            `[${member.dir}] Install failed (${error instanceof Error ? error.message : String(error)}).`,
+          );
+        }
+      }
+    }
+
+    let memberGit: "ok" | "skipped" | "failed" = "skipped";
+    if (shouldInitGit) {
+      const gitRes = initGitRepository(member.targetDir);
+      memberGit = gitRes.git;
+      if (gitRes.git !== "ok") {
+        warnings.push(`[${member.dir}] git: ${gitRes.message ?? gitRes.git}`);
+      }
+    }
+
+    memberPost.set(member.spec.name, { install: memberInstall, git: memberGit });
+
+    const rel = path.relative(process.cwd(), member.targetDir) || member.dir;
+    const adapterSteps = getManifestAdapterForConfig(member.plan.config).nextSteps(
+      member.plan.config,
+      {
+        packageManager,
+        installed: memberInstall === "ok",
+      },
+    );
+    const firstCmd = adapterSteps.commands[0];
+    nextSteps.push(firstCmd ? `cd ${rel} && ${firstCmd}` : `cd ${rel}`);
   }
-  const nextSteps = [
-    `cd ${path.relative(process.cwd(), target) || projectName}`,
-    ...(install === "ok" ? [] : [installCommand(packageManager)]),
-  ];
+
+  const aggInstall = aggregateStatus([...memberPost.values()].map((entry) => entry.install));
+  const aggGit = aggregateStatus([...memberPost.values()].map((entry) => entry.git));
 
   if (json) {
     emitJson({
       ok: true,
+      mode: plan.mode,
       outputDirectory: target,
       packageManager,
       stack: Object.fromEntries(
@@ -200,23 +355,27 @@ export async function runStackCreate(
           member.spec.name,
           {
             dir: member.dir,
+            path: member.targetDir,
             template: member.plan.config.templateId,
+            ecosystem: member.ecosystem,
             recipes: member.plan.config.recipeIds,
+            contractFiles: member.contractFiles,
+            postGenerate: memberPost.get(member.spec.name),
           },
         ]),
       ),
       warnings,
-      postGenerate: { install, git },
+      postGenerate: { install: aggInstall, git: aggGit },
       nextSteps,
     });
   } else {
     printInfo("");
     printInfo(
-      `${pc.green("✔")} Stack ${pc.cyan(plan.projectName)} created: ${plan.members.map((member) => member.dir).join(", ")}`,
+      `${pc.green("✔")} Polyrepo stack ${pc.cyan(plan.projectName)} created: ${plan.members.map((member) => `${member.dir}/`).join(", ")}`,
     );
     for (const warning of warnings) printWarning(`⚠ ${warning}`);
     printInfo("");
-    printInfo(pc.bold("Next steps:"));
+    printInfo(pc.bold("Next steps (each repository is standalone):"));
     for (const step of nextSteps) printInfo(`  ${pc.cyan(step)}`);
     printInfo("");
   }

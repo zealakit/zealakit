@@ -10,6 +10,9 @@ import {
   nodeEcosystem,
   pythonEcosystem,
   type ScaffoldConfig,
+  type StackCreateInput,
+  type StackMemberSpec,
+  type StackMode,
   type Zealakit,
 } from "../../api/src/index.js";
 
@@ -154,6 +157,40 @@ export function createMcpServer(options: McpServerOptions) {
     recipeIds: asStringList(args.recipeIds, "recipeIds"),
   });
 
+  const stackInputFrom = (args: Json): StackCreateInput => {
+    const projectName = asString(args.projectName, "projectName");
+    const mode =
+      args.mode === undefined
+        ? "monorepo"
+        : args.mode === "monorepo" || args.mode === "polyrepo"
+          ? (args.mode as StackMode)
+          : (() => {
+              throw new ToolError("'mode' must be 'monorepo' or 'polyrepo'.");
+            })();
+    if (!Array.isArray(args.members)) {
+      throw new ToolError("'members' must be an array of { name, templateId, recipeIds? }.");
+    }
+    const members: StackMemberSpec[] = args.members.map((entry, idx) => {
+      if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
+        throw new ToolError(`'members[${idx}]' must be an object.`);
+      }
+      const m = entry as Json;
+      return {
+        name: asString(m.name, `members[${idx}].name`),
+        templateId: asString(m.templateId, `members[${idx}].templateId`),
+        recipeIds: asStringList(m.recipeIds, `members[${idx}].recipeIds`),
+      };
+    });
+    if (mode === "monorepo") {
+      resolveInsideRoot(root, projectName);
+    } else {
+      for (const member of members) {
+        resolveInsideRoot(root, `${projectName}-${member.name}`);
+      }
+    }
+    return { projectName, mode, members };
+  };
+
   const filterFrom = (args: Json): InfoFilter => {
     const filter: InfoFilter = {};
     if (typeof args.ecosystem === "string") filter.ecosystem = args.ecosystem as EcosystemId;
@@ -235,6 +272,95 @@ export function createMcpServer(options: McpServerOptions) {
         resolveInsideRoot(root, config.projectName);
         const result = await zealakit.scaffold.create(config, { cwd: root });
         return { ...result, outputDirectory: path.relative(root, result.outputDirectory) || "." };
+      },
+    },
+    {
+      name: "plan_stack",
+      description:
+        "Dry-run a multi-app stack in 'monorepo' (default, Node workspace) or 'polyrepo' (cross-ecosystem sibling repos) mode. Writes nothing.",
+      inputSchema: {
+        type: "object",
+        required: ["projectName", "members"],
+        properties: {
+          projectName: str,
+          mode: { enum: ["monorepo", "polyrepo"] },
+          members: {
+            type: "array",
+            items: {
+              type: "object",
+              required: ["name", "templateId"],
+              properties: { name: str, templateId: str, recipeIds: strList },
+            },
+          },
+        },
+      },
+      writes: false,
+      handler: (args) => {
+        const input = stackInputFrom(args);
+        const plan = zealakit.scaffold.planStack(input, { cwd: root });
+        return {
+          ok: plan.blockers.length === 0,
+          projectName: plan.projectName,
+          mode: plan.mode,
+          packageManager: plan.packageManager,
+          members: plan.members.map((member) => ({
+            name: member.spec.name,
+            dir: member.dir,
+            templateId: member.plan.config.templateId,
+            ecosystem: member.ecosystem,
+            recipeIds: member.plan.config.recipeIds,
+            files: member.plan.files.length,
+            contractFiles: member.contractFiles,
+          })),
+          rootFiles: plan.rootFiles,
+          blockers: plan.blockers,
+          warnings: plan.warnings,
+        };
+      },
+    },
+    {
+      name: "create_stack",
+      description:
+        "Create a multi-app stack under the MCP root in 'monorepo' (default) or 'polyrepo' mode. Requires confirm: true and refuses non-empty targets.",
+      inputSchema: {
+        type: "object",
+        required: ["projectName", "members", "confirm"],
+        properties: {
+          projectName: str,
+          mode: { enum: ["monorepo", "polyrepo"] },
+          members: {
+            type: "array",
+            items: {
+              type: "object",
+              required: ["name", "templateId"],
+              properties: { name: str, templateId: str, recipeIds: strList },
+            },
+          },
+          confirm: { type: "boolean", description: "Must be true to write files." },
+        },
+      },
+      writes: true,
+      handler: async (args) => {
+        if (args.confirm !== true) {
+          throw new ToolError(
+            "Refusing to write files: pass confirm: true after reviewing plan_stack.",
+          );
+        }
+        const input = stackInputFrom(args);
+        const result = await zealakit.scaffold.createStack(input, { cwd: root });
+        return {
+          ...result,
+          outputDirectory: path.relative(root, result.outputDirectory) || ".",
+          members: result.members.map((member) => ({
+            name: member.name,
+            dir: member.dir,
+            outputDirectory: path.relative(root, member.outputDirectory) || ".",
+            templateId: member.templateId,
+            ecosystem: member.ecosystem,
+            recipeIds: member.recipeIds,
+            contractFiles: member.contractFiles,
+          })),
+        };
       },
     },
     {

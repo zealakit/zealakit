@@ -111,7 +111,8 @@ npx zealakit@beta create [project-name] [options]
 | `--preset <name>`            | Apply a saved preset; explicit flags override it                                                                                                           |
 | `--config <file>`            | Load presets and defaults from an explicit config JSON file                                                                                                |
 | `--save-preset <name>`       | Save the chosen template and recipes as a user preset                                                                                                      |
-| `--stack <members>`          | Multi-app workspace (e.g. `web=next,api=hono`)                                                                                                             |
+| `--stack <members>`          | Multi-app topology (e.g. `web=next,api=hono`)                                                                                                              |
+| `--mode <mode>`              | Multi-app topology for `--stack`: `monorepo` (default, Node workspace) or `polyrepo` (cross-ecosystem sibling repos)                                       |
 | `--trust-external`           | Trust and fetch external path/`github:` recipes non-interactively                                                                                          |
 | `--json`                     | Non-interactive only (needs `-y`, `-w`, `--preset`, `--dry-run`, or `--stack`): one JSON result or `{ ok: false, error }` envelope on stdout, empty stderr |
 | `--dry-run`                  | Preview the plan without writing files                                                                                                                     |
@@ -155,8 +156,10 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 ### External recipes, stacks and agents
 
 - **External recipes** — `-w ./my-recipe` or `-w github:owner/repo/path#ref`; data-only, confirmed (`--trust-external` non-interactively) before network fetch or extraction. See [`docs/external-recipes.md`](https://github.com/zealakit/zealakit/blob/main/docs/external-recipes.md); author them with `zealakit recipe init|validate`.
-- **Stacks** — one workspace, several apps: `zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` creates `apps/web`, `apps/api` (each a normal zealakit project), `packages/contracts` and a root `zealakit.json` with `schemaVersion: 2`. Use `zealakit add <recipe> --app web`; `check`, `doctor`, and `outdated` cover every app. Node templates only.
-- **MCP** — `zealakit mcp --root <dir>` exposes 8 tools (`list_templates`, `list_recipes`, `plan`, `create`, `add`, `check`, `doctor`, `outdated`) with confirmation gates. See [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md).
+- **Stacks** — one command, two topologies via `--mode <monorepo|polyrepo>`:
+  - `monorepo` (default): `zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` creates `apps/web`, `apps/api` (each a normal zealakit project), `packages/contracts` and a root `zealakit.json` with `schemaVersion: 2`. Use `zealakit add <recipe> --app web`; `check`, `doctor`, and `outdated` cover every app. Node templates only.
+  - `polyrepo`: `zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y` creates independent sibling repositories (`shop-web/`, `shop-api/`), supports mixing Node, Go, and Python templates, initializes an independent Git repository per sibling (skip with `--no-git`), scaffolds `contracts/` (`README.md` + `openapi.yaml` on server/hybrid repos), and works natively with `zealakit add|check|doctor|outdated` inside each repo.
+- **MCP** — `zealakit mcp --root <dir>` exposes 10 tools (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`) with confirmation gates. See [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md).
 - **Programmatic API** — `import { createZealakit } from "zealakit/api"`; see [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md).
 
 The old root form `zealakit [name] -t …` and `discovery` subcommand have been **removed**: use `zealakit create`.
@@ -381,8 +384,8 @@ No — those categories are exclusive. Storybook is the exception.
 **Can I edit the generated code?**  
 Yes. Treat it like any other project.
 
-**Monorepos / multi-app?**  
-Yes — use `--stack web=next,api=hono` (creates `apps/web`, `apps/api`, `packages/contracts`, and a root `zealakit.json` with `schemaVersion: 2`). Each app stays an independent zealakit project.
+**Monorepos / polyrepos / multi-app?**  
+Yes — use `--stack web=next,api=hono` (`--mode monorepo` default creates `apps/web`, `apps/api`, `packages/contracts`, and root `zealakit.json` `schemaVersion: 2`; `--mode polyrepo` creates independent sibling repos `shop-web/`, `shop-api/` across Node/Go/Python with `contracts/` boundaries). Each app stays an independent zealakit project.
 
 ---
 

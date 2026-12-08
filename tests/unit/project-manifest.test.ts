@@ -65,4 +65,25 @@ describe("project manifest", () => {
       assert.ok(key in sample, `manifest is missing required '${key}'`);
     }
   });
+
+  it("round-trips optional polyrepo topology metadata and validates against schema", () => {
+    const withTopology = buildProjectManifest({
+      ecosystem: "node",
+      template: "next",
+      recipes: ["oxc"],
+      requestedRecipes: ["oxc"],
+      kitVersion: "1.0.0-beta.6",
+      createdAt: "2026-12-08T12:00:00.000Z",
+      topology: {
+        mode: "polyrepo",
+        group: "shop",
+        member: "web",
+        contractStrategy: "openapi-json-schema",
+        siblings: [{ name: "api", repo: "shop-api", template: "gin-api", ecosystem: "go" }],
+      },
+    });
+    const parsed = parseProjectManifest(JSON.parse(JSON.stringify(withTopology)));
+    assert.ok(parsed.ok);
+    assert.deepEqual(parsed.manifest, withTopology);
+  });
 });

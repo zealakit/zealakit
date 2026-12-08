@@ -41,6 +41,8 @@ Options:
                              precedence over project/user config)
   --stack <members>          Create a workspace of several apps, e.g.
                              web=next,api=hono (recipes: -w web:mui,api:prisma)
+  --mode <mode>              Multi-app topology for --stack: monorepo (default)
+                             or polyrepo
   --trust-external           Apply external (path or github:) recipes without
                              asking; required with -y or --json
   --preset <name>            Apply a saved preset (see `zealakit preset list`);

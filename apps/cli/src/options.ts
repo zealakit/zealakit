@@ -20,6 +20,8 @@ export type CliOptions = {
   config?: string;
   /** Create a workspace with several apps, e.g. `web=next,api=hono`. */
   stack?: string;
+  /** Multi-app topology for `--stack`: `monorepo` (default) or `polyrepo`. */
+  mode?: string;
   /** Allow external (path / github:) recipes without an interactive confirmation. */
   trustExternal?: boolean;
   /** Apply a saved preset (flags override it). */

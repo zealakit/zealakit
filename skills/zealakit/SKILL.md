@@ -34,18 +34,21 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
 ## 2. Plan (Mandatory Dry-Run)
 
 - New project: call MCP `plan` or `zealakit create <name> -t <template> -w <recipes> --dry-run --json`.
+- Multi-app stack: call MCP `plan_stack` or `zealakit create <name> --stack <members> [--mode monorepo|polyrepo] -w <member:recipe> --dry-run --json`.
+  - `monorepo` (default): single Node workspace (`apps/*`, `packages/contracts`, `zealakit.json` `schemaVersion: 2`).
+  - `polyrepo`: independent sibling repositories (`<name>-<member>/`, supports mixing `node`, `go`, `python`, independent git repos, `contracts/` OpenAPI/JSON Schema boundary).
 - Existing project: call MCP `add` (default `dryRun: true`) or `zealakit add <recipes> --dry-run --json`.
 - Inspect `blockers`, `warnings`, `files`, `packageChanges`, and `changes` (`kind: "conflict"`).
 
 ## 3. Gate & Execute
 
 - If `blockers.length > 0`, resolve configuration issues and re-plan; never force execution.
-- Only execute (`create` with `confirm: true`, or `add` with `dryRun: false`) after user confirmation of the plan.
+- Only execute (`create` / `create_stack` with `confirm: true`, or `add` with `dryRun: false`) after user confirmation of the plan.
 - Never pass `--trust-external` without explicit user approval for the exact external source/ref, and never pass `--overwrite-files` / `overwriteFiles: true` without user review of conflict diffs.
 
 ## 4. Verify
 
-- Run MCP `check` (`strict: true` in CI) or `zealakit check --json` after every `create` or `add`.
+- Run MCP `check` (`strict: true` in CI) or `zealakit check --json` after every `create`, `create_stack` (at monorepo root or inside each polyrepo sibling), or `add`.
 
 ## 5. Targeted Remediation
 

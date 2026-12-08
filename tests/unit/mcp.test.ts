@@ -56,6 +56,8 @@ describe("MCP protocol", () => {
       "list_recipes",
       "plan",
       "create",
+      "plan_stack",
+      "create_stack",
       "add",
       "check",
       "doctor",
@@ -268,6 +270,59 @@ describe("MCP tools", () => {
     assert.ok(Array.isArray(fixed.appliedFixes));
     assert.ok(fs.lstatSync(path.join(root, "app", ".cursor")).isSymbolicLink());
   });
+
+  it("plans and creates cross-ecosystem polyrepo stacks via plan_stack and create_stack", async () => {
+    const root = newRoot();
+    const server = createMcpServer({ root, version: "0.0.0-test" });
+
+    const planned = await call(server, "plan_stack", {
+      projectName: "shop",
+      mode: "polyrepo",
+      members: [
+        { name: "web", templateId: "vite-react", recipeIds: ["zustand"] },
+        { name: "api", templateId: "gin-api", recipeIds: ["postgres"] },
+      ],
+    });
+    assert.equal(planned.isError, false, planned.text);
+    const planJson = planned.json();
+    assert.equal(planJson.ok, true);
+    assert.equal(planJson.mode, "polyrepo");
+    assert.equal(fs.existsSync(path.join(root, "shop-web")), false);
+
+    const escaped = await call(server, "plan_stack", {
+      projectName: "../outside",
+      mode: "polyrepo",
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "gin-api" },
+      ],
+    });
+    assert.equal(escaped.isError, true);
+
+    const unconfirmed = await call(server, "create_stack", {
+      projectName: "shop",
+      mode: "polyrepo",
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "gin-api" },
+      ],
+      confirm: false,
+    });
+    assert.equal(unconfirmed.isError, true);
+
+    const created = await call(server, "create_stack", {
+      projectName: "shop",
+      mode: "polyrepo",
+      members: [
+        { name: "web", templateId: "vite-react", recipeIds: ["zustand"] },
+        { name: "api", templateId: "gin-api", recipeIds: ["postgres"] },
+      ],
+      confirm: true,
+    });
+    assert.equal(created.isError, false, created.text);
+    assert.ok(fs.existsSync(path.join(root, "shop-web/contracts/README.md")));
+    assert.ok(fs.existsSync(path.join(root, "shop-api/contracts/openapi.yaml")));
+  });
 });
 
 describe("zealakit mcp over stdio", () => {
@@ -304,6 +359,6 @@ describe("zealakit mcp over stdio", () => {
     assert.equal(messages.length, 3);
     assert.equal(messages.find((m) => m.id === 1)?.result.serverInfo.name, "zealakit");
     assert.equal(messages.find((m) => m.id === null)?.error.code, -32700);
-    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 8);
+    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 10);
   });
 });

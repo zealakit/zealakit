@@ -70,6 +70,32 @@
         },
         "additionalProperties": false
       }
+    },
+    "topology": {
+      "type": "object",
+      "description": "Optional multi-service polyrepo topology metadata.",
+      "required": ["mode", "group", "member", "contractStrategy", "siblings"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "const": "polyrepo" },
+        "group": { "type": "string" },
+        "member": { "type": "string" },
+        "contractStrategy": { "const": "openapi-json-schema" },
+        "siblings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "repo", "template", "ecosystem"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "repo": { "type": "string" },
+              "template": { "type": "string" },
+              "ecosystem": { "enum": ["node", "go", "python"] }
+            }
+          }
+        }
+      }
     }
   }
 }

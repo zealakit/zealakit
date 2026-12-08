@@ -111,7 +111,8 @@ npx zealakit@beta create [项目名] [选项]
 | `--preset <name>`            | 应用已保存的预设；显式参数优先                                                                                             |
 | `--config <file>`            | 从指定的配置文件加载预设与默认值                                                                                           |
 | `--save-preset <name>`       | 将所选模板与 Recipe 保存为用户预设                                                                                         |
-| `--stack <members>`          | 多应用工作区（如 `web=next,api=hono`）                                                                                     |
+| `--stack <members>`          | 多应用组合（如 `web=next,api=hono`）                                                                                       |
+| `--mode <mode>`              | `--stack` 拓扑模式：`monorepo`（默认，Node 工作区）或 `polyrepo`（跨生态独立仓库）                                         |
 | `--trust-external`           | 非交互模式信任并拉取外部本地路径/`github:` Recipe                                                                          |
 | `--json`                     | 仅限非交互（需要 `-y`、`-w`、`--preset`、`--dry-run` 或 `--stack`）：stdout 输出结果或 `{ ok: false, error }`，stderr 为空 |
 | `--dry-run`                  | 预览生成计划，不写入文件                                                                                                   |
@@ -155,8 +156,10 @@ zealakit add github-actions -y --json   # 非交互，JSON 输出
 ### 外部 Recipe、Stack、MCP 与 API
 
 - **外部 Recipe**：`-w ./my-recipe` 或 `-w github:owner/repo/path#ref`——仅数据、不执行代码，网络拉取或应用前必须确认（非交互需 `--trust-external`）。见 [`docs/external-recipes.md`](https://github.com/zealakit/zealakit/blob/main/docs/external-recipes.md)；用 `zealakit recipe init|validate` 创建。
-- **Stack**：`zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` 创建含 `apps/web`、`apps/api`、`packages/contracts` 的工作区及 `schemaVersion: 2` 的 `zealakit.json`；用 `zealakit add <recipe> --app web` 追加，`check`、`doctor`、`outdated` 覆盖所有子应用。
-- **MCP**：`zealakit mcp --root <dir>` 提供 8 个工具（`list_templates`、`list_recipes`、`plan`、`create`、`add`、`check`、`doctor`、`outdated`，见 [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)）；**API**：`import { createZealakit } from "zealakit/api"`（见 [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md)）。
+- **Stack**：支持 `--mode <monorepo|polyrepo>` 两种拓扑：
+  - `monorepo`（默认）：`zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` 创建含 `apps/web`、`apps/api`、`packages/contracts` 的工作区及 `schemaVersion: 2` 的 `zealakit.json`；用 `zealakit add <recipe> --app web` 追加，`check`、`doctor`、`outdated` 覆盖所有子应用（仅 Node 模板）。
+  - `polyrepo`：`zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y` 生成独立同级仓库（`shop-web/`、`shop-api/`），支持混用 Node、Go、Python 模板，为每个仓库单独初始化 Git（可用 `--no-git` 跳过）与 `contracts/` 契约边界（server/hybrid 附带 `openapi.yaml`），且可在各自仓库内直接使用 `zealakit add|check|doctor|outdated`。
+- **MCP**：`zealakit mcp --root <dir>` 提供 10 个工具（`list_templates`、`list_recipes`、`plan`、`create`、`plan_stack`、`create_stack`、`add`、`check`、`doctor`、`outdated`，见 [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)）；**API**：`import { createZealakit } from "zealakit/api"`（见 [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md)）。
 - 旧的根命令形式 `zealakit [name] -t …` 与 `discovery` 子命令已**移除**，请使用 `zealakit create`。
 
 ### `zealakit outdated`
@@ -375,8 +378,8 @@ npm install && npm run dev
 **可以修改生成的代码吗？**  
 可以。把它当作普通项目即可。
 
-**支持 monorepo / 多应用吗？**  
-支持——使用 `--stack web=next,api=hono`（会生成 `apps/web`、`apps/api`、`packages/contracts` 和根级 `schemaVersion: 2` 的 `zealakit.json`）。每个子应用仍是独立的 Zealakit 项目。
+**支持 monorepo / polyrepo / 多应用吗？**  
+支持——使用 `--stack web=next,api=hono`（默认 `--mode monorepo` 生成 `apps/web`、`apps/api`、`packages/contracts` 和根级 `schemaVersion: 2` 的 `zealakit.json`；`--mode polyrepo` 生成独立同级仓库 `shop-web/`、`shop-api/`，支持混用 Node/Go/Python 并提供 `contracts/` 契约边界）。每个子应用仍是独立的 Zealakit 项目。
 
 ---
 

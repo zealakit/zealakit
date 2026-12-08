@@ -17,6 +17,9 @@
         "ok": {
           "const": true
         },
+        "mode": {
+          "enum": ["monorepo", "polyrepo"]
+        },
         "outputDirectory": {
           "type": "string"
         },

@@ -458,6 +458,13 @@ export async function runCreateAction(
       json,
     );
   }
+  if (rawOptions.mode !== undefined && rawOptions.stack === undefined) {
+    usageError(
+      "Flag --mode requires --stack.",
+      "Run: zealakit create <name> --stack web=next,api=hono --mode polyrepo -y",
+      json,
+    );
+  }
 
   const presetOptions = applyPreset(rawOptions);
   // JSON mode never prompts: a non-empty target is refused unless --force.
@@ -600,6 +607,7 @@ export function attachCreateOptions(command: Command): Command {
       "--stack <members>",
       "Create a workspace of several apps, e.g. web=next,api=hono (recipes: -w web:mui,api:prisma)",
     )
+    .option("--mode <mode>", "Multi-app topology for --stack: monorepo (default) or polyrepo")
     .option(
       "--trust-external",
       "Apply external (path or github:) recipes without asking; required with -y or --json",

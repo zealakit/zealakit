@@ -60,9 +60,13 @@ export {
 export { unifiedDiff } from "./project/diff.js";
 export {
   buildStackPlan,
+  DEFAULT_STACK_MODE,
   executeStackPlan,
+  isStackMode,
   parseStackSpec,
   readStackManifest,
+  STACK_MODES,
+  type StackMode,
   type StackPlan,
   stackMemberDir,
 } from "./project/stack.js";

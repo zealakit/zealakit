@@ -41,7 +41,7 @@ describe("parseStackSpec", () => {
     ]);
   });
 
-  it("rejects malformed, duplicate, unknown, Go and root-level input", () => {
+  it("rejects malformed, duplicate, unknown, Go (monorepo) and root-level input", () => {
     for (const [stack, recipes] of [
       ["web", []],
       ["web=next", []],
@@ -54,6 +54,20 @@ describe("parseStackSpec", () => {
     ] as Array<[string, string[]]>) {
       assert.equal(parseStackSpec(stack, recipes).ok, false, `${stack} ${recipes}`);
     }
+  });
+
+  it("allows cross-ecosystem templates in polyrepo mode", () => {
+    const parsed = parseStackSpec(
+      "web=next,api=gin-api,worker=python-worker",
+      ["web:oxc", "api:postgres", "worker:docker-python"],
+      { mode: "polyrepo" },
+    );
+    assert.ok(parsed.ok);
+    assert.deepEqual(parsed.members, [
+      { name: "web", templateId: "next", recipeIds: ["oxc"] },
+      { name: "api", templateId: "gin-api", recipeIds: ["postgres"] },
+      { name: "worker", templateId: "python-worker", recipeIds: ["docker-python"] },
+    ]);
   });
 });
 
@@ -172,5 +186,157 @@ describe("zealakit create --stack (CLI)", () => {
       run(["create", "shop", "--stack", "web=vite-react,api=hono", "-t", "next", "-y"], cwd).status,
       2,
     );
+    assert.equal(run(["create", "shop", "--mode", "polyrepo", "-t", "next", "-y"], cwd).status, 2);
+    assert.equal(
+      run(["create", "shop", "--stack", "web=vite-react,api=hono", "--mode", "hybrid", "-y"], cwd)
+        .status,
+      2,
+    );
+  });
+});
+
+describe("zealakit create --stack --mode polyrepo", () => {
+  function run(args: string[], cwd: string) {
+    const result = spawnSync(process.execPath, ["--import", TSX_LOADER, CLI_ENTRY, ...args], {
+      cwd,
+      encoding: "utf-8",
+      env: noColorEnv(),
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 60_000,
+    });
+    return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
+  }
+
+  it("previews cross-ecosystem polyrepo stacks with --dry-run", () => {
+    const cwd = tmp();
+    const dry = run(
+      [
+        "create",
+        "shop",
+        "--stack",
+        "web=vite-react,api=gin-api,jobs=python-worker",
+        "--mode",
+        "polyrepo",
+        "--dry-run",
+        "--json",
+      ],
+      cwd,
+    );
+    assert.equal(dry.status, 0, dry.stderr);
+    const payload = JSON.parse(dry.stdout) as {
+      ok: boolean;
+      mode: string;
+      members: Array<{ name: string; dir: string; ecosystem: string; contractFiles: string[] }>;
+      rootFiles: string[];
+    };
+    assert.equal(payload.ok, true);
+    assert.equal(payload.mode, "polyrepo");
+    assert.deepEqual(payload.rootFiles, []);
+    assert.deepEqual(
+      payload.members.map((m) => [m.dir, m.ecosystem]),
+      [
+        ["shop-web", "node"],
+        ["shop-api", "go"],
+        ["shop-jobs", "python"],
+      ],
+    );
+    assert.deepEqual(payload.members[0]?.contractFiles, ["contracts/README.md"]);
+    assert.deepEqual(payload.members[1]?.contractFiles, [
+      "contracts/README.md",
+      "contracts/openapi.yaml",
+    ]);
+    assert.equal(fs.existsSync(path.join(cwd, "shop-web")), false);
+  });
+
+  it("creates independent cross-ecosystem sibling repos with contracts/, topology, and git", () => {
+    const cwd = tmp();
+    const created = run(
+      [
+        "create",
+        "shop",
+        "--stack",
+        "web=vite-react,api=fastapi-api",
+        "--mode",
+        "polyrepo",
+        "-w",
+        "web:zustand,api:sqlalchemy",
+        "-y",
+        "--json",
+      ],
+      cwd,
+    );
+    assert.equal(created.status, 0, created.stderr);
+    const result = JSON.parse(created.stdout) as {
+      ok: boolean;
+      mode: string;
+      stack: Record<string, { dir: string; ecosystem: string }>;
+    };
+    assert.equal(result.ok, true);
+    assert.equal(result.mode, "polyrepo");
+    assert.deepEqual(validateJsonSchema(result, schema("stack-result")), []);
+
+    const webDir = path.join(cwd, "shop-web");
+    const apiDir = path.join(cwd, "shop-api");
+    assert.equal(fs.existsSync(path.join(cwd, "shop")), false);
+    assert.ok(fs.existsSync(path.join(webDir, "contracts/README.md")));
+    assert.equal(fs.existsSync(path.join(webDir, "contracts/openapi.yaml")), false);
+    assert.ok(fs.existsSync(path.join(apiDir, "contracts/README.md")));
+    assert.ok(fs.existsSync(path.join(apiDir, "contracts/openapi.yaml")));
+    assert.ok(fs.existsSync(path.join(webDir, ".git")));
+    assert.ok(fs.existsSync(path.join(apiDir, ".git")));
+    assert.ok(fs.lstatSync(path.join(webDir, ".cursor")).isSymbolicLink());
+    assert.ok(fs.lstatSync(path.join(apiDir, ".cursor")).isSymbolicLink());
+
+    const webManifest = readProjectManifest(webDir);
+    assert.ok(webManifest?.ok);
+    assert.equal(webManifest.manifest.topology?.mode, "polyrepo");
+    assert.equal(webManifest.manifest.topology?.group, "shop");
+    assert.equal(webManifest.manifest.topology?.siblings[0]?.repo, "shop-api");
+    assert.deepEqual(validateJsonSchema(webManifest.manifest, schema("zealakit")), []);
+
+    // Each sibling works natively with standard single-project check, doctor, outdated, and add
+    const checkWeb = run(["check", "--json"], webDir);
+    assert.equal(checkWeb.status, 0, checkWeb.stdout || checkWeb.stderr);
+    const checkApi = run(["check", "--json"], apiDir);
+    assert.equal(checkApi.status, 0, checkApi.stdout || checkApi.stderr);
+
+    const addedWeb = run(["add", "vitest", "-y", "--force", "--json"], webDir);
+    assert.equal(addedWeb.status, 0, addedWeb.stdout || addedWeb.stderr);
+    const webAfterAdd = readProjectManifest(webDir);
+    assert.ok(webAfterAdd?.ok);
+    assert.equal(webAfterAdd.manifest.topology?.group, "shop");
+
+    const outdatedApi = JSON.parse(run(["outdated", "--json"], apiDir).stdout);
+    assert.equal(outdatedApi.ok, true);
+  });
+
+  it("supports --no-git and refuses non-empty sibling directories before writing any repo", () => {
+    const cwd = tmp();
+    fs.mkdirSync(path.join(cwd, "app-api"));
+    fs.writeFileSync(path.join(cwd, "app-api", "existing.txt"), "keep");
+
+    const refused = run(
+      ["create", "app", "--stack", "web=vite-react,api=hono", "--mode", "polyrepo", "-y"],
+      cwd,
+    );
+    assert.equal(refused.status, 3);
+    assert.equal(fs.existsSync(path.join(cwd, "app-web")), false);
+
+    const noGit = run(
+      [
+        "create",
+        "plain",
+        "--stack",
+        "web=vite-react,api=hono",
+        "--mode",
+        "polyrepo",
+        "--no-git",
+        "-y",
+      ],
+      cwd,
+    );
+    assert.equal(noGit.status, 0, noGit.stderr);
+    assert.equal(fs.existsSync(path.join(cwd, "plain-web", ".git")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "plain-api", ".git")), false);
   });
 });

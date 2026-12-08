@@ -74,6 +74,37 @@ console.log(result.outputDirectory); // absolute target directory
 - Refuses invalid configs and non-empty destination directories (non-interactive `yes` semantics) before writing.
 - `recipeIds` in the result match the planned resolved recipe set.
 
+### Multi-app stacks (`monorepo` and `polyrepo`)
+
+```ts
+const stackPlan = zealakit.scaffold.planStack(
+  {
+    projectName: "shop",
+    mode: "polyrepo", // or "monorepo" (default)
+    members: [
+      { name: "web", templateId: "next", recipeIds: ["oxc"] },
+      { name: "api", templateId: "gin-api", recipeIds: [] },
+    ],
+  },
+  { cwd: "/tmp/work" },
+);
+
+if (stackPlan.blockers.length === 0) {
+  const stackResult = await zealakit.scaffold.createStack(
+    {
+      projectName: "shop",
+      mode: "polyrepo",
+      members: [
+        { name: "web", templateId: "next", recipeIds: ["oxc"] },
+        { name: "api", templateId: "gin-api", recipeIds: [] },
+      ],
+    },
+    { cwd: "/tmp/work" },
+  );
+  console.log(stackResult.members.map((m) => m.outputDirectory));
+}
+```
+
 ## Errors
 
 | Error                                                  | Raised by                                                |

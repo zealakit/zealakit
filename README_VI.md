@@ -111,7 +111,8 @@ npx zealakit@beta create [project-name] [options]
 | `--preset <name>`            | Áp dụng một preset đã lưu; các flag truyền trực tiếp sẽ override preset                                                                                     |
 | `--config <file>`            | Đọc `presets` và `defaults` từ một file JSON config chỉ định                                                                                                |
 | `--save-preset <name>`       | Lưu template và danh sách recipes đang chọn thành user preset                                                                                               |
-| `--stack <members>`          | Tạo multi-app workspace (vd. `web=next,api=hono`)                                                                                                           |
+| `--stack <members>`          | Tạo multi-app stack (vd. `web=next,api=hono`)                                                                                                               |
+| `--mode <mode>`              | Chọn topology cho `--stack`: `monorepo` (mặc định, Node workspace) hoặc `polyrepo` (các sibling repo độc lập, hỗ trợ đa ecosystem)                          |
 | `--trust-external`           | Cho phép tải và giải nén external recipe (path/`github:`) ở chế độ non-interactive                                                                          |
 | `--json`                     | Chỉ chạy non-interactive (cần `-y`, `-w`, `--preset`, `--dry-run` hoặc `--stack`): in đúng 1 JSON result hoặc `{ ok: false, error }` ra stdout, stderr rỗng |
 | `--dry-run`                  | Preview plan mà không ghi bất kỳ file nào                                                                                                                   |
@@ -155,8 +156,10 @@ Cách hoạt động khá gọn: `add` dùng kit hiện tại để dựng lại
 ### External recipes, stacks, MCP và API
 
 - **External recipes** — dùng `-w ./my-recipe` hoặc `-w github:owner/repo/path#ref`; dạng data-only (không thực thi code), luôn hỏi xác nhận (hoặc cần `--trust-external` khi chạy non-interactive) trước khi fetch/extract. Xem thêm [`docs/external-recipes.md`](https://github.com/zealakit/zealakit/blob/main/docs/external-recipes.md) và tạo nhanh bằng `zealakit recipe init|validate`.
-- **Stacks** — một workspace, nhiều app: chạy `zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` sẽ tạo `apps/web`, `apps/api` (mỗi app là một project Zealakit bình thường), `packages/contracts` và file root `zealakit.json` với `schemaVersion: 2`. Khi thêm recipe dùng `zealakit add <recipe> --app web`; các lệnh `check`, `doctor`, `outdated` đều quét toàn bộ apps trong stack. Chỉ áp dụng cho Node templates.
-- **MCP** — `zealakit mcp --root <dir>` mở 8 MCP tools (`list_templates`, `list_recipes`, `plan`, `create`, `add`, `check`, `doctor`, `outdated`) kèm cơ chế xác nhận an toàn trước khi ghi file. Xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md).
+- **Stacks** — một lệnh tạo nhiều app, chọn giữa hai topology qua `--mode <monorepo|polyrepo>`:
+  - `monorepo` (mặc định): `zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` tạo `apps/web`, `apps/api` (mỗi app là một project Zealakit bình thường), `packages/contracts` và file root `zealakit.json` với `schemaVersion: 2`. Khi thêm recipe dùng `zealakit add <recipe> --app web`; `check`, `doctor`, `outdated` đều quét toàn bộ apps. Chỉ hỗ trợ Node templates.
+  - `polyrepo`: `zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y` tạo các sibling repo độc lập (`shop-web/`, `shop-api/`), hỗ trợ kết hợp tự do Node, Go và Python, tự init Git riêng cho từng repo (bỏ qua bằng `--no-git`), tạo sẵn `contracts/` (`README.md` + `openapi.yaml` ở repo server/hybrid), và chạy trực tiếp `zealakit add|check|doctor|outdated` bên trong từng repo.
+- **MCP** — `zealakit mcp --root <dir>` mở 10 MCP tools (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`) kèm cơ chế xác nhận an toàn trước khi ghi file. Xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md).
 - **Programmatic API** — dùng `import { createZealakit } from "zealakit/api"` để gọi trực tiếp từ code; xem [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md).
 
 Cú pháp root cũ `zealakit [name] -t …` và subcommand `discovery` đã bị **gỡ bỏ**: hãy dùng `zealakit create`.
@@ -381,8 +384,8 @@ Không — các category này là exclusive (chỉ chọn 1). Riêng Storybook l
 **Scaffold xong có chỉnh sửa code thoải mái không?**  
 Thoải mái — cứ xem nó như một project bình thường do bạn tự tạo.
 
-**Có hỗ trợ monorepo / multi-app không?**  
-Có — dùng `--stack web=next,api=hono` (tạo sẵn `apps/web`, `apps/api`, `packages/contracts` và root `zealakit.json` với `schemaVersion: 2`). Mỗi app bên trong vẫn là một project Zealakit độc lập.
+**Có hỗ trợ monorepo / polyrepo / multi-app không?**  
+Có — dùng `--stack web=next,api=hono` (`--mode monorepo` mặc định tạo `apps/web`, `apps/api`, `packages/contracts` và root `zealakit.json` `schemaVersion: 2`; `--mode polyrepo` tạo các sibling repo độc lập `shop-web/`, `shop-api/` hỗ trợ kết hợp Node/Go/Python kèm boundary `contracts/`). Mỗi app bên trong vẫn là một project Zealakit độc lập.
 
 ---
 

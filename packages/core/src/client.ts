@@ -15,6 +15,14 @@ import {
   checkProjectStructure,
   type ProjectCheckReport,
 } from "./project/check.js";
+import {
+  buildStackPlan,
+  executeStackPlan,
+  parseStackSpec,
+  type StackMemberSpec,
+  type StackMode,
+  type StackPlan,
+} from "./project/stack.js";
 import { Registry, runWithRegistry } from "./registry/index.js";
 import { executeScaffoldPlan } from "./scaffold/index.js";
 import { buildScaffoldPlan, type ScaffoldPlan } from "./scaffold/plan.js";
@@ -46,11 +54,41 @@ export type MetadataQuery = {
   getRecipes: (filter?: InfoFilter) => RecipeMetadata[];
 };
 
+export type StackCreateInput = {
+  projectName: string;
+  mode?: StackMode;
+  members: StackMemberSpec[];
+  packageManager?: PackageManager;
+  manifest?: boolean;
+};
+
+export type StackExecutionResult = {
+  outputDirectory: string;
+  projectName: string;
+  mode: StackMode;
+  members: Array<{
+    name: string;
+    dir: string;
+    outputDirectory: string;
+    templateId: string;
+    ecosystem: EcosystemId;
+    recipeIds: string[];
+    contractFiles: string[];
+  }>;
+};
+
 export type ScaffoldClient = {
   /** Read-only preflight; never writes files. */
   plan: (config: ScaffoldConfig, options?: { cwd?: string }) => ScaffoldPlan;
   /** Explicit execution through the existing scaffold pipeline. */
   create: (config: ScaffoldConfig, options?: { cwd?: string }) => Promise<ScaffoldExecutionResult>;
+  /** Read-only multi-app preflight (`monorepo` or `polyrepo`). */
+  planStack: (input: StackCreateInput, options?: { cwd?: string }) => StackPlan;
+  /** Explicit multi-app execution (`monorepo` or `polyrepo`). */
+  createStack: (
+    input: StackCreateInput,
+    options?: { cwd?: string },
+  ) => Promise<StackExecutionResult>;
 };
 
 /** Operations on a project that was already generated (it has a `zealakit.json`). */
@@ -149,6 +187,60 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
             projectName: config.projectName,
             templateId: config.templateId,
             recipeIds: [...plan.config.recipeIds],
+          };
+        });
+      },
+      planStack(input, planOptions = {}) {
+        const cwd = planOptions.cwd ?? process.cwd();
+        return runWithRegistry(registry, () => {
+          const specString = input.members.map((m) => `${m.name}=${m.templateId}`).join(",");
+          const recipeEntries = input.members.flatMap((m) =>
+            (m.recipeIds ?? []).map((r) => `${m.name}:${r}`),
+          );
+          const parsed = parseStackSpec(specString, recipeEntries, { mode: input.mode });
+          const plan = buildStackPlan(input.projectName, input.members, {
+            cwd,
+            mode: input.mode,
+            packageManager: input.packageManager,
+            manifest: input.manifest,
+          });
+          if (!parsed.ok) {
+            plan.blockers = [...new Set([...parsed.errors, ...plan.blockers])];
+          }
+          return plan;
+        });
+      },
+      async createStack(input, createOptions = {}) {
+        const cwd = createOptions.cwd ?? process.cwd();
+        return runWithRegistry(registry, () => {
+          const specString = input.members.map((m) => `${m.name}=${m.templateId}`).join(",");
+          const recipeEntries = input.members.flatMap((m) =>
+            (m.recipeIds ?? []).map((r) => `${m.name}:${r}`),
+          );
+          const parsed = parseStackSpec(specString, recipeEntries, { mode: input.mode });
+          const plan = buildStackPlan(input.projectName, input.members, {
+            cwd,
+            mode: input.mode,
+            packageManager: input.packageManager,
+            manifest: input.manifest,
+          });
+          if (!parsed.ok) {
+            plan.blockers = [...new Set([...parsed.errors, ...plan.blockers])];
+          }
+          const outputDirectory = executeStackPlan(plan, { overwrite: "refuse" });
+          return {
+            outputDirectory,
+            projectName: plan.projectName,
+            mode: plan.mode,
+            members: plan.members.map((member) => ({
+              name: member.spec.name,
+              dir: member.dir,
+              outputDirectory: member.targetDir,
+              templateId: member.plan.config.templateId,
+              ecosystem: member.ecosystem,
+              recipeIds: [...member.plan.config.recipeIds],
+              contractFiles: [...member.contractFiles],
+            })),
           };
         });
       },
