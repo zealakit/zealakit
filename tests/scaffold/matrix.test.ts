@@ -1,18 +1,59 @@
 import "../register.js";
-import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { after, describe, it } from "node:test";
 
 import type { RecipeConfig, TemplateConfig } from "@zealakit/core/internal";
 import {
+  buildScaffoldPlan,
+  checkProjectStructure,
   getAllRecipes,
   getAllTemplateIds,
   getCompatibleRecipes,
+  getManifestAdapterForConfig,
   getRecipeCategories,
   getTemplate,
   isRecipeCompatible,
   RECIPE_CATEGORIES,
+  stagePlan,
+  validateScaffoldConfig,
 } from "@zealakit/core/internal";
 
-import { assertScaffoldInvariants, expectRejected, scaffold } from "../helpers/scaffold.js";
+import {
+  assertScaffoldInvariants,
+  expectRejected,
+  resolveRecipeIds,
+  scaffold,
+} from "../helpers/scaffold.js";
+
+const pythonWorkRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-py-matrix-"));
+after(() => fs.rmSync(pythonWorkRoot, { recursive: true, force: true }));
+let pyCounter = 0;
+
+function verifyPythonPlan(templateId: string, picked: string[]): void {
+  const recipeIds = resolveRecipeIds(templateId, picked);
+  const config = { projectName: `py-app-${++pyCounter}`, templateId, recipeIds };
+  const validation = validateScaffoldConfig(config);
+  assert.equal(validation.valid, true, validation.errors.join("\n"));
+
+  const plan = buildScaffoldPlan(config, pythonWorkRoot);
+  assert.deepEqual(plan.blockers, []);
+  const staged = stagePlan(plan);
+  try {
+    const adapter = getManifestAdapterForConfig(config);
+    adapter.validateOutput?.(staged.dir, config);
+    const report = checkProjectStructure(staged.dir);
+    assert.equal(
+      report.summary.errors,
+      0,
+      report.diagnostics.map((d) => `${d.code}: ${d.message}`).join("\n"),
+    );
+  } finally {
+    staged.dispose();
+  }
+}
 
 /**
  * Auto-generated coverage: every template × every recipe, plus each compatible
@@ -49,12 +90,13 @@ function fullStackWith(anchor: RecipeConfig, template: TemplateConfig): string[]
 for (const templateId of getAllTemplateIds()) {
   const template = getTemplate(templateId);
   if (!template) continue;
-  // Matrix is npm/recipe-oriented; Go and Python templates have dedicated suites.
-  if ((template.ecosystem ?? "node") !== "node") continue;
+  const ecosystem = template.ecosystem ?? "node";
+  if (ecosystem === "go") continue;
 
   describe(`matrix: ${templateId}`, () => {
     it(`${templateId}: base template (defaults only)`, async () => {
-      assertScaffoldInvariants(await scaffold(templateId, []));
+      if (ecosystem === "python") verifyPythonPlan(templateId, []);
+      else assertScaffoldInvariants(await scaffold(templateId, []));
     });
 
     const stacks = new Set<string>();
@@ -69,7 +111,8 @@ for (const templateId of getAllTemplateIds()) {
       }
 
       it(`${templateId} + ${recipe.id}`, async () => {
-        assertScaffoldInvariants(await scaffold(templateId, [recipe.id]));
+        if (ecosystem === "python") verifyPythonPlan(templateId, [recipe.id]);
+        else assertScaffoldInvariants(await scaffold(templateId, [recipe.id]));
       });
 
       const stack = fullStackWith(recipe, template);
@@ -77,7 +120,8 @@ for (const templateId of getAllTemplateIds()) {
       if (stack.length > 1 && !stacks.has(key)) {
         stacks.add(key);
         it(`${templateId} stack: ${stack.join(", ")}`, async () => {
-          assertScaffoldInvariants(await scaffold(templateId, stack));
+          if (ecosystem === "python") verifyPythonPlan(templateId, stack);
+          else assertScaffoldInvariants(await scaffold(templateId, stack));
         });
       }
     }

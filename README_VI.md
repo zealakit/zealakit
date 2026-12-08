@@ -34,31 +34,35 @@ CLI cần Node.js 22.12+ (xem [Yêu cầu](#yêu-cầu)).
 
 Hầu hết starter hoặc quá trống, hoặc nhồi quá nhiều thứ không cần. Zealakit cho phép bạn ghép:
 
-1. **Template** — Vite + React, Vite + Vue, SvelteKit, Astro + React (client hoặc hybrid), Next.js, Nuxt, NestJS, Hono, hoặc starter Go API/worker
-2. **Recipe** — lớp tùy chọn (Biome, Zustand, shadcn/ui, Drizzle, Storybook, …)
+1. **Template** — Vite + React, Vite + Vue, SvelteKit, Astro + React (client hoặc hybrid), Next.js, Nuxt, NestJS, Hono, Go API/worker, hoặc Python FastAPI/worker
+2. **Recipe** — lớp tùy chọn (Oxc, Biome, Zustand, shadcn/ui, Drizzle, SQLAlchemy, Alembic, Storybook, …)
 
-Mỗi recipe mang theo file, package, script và hướng dẫn agent (khi có). Kết quả là một project độc lập bình thường — dùng `npm`, `pnpm`, `yarn` hoặc `bun`.
+Mỗi recipe mang theo file, package, script và hướng dẫn agent (`AGENTS.md`, `.agents/skills/`) khi có. Chạy `zealakit check` sau khi tạo để kiểm tra cấu trúc thư mục, manifest, dependency và tài liệu agent luôn đúng chuẩn, hoặc `zealakit skill install` để cài skill Zealakit cho coding agent. Kết quả là một project độc lập — dùng `npm`, `pnpm`, `yarn`, `bun`, `go` hoặc `uv`.
 
 ---
 
 ## Yêu cầu
 
 - **Node.js 22.12+** cho CLI. Template Nuxt yêu cầu Node.js 22.22+.
-- **Go 1.22+** cho template Go (tuỳ chọn; workflow TypeScript không cần Go).
+- **Go 1.22+** cho template Go (tùy chọn; workflow Node.js và Python không cần Go).
+- **Python 3.11+ & [uv](https://docs.astral.sh/uv/)** cho template Python (`fastapi-api`, `python-worker`; tùy chọn cho các hệ sinh thái khác).
 
 ---
 
 ## Bắt đầu nhanh
 
 ```bash
-# Tương tác (chọn template thủ công, hoặc Project Discovery)
+# Chế độ tương tác
 npx zealakit@beta create
-
-# Gợi ý setup từ yêu cầu của bạn
-npx zealakit@beta create --discover
 
 # Tạo từ một template cụ thể
 npx zealakit@beta create --template next
+
+# Kiểm tra tuân thủ cấu trúc project Zealakit
+npx zealakit@beta check
+
+# Cài skill Zealakit cho AI coding agent vào project
+npx zealakit@beta skill install
 ```
 
 Sau khi generate:
@@ -84,70 +88,7 @@ npx zealakit@beta create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 
 - Không có `-w` / `-y` → CLI hỏi tương tác.
 - `-y` bắt buộc có tên project và bỏ qua bước xác nhận.
-- Lệnh gốc `npx zealakit@latest my-app …` vẫn dùng được để tương thích ngược.
-
----
-
-## Project Discovery
-
-**Project Discovery** ưu tiên ý định sản phẩm — kể cả người không chuyên kỹ thuật dùng AI hỗ trợ coding. Câu hỏi nói về bạn muốn sản phẩm làm gì (loại website, hành vi người dùng, có lưu dữ liệu không, ai dùng service), không hỏi jargon SPA/SSR, chọn ORM, hay architecture level.
-
-Zealakit chuyển câu trả lời thành yêu cầu kỹ thuật nội bộ, rồi gợi ý template và chỉ những recipe phù hợp. Bạn xem lại và có thể đổi trước khi ghi file.
-
-Dùng Discovery khi chưa chắc starter nào khớp. Prefer `--template` khi đã biết stack.
-
-```bash
-npx zealakit@beta create --discover
-```
-
-### Loại dự án
-
-| Loại                      | Trạng thái | Câu hỏi tiếp theo (ngôn ngữ đời thường)                                                                          |
-| ------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| **UI / Website**          | Hỗ trợ     | Loại website, khách làm được gì, tài khoản/dữ liệu khi cần, tần suất đổi nội dung, preference công nghệ tùy chọn |
-| **Backend / API Service** | Hỗ trợ     | Service làm gì, ai dùng, cần lưu trữ gì, đăng nhập khi liên quan, TypeScript hoặc Go tùy chọn                    |
-| **Background / Worker**   | Hỗ trợ     | Việc chạy nền, khi nào chạy, nhu cầu dữ liệu, TypeScript hoặc Go tùy chọn                                        |
-| **Complete Product**      | Sắp có     | Toàn bộ sản phẩm (từ website đơn giản đến nhiều service) — **chưa** gợi ý / generate                             |
-
-Câu hỏi của nhánh khác không hiện. Đổi loại dự án gốc sẽ xóa câu trả lời không còn hợp lệ. Tiến trình chỉ tính câu hỏi của nhánh đang active.
-
-**Not sure** / **Recommend for me** / **No preference** nghĩa là bỏ qua preference đó — không tạo hard constraint giả.
-
-**API có sẵn vs backend do Zealakit tạo:** nếu website nói chuyện với API bạn đã có, đó là _dùng API bên ngoài_ — **không** khiến Zealakit sinh backend. UI mới cần lưu dữ liệu có thể cần starter hybrid (có data), không chỉ frontend-only.
-
-Tổ hợp chưa hỗ trợ (worker TypeScript, NoSQL, …) cho kết quả **không có template tương thích** kèm giải thích rõ, không fallback gây hiểu nhầm.
-
-Cách hoạt động:
-
-1. Chọn muốn tạo gì (UI / Website, Backend / API Service, hoặc Background / Worker).
-2. Trả lời câu hỏi ý định theo nhánh (chỉ những gì liên quan).
-3. Zealakit resolve yêu cầu kỹ thuật, rồi xếp hạng template **tương thích** kèm giải thích ngắn.
-4. Xem recipe gợi ý — không pre-select thứ không cần.
-5. Xác nhận setup đề xuất (hoặc quay lại chỉnh).
-6. **Đặt tên project** chỉ sau khi bạn chấp nhận setup (đặt tên không chạy lại matching).
-7. Generate dùng cùng pipeline scaffold như create thủ công.
-
-Bạn luôn giữ quyền kiểm soát: Discovery không cài template/recipe nào bạn chưa chấp nhận ở bước xác nhận.
-
-### Phản hồi Discovery cục bộ
-
-Các phiên Discovery hoàn tất có thể ghi **tóm tắt chỉ trên máy** để bạn nhận ra khoảng trống gợi ý theo thời gian. Không upload; không analytics đám mây.
-
-**Được ghi (chỉ ID và cờ):** trạng thái phiên, ID template/recipe được gợi ý và đã chọn, bạn có đổi gợi ý ban đầu hay không, thành công/thất bại khi generate, và thời lượng (nếu có).
-
-**Không bao giờ ghi:** mã nguồn project, nội dung file, biến môi trường, credential, dữ liệu cá nhân, đường dẫn tuyệt đối, hay câu trả lời thô của questionnaire.
-
-| Lệnh                                  | Mục đích                                                                 |
-| ------------------------------------- | ------------------------------------------------------------------------ |
-| `zealakit discovery stats`            | Tóm tắt offline (số phiên, template/recipe hay chọn, tín hiệu chẩn đoán) |
-| `zealakit discovery feedback status`  | Đang bật/tắt và vị trí lưu dữ liệu                                       |
-| `zealakit discovery feedback disable` | Ngừng ghi phiên mới (stats cũ vẫn đọc được)                              |
-| `zealakit discovery feedback enable`  | Bật lại thu thập                                                         |
-| `zealakit discovery feedback clear`   | Xóa các bản ghi phiên đã giữ                                             |
-
-Lưu trữ: `~/.config/zealakit/discovery-feedback.json` (hoặc `%APPDATA%\zealakit\` trên Windows; ghi đè bằng `ZEALAKIT_CONFIG_DIR`). Giữ tối đa 100 phiên. Có thể tắt qua `ZEALAKIT_DISCOVERY_FEEDBACK=0`. Lỗi ghi feedback không bao giờ chặn generate project.
-
-Tín hiệu từ `discovery stats` chỉ mang tính gợi ý — **không** tự chỉnh trọng số matching.
+- Luôn gọi rõ `create` (`npx zealakit@beta create <name> …`); dạng gốc `npx zealakit <name>` đã bị gỡ bỏ.
 
 ---
 
@@ -157,23 +98,46 @@ Tín hiệu từ `discovery stats` chỉ mang tính gợi ý — **không** tự
 npx zealakit@beta create [tên-project] [options]
 ```
 
-| Option                       | Mô tả                                                                                        |
-| ---------------------------- | -------------------------------------------------------------------------------------------- |
-| `--discover`                 | Project Discovery — gợi ý template/recipe từ yêu cầu của bạn                                 |
-| `-t, --template <id>`        | Tự chọn template gốc (mặc định: `vite-react`)                                                |
-| `-w, --with <recipes>`       | Danh sách recipe, cách nhau bởi dấu phẩy (vd. `biome,zustand`)                               |
-| `-y, --yes`                  | Không hỏi; từ chối thư mục đích không rỗng (cần tên project)                                 |
-| `--force`                    | Ghi đè thư mục đích không rỗng mà không hỏi                                                  |
-| `--pm <manager>`             | `npm`, `pnpm`, `yarn` hoặc `bun` cho cài đặt và các bước tiếp theo (mặc định: tự phát hiện)  |
-| `--install` / `--no-install` | Cài dependency sau khi tạo (`go mod tidy` với Go). Hỏi khi interactive; tắt khi dùng `-y`    |
-| `--git` / `--no-git`         | `git init` và commit đầu tiên. Hỏi khi interactive; tắt khi dùng `-y`                        |
-| `--no-manifest`              | Không ghi `zealakit.json` vào project                                                        |
-| `--preset <name>`            | Dùng preset đã lưu; flag truyền vào sẽ ghi đè preset                                         |
-| `--save-preset <name>`       | Lưu template và recipe đã chọn thành preset người dùng                                       |
-| `--json`                     | Chỉ non-interactive (cần `-y`, `-w`, `--preset` hoặc `--dry-run`): một kết quả JSON ở stdout |
-| `--dry-run`                  | Xem trước kế hoạch, không ghi file                                                           |
-| `-h, --help`                 | Xem trợ giúp                                                                                 |
-| `-V, --version`              | Xem phiên bản                                                                                |
+| Option                       | Mô tả                                                                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-t, --template <id>`        | Tự chọn template gốc (mặc định: `vite-react`)                                                                                                   |
+| `-w, --with <recipes>`       | Danh sách recipe, cách nhau bởi dấu phẩy (vd. `oxc,zustand`)                                                                                    |
+| `-y, --yes`                  | Không hỏi; từ chối thư mục đích không rỗng (cần tên project)                                                                                    |
+| `--force`                    | Ghi đè thư mục đích không rỗng mà không hỏi                                                                                                     |
+| `--pm <manager>`             | `npm`, `pnpm`, `yarn` hoặc `bun` cho cài đặt và các bước tiếp theo (mặc định: tự phát hiện)                                                     |
+| `--install` / `--no-install` | Cài dependency sau khi tạo (`go mod tidy` / `uv sync`). Hỏi khi interactive; tắt khi dùng `-y`                                                  |
+| `--git` / `--no-git`         | `git init` và commit đầu tiên. Hỏi khi interactive; tắt khi dùng `-y`                                                                           |
+| `--no-manifest`              | Không ghi `zealakit.json` vào project                                                                                                           |
+| `--preset <name>`            | Dùng preset đã lưu; flag truyền vào sẽ ghi đè preset                                                                                            |
+| `--save-preset <name>`       | Lưu template và recipe đã chọn thành preset người dùng                                                                                          |
+| `--stack <members>`          | Workspace nhiều app (vd. `web=next,api=hono`)                                                                                                   |
+| `--trust-external`           | Tin cậy và tải recipe ngoài (path/`github:`) khi chạy không tương tác                                                                           |
+| `--json`                     | Chỉ non-interactive (cần `-y`, `-w`, `--preset`, `--dry-run` hoặc `--stack`): một JSON result hoặc `{ ok: false, error }` ở stdout, stderr rỗng |
+| `--dry-run`                  | Xem trước kế hoạch, không ghi file                                                                                                              |
+| `-h, --help`                 | Xem trợ giúp                                                                                                                                    |
+| `-V, --version`              | Xem phiên bản                                                                                                                                   |
+
+### `zealakit check`
+
+Kiểm tra tuân thủ cấu trúc, manifest, dependency, `.env` và skill/doc của AI agent theo `zealakit.json` (chạy offline mặc định):
+
+```bash
+zealakit check                  # kiểm tra cấu trúc và quy tắc tuân thủ
+zealakit check --strict         # nâng cảnh báo thành lỗi
+zealakit check --fix            # tự sửa liên kết .cursor, agent-entry bị thiếu, skill (cần git tree sạch hoặc --force)
+zealakit check --json           # chẩn đoán cấu trúc JSON (`schemaVersion: 1`, `code`, `severity`, `fixHint`)
+```
+
+Thoát `0` khi đạt chuẩn và `3` khi có lỗi hoặc thiếu `zealakit.json`. Hỗ trợ cả stack workspace và `--app <name>`.
+
+### `zealakit skill install`
+
+Cài skill đóng gói của Zealakit (`skills/zealakit/SKILL.md` và `reference.md`) vào `.agents/skills/zealakit/` (kèm symlink `.cursor -> .agents`) để AI agent đi theo vòng lặp inspect → plan → create/add → check:
+
+```bash
+zealakit skill install
+zealakit skill install --dir ./my-app --force --json
+```
 
 ### `zealakit add`
 
@@ -185,26 +149,26 @@ zealakit add vitest --dry-run           # chỉ xem trước
 zealakit add github-actions -y --json   # không tương tác, đầu ra JSON
 ```
 
-`add` tạo lại project bằng kit đang cài, có và không có recipe mới, rồi chỉ áp dụng phần khác biệt — project nguyên bản sẽ giống hệt `create -w <tất cả recipe>`. Dependency và script được merge vào `package.json`; file bạn đã sửa **không bao giờ bị ghi đè âm thầm** (hiển thị là conflict kèm patch để tự áp dụng, hoặc dùng `--overwrite-files`; bản gốc được backup). Từ chối chạy khi git tree chưa sạch trừ khi có `--force`. `zealakit doctor` chạy trong project sẽ kiểm tra thêm manifest, symlink `.cursor`, file recipe, `.env` và dependency.
+`add` tạo lại project bằng kit đang cài, có và không có recipe mới, rồi chỉ áp dụng phần khác biệt — project nguyên bản sẽ giống hệt `create -w <tất cả recipe>`. Dependency và script được merge vào manifest (`package.json`, `go.mod` hoặc `pyproject.toml`); file bạn đã sửa **không bao giờ bị ghi đè âm thầm** (hiển thị là conflict kèm patch để tự áp dụng, hoặc dùng `--overwrite-files`; bản gốc được backup). Từ chối chạy khi git tree chưa sạch trừ khi có `--force`.
 
 ### Recipe ngoài, stack, MCP và API
 
-- **Recipe ngoài**: `-w ./my-recipe` hoặc `-w github:owner/repo/path#ref` — chỉ là dữ liệu (không chạy code), luôn cần xác nhận (`--trust-external` khi không tương tác). Xem [`docs/external-recipes.md`](https://github.com/zealakit/zealakit/blob/main/docs/external-recipes.md); tạo bằng `zealakit recipe init|validate`.
-- **Stack**: `zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` tạo workspace với `apps/web`, `apps/api`, `packages/contracts` và `zealakit.json` `schemaVersion: 2`; dùng `zealakit add <recipe> --app web`.
-- **MCP**: `zealakit mcp --root <dir>` (xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)); **API**: `import { createZealakit } from "zealakit/api"`.
-- Dạng cũ `zealakit [name] -t …` đã bị **gỡ bỏ**: dùng `zealakit create`.
+- **Recipe ngoài**: `-w ./my-recipe` hoặc `-w github:owner/repo/path#ref` — chỉ là dữ liệu (không chạy code), cần xác nhận (`--trust-external` khi không tương tác) trước khi tải/giải nén. Xem [`docs/external-recipes.md`](https://github.com/zealakit/zealakit/blob/main/docs/external-recipes.md); tạo bằng `zealakit recipe init|validate`.
+- **Stack**: `zealakit create shop --stack web=next,api=hono -w web:mui,api:biome -y` tạo workspace với `apps/web`, `apps/api`, `packages/contracts` và `zealakit.json` `schemaVersion: 2`; dùng `zealakit add <recipe> --app web`. `check`, `doctor` và `outdated` hỗ trợ toàn bộ app trong stack.
+- **MCP**: `zealakit mcp --root <dir>` cung cấp 8 tool (`list_templates`, `list_recipes`, `plan`, `create`, `add`, `check`, `doctor`, `outdated`) với cổng xác nhận (xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)); **API**: `import { createZealakit } from "zealakit/api"` (xem [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md)).
+- Dạng gốc `zealakit [name] -t …` và lệnh `discovery` đã bị **gỡ bỏ**: dùng `zealakit create`.
 
 ### `zealakit outdated`
 
-`zealakit outdated` so sánh range dependency của project (từ template/recipe) với những gì kit đang cài sẽ ghi hôm nay; chỉ báo cáo, không sửa file (`--json` cho máy đọc).
+`zealakit outdated` so sánh range dependency của project (từ template/recipe) với những gì kit đang cài sẽ ghi hôm nay; chỉ báo cáo, không sửa file (`--json` cho máy đọc, dùng `--trust-external` nếu có recipe GitHub chưa cache).
 
 ### `zealakit doctor`
 
-Chạy trong project đã tạo (hoặc `--cwd`) để kiểm tra thêm `zealakit.json`, phiên bản kit, symlink `.cursor → .agents`, file recipe bị thiếu, `.env` so với `.env.example` và dependency đã cài. Lỗi thoát `3`; cảnh báo thì không.
+Chạy `zealakit doctor` ở mọi nơi để kiểm tra toolchain Node/Go/Python (`uv`); chạy trong project đã tạo (hoặc `--cwd`) để đính kèm `diagnostics[]` và kiểm tra thêm `zealakit.json`, symlink `.cursor → .agents`, file recipe bị thiếu, `.env` so với `.env.example` và dependency đã cài. Lỗi thoát `3`; cảnh báo thì không.
 
 ### Truy vấn metadata (`zealakit info`)
 
-`zealakit info` in template, recipe, ecosystem, category và quy tắc tương thích từ registry. Thêm `--json` để nhận envelope có `schemaVersion: 4`.
+`zealakit info` in template, recipe, ecosystem, category và quy tắc tương thích từ registry. Thêm `--json` để nhận envelope có `schemaVersion: 5`.
 
 ```bash
 zealakit info --json --ecosystem node
@@ -213,19 +177,18 @@ zealakit info --json --template nest
 zealakit info --json --recipe biome
 ```
 
-Các filter kết hợp bằng AND; giá trị sai thoát `2` và không in JSON ra stdout.
+Các filter kết hợp bằng AND; giá trị sai trong chế độ `--json` thoát `2` với `{ ok: false, error }` ở stdout và stderr rỗng.
 
-Lệnh khác: `zealakit preset`, `zealakit info`, `zealakit doctor`, `zealakit discovery stats`, `zealakit discovery feedback`.
+Lệnh khác: `zealakit check`, `zealakit add`, `zealakit skill install`, `zealakit preset`, `zealakit recipe`, `zealakit info`, `zealakit doctor`, `zealakit outdated`, `zealakit mcp`.
 
 **Quy tắc**
 
-- `--discover` không kết hợp với `--template`, `-w`, `-y`, hoặc `--dry-run` (Discovery là interactive).
-- Tên project theo quy ước npm (chữ thường, không khoảng trắng).
-- Thư mục đã có nội dung sẽ hỏi trước khi ghi đè; với `-y` sẽ bị từ chối.
+- Tên project theo quy ước npm (chữ thường, không khoảng trắng) và tránh tên module dành riêng của hệ điều hành / ngôn ngữ.
+- Thư mục đã có nội dung sẽ hỏi trước khi ghi đè; với `-y` sẽ bị từ chối trừ khi truyền `--force`.
 - Recipe sai hoặc xung đột bị từ chối **trước khi** ghi file.
 - Generate ghi vào thư mục tạm, validate, rồi mới commit — lỗi giữa chừng không để lại project mới bị dở dang.
 - `--dry-run` dùng cùng logic resolve/validate như generate thật (kể cả recipe mặc định và `dependsOn`), in preview, thoát `0` nếu sẵn sàng hoặc `3` nếu bị chặn.
-- Mã thoát: `0` thành công hoặc hủy, `2` dùng sai flag, `3` lỗi validate/tương thích, `1` lỗi bất ngờ.
+- Mã thoát: `0` thành công hoặc hủy, `2` dùng sai flag, `3` lỗi validate/tương thích/tuân thủ, `1` lỗi bất ngờ.
 
 ---
 
@@ -277,7 +240,7 @@ CLI, các JSON output và `zealakit.json` được khóa bằng contract test + 
 | `python-worker`      | Infra      | Python asyncio worker (uv)         | `uv run python -m app.main`                          |
 | `stdlib-worker`      | Infra      | Go background worker (stdlib)      | `make run`                                           |
 
-Mọi project Node đều có TypeScript, path alias và tài liệu agent (`.agents/`, `AGENTS.md`). Template Go kèm agent docs và Makefile; recipe Go gồm PostgreSQL (`database/sql` + pgx), MySQL (`database/sql` + go-sql-driver/mysql) và MongoDB (Go Driver v2 chính thức).
+Mọi project Node đều có TypeScript, path alias và tài liệu agent (`.agents/`, `AGENTS.md`). Template Go kèm agent docs và Makefile; recipe Go gồm PostgreSQL (`database/sql` + pgx), MySQL (`database/sql` + go-sql-driver/mysql), MongoDB (Go Driver v2), Redis, `sqlc` và `goose`. Template Python (`fastapi-api`, `python-worker`) dùng `uv`, `pytest`, `ruff`, kiến trúc DDD và tài liệu agent.
 
 ---
 
@@ -342,29 +305,32 @@ Recipe ORM không gắn cứng driver. Sau khi scaffold, cài driver DB (`pg`, `
 ### Ví dụ
 
 ```bash
-# SPA: Biome, Zustand, form, Ky
-npx zealakit@latest web -t vite-react -w biome,zustand,hookform-zod,kyjs -y
+# SPA: Oxc, Zustand, form, Ky
+npx zealakit@beta create web -t vite-react -w oxc,zustand,hookform-zod,kyjs -y
 
-# Vue SPA: Biome, Pinia, VeeValidate, Ky, shadcn-vue
-npx zealakit@latest web-vue -t vite-vue -w biome,pinia,vee-validate-zod,kyjs,shadcn-vue -y
+# Vue SPA: Oxc, Pinia, VeeValidate, Ky, shadcn-vue
+npx zealakit@beta create web-vue -t vite-vue -w oxc,pinia,vee-validate-zod,kyjs,shadcn-vue -y
 
-# Nuxt: Biome, Pinia, VeeValidate, Ky, Nuxt UI
-npx zealakit@latest web-nuxt -t nuxt -w biome,pinia,vee-validate-zod,kyjs,nuxt-ui -y
+# Nuxt: Oxc, Pinia, VeeValidate, Ky, Nuxt UI
+npx zealakit@beta create web-nuxt -t nuxt -w oxc,pinia,vee-validate-zod,kyjs,nuxt-ui -y
 
 # Next.js: shadcn/ui + Storybook
-npx zealakit@latest next-web -t next -w biome,shadcn-ui,storybook -y
+npx zealakit@beta create next-web -t next -w oxc,shadcn-ui,storybook -y
 
-# Astro + React islands: Biome + shadcn/ui
-npx zealakit@latest my-astro-app -t astro-react-client -w biome,shadcn-ui -y
+# Astro + React islands: Oxc + shadcn/ui
+npx zealakit@beta create my-astro-app -t astro-react-client -w oxc,shadcn-ui -y
 
-# Astro hybrid (SSR + ORM tùy chọn): Biome + Drizzle
-npx zealakit@latest my-astro-hybrid -t astro-react-hybrid -w biome,drizzle-orm -y
+# Astro hybrid (SSR + ORM tùy chọn): Oxc + Drizzle
+npx zealakit@beta create my-astro-hybrid -t astro-react-hybrid -w oxc,drizzle-orm -y
 
 # Nest API: Drizzle
-npx zealakit@latest api-nest -t nest -w biome,drizzle-orm -y
+npx zealakit@beta create api-nest -t nest -w oxc,drizzle-orm -y
 
 # Hono API: TypeORM
-npx zealakit@latest api-hono -t hono -w biome,type-orm -y
+npx zealakit@beta create api-hono -t hono -w oxc,type-orm -y
+
+# Python FastAPI: SQLAlchemy + Alembic
+npx zealakit@beta create api-py -t fastapi-api -w sqlalchemy,alembic -y
 ```
 
 ---
@@ -405,8 +371,8 @@ Không — các nhóm đó độc quyền. Storybook là ngoại lệ.
 **Sửa code sau khi generate được không?**  
 Được. Coi như một project bình thường.
 
-**Hỗ trợ monorepo chưa?**  
-Chưa. Mỗi lần chạy tạo một project độc lập.
+**Hỗ trợ monorepo / đa ứng dụng?**  
+Có — dùng `--stack web=next,api=hono` (tạo `apps/web`, `apps/api`, `packages/contracts` và `zealakit.json` `schemaVersion: 2`). Mỗi app vẫn là một project zealakit độc lập.
 
 ---
 

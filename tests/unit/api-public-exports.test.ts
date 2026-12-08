@@ -12,6 +12,7 @@ import {
 import * as ecosystemApi from "@zealakit/core/ecosystem";
 import { goEcosystem, registerGoEcosystem } from "@zealakit/ecosystem-go";
 import { nodeEcosystem, registerNodeEcosystem } from "@zealakit/ecosystem-node";
+import { pythonEcosystem, registerPythonEcosystem } from "@zealakit/ecosystem-python";
 
 describe("programmatic API public exports", () => {
   it("exposes the documented factory, classes, and registration handles", () => {
@@ -20,16 +21,21 @@ describe("programmatic API public exports", () => {
     assert.equal(typeof ScaffoldCommitError, "function");
     assert.equal(typeof registerNodeEcosystem, "function");
     assert.equal(typeof registerGoEcosystem, "function");
+    assert.equal(typeof registerPythonEcosystem, "function");
 
     const node: EcosystemRegistration = nodeEcosystem;
     const go: EcosystemRegistration = goEcosystem;
+    const python: EcosystemRegistration = pythonEcosystem;
     assert.equal(node.id, "node");
     assert.equal(go.id, "go");
+    assert.equal(python.id, "python");
   });
 
   it("creates a usable instance from public imports", () => {
-    const zealakit: Zealakit = createZealakit({ ecosystems: [nodeEcosystem, goEcosystem] });
-    assert.deepEqual([...zealakit.ecosystems].sort(), ["go", "node"]);
+    const zealakit: Zealakit = createZealakit({
+      ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem],
+    });
+    assert.deepEqual([...zealakit.ecosystems].sort(), ["go", "node", "python"]);
     assert.equal(typeof zealakit.metadata.getTemplates, "function");
     assert.equal(typeof zealakit.scaffold.plan, "function");
     assert.equal(typeof zealakit.scaffold.create, "function");
@@ -38,6 +44,12 @@ describe("programmatic API public exports", () => {
     assert.equal(nonProject.schemaVersion, 1);
     assert.equal(Array.isArray(nonProject.diagnostics), true);
     assert.ok(zealakit.metadata.getTemplates().length > 0);
+    const pyPlan = zealakit.scaffold.plan({
+      projectName: "py-demo",
+      templateId: "fastapi-api",
+      recipeIds: ["sqlalchemy"],
+    });
+    assert.deepEqual(pyPlan.blockers, []);
   });
 
   it("locks the runtime surface of each entry point", () => {

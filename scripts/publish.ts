@@ -88,10 +88,11 @@ async function fetchUsedVersions(name: string): Promise<Set<string>> {
   ]);
 }
 
-/** `1.0.0-beta.1` → `beta`; stable versions → `latest`. */
+/** `1.0.0-beta.1` → `beta`; other prereleases → `next`; stable → `latest`. */
 function defaultDistTag(version: string): string {
-  const prerelease = version.split("-")[1];
-  return prerelease ? (prerelease.split(".")[0] ?? "next") : "latest";
+  const match = /-(alpha|beta|rc|next)\./i.exec(version);
+  if (match?.[1]) return match[1].toLowerCase();
+  return version.includes("-") ? "next" : "latest";
 }
 
 async function main(): Promise<void> {

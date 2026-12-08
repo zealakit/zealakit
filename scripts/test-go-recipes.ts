@@ -51,8 +51,14 @@ function makeWritable(target: string): void {
   }
 }
 
+const requireToolchain = process.argv.includes("--require-toolchain");
+
 try {
   if (!goAvailable()) {
+    if (requireToolchain) {
+      console.error("✖ Go toolchain not found (--require-toolchain specified).");
+      process.exit(1);
+    }
     console.log("⚠ Go toolchain not found; skipping generated Go validation.");
     process.exit(0);
   }

@@ -62,7 +62,7 @@ async function runOrThrow(command: string, args: string[], cwd: string): Promise
   return result.output;
 }
 
-/** Packs with pnpm, not npm: npm silently drops symlinks, pnpm (= `pnpm publish`) keeps them. */
+/** Packs with pnpm, matching `pnpm publish` (which runs prepack/postpack dotfile conversion and ships zero symlinks). */
 async function packCli(): Promise<string> {
   console.log(dim("→ Building + packing CLI..."));
   await runOrThrow("pnpm", ["run", "build"], PROJECT_ROOT);
@@ -137,6 +137,12 @@ function verifyTarballContents(tarballPath: string): string[] {
   if (!packed.has("schema/zealakit.schema.json")) {
     errors.push("tarball is missing schema/zealakit.schema.json");
   }
+  if (!packed.has("skills/zealakit/SKILL.md")) {
+    errors.push("tarball is missing skills/zealakit/SKILL.md");
+  }
+  if (!packed.has("skills/zealakit/reference.md")) {
+    errors.push("tarball is missing skills/zealakit/reference.md");
+  }
   if (packed.has("README_DEV.md")) errors.push("tarball must not include README_DEV.md");
   for (const file of tracked) {
     const base = path.posix.basename(file);
@@ -146,7 +152,8 @@ function verifyTarballContents(tarballPath: string): string[] {
     if (!packed.has(expected)) errors.push(`tarball is missing ${expected}`);
   }
   for (const file of packed) {
-    if (/^(src|scripts|tests|monitor)\//.test(file)) errors.push(`tarball must not ship ${file}`);
+    if (/^(apps|packages|scripts|tests|monitor)\//.test(file))
+      errors.push(`tarball must not ship ${file}`);
   }
   // The npm registry rejects tarballs containing symlinks (HTTP 415).
   const symlinks = execFileSync("tar", ["-tvzf", tarballPath], { encoding: "utf-8" })
@@ -423,10 +430,17 @@ async function verifyPublishedApi(): Promise<string[]> {
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createZealakit, goEcosystem, nodeEcosystem, ScaffoldValidationError } from "zealakit/api";
+import {
+  createZealakit,
+  goEcosystem,
+  nodeEcosystem,
+  pythonEcosystem,
+  ScaffoldValidationError,
+} from "zealakit/api";
 
-const zealakit = createZealakit({ ecosystems: [nodeEcosystem, goEcosystem] });
+const zealakit = createZealakit({ ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem] });
 assert.ok(zealakit.metadata.getTemplates().length > 0);
+assert.deepEqual([...zealakit.ecosystems].sort(), ["go", "node", "python"]);
 const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-api-"));
 const config = { projectName: "api-app", templateId: "vite-react", recipeIds: ["biome"] };
 assert.equal(zealakit.scaffold.plan(config, { cwd }).blockers.length, 0);
@@ -435,7 +449,12 @@ assert.ok(fs.existsSync(path.join(created.outputDirectory, "zealakit.json")));
 await assert.rejects(() => zealakit.scaffold.create(config, { cwd }), ScaffoldValidationError);
 const added = zealakit.project.planAdd(created.outputDirectory, ["zustand"]);
 assert.deepEqual(added.blockers, []);
-assert.ok(zealakit.project.check(created.outputDirectory).isZealakitProject);
+assert.equal(zealakit.project.check(created.outputDirectory).ok, true);
+const pyPlan = zealakit.scaffold.plan(
+  { projectName: "py-api-app", templateId: "fastapi-api", recipeIds: ["sqlalchemy"] },
+  { cwd },
+);
+assert.equal(pyPlan.blockers.length, 0);
 fs.rmSync(cwd, { recursive: true, force: true });
 console.log("api ok");
 `,

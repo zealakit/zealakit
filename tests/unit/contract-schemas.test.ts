@@ -89,9 +89,53 @@ describe("JSON output contracts", () => {
   });
 
   it("outdated --json", () => {
-    const created = run(["create", "o", "-t", "vite-react", "-y"]);
-    const project = path.join(created.cwd, "o");
-    expectValid("outdated", JSON.parse(run(["outdated", "--json"], { cwd: project }).stdout));
+    const nodeCreated = run(["create", "o-node", "-t", "vite-react", "-w", "biome,zustand", "-y"]);
+    const nodeProject = path.join(nodeCreated.cwd, "o-node");
+    const pkgPath = path.join(nodeProject, "package.json");
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    pkg.dependencies.zustand = "^1.0.0";
+    pkg.devDependencies["@biomejs/biome"] = "^1.0.0";
+    fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+    const nodeOutdated = JSON.parse(run(["outdated", "--json"], { cwd: nodeProject }).stdout);
+    assert.ok(nodeOutdated.entries.length >= 2);
+    expectValid("outdated", nodeOutdated);
+
+    const goCreated = run(["create", "o-go", "-t", "stdlib-api", "-w", "postgres", "-y"]);
+    const goProject = path.join(goCreated.cwd, "o-go");
+    const goModPath = path.join(goProject, "go.mod");
+    fs.writeFileSync(
+      goModPath,
+      fs.readFileSync(goModPath, "utf-8").replace(/v\d+\.\d+\.\d+/, "v0.0.1"),
+    );
+    const goOutdated = JSON.parse(run(["outdated", "--json"], { cwd: goProject }).stdout);
+    assert.ok(goOutdated.entries.length >= 1);
+    expectValid("outdated", goOutdated);
+
+    const pyCreated = run([
+      "create",
+      "o-py",
+      "-t",
+      "fastapi-api",
+      "-w",
+      "sqlalchemy,alembic",
+      "-y",
+    ]);
+    const pyProject = path.join(pyCreated.cwd, "o-py");
+    const pyProjPath = path.join(pyProject, "pyproject.toml");
+    fs.writeFileSync(
+      pyProjPath,
+      fs
+        .readFileSync(pyProjPath, "utf-8")
+        .replace(/sqlalchemy>=[^"]+/, "sqlalchemy>=0.1.0")
+        .replace(/pytest>=[^"]+/, "pytest>=0.1.0"),
+    );
+    const pyOutdated = JSON.parse(run(["outdated", "--json"], { cwd: pyProject }).stdout);
+    assert.ok(pyOutdated.entries.length >= 1);
+    expectValid("outdated", pyOutdated);
+
     const missing = run(["outdated", "--json"]);
     assert.equal(missing.status, 3);
     expectValid("outdated", JSON.parse(missing.stdout));
@@ -133,6 +177,15 @@ describe("JSON output contracts", () => {
       fs.readFileSync(path.join(recipeDir, "acme-widget", "recipe.json"), "utf-8"),
     );
     expectValid("recipe", recipeData);
+
+    const pyInitRes = run(["recipe", "init", "acme-py", "--ecosystem", "python"], {
+      cwd: recipeDir,
+    });
+    assert.equal(pyInitRes.status, 0, pyInitRes.stderr);
+    const pyRecipeData = JSON.parse(
+      fs.readFileSync(path.join(recipeDir, "acme-py", "recipe.json"), "utf-8"),
+    );
+    expectValid("recipe", pyRecipeData);
   });
 
   it("check --json validates Node, Go, Python, stack workspaces, and error envelopes", () => {

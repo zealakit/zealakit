@@ -117,10 +117,14 @@ async function main() {
   );
   assert.ok(nodeEcosystem, "expected a Node.js ecosystem with templates and recipes");
   const goEcosystem = info.data.ecosystems.find(
-    (ecosystem) => ecosystem.id !== nodeEcosystem.id && ecosystem.templates.length > 0,
+    (ecosystem) => ecosystem.id === "go" && ecosystem.templates.length > 0,
   );
-  assert.ok(goEcosystem, "expected a second ecosystem with templates");
-  pass("Node and Go ecosystem metadata");
+  assert.ok(goEcosystem, "expected Go ecosystem with templates");
+  const pythonEcosystem = info.data.ecosystems.find(
+    (ecosystem) => ecosystem.id === "python" && ecosystem.templates.length > 0,
+  );
+  assert.ok(pythonEcosystem, "expected Python ecosystem with templates");
+  pass("Node, Go and Python ecosystem metadata");
 
   const template =
     info.data.templates.find(
@@ -171,6 +175,15 @@ async function main() {
   assert.ok(go.data.templates.every((entry) => entry.ecosystem === goEcosystem.id));
   pass("Go ecosystem filter");
 
+  const python = parseInfo(
+    await run(["info", "--json", "--ecosystem", pythonEcosystem.id]),
+    "info --ecosystem python",
+  );
+  assert.deepEqual(python.filters, { ecosystem: pythonEcosystem.id });
+  assert.ok(python.data.templates.length > 0);
+  assert.ok(python.data.templates.every((entry) => entry.ecosystem === pythonEcosystem.id));
+  pass("Python ecosystem filter");
+
   const byTemplate = parseInfo(
     await run(["info", "--json", "--template", template.id]),
     "info --template",
@@ -191,9 +204,11 @@ async function main() {
   // ── Invalid metadata queries ─────────────────────────────────────────────
   const invalidFilter = await run(["info", "--json", "--scope", "desktop"]);
   assert.equal(invalidFilter.status, 2);
-  assert.equal(invalidFilter.stdout, "");
-  assert.ok(invalidFilter.stderr.length > 0);
-  pass("invalid info filter: exit 2, empty stdout");
+  assert.equal(invalidFilter.stderr, "");
+  const invalidJson = JSON.parse(invalidFilter.stdout);
+  assert.equal(invalidJson.ok, false);
+  assert.equal(invalidJson.error?.code, "usage");
+  pass("invalid info filter: exit 2, JSON error envelope, empty stderr");
 
   const missingValue = await run(["info", "--scope"]);
   assert.equal(missingValue.status, 2);
@@ -240,6 +255,39 @@ async function main() {
   assert.equal(fs.readlinkSync(cursor), ".agents");
   assert.ok(!fs.existsSync(path.join(appDir, "_gitignore")));
   pass("project creation with selected template and recipe");
+
+  const checkNode = parseInfo(await run(["check", "--json"], appDir), "check --json (Node)");
+  assert.equal(checkNode.ok, true);
+  const outdatedNode = parseInfo(
+    await run(["outdated", "--json"], appDir),
+    "outdated --json (Node)",
+  );
+  assert.deepEqual(outdatedNode.blockers, []);
+  pass("Node check and outdated");
+
+  // ── Python project lifecycle (create, check, add, outdated) ──────────────
+  const pyName = projectName("consumer-py");
+  const pyCreated = runOk(
+    await run(["create", pyName, "-t", "fastapi-api", "-w", "sqlalchemy", "-y"], appsDir),
+    "create python app",
+  );
+  assert.ok(!pyCreated.stdout.includes("\u001b["));
+  const pyDir = path.join(appsDir, pyName);
+  assert.ok(fs.existsSync(path.join(pyDir, "pyproject.toml")));
+  const checkPy = parseInfo(await run(["check", "--json"], pyDir), "check --json (Python)");
+  assert.equal(checkPy.ok, true);
+  const addPy = parseInfo(
+    await run(["add", "docker-python", "-y", "--json"], pyDir),
+    "add docker-python --json",
+  );
+  assert.equal(addPy.applied, true);
+  assert.ok(fs.existsSync(path.join(pyDir, "Dockerfile")));
+  const outdatedPy = parseInfo(
+    await run(["outdated", "--json"], pyDir),
+    "outdated --json (Python)",
+  );
+  assert.deepEqual(outdatedPy.blockers, []);
+  pass("Python create, check, add, and outdated");
 
   // ── Error handling ───────────────────────────────────────────────────────
   const invalidTemplate = await run(

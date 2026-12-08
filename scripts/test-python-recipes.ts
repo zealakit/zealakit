@@ -67,9 +67,15 @@ function checkWithVenv(dir: string): void {
   run(bin("ruff"), ["format", "--check", "."], dir);
 }
 
+const requireToolchain = process.argv.includes("--require-toolchain");
+
 try {
   const useUv = has("uv", ["--version"]);
   if (!useUv && !has("python3", ["--version"])) {
+    if (requireToolchain) {
+      console.error("✖ Neither uv nor python3 found (--require-toolchain specified).");
+      process.exit(1);
+    }
     console.log("⚠ Neither uv nor python3 found; skipping generated Python validation.");
     process.exit(0);
   }

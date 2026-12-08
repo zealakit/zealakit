@@ -62,7 +62,11 @@ export function resolveRecipeIds(templateId: string, picked: string[]): string[]
     const needs = getRecipe(id)?.requiresAnyOf;
     return needs && !needs.some((need) => picked.includes(need)) ? [needs[0] as string] : [];
   });
-  const withDefaults = withDefaultRecipes(template.scope, [...companions, ...picked]);
+  const withDefaults = withDefaultRecipes(
+    template.scope,
+    [...companions, ...picked],
+    template.ecosystem,
+  );
   const resolved = resolveRecipeDependencies(withDefaults);
   assert.equal(resolved.ok, true, "recipe dependency resolution should succeed in tests");
   return resolved.ok ? resolved.recipeIds : withDefaults;

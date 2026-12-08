@@ -267,6 +267,9 @@ describe("external recipe trust gate & archive hardening", () => {
   it("reports unreadable config files cleanly and rejects non-object JSON roots", () => {
     const dir = tmp("cfg-err");
     fs.writeFileSync(path.join(dir, "zealakit.config.json"), "[]");
-    assert.throws(() => loadConfigDefaults(dir, {}), /root value must be a JSON object/);
+    assert.throws(
+      () => loadConfigDefaults(dir, { ZEALAKIT_CONFIG_DIR: path.join(workRoot, "xdg") }),
+      /root value must be a JSON object/,
+    );
   });
 });

@@ -7,6 +7,7 @@ import { ExitCode, PACKAGE_ROOT } from "@zealakit/core/internal";
 import type { GoEnvironmentReport } from "@zealakit/ecosystem-go";
 
 import { type DoctorOptions, doctorExitCode } from "../../apps/cli/src/doctor.js";
+import { noColorEnv } from "../helpers/env.js";
 
 const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
 
@@ -96,7 +97,7 @@ describe("zealakit doctor", () => {
     const result = spawnSync(process.execPath, ["--import", "tsx", CLI_ENTRY, "doctor"], {
       cwd: PACKAGE_ROOT,
       encoding: "utf-8",
-      env: { ...process.env, FORCE_COLOR: "0" },
+      env: noColorEnv(),
     });
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /Zealakit Environment Check/);
@@ -108,7 +109,7 @@ describe("zealakit doctor", () => {
     const result = spawnSync(process.execPath, ["--import", "tsx", CLI_ENTRY, "doctor", "--json"], {
       cwd: PACKAGE_ROOT,
       encoding: "utf-8",
-      env: { ...process.env, FORCE_COLOR: "0" },
+      env: noColorEnv(),
     });
     assert.equal(result.status, 0, result.stderr);
     const data = JSON.parse(result.stdout) as {

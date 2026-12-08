@@ -490,7 +490,7 @@ describe("TEST-MON-01: monitor/server.ts CSRF, anchored parseSemVer, and allowMa
         dryRun: true,
       },
     );
-    assert.equal(major.statusCode, 500);
+    assert.equal(major.statusCode, 400);
     assert.match(String(major.body.error), /allowMajor/);
   });
 });

@@ -1,3 +1,5 @@
+> **[ARCHIVED / Historical]** Historical notes for `INFO_SCHEMA_VERSION` 4 prior to `1.0.0-beta.6` (Discovery profiles/fields removed in `schemaVersion: 5`). See `docs/internal/SPEC.md`.
+
 # Metadata query layer (`zealakit info`)
 
 `@zealakit/core` exposes one shared, normalized metadata snapshot for:

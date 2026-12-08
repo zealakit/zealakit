@@ -8,6 +8,7 @@ import { after, describe, it } from "node:test";
 import {
   applyAddPlan,
   checkProject,
+  checkProjectStructure,
   computeOutdated,
   PACKAGE_ROOT,
   parseProjectManifest,
@@ -37,11 +38,13 @@ function copyFixture(name: string): string {
   return target;
 }
 
-const fixtures = fs.readdirSync(FIXTURES).filter((name) => name.endsWith("-beta4"));
+const fixtures = fs
+  .readdirSync(FIXTURES)
+  .filter((name) => name.endsWith("-beta4") || name.endsWith("-beta6"));
 
-describe("beta.4 project fixtures", () => {
+describe("committed project fixtures (beta.4 & beta.6)", () => {
   it("has fixtures", () => {
-    assert.ok(fixtures.length >= 2);
+    assert.ok(fixtures.length >= 3);
   });
 
   for (const name of fixtures) {
@@ -69,6 +72,12 @@ describe("beta.4 project fixtures", () => {
     });
   }
 
+  it("checkProjectStructure passes with zero errors on fastapi-api-beta6", () => {
+    const checkReport = checkProjectStructure(copyFixture("fastapi-api-beta6"));
+    assert.equal(checkReport.ok, true);
+    assert.equal(checkReport.summary.errors, 0);
+  });
+
   it("add works on the Node fixture", () => {
     const dir = copyFixture("vite-react-beta4");
     const plan = planAddRecipes(dir, ["zustand"]);
@@ -83,5 +92,14 @@ describe("beta.4 project fixtures", () => {
     const plan = planAddRecipes(dir, ["docker-go"]);
     assert.deepEqual(plan.blockers, []);
     assert.ok(plan.changes.some((change) => change.path === "Dockerfile"));
+  });
+
+  it("add works on the Python fixture", () => {
+    const dir = copyFixture("fastapi-api-beta6");
+    const plan = planAddRecipes(dir, ["docker-python"]);
+    assert.deepEqual(plan.blockers, []);
+    assert.ok(plan.changes.some((change) => change.path === "Dockerfile"));
+    applyAddPlan(plan);
+    assert.ok(fs.existsSync(path.join(dir, "Dockerfile")));
   });
 });

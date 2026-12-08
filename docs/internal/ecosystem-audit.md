@@ -1,3 +1,5 @@
+> **[ARCHIVED / Historical]** Pre-`1.0.0-beta.6` snapshot written prior to full Python matrix parity and the Discovery removal pivot. See `docs/internal/BRD.md`, `docs/internal/SPEC.md`, and `AGENTS.md` for the current design.
+
 # Ecosystem coverage and consistency audit
 
 Snapshot of the current catalog (`node` + `go`) and the representative

@@ -2,6 +2,27 @@
 
 All notable changes. During the beta, contract-affecting changes are listed under **Breaking** (see `docs/stability.md`).
 
+## 1.0.0-beta.6 (unreleased)
+
+### Breaking
+
+- **Removed Project Discovery subsystem:** deleted `zealakit discovery` commands, `--discover` flags on `create`/`info`, `zealakit.discovery` programmatic API, MCP `recommend` tool, `schema/discovery-response.schema.json`, `docs/discovery-json-api.md`, and `ZealakitApiError`.
+- **`INFO_SCHEMA_VERSION` bumped from `4` to `5`:** removed Discovery fields (`projectTypes`, `capabilities`, `discovery`) from `zealakit info --json`.
+- **`zealakit.project.check()` signature change:** now executes the deterministic structural compliance engine returning `ProjectCheckReport` (`schemaVersion: 1`, `summary`, `diagnostics`, `appliedFixes?`). Legacy check rows remain available via `zealakit.project.doctor()`.
+- **`zealakit [info|create|...]` `--json` error envelope:** invalid usage and validation errors in `--json` mode emit `{ ok: false, error: { code, messages } }` on stdout with empty stderr.
+
+### Added
+
+- **Structural & Agent-Compliance Engine (`zealakit check`, MCP `check`, `schema/check.schema.json`):** verifies directory/file layout, `.agents/skills/*`, `.cursor -> .agents` symlink, recipe `agent-entry` markers in `AGENTS.md`/`CLAUDE.md`, manifest/dependency/script alignment across Node/Go/Python, and `.env` vs `.env.example` parity, with dirty-git-guarded `--fix` and `--strict`.
+- **Consumer Coding-Agent Skill (`skills/zealakit/SKILL.md`, `skills/zealakit/reference.md`) & `zealakit skill install`:** ships an installable consumer skill guiding agents through inspect → plan --json → create/add → check --json → remediate.
+- **Python matrix, pack, fixture & CI parity:** Python templates (`fastapi-api`, `python-worker`) and recipes validated in matrix tests, `tests/fixtures/projects/fastapi-api-beta6`, external consumer tests, `test:pack`, and CI Python + `uv` workflow jobs.
+
+### Fixed
+
+- **Security & isolation:** gated `create`, `add`, and `outdated` external GitHub recipe network fetches/extractions strictly behind `--trust-external` or interactive confirmation; hardened tar/zip archive path checks; scoped manifest adapters and toolchain detectors per `Registry` / `createZealakit()` instance; filtered `withDefaultRecipes` by ecosystem; prevented untrusted `./zealakit.config.json` from enabling silent `install: true`.
+- **Python TOML & cross-ecosystem hardening:** replaced regex-based `pyproject.toml` editing with a zero-dependency state-machine scanner preserving comments/CRLF; implemented `goManifestAdapter.planMerges()` and strict Go validation; hardened `monitor/server.ts` CSRF/CSP, npm name validation, bounded registry cache, per-manifest SemVer targets, and bulk rollback for both `package.json` and recipe `.ts` files.
+- **Test hermeticity & packaging:** isolated `HOME` / `XDG_CONFIG_HOME` across CLI-spawning tests, excluded sourcemaps (`!dist/**/*.map`) from the published tarball, pinned Python Dockerfile `uv` tags, and pinned GitHub Actions to commit SHAs.
+
 ## 1.0.0-beta.4 (unreleased)
 
 ### Added
@@ -20,7 +41,7 @@ All notable changes. During the beta, contract-affecting changes are listed unde
 
 ### Changed
 
-- The kit repository uses **Oxlint + Oxfmt** instead of Biome (`pnpm check`, `pnpm lint:fix`, `pnpm fmt`). Generated projects are unchanged; the `biome` recipe still ships Biome.
+- The kit repository uses **Oxlint + Oxfmt** instead of Biome (`pnpm check`, `pnpm lint:fix`, `pnpm format`). Generated projects are unchanged; the `biome` recipe still ships Biome.
 - `@zealakit/core` is split into `.`, `./ecosystem` and `./internal`; core no longer prompts, colors output or exits.
 - `-y` now documents "non-interactive, refuses a non-empty target"; `--force` overwrites.
 

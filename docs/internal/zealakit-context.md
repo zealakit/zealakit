@@ -1,3 +1,5 @@
+> **[ARCHIVED / Historical]** Historical snapshot captured at `1.0.0-beta.4` before the AI-Agent-First Compliance Engine pivot (`1.0.0-beta.6`). See `AGENTS.md`, `docs/internal/BRD.md`, and `docs/internal/SPEC.md` for current architecture.
+
 # Zealakit — Source Context (dùng để dán vào ChatGPT)
 
 > **Snapshot:** repo `zealakit` v1.0.0-beta.4 · pnpm monorepo · Node.js >= 22.12 · TypeScript ESM strict.

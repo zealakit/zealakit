@@ -4,12 +4,13 @@ Manual, repeatable process for publishing `zealakit` to npm.
 
 ## 1. Prepare
 
-1. Bump `version` in `package.json` (semver; prerelease ids are supported).
-2. Update README and release notes (or CHANGELOG if one is added) for user-visible changes.
+1. Bump `version` in `package.json` (semver; prerelease ids such as `beta` are supported).
+2. Update `CHANGELOG.md`, `README*.md`, and reference docs under `docs/` for user-visible changes.
 3. Confirm the supported runtime requirements:
    - Node.js 22.12+ for the CLI
    - Nuxt template: Node.js 22.22+
    - Go templates: Go 1.22+
+   - Python templates: Python 3.11+ and `uv`
 4. Run `pnpm install --frozen-lockfile` and commit the lockfile if dependencies changed.
 
 ## 2. Validate
@@ -17,29 +18,31 @@ Manual, repeatable process for publishing `zealakit` to npm.
 ```bash
 pnpm check
 pnpm typecheck
+pnpm build
+pnpm check:exports
+pnpm check:skills
+pnpm docs:check
 pnpm test
-pnpm test:unit
-pnpm test:scaffold
+pnpm test:go --require-toolchain
+pnpm test:python --require-toolchain
 pnpm test:pack
 pnpm test:integration
-pnpm test:go
 ```
 
-`test:go` skips cleanly when the Go toolchain is unavailable. `test:pack` and
-`test:integration` install the packed tarball outside the workspace.
+`test:go` and `test:python` skip cleanly locally unless `--require-toolchain` is passed. `test:pack` and `test:integration` install the packed tarball outside the workspace.
 
 ## 3. Inspect the artifact
 
 ```bash
 pnpm pack --pack-destination /tmp/zealakit-release
-tar -tvzf /tmp/zealakit-release/zealakit-*.tgz | head
+tar -tzf /tmp/zealakit-release/zealakit-*.tgz | head
 ```
 
 Check:
 
-- `dist/index.js` exists and is executable.
-- `README.md`, `LICENSE`, `templates/`, and `recipes/` are present.
-- `apps/`, `packages/`, `tests/`, `scripts/`, `monitor/` are absent.
+- `dist/index.js` exists and is executable; `dist/api.js` and `dist/types/` are present.
+- `README.md`, `README_VI.md`, `README_CN.md`, `LICENSE`, `templates/`, `recipes/`, `schema/`, and `skills/` are present.
+- `apps/`, `packages/`, `tests/`, `scripts/`, `monitor/`, and `*.map` are absent.
 - No `.cursor` symlinks or `node_modules` are packed.
 - `package.json` `bin` points at `./dist/index.js`.
 - No runtime dependency points at `workspace:*`.
@@ -64,9 +67,7 @@ pnpm release --dry-run     # full validation + npm publish dry run
 pnpm release               # asks for confirmation; publishes and tags
 ```
 
-The release script refuses dirty worktrees, already-used versions, and missing
-npm authentication. It runs the validation suite unless `--skip-tests` is
-explicitly passed.
+The release script refuses dirty worktrees, already-used versions, and missing npm authentication. It runs the validation suite unless `--skip-tests` is explicitly passed.
 
 After publishing:
 
