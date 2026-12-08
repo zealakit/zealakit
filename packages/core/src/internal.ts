@@ -79,6 +79,7 @@ export {
   getStepInitialValue,
   getStepOptions,
   type PromptStep,
+  shouldRunStep,
   STEPS_BY_SCOPE,
 } from "./prompts/steps.js";
 export {

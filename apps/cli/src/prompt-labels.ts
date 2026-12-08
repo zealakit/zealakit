@@ -30,7 +30,7 @@ export function recipeOptionHint(recipe: RecipeConfig): string {
   if (recipe.hint) {
     parts.push(recipe.hint);
   }
-  if (recipe.dependsOn && recipe.dependsOn.length > 0) {
+  if (recipe.dependsOn && recipe.dependsOn.length > 0 && recipe.dependsOn.length <= 3) {
     parts.push(`needs ${recipe.dependsOn.join(", ")}`);
   }
   return parts.join(" · ");

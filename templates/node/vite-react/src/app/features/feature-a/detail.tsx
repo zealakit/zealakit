@@ -1,19 +1,12 @@
-import { useFeatureAShell } from "./hooks/use-feature-a-shell-context";
+import { Link, useParams } from "react-router";
 
 const FeatureADetail = () => {
-  const { detail, can } = useFeatureAShell();
+  const { id } = useParams<{ id: string }>();
 
   return (
     <div>
-      <h1>Feature A detail {detail.entityId ? `#${detail.entityId}` : ""}</h1>
-      {can("update") ? (
-        <button type="button" onClick={() => detail.toUpdate()}>
-          Edit
-        </button>
-      ) : null}
-      <button type="button" onClick={() => detail.close()}>
-        Back
-      </button>
+      <h1>Feature A detail {id ? `#${id}` : ""}</h1>
+      <Link to="..">Back to list</Link>
     </div>
   );
 };

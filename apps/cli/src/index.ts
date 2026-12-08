@@ -23,7 +23,6 @@ import { registerMcpCommand } from "./mcp.js";
 import type { CliOptions } from "./options.js";
 import { registerOutdatedCommand } from "./outdated.js";
 import { failDiagnostic } from "./output.js";
-import { registerPresetCommands } from "./preset-commands.js";
 import { registerRecipeCommands } from "./recipe-commands.js";
 import { registerSkillCommands } from "./skill-commands.js";
 
@@ -47,7 +46,7 @@ attachCreateOptions(
 )
   .option(
     "--json",
-    "Machine-readable output: non-interactive (needs -y, -w, --preset or --dry-run) and print one JSON result on stdout",
+    "Machine-readable output: non-interactive (needs -y, -w, or --dry-run) and print one JSON result on stdout",
   )
   .action(async (projectName: string | undefined, options: CliOptions) => {
     await runCreateAction(projectName, options);
@@ -118,7 +117,6 @@ program
     },
   );
 
-registerPresetCommands(program);
 registerCheckCommand(program);
 registerSkillCommands(program);
 registerAddCommand(program);

@@ -113,8 +113,8 @@ export async function runStackCreate(
     );
   }
   if (!projectName) return usage("--stack needs a project name.");
-  if (options.template || options.preset) {
-    return usage("--stack cannot be combined with --template or --preset.");
+  if (options.template) {
+    return usage("--stack cannot be combined with --template.");
   }
   if (!options.yes && !options.dryRun) {
     return usage("--stack is non-interactive: pass -y to create, or --dry-run to preview.");

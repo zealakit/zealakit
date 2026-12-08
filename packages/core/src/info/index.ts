@@ -39,6 +39,7 @@ export {
   type InfoResponse,
   type InfoSchemaVersion,
   type MetadataQueryResult,
+  type MultiselectPromptStepMetadata,
   type NormalizeInfoFilterResult,
   type PromptStepMetadata,
   type RecipeCategoryMetadata,

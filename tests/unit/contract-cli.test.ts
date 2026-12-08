@@ -36,8 +36,6 @@ const COMMANDS: Array<[string, string[]]> = [
   ["mcp", ["mcp"]],
   ["recipe", ["recipe"]],
   ["recipe-init", ["recipe", "init"]],
-  ["preset", ["preset"]],
-  ["preset-save", ["preset", "save"]],
   ["skill", ["skill"]],
   ["skill-install", ["skill", "install"]],
 ];

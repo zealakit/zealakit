@@ -1,0 +1,1 @@
+- **Zealakit Disclosure:** [.agents/skills/zealakit-disclosure/SKILL.md](.agents/skills/zealakit-disclosure/SKILL.md) — headless `Collapsible` and `Accordion` primitives with inner-wrapper styling rules

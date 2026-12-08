@@ -30,6 +30,9 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
 
 - Existing project: read `zealakit.json` first; inspect drift with MCP `check` / `outdated` or `zealakit check --json`.
 - New project: call MCP `list_templates` and `list_recipes` (or `zealakit info --json`) to discover valid IDs, `supportedScopes`, `uiFrameworks`, `conflicts`, and `dependsOn`.
+- **Optional `@zealakit/*` ecosystem (`category: "zealakit"`):** All `zealakit-*` recipes are strictly opt-in (`default: false`).
+  - **Tier 1 (`promptGroup: "zealakit-headless"`, `headless: true`):** Pre-packaged **`zealakit-headless-kit`** (`Zealakit Headless (primitives · icons: lucide)`, bundling `@zealakit/ui-engine`, framework-specific Lucide icons, and all 8 general client headless UI primitives: `overlay`, `notice`, `omniselect`, `disclosure`, `treeview`, `pattern-input`, `chrono`, `datagrid`), offered inside `Select UI kit:` with `No UI kit` as the default. Selecting a `headless: true` UI kit reveals a conditional `Select CSS / styling:` prompt (`tailwindcss`, `unocss`, `sass`, or `No CSS library` default).
+  - **Tier 2 (agent/CLI `-w` / `add`):** All 13 individual recipes remain available for granular opt-in—the 8 individual headless primitives + `zealakit-ui-engine` when only specific primitives are needed, plus specialized feature & dev-tool recipes (`zealakit-quill`, `zealakit-pdf`, `zealakit-media`, and `zealakit-css-doctor` which is also offered in the optional `Dev Tools` multiselect alongside `storybook` with empty default `[]`)—surfaced via `zealakit info --json --category zealakit` / MCP `list_recipes`. Consider them only when project requirements genuinely match, and never add any `zealakit-*` recipe without explicit user confirmation.
 
 ## 2. Plan (Mandatory Dry-Run)
 

@@ -38,6 +38,9 @@
     "exclusive": {
       "type": "boolean"
     },
+    "headless": {
+      "type": "boolean"
+    },
     "dependsOn": {
       "type": "array",
       "items": {

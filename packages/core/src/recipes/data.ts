@@ -405,6 +405,7 @@ export function parseRecipeData(
       supportedScopes: scopes === "all" ? "all" : (scopes as Scope[]),
       ...(uiFrameworks ? { uiFrameworks: uiFrameworks as UiFramework[] } : {}),
       exclusive: json.exclusive === true,
+      ...(json.headless === true ? { headless: true } : {}),
       ...(dependsOn ? { dependsOn } : {}),
       ...(requiresAnyOf ? { requiresAnyOf } : {}),
       path: options.dir,

@@ -27,6 +27,31 @@ import { planPackageMerges } from "./package-plan.js";
 
 const STRICT_SEMVER_RE = /^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 
+const PNPM_ALLOW_BUILDS = [
+  '"@parcel/watcher": true',
+  '"@prisma/engines": true',
+  '"@swc/core": true',
+  '"@tailwindcss/oxide": true',
+  "esbuild: true",
+  "prisma: true",
+  "sharp: true",
+];
+
+function ensurePnpmWorkspaceConfig(targetDir: string, config: ScaffoldConfig): void {
+  const file = path.join(targetDir, "pnpm-workspace.yaml");
+  if (fs.existsSync(file)) return;
+  const lines = ["allowBuilds:", ...PNPM_ALLOW_BUILDS.map((entry) => `  ${entry}`)];
+  if (config.recipeIds.includes("zealakit-chrono")) {
+    lines.push(
+      "",
+      "peerDependencyRules:",
+      "  allowedVersions:",
+      '    "@zealakit/ui-engine": "1.0.0-beta.2"',
+    );
+  }
+  fs.writeFileSync(file, `${lines.join("\n")}\n`, "utf-8");
+}
+
 export const nodeManifestAdapter: ManifestAdapter = {
   planMerges(config: ScaffoldConfig): PackagePlan {
     return planPackageMerges(config);
@@ -42,7 +67,7 @@ export const nodeManifestAdapter: ManifestAdapter = {
   },
   async postGenerate(
     targetDir: string,
-    _config: ScaffoldConfig,
+    config: ScaffoldConfig,
     options: PostGenerateOptions,
   ): Promise<PostGenerateResult> {
     const pm = options.packageManager;
@@ -80,6 +105,9 @@ export const nodeManifestAdapter: ManifestAdapter = {
           };
         }
       }
+    }
+    if (pm === "pnpm") {
+      ensurePnpmWorkspaceConfig(targetDir, config);
     }
     if (!options.install) {
       return { install: "skipped" };

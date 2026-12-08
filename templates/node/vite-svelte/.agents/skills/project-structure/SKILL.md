@@ -71,8 +71,7 @@ src/
 ├── layouts/                # App chrome shared by many routes
 │   ├── console-layout/index.svelte
 │   └── entry-layout/index.svelte
-├── components/             # App-wide shared UI
-│   └── feature-shell/index.svelte
+├── components/             # App-wide shared UI & UI primitives (`ui/`)
 ├── lib/                    # Non-UI kernel ($lib)
 │   ├── apis/               # Remote API functions + models
 │   ├── constants/          # ROUTES, APIS, LOCALES, STORAGE
@@ -114,13 +113,10 @@ features/<feature>/
 - Feature screens are default-exported Svelte components (implicit default
   export from `.svelte`).
 
-## Layouts and shells
+## Layouts
 
 - `layouts/<name>-layout/index.svelte` = app chrome around multiple routes.
   Layouts render their child content slot/snippet only—no data fetching, form submit, or business logic.
-- `components/feature-shell/` is optional shared list/detail chrome. Feature
-  screens wrap their content with it; create one only when multiple features
-  genuinely share the chrome.
 
 ## State and logic
 
@@ -139,12 +135,11 @@ Keep shared reactive modules in `.svelte.ts` files outside components (inspect e
 1. Does it map to a URL? → thin file in `src/routes/`, screen in `features/`.
 2. Used by one feature only? → `features/<feature>/components/`.
 3. Wraps many routes (sidebar/header)? → `layouts/<name>-layout/`.
-4. Shared shell for list/detail? → `components/feature-shell/` (optional).
-5. Reused across the app? → `components/<shared-widget>/`.
-6. UI primitive? → `components/ui/`.
-7. API/config/pure logic? → `lib/`.
-8. Global UI state/session? → `stores/`.
-9. Translation copy? → `assets/locales/`.
+4. Reused across the app? → `components/<shared-widget>/`.
+5. UI primitive? → `components/ui/`.
+6. API/config/pure logic? → `lib/`.
+7. Global UI state/session? → `stores/`.
+8. Translation copy? → `assets/locales/`.
 
 ## Anti-patterns
 

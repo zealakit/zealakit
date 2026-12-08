@@ -1,0 +1,1 @@
+- **Zealakit Notice:** [.agents/skills/zealakit-notice/SKILL.md](.agents/skills/zealakit-notice/SKILL.md) — headless `Toast`, `Alert`, and `Banner` decoupled from `@zealakit/overlay`

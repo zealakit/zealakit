@@ -1,4 +1,4 @@
-import { cancel, confirm, intro, outro, select, text } from "@clack/prompts";
+import { cancel, confirm, intro, multiselect, outro, select, text } from "@clack/prompts";
 import {
   DEFAULT_TEMPLATE_ID,
   getAllTemplateIds,
@@ -9,6 +9,7 @@ import {
   type PromptStep,
   resolveRecipeDependencies,
   type ScaffoldConfig,
+  shouldRunStep,
   STEPS_BY_SCOPE,
   type TemplateConfig,
   withDefaultRecipes,
@@ -31,15 +32,12 @@ async function ask<T>(prompt: Promise<T>): Promise<Exclude<T, symbol> | null> {
   return unwrapPrompt(await prompt) as Exclude<T, symbol> | null;
 }
 
-/** Returns the chosen recipe id, `undefined` for none / skipped, or `null` on cancel. */
-async function runStep(
-  step: PromptStep,
-  template: TemplateConfig,
-): Promise<string | undefined | null> {
+/** Returns chosen recipe ids, `[]` for none/skipped, or `null` on cancel. */
+async function runStep(step: PromptStep, template: TemplateConfig): Promise<string[] | null> {
   const options = getStepOptions(step, template);
   const [first] = options;
   if (!first) {
-    return undefined;
+    return [];
   }
 
   if (step.notice) {
@@ -48,7 +46,27 @@ async function runStep(
 
   if (step.kind === "confirm") {
     const accepted = await ask(confirm({ message: step.message, initialValue: false }));
-    return accepted === null ? null : accepted ? first.id : undefined;
+    return accepted === null ? null : accepted ? [first.id] : [];
+  }
+
+  if (step.kind === "multiselect") {
+    const picked = await ask(
+      multiselect<string>({
+        message: step.message,
+        options: options.map((recipe) => {
+          const hint = recipeOptionHint(recipe);
+          const entry: { value: string; label: string; hint?: string } = {
+            value: recipe.id,
+            label: recipe.name,
+          };
+          if (hint) entry.hint = hint;
+          return entry;
+        }),
+        initialValues: [],
+        required: false,
+      }),
+    );
+    return picked === null ? null : picked;
   }
 
   const initialValue = getStepInitialValue(step, options) ?? NONE;
@@ -70,7 +88,7 @@ async function runStep(
       initialValue,
     }),
   );
-  return choice === null ? null : choice === NONE ? undefined : choice;
+  return choice === null ? null : choice === NONE ? [] : [choice];
 }
 
 async function promptRecipes(template: TemplateConfig): Promise<string[] | null> {
@@ -85,13 +103,14 @@ async function promptRecipes(template: TemplateConfig): Promise<string[] | null>
 
   const recipeIds: string[] = [];
   for (const step of STEPS_BY_SCOPE[template.scope]) {
-    const recipeId = await runStep(step, template);
-    if (recipeId === null) {
+    if (!shouldRunStep(step, recipeIds)) {
+      continue;
+    }
+    const pickedIds = await runStep(step, template);
+    if (pickedIds === null) {
       return null;
     }
-    if (recipeId) {
-      recipeIds.push(recipeId);
-    }
+    recipeIds.push(...pickedIds);
   }
   return recipeIds;
 }

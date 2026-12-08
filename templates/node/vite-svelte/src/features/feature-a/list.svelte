@@ -1,5 +1,4 @@
 <script lang="ts">
-  import FeatureShell from "@/components/feature-shell/index.svelte";
   import { ROUTES } from "@/configs/routes";
   import type { FeatureAItem } from "./types";
   import { useFeatureAFilter } from "./composables/use-feature-a-filter.svelte";
@@ -21,7 +20,12 @@
   }
 </script>
 
-<FeatureShell title="Feature A" description="A feature module rendered by a thin route file.">
+<section class="page">
+  <header>
+    <h1>Feature A</h1>
+    <p>A feature module rendered by a thin route file.</p>
+  </header>
+
   <label class="field" for="feature-a-search">Search</label>
   <input
     id="feature-a-search"
@@ -42,4 +46,4 @@
   {:else}
     <p>No items match “{filter.query}”.</p>
   {/if}
-</FeatureShell>
+</section>

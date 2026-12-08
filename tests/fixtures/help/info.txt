@@ -19,14 +19,22 @@ Options:
                                 client-shared-pieces, hookform-zod,
                                 vee-validate-zod, kyjs, axios, tanstack-query,
                                 antd, mui, shadcn-ui, nuxt-ui, shadcn-vue,
-                                storybook, vitest, docker, docs, better-auth,
-                                nest-auth, github-actions, type-orm, mikro-orm,
-                                drizzle-orm, prisma, sqlalchemy, alembic,
-                                postgres-python, docker-python, docs-python,
+                                tailwindcss, unocss, sass, storybook, vitest,
+                                docker, docs, better-auth, nest-auth,
+                                github-actions, type-orm, mikro-orm,
+                                drizzle-orm, prisma, zealakit-headless-kit,
+                                zealakit-ui-engine, zealakit-overlay,
+                                zealakit-notice, zealakit-omniselect,
+                                zealakit-disclosure, zealakit-treeview,
+                                zealakit-pattern-input, zealakit-chrono,
+                                zealakit-datagrid, zealakit-css-doctor,
+                                zealakit-media, zealakit-pdf, zealakit-quill,
+                                sqlalchemy, alembic, postgres-python,
+                                docker-python, docs-python,
                                 github-actions-python, postgres, mysql, mongodb,
                                 docker-go, docs-go, github-actions-go, goose,
                                 sqlc, redis
   --category <category>         Filter by recipe category: linter, state, ui,
-                                form, fetcher, orm, infrastructure, utils,
-                                testing, documentation, auth, ci
+                                css, form, fetcher, orm, infrastructure, utils,
+                                testing, documentation, auth, ci, zealakit
   -h, --help                    display help for command

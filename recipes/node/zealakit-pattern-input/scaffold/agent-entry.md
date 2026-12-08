@@ -1,0 +1,1 @@
+- **Zealakit Pattern Input:** [.agents/skills/zealakit-pattern-input/SKILL.md](.agents/skills/zealakit-pattern-input/SKILL.md) — headless `NumberInput`, `MaskedInput`, and `InputOTP` primitives

@@ -88,7 +88,7 @@ export type CheckProjectOptions = {
   installCommand?: string;
 };
 
-const FORBIDDEN_META_PATHS = ["overlays", "shared", "scaffold", "pnpm-workspace.yaml"] as const;
+const FORBIDDEN_META_PATHS = ["overlays", "shared", "scaffold"] as const;
 const DOCS_RECIPES = new Set(["docs", "docs-go", "docs-python"]);
 const SKILL_ENTRY_RE = /^\.agents\/skills\/([^/]+)\/SKILL\.md$/;
 

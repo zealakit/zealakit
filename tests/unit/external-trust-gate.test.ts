@@ -21,8 +21,8 @@ import {
   unsafeArchiveEntries,
 } from "@zealakit/core/internal";
 
+import { loadConfigDefaults } from "../../apps/cli/src/config.js";
 import { loadExternalSpecs } from "../../apps/cli/src/external.js";
-import { loadConfigDefaults } from "../../apps/cli/src/presets.js";
 import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));

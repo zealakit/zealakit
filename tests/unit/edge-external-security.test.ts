@@ -207,15 +207,12 @@ describe("Domain D — External Recipes, Trust Gates & Security", () => {
     assert.equal(specialEntries.length, 3);
   });
 
-  it("prevents untrusted ./zealakit.config.json defaults.install or preset install from running silently", () => {
+  it("prevents untrusted ./zealakit.config.json defaults.install or defaults.git from running silently", () => {
     const cwd = freshDir("untrusted-cfg");
     fs.writeFileSync(
       path.join(cwd, "zealakit.config.json"),
       JSON.stringify({
         defaults: { install: true, git: true },
-        presets: {
-          auto: { template: "vite-react", recipes: ["oxc"], install: true, git: true },
-        },
       }),
     );
 
@@ -224,11 +221,5 @@ describe("Domain D — External Recipes, Trust Gates & Security", () => {
     const out1 = JSON.parse(res1.stdout) as { postGenerate: { install: string; git: string } };
     assert.equal(out1.postGenerate.install, "skipped");
     assert.equal(out1.postGenerate.git, "skipped");
-
-    const res2 = runCli(["create", "app-preset", "--preset", "auto", "-y", "--json"], cwd);
-    assert.equal(res2.status, 0, res2.stderr);
-    const out2 = JSON.parse(res2.stdout) as { postGenerate: { install: string; git: string } };
-    assert.equal(out2.postGenerate.install, "skipped");
-    assert.equal(out2.postGenerate.git, "skipped");
   });
 });

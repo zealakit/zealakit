@@ -129,7 +129,6 @@ describe("Domain E — Agent Support: check/doctor, CLI --json & MCP", () => {
       { args: ["create", "--json"] },
       { args: ["create", "app", "-t", "vite-react", "--json"], cwd: dir },
       { args: ["create", "app", "--stack", "web=vite-react", "-t", "hono", "-y", "--json"] },
-      { args: ["preset", "list", "--json"], cwd: dir },
       { args: ["recipe", "validate", "./missing-recipe", "--json"] },
       { args: ["info", "--scope", "desktop", "--json"] },
       { args: ["doctor", "--json", "--cwd", dir] },

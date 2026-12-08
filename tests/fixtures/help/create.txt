@@ -17,9 +17,16 @@ Options:
                              nanostores, client-shared-pieces, hookform-zod,
                              vee-validate-zod, kyjs, axios, tanstack-query,
                              antd, mui, shadcn-ui, nuxt-ui, shadcn-vue,
-                             storybook, vitest, docker, docs, better-auth,
-                             nest-auth, github-actions, type-orm, mikro-orm,
-                             drizzle-orm, prisma, sqlalchemy, alembic,
+                             tailwindcss, unocss, sass, storybook, vitest,
+                             docker, docs, better-auth, nest-auth,
+                             github-actions, type-orm, mikro-orm, drizzle-orm,
+                             prisma, zealakit-headless-kit, zealakit-ui-engine,
+                             zealakit-overlay, zealakit-notice,
+                             zealakit-omniselect, zealakit-disclosure,
+                             zealakit-treeview, zealakit-pattern-input,
+                             zealakit-chrono, zealakit-datagrid,
+                             zealakit-css-doctor, zealakit-media, zealakit-pdf,
+                             zealakit-quill, sqlalchemy, alembic,
                              postgres-python, docker-python, docs-python,
                              github-actions-python, postgres, mysql, mongodb,
                              docker-go, docs-go, github-actions-go, goose, sqlc,
@@ -37,19 +44,15 @@ Options:
   --git                      Run git init and make an initial commit
   --no-git                   Do not initialize a git repository
   --no-manifest              Do not write zealakit.json into the project
-  --config <file>            Config file with `defaults` and `presets` (highest
-                             precedence over project/user config)
+  --config <file>            Config file with `defaults` (highest precedence
+                             over project/user config)
   --stack <members>          Create a workspace of several apps, e.g.
                              web=next,api=hono (recipes: -w web:mui,api:prisma)
   --mode <mode>              Multi-app topology for --stack: monorepo (default)
                              or polyrepo
   --trust-external           Apply external (path or github:) recipes without
                              asking; required with -y or --json
-  --preset <name>            Apply a saved preset (see `zealakit preset list`);
-                             flags override it
-  --save-preset <name>       Save the chosen template and recipes as a user
-                             preset
   --json                     Machine-readable output: non-interactive (needs -y,
-                             -w, --preset or --dry-run) and print one JSON
-                             result on stdout
+                             -w, or --dry-run) and print one JSON result on
+                             stdout
   -h, --help                 display help for command

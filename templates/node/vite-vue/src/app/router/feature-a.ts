@@ -4,7 +4,6 @@ import { CONSTANTS } from "@/lib/constants";
 export const featureARoutes: RouteRecordRaw[] = [
   {
     path: CONSTANTS.ROUTES.FEATURE_A.BASE,
-    component: () => import("@/app/features/feature-a/shell.vue"),
     children: [
       {
         path: "",

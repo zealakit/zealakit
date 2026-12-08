@@ -59,17 +59,16 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 
 ## CLI `--json` Commands
 
-| Command                                 | Typical Flags                                                                                                     | Purpose                                                             |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `zealakit info --json`                  | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`                                | Full template/recipe metadata snapshot                              |
-| `zealakit create <name> --json`         | `-t`, `-w`, `-y`, `--preset`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`) |
-| `zealakit add <recipes...> --json`      | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external`                           | Plan or apply recipes to an existing project                        |
-| `zealakit check [dir] --json`           | `--strict`, `--fix`, `--force`, `--app`, `--trust-external`                                                       | Offline compliance audit with `StructureDiagnostic[]`               |
-| `zealakit doctor --json`                | `--cwd`, `--min-go-version`, `--trust-external`                                                                   | Node/Go/Python toolchain + project checks                           |
-| `zealakit outdated --json`              | `--cwd`, `--trust-external`                                                                                       | Compare project ranges against installed kit                        |
-| `zealakit recipe validate <dir> --json` |                                                                                                                   | Validate `recipe.json` and stage against compatible templates       |
-| `zealakit preset list --json`           |                                                                                                                   | List user + project presets                                         |
-| `zealakit skill install --json`         | `--dir`, `--force`                                                                                                | Install this skill into `.agents/skills/zealakit/`                  |
+| Command                                 | Typical Flags                                                                                         | Purpose                                                                                                |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `zealakit info --json`                  | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`                    | Full template/recipe metadata snapshot (use `--category zealakit` for optional `@zealakit/*` packages) |
+| `zealakit create <name> --json`         | `-t`, `-w`, `-y`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`)                                    |
+| `zealakit add <recipes...> --json`      | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external`               | Plan or apply recipes to an existing project                                                           |
+| `zealakit check [dir] --json`           | `--strict`, `--fix`, `--force`, `--app`, `--trust-external`                                           | Offline compliance audit with `StructureDiagnostic[]`                                                  |
+| `zealakit doctor --json`                | `--cwd`, `--min-go-version`, `--trust-external`                                                       | Node/Go/Python toolchain + project checks                                                              |
+| `zealakit outdated --json`              | `--cwd`, `--trust-external`                                                                           | Compare project ranges against installed kit                                                           |
+| `zealakit recipe validate <dir> --json` |                                                                                                       | Validate `recipe.json` and stage against compatible templates                                          |
+| `zealakit skill install --json`         | `--dir`, `--force`                                                                                    | Install this skill into `.agents/skills/zealakit/`                                                     |
 
 ## Exit Codes & Error Envelope
 

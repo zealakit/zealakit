@@ -11,7 +11,7 @@ const LINT_CONFIG = ".oxlintrc.json";
 const FORMAT_CONFIG = ".oxfmtrc.json";
 
 /** Recipes that bring Tailwind classes; Oxfmt sorts them when one is present. */
-const TAILWIND_RECIPES = new Set(["shadcn-ui", "shadcn-vue", "nuxt-ui"]);
+const TAILWIND_RECIPES = new Set(["shadcn-ui", "shadcn-vue", "nuxt-ui", "tailwindcss"]);
 
 /**
  * Render JSON the way Oxfmt does for these small config files: objects stay

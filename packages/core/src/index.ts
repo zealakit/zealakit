@@ -32,16 +32,6 @@ export type {
 export type { AddPlan, ApplyAddResult, FileChange } from "./project/add.js";
 export type { ProjectTopology, ProjectTopologySibling } from "./project-manifest.js";
 export type { StackMemberPlan, StackMemberSpec, StackMode, StackPlan } from "./project/stack.js";
-export type {
-  ProjectTopology,
-  ProjectTopologySibling,
-} from "./project-manifest.js";
-export type {
-  StackMemberPlan,
-  StackMemberSpec,
-  StackMode,
-  StackPlan,
-} from "./project/stack.js";
 export {
   type AppliedStructureFix,
   type CheckCategory,

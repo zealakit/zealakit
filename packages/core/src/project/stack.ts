@@ -288,7 +288,24 @@ function writeRootFiles(plan: StackPlan, stageDir: string): void {
   };
   write("package.json", rootPackageJson(plan));
   if (plan.packageManager === "pnpm") {
-    write("pnpm-workspace.yaml", `packages:\n  - apps/*\n  - packages/*\n`);
+    write(
+      "pnpm-workspace.yaml",
+      [
+        "packages:",
+        "  - apps/*",
+        "  - packages/*",
+        "",
+        "allowBuilds:",
+        '  "@parcel/watcher": true',
+        '  "@prisma/engines": true',
+        '  "@swc/core": true',
+        '  "@tailwindcss/oxide": true',
+        "  esbuild: true",
+        "  prisma: true",
+        "  sharp: true",
+        "",
+      ].join("\n"),
+    );
   }
   const apps = plan.members
     .map((member) => `- \`${member.dir}\` — ${member.spec.templateId}`)

@@ -1,0 +1,1 @@
+- **Zealakit TreeView:** [.agents/skills/zealakit-treeview/SKILL.md](.agents/skills/zealakit-treeview/SKILL.md) — headless tree primitive and required `[data-slot="tree-item-row"]` DOM/CSS contract

@@ -1,0 +1,1 @@
+- **Zealakit UI Engine:** [.agents/skills/zealakit-ui-engine/SKILL.md](.agents/skills/zealakit-ui-engine/SKILL.md) — shared page-wide runtime (`layers`, `focus`, `position`, `floating`, `presence`, `drag`, `clipboard`)

@@ -1,7 +1,6 @@
 import type { RouteRecordRaw } from "vue-router";
 import { CONSTANTS } from "@/lib/constants";
 
-/** Feature B mirrors Feature A routes but skips FeatureShell / shell.vue. */
 export const featureBRoutes: RouteRecordRaw[] = [
   {
     path: CONSTANTS.ROUTES.FEATURE_B.BASE,

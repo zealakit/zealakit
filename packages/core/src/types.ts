@@ -1,7 +1,13 @@
-import type { EcosystemId, RecipeCategory, Scope, UiFramework } from "./constants.js";
+import type {
+  EcosystemId,
+  RecipeCategory,
+  RecipePromptGroup,
+  Scope,
+  UiFramework,
+} from "./constants.js";
 import type { PackageManager } from "./package-manager.js";
 
-export type { EcosystemId, RecipeCategory, Scope, UiFramework };
+export type { EcosystemId, RecipeCategory, RecipePromptGroup, Scope, UiFramework };
 
 export type StructureRuleSet = {
   requiredFiles?: string[];
@@ -131,6 +137,10 @@ export type RecipeConfig = {
   exclusive?: boolean;
   /** Always applied for matching template scopes (not shown in prompts) */
   default?: boolean;
+  /** True for unstyled/headless UI kits that lack built-in CSS and trigger an optional CSS prompt. */
+  headless?: boolean;
+  /** Optional prompt group tagging recipes surfaced in interactive create wizards. */
+  promptGroup?: RecipePromptGroup;
   /**
    * Other recipe ids that must be applied with this one (transitive).
    * Missing / circular dependencies fail before any files are written.

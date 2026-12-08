@@ -1,0 +1,1 @@
+- **Zealakit Omniselect:** [.agents/skills/zealakit-omniselect/SKILL.md](.agents/skills/zealakit-omniselect/SKILL.md) — separate `./native` (`NativeSelect`) and `./select` (`Select`) entrypoints

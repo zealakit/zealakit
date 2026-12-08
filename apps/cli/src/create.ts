@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { confirm, text } from "@clack/prompts";
+import { confirm } from "@clack/prompts";
 import {
   buildScaffoldPlan,
   DEFAULT_TEMPLATE_ID,
@@ -27,6 +27,7 @@ import type { Command } from "commander";
 import pc from "picocolors";
 
 import { parsePackageManagerOption, parseRecipeList, unwrapPrompt } from "./cli-helpers.js";
+import { loadConfigDefaults } from "./config.js";
 import {
   describeExternalNetworkSpecs,
   describeExternals,
@@ -44,7 +45,6 @@ import {
   printWarning,
 } from "./output.js";
 import { type GitResult, initGitRepository } from "./post-generate.js";
-import { getPreset, loadConfigDefaults, savePreset, validatePreset } from "./presets.js";
 import { formatScaffoldPreview } from "./preview.js";
 import { runInteractivePrompts } from "./prompts.js";
 import { runStackCreate } from "./stack.js";
@@ -82,7 +82,7 @@ export async function resolveScaffoldConfig(
   }
 
   const recipesFlag = options.with?.trim();
-  if (projectName && (recipesFlag || options.yes || options.dryRun || options.preset)) {
+  if (projectName && (recipesFlag || options.yes || options.dryRun)) {
     return {
       interactive: false,
       config: {
@@ -181,32 +181,25 @@ function usageError(reason: string, resolution: string, json = false): never {
 function assertJsonUsage(projectName: string | undefined, options: CliOptions): void {
   if (
     !projectName ||
-    !(
-      options.yes ||
-      options.with ||
-      options.preset ||
-      options.dryRun ||
-      options.stack !== undefined
-    )
+    !(options.yes || options.with || options.dryRun || options.stack !== undefined)
   ) {
     usageError(
-      "Flag --json is non-interactive: it needs a project name plus -y, -w, --preset, --dry-run, or --stack.",
+      "Flag --json is non-interactive: it needs a project name plus -y, -w, --dry-run, or --stack.",
       "Run: zealakit create <project-name> -t <template> -w <recipes> --json",
       true,
     );
   }
 }
 
-/** Fold a saved preset under explicit flags (flags win). */
-function applyPreset(base: CliOptions): CliOptions {
+/** Fold config `defaults` under explicit flags (flags win). */
+function applyConfigDefaults(base: CliOptions): CliOptions {
   const json = base.json === true;
-  // Config `defaults` sit below presets and explicit flags. Never trust project CWD install/git silently.
-  let options = base;
+  // Never trust project CWD install/git silently.
   try {
     const defaults = loadConfigDefaults(process.cwd(), process.env, base.config, {
       allowCwdInstall: false,
     });
-    options = {
+    return {
       ...base,
       pm: base.pm ?? defaults.packageManager,
       install: base.install ?? defaults.install,
@@ -218,41 +211,6 @@ function applyPreset(base: CliOptions): CliOptions {
     else printValidationErrors([message]);
     process.exit(ExitCode.VALIDATION);
   }
-  if (!options.preset) return options;
-  let entry: ReturnType<typeof getPreset>;
-  try {
-    entry = getPreset(options.preset, process.cwd(), process.env, options.config);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (json) emitJsonError("validation", [message]);
-    else printValidationErrors([message]);
-    process.exit(ExitCode.VALIDATION);
-  }
-  if (!entry) {
-    usageError(
-      `Preset '${options.preset}' was not found.`,
-      "Run `zealakit preset list` to see available presets.",
-      json,
-    );
-  }
-  const errors = validatePreset(entry.name, entry.preset);
-  if (errors.length > 0) {
-    if (json) emitJsonError("validation", errors);
-    else printValidationErrors(errors);
-    process.exit(ExitCode.VALIDATION);
-  }
-  const preset = entry.preset;
-  const untrustedProjectPreset = entry.source === "project" && !options.config;
-  const presetInstall = untrustedProjectPreset ? undefined : preset.install;
-  const presetGit = untrustedProjectPreset ? undefined : preset.git;
-  return {
-    ...options,
-    template: options.template ?? preset.template,
-    with: options.with ?? preset.recipes?.join(","),
-    pm: options.pm ?? preset.packageManager,
-    install: options.install ?? presetInstall,
-    git: options.git ?? presetGit,
-  };
 }
 
 async function askYesNo(message: string, initialValue = true): Promise<boolean> {
@@ -272,8 +230,6 @@ type CreateResult =
       plan: ScaffoldPlan;
       targetDir: string;
       post: PostGenerateSummary;
-      /** The user answered prompts (so offering to save a preset makes sense). */
-      interactive: boolean;
     };
 
 function failed(code: ExitCode, messages: string[]): CreateResult {
@@ -429,7 +385,6 @@ async function runCreate(
 
   return {
     kind: "created",
-    interactive: resolved.interactive,
     plan,
     targetDir,
     post: {
@@ -451,9 +406,9 @@ export async function runCreateAction(
     assertJsonUsage(projectName, rawOptions);
   }
 
-  if (rawOptions.stack !== undefined && (rawOptions.template || rawOptions.preset)) {
+  if (rawOptions.stack !== undefined && rawOptions.template) {
     usageError(
-      "Flag --stack cannot be combined with -t/--template or --preset.",
+      "Flag --stack cannot be combined with -t/--template.",
       "Pass template ids inside --stack (for example --stack web=vite-react,api=hono).",
       json,
     );
@@ -466,9 +421,9 @@ export async function runCreateAction(
     );
   }
 
-  const presetOptions = applyPreset(rawOptions);
+  const defaultedOptions = applyConfigDefaults(rawOptions);
   // JSON mode never prompts: a non-empty target is refused unless --force.
-  const options: CliOptions = json ? { ...presetOptions, yes: true } : presetOptions;
+  const options: CliOptions = json ? { ...defaultedOptions, yes: true } : defaultedOptions;
 
   if (rawOptions.stack !== undefined) {
     await runStackCreate(projectName, options);
@@ -512,38 +467,6 @@ export async function runCreateAction(
     }
     case "created": {
       const { plan, targetDir, post } = result;
-      let presetName = options.savePreset;
-      if (!presetName && result.interactive && !json && !options.yes && process.stdin.isTTY) {
-        // Off by default: only an explicit "yes" and a name saves anything.
-        const wants = await confirm({
-          message: "Save these choices as a preset?",
-          initialValue: false,
-        });
-        if (wants === true) {
-          const name = await text({
-            message: "Preset name:",
-            validate: (value) =>
-              value && /^[a-z0-9][a-z0-9._-]*$/i.test(value)
-                ? undefined
-                : "Use letters, digits, '.', '_' or '-'.",
-          });
-          if (typeof name === "string") presetName = name;
-        }
-      }
-      if (presetName) {
-        try {
-          savePreset(presetName, {
-            template: plan.config.templateId,
-            recipes: plan.selectedIds,
-            packageManager: post.packageManager,
-          });
-          post.warnings.push(`Saved preset '${presetName}'.`);
-        } catch (error) {
-          post.warnings.push(
-            `Could not save preset: ${error instanceof Error ? error.message : String(error)}`,
-          );
-        }
-      }
       if (json) {
         emitJson({
           ok: true,
@@ -601,7 +524,7 @@ export function attachCreateOptions(command: Command): Command {
     .option("--no-manifest", "Do not write zealakit.json into the project")
     .option(
       "--config <file>",
-      "Config file with `defaults` and `presets` (highest precedence over project/user config)",
+      "Config file with `defaults` (highest precedence over project/user config)",
     )
     .option(
       "--stack <members>",
@@ -611,10 +534,5 @@ export function attachCreateOptions(command: Command): Command {
     .option(
       "--trust-external",
       "Apply external (path or github:) recipes without asking; required with -y or --json",
-    )
-    .option(
-      "--preset <name>",
-      "Apply a saved preset (see `zealakit preset list`); flags override it",
-    )
-    .option("--save-preset <name>", "Save the chosen template and recipes as a user preset");
+    );
 }

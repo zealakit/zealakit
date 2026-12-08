@@ -1,5 +1,11 @@
 import type { IncompatibilityCode } from "../compat.js";
-import type { EcosystemId, RecipeCategory, Scope, UiFramework } from "../constants.js";
+import type {
+  EcosystemId,
+  RecipeCategory,
+  RecipePromptGroup,
+  Scope,
+  UiFramework,
+} from "../constants.js";
 
 /**
  * Public metadata contract for `zealakit info` / `getInfo()`.
@@ -85,6 +91,8 @@ export type SelectPromptStepMetadata = {
   /** Preselected recipe id; `null` = "none" */
   initialValue: string | null;
   options: string[];
+  /** Conditional trigger evaluated against earlier prompt selections (e.g. `"headless-ui"`). */
+  when?: "headless-ui";
   notice?: string;
 };
 
@@ -96,7 +104,19 @@ export type ConfirmPromptStepMetadata = {
   notice?: string;
 };
 
-export type PromptStepMetadata = SelectPromptStepMetadata | ConfirmPromptStepMetadata;
+export type MultiselectPromptStepMetadata = {
+  kind: "multiselect";
+  promptGroup: RecipePromptGroup;
+  message: string;
+  initialValues: string[];
+  options: string[];
+  notice?: string;
+};
+
+export type PromptStepMetadata =
+  | SelectPromptStepMetadata
+  | ConfirmPromptStepMetadata
+  | MultiselectPromptStepMetadata;
 
 export type TemplateMetadata = {
   id: string;
@@ -135,6 +155,8 @@ export type RecipeMetadata = {
   categories: RecipeCategory[];
   exclusive: boolean;
   default: boolean;
+  headless: boolean;
+  promptGroup: RecipePromptGroup | null;
   dependsOn: string[];
   supportedScopes: Scope[] | "all";
   /** `null` = framework-agnostic. */

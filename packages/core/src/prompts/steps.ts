@@ -1,6 +1,12 @@
 import { getCompatibleRecipes, isRecipeCompatible } from "../compat.js";
-import { getRecipe } from "../registry/index.js";
-import type { RecipeCategory, RecipeConfig, Scope, TemplateConfig } from "../types.js";
+import { getAllRecipes, getRecipe } from "../registry/index.js";
+import type {
+  RecipeCategory,
+  RecipeConfig,
+  RecipePromptGroup,
+  Scope,
+  TemplateConfig,
+} from "../types.js";
 
 /**
  * Interactive `zealakit create` flow, per template scope.
@@ -9,13 +15,19 @@ import type { RecipeCategory, RecipeConfig, Scope, TemplateConfig } from "../typ
  * external UIs), not terminal formatting — the CLI only renders the labels.
  */
 
-/** Pick at most one exclusive recipe of `category` (or none). */
+export type PromptStepCondition = "headless-ui";
+
+/** Pick at most one exclusive recipe of `category` (or none), plus optional `extraRecipeIds`. */
 export type SelectStep = {
   kind: "select";
   category: RecipeCategory;
   message: string;
   noneLabel: string;
   initialValue?: string;
+  /** Additional compatible recipes offered alongside `category` (e.g. `zealakit-headless-kit` in `ui`). */
+  extraRecipeIds?: string[];
+  /** When set, only ask this step if previously selected recipes satisfy the condition. */
+  when?: PromptStepCondition;
   /** Extra dim note printed above the prompt (e.g. hybrid ORM caveat) */
   notice?: string;
 };
@@ -28,7 +40,15 @@ export type ConfirmStep = {
   notice?: string;
 };
 
-export type PromptStep = SelectStep | ConfirmStep;
+/** Multi-select zero or more non-exclusive recipes in a `promptGroup`. */
+export type MultiselectStep = {
+  kind: "multiselect";
+  promptGroup: RecipePromptGroup;
+  message: string;
+  notice?: string;
+};
+
+export type PromptStep = SelectStep | ConfirmStep | MultiselectStep;
 
 const LINTER_STEP: SelectStep = {
   kind: "select",
@@ -87,7 +107,7 @@ const CI_STEP: SelectStep = {
   noneLabel: "No CI workflow",
 };
 
-const CLIENT_CORE_STEPS: PromptStep[] = [
+const CLIENT_APP_STEPS: PromptStep[] = [
   {
     kind: "select",
     category: "state",
@@ -111,24 +131,35 @@ const CLIENT_CORE_STEPS: PromptStep[] = [
     category: "ui",
     message: "Select UI kit:",
     noneLabel: "No UI kit",
+    extraRecipeIds: ["zealakit-headless-kit"],
   },
-  LINTER_STEP,
-  ...DOCS_STEPS,
   {
-    kind: "confirm",
-    recipeId: "storybook",
-    message: "Add Storybook (component docs / UI testing)?",
+    kind: "select",
+    category: "css",
+    message: "Select CSS / styling:",
+    noneLabel: "No CSS library",
+    when: "headless-ui",
   },
 ];
 
-const CLIENT_STEPS: PromptStep[] = [...CLIENT_CORE_STEPS, CI_STEP];
+const CLIENT_TOOLING_STEPS: PromptStep[] = [
+  LINTER_STEP,
+  ...DOCS_STEPS,
+  {
+    kind: "multiselect",
+    promptGroup: "dev-tools",
+    message: "Select dev tools (optional — Enter for none):",
+  },
+];
 
-/** Hybrid = client stack + optional ORM (with caveat). ORM sits before linter. */
+const CLIENT_STEPS: PromptStep[] = [...CLIENT_APP_STEPS, ...CLIENT_TOOLING_STEPS, CI_STEP];
+
+/** Hybrid = client stack + optional ORM (with caveat). ORM sits before tooling. */
 const HYBRID_STEPS: PromptStep[] = [
-  ...CLIENT_CORE_STEPS.slice(0, 4),
+  ...CLIENT_APP_STEPS,
   ORM_STEP_HYBRID,
   AUTH_STEP,
-  ...CLIENT_CORE_STEPS.slice(4),
+  ...CLIENT_TOOLING_STEPS,
   CI_STEP,
 ];
 
@@ -154,7 +185,39 @@ export function getStepOptions(step: PromptStep, template: TemplateConfig): Reci
     const recipe = getRecipe(step.recipeId);
     return recipe && isRecipeCompatible(recipe, template) ? [recipe] : [];
   }
-  return getCompatibleRecipes(template, step.category).filter((recipe) => recipe.exclusive);
+  if (step.kind === "multiselect") {
+    return getAllRecipes().filter(
+      (recipe) =>
+        !recipe.exclusive &&
+        !recipe.default &&
+        recipe.promptGroup === step.promptGroup &&
+        isRecipeCompatible(recipe, template),
+    );
+  }
+  const options = getCompatibleRecipes(template, step.category).filter(
+    (recipe) => recipe.exclusive,
+  );
+  if (!step.extraRecipeIds || step.extraRecipeIds.length === 0) {
+    return options;
+  }
+  const seen = new Set(options.map((recipe) => recipe.id));
+  for (const id of step.extraRecipeIds) {
+    if (seen.has(id)) continue;
+    const recipe = getRecipe(id);
+    if (recipe && isRecipeCompatible(recipe, template)) {
+      seen.add(id);
+      options.push(recipe);
+    }
+  }
+  return options;
+}
+
+/** Whether a conditional step should be shown given earlier selections in the wizard. */
+export function shouldRunStep(step: PromptStep, selectedRecipeIds: readonly string[]): boolean {
+  if (step.kind === "select" && step.when === "headless-ui") {
+    return selectedRecipeIds.some((id) => getRecipe(id)?.headless === true);
+  }
+  return true;
 }
 
 /** `initialValue` when it is one of the offered options, otherwise `undefined` (= none). */

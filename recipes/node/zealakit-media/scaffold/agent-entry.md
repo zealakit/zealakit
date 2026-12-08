@@ -1,0 +1,1 @@
+- **Zealakit Media:** [.agents/skills/zealakit-media/SKILL.md](.agents/skills/zealakit-media/SKILL.md) — Rust/Wasm headless image, video, and audio pipelines (`.`, `./tools`, `./worker`)

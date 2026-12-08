@@ -15,8 +15,6 @@ Commands:
                                    ecosystems, categories
   doctor [options]                 Check Zealakit runtime and optional Go
                                    toolchain availability
-  preset                           Manage saved create presets (user-level plus
-                                   ./zealakit.config.json)
   check [options] [dir]            Verify project structure, agent skills,
                                    dependencies, and env against zealakit.json
   skill                            Manage the bundled Zealakit coding-agent

@@ -3,6 +3,7 @@ export const RECIPE_CATEGORIES = [
   "linter",
   "state",
   "ui",
+  "css",
   "form",
   "fetcher",
   "orm",
@@ -12,6 +13,7 @@ export const RECIPE_CATEGORIES = [
   "documentation",
   "auth",
   "ci",
+  "zealakit",
 ] as const;
 
 export type RecipeCategory = (typeof RECIPE_CATEGORIES)[number];

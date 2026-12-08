@@ -12,7 +12,7 @@ import {
 } from "@zealakit/core/internal";
 import pc from "picocolors";
 
-import { userConfigDir } from "./presets.js";
+import { userConfigDir } from "./config.js";
 
 export type ExternalLoad = { recipes: RecipeConfig[]; errors: string[] };
 

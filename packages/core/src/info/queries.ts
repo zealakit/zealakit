@@ -160,6 +160,19 @@ function promptStepsMetadata(
           noneLabel: step.noneLabel,
           initialValue: getStepInitialValue(step, options) ?? null,
           options: options.map((recipe) => recipe.id),
+          ...(step.when ? { when: step.when } : {}),
+          ...(step.notice ? { notice: step.notice } : {}),
+        },
+      ];
+    }
+    if (step.kind === "multiselect") {
+      return [
+        {
+          kind: "multiselect",
+          promptGroup: step.promptGroup,
+          message: step.message,
+          initialValues: [],
+          options: options.map((recipe) => recipe.id),
           ...(step.notice ? { notice: step.notice } : {}),
         },
       ];
@@ -243,6 +256,8 @@ function buildRecipeMetadata(recipe: RecipeConfig, state: SelectionState): Recip
     categories,
     exclusive: recipe.exclusive ?? false,
     default: recipe.default ?? false,
+    headless: recipe.headless ?? false,
+    promptGroup: recipe.promptGroup ?? null,
     dependsOn: [...(recipe.dependsOn ?? [])],
     supportedScopes: recipe.supportedScopes === "all" ? "all" : [...recipe.supportedScopes],
     uiFrameworks: recipe.uiFrameworks ? [...recipe.uiFrameworks] : null,

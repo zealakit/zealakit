@@ -45,7 +45,7 @@ This repo is a pnpm monorepo. The published npm package remains **`zealakit`**
 (root); workspace packages are private and bundled into `dist/`.
 
 ```text
-apps/cli/                         # CLI entry (create, check, add, doctor, outdated, skill, mcp, preset, recipe, info)
+apps/cli/                         # CLI entry (create, check, add, doctor, outdated, skill, mcp, recipe, info)
 apps/api/                         # Programmatic API surface (published as zealakit/api)
 apps/mcp/                         # Local MCP server over stdio JSON-RPC (8 tools)
 monitor/                          # Local dependency monitor dashboard (pnpm monitor)

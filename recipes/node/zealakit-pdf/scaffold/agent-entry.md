@@ -1,0 +1,1 @@
+- **Zealakit PDF:** [.agents/skills/zealakit-pdf/SKILL.md](.agents/skills/zealakit-pdf/SKILL.md) — Rust/Wasm PDF core + strictly view-only UI adapters (use `zealakit-quill` for rich-text PDF editing)
