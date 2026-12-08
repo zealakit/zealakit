@@ -128,5 +128,12 @@ describe("npm:publish:* script helpers", () => {
     );
     assert.ok(PUBLISH_TARGETS.some((t) => t.id === "cli"));
     assert.match(formatHelp(), /pnpm npm:publish:check/);
+
+    const cliTarget = PUBLISH_TARGETS.find((t) => t.id === "cli")!;
+    const isForbidden = (entry: string) =>
+      cliTarget.forbiddenTarballPatterns.some((pattern) => pattern.test(entry));
+    assert.equal(isForbidden("package/templates/go/gin-api/.env.example"), false);
+    assert.equal(isForbidden("package/.env"), true);
+    assert.equal(isForbidden("package/templates/go/gin-api/.env.local"), true);
   });
 });

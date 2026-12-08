@@ -95,7 +95,7 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       /(^|\/)README_DEV\.md$/,
       /(^|\/)node_modules\//,
       /(^|\/)\.npmrc$/,
-      /(^|\/)\.env(?:\.|$)/,
+      /(^|\/)\.env(?:\.(?!example$|sample$|template$).+)?$/,
       /(^|\/)pnpm-lock\.yaml$/,
       /(^|\/)\.tsbuildinfo$/,
     ],
@@ -275,7 +275,11 @@ export function resolvePublishTargets(options: PublishOptions): readonly Publish
         label: `Custom target (${relativeDir})`,
         dir: relativeDir,
         requiredTarballEntries: ["package/package.json"],
-        forbiddenTarballPatterns: [/(^|\/)node_modules\//, /(^|\/)\.npmrc$/, /(^|\/)\.env(?:\.|$)/],
+        forbiddenTarballPatterns: [
+          /(^|\/)node_modules\//,
+          /(^|\/)\.npmrc$/,
+          /(^|\/)\.env(?:\.(?!example$|sample$|template$).+)?$/,
+        ],
       },
     ];
   }
