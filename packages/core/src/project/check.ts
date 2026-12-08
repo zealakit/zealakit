@@ -744,49 +744,76 @@ function analyzeDependencies(
           }
         }
       } else {
-        const haveProd = new Set(
-          actualDeps.filter((d) => d.field === "dependencies").map((d) => d.package),
-        );
-        const haveDev = new Set(
-          actualDeps.filter((d) => d.field === "devDependencies").map((d) => d.package),
-        );
-        const haveAny = new Set([...haveProd, ...haveDev]);
-
-        for (const [pkg, range] of Object.entries(planned.dependencies)) {
-          if (!haveAny.has(pkg)) {
-            diagnostics.push({
-              code: "DEP_PACKAGE_MISSING",
-              category: "dependencies",
-              severity: "warn",
-              rule: "declared-dependency-present",
-              path: manifestRel,
-              message: `Declared dependency '${pkg}' (${range}) is missing from '${manifestRel}'.`,
-              fixHint: `Add '${pkg}' (${range}) to '${manifestRel}' or run \`zealakit add\`.`,
-              autoFixable: false,
-            });
-          }
-        }
-        for (const [pkg, range] of Object.entries(planned.devDependencies)) {
-          if (!haveAny.has(pkg)) {
-            diagnostics.push({
-              code: "DEP_PACKAGE_MISSING",
-              category: "dependencies",
-              severity: "warn",
-              rule: "declared-dev-dependency-present",
-              path: manifestRel,
-              message: `Declared devDependency '${pkg}' (${range}) is missing from '${manifestRel}'.`,
-              fixHint: `Add '${pkg}' (${range}) to '${manifestRel}' or run \`zealakit add\`.`,
-              autoFixable: false,
-            });
-          }
-        }
-
+        let rawPkg: unknown;
         try {
-          const rawPkg: unknown = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+          rawPkg = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+        } catch {
+          diagnostics.push({
+            code: "DEP_MANIFEST_INVALID",
+            category: "dependencies",
+            severity: "error",
+            rule: "ecosystem-manifest-valid",
+            path: manifestRel,
+            message: `Ecosystem manifest '${manifestRel}' is not valid JSON.`,
+            fixHint: `Fix syntax errors in '${manifestRel}'.`,
+            autoFixable: false,
+          });
+          rawPkg = undefined;
+        }
+
+        if (
+          rawPkg !== undefined &&
+          (typeof rawPkg !== "object" || rawPkg === null || Array.isArray(rawPkg))
+        ) {
+          diagnostics.push({
+            code: "DEP_MANIFEST_INVALID",
+            category: "dependencies",
+            severity: "error",
+            rule: "ecosystem-manifest-valid",
+            path: manifestRel,
+            message: `Ecosystem manifest '${manifestRel}' must contain a JSON object.`,
+            fixHint: `Fix '${manifestRel}' so its root value is a valid JSON object.`,
+            autoFixable: false,
+          });
+        } else if (rawPkg !== undefined) {
+          const haveProd = new Set(
+            actualDeps.filter((d) => d.field === "dependencies").map((d) => d.package),
+          );
+          const haveDev = new Set(
+            actualDeps.filter((d) => d.field === "devDependencies").map((d) => d.package),
+          );
+          const haveAny = new Set([...haveProd, ...haveDev]);
+
+          for (const [pkg, range] of Object.entries(planned.dependencies)) {
+            if (!haveAny.has(pkg)) {
+              diagnostics.push({
+                code: "DEP_PACKAGE_MISSING",
+                category: "dependencies",
+                severity: "warn",
+                rule: "declared-dependency-present",
+                path: manifestRel,
+                message: `Declared dependency '${pkg}' (${range}) is missing from '${manifestRel}'.`,
+                fixHint: `Add '${pkg}' (${range}) to '${manifestRel}' or run \`zealakit add\`.`,
+                autoFixable: false,
+              });
+            }
+          }
+          for (const [pkg, range] of Object.entries(planned.devDependencies)) {
+            if (!haveAny.has(pkg)) {
+              diagnostics.push({
+                code: "DEP_PACKAGE_MISSING",
+                category: "dependencies",
+                severity: "warn",
+                rule: "declared-dev-dependency-present",
+                path: manifestRel,
+                message: `Declared devDependency '${pkg}' (${range}) is missing from '${manifestRel}'.`,
+                fixHint: `Add '${pkg}' (${range}) to '${manifestRel}' or run \`zealakit add\`.`,
+                autoFixable: false,
+              });
+            }
+          }
+
           const scripts =
-            typeof rawPkg === "object" &&
-            rawPkg !== null &&
-            !Array.isArray(rawPkg) &&
             typeof (rawPkg as Record<string, unknown>).scripts === "object" &&
             (rawPkg as Record<string, unknown>).scripts !== null &&
             !Array.isArray((rawPkg as Record<string, unknown>).scripts)
@@ -806,8 +833,6 @@ function analyzeDependencies(
               });
             }
           }
-        } catch {
-          // Malformed package.json is handled cleanly without crashing.
         }
       }
     } catch {

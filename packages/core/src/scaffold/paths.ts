@@ -134,6 +134,84 @@ export function assertStagingRealPath(stagingRoot: string, absolutePath: string)
   }
 }
 
+const MAX_SYMLINK_HOPS = 40;
+
+/**
+ * Walk every existing path segment from `rootDir` down to `targetPath` and
+ * follow chained symlinks (including dangling targets) to ensure nothing
+ * escapes `rootDir`.
+ */
+export function assertPathSegmentsSafe(
+  rootDir: string,
+  targetPath: string,
+  options: { refuseLeafSymlink?: boolean; label?: string } = {},
+): void {
+  const resolvedRoot = path.resolve(rootDir);
+  const resolvedTarget = path.resolve(resolvedRoot, targetPath);
+  const label = options.label ?? targetPath;
+  if (!isPathInsideRoot(resolvedRoot, resolvedTarget)) {
+    throw new Error(`Path '${label}' resolves outside '${resolvedRoot}'.`);
+  }
+
+  const realRoot = fs.realpathSync(resolvedRoot);
+  const rel = path.relative(resolvedRoot, resolvedTarget);
+  if (rel === "") return;
+
+  const segments = rel.split(path.sep);
+  let cur = resolvedRoot;
+  for (let i = 0; i < segments.length; i += 1) {
+    cur = path.join(cur, segments[i] as string);
+    let stat: fs.Stats;
+    try {
+      stat = fs.lstatSync(cur);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+      throw error;
+    }
+
+    if (stat.isSymbolicLink()) {
+      if (i === segments.length - 1 && options.refuseLeafSymlink) {
+        throw new Error(`Refusing to write through symbolic link '${label}'.`);
+      }
+      let linkCur = cur;
+      let hops = 0;
+      while (true) {
+        hops += 1;
+        if (hops > MAX_SYMLINK_HOPS) {
+          throw new Error(`Symbolic link loop detected while resolving '${label}'.`);
+        }
+        const rawLinkTarget = fs.readlinkSync(linkCur);
+        const realParent = fs.realpathSync(path.dirname(linkCur));
+        const nextPath = path.isAbsolute(rawLinkTarget)
+          ? rawLinkTarget
+          : path.resolve(realParent, rawLinkTarget);
+        const insideLogicalRoot =
+          path.isAbsolute(rawLinkTarget) && isPathInsideRoot(resolvedRoot, nextPath);
+        if (!isPathInsideRoot(realRoot, nextPath) && !insideLogicalRoot) {
+          throw new Error(
+            `Refusing to write through symbolic link '${label}' pointing outside '${resolvedRoot}'.`,
+          );
+        }
+        let nextStat: fs.Stats;
+        try {
+          nextStat = fs.lstatSync(nextPath);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+          throw error;
+        }
+        if (nextStat.isSymbolicLink()) {
+          linkCur = nextPath;
+          continue;
+        }
+        assertStagingRealPath(resolvedRoot, nextPath);
+        break;
+      }
+    } else if (i === segments.length - 1) {
+      assertStagingRealPath(resolvedRoot, cur);
+    }
+  }
+}
+
 /**
  * Reject symbolic links in the staged tree that point outside the staging root.
  *

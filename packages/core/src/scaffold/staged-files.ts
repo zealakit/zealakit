@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { assertStagingRealPath, resolveStagingPath } from "./paths.js";
+import { assertPathSegmentsSafe, assertStagingRealPath, resolveStagingPath } from "./paths.js";
 
 /**
  * Safely write a generated file inside `targetDir`.
- * Verifies the deepest existing ancestor before `mkdirSync`, confirms the
- * created parent real path, and refuses to write through symlinks.
+ * Verifies every existing path segment (including chained/dangling symlinks)
+ * before `mkdirSync`, confirms the created parent real path, and refuses to
+ * write through symlinks.
  */
 export function writeStagedFile(
   targetDir: string,
@@ -15,15 +16,8 @@ export function writeStagedFile(
 ): void {
   const target = resolveStagingPath(targetDir, relativePath);
   const parent = path.dirname(target);
-  const resolvedRoot = path.resolve(targetDir);
 
-  let ancestor = parent;
-  while (!fs.existsSync(ancestor) && ancestor !== resolvedRoot) {
-    const up = path.dirname(ancestor);
-    if (up === ancestor) break;
-    ancestor = up;
-  }
-  assertStagingRealPath(targetDir, ancestor);
+  assertPathSegmentsSafe(targetDir, target, { refuseLeafSymlink: true, label: relativePath });
   fs.mkdirSync(parent, { recursive: true });
   assertStagingRealPath(targetDir, parent);
 

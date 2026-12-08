@@ -14,7 +14,7 @@ import { getRecipeAgentEntry, insertAgentEntry } from "../scaffold/agent-docs.js
 import { stagePlan } from "../scaffold/index.js";
 import { walkFiles } from "../scaffold/inventory.js";
 import { getManifestAdapter } from "../scaffold/manifest.js";
-import { assertStagingRealPath, isPathInsideRoot, KIT_VERSION } from "../scaffold/paths.js";
+import { assertPathSegmentsSafe, isPathInsideRoot, KIT_VERSION } from "../scaffold/paths.js";
 import { buildScaffoldPlan, planIsReady } from "../scaffold/plan.js";
 import type { EcosystemId, ScaffoldConfig } from "../types.js";
 import { unifiedDiff } from "./diff.js";
@@ -64,6 +64,15 @@ export function inferProjectName(projectDir: string, ecosystem: EcosystemId): st
       const module = /^module\s+(\S+)/m.exec(goMod)?.[1];
       if (module)
         return module.startsWith("example.com/") ? module.slice("example.com/".length) : module;
+    } else if (ecosystem === "python") {
+      const pyproject = fs.readFileSync(path.join(projectDir, "pyproject.toml"), "utf-8");
+      const projectSection =
+        /^\s*\[\s*project\s*\][^\r\n]*\r?\n([\s\S]*?)(?=^\s*\[|(?![\s\S]))/m.exec(pyproject)?.[1];
+      const name = projectSection
+        ? /^\s*name\s*=\s*(?:"([^"]+)"|'([^']+)')/m.exec(projectSection)
+        : null;
+      const value = name?.[1] ?? name?.[2];
+      if (value) return value;
     } else {
       const pkg = JSON.parse(fs.readFileSync(path.join(projectDir, "package.json"), "utf-8")) as {
         name?: unknown;
@@ -383,40 +392,7 @@ function resolveInside(root: string, relative: string): string {
   if (!isPathInsideRoot(resolvedRoot, target)) {
     throw new Error(`Refusing to write outside the project: ${relative}`);
   }
-  const rel = path.relative(resolvedRoot, target);
-  if (rel !== "") {
-    let cur = resolvedRoot;
-    for (const segment of rel.split(path.sep)) {
-      cur = path.join(cur, segment);
-      let stat: fs.Stats;
-      try {
-        stat = fs.lstatSync(cur);
-      } catch {
-        break;
-      }
-      if (stat.isSymbolicLink()) {
-        if (cur === target) {
-          throw new Error(`Refusing to write through a symbolic link: ${relative}`);
-        }
-        const realRoot = fs.realpathSync(resolvedRoot);
-        const realParent = fs.realpathSync(path.dirname(cur));
-        const rawLinkTarget = fs.readlinkSync(cur);
-        const linkTarget = path.isAbsolute(rawLinkTarget)
-          ? rawLinkTarget
-          : path.resolve(realParent, rawLinkTarget);
-        const insideLogicalRoot =
-          path.isAbsolute(rawLinkTarget) && isPathInsideRoot(resolvedRoot, linkTarget);
-        if (!isPathInsideRoot(realRoot, linkTarget) && !insideLogicalRoot) {
-          throw new Error(`Refusing to write outside the project via symlink: ${relative}`);
-        }
-        if (fs.existsSync(cur)) {
-          assertStagingRealPath(resolvedRoot, cur);
-        }
-      } else if (cur === target) {
-        assertStagingRealPath(resolvedRoot, cur);
-      }
-    }
-  }
+  assertPathSegmentsSafe(resolvedRoot, target, { refuseLeafSymlink: true, label: relative });
   return target;
 }
 

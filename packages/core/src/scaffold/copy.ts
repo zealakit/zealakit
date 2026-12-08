@@ -6,6 +6,7 @@ import type { TemplateConfig } from "../types.js";
 import { shouldSkipTemplateName } from "./inventory.js";
 import {
   assertStagingRealPath,
+  assertStagingSymlinksSafe,
   getRecipeDir,
   getTemplateDir,
   RECIPE_META_DIRS,
@@ -69,11 +70,17 @@ export function copyRecipe(recipeId: string, templateId: string, targetDir: stri
     throw new Error(`Recipe files do not exist: ${recipeId}`);
   }
 
-  copyDirectory(recipeDir, targetDir, (src) => !isInsideRecipeMetaDir(recipeDir, src));
+  copyDirectory(
+    recipeDir,
+    targetDir,
+    (src) => shouldCopyTemplatePath(src) && !isInsideRecipeMetaDir(recipeDir, src),
+  );
+  assertStagingSymlinksSafe(targetDir);
 
   const sharedDir = path.join(recipeDir, RECIPE_SHARED_DIR);
   if (fs.existsSync(sharedDir)) {
-    copyDirectory(sharedDir, targetDir);
+    copyDirectory(sharedDir, targetDir, shouldCopyTemplatePath);
+    assertStagingSymlinksSafe(targetDir);
   }
 
   const overlay = resolveRecipeOverlay(recipeId, templateId);
@@ -83,8 +90,10 @@ export function copyRecipe(recipeId: string, templateId: string, targetDir: stri
     );
   }
   if (overlay.kind === "found") {
-    copyDirectory(overlay.path, targetDir);
+    copyDirectory(overlay.path, targetDir, shouldCopyTemplatePath);
+    assertStagingSymlinksSafe(targetDir);
   }
+  restorePackedDotfiles(targetDir);
 }
 
 /**

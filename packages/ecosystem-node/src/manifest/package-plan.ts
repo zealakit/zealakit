@@ -43,7 +43,7 @@ export function planPackageMerges(config: ScaffoldConfig): PackagePlan {
 
   for (const recipeId of config.recipeIds) {
     const recipe = getRecipe(recipeId);
-    if (recipe?.manifest.ecosystem !== "node") continue;
+    if (recipe?.manifest?.ecosystem !== "node") continue;
     const npm = recipe.manifest;
     mergeField("dependencies", conflicts, depOwners, dependencies, recipeId, npm.packages);
     mergeField(

@@ -85,26 +85,59 @@ export function resolveInsideRoot(root: string, relative: string): string {
     }
     throw error;
   }
-  // Follow symlinks for the deepest existing ancestor.
-  let probe = resolved;
-  while (!fs.existsSync(probe) && probe !== root) {
-    const parent = path.dirname(probe);
-    if (parent === probe) break;
-    probe = parent;
-  }
-  let realProbe: string;
-  try {
-    realProbe = fs.realpathSync(probe);
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === "ENOENT" || code === "ENOTDIR") {
-      throw new ToolError(`'${relative}' could not be resolved inside the MCP root.`);
+  // Walk segments top-down so dangling or live symlinks escaping realRoot are rejected.
+  if (rel !== "") {
+    let cur = root;
+    for (const segment of rel.split(path.sep)) {
+      cur = path.join(cur, segment);
+      let stat: fs.Stats;
+      try {
+        stat = fs.lstatSync(cur);
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === "ENOENT") break;
+        if (code === "ENOTDIR") {
+          throw new ToolError(`'${relative}' could not be resolved inside the MCP root.`);
+        }
+        throw error;
+      }
+      if (stat.isSymbolicLink()) {
+        let linkCur = cur;
+        let hops = 0;
+        while (true) {
+          hops += 1;
+          if (hops > 40) {
+            throw new ToolError(`'${relative}' contains a symbolic link loop.`);
+          }
+          const rawLinkTarget = fs.readlinkSync(linkCur);
+          const realParent = fs.realpathSync(path.dirname(linkCur));
+          const resolvedLink = path.isAbsolute(rawLinkTarget)
+            ? rawLinkTarget
+            : path.resolve(realParent, rawLinkTarget);
+          const insideLogicalRoot =
+            path.isAbsolute(rawLinkTarget) && !isRelativeEscape(path.relative(root, resolvedLink));
+          if (isRelativeEscape(path.relative(realRoot, resolvedLink)) && !insideLogicalRoot) {
+            throw new ToolError(`'${relative}' resolves outside the allowed root.`);
+          }
+          let nextStat: fs.Stats;
+          try {
+            nextStat = fs.lstatSync(resolvedLink);
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+            throw error;
+          }
+          if (nextStat.isSymbolicLink()) {
+            linkCur = resolvedLink;
+            continue;
+          }
+          const realTarget = fs.realpathSync(resolvedLink);
+          if (isRelativeEscape(path.relative(realRoot, realTarget))) {
+            throw new ToolError(`'${relative}' resolves outside the allowed root.`);
+          }
+          break;
+        }
+      }
     }
-    throw error;
-  }
-  const realRel = path.relative(realRoot, realProbe);
-  if (isRelativeEscape(realRel)) {
-    throw new ToolError(`'${relative}' resolves outside the allowed root.`);
   }
   return resolved;
 }

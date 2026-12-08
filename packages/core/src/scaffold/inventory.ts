@@ -134,7 +134,7 @@ export function listRecipeFiles(
     for (const [relative, absolutePath] of walkFiles(root, {
       skip: skipMeta ? (candidate) => skipMeta(candidate) : undefined,
     })) {
-      let targetRelative = mapRelative(relative);
+      let targetRelative = toScaffoldRelativePath(mapRelative(relative));
       // Fold recipe `src/` into template.srcDir (Nuxt → `app/`).
       if (template.srcDir && template.srcDir !== "src") {
         if (targetRelative === "src" || targetRelative.startsWith("src/")) {

@@ -46,11 +46,11 @@ type ConfigFile = { defaults: Record<string, unknown>; presets: Record<string, u
 
 function readConfigFile(file: string): ConfigFile {
   const empty: ConfigFile = { defaults: {}, presets: {} };
-  if (!fs.existsSync(file)) return empty;
   let raw: string;
   try {
     raw = fs.readFileSync(file, "utf-8");
   } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return empty;
     throw new Error(
       `Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error },
