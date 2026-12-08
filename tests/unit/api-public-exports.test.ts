@@ -50,6 +50,7 @@ describe("programmatic API public exports", () => {
       "DOCS_PROFILE_FILE",
       "DOCS_SKILL_DIR",
       "adaptRunCommand",
+      "appendEnvSection",
       "assertStagingRealPath",
       "buildDocsProfile",
       "copyDocsChecker",
@@ -64,12 +65,17 @@ describe("programmatic API public exports", () => {
       "getTemplate",
       "getTemplateDevCommand",
       "getTemplateOverlayId",
+      "getToolchainDetector",
       "installCommand",
       "registerRecipe",
       "registerTemplate",
+      "registerToolchainDetector",
+      "resolveExecutable",
       "resolveStagingPath",
+      "runProcess",
       "setManifestAdapter",
       "writeDocsProfile",
+      "writeStagedFile",
     ]);
   });
 });

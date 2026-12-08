@@ -5,10 +5,10 @@ import path from "node:path";
 import { ScaffoldValidationError } from "../diagnostics.js";
 import { fse } from "../fs-extra.js";
 import type { PackageManager } from "../package-manager.js";
-import { getTemplate, withDefaultRecipes } from "../registry/index.js";
+import { getTemplate } from "../registry/index.js";
 import { commitStagedDirectory } from "../scaffold/commit.js";
 import { stagePlan } from "../scaffold/index.js";
-import { KIT_VERSION } from "../scaffold/paths.js";
+import { isPathInsideRoot, KIT_VERSION } from "../scaffold/paths.js";
 import { buildScaffoldPlan, planIsReady, type ScaffoldPlan } from "../scaffold/plan.js";
 import { directoryHasFiles, nonEmptyTargetMessage } from "../validation/target-dir.js";
 
@@ -147,7 +147,7 @@ export function buildStackPlan(
       {
         projectName: `${projectName}-${spec.name}`,
         templateId: spec.templateId,
-        recipeIds: withDefaultRecipes(template.scope, spec.recipeIds),
+        recipeIds: spec.recipeIds,
         packageManager,
       },
       options.cwd,
@@ -296,7 +296,11 @@ export function executeStackPlan(
     commitStagedDirectory(stageDir, plan.targetDir);
     return plan.targetDir;
   } catch (error) {
-    fse.removeSync(stageDir);
+    try {
+      fse.removeSync(stageDir);
+    } catch {
+      // Best-effort cleanup so original error surfaces intact.
+    }
     throw error;
   }
 }
@@ -316,26 +320,55 @@ export function readStackManifest(dir: string): StackManifestParse | undefined {
     return undefined;
   }
   const data = json as Record<string, unknown> | null;
-  if (!data || typeof data !== "object" || data.schemaVersion !== STACK_MANIFEST_SCHEMA_VERSION) {
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data) ||
+    data.schemaVersion !== STACK_MANIFEST_SCHEMA_VERSION
+  ) {
     return undefined;
   }
+  const errors: string[] = [];
+  if (typeof data.kitVersion !== "string") {
+    errors.push(`${STACK_MANIFEST_FILE}: 'kitVersion' must be a string.`);
+  }
+  if (typeof data.createdAt !== "string") {
+    errors.push(`${STACK_MANIFEST_FILE}: 'createdAt' must be a string.`);
+  }
+  const rootObj = data.root as Record<string, unknown> | undefined;
+  const validRoot =
+    rootObj === undefined ||
+    (typeof rootObj === "object" &&
+      rootObj !== null &&
+      !Array.isArray(rootObj) &&
+      Array.isArray(rootObj.recipes) &&
+      rootObj.recipes.every((r) => typeof r === "string"));
+  if (!validRoot) {
+    errors.push(`${STACK_MANIFEST_FILE}: 'root' must be { recipes: string[] }.`);
+  }
   const stack = data.stack;
-  const valid =
+  const validStack =
     typeof stack === "object" &&
     stack !== null &&
+    !Array.isArray(stack) &&
     Object.values(stack).every((member) => {
+      if (typeof member !== "object" || member === null || Array.isArray(member)) return false;
       const m = member as Record<string, unknown>;
       return (
-        typeof m.dir === "string" && typeof m.template === "string" && Array.isArray(m.recipes)
+        typeof m.dir === "string" &&
+        typeof m.template === "string" &&
+        Array.isArray(m.recipes) &&
+        m.recipes.every((r) => typeof r === "string")
       );
     });
-  if (!valid)
-    return {
-      ok: false,
-      errors: [
-        `${STACK_MANIFEST_FILE}: 'stack' must map member names to { dir, template, recipes }.`,
-      ],
-    };
+  if (!validStack) {
+    errors.push(
+      `${STACK_MANIFEST_FILE}: 'stack' must map member names to { dir, template, recipes }.`,
+    );
+  }
+  if (errors.length > 0) {
+    return { ok: false, errors };
+  }
   return { ok: true, manifest: data as unknown as StackManifest };
 }
 
@@ -345,9 +378,9 @@ export function stackMemberDir(
   manifest: StackManifest,
   app: string,
 ): string | undefined {
+  if (!Object.hasOwn(manifest.stack, app)) return undefined;
   const member = manifest.stack[app];
   if (!member) return undefined;
   const dir = path.resolve(root, member.dir);
-  const rel = path.relative(path.resolve(root), dir);
-  return rel.startsWith("..") || path.isAbsolute(rel) ? undefined : dir;
+  return isPathInsideRoot(root, dir) ? dir : undefined;
 }

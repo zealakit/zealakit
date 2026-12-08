@@ -34,7 +34,6 @@ export {
   normalizeInfoFilter,
   queryMetadata,
 } from "./info/index.js";
-export { HYBRID_ORM_WARNING, hybridOrmSelections } from "./orm-warnings.js";
 export {
   adaptRunCommand,
   detectPackageManager,
@@ -79,6 +78,7 @@ export {
   resolveExternalRecipe,
   unsafeArchiveEntries,
 } from "./recipes/external.js";
+export { HYBRID_ORM_WARNING, hybridOrmSelections } from "./orm-warnings.js";
 export {
   clearRegistry,
   DEFAULT_TEMPLATE_ID,
@@ -132,6 +132,7 @@ export {
   transformSource,
 } from "./scaffold/transforms.js";
 export type {
+  EcosystemId,
   RecipeConfig,
   ScaffoldConfig,
   Scope,

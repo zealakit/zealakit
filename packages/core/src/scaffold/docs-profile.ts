@@ -175,6 +175,15 @@ export function copyDocsChecker(targetDir: string): boolean {
   const destination = resolveStagingPath(targetDir, DOCS_CHECK_SCRIPT);
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   assertStagingRealPath(targetDir, path.dirname(destination));
+  try {
+    const stat = fs.lstatSync(destination);
+    if (stat.isSymbolicLink()) {
+      throw new Error(`Refusing to write '${DOCS_CHECK_SCRIPT}' through a symbolic link.`);
+    }
+    assertStagingRealPath(targetDir, destination);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
   fs.copyFileSync(source, destination);
   return true;
 }

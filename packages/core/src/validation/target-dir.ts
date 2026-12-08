@@ -2,7 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 export function directoryHasFiles(targetDir: string): boolean {
-  return fs.existsSync(targetDir) && fs.readdirSync(targetDir).length > 0;
+  try {
+    return fs.readdirSync(targetDir).length > 0;
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR") return false;
+    throw error;
+  }
 }
 
 /** Whether the destination can be written without replacing existing files. */

@@ -43,10 +43,19 @@ export const TEMPLATE_SKIP_NAMES = new Set([
   ".svelte-kit",
   "build",
   "storybook-static",
+  "vendor",
 ]);
 
-function shouldSkipName(base: string): boolean {
+export function shouldSkipTemplateName(base: string): boolean {
   return TEMPLATE_SKIP_NAMES.has(base) || base.endsWith(".tsbuildinfo");
+}
+
+/** Map packed dotfile placeholders (like `_gitignore`) back to their target path. */
+export function toScaffoldRelativePath(relative: string): string {
+  if (relative === "_gitignore") return ".gitignore";
+  if (relative.endsWith("/_gitignore"))
+    return `${relative.slice(0, -"_gitignore".length)}.gitignore`;
+  return relative;
 }
 
 function digestFile(absolutePath: string): string {
@@ -74,7 +83,7 @@ export function walkFiles(
 
   const visit = (absoluteDir: string, relativeDir: string): void => {
     for (const entry of fs.readdirSync(absoluteDir, { withFileTypes: true })) {
-      if (shouldSkipName(entry.name)) continue;
+      if (shouldSkipTemplateName(entry.name)) continue;
       const absolutePath = path.join(absoluteDir, entry.name);
       const relativePosix = relativeDir ? `${relativeDir}/${entry.name}` : entry.name;
       if (options.skip?.(relativePosix, absolutePath)) continue;
@@ -98,12 +107,7 @@ export function listTemplateFiles(templateId: string): Map<string, PlannedFileSo
   const result = new Map<string, PlannedFileSource>();
   for (const [relative, absolutePath] of files) {
     // Packed install ships `_gitignore`; scaffolder renames to `.gitignore`.
-    const targetRelative = relative.endsWith("/_gitignore")
-      ? relative.replace(/\/_gitignore$/, "/.gitignore")
-      : relative === "_gitignore"
-        ? ".gitignore"
-        : relative;
-    result.set(targetRelative, makeSource("template", templateId, absolutePath));
+    result.set(toScaffoldRelativePath(relative), makeSource("template", templateId, absolutePath));
   }
   return result;
 }

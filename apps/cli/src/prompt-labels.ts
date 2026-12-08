@@ -1,5 +1,6 @@
 import {
   DEFAULT_TEMPLATE_ID,
+  type EcosystemId,
   type RecipeConfig,
   type Scope,
   type TemplateConfig,
@@ -35,9 +36,9 @@ export function recipeOptionHint(recipe: RecipeConfig): string {
   return parts.join(" · ");
 }
 
-/** Default recipes injected for a scope (same source as the CLI). */
-export function defaultRecipeIdsForScope(scope: Scope): string[] {
-  return withDefaultRecipes(scope, []);
+/** Default recipes injected for a scope (and optional ecosystem). */
+export function defaultRecipeIdsForScope(scope: Scope, ecosystem?: EcosystemId): string[] {
+  return withDefaultRecipes(scope, [], ecosystem);
 }
 
 export type SelectionSummaryInput = {

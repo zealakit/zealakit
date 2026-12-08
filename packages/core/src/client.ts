@@ -29,9 +29,9 @@ export type EcosystemRegistration = {
 
 export type ZealakitOptions = {
   /**
-   * Ecosystems to register for this process. Registration is process-global
-   * (the existing registry is the single source of truth); creating multiple
-   * instances does not duplicate entries.
+   * Ecosystems to register for this client. Each `createZealakit()` instance
+   * isolates templates, recipes, manifest adapters, and toolchain detectors
+   * inside its own `Registry` via `AsyncLocalStorage`.
    */
   ecosystems?: readonly EcosystemRegistration[];
 };
@@ -143,7 +143,7 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
             outputDirectory,
             projectName: config.projectName,
             templateId: config.templateId,
-            recipeIds: [...config.recipeIds],
+            recipeIds: [...plan.config.recipeIds],
           };
         });
       },

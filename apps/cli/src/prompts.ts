@@ -2,6 +2,7 @@ import { cancel, confirm, intro, isCancel, outro, select, text } from "@clack/pr
 import {
   DEFAULT_TEMPLATE_ID,
   getAllTemplateIds,
+  getManifestAdapter,
   getStepInitialValue,
   getStepOptions,
   getTemplate,
@@ -12,7 +13,6 @@ import {
   type TemplateConfig,
   withDefaultRecipes,
 } from "@zealakit/core/internal";
-import { isValidNpmPackageName } from "@zealakit/ecosystem-node";
 import pc from "picocolors";
 
 import {
@@ -78,7 +78,7 @@ async function runStep(
 }
 
 async function promptRecipes(template: TemplateConfig): Promise<string[] | null> {
-  const defaults = defaultRecipeIdsForScope(template.scope);
+  const defaults = defaultRecipeIdsForScope(template.scope, template.ecosystem);
   if (defaults.length > 0) {
     console.log(
       pc.dim(
@@ -100,18 +100,17 @@ async function promptRecipes(template: TemplateConfig): Promise<string[] | null>
   return recipeIds;
 }
 
-async function promptProjectName(): Promise<string | null> {
+async function promptProjectName(template: TemplateConfig): Promise<string | null> {
+  const adapter = getManifestAdapter(template.ecosystem);
   return ask(
     text({
       message: "What is your project name?",
       placeholder: "my-app",
       validate: (value) => {
         const name = value?.trim() ?? "";
-        if (!name) {
-          return "Project name cannot be empty.";
-        }
-        if (!isValidNpmPackageName(name)) {
-          return "Invalid name. Use lowercase letters, no spaces (npm naming rules).";
+        const check = adapter.validateProjectName(name);
+        if (!check.valid) {
+          return check.errors[0] ?? "Invalid project name.";
         }
       },
     }),
@@ -148,15 +147,15 @@ export async function runInteractivePrompts(
 ): Promise<ScaffoldConfig | null> {
   intro(`${pc.bgCyan(pc.black(" zealakit "))} Recipe-based scaffolding`);
 
-  const projectName = initial.projectName ?? (await promptProjectName());
-  if (projectName === null) {
-    return null;
-  }
-
   const templateId = initial.templateId ?? (await promptTemplate());
   const template = templateId ? getTemplate(templateId) : undefined;
   if (!template) {
     cancel("Cancelled.");
+    return null;
+  }
+
+  const projectName = initial.projectName ?? (await promptProjectName(template));
+  if (projectName === null) {
     return null;
   }
 
@@ -165,7 +164,7 @@ export async function runInteractivePrompts(
     return null;
   }
 
-  const withDefaults = withDefaultRecipes(template.scope, picked);
+  const withDefaults = withDefaultRecipes(template.scope, picked, template.ecosystem);
   const resolved = resolveRecipeDependencies(withDefaults);
   const recipeIds = resolved.ok ? resolved.recipeIds : withDefaults;
   const selectedSet = new Set(picked);

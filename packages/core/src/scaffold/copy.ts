@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { fse } from "../fs-extra.js";
 import type { TemplateConfig } from "../types.js";
-import { TEMPLATE_SKIP_NAMES } from "./inventory.js";
+import { shouldSkipTemplateName } from "./inventory.js";
 import {
   assertStagingRealPath,
   getRecipeDir,
@@ -14,12 +14,8 @@ import {
   resolveStagingPath,
 } from "./paths.js";
 
-/** `vendor` is a copy-time exclusion in addition to the shared inventory names. */
-const COPY_ONLY_SKIP_NAMES = new Set([...TEMPLATE_SKIP_NAMES, "vendor"]);
-
 function shouldCopyTemplatePath(src: string): boolean {
-  const base = path.basename(src);
-  return !COPY_ONLY_SKIP_NAMES.has(base) && !base.endsWith(".tsbuildinfo");
+  return !shouldSkipTemplateName(path.basename(src));
 }
 
 function copyDirectory(source: string, destination: string, filter?: (src: string) => boolean) {
@@ -41,19 +37,29 @@ function isInsideRecipeMetaDir(recipeDir: string, srcPath: string): boolean {
 /** npm strips these from published tarballs; `scripts/pack-dotfiles.ts` ships the packed names. */
 export const PACKED_DOTFILES: Record<string, string> = { ".gitignore": "_gitignore" };
 
-export function copyTemplate(templateId: string, targetDir: string): void {
-  copyDirectory(getTemplateDir(templateId), targetDir, shouldCopyTemplatePath);
-
-  for (const [dotfile, packedName] of Object.entries(PACKED_DOTFILES)) {
-    const packed = path.join(targetDir, packedName);
-    if (!fs.existsSync(packed)) continue;
-    const dotfilePath = path.join(targetDir, dotfile);
+function restorePackedDotfiles(dir: string): void {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      restorePackedDotfiles(fullPath);
+      continue;
+    }
+    const targetName = Object.entries(PACKED_DOTFILES).find(
+      ([, packedName]) => packedName === entry.name,
+    )?.[0];
+    if (!targetName) continue;
+    const dotfilePath = path.join(dir, targetName);
     if (fs.existsSync(dotfilePath)) {
-      fs.rmSync(packed);
+      fs.rmSync(fullPath);
     } else {
-      fs.renameSync(packed, dotfilePath);
+      fs.renameSync(fullPath, dotfilePath);
     }
   }
+}
+
+export function copyTemplate(templateId: string, targetDir: string): void {
+  copyDirectory(getTemplateDir(templateId), targetDir, shouldCopyTemplatePath);
+  restorePackedDotfiles(targetDir);
 }
 
 /** Copy order: recipe root (minus meta dirs) → `shared/` → `overlays/<overlayId>/`. */

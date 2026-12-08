@@ -13,8 +13,9 @@ const AGENT_ENTRY_FILES = ["AGENTS.md", "CLAUDE.md"];
 
 /** Insert missing entry lines after the `Structure:` bullet (or `## Always follow`). */
 export function insertAgentEntry(raw: string, entry: string): string {
+  const eol = raw.includes("\r\n") ? "\r\n" : "\n";
   const lines = entry
-    .split("\n")
+    .split(/\r?\n/)
     .map((line) => line.trimEnd())
     .filter((line) => line.trim().length > 0);
   const missing = lines.filter((line) => !raw.includes(line));
@@ -22,14 +23,19 @@ export function insertAgentEntry(raw: string, entry: string): string {
     return raw;
   }
 
-  const block = `${missing.join("\n")}\n`;
-  if (/^- \*\*Structure:\*\*[^\n]*\n/m.test(raw)) {
-    return raw.replace(/(^- \*\*Structure:\*\*[^\n]*\n)/m, `$1${block}`);
+  const block = `${missing.join(eol)}${eol}`;
+  if (/^- \*\*Structure:\*\*[^\r\n]*\r?\n/m.test(raw)) {
+    return raw.replace(/(^- \*\*Structure:\*\*[^\r\n]*\r?\n)/m, (match) => `${match}${block}`);
   }
-  if (raw.includes("## Always follow")) {
-    return raw.replace(/(## Always follow\n\n)/, `$1${block}`);
+  if (/## Always follow\r?\n\r?\n/.test(raw)) {
+    return raw.replace(/(## Always follow\r?\n\r?\n)/, (match) => `${match}${block}`);
   }
-  return `${raw.trimEnd()}\n\n${block}`;
+  return `${raw.trimEnd()}${eol}${eol}${block}`;
+}
+
+export function hasRecipeAgentEntry(recipeId: string): boolean {
+  const entryPath = path.join(getRecipeDir(recipeId), RECIPE_SCAFFOLD_DIR, "agent-entry.md");
+  return fs.existsSync(entryPath);
 }
 
 /** Read the kit-owned recipe entry (intentional read outside the staging dir). */

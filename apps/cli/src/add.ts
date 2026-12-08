@@ -107,7 +107,7 @@ function colorDiff(diff: string): string {
 
 function formatPreview(plan: AddPlan): string {
   const lines: string[] = [pc.bold("Zealakit — Add Preview"), ""];
-  lines.push(`Project  ${plan.projectDir}`, `Template ${plan.manifest.template}`);
+  lines.push(`Project  ${plan.projectDir}`, `Template ${plan.manifest?.template ?? "(unknown)"}`);
   lines.push(`Adding   ${plan.added.join(", ")}`);
   if (plan.autoInjected.length > 0) lines.push(`Also     ${plan.autoInjected.join(", ")} (auto)`);
   if (plan.alreadyApplied.length > 0)

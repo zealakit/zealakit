@@ -162,7 +162,6 @@ export type ScaffoldConfig = {
   projectName: string;
   templateId: string;
   recipeIds: string[];
-  targetDir?: string;
   /** Package manager the project will use; recipes (e.g. CI) may tailor output to it. */
   packageManager?: PackageManager;
 };

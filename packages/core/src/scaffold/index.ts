@@ -93,13 +93,13 @@ function materialize(plan: ScaffoldPlan, targetDir: string): void {
 
   for (const recipe of recipes) {
     copyRecipe(recipe.id, template.id, targetDir);
+    assertStagingSymlinksSafe(targetDir);
     foldIntoSrcDir(template, targetDir);
     applyAgentEntry(recipe.id, targetDir);
     applyFileTransforms(recipe, template.id, targetDir);
   }
 
-  // Recipes are bundled and every transform/fold re-checks its real path, so one
-  // full walk after all copies (before finalizers write) is enough.
+  // Final check in case a fold/entry altered paths before finalizers write.
   assertStagingSymlinksSafe(targetDir);
 
   runFinalizers(recipes, targetDir, plan.config);

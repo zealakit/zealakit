@@ -4,5 +4,5 @@ Create a recipe folder with recipe.json, shared/, scaffold/ and an agent skill
 
 Options:
   --dir <dir>              Target directory (default: ./<name>)
-  --ecosystem <ecosystem>  node (default) or go
+  --ecosystem <ecosystem>  node (default), go, or python
   -h, --help               display help for command

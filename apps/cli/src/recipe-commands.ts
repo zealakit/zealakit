@@ -3,6 +3,8 @@ import path from "node:path";
 
 import {
   buildScaffoldPlan,
+  ECOSYSTEMS,
+  type EcosystemId,
   ExitCode,
   getAllTemplates,
   getRecipe,
@@ -31,10 +33,11 @@ function validateAgainstTemplates(recipeId: string): TemplateResult[] {
     const config = {
       projectName: "recipe-check",
       templateId: template.id,
-      recipeIds: withDefaultRecipes(template.scope, [
-        ...(recipe.requiresAnyOf?.[0] ? [recipe.requiresAnyOf[0]] : []),
-        recipeId,
-      ]),
+      recipeIds: withDefaultRecipes(
+        template.scope,
+        [...(recipe.requiresAnyOf?.[0] ? [recipe.requiresAnyOf[0]] : []), recipeId],
+        template.ecosystem,
+      ),
     };
     const plan = buildScaffoldPlan(config, process.cwd(), { manifest: false });
     if (!planIsReady(plan)) {
@@ -71,10 +74,28 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
     printValidationErrors([`'${root}' already exists and is not empty.`]);
     process.exit(ExitCode.VALIDATION);
   }
-  const ecosystem = options.ecosystem === "go" ? "go" : "node";
+  const requestedEcosystem = options.ecosystem ?? "node";
+  if (!(ECOSYSTEMS as readonly string[]).includes(requestedEcosystem)) {
+    failDiagnostic(
+      {
+        title: "Unknown ecosystem",
+        reason: `Unsupported ecosystem '${requestedEcosystem}'.`,
+        resolution: `Choose one of: ${ECOSYSTEMS.join(", ")}`,
+      },
+      ExitCode.USAGE,
+    );
+  }
+  const ecosystem = requestedEcosystem as EcosystemId;
   fs.mkdirSync(path.join(root, "shared", "src"), { recursive: true });
   fs.mkdirSync(path.join(root, "scaffold"), { recursive: true });
   fs.mkdirSync(path.join(root, ".agents", "skills", name), { recursive: true });
+
+  const branch =
+    ecosystem === "go"
+      ? { go: { modules: {} } }
+      : ecosystem === "python"
+        ? { python: { dependencies: {}, devDependencies: {} } }
+        : { npm: { dependencies: {}, devDependencies: {}, scripts: {} } };
 
   const recipe = {
     $schema: "https://unpkg.com/zealakit/schema/recipe.schema.json",
@@ -83,12 +104,10 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
     name,
     hint: "Describe what this recipe adds",
     category: "utils",
-    supportedScopes: ecosystem === "go" ? ["server", "infrastructure"] : ["client", "hybrid"],
+    supportedScopes: ecosystem === "node" ? ["client", "hybrid"] : ["server", "infrastructure"],
     ecosystem,
     exclusive: false,
-    ...(ecosystem === "go"
-      ? { go: { modules: {} } }
-      : { npm: { dependencies: {}, devDependencies: {}, scripts: {} } }),
+    ...branch,
   };
   fs.writeFileSync(path.join(root, "recipe.json"), `${JSON.stringify(recipe, null, 2)}\n`);
   fs.writeFileSync(
@@ -159,7 +178,7 @@ export function registerRecipeCommands(program: Command): void {
     .command("init <name>")
     .description("Create a recipe folder with recipe.json, shared/, scaffold/ and an agent skill")
     .option("--dir <dir>", "Target directory (default: ./<name>)")
-    .option("--ecosystem <ecosystem>", "node (default) or go")
+    .option("--ecosystem <ecosystem>", "node (default), go, or python")
     .action((name: string, options: { dir?: string; ecosystem?: string }) =>
       initRecipe(name, options),
     );

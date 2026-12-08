@@ -40,9 +40,11 @@ export function validateProjectName(
 
 /** All checks that do not touch the target directory (no prompts, no I/O on cwd). */
 export function validateScaffoldConfig(config: ScaffoldConfig): ValidationResult {
+  const templateCheck = validateTemplate(config.templateId);
+  const template = templateCheck.valid ? getTemplate(config.templateId) : undefined;
   const errors = [
-    validateProjectName(config.projectName, config.templateId),
-    validateTemplate(config.templateId),
+    ...(template ? [validateProjectName(config.projectName, template.ecosystem)] : []),
+    templateCheck,
     validateRecipeIds(config.recipeIds),
     validateRecipeConflicts(config.recipeIds),
     validateRecipeCompatibility(config.templateId, config.recipeIds),

@@ -21,7 +21,7 @@ import {
   recipeSupportsScope,
   withDefaultRecipes,
 } from "../registry/index.js";
-import { getRecipeAgentEntry } from "../scaffold/agent-docs.js";
+import { hasRecipeAgentEntry } from "../scaffold/agent-docs.js";
 import type { RecipeConfig, RecipeFileTransform, TemplateConfig } from "../types.js";
 import {
   compareStrings,
@@ -57,7 +57,12 @@ type SelectionState = {
   templates: TemplateConfig[];
   recipes: RecipeConfig[];
   recipeIds: ReadonlySet<string>;
+  compat: Map<string, ReturnType<typeof checkRecipeCompatibility>>;
 };
+
+function compatKey(templateId: string, recipeId: string): string {
+  return `${templateId}\0${recipeId}`;
+}
 
 function selectTemplates(filter: InfoFilter): TemplateConfig[] {
   return getAllTemplateIds().flatMap((id) => {
@@ -74,11 +79,19 @@ function selectRecipes(filter: InfoFilter): RecipeConfig[] {
 }
 
 function createState(filter: InfoFilter): SelectionState {
+  const templates = selectTemplates(filter);
   const recipes = selectRecipes(filter);
+  const compat = new Map<string, ReturnType<typeof checkRecipeCompatibility>>();
+  for (const template of templates) {
+    for (const recipe of recipes) {
+      compat.set(compatKey(template.id, recipe.id), checkRecipeCompatibility(recipe, template));
+    }
+  }
   return {
-    templates: selectTemplates(filter),
+    templates,
     recipes,
     recipeIds: new Set(recipes.map((recipe) => recipe.id)),
+    compat,
   };
 }
 
@@ -114,8 +127,14 @@ function sortTransformedFiles(
 
 // ── Entity metadata ─────────────────────────────────────────────────────────
 
-function compatibleRecipeIds(template: TemplateConfig, recipeIds: string[]): string[] {
+function compatibleRecipeIds(
+  template: TemplateConfig,
+  recipeIds: string[],
+  state: SelectionState,
+): string[] {
   return recipeIds.filter((id) => {
+    const key = compatKey(template.id, id);
+    if (state.compat.has(key)) return state.compat.get(key) === undefined;
     const recipe = getRecipe(id);
     return recipe ? checkRecipeCompatibility(recipe, template) === undefined : false;
   });
@@ -171,8 +190,10 @@ function buildTemplateMetadata(template: TemplateConfig, state: SelectionState):
     srcDir: template.srcDir ?? "src",
     devCommand: getTemplateDevCommand(template),
     isDefault: template.id === DEFAULT_TEMPLATE_ID,
-    defaultRecipes: withDefaultRecipes(template.scope, []).filter((id) => state.recipeIds.has(id)),
-    compatibleRecipes: compatibleRecipeIds(template, [...state.recipeIds]),
+    defaultRecipes: withDefaultRecipes(template.scope, [], getTemplateEcosystem(template)).filter(
+      (id) => state.recipeIds.has(id),
+    ),
+    compatibleRecipes: compatibleRecipeIds(template, [...state.recipeIds], state),
     promptSteps: promptStepsMetadata(template, state.recipeIds),
   };
 }
@@ -197,7 +218,10 @@ function buildRecipeMetadata(recipe: RecipeConfig, state: SelectionState): Recip
   const incompatibleTemplates: RecipeMetadata["incompatibleTemplates"] = [];
 
   for (const template of state.templates) {
-    const issue = checkRecipeCompatibility(recipe, template);
+    const key = compatKey(template.id, recipe.id);
+    const issue = state.compat.has(key)
+      ? state.compat.get(key)
+      : checkRecipeCompatibility(recipe, template);
     if (issue) {
       incompatibleTemplates.push({ templateId: template.id, ...issue });
     } else {
@@ -232,7 +256,7 @@ function buildRecipeMetadata(recipe: RecipeConfig, state: SelectionState): Recip
     overlayDevDependencies: sortNestedRecord(npm?.overlayDevDependencies),
     scripts: sortRecord(npm?.scripts),
     transformedFiles: sortTransformedFiles(recipe.fileTransforms),
-    hasAgentEntry: getRecipeAgentEntry(recipe.id) !== undefined,
+    hasAgentEntry: hasRecipeAgentEntry(recipe.id),
   };
 }
 

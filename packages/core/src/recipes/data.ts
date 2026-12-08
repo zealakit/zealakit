@@ -128,7 +128,12 @@ function stringRecord(value: unknown, label: string, errors: string[]): Record<s
     errors.push(`${label} must be an object of string values.`);
     return {};
   }
-  return { ...(value as Record<string, string>) };
+  const out: Record<string, string> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
+    out[key] = entry as string;
+  }
+  return out;
 }
 
 function nestedStringRecord(
@@ -143,6 +148,7 @@ function nestedStringRecord(
   }
   const out: Record<string, Record<string, string>> = {};
   for (const [key, entry] of Object.entries(value)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
     out[key] = stringRecord(entry, `${label}.${key}`, errors);
   }
   return out;
@@ -241,7 +247,7 @@ export function parseRecipeData(
     errors.push(`uiFrameworks must be a subset of: ${UI_FRAMEWORKS.join(", ")}.`);
   }
   for (const forbidden of ["finalize", "script", "code", "hooks"]) {
-    if (forbidden in json)
+    if (Object.hasOwn(json, forbidden))
       errors.push(`"${forbidden}" is not allowed: external recipes are data only.`);
   }
 
@@ -267,6 +273,7 @@ export function parseRecipeData(
       errors.push("transforms must be an object keyed by template/overlay id.");
     } else {
       for (const [key, list] of Object.entries(json.transforms)) {
+        if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
         if (!Array.isArray(list)) {
           errors.push(`transforms.${key} must be an array.`);
           continue;

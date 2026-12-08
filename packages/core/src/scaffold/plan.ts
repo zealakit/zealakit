@@ -78,7 +78,7 @@ export function buildScaffoldPlan(
 
   const template = getTemplate(config.templateId);
   const selectedRecipeIds = template
-    ? withDefaultRecipes(template.scope, config.recipeIds)
+    ? withDefaultRecipes(template.scope, config.recipeIds, template.ecosystem)
     : config.recipeIds;
 
   // An unknown id is a user configuration error, not a missing `dependsOn`:
@@ -146,7 +146,9 @@ export function buildScaffoldPlan(
   }
   pushCheck(checks, "template-compatibility", validation.valid);
 
-  const packages = getManifestAdapterForConfig(effective).planMerges(effective);
+  const packages = template
+    ? getManifestAdapterForConfig(effective).planMerges(effective)
+    : emptyPackagePlan();
   if (packages.conflicts.length > 0) {
     for (const conflict of packages.conflicts) {
       blockers.push(
@@ -154,8 +156,10 @@ export function buildScaffoldPlan(
       );
     }
     pushCheck(checks, "package-merges", false, `${packages.conflicts.length} conflict(s)`);
-  } else {
+  } else if (template) {
     pushCheck(checks, "package-merges", true);
+  } else {
+    pushCheck(checks, "package-merges", false, "skipped: unknown template");
   }
 
   const files: PlannedFile[] = [];

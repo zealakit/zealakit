@@ -156,12 +156,25 @@ export function commitStagedDirectory(
     );
   }
 
-  if (!ops.existsSync(targetDir)) {
+  let targetStat: fs.Stats | undefined;
+  try {
+    targetStat = ops.lstatSync(targetDir);
+  } catch (error) {
+    if (errorCode(error) !== "ENOENT") {
+      throw new ScaffoldCommitError(
+        `Failed to inspect target '${targetDir}': ${describeError(error)}`,
+        { targetDir },
+        error,
+      );
+    }
+  }
+
+  if (!targetStat) {
     commitIntoNewTarget(stageDir, targetDir, ops);
     return;
   }
 
-  if (!ops.lstatSync(targetDir).isDirectory()) {
+  if (!targetStat.isDirectory()) {
     throw new ScaffoldCommitError(
       `Cannot commit into '${targetDir}': the path exists and is not a directory. Move it aside and retry.`,
       { targetDir },

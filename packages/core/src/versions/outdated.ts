@@ -45,12 +45,25 @@ function statusFor(project: string, kit: string): OutdatedEntry["status"] {
 
 type Record = { [name: string]: string };
 
+function filterSafeRecord(input: Record | undefined): Record {
+  if (!input) return {};
+  const out: Record = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
+    out[key] = value;
+  }
+  return out;
+}
+
 function readPackageJson(file: string): { dependencies: Record; devDependencies: Record } {
   const json = JSON.parse(fs.readFileSync(file, "utf-8")) as {
     dependencies?: Record;
     devDependencies?: Record;
   };
-  return { dependencies: json.dependencies ?? {}, devDependencies: json.devDependencies ?? {} };
+  return {
+    dependencies: filterSafeRecord(json.dependencies),
+    devDependencies: filterSafeRecord(json.devDependencies),
+  };
 }
 
 /** Module requirements declared in a go.mod (direct and indirect). */
@@ -70,7 +83,15 @@ export function parseGoRequires(goMod: string): Record {
     const single = /^require\s+(\S+)\s+(v\S+)$/.exec(line);
     const block = inBlock ? /^(\S+)\s+(v\S+)$/.exec(line) : null;
     const match = single ?? block;
-    if (match?.[1] && match[2]) out[match[1]] = match[2];
+    if (
+      match?.[1] &&
+      match[2] &&
+      match[1] !== "__proto__" &&
+      match[1] !== "constructor" &&
+      match[1] !== "prototype"
+    ) {
+      out[match[1]] = match[2];
+    }
   }
   return out;
 }
@@ -91,7 +112,7 @@ function npmSource(
       field === "dependencies"
         ? npm.overlayPackages?.[overlay]
         : npm.overlayDevDependencies?.[overlay];
-    if (name in own || (extra && name in extra)) return `recipe:${id}`;
+    if (Object.hasOwn(own, name) || (extra && Object.hasOwn(extra, name))) return `recipe:${id}`;
   }
   return `template:${templateId}`;
 }
@@ -113,7 +134,8 @@ function adapterSource(name: string, recipeIds: string[], templateId: string): s
 function goSource(name: string, recipeIds: string[], templateId: string): string {
   for (const id of recipeIds) {
     const manifest = getRecipe(id)?.manifest;
-    if (manifest?.ecosystem === "go" && name in manifest.goModules) return `recipe:${id}`;
+    if (manifest?.ecosystem === "go" && Object.hasOwn(manifest.goModules, name))
+      return `recipe:${id}`;
   }
   return `template:${templateId}`;
 }
@@ -195,7 +217,7 @@ export function computeOutdated(projectDir: string): OutdatedReport {
       const mine = parseGoRequires(fs.readFileSync(projectMod, "utf-8"));
       const kit = parseGoRequires(fs.readFileSync(path.join(staged.dir, "go.mod"), "utf-8"));
       for (const [name, version] of Object.entries(kit).sort(([a], [b]) => a.localeCompare(b))) {
-        const current = mine[name];
+        const current = Object.hasOwn(mine, name) ? mine[name] : undefined;
         if (current && current !== version) {
           report.entries.push({
             package: name,
@@ -218,7 +240,7 @@ export function computeOutdated(projectDir: string): OutdatedReport {
       for (const [name, range] of Object.entries(kit[field]).sort(([a], [b]) =>
         a.localeCompare(b),
       )) {
-        const current = mine[field][name];
+        const current = Object.hasOwn(mine[field], name) ? mine[field][name] : undefined;
         if (current && current !== range) {
           report.entries.push({
             package: name,
