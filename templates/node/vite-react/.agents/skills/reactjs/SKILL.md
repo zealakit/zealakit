@@ -1,52 +1,54 @@
 ---
 name: reactjs
 description: >-
-  Project React/Vite UI conventions and high-impact performance priorities for
-  this SPA template. Use when generating or refactoring UI — not as a React
-  syntax encyclopedia.
+  Business-first React + Vite UI and state-boundary patterns for this SPA
+  template. Use when building or refactoring screens, hooks, or components —
+  without locking into version-specific syntax.
 ---
 
-# React + Vite (this app)
+# React + Vite (Business- & Pattern-First)
 
-Assume modern React knowledge. Prefer [project-structure](../project-structure/SKILL.md) for where files go. This skill only encodes **repo conventions** and **priorities that agents often miss**.
+Prioritize **business intent, clean separation between UI and data/domain logic, and durable patterns**. Follow [project-structure](../project-structure/SKILL.md) for where files live.
+
+## Inspect first
+
+Before writing code, inspect:
+- `package.json`, `vite.config.ts`, and `tsconfig.json` for installed React, Router, and recipe versions.
+- Existing features under `src/app/features/`, `src/app/router/`, and `src/lib/` (when present) to match live conventions.
 
 ## Naming
 
 | What | Case | Example |
 | --- | --- | --- |
 | Folders / source files | `kebab-case` | `product-card/index.tsx`, `use-product.ts` |
-| Component / type identifiers | `PascalCase` | `export function ProductCard()` |
-| Hooks / vars | `camelCase` | `useProduct` |
+| Component / type identifiers | `PascalCase` | `ProductCard`, `ProductItem` |
+| Hooks / functions | `camelCase` | `useProduct` |
 
-Do **not** create `ProductCard.tsx`. Prefer `product-card/` exporting `ProductCard`.
+Prefer `type` aliases over `interface` (except declaration merging).
 
-**Exceptions:** tooling/dotfiles (`vite.config.ts`, `tsconfig.json`, …).
+## Business & architecture patterns
 
-## Architecture (Vite SPA)
-
-1. Keep route-level screens lean; put reusable UI under `src/components/` (and `ui/` when a UI recipe is applied).
-2. Colocate feature state with the feature; use recipe stores (Zustand / Nanostores) only when sharing is real — don’t invent global state for local UI.
-3. Keep presentational components decoupled from data fetching and business rules — call `src/lib/apis/` via feature hooks/queries (using `src/lib/fetcher` when present) and never hardcode secrets in the client bundle.
-4. Prefer `type` aliases over `interface` for props and models (`interface` only for declaration merging).
-5. Prefer accessible controls (`button type="button"`, labels, keyboard paths).
-6. Import UI primitives from `@/components/ui` when a kit recipe is installed; avoid unnecessary mega-barrels.
+1. **Business logic & transport outside UI:** Keep domain rules, schemas, and HTTP calls in `src/lib/` and feature hooks/queries—presentational components focus on rendering and user events.
+2. **Lean route screens:** Screens under `src/app/features/<feature>/` compose feature hooks and widgets; promote truly cross-feature UI to `src/components/`.
+3. **Minimal, colocated state:** Keep local UI state local; derive computed values during render; use shared stores (`src/stores/`) only for genuinely cross-feature client state, never as a mirror of server cache.
+4. **UI primitive boundary:** Import primitives from `@/components/ui` when a UI kit recipe is installed; keep controls accessible (semantic elements, labels, keyboard paths).
+5. **No client secrets:** Never hardcode secrets or privileged credentials in the client bundle.
 
 ## Performance priorities (highest first)
 
-Skip teaching basic hooks. Optimize in this order:
-
-1. **Bundle size** — code-split heavy routes/modals (`React.lazy` / dynamic `import()`); defer non-critical third-party libs.
-2. **No async waterfalls** — parallelize independent requests; cheap guards before expensive work.
-3. **Re-renders** — derive during render; logic in event handlers; don’t define components inside components; use `startTransition` / `useDeferredValue` for non-urgent work. Don’t default to `useMemo`/`useCallback`.
-4. **Lists** — virtualize or CSS-contain very long lists; avoid layout thrash (read then write DOM in batches).
+1. **Bundle size** — code-split heavy routes and modals; defer non-critical third-party dependencies.
+2. **No async waterfalls** — run independent requests concurrently; short-circuit cheap guards first.
+3. **Clean render flow** — derive values during render, put side effects in event handlers, avoid defining components inside components, and avoid premature memoization boilerplate.
+4. **Large lists** — use stable keys and virtualize or contain very large collections.
 
 ## Anti-patterns
 
-- One giant App component owning every screen
-- Eagerly importing admin/charts/editor stacks on the first paint
-- Global context for values only one subtree needs
-- Client-side “micro-frameworks” that fight Vite + React Router structure in this template
+- One giant root component or fat screen mixing API calls, validation, and markup
+- Eagerly bundling heavy admin/chart/editor stacks on first paint
+- Global state or context for values only one subtree needs
+- Cross-feature component imports (promote shared widgets to `src/components/`)
 
 ## Related
 
 - Folder layout → [project-structure](../project-structure/SKILL.md)
+- Micro-design & boundaries → [solid](../solid/SKILL.md), [clean-architecture](../clean-architecture/SKILL.md)

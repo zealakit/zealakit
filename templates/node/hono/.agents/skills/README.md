@@ -10,6 +10,8 @@ Agent skills for this Hono + DDD repository. Each skill lives under `.agents/ski
 | [hono](hono/SKILL.md) | Routes, middleware, Node server, testing |
 | [typescript](typescript/SKILL.md) | Slim project typing rules (`strict`, nodenext, no encyclopedia) |
 | [javascript](javascript/SKILL.md) | Slim ESM/async/naming defaults (no language dump) |
+| [solid](solid/SKILL.md) | Pragmatic SOLID micro-design (SRP, OCP, LSP, ISP, DIP) |
+| [clean-architecture](clean-architecture/SKILL.md) | DDD-preserving Clean Architecture boundaries & Dependency Rule |
 
 ## Conventions (all skills)
 

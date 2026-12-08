@@ -15,13 +15,14 @@ Enforce clean **macro-level boundaries** and the **Dependency Rule** while stric
 - **Clean Architecture** enforces inward dependency direction *within* those existing boundaries.
 - **SOLID** (`.agents/skills/solid/SKILL.md`) governs micro-level design of modules, ports, adapters, and components.
 
-## Step 0: Inspect Existing Structure First (Non-Negotiable)
+## Step 0: Inspect Existing Structure & Manifest First (Non-Negotiable)
 
-Before creating or moving any file, inspect the project's existing directories (`domain/`, `application/`, `infrastructure/`, `presentation/`, `bootstrap/`, `features/`, `server/`, `lib/`):
+Before creating or moving any file, inspect the project's manifest & configs (`package.json`, `go.mod`, or `pyproject.toml`, `.env.example`, framework configs) and existing directories (`domain/`, `application/`, `infrastructure/`, `presentation/`, `bootstrap/`, `features/`, `server/`, `lib/`):
 
-1. **Never rename existing DDD folders** or create competing parallel layer trees (do not create `core/` beside `domain/`, `usecases/` beside `application/`, or `adapters/` beside `infrastructure/`).
-2. **Place new files inside the existing bounded context / feature slice** (e.g., `domain/<feature>/`, `application/<feature>/`, `infrastructure/persistence/<feature>/`, `presentation/http/`).
-3. **Never force backend DDD folder trees onto non-DDD templates** (frontend SPAs, hybrid apps, or minimal scripts/workers).
+1. **Match the live stack and version** from the manifest and existing canonical modules rather than assuming version-specific framework syntax.
+2. **Never rename existing DDD folders** or create competing parallel layer trees (do not create `core/` beside `domain/`, `usecases/` beside `application/`, or `adapters/` beside `infrastructure/`).
+3. **Place new files inside the existing bounded context / feature slice** (e.g., `domain/<feature>/`, `application/<feature>/`, `infrastructure/persistence/<feature>/`, `presentation/http/`).
+4. **Never force backend DDD folder trees onto non-DDD templates** (frontend SPAs, hybrid apps, or minimal scripts/workers).
 
 ## The Dependency Rule
 
@@ -36,9 +37,9 @@ bootstrap / composition root ──▶ wires concrete infrastructure adapters to
 ```
 
 ### Hard Boundary Rules
-- **`domain/`**: Pure business entities, value objects, domain errors, and narrow repository/service ports. **Zero** imports from `application/`, `infrastructure/`, `presentation/`, ORMs (`drizzle-orm`, `@prisma/client`, `typeorm`, `@mikro-orm/*`, `sqlalchemy`), DB drivers (`pgx`, `database/sql`, `mongo-driver`, `go-redis`), or web frameworks (`hono`, `@nestjs/*`, `gin`, `fastapi`).
-- **`application/`**: Use-case orchestration, commands/queries, and application ports (e.g., `UnitOfWork`, `Cache`, `TokenSigner`). Imports `domain/` only—**never** imports `infrastructure/` or HTTP request/response types (`Context`, `Request`, `*gin.Context`, `fastapi.Request`, `sqlalchemy.orm.Session`).
-- **`infrastructure/`**: Implements ports defined in `domain/` or `application/`. Owns ORM schemas/entities, SQL/sqlc queries, BSON documents, external HTTP clients, and caches. Translates persistence/SDK rows and errors (`sql.ErrNoRows`, `mongo.ErrNoDocuments`, ORM exceptions) into domain entities and domain errors at the boundary.
+- **`domain/`**: Pure business entities, value objects, domain errors, and narrow repository/service ports. **Zero** imports from `application/`, `infrastructure/`, `presentation/`, ORMs (e.g., Drizzle, Prisma, TypeORM, MikroORM, SQLAlchemy), DB drivers (e.g., `database/sql`, `pgx`, Mongo/Redis drivers), or web frameworks (e.g., Hono, NestJS, Gin, FastAPI).
+- **`application/`**: Use-case orchestration, commands/queries, and application ports (e.g., `UnitOfWork`, `Cache`, `TokenSigner`). Imports `domain/` only—**never** imports `infrastructure/`, HTTP request/response contexts, or ORM session/transaction objects.
+- **`infrastructure/`**: Implements ports defined in `domain/` or `application/`. Owns ORM schemas/entities, SQL/sqlc queries, document models, external HTTP clients, and caches. Translates persistence/SDK rows and errors (e.g., not-found or constraint errors) into domain entities and domain errors at the boundary.
 - **`presentation/`**: Thin transport adapters (HTTP controllers/routers, CLI commands, worker entrypoints). Validates/parses untrusted input into DTOs/commands, extracts auth/actor info at the edge, invokes a use-case, and maps domain results/errors to transport responses.
 - **`bootstrap/` (Composition Root)**: The **only** place that instantiates concrete adapters, opens DB pools/clients, binds DI tokens, and wires them into use-cases and transport handlers.
 - **Feature Isolation**: Features/bounded contexts do not import another feature's internal files directly; collaborate via explicit domain/application ports or `shared/`.

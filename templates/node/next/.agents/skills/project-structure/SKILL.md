@@ -16,6 +16,10 @@ Opinionated App Router layout for a multilingual Next.js app. Page widgets live 
 
 Path alias: `@/*` → `src/*`.
 
+## Inspect first & business-first boundary
+
+Before creating files, inspect `package.json`, `next.config.*`, `tsconfig.json`, and `src/proxy.ts` to verify the installed Next.js / React / i18n versions and conventions. Keep business rules and persistence access in `src/lib/` (and view models in `<group>/_handlers/`), leaving pages, layouts, Route Handlers, and server mutations thin.
+
 ## When to apply
 
 - “Where should I put X?”

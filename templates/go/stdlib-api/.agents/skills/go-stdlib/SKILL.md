@@ -1,43 +1,30 @@
 ---
 name: go-stdlib
 description: >-
-  Go Standard Library HTTP API conventions for this project: net/http ServeMux,
-  middleware, slog, env config, graceful shutdown, and testing with httptest.
-  Use when implementing handlers or reviewing Go API code — alongside structure-ddd.
+  Business-first Go Standard Library HTTP transport conventions for this DDD
+  service: thin handlers, middleware, timeouts, graceful shutdown, and
+  httptest — without locking into version-specific syntax.
 ---
 
-# Go Standard Library HTTP
+# Go Standard Library HTTP (Business- & Pattern-First)
 
-This project uses **only** the Go Standard Library for HTTP and logging.
+`net/http` is the **transport adapter** at the edge of this DDD service. Keep business rules in `internal/domain/` and use-cases in `internal/application/` per [structure-ddd](../structure-ddd/SKILL.md).
 
-## Stack
+## Inspect first
 
-- `net/http` + Go 1.22+ method-aware `ServeMux` patterns (`GET /path`)
-- `log/slog` for structured logs
-- `context` for cancellation and graceful shutdown
-- `encoding/json` via small helpers in `presentation/http`
-- Config from environment variables (see `.env.example` — **not** auto-loaded)
+Before writing code, inspect:
+- `go.mod`, `Makefile`, and `.env.example` for the active Go version and build/test commands.
+- `internal/bootstrap/`, `internal/presentation/http/router.go`, `internal/presentation/http/server.go`, and `internal/presentation/http/api/v1/` to match the project's live routing and response conventions.
 
-## Hard rules
+## Core principles
 
-1. Prefer `http.Server` with explicit timeouts (`ReadTimeout`, `WriteTimeout`, `IdleTimeout`).
-2. Register routes in `presentation/http/router.go`; keep handlers in `handler/`.
-3. Middleware: request id → recovery → logging (order matters; see `server.go`).
-4. Return JSON with `respond.JSON` / `respond.ErrorJSON` — do not scatter `Encode` calls.
-5. Propagate `context.Context`; never store request-scoped data in globals.
-6. Tests: `testing` + `net/http/httptest` — no testify/ginkgo unless the user asks.
-7. Before adding a module dependency, justify it; default answer is **stdlib**.
+1. **Business rules first:** Model domain entities, errors, and narrow ports in `internal/domain/<feature>/` and use-cases in `internal/application/<feature>/` before adding HTTP routes.
+2. **Thin handlers in the right place:** Feature endpoints live under `internal/presentation/http/api/v1/<feature>/` (non-domain endpoints like health checks live under `internal/presentation/http/handler/`). Keep route registration in `router.go`.
+3. **Standard library first:** Stay on Go's standard library (`net/http`, structured logging, `testing`, `net/http/httptest`)—do not introduce third-party web routers or assertion frameworks unless explicitly requested.
+4. **Explicit server lifecycle:** Configure read/write/idle timeouts from `internal/infrastructure/config` and shut down gracefully on termination signals.
+5. **Consistent edge serialization & error mapping:** Validate input at the HTTP boundary, use the shared `respond` helpers for JSON/error responses, and translate domain/application errors to HTTP status codes in presentation (never leak internal/DB errors).
 
-## Commands
+## Related
 
-```bash
-go test ./...
-go vet ./...
-gofmt -w .
-go run ./cmd/api
-```
-
-## Errors
-
-- Map domain/application errors to HTTP in presentation.
-- Log unexpected failures with slog; avoid leaking internals in JSON bodies.
+- DDD layers & placement → [structure-ddd](../structure-ddd/SKILL.md)
+- Micro-design & Dependency Rule → [solid](../solid/SKILL.md), [clean-architecture](../clean-architecture/SKILL.md)

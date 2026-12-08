@@ -1,22 +1,14 @@
 # Testing
 
-## E2E / integration
+Inspect `package.json` and `test/` to match the project's installed test runner and app-factory helpers.
 
-```typescript
-import { createApp } from "../src/bootstrap/create-app.js";
+## Do
 
-const app = createApp();
-const response = await app.request("/api/v1/feature-a/items", {
-  method: "POST",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify({ name: "Hexagonal Item" }),
-});
-```
+- **Domain & application unit tests:** Test entities, value objects, and use-cases directly with in-memory or fake port implementations—zero HTTP server or database required.
+- **Presentation / HTTP tests:** Build the app via the bootstrap factory (`createApp`) with test doubles or a test container and invoke requests in-process (no port binding) to verify routing, validation, status codes, and response shapes.
+- **Infrastructure tests:** Keep real DB/external-service adapter tests isolated and opt-in so default test runs stay fast and deterministic.
 
-Uses the Web Fetch API — no Supertest / Nest TestingModule required.
+## Don't
 
-## Unit tests
-
-- Test handlers with a fake `ItemRepositoryPort`.
-- Test domain aggregates without Hono.
-- Prefer vitest (`*.spec.ts` / `*.e2e-spec.ts`).
+- Start a listening TCP server in unit tests when in-process request dispatch is available.
+- Reach into private module internals or mock Hono internals instead of testing observable behavior across boundaries.

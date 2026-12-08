@@ -1,53 +1,55 @@
 ---
 name: reactjs
 description: >-
-  Project React/Next UI conventions and high-impact performance priorities for
-  this App Router template. Use when generating or refactoring UI — not as a
-  React syntax encyclopedia.
+  Business-first React + Next.js UI and boundary patterns for this App Router
+  template. Use when designing or refactoring pages, components, server/client
+  boundaries, or data flows — without locking into version-specific syntax.
 ---
 
-# React + Next.js (this app)
+# React + Next.js (Business- & Pattern-First)
 
-Assume modern React / Next App Router knowledge. Prefer [project-structure](../project-structure/SKILL.md) for where files go. This skill only encodes **repo conventions** and **priorities that agents often miss**.
+Prioritize **business intent, clear server/client boundaries, and durable UI patterns** over framework plumbing. Follow [project-structure](../project-structure/SKILL.md) for where files live.
+
+## Inspect first
+
+Before writing code, inspect:
+- `package.json`, `next.config.*`, `tsconfig.json`, and `src/proxy.ts` for the installed React/Next.js versions, compiler/bundler settings, and middleware/proxy rules.
+- Existing route groups under `src/app/[locale]/` and `src/app/api/` to match the project's live idioms and installed recipes.
 
 ## Naming
 
 | What | Case | Example |
 | --- | --- | --- |
 | Folders / source files | `kebab-case` | `product-card/index.tsx`, `use-product.ts` |
-| Component / type identifiers | `PascalCase` | `export function ProductCard()` |
-| Hooks / vars | `camelCase` | `useProduct` |
+| Component / type identifiers | `PascalCase` | `ProductCard`, `ProductSummary` |
+| Hooks / functions | `camelCase` | `useProduct` |
 
-Do **not** create `ProductCard.tsx`. Prefer `product-card/` exporting `ProductCard`.
+**Exceptions:** Next.js route-convention filenames (`page`, `layout`, `loading`, `route`, …) and tooling configs. Prefer `type` aliases over `interface` (except declaration merging).
 
-**Exceptions:** framework-reserved names (`page.tsx`, `layout.tsx`, `loading.tsx`, `route.ts`, …) and tooling configs.
+## Business & architecture patterns
 
-## Architecture (Next-specific)
-
-1. Default to **Server Components**. Add `'use client'` only for interactivity, browser APIs, or client-only libraries.
-2. Keep page/route files thin: compose widgets from the route group; shared chrome in `src/components/` / layouts per project-structure.
-3. Fetch on the server when data can be resolved for the request; keep secrets and privileged env off the client.
-4. Treat Server Actions / route handlers like APIs — authenticate and authorize before mutating.
-5. When a UI recipe is installed, import primitives from `@/components/ui` (one-level imports; avoid mega-barrels where tree-shaking suffers).
+1. **Business logic outside UI components:** Keep domain calculations, validation rules, and data access in `src/lib/` (or route-group `_handlers/` for view models), not inside presentational JSX.
+2. **Server-first by default:** Render static and server-resolved UI on the server; cross into client components only where genuine browser interactivity, browser APIs, or client-only libraries are needed.
+3. **Thin transport edges:** Route files (`page.tsx`, `app/api/*/route.ts`) and server mutations are thin boundaries—validate input, authenticate/authorize before mutating, and delegate business rules and persistence to `src/lib/`.
+4. **Minimal boundary payloads:** Pass only the serializable data a client boundary actually needs—never ship secrets, privileged env vars, or oversized server trees to the client.
+5. **UI primitive boundary:** When a UI recipe is installed, import design-system primitives from `@/components/ui` rather than coupling feature screens directly to vendor UI packages.
 
 ## Performance priorities (highest first)
 
-Skip teaching basic hooks. Optimize in this order:
-
-1. **No request waterfalls** — parallelize independent async work (`Promise.all`); await only when needed; cheap guards before expensive I/O.
-2. **Bundle size** — dynamic-import heavy client UI; avoid pulling large libraries into the critical path; prefer direct imports over fat barrels when it matters.
-3. **RSC boundaries** — pass minimal serializable props across server→client; don’t ship duplicate data or giant trees as props.
-4. **Re-renders** — derive values during render; put side effects in event handlers; avoid defining components inside components; use `startTransition` / `useDeferredValue` for non-urgent updates. Don’t sprinkle `useMemo`/`useCallback` by default.
-5. **Lists / hydration** — virtualize or use CSS containment for huge lists; fix real hydration mismatches, don’t blanket-suppress.
+1. **Eliminate request waterfalls** — run independent async work concurrently; check cheap guards before expensive I/O.
+2. **Protect client bundle size** — lazy-load heavy interactive widgets; avoid pulling large libraries into the critical path.
+3. **Keep state minimal & derived** — derive values during render instead of syncing duplicate state; keep side effects in event handlers; avoid defining components inside components; avoid premature memoization boilerplate.
+4. **Lists & hydration** — keep list keys stable, virtualize very large lists, and fix real hydration mismatches at the source.
 
 ## Anti-patterns
 
-- Client components as the default for every page
-- Sequential awaits that could run in parallel
-- Fetching the same data repeatedly without request-level dedupe (`cache`) when composition allows
-- Large client providers wrapping the entire app “just in case”
-- Inventing a Pages Router / `src/pages` tree in this App Router app
+- Making every page or layout a client component by default
+- Putting DB/ORM queries or multi-step business logic inside route handlers or presentational templates
+- Sequential awaits for independent requests
+- Wrapping the entire app in heavy client providers unnecessarily
+- Introducing a Pages Router (`src/pages/`) tree in this App Router template
 
 ## Related
 
 - Folder layout & server/client file split → [project-structure](../project-structure/SKILL.md)
+- Micro-design & boundaries → [solid](../solid/SKILL.md), [clean-architecture](../clean-architecture/SKILL.md)

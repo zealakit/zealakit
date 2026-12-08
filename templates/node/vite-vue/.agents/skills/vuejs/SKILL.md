@@ -1,32 +1,30 @@
 ---
 name: vuejs
 description: >-
-  Vue 3 + Vue Router practices for this SPA. Use when generating, refactoring,
-  or optimizing Vue SFCs, composition API hooks, or route modules. Does not
-  pick a UI kit, HTTP client, or store — those come from recipes.
+  Business-first Vue + Vite UI and composable patterns for this SPA template.
+  Use when building or refactoring screens, composables, or components —
+  without locking into version-specific syntax.
 ---
 
-# Vue UI
+# Vue + Vite (Business- & Pattern-First)
 
-Prefer Vue 3 `<script setup lang="ts">` SFCs. Keep screens thin; put logic in
-`composables/` and shared chrome in optional `FeatureShell`.
+Prioritize **business intent, clean separation between UI and data/domain logic, and durable composition patterns**. Follow [project-structure](../project-structure/SKILL.md) for where files live.
 
-## Hard rules
+## Inspect first
 
-- kebab-case **files/folders**; PascalCase **component names**
-- Feature screens: `list.vue`, `login.vue`, … under `src/app/features/<feature>/`
-- Routes live in `src/app/router/*.ts` — lazy `() => import(...)`, paths from `CONSTANTS.ROUTES`
-- Prefer `type` over `interface`; path alias `@/*` → `src/*`
-- Place files using [.agents/skills/project-structure/SKILL.md](../project-structure/SKILL.md)
+Before writing code, inspect:
+- `package.json`, `vite.config.ts`, and `tsconfig.json` for installed Vue, Vue Router, and recipe versions.
+- Existing feature modules under `src/app/features/`, router files under `src/app/router/*.ts`, and `src/lib/` (when present) to match live conventions.
 
-## Composition API
+## Business & architecture patterns
 
-- Use `ref` / `reactive` / `computed` for local state
-- Extract reusable logic into `use*` functions under `composables/`
-- Provide/inject for feature chrome (`FeatureShell`); do not invent global event buses
+1. **Business logic outside SFC templates:** Keep domain calculations, validation schemas, and HTTP calls in pure TypeScript modules (`src/lib/`) and feature composables (`features/<feature>/composables/use-*.ts`); keep `.vue` screens thin and declarative.
+2. **Lean router & lazy routes:** Keep route tables under `src/app/router/*.ts` thin and lazy-load feature screen modules using `CONSTANTS.ROUTES`.
+3. **Minimal, explicit state:** Keep local UI state local; derive computed values instead of mirroring state in watchers; use shared stores (`src/stores/`) only for genuinely cross-feature client state, never as a duplicate server cache.
+4. **Composition & narrow props:** Pass small, focused props typed with `type` aliases (prefer `type` over `interface` unless declaration merging is required). Use scoped composition rather than deep prop-drilling or global event buses.
+5. **UI primitive boundary:** Import design-system primitives from `@/components/ui` when a UI kit recipe is installed; keep controls accessible and list keys stable.
 
-## Performance
+## Related
 
-- Lazy-load route components
-- Keep `v-if` vs `v-show` intentional; avoid heavy work in templates
-- Prefer computed over methods that recompute the same value in render
+- Folder roles & placement → [project-structure](../project-structure/SKILL.md)
+- Micro-design & boundaries → [solid](../solid/SKILL.md), [clean-architecture](../clean-architecture/SKILL.md)

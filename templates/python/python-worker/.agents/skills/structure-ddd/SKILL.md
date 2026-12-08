@@ -18,4 +18,4 @@ description: >-
 | `domain/` | Pure stdlib entities, errors, and `Protocol` ports (add when needed; zero ORM/SDK imports) |
 | `infrastructure/` | Adapters (queues, HTTP clients, stores) |
 
-Only `bootstrap/container.py` builds concrete adapters. Keep features isolated (no cross-feature internal imports) and add a port before adding a second adapter.
+Only `bootstrap/container.py` builds concrete adapters. Inspect `pyproject.toml`, `.env.example`, and existing `src/app/` modules before adding files; keep features isolated (no cross-feature internal imports) and add a port before adding a second adapter.

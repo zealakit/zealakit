@@ -88,22 +88,12 @@ src/
 
 ## Routes are thin
 
-`src/routes/` may contain only SvelteKit route files (`+page`, `+layout`,
-`+server`, `+page.ts`, …). A route file imports one screen and renders it.
+`src/routes/` holds only thin SvelteKit route entrypoints (`+page`, `+layout`, `+page.ts`, …) that render a single feature screen from `src/features/`.
 
-```svelte
-<!-- src/routes/(app)/feature-a/+page.svelte -->
-<script lang="ts">
-  import FeatureAList from "@/features/feature-a/list.svelte";
-</script>
-
-<FeatureAList />
-```
-
-- No feature UI or business logic in `routes/`.
-- Route paths come from `src/configs/routes.ts`, which composes
-  `CONSTANTS.ROUTES` from `src/lib/constants/`.
-- Use `goto()` from `$app/navigation` and `page` from `$app/state`.
+- Inspect `package.json`, `svelte.config.js`, and an existing route file under `src/routes/` first to match the installed Svelte/SvelteKit version's idioms.
+- Keep feature UI, business rules, and remote API calls out of `src/routes/` (put business/data logic in `src/lib/` and `src/features/<feature>/composables/`).
+- Route paths come from `src/configs/routes.ts`, which composes `CONSTANTS.ROUTES` from `src/lib/constants/`.
+- Use the project's SvelteKit navigation/state helpers rather than raw `window.location` mutations.
 - Route groups `(app)` / `(auth)` do not affect the URL.
 
 ## Features
@@ -127,8 +117,7 @@ features/<feature>/
 ## Layouts and shells
 
 - `layouts/<name>-layout/index.svelte` = app chrome around multiple routes.
-  Layouts receive `children` and render `{@render children()}`. No data fetching,
-  form submit, or business logic.
+  Layouts render their child content slot/snippet only—no data fetching, form submit, or business logic.
 - `components/feature-shell/` is optional shared list/detail chrome. Feature
   screens wrap their content with it; create one only when multiple features
   genuinely share the chrome.
@@ -137,13 +126,13 @@ features/<feature>/
 
 | Need | Location |
 | --- | --- |
-| Cross-feature runes / logic | `src/composables/*.svelte.ts` |
+| Cross-feature reactive logic | `src/composables/*.svelte.ts` |
 | Global UI/session state | `src/stores/*.svelte.ts` |
 | Feature-only logic | `src/features/<feature>/composables/` |
 | API calls | `src/lib/apis/` + `CONSTANTS.APIS` |
 | Pure helpers | `src/lib/utils/` |
 
-Svelte 5 runes belong in `.svelte.ts` files when shared outside a component.
+Keep shared reactive modules in `.svelte.ts` files outside components (inspect existing files in `src/composables/` and `src/stores/` to match the installed Svelte version).
 
 ## Placement decision tree
 

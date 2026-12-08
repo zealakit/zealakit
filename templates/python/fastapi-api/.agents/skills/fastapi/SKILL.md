@@ -1,15 +1,32 @@
 ---
 name: fastapi
 description: >-
-  FastAPI conventions for this project: routers, dependency injection through
-  the container, pydantic-settings, error mapping and testing with TestClient.
+  Business-first HTTP boundary and service conventions for this FastAPI + DDD
+  project. Use when adding endpoints, validating request/response contracts,
+  mapping domain errors, or testing HTTP behavior.
 ---
 
-# FastAPI
+# FastAPI (Business- & Pattern-First)
 
-- Routers live in `presentation/http/`; include them in `main.py` with a prefix.
-- Get use cases through a dependency (`Depends(get_container)`), never import adapters in routers.
-- Request/response bodies are Pydantic models; map domain errors to `HTTPException` in the router.
-- Settings: `app/bootstrap/config.py` (`pydantic-settings`); no module-level `os.environ` reads elsewhere.
-- Tests: `fastapi.testclient.TestClient(create_app())`; override the container for isolation.
-- Commands: `uv run pytest`, `uv run ruff check .`, `uv run uvicorn app.main:app --reload --app-dir src`.
+FastAPI is the **transport adapter** at the edge of this DDD service. Keep business rules in `src/app/domain/` and use-cases in `src/app/application/` per [structure-ddd](../structure-ddd/SKILL.md).
+
+## Inspect first
+
+Before writing code, inspect:
+- `pyproject.toml` for the active Python, FastAPI, Pydantic, and tooling versions and scripts.
+- `src/app/main.py`, `src/app/bootstrap/config.py`, `src/app/bootstrap/container.py`, and an existing router under `src/app/presentation/http/` to match the current project's exact wiring and idioms.
+
+## Core principles
+
+1. **Business rules first:** Model domain entities, invariants, domain errors, and narrow ports in `src/app/domain/<feature>/` and orchestrate workflows in `src/app/application/<feature>/` before exposing an HTTP route.
+2. **Thin routers:** Routers under `src/app/presentation/http/` only parse/validate transport input, resolve dependencies from the composition root (`src/app/bootstrap/container.py`), invoke one use-case, and serialize the response.
+3. **Strict boundary isolation:** Never import `src/app/infrastructure/` adapters or ORM sessions in routers, and never pass HTTP request/response objects into `application/` or `domain/`.
+4. **Edge validation & error translation:** Define request/response schemas at the HTTP boundary and translate domain errors to appropriate HTTP status codes in presentation (never leak raw internal/DB exceptions).
+5. **Centralized configuration:** Read environment settings through `src/app/bootstrap/config.py` (never scatter direct environment lookups across domain/application modules).
+6. **Behavior-oriented tests:** Test domain rules and use-cases with unit tests against in-memory/fake ports, and verify HTTP routing, status codes, and serialization through the app factory in `tests/`.
+
+## Related
+
+- DDD layers & placement → [structure-ddd](../structure-ddd/SKILL.md)
+- Micro-design → [solid](../solid/SKILL.md)
+- Dependency Rule → [clean-architecture](../clean-architecture/SKILL.md)

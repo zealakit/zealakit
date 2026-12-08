@@ -1,98 +1,39 @@
 ---
 name: svelte
 description: >-
-  Svelte 5 + SvelteKit practices for this app. Use when generating or refactoring
-  components, runes, event handlers, route navigation, or shared UI. Does not
-  pick a UI kit, HTTP client, or store — those come from recipes.
+  Business-first UI and SvelteKit component patterns for this SPA template. Use
+  when building or refactoring features, state, navigation, i18n, or UI
+  components — without locking into version-specific syntax.
 ---
 
-# Svelte 5 + SvelteKit (this app)
+# Svelte + SvelteKit (Business- & Pattern-First)
 
-Assume modern Svelte knowledge. Prefer
-[project-structure](../project-structure/SKILL.md) for where files go. This
-skill only encodes **repo conventions** and **Svelte 5 / SvelteKit priorities**.
+Focus on **feature intent, clear boundaries, and durable UI patterns**. Let the repository's manifest and existing modules determine exact Svelte/SvelteKit syntax for the installed version.
 
-## Hard rules
+## Inspect first
 
-- kebab-case **files/folders**; PascalCase **component imports**
-- Use **Svelte 5 runes**: `$state`, `$derived`, `$effect`, `$props`
-- Use event attributes (`onclick`, `oninput`, `onsubmit`) — never legacy `on:click`
-- Use `{@render children()}` instead of `<slot />` for new components
-- Route navigation: `goto()` from `$app/navigation`, `page` from `$app/state`
-- Do **not** add route files outside `src/routes/`
-- Prefer `type` over `interface`; path aliases `@/*` and `$lib/*`
+Before writing code, inspect:
+- `package.json`, `svelte.config.js`, `vite.config.ts`, and `tsconfig.json` for installed Svelte/SvelteKit versions and compiler settings.
+- Existing feature modules under `src/features/`, route files under `src/routes/`, `src/configs/routes.ts`, and `src/configs/i18n.svelte.ts` to match current idioms.
 
-## Component shape
+## Core principles
 
-```svelte
-<script lang="ts">
-  type Props = {
-    label: string;
-    onselect?: (value: string) => void;
-  };
+1. **Business logic outside templates:** Keep domain calculations, validation schemas, and remote API calls in pure TypeScript modules (`src/lib/`, `src/features/<feature>/`) and composables rather than inside `.svelte` templates.
+2. **Thin routes, feature-owned screens:** Route entrypoints under `src/routes/` compose layout and feature screens—never embed feature business logic or direct API calls in route files.
+3. **Minimal, explicit state:** Keep local UI state close to the component; derive computed values instead of synchronizing duplicate state; elevate to `src/stores/` only when state is genuinely shared across routes or features.
+4. **Composition & narrow props:** Pass small, focused props typed with `type` aliases (prefer `type` over `interface` unless declaration merging is required). Compose reusable chrome via slots/children rather than prop-flag explosion.
+5. **Typed routes & i18n:** Source route paths from `src/configs/routes.ts` and user-facing copy from `src/assets/locales/` through the project's i18n module—never hardcode magic URLs or untranslated UI copy.
+6. **UI primitives & styling:** Import design-system primitives from `src/components/ui/` when a UI recipe is installed; keep styling aligned with `src/styles/globals.css` and stable list keys for rendered collections.
 
-  let { label, onselect }: Props = $props();
-  let open = $state(false);
-  const title = $derived(label.trim());
-</script>
+## Anti-patterns
 
-<button type="button" onclick={() => (open = !open)}>
-  {title}
-</button>
-```
+- Mixing HTTP calls, business rules, and markup in a single fat `.svelte` component.
+- Duplicating derived values in mutable state or triggering side effects to mirror props.
+- Cross-feature component imports (promote truly shared widgets to `src/components/`).
+- Creating server-only route endpoints in this static SPA template unless the user explicitly changes the adapter.
 
-- Declare props with `$props()` and an explicit `type`.
-- Derive values with `$derived` instead of manual synchronization.
-- Keep effects for external synchronization only; do not use `$effect` to
-  compute state that can be derived.
-- Shared runes go in `.svelte.ts` files.
+## Related
 
-## SvelteKit navigation
-
-```svelte
-<script lang="ts">
-  import { goto } from "$app/navigation";
-  import { ROUTES } from "@/configs/routes";
-</script>
-
-<a href={ROUTES.featureA}>Feature A</a>
-<button type="button" onclick={() => void goto(ROUTES.overview)}>Home</button>
-```
-
-- Do not hardcode URLs in components; use `ROUTES`.
-- Route files only wire a path to a feature screen.
-
-## i18n
-
-This template provides `src/configs/i18n.svelte.ts`:
-
-- default locale `en`, fallback `en`
-- locales detected from `CONSTANTS.STORAGE.LOCALE`
-- `translate(key)` for typed common/action/field/message keys
-- `setLocale("en" | "vi")` for reactive switching
-
-Locale JSON lives in `src/assets/locales/<locale>/{common,action,field,message}.json`.
-Read the current locale through `locale.current`; never read `i18n.language` directly
-in a component (it is not reactive).
-
-```svelte
-<script lang="ts">
-  import { setLocale, translate } from "@/configs/i18n.svelte";
-  const title = $derived(translate("APP.TITLE"));
-</script>
-
-<h1>{title}</h1>
-```
-
-## Styling
-
-- Global styles live in `src/styles/globals.css` and are imported once by the
-  root `+layout.svelte`.
-- Component-scoped styles stay inside the `.svelte` file.
-- Prefer semantic elements and visible focus states.
-
-## Performance
-
-- Avoid creating large derived structures on every keystroke.
-- Keep list keys stable (`{#each items as item (item.id)}`).
-- Prefer SvelteKit route-level code splitting over manual dynamic imports.
+- Folder roles & placement → [project-structure](../project-structure/SKILL.md)
+- Micro-design → [solid](../solid/SKILL.md)
+- Layer boundaries → [clean-architecture](../clean-architecture/SKILL.md)

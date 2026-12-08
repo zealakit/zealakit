@@ -1,59 +1,44 @@
 ---
 name: gin-api
 description: >-
-  Gin HTTP API conventions for this project: routing, thin handlers, middleware,
-  slog, env config, graceful shutdown, and testing with httptest. Use when
-  implementing or reviewing Gin API code.
+  Business-first HTTP boundary and service patterns for this Gin + Go API
+  template: thin handlers, composition root, structured logging, graceful
+  shutdown, and DDD-compatible growth inside internal/.
 ---
 
-# Gin API
+# Gin API (Business- & Pattern-First)
 
-This project uses **Gin** for HTTP routing and **Go Standard Library** for logging (`log/slog`), config, and process lifecycle.
+Gin is the **HTTP transport layer** at the edge of this Go service. Keep business rules and persistence decoupled from HTTP routing and framework contexts.
 
-## Stack
+## Inspect first
 
-- Gin engine via `gin.New()` (not `Default`) — custom slog middleware only
-- `net/http.Server` for timeouts + graceful shutdown
-- `log/slog` for structured logs
-- Config from environment variables (see `.env.example` — **not** auto-loaded)
+Before writing code, inspect:
+- `go.mod`, `Makefile`, and `.env.example` for the active Go version, Gin version, and project commands.
+- `cmd/api/main.go`, `internal/bootstrap/app.go`, and `internal/presentation/http/` to match the project's live router, middleware, and response helpers.
 
 ## Layout
 
 | Path | Responsibility |
 | --- | --- |
-| `cmd/api/` | `main` — signals, bootstrap, exit codes |
-| `internal/bootstrap/` | Composition root |
-| `internal/infrastructure/config` | Env config |
-| `internal/infrastructure/logging` | slog setup |
-| `internal/presentation/http/router` | Gin engine + route groups |
-| `internal/presentation/http/handler` | Thin handlers |
-| `internal/presentation/http/middleware` | Request ID, recovery, logging |
-| `internal/presentation/http/response` | JSON helpers |
-| `internal/presentation/http/server.go` | `http.Server` wrapper |
+| `cmd/api/` | Process entry: signals, bootstrap, exit codes |
+| `internal/bootstrap/` | Composition root (wires config, logging, adapters, HTTP server) |
+| `internal/infrastructure/config` | Environment config parsing |
+| `internal/infrastructure/logging` | Structured logger setup |
+| `internal/presentation/http/router` | Engine + route groups |
+| `internal/presentation/http/handler` | Thin HTTP handlers |
+| `internal/presentation/http/middleware` | Request ID, recovery, request logging |
+| `internal/presentation/http/response` | Consistent JSON/error response helpers |
+| `internal/presentation/http/server.go` | HTTP server timeouts & graceful shutdown |
 
-## Hard rules
+## Core principles
 
-1. Keep Gin (`*gin.Context`, binding, middleware) inside `presentation/http`.
-2. Do **not** pass `*gin.Context` into application/domain packages. When real business logic appears, add `internal/domain/<feature>/` and `internal/application/<feature>/` inside the existing `internal/` tree (`presentation → application → domain ← infrastructure`, wired in `internal/bootstrap`) without duplicating folders.
-3. Handlers stay thin: bind → call logic → `response.JSON` / `response.Error`.
-4. Prefer `response.*` helpers over ad-hoc `c.JSON` for errors.
-5. Do not use `gin.Default()` — it duplicates logger/recovery with ours.
-6. Set server timeouts from config; shut down with `http.Server.Shutdown`.
-7. Tests: `testing` + `httptest` through the Gin engine — no testify unless asked.
-8. Before adding a module dependency, justify it.
+1. **Keep Gin at the HTTP edge:** Confine Gin types, request binding, and middleware to `internal/presentation/http/`.
+2. **Grow cleanly into DDD layers:** When real business logic appears, add `internal/domain/<feature>/` (entities, errors, narrow consumer-defined ports) and `internal/application/<feature>/` (use-cases) inside the existing `internal/` tree—never pass Gin contexts inward and never duplicate `presentation/` or `infrastructure/`.
+3. **Thin handlers:** Bind/validate input → invoke application/domain logic → serialize response or map domain errors via `internal/presentation/http/response`.
+4. **Explicit middleware & lifecycle:** Use the project's custom recovery/logging middleware (avoid framework default engines that duplicate middleware) and honor server timeouts + graceful shutdown on termination signals.
+5. **Minimal dependencies & stdlib-first tests:** Justify any new Go module before adding it; write fast HTTP tests against the router using Go's `testing` + `net/http/httptest` packages.
 
-## Add a route
+## Related
 
-1. Add a handler under `presentation/http/handler/`.
-2. Register it in `presentation/http/router/router.go` (prefer `/api/v1/...` groups).
-3. Add an `httptest` test in `router_test.go` (or beside the handler).
-4. Run `go test ./...`.
-
-## Commands
-
-```bash
-go test ./...
-go vet ./...
-gofmt -w .
-go run ./cmd/api
-```
+- Micro-design → [solid](../solid/SKILL.md)
+- Dependency Rule → [clean-architecture](../clean-architecture/SKILL.md)
