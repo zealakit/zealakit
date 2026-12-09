@@ -77,9 +77,13 @@
     "project-generator",
     "templates",
     "recipes",
+    "multi-language",
+    "architecture",
+    "guardrails",
     "ai-agents",
     "agent-skills",
     "mcp",
+    "developer-tools",
     "vibe-coding"
   ],
   "license": "MIT",
