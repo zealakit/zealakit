@@ -1,12 +1,12 @@
 # Zealakit
 
 <p align="center">
-  <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit logo" />
+  <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit cover" />
 </p>
 
-**Recipe-based scaffolding for multi-ecosystem projects — built for AI agents and developers.**
+**Recipe-based scaffolding and a lightweight "Lighthouse" control plane for AI agents and developers.**
 
-Pick a template, add only the recipes you need, and get a standalone, context-ready project with dependencies, scripts, and AI-agent guardrails included.
+Pick a template, add only the recipes you want, and get a standalone repo with dependencies, scripts, and repo-native agent guardrails — no background daemons, no extra workspace manifests, and zero conflict with your existing agent harness.
 
 [English](https://github.com/zealakit/zealakit/blob/main/README.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/README_VI.md) · [中文](https://github.com/zealakit/zealakit/blob/main/README_CN.md)
 
@@ -14,30 +14,28 @@ Pick a template, add only the recipes you need, and get a standalone, context-re
 
 ## Install
 
-Install Zealakit globally (recommended for everyday use with AI agents):
-
 ```bash
 npm install --global zealakit@beta
 ```
 
-Prefer not to install globally? Run any command on demand with `npx`:
+Or run on demand without installing globally:
 
 ```bash
 npx zealakit@beta create
 ```
 
-Requires **Node.js 22.12+** (see [Manual setup & usage](#manual-setup--usage) for Nuxt, Go, and Python runtimes).
+Requires **Node.js 22.12+** (see [Manual setup & usage](#manual-setup--usage) for Nuxt, Go, and Python).
 
 ---
 
 ## Quick start
 
-1. **Install globally** (`npm install --global zealakit@beta`) or use `npx zealakit@beta`.
-2. **Tell your AI assistant** (Cursor, Claude Code, Zed, Codex, …) what you want to build in plain language:
+1. Install globally (`npm install --global zealakit@beta`) or use `npx zealakit@beta`.
+2. Tell your AI assistant (Cursor, Claude Code, Zed, Codex, …) what you want in plain language:
 
 > _"Use zealakit to create an app with these requirements: \<your requirements\>"_
 
-Example (a simple todo app):
+Example (simple todo app):
 
 > _"Use zealakit to create an app with these requirements: build a simple todo app where I can add, edit, and delete tasks, filter by completed status, and save items in the browser."_
 
@@ -46,40 +44,38 @@ More everyday prompts (no CLI flags needed):
 - **Add capabilities later:** _"Use zealakit to add form validation, state management, or Storybook to this project."_
 - **Build a feature cleanly:** _"Build the orders filter screen following the project structure and verify it with zealakit."_
 
-Prefer running the CLI yourself? Jump straight to [Manual setup & usage](#manual-setup--usage).
+Prefer running the CLI yourself? Jump to [Manual setup & usage](#manual-setup--usage).
 
 ---
 
 ## Working with AI agents
 
-Zealakit equips coding agents with structured tools and project context so they follow your architecture instead of improvising folder layouts or bypassing wrappers.
+Zealakit stays out of your way: it uses per-repo `zealakit.json` plus standard workspace discovery (`pnpm-workspace.yaml`, `turbo.json`, monorepo/polyrepo folders) — **no `zealakit.workspace.json`**, **no background file-watcher daemon**, and **no hijacking** of Cursor, Claude Code, Zed, Codex, or custom harness configs.
 
-### How the clarify-first ("grill-me") workflow works
+### Adaptive two-stage "grill-me" clarification
 
-When you describe what you want in plain language, an AI agent using Zealakit will:
+When your request leaves scale, persistence, or refactor tolerance open, the agent clarifies in two stages:
 
-1. **Analyze your requirements** against your existing workspace (or a fresh directory).
-2. **Ask focused clarifying questions ("grill-me" style)** if anything important is ambiguous or missing—especially whether data is local-only in the browser, lightweight hybrid server-backed, or persisted/synced across users and devices in SQL (plus framework/language, auth, UI kit, or monorepo vs. polyrepo)—before choosing a stack.
-3. **Select the right template, recipes, and architecture behind the scenes** (`vite-react` for client/local apps, `next` for small-to-moderate hybrid apps, or a separate backend like `nest`/`hono`/Go/Python + SQL recipes like `drizzle-orm`/`prisma`/`sqlalchemy` when multi-user persistence or clean FE/BE separation is needed) using Zealakit's CLI (`--dry-run --json`) or MCP tools—without asking you to memorize CLI flags or read long docs.
-4. **Scaffold or update the project and verify compliance** automatically.
+1. **Stage 1 — Plain business questions first (2–3 max):** Expected load/audience (internal/B2B vs. mass-market B2C), data/failure sensitivity (e.g., payments/inventory), and whether staying lean now matters most. Never opens with architecture buzzwords.
+2. **Stage 2 — Technical follow-ups only if you signal technical fluency:** If you mention frameworks, queues, caching, locking, QPS/latency targets, or patterns, the agent asks 1–2 targeted follow-ups; otherwise it picks the right stack automatically (`vite-react` for local/client apps, `next` for small-to-moderate hybrid apps, or a separate backend + SQL stack when multi-user persistence or FE/BE separation is needed) and defaults Node linting to **`oxc`** (`oxlint` + `oxfmt`).
 
-### Connect your AI editor (one-time setup)
+### Connect your AI editor (one-time)
 
-- **Via MCP (Cursor, Claude Code, Zed, etc.):** register `zealakit mcp --root .` in `.cursor/mcp.json` or `.mcp.json` (see [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)) to expose all 16 structured tools (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`, plus Lighthouse `list_tools`, `tool_guide`, `upgrade_tools`, `list_skills`, `add_skill`, `upgrade_skills`).
-- **Via CLI + Skills:** run `zealakit skill install` in your workspace to install `.agents/skills/zealakit/` (and `.cursor -> .agents`) so agents follow the clarify → inspect → plan → create/add → check loop.
+- **MCP (`zealakit mcp --root .`):** Register in `.cursor/mcp.json` or `.mcp.json` (see [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)) to expose all 16 tools (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`, plus Lighthouse `list_tools`, `tool_guide`, `upgrade_tools`, `list_skills`, `add_skill`, `upgrade_skills`).
+- **CLI + Skills:** Run `zealakit skill install` to install `.agents/skills/zealakit/` (and `.cursor -> .agents` only if `.cursor` does not already exist).
 
-### Built-in context, wrapper boundaries & verification
+### Lean scaffolds, progressive skills & Lighthouse tools
 
-- **Context included automatically:** every generated project ships with `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*`, and `.cursor -> .agents` symlink documenting DDD/layer rules—without `feature-shell` bloat or legacy presets.
-- **Wrapper & barrel boundaries:**
-  - **UI primitives & styling (`components/ui`):** UI controls live in `components/ui` (never scattering raw primitive imports across feature screens).
-  - **Utilities barrel (`utils/index.ts`):** child utilities (`common.ts` from opt-in `lodash`, `cn` helpers, `api.ts`, `assert-never.ts` on BE) are re-exported via `export *` in `utils/index.ts`; feature/UI code imports from the `utils` barrel (`@/lib/utils`, `$lib/utils`, `~/lib/utils`, `shared/utils`) rather than internal child files (`utils/common`) or raw `lodash`.
-  - **HTTP / Fetcher (`lib/apis`):** network calls go through the project's fetcher layer (`kyjs` / `axios` / `lib/apis`).
-- **Verify any AI change:**
+- **Lean by default:** Every scaffold ships `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*`, and wrapper boundaries (`components/ui`, `utils/index.ts` barrel exposing `cn` + `common`, `lib/apis`) — without `feature-shell` bloat or legacy presets.
+- **Progressive skills (opt-in when scaling):** Add `design-patterns` or `system-design` (`SKILL.md` + `reference.md`) only when an existing app outgrows simple helpers:
+  - **Tier A foundational defaults** always applied where relevant: `Singleton` (DB pools, Redis, HTTP/fetcher, config, loggers, DI services), `Adapter`/`Facade`, `Repository`/`Mapper`, `Strategy`/`Factory`.
+  - **Tier B scale & ROI gate:** Heavy patterns and distributed infra are explicitly rejected for low-concurrency B2B apps; unverified estimates are tagged `[Unverified — confirm with user]`.
+- **Lighthouse external tools catalog:** Connect curated tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`) via `zealakit tools list|guide|upgrade` with on-invoke TTL checks (`3`/`7`/`30` days, default `7`, `notify`/`auto`, offline fallback) — never auto-modifying `~/.claude` or foreign harness configs.
+- **Terse post-task reporting:** Agents follow a compact `Changed:` / `Verified:` / `Notes / Next:` summary format to cut output token waste while keeping paths, commands, diagnostics, and clarifying questions exact.
 
 ```bash
-zealakit check                  # layout, manifest, skills, no direct lodash / utils-child imports
-zealakit doctor                 # toolchain + project health diagnostics
+zealakit check                  # layout, manifest, skills, wrapper & utils-barrel boundaries
+zealakit doctor                 # toolchain + project health + passive Lighthouse cache summary
 pnpm exec oxlint --deny-warnings
 pnpm exec oxfmt --check
 pnpm typecheck

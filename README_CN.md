@@ -1,12 +1,12 @@
 # Zealakit
 
 <p align="center">
-  <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit logo" />
+  <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit cover" />
 </p>
 
-**基于 Recipe 的多生态项目脚手架——为 AI Agent 与开发者而设计。**
+**基于 Recipe 的多生态脚手架与轻量级 "Lighthouse" 控制面——为 AI Agent 与开发者打造。**
 
-选择模板，只叠加需要的 Recipe，即可得到独立且具备完整上下文的项目——包含依赖、脚本与 AI Agent 护栏。
+选定模板、按需叠加 Recipe，即刻获得独立且自带上下文的仓库：依赖、脚本与仓库内 Agent 护栏一应俱全——无后台守护进程、无额外 workspace 清单、绝不与现有代理框架冲突。
 
 [English](https://github.com/zealakit/zealakit/blob/main/README.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/README_VI.md) · [中文](https://github.com/zealakit/zealakit/blob/main/README_CN.md)
 
@@ -14,72 +14,68 @@
 
 ## 安装
 
-全局安装 Zealakit（推荐用于日常配合 AI Agent 使用）：
-
 ```bash
 npm install --global zealakit@beta
 ```
 
-不想全局安装？也可以随时使用 `npx` 按需运行：
+或者不全局安装，随时用 `npx` 按需运行：
 
 ```bash
 npx zealakit@beta create
 ```
 
-需要 **Node.js 22.12+**（Nuxt、Go、Python 运行时要求见 [手动安装与使用](#手动安装与使用)）。
+需要 **Node.js 22.12+**（Nuxt、Go、Python 运行时见 [手动安装与使用](#手动安装与使用)）。
 
 ---
 
 ## 快速开始
 
-1. **全局安装**（`npm install --global zealakit@beta`）或使用 `npx zealakit@beta`。
-2. **用自然语言直接告诉你的 AI 助手**（Cursor、Claude Code、Zed、Codex 等）想做什么：
+1. 全局安装（`npm install --global zealakit@beta`）或使用 `npx zealakit@beta`。
+2. 直接用自然语言告诉你的 AI 助手（Cursor、Claude Code、Zed、Codex 等）：
 
 > _“使用 zealakit 创建一个应用，需求如下：\<你的需求\>”_
 
-具体示例（简单的待办事项应用）：
+具体示例（简单待办应用）：
 
 > _“使用 zealakit 创建一个应用，需求如下：做一个简单的待办事项（Todo）应用，支持添加、编辑、删除任务，按完成状态筛选，并将数据保存在浏览器本地。”_
 
-更多日常自然语言提示（无需任何 CLI 参数）：
+更多日常提示（无需 CLI 参数）：
 
-- **后续添加能力：** _“用 zealakit 为这个项目添加表单校验、状态管理或 Storybook。”_
-- **规范实现新功能：** _“按照项目结构实现订单筛选页面，并用 zealakit 做一次校验。”_
+- **后续追加能力：** _“用 zealakit 为这个项目添加表单校验、状态管理或 Storybook。”_
+- **按规范开发功能：** _“按照项目结构实现订单筛选页面，并用 zealakit 做一次校验。”_
 
-想手动使用 CLI？直接跳到 [手动安装与使用](#手动安装与使用)。
+想手动跑 CLI？直接跳到 [手动安装与使用](#手动安装与使用)。
 
 ---
 
 ## 与 AI Agent 协作
 
-Zealakit 为编码代理提供结构化工具与项目上下文，让 AI 遵循你的项目架构，而不是随意创建目录或绕过封装层。
+Zealakit 保持轻量且非侵入：通过单仓库 `zealakit.json` 配合标准工作区发现（`pnpm-workspace.yaml`、`turbo.json`、monorepo/polyrepo 目录）运作——**不新增 `zealakit.workspace.json`**、**不启动后台文件监听守护进程**，也**不劫持或覆盖** Cursor、Claude Code、Zed、Codex 或自定义代理配置。
 
-### 先澄清再决策（"grill-me" 风格）的工作方式
+### 自适应两阶段 "grill-me" 澄清流程
 
-当你用自然语言描述需求时，使用 Zealakit 的 AI Agent 会：
+当需求中未明确规模、持久化或重构容忍度时，Agent 按两阶段澄清：
 
-1. **分析你的需求**并检查当前工作区（或新目录）。
-2. **先提出聚焦的澄清问题（类似 "grill-me" 访谈）**，针对不明确或缺失的关键信息——尤其是数据仅保存在浏览器本地、轻量混合服务端，还是需要 SQL 持久化与跨设备/多用户同步（以及框架/语言、认证、UI 套件、monorepo 还是 polyrepo）——先行确认，再决定技术栈。
-3. **在后台自动选择合适的模板、配方与架构**（纯前端/本地持久化选 `vite-react`，中小型一体化应用选 `next`，需要关系型 SQL 存储、多用户同步或前后端分离时选独立后端 `nest`/`hono`/Go/Python + `drizzle-orm`/`prisma`/`sqlalchemy` 等 SQL 配方），调用 Zealakit 的 CLI（`--dry-run --json`）或 MCP 工具——无需你死记 CLI 参数或通读长文档。
-4. **生成或更新项目并自动完成合规校验**。
+1. **阶段 1 — 先问通俗业务问题（最多 2–3 个）：** 预期负载与受众（内部/B2B 稳定访问还是大众 B2C 高并发）、数据与失败敏感度（支付、库存等），以及当前是否以精简易维护为先。绝不用架构黑话开场。
+2. **阶段 2 — 仅在用户释放技术信号时追问技术细节：** 若用户提及具体框架、队列、缓存、锁/事务、QPS/延迟指标或设计模式，再追问 1–2 个针对性问题；否则自动选定合适技术栈（本地/纯前端选 `vite-react`，中小型一体化选 `next`，多用户 SQL 持久化或前后端分离选独立后端 + SQL），Node Linter 默认优先 **`oxc`**（`oxlint` + `oxfmt`）。
 
-### 连接你的 AI 编辑器（一次性配置）
+### 连接 AI 编辑器（一次性配置）
 
-- **通过 MCP（Cursor、Claude Code、Zed 等）：** 在 `.cursor/mcp.json` 或 `.mcp.json` 中注册 `zealakit mcp --root .`（见 [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)），开放全部 16 个结构化工具（`list_templates`、`list_recipes`、`plan`、`create`、`plan_stack`、`create_stack`、`add`、`check`、`doctor`、`outdated`，以及 Lighthouse 的 `list_tools`、`tool_guide`、`upgrade_tools`、`list_skills`、`add_skill`、`upgrade_skills`）。
-- **通过 CLI + Skills：** 在工作区运行 `zealakit skill install` 安装 `.agents/skills/zealakit/`（及 `.cursor -> .agents`），引导代理按 clarify → inspect → plan → create/add → check 闭环执行。
+- **MCP（`zealakit mcp --root .`）：** 在 `.cursor/mcp.json` 或 `.mcp.json` 中注册（见 [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)），开放全部 16 个工具（`list_templates`、`list_recipes`、`plan`、`create`、`plan_stack`、`create_stack`、`add`、`check`、`doctor`、`outdated`，以及 Lighthouse 的 `list_tools`、`tool_guide`、`upgrade_tools`、`list_skills`、`add_skill`、`upgrade_skills`）。
+- **CLI + Skills：** 运行 `zealakit skill install` 安装 `.agents/skills/zealakit/`（仅在 `.cursor` 不存在时创建 `.cursor -> .agents` 软链接）。
 
-### 内置上下文、封装边界与校验
+### 精简脚手架、渐进式技能与 Lighthouse 工具目录
 
-- **自动附带上下文：** 每个生成的项目自带 `AGENTS.md`、`CLAUDE.md`、`.agents/skills/*` 与 `.cursor -> .agents` 软链接，明确 DDD/分层规则——不含冗余 `feature-shell`，已移除旧版 `preset`。
-- **封装层与聚合入口边界：**
-  - **UI 组件与样式（`components/ui`）：** UI 控件统一放在 `components/ui`（不在业务页面中分散直连底层 UI 库）。
-  - **工具聚合入口（`utils/index.ts`）：** 子工具模块（可选 `lodash` 对应的 `common.ts`、`cn` 辅助函数、`api.ts`、后端 `assert-never.ts`）通过 `utils/index.ts` 的 `export *` 统一导出；业务/UI 代码从 `utils` 入口导入（`@/lib/utils`、`$lib/utils`、`~/lib/utils`、`shared/utils`），禁止直接导入子文件（`utils/common`）或原始 `lodash`。
-  - **HTTP / Fetcher（`lib/apis`）：** 网络请求统一经由项目的 fetcher 层（`kyjs` / `axios` / `lib/apis`）。
-- **验证任意 AI 改动：**
+- **默认精简：** 每个生成的仓库自带 `AGENTS.md`、`CLAUDE.md`、`.agents/skills/*` 与封装层边界（`components/ui`、导出 `cn` + `common` 的 `utils/index.ts`、`lib/apis`）——无 `feature-shell` 冗余，已移除旧版 `preset`。
+- **渐进式技能（按需安装）：** 仅在系统复杂度上升时添加 `design-patterns` 或 `system-design`（`SKILL.md` + `reference.md`）：
+  - **Tier A 基础默认模式：** 只要职责存在即默认应用——`Singleton`（DB 连接池、Redis、HTTP/fetcher、配置、日志、DI 服务）、`Adapter`/`Facade`、`Repository`/`Mapper`、`Strategy`/`Factory`。
+  - **Tier B 规模与 ROI 门禁：** 明确拒绝为低并发 B2B 场景强上分布式/重型架构；未验证的假设标记为 `[Unverified — confirm with user]`。
+- **Lighthouse 外部工具目录：** 通过 `zealakit tools list|guide|upgrade` 对接精选工具（`open-code-review`、`graphify`、`token-economizer`、`caveman`、`claude-bughunter`），支持按调用触发的本地 TTL 缓存（`3`/`7`/`30` 天，默认 `7`，`notify`/`auto`，离线回退）——绝不自动改动 `~/.claude` 或外部代理配置。
+- **精简任务汇报：** 完成后按 `Changed:` / `Verified:` / `Notes / Next:` 输出紧凑摘要以节省 Token，同时保持文件路径、CLI 命令、诊断信息与澄清问题准确完整。
 
 ```bash
-zealakit check                  # 校验目录结构、清单、skills 及禁止直连 lodash / utils 子文件导入
-zealakit doctor                 # 检查工具链与项目健康度
+zealakit check                  # 校验目录结构、清单、skills、封装与 utils 聚合入口边界
+zealakit doctor                 # 检查工具链 + 项目健康度 + Lighthouse 缓存摘要
 pnpm exec oxlint --deny-warnings
 pnpm exec oxfmt --check
 pnpm typecheck

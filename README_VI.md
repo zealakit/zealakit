@@ -1,12 +1,12 @@
 # Zealakit
 
 <p align="center">
-  <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit logo" />
+  <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.png?raw=true" alt="Zealakit cover" />
 </p>
 
-**Công cụ scaffold project đa ecosystem theo kiểu ghép recipe — thiết kế cho cả AI agent lẫn lập trình viên.**
+**Scaffold đa ecosystem theo kiểu ghép recipe và trạm điều phối "Lighthouse" gọn nhẹ cho AI agent & lập trình viên.**
 
-Chỉ cần chọn một template, ghép thêm đúng những recipe bạn cần, là có ngay một project độc lập sẵn ngữ cảnh — đầy đủ dependencies, scripts và guardrail cho AI agent.
+Chọn một template, ghép đúng những recipe cần thiết, bạn nhận được project độc lập có sẵn dependencies, scripts và guardrail trong repo — không daemon chạy nền, không file workspace dư thừa, không xung đột với harness AI đang dùng.
 
 [English](https://github.com/zealakit/zealakit/blob/main/README.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/README_VI.md) · [中文](https://github.com/zealakit/zealakit/blob/main/README_CN.md)
 
@@ -14,26 +14,24 @@ Chỉ cần chọn một template, ghép thêm đúng những recipe bạn cần
 
 ## Cài đặt
 
-Cài Zealakit global (khuyên dùng khi làm việc hằng ngày với AI agent):
-
 ```bash
 npm install --global zealakit@beta
 ```
 
-Không muốn cài global? Bạn vẫn có thể chạy trực tiếp bất kỳ lệnh nào qua `npx`:
+Hoặc chạy trực tiếp không cần cài global:
 
 ```bash
 npx zealakit@beta create
 ```
 
-Yêu cầu **Node.js 22.12+** (xem mục [Cài đặt & sử dụng thủ công](#cài-đặt--sử-dụng-thủ-công) cho Nuxt, Go và Python).
+Yêu cầu **Node.js 22.12+** (xem [Cài đặt & sử dụng thủ công](#cài-đặt--sử-dụng-thủ-công) cho Nuxt, Go và Python).
 
 ---
 
 ## Bắt đầu nhanh
 
-1. **Cài global** (`npm install --global zealakit@beta`) hoặc dùng `npx zealakit@beta`.
-2. **Nhắn cho AI assistant** (Cursor, Claude Code, Zed, Codex, …) điều bạn muốn làm bằng ngôn ngữ tự nhiên:
+1. Cài global (`npm install --global zealakit@beta`) hoặc dùng `npx zealakit@beta`.
+2. Nhắn cho AI assistant (Cursor, Claude Code, Zed, Codex, …) bằng ngôn ngữ tự nhiên:
 
 > _"Dùng zealakit để tạo app với yêu cầu: \<yêu cầu của bạn\>"_
 
@@ -41,45 +39,43 @@ Ví dụ cụ thể (ứng dụng todo đơn giản):
 
 > _"Dùng zealakit để tạo app với yêu cầu: làm một ứng dụng todo đơn giản có thêm, sửa, xóa công việc, lọc theo trạng thái hoàn thành và lưu trên trình duyệt."_
 
-Thêm vài câu lệnh tự nhiên hay dùng (không cần nhớ cờ CLI):
+Thêm vài câu lệnh tự nhiên hay dùng (không cần cờ CLI):
 
 - **Thêm tính năng sau này:** _"Dùng zealakit để thêm form validation, quản lý state hoặc Storybook vào project này."_
-- **Làm feature mới gọn gàng:** _"Làm màn hình lọc đơn hàng theo đúng cấu trúc project và kiểm tra lại bằng zealakit."_
+- **Làm feature gọn gàng:** _"Làm màn hình lọc đơn hàng theo đúng cấu trúc project và kiểm tra lại bằng zealakit."_
 
-Muốn tự chạy CLI thủ công? Xem ngay mục [Cài đặt & sử dụng thủ công](#cài-đặt--sử-dụng-thủ-công).
+Muốn tự chạy CLI thủ công? Xem ngay [Cài đặt & sử dụng thủ công](#cài-đặt--sử-dụng-thủ-công).
 
 ---
 
 ## Làm việc với AI agents
 
-Zealakit cung cấp sẵn bộ tool có cấu trúc và ngữ cảnh kiến trúc để coding agent làm đúng cấu trúc dự án thay vì tự bịa thư mục hay import thẳng thư viện ngoài vượt qua lớp wrapper.
+Zealakit luôn gọn nhẹ và không xâm lấn: dùng `zealakit.json` theo từng repo kết hợp tự nhận diện monorepo (`pnpm-workspace.yaml`, `turbo.json`) và polyrepo — **không tạo `zealakit.workspace.json`**, **không chạy file-watcher daemon**, và **không chiếm quyền hay ghi đè** cấu hình của Cursor, Claude Code, Zed, Codex hay harness riêng.
 
-### Quy trình hỏi làm rõ trước ("grill-me") hoạt động ra sao
+### Hỏi làm rõ thích ứng 2 tầng ("grill-me")
 
-Khi bạn mô tả nhu cầu bằng ngôn ngữ tự nhiên, AI agent dùng Zealakit sẽ:
+Khi yêu cầu chưa rõ về tải, lưu trữ hay mức độ refactor, AI agent hỏi theo 2 tầng:
 
-1. **Phân tích yêu cầu** dựa trên workspace hiện tại (hoặc thư mục mới).
-2. **Hỏi lại vài câu trọng tâm (kiểu "grill-me")** nếu có điểm nào còn mơ hồ hoặc thiếu — đặc biệt là dữ liệu chỉ lưu cục bộ trên trình duyệt, dùng hybrid gọn nhẹ, hay cần lưu SQL & đồng bộ đa thiết bị/đa người dùng (cùng framework/ngôn ngữ, auth, UI kit, monorepo hay polyrepo) — trước khi chốt stack.
-3. **Tự chọn đúng template, recipe và kiến trúc ở hậu trường** (`vite-react` cho app client/local gọn nhẹ, `next` cho app hybrid vừa và nhỏ, hoặc tách backend `nest`/`hono`/Go/Python + SQL như `drizzle-orm`/`prisma`/`sqlalchemy` khi cần lưu trữ quan hệ, đa người dùng hoặc tách rõ FE/BE) thông qua CLI (`--dry-run --json`) hoặc MCP tool của Zealakit — bạn không cần nhớ cờ CLI hay đọc tài liệu dài.
-4. **Scaffold hoặc cập nhật project rồi tự kiểm tra tuân thủ**.
+1. **Tầng 1 — Câu hỏi nghiệp vụ dễ hiểu trước (tối đa 2–3 câu):** Tải và đối tượng sử dụng (nội bộ/B2B ổn định hay B2C lượng lớn), độ nhạy cảm dữ liệu/lỗi (thanh toán, tồn kho), và ưu tiên gọn nhẹ dễ bảo trì. Tuyệt đối không mở đầu bằng thuật ngữ kiến trúc nặng nề.
+2. **Tầng 2 — Chỉ hỏi sâu kỹ thuật khi bạn chủ động nêu tín hiệu kỹ thuật:** Nếu bạn nhắc framework, queue, cache, transaction/locking, QPS/latency hay pattern, AI hỏi thêm 1–2 câu sát stack; ngược lại AI tự chốt phương án hợp lý (`vite-react` cho app local/client, `next` cho hybrid vừa và nhỏ, hoặc tách backend + SQL khi cần đa người dùng/tách rõ FE-BE) và mặc định linter Node là **`oxc`** (`oxlint` + `oxfmt`).
 
-### Kết nối AI editor (chỉ cần làm 1 lần)
+### Kết nối AI editor (chỉ làm 1 lần)
 
-- **Qua MCP (Cursor, Claude Code, Zed, …):** khai báo `zealakit mcp --root .` trong `.cursor/mcp.json` hoặc `.mcp.json` (xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)) để AI dùng đủ 16 tool có cấu trúc (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`, cùng Lighthouse `list_tools`, `tool_guide`, `upgrade_tools`, `list_skills`, `add_skill`, `upgrade_skills`).
-- **Qua CLI + Skills:** chạy `zealakit skill install` trong workspace để cài `.agents/skills/zealakit/` (và `.cursor -> .agents`) giúp AI chạy đúng vòng lặp clarify → inspect → plan → create/add → check.
+- **MCP (`zealakit mcp --root .`):** Khai báo trong `.cursor/mcp.json` hoặc `.mcp.json` (xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)) để mở đủ 16 tool (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`, cùng Lighthouse `list_tools`, `tool_guide`, `upgrade_tools`, `list_skills`, `add_skill`, `upgrade_skills`).
+- **CLI + Skills:** Chạy `zealakit skill install` để cài `.agents/skills/zealakit/` (chỉ tạo symlink `.cursor -> .agents` khi chưa có `.cursor`).
 
-### Ngữ cảnh có sẵn, ranh giới wrapper & kiểm tra
+### Scaffold gọn, Progressive Skills & Danh mục Lighthouse
 
-- **Ngữ cảnh đi kèm tự động:** mỗi project sinh ra đều có `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*` và symlink `.cursor -> .agents` mô tả rõ luật DDD/layer — không có `feature-shell` dư thừa và đã gỡ bỏ `preset` cũ.
-- **Ranh giới wrapper & barrel:**
-  - **UI primitives & styling (`components/ui`):** toàn bộ UI control nằm trong `components/ui` (không rải import thư viện UI gốc khắp các màn hình feature).
-  - **Barrel tiện ích (`utils/index.ts`):** các module con (`common.ts` từ recipe `lodash` tùy chọn, helper `cn`, `api.ts`, `assert-never.ts` ở BE) được re-export qua `export *` tại `utils/index.ts`; code UI/feature import từ barrel `utils` (`@/lib/utils`, `$lib/utils`, `~/lib/utils`, `shared/utils`) thay vì import trực tiếp file con (`utils/common`) hay `lodash`.
-  - **HTTP / Fetcher (`lib/apis`):** mọi lời gọi mạng đi qua lớp fetcher của project (`kyjs` / `axios` / `lib/apis`).
-- **Kiểm tra sau mọi thay đổi của AI:**
+- **Gọn ngay từ đầu:** Mỗi project sinh ra có sẵn `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*` và ranh giới wrapper (`components/ui`, barrel `utils/index.ts` re-export `cn` + `common`, `lib/apis`) — không `feature-shell` dư thừa, không `preset` cũ.
+- **Progressive Skills (chỉ cài khi hệ thống lớn lên):** Thêm `design-patterns` hoặc `system-design` (`SKILL.md` + `reference.md`) khi dự án cần nâng cấp/refactor:
+  - **Tầng A (mặc định nền tảng):** Luôn áp dụng khi đúng vai trò — `Singleton` (DB pool, Redis, HTTP/fetcher, config, logger, DI service), `Adapter`/`Facade`, `Repository`/`Mapper`, `Strategy`/`Factory`.
+  - **Tầng B (cổng đánh giá tải & ROI):** Chủ động từ chối pattern/hạ tầng phân tán nặng cho app B2B tải thấp; mọi giả định chưa xác minh đều gắn `[Unverified — confirm with user]`.
+- **Danh mục công cụ Lighthouse:** Kết nối các công cụ tuyển chọn (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`) qua `zealakit tools list|guide|upgrade` với cache TTL theo lệnh gọi (`3`/`7`/`30` ngày, mặc định `7`, chế độ `notify`/`auto`, fallback offline) — không bao giờ tự sửa `~/.claude` hay cấu hình harness khác.
+- **Báo cáo súc tích tiết kiệm token:** Sau khi xong việc, AI dùng định dạng gọn `Changed:` / `Verified:` / `Notes / Next:` nhưng giữ nguyên vẹn đường dẫn file, lệnh CLI, lỗi chẩn đoán và câu hỏi làm rõ.
 
 ```bash
-zealakit check                  # kiểm tra layout, manifest, skills, cấm import trực tiếp lodash / file con trong utils
-zealakit doctor                 # kiểm tra toolchain + sức khỏe project
+zealakit check                  # kiểm tra layout, manifest, skills, ranh giới wrapper & barrel utils
+zealakit doctor                 # kiểm tra toolchain + sức khỏe project + tóm tắt cache Lighthouse
 pnpm exec oxlint --deny-warnings
 pnpm exec oxfmt --check
 pnpm typecheck
