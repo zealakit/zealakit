@@ -149,5 +149,12 @@ Keep shared reactive modules in `.svelte.ts` files outside components (inspect e
 - Importing one feature's internals from another feature
 - Defining payloads with `interface` instead of `type`
 - Fetching/submitting forms inside `layouts/`
-- Leaving placeholder example features (`feature-a`, `feature-b`, unused `overview`/`auth` routes) behind after building real app features
+- Leaving unused demo `auth` routes behind when building a non-auth app
 - Putting shared navigation shells (`sidebar`, `app-layout`) or multi-screen workspace dumps inside `features/<domain>/components/` instead of `src/layouts/` and `src/routes/`
+
+## Feature Scaling, `as const` Constants & Dependency Rules
+
+- **Clean blank start:** The scaffold starts without dummy `feature-a` or `overview` routes. Place each domain under `src/features/<feature>/` (with sub-folders `components/`, `composables/`, `constants/`, `types/`, `utils/` only when needed) and wire thin route entrypoints in `src/routes/`.
+- **Constants-First (`as const`) Rule:** Define fixed option lists, statuses, and enums as `as const` arrays or objects in `src/lib/constants/` or `src/features/<feature>/constants/`, and derive `type` aliases from them (`export type Priority = (typeof PRIORITIES)[number]`) instead of duplicating raw string unions.
+- **Clean Naming & Scaling (~200–250 lines):** Use specific `kebab-case` filenames; ban vague `-helpers.ts` or `misc/` catch-alls. Split files exceeding ~200–250 lines or holding distinct responsibilities into focused sub-modules.
+- **Dependency Direction:** Keep `src/lib/` and `src/lib/utils/` free of feature or UI imports, keep `src/layouts/` free of business logic, and keep features decoupled from unrelated features.

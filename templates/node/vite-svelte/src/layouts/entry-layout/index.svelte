@@ -5,7 +5,7 @@
 </script>
 
 <div class="entry">
-  <a class="entry__brand" href={ROUTES.overview}>Zealakit</a>
+  <a class="entry__brand" href={ROUTES.home}>Zealakit</a>
   <div class="entry__card">
     {@render children()}
   </div>

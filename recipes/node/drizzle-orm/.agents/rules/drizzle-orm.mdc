@@ -15,4 +15,5 @@ Hard rules:
 - Prefer `*.repository.adapter.ts` names (ORM-agnostic)
 - Register `DrizzlePersistenceModule` from bootstrap
 - Schema changes via drizzle-kit (`db:generate` / `db:migrate`); avoid query-per-row loops (join / `inArray`)
+- Validate `process.env.DB_DIALECT` against an `as const` tuple before passing it to `defineConfig({ dialect })`
 

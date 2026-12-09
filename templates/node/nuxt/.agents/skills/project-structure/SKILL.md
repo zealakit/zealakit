@@ -8,7 +8,7 @@ description: >-
 
 # Project structure
 
-Opinionated Nuxt layout with **site / entry / console** areas (like Next route groups) plus **feature-a / feature-b** examples.
+Opinionated Nuxt layout with **site / entry / console** areas (like Next route groups) and clean blank pages ready for real features.
 
 **Naming hard rule:** custom source **file and folder** names use **kebab-case** (including `.vue`). Vue component **identifiers** use **PascalCase**. Keep Nuxt-reserved names (`app.vue`, `nuxt.config.ts`, `pages/`, `layouts/`, `server/api/*.get.ts`, …).
 
@@ -54,14 +54,10 @@ app/
 │   ├── index.vue
 │   ├── about-us.vue
 │   ├── auth/login.vue | sign-up.vue | forgot-password.vue
-│   ├── console/index.vue
-│   ├── feature-a/index.vue | [id].vue
-│   └── feature-b/index.vue | [id].vue
+│   └── console/index.vue
 ├── components/
-│   ├── feature-a/shell.vue   # optional shared chrome → <FeatureAShell>
 │   └── ui/                   # UI kit primitives (recipes)
-├── composables/
-│   └── use-feature-label.ts
+├── composables/              # Shared logic (`use-*.ts`)
 ├── lib/                      # apis / constants / utils / schemas (recipes)
 └── stores/                   # Pinia / state (recipes)
 ```
@@ -89,10 +85,16 @@ app/
 | Put copy under `app/assets/locales/` | Use `i18n/locales/` with `@nuxtjs/i18n` |
 | Hardcode `/vi/...` in `NuxtLink` | `useLocalePath()` / `$localePath` |
 | PascalCase filenames | kebab-case files |
-| Force a feature shell when UIs diverge | Plain pages like `feature-b` |
+| Force a shared shell when UIs diverge | Keep pages independent |
 | Import recipe UI via deep vendor paths | `@/components/ui/button` (or Nuxt auto-import) |
 | Business logic or API calls inside `app/layouts/*.vue` | Keep layouts pure chrome; put logic in composables and pages |
 | Fat `server/api/*` handlers with inline DB/ORM queries | Keep Nitro handlers thin and delegate business rules/persistence to `server/utils/` |
 | `interface` for models/props by default | Prefer `type` aliases (`interface` only for declaration merging) |
-| Leave `feature-a` / `feature-b` examples behind | Remove placeholder `feature-a`/`feature-b` pages/components when building real app features |
 | Dump layouts or multi-screen views in one feature folder | Keep app chrome in `app/layouts/`, routes in `app/pages/`, and domain logic in `app/composables/` |
+
+## Feature Scaling, `as const` Constants & Dependency Rules
+
+- **Clean blank start:** No dummy `feature-a` / `feature-b` pages ship in the blank template. Add real routes in `app/pages/<feature>/` and feature-specific modules under `app/features/<feature>/` (`components/`, `composables/`, `constants/`, `types/`, `utils/` only when needed).
+- **Constants-First (`as const`) Rule:** Define fixed option lists, statuses, and enums as `as const` arrays or objects in `app/lib/constants/` or `app/features/<feature>/constants/`, and derive `type` aliases (`export type Priority = (typeof PRIORITIES)[number]`) instead of duplicating raw string unions.
+- **Clean Naming & Scaling (~200–250 lines):** Use specific `kebab-case` filenames; ban vague `-helpers.ts` or `misc/` catch-alls. Split files exceeding ~200–250 lines into focused sub-modules.
+- **Dependency Direction:** Keep `app/lib/` free of feature or UI imports, keep `app/layouts/` free of business logic, and keep features decoupled from unrelated features.

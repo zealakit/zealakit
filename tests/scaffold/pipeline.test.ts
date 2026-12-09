@@ -100,7 +100,7 @@ type ResolvedGeneration = {
 function resolveGeneration(templateId: string, picked: string[]): ResolvedGeneration {
   const template = getTemplate(templateId);
   assert.ok(template, `unknown template ${templateId}`);
-  const withDefaults = withDefaultRecipes(template.scope, picked);
+  const withDefaults = withDefaultRecipes(template.scope, picked, template.ecosystem);
   const resolved = resolveRecipeDependencies(withDefaults);
   assert.equal(resolved.ok, true, `recipe resolution failed for ${templateId}`);
   return {
@@ -213,6 +213,9 @@ describe("end-to-end generation for every registered template", () => {
       } else if ((template.ecosystem ?? "node") === "python") {
         assert.match(readFile(dir, "pyproject.toml"), new RegExp(`name = "${config.projectName}"`));
         assert.equal(fs.existsSync(path.join(dir, "package.json")), false);
+      } else if ((template.ecosystem ?? "node") === "rust") {
+        const cargoPath = templateId === "rust-desktop" ? "src-tauri/Cargo.toml" : "Cargo.toml";
+        assert.match(readFile(dir, cargoPath), new RegExp(`name = "${config.projectName}"`));
       } else {
         const pkg = JSON.parse(readFile(dir, "package.json")) as {
           name: string;
@@ -234,7 +237,7 @@ describe("end-to-end generation for every registered template", () => {
     assert.ok(TEMPLATE_IDS.length > 0);
     assert.deepEqual([...testedTemplateIds].sort(), [...TEMPLATE_IDS].sort());
     const ecosystems = new Set(TEMPLATE_IDS.map((id) => getTemplate(id)?.ecosystem ?? "node"));
-    assert.deepEqual([...ecosystems].sort(), ["go", "node", "python"]);
+    assert.deepEqual([...ecosystems].sort(), ["go", "node", "python", "rust"]);
   });
 });
 

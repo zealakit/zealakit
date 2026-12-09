@@ -29,6 +29,10 @@ templateSuite("vite-react", {
         "src/stores/something.store.test.ts",
         "vitest.config.ts",
         "eslint.config.js",
+        "src/app/features/feature-a",
+        "src/app/features/feature-b",
+        "src/app/features/overview",
+        "src/app/router/feature-a.tsx",
       ],
       noDeps: ["axios", "antd", "@mui/material", "shadcn"],
       devDeps: ["@types/node"],
@@ -37,6 +41,7 @@ templateSuite("vite-react", {
       noScripts: ["test", "lint"],
       contains: {
         "src/main.tsx": ['import "./configs/i18n";'],
+        "src/app/router/index.tsx": ["Zealakit Starter", "useTranslation", "Link"],
         "AGENTS.md": [".agents/skills/hookform-zod/SKILL.md"],
         "CLAUDE.md": [".agents/skills/hookform-zod/SKILL.md"],
       },

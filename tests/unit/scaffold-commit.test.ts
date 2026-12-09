@@ -325,4 +325,18 @@ describe("scaffoldProject commit integration", () => {
     assert.equal(fs.existsSync(path.join(target, "stale.js")), false);
     assert.deepEqual(commitSiblings(target), []);
   });
+
+  it("auto-materializes .env from .env.example during scaffold", async () => {
+    const cwd = freshDir("env-materialize");
+    const target = await scaffoldProject(
+      { projectName: "api", templateId: "hono", recipeIds: [] },
+      cwd,
+    );
+
+    const envExamplePath = path.join(target, ".env.example");
+    const envPath = path.join(target, ".env");
+    assert.equal(fs.existsSync(envExamplePath), true);
+    assert.equal(fs.existsSync(envPath), true);
+    assert.equal(fs.readFileSync(envPath, "utf-8"), fs.readFileSync(envExamplePath, "utf-8"));
+  });
 });

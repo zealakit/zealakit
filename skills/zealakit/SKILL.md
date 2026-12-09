@@ -28,7 +28,18 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
 
 ## 1. Clarify & Inspect
 
-- **Adaptive Two-Stage "Grill-Me" Clarification:** When requirements, scale, or persistence needs are unclear (e.g., _"build a simple todo app..."_), clarify in two stages before locking in a stack or major refactor:
+- **Two-Tier Execution & Stack-Mismatch Gate:**
+  - **Do NOT grill on minor details (Decide & Proceed):** Never stall asking trivial UI, naming, or local-default questions when requirements and tech stack align. Make lean, sensible defaults, wire a runnable UI + `.env`/DB bootstrap out of the box, and note assumptions briefly at the end.
+  - **Stop and confirm ONCE only when requirements conflict with the chosen tech stack:** Before generating code, check if any stated requirement contradicts or exceeds the chosen stack/template:
+    - **SSR / SEO / Server-rendered routes** requested on a client-only **React + Vite SPA** stack.
+    - **Native OS features** (system tray, global shortcuts, direct local filesystem/hardware access) requested on a **browser-only Web** stack without `rust-desktop` (Tauri) / `tauri-shell`.
+    - **Heavy binary/media processing or Python ML/AI workloads** requested on a **Node/TS-only** stack without a Rust/Python worker or service.
+    - **Multi-user realtime sync / server push / background cron** requested on a **serverless/static or local-only SQLite** setup without a backend service.
+    - **High-throughput distributed streaming** requested on a minimal single-node stack (or heavy infra like Kafka requested for a tiny single-user/small-team app).
+  - When a mismatch is detected, **pause before scaffolding and ask one concise confirmation** listing:
+    1. The exact conflict between requirement and tech stack.
+    2. **Option A** (adapt/scope down the requirement to fit the chosen stack) vs. **Option B** (add/switch to the matching Zealakit template or capability, e.g., attaching `tauri-shell`, adding a backend/worker, or switching web framework).
+- **Adaptive Two-Stage "Grill-Me" Clarification (When Stack/Scope Is Unspecified):** When requirements, scale, or persistence needs are unclear and no stack is locked in (e.g., _"build a simple todo app..."_), clarify in two stages before locking in a stack or major refactor:
   - **Stage 1 — Plain, Non-Technical Questions First (2–3 questions max):** Ask everyday business/operational questions — never lead with architecture buzzwords (e.g., never open with _"Do you want to split this into Go + NestJS microservices behind a load balancer?"_):
     - _Load, audience & persistence:_ Is data local-only in the browser or shared across users/devices, and is usage predictable low-to-moderate (internal/B2B) or high-concurrency mass-market (B2C)?
     - _Data & failure sensitivity:_ Would duplicate actions or brief delays cause real business harm (payments, inventory, order finalization)?
@@ -42,8 +53,8 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
     - **Rust (`rust-file-io`, `rust-cli-worker`, `rust-service`, `rust-wasm-core`, `rust-desktop`) & Web Desktop (`tauri-shell`):** Use `rust-file-io` for bounded-memory streaming/magic-byte-guarded I/O, `rust-cli-worker` for `cli -> core <- adapters`, `rust-service` for lean single-crate `routes -> services -> repositories`, `rust-wasm-core` for pure `core` + `bindings`, and `rust-desktop` (Tauri v2 + React/Vite) for greenfield desktop. For an **existing web project**, add `-w tauri-shell` / `zealakit add tauri-shell` to attach `src-tauri/` + `src/lib/desktop-bridge.ts` (`isDesktopRuntime()` fallback) without duplicating UI code. Enforce native Rust conventions (`snake_case` `.rs` files/fns, `UpperCamelCase` structs/enums/traits, `SCREAMING_SNAKE_CASE` consts; `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`).
 - **Default Node linter (`oxc`):** When selecting recipes for a Node project and the user has not explicitly requested another linter (`biome` or `eslint`), default to **`oxc`** (`oxlint` + `oxfmt`) rather than `biome`. Keep `biome` and `eslint` available when explicitly requested by the user or when working in an existing project that already uses them.
 - **Read `project-structure` BEFORE creating any feature files:** When building an app on top of a scaffolded template, read `.agents/skills/project-structure/SKILL.md` first.
-  - **Mandatory post-scaffold cleanup:** Remove or replace placeholder example features (`feature-a`, `feature-b`, and unused demo routes/nav items like `overview` or `auth` when not part of the user's app) instead of leaving dead example folders and routes behind.
-  - **Respect layer boundaries (no monolithic feature dumps):** Put shared layouts and navigation shells (`sidebar`, `header`, `app-layout`, `workspace-shell`) in the template's layout layer (`layouts/` or `app/layouts/`), wire real app routes cleanly in the router/pages layer (`app/router/`, `routes/`, `pages/`), and keep `features/<domain>/` focused on domain screens, components, hooks/composables, and API calls consuming `components/ui` and the `utils` barrel (`index.ts` -> `cn.ts`, `common.ts`).
+  - **Clean blank start & out-of-the-box readiness:** Frontend templates render a working starter shell immediately and start clean without `feature-a`, `feature-b`, or `overview` placeholders; scaffolds auto-materialize `.env` from `.env.example` when missing (keeping `.env` gitignored) and local SQLite dev DB configs (`drizzle`, `prisma`, `sqlalchemy`) default to `data/app.db` with automatic `data/` directory creation. If unused demo routes (such as `auth` when building a non-auth app) are not needed, remove them instead of leaving dead routes behind.
+  - **Respect layer boundaries, `as const` constants & scaling rules:** Put shared layouts and navigation shells (`sidebar`, `header`, `app-layout`, `workspace-shell`) in `layouts/`, wire real app routes cleanly in the router/pages layer (`app/router/`, `routes/`, `pages/`), keep `features/<domain>/` focused on domain screens/components/hooks/constants/types/utils consuming `components/ui` and the `utils` barrel (`index.ts` -> `cn.ts`, `common.ts`), derive `type` aliases from `as const` constants, validate/narrow `process.env.*` strings against `as const` tuples before passing them into third-party config APIs expecting literal unions (such as `drizzle-kit`'s `defineConfig({ dialect })`), ban vague `-helpers.ts`/`misc/` catch-alls, and split files past ~200–250 lines.
 - Existing project: read `zealakit.json` first; inspect drift with MCP `check` / `outdated` or `zealakit check --json`.
 - **Progressive Skills & External Tools (Zero Harness Conflict):**
   - Zealakit never hijacks or overwrites other agent harnesses (Cursor, Claude Code, Zed, Codex, or custom `.agents/skills/*`, `.cursor/rules/*`, `.claude/*`).
@@ -79,7 +90,12 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
 
 ## 4. Verify
 
-- Run MCP `check` (`strict: true` in CI) or `zealakit check --json` after every `create`, `create_stack` (at monorepo root or inside each polyrepo sibling), or `add`.
+- **Structural & static checks:** Run MCP `check` (`strict: true` in CI) or `zealakit check --json` after every `create`, `create_stack` (at monorepo root or inside each polyrepo sibling), or `add`, alongside the project's lint, format, typecheck, and unit tests.
+- **Mandatory Runtime Smoke Verify (non-blocking, before reporting completion):** Static checks alone are not enough—verify the app actually boots and renders/responds cleanly, then shut down any temporary process so no orphan ports stay bound:
+  - **Web / Frontend / Full-Stack Monorepo:** Boot the app/dev server briefly, confirm the entry URL returns HTTP `200`, renders a non-blank root UI without uncaught runtime/mount crashes or missing-`.env` startup errors, and verify API health/proxy wiring if a backend exists—then terminate the temporary server cleanly.
+  - **Backend / API Service (Node, Go, Python, Rust):** Boot the server with local defaults/DB, hit `/health` or `/healthz` to confirm HTTP `200` and clean DB/config initialization, then shut it down cleanly.
+  - **CLI / Worker / Pipeline / Desktop (`rust-cli-worker`, `rust-file-io`, `rust-desktop`, Python AI/Analytics):** Run a fast smoke execution (`--help`, dry-run entry, or core smoke test) confirming startup with zero panics, missing config, or import/build failures.
+  - **Zero tolerance for broken boot:** Business logic may evolve with user feedback, but startup crashes, missing `.env`/DB crashes, broken imports, and blank screens are unacceptable.
 
 ## 5. Targeted Remediation
 

@@ -44,7 +44,43 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
         /read BEFORE creating any feature files/i,
         `${templateId} AGENTS.md should require reading project-structure first`,
       );
+      const structureSkill = fs.readFileSync(
+        path.join(
+          PACKAGE_ROOT,
+          "templates/node",
+          templateId,
+          ".agents/skills/project-structure/SKILL.md",
+        ),
+        "utf-8",
+      );
+      assert.match(structureSkill, /as const/);
+      assert.match(structureSkill, /200.?250/);
     }
+
+    for (const relPath of [
+      "templates/go/gin-api/.agents/skills/gin-api/SKILL.md",
+      "templates/go/stdlib-api/.agents/skills/structure-ddd/SKILL.md",
+      "templates/go/stdlib-worker/.agents/skills/go-worker/SKILL.md",
+    ]) {
+      const goSkill = fs.readFileSync(path.join(PACKAGE_ROOT, relPath), "utf-8");
+      assert.match(goSkill, /util\/|common\//);
+    }
+
+    for (const relPath of [
+      "templates/node/hono/.agents/skills/structure-ddd/SKILL.md",
+      "templates/node/nest/.agents/skills/structure-ddd/SKILL.md",
+    ]) {
+      const beSkill = fs.readFileSync(path.join(PACKAGE_ROOT, relPath), "utf-8");
+      assert.match(beSkill, /as const/);
+      assert.match(beSkill, /200.?250/);
+    }
+
+    const fastapiSkill = fs.readFileSync(
+      path.join(PACKAGE_ROOT, "templates/python/fastapi-api/.agents/skills/structure-ddd/SKILL.md"),
+      "utf-8",
+    );
+    assert.match(fastapiSkill, /200.?250/);
+    assert.match(fastapiSkill, /helpers\.py/);
   });
 
   it("emits zero layout warnings on a freshly scaffolded template", async () => {
@@ -70,6 +106,8 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
       ),
     );
 
+    const leftoverFeatureA = path.join(reactDir, "src/app/features/feature-a");
+    fs.mkdirSync(leftoverFeatureA, { recursive: true });
     const todoComponents = path.join(reactDir, "src/app/features/todo/components");
     fs.mkdirSync(todoComponents, { recursive: true });
     for (const file of [

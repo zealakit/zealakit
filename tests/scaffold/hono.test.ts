@@ -58,7 +58,15 @@ templateSuite("hono", {
       absent: ["src/infrastructure/persistence/drizzle/drizzle.module.ts"],
       deps: ["hono"],
       noDeps: ["better-sqlite3", "@nestjs/typeorm"],
-      contains: { "src/bootstrap/container.ts": ["// import { createDrizzleClient }"] },
+      contains: {
+        "src/bootstrap/container.ts": ["// import { createDrizzleClient }"],
+        "drizzle.config.ts": [
+          "DRIZZLE_DIALECTS",
+          "resolveDrizzleDialect",
+          "file:./data/app.db",
+          "mkdirSync",
+        ],
+      },
     },
     {
       name: "type-orm enables decorators",
@@ -83,7 +91,7 @@ templateSuite("hono", {
       contains: {
         "src/bootstrap/container.ts": ["// import { createPrismaClient }"],
         "AGENTS.md": [".agents/skills/prisma/SKILL.md"],
-        "prisma.config.ts": ["DATABASE_URL"],
+        "prisma.config.ts": ["DATABASE_URL", "file:./data/app.db", "mkdirSync"],
       },
       check(app) {
         assert.doesNotMatch(app.read("prisma/schema.prisma"), /^\s*url\s*=/m);

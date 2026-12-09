@@ -126,6 +126,8 @@ describe("checkProjectStructure compliance engine", () => {
     assert.ok(codes(nodeDir).includes("DEP_MANIFEST_MISSING"));
 
     const goDir = await createCase("stdlib-api", "server", ["postgres"], "go");
+    assert.ok(fs.existsSync(path.join(goDir, ".env")));
+    fs.rmSync(path.join(goDir, ".env"));
     const goEnvCodes = codes(goDir);
     assert.ok(goEnvCodes.includes("ENV_FILE_MISSING"));
     fs.writeFileSync(path.join(goDir, ".env"), "APP_NAME=demo\n");
@@ -186,6 +188,7 @@ describe("checkProjectStructure compliance engine", () => {
   it("does not throw on unreadable .env directory or dangling symlinks, and stays under 200ms", async () => {
     const dir = await createCase("vite-react", "client");
     fs.writeFileSync(path.join(dir, ".env.example"), "PORT=3000\n");
+    fs.rmSync(path.join(dir, ".env"), { force: true });
     fs.mkdirSync(path.join(dir, ".env"), { recursive: true });
     fs.symlinkSync("non-existent-relative", path.join(dir, "dangling-local"));
 

@@ -97,7 +97,7 @@ Assemble the route tree. Stay thin — **no feature UI here**.
 | Unit | Role |
 | --- | --- |
 | `index.ts` | Create the router, compose area arrays |
-| `auth.ts` / `overview.ts` / `feature-a.ts` / `feature-b.ts` | Split route tables by area |
+| `<feature>.ts` | Split route tables by feature area |
 
 **Rules**
 
@@ -214,9 +214,9 @@ Global stylesheets and token files. Component-scoped styles live next to the com
 
 | What | Case | Example |
 | --- | --- | --- |
-| Folders | `kebab-case` | `feature-a/`, `console-layout/` |
+| Folders | `kebab-case` | `orders/`, `console-layout/` |
 | Source files | `kebab-case` | `use-sth-in-feature.ts` |
-| Component / type identifiers | `PascalCase` | `FeatureAList`, `ConsoleLayout`, `ExampleModel` |
+| Component / type identifiers | `PascalCase` | `OrderList`, `ConsoleLayout`, `ExampleModel` |
 | Composables / functions | `camelCase` | `useSthInFeature`; file `use-sth-in-feature.ts` |
 
 **Exceptions:** dotfiles / tooling (`package.json`, lint configs, `tsconfig.json`, bundler config), `index.html`, `main.ts`, locale `*.json` names.
@@ -224,14 +224,14 @@ Global stylesheets and token files. Component-scoped styles live next to the com
 | Artifact | Pattern | Example |
 | --- | --- | --- |
 | Feature screens | `<intent>.vue` at feature root | `list.vue`, `detail.vue`, `login.vue` |
-| Router area | `app/router/<area>.ts` | `feature-a.ts`, `feature-b.ts` |
+| Router area | `app/router/<area>.ts` | `orders.ts`, `auth.ts` |
 | Component folder | `kebab-case/` + `index.vue` | `some-comp/index.vue` |
 | App layout | `layouts/<name>-layout/` + `index.vue` | `layouts/entry-layout/index.vue` |
 | API module | `kebab-case.ts` | `example.ts` |
 | Models | `<name>.model.ts` | `example.model.ts` |
 | Schemas | `<name>.schema.ts` | `example.schema.ts` |
 | Stores | `<name>.store.ts` | `auth.store.ts` |
-| Constants | grouped folders | `constants/routes/feature-a.ts` |
+| Constants | grouped folders | `constants/routes/orders.ts` |
 
 **Never:** `ProductCard.vue`, `LoginPage.vue`, `src/pages/`, `src/api/`, `src/utils/` as a primary root, `src/types/` as a junk drawer.
 
@@ -304,12 +304,13 @@ Form validation: a form recipe may add a skill under `.agents/skills/`.
 
 ---
 
-## Post-Scaffold Cleanup & Anti-Monolith Rules
+## Feature Scaling, `as const` Constants & Dependency Rules
 
-- **Clean up template examples first:** When building a real app on top of this template, remove or replace placeholder example features (`feature-a`, `feature-b`, and unused demo `overview` / `auth` routes and nav items if not part of your app) instead of leaving dead example folders behind.
-- **Wire real routes in `src/app/router/`:** Register every real screen in `src/app/router/` (and update `CONSTANTS.ROUTES`). Never leave screens unrouted inside `features/<name>/components/`.
-- **Layouts stay in `src/layouts/`:** Shared navigation shells (`sidebar`, `header`, `app-layout`, `workspace-shell`) belong in `src/layouts/<name>-layout/`, **never** inside `src/app/features/<domain>/components/`.
-- **No monolithic feature dumps:** Never dump an entire multi-screen app (`sidebar`, `list-view`, `kanban-view`, `calendar-view`, `trash-view`, `workspace`) inside a single flat `features/<domain>/components/` folder. Keep screens at feature roots, shared primitives in `src/components/ui/`, and utilities imported from `@/lib/utils`.
+- **Clean blank start:** The scaffold starts without dummy `feature-a`, `feature-b`, or `overview` modules. Create each real domain under `src/app/features/<feature>/` (with sub-folders `components/`, `composables/`, `constants/`, `types/`, `utils/` added only when needed) and wire its routes in `src/app/router/`.
+- **Constants-First (`as const`) Rule:** Define fixed option lists, statuses, and enums as `as const` arrays or objects in `src/lib/constants/` (app-wide) or `src/app/features/<feature>/constants/` (feature-specific), and derive `type` aliases from them (`export type Priority = (typeof PRIORITIES)[number]`) instead of duplicating raw string unions.
+- **Clean Naming & Scaling (~200–250 lines):** Use specific `kebab-case` filenames (`order-status.ts`, `task-filters.ts`). Ban vague `-helpers.ts` or `misc/` catch-alls. When a file exceeds ~200–250 lines or accumulates distinct responsibilities, split it into focused sub-modules.
+- **Dependency Direction:** Keep `src/lib/` and `src/lib/utils/` free of feature or UI imports, keep `src/layouts/` free of business logic, and keep features decoupled from unrelated features (import shared primitives from `@/components/ui` and utilities from `@/lib/utils`).
+- **No monolithic feature dumps:** Never dump an entire multi-screen app (`sidebar`, `list-view`, `kanban-view`, `calendar-view`, `trash-view`, `workspace`) inside a single flat `features/<domain>/components/` folder. Keep shared chrome in `src/layouts/<name>-layout/` and register real routes in `src/app/router/`.
 
 ---
 

@@ -143,4 +143,6 @@ Split helpers in the same folder as the component grows. `components/ui/` stays 
 - [ ] React islands use an intentional hydration directive
 - [ ] TypeScript uses `type` aliases over `interface` (except ambient declaration merging)
 - [ ] `src/pages/api/*`, `src/actions/*`, and `.astro` frontmatter stay thin (delegate business rules and DB/ORM calls to `src/lib/`)
-- [ ] Placeholder example routes/pages are removed when building real app features, and layouts stay in `src/layouts/` rather than feature `components/`
+- [ ] Unused demo routes/pages are removed when building real app features, and layouts stay in `src/layouts/` rather than feature `components/`
+- [ ] Fixed option lists/statuses use `as const` in `src/lib/constants/` with derived `type` aliases (`(typeof LIST)[number]`)
+- [ ] Files use specific `kebab-case` names (no `-helpers.ts` or `misc/`), split past ~200–250 lines, and keep `src/lib/` free of UI/feature imports

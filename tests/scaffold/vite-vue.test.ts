@@ -8,18 +8,24 @@ templateSuite("vite-vue", {
       exists: [
         "src/app/router/index.ts",
         "src/configs/i18n.ts",
-        "src/app/features/feature-a/composables",
         "biome.json",
         "src/lib/schemas/example.schema.ts",
         ".agents/skills/vee-validate-zod/SKILL.md",
         ".storybook/main.ts",
       ],
-      absent: ["src/hooks"],
+      absent: [
+        "src/hooks",
+        "src/app/features/feature-a",
+        "src/app/features/feature-b",
+        "src/app/features/overview",
+        "src/app/router/feature-a.ts",
+      ],
       deps: ["vue", "vue-router", "nanostores", "@nanostores/vue", "vee-validate", "ky"],
       noDeps: ["@nanostores/react", "react"],
       devDeps: ["@storybook/vue3-vite", "@types/node"],
       contains: {
         "src/main.ts": ['import { installI18n } from "./configs/i18n";', "installI18n(app)"],
+        "src/app/router/index.ts": ["Zealakit Starter", "useTranslation", "RouterLink"],
       },
     },
     {

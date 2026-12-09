@@ -51,6 +51,14 @@ function runFinalizers(recipes: RecipeConfig[], targetDir: string, config: Scaff
   }
 }
 
+function materializeLocalEnv(targetDir: string): void {
+  const exampleFile = resolveStagingPath(targetDir, ".env.example");
+  const envFile = resolveStagingPath(targetDir, ".env");
+  if (!fs.existsSync(exampleFile) || fs.existsSync(envFile)) return;
+  if (!fs.lstatSync(exampleFile).isFile()) return;
+  fs.copyFileSync(exampleFile, envFile);
+}
+
 function writeProjectManifest(plan: ScaffoldPlan, targetDir: string): void {
   const file = resolveStagingPath(targetDir, PROJECT_MANIFEST_FILE);
   fs.writeFileSync(
@@ -103,6 +111,7 @@ function materialize(plan: ScaffoldPlan, targetDir: string): void {
   assertStagingSymlinksSafe(targetDir);
 
   runFinalizers(recipes, targetDir, plan.config);
+  materializeLocalEnv(targetDir);
   getManifestAdapterForConfig(plan.config).applyMerges(targetDir, plan.config);
   if (plan.manifest) {
     writeProjectManifest(plan, targetDir);

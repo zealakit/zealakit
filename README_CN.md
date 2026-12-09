@@ -44,6 +44,8 @@ npx zealakit@beta create
 - **后续追加能力：** _“用 zealakit 为这个项目添加表单校验、状态管理或 Storybook。”_
 - **按规范开发功能：** _“按照项目结构实现订单筛选页面，并用 zealakit 做一次校验。”_
 
+完整可复制的 `Format` + `Example` 提示词模板见 [`PROMPT_TEMPLATES_CN.md`](https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES_CN.md)，覆盖 Web/全栈、Python AI/分析、Rust/Tauri、新功能开发、项目扩展与架构审计（含两级执行与技术栈冲突确认规则）。
+
 想手动跑 CLI？直接跳到 [手动安装与使用](#手动安装与使用)。
 
 ---
@@ -66,7 +68,7 @@ Zealakit 保持轻量且非侵入：通过单仓库 `zealakit.json` 配合标准
 
 ### 精简脚手架、渐进式技能与外部工具目录
 
-- **默认精简：** 每个生成的仓库自带 `AGENTS.md`、`CLAUDE.md`、`.agents/skills/*` 与封装层边界（`components/ui`、导出 `cn` + `common` 的 `utils/index.ts`、`lib/apis`）——无 `feature-shell` 冗余，已移除旧版 `preset`。
+- **默认精简：** 每个生成的仓库自带 `AGENTS.md`、`CLAUDE.md`、`.agents/skills/*` 与封装层边界（`components/ui`、导出 `cn` + `common` 的 `utils/index.ts`、`lib/apis`）——开箱即净、无 `feature-a`/`feature-b`/`overview` 占位代码与旧版 `preset`，并在 `project-structure` 中明确 `as const` 常量推导、~200–250 行拆分与依赖方向规范。Web 模板开箱即可渲染完整启动界面，脚手架会在缺少 `.env` 时自动从 `.env.example` 生成（且 `.env` 保持在 `.gitignore` 中），本地 SQLite 开发配置（`drizzle`、`prisma`、`sqlalchemy`）会自动回退到 `data/app.db` 并创建 `data/` 目录。
 - **渐进式技能（按需安装）：** 仅在系统复杂度上升时添加 `design-patterns` 或 `system-design`（`SKILL.md` + `reference.md`）：
   - **Tier A 基础默认模式：** 只要职责存在即默认应用——`Singleton`（DB 连接池、Redis、HTTP/fetcher、配置、日志、DI 服务）、`Adapter`/`Facade`、`Repository`/`Mapper`、`Strategy`/`Factory`。
   - **Tier B 规模与 ROI 门禁：** 明确拒绝为低并发 B2B 场景强上分布式/重型架构；未验证的假设标记为 `[Unverified — confirm with user]`。

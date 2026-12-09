@@ -41,3 +41,9 @@ description: >-
 - [ ] bootstrap/container.py: wire it
 - [ ] tests/: domain, use case, HTTP
 ```
+
+## Growth, Boundaries & Testing
+
+- **Growth & splitting:** Promote single modules exceeding ~200–250 lines or holding 2+ implementations into a same-named package with `__init__.py` re-exports. Ban `helpers.py` and `misc/` dumping grounds.
+- **Boundary contracts:** Pass typed dataclasses / Pydantic models and domain exceptions across layers—never leak raw dicts or ORM/HTTP SDK types into `domain/` or `application/`.
+- **Config & tests:** Centralize settings in `src/app/bootstrap/` (`pydantic-settings`) and mirror `src/app/` under `tests/`.

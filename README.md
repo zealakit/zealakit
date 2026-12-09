@@ -44,6 +44,8 @@ More everyday prompts (no CLI flags needed):
 - **Add capabilities later:** _"Use zealakit to add form validation, state management, or Storybook to this project."_
 - **Build a feature cleanly:** _"Build the orders filter screen following the project structure and verify it with zealakit."_
 
+See [`PROMPT_TEMPLATES.md`](https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES.md) for copy-pasteable `Format` + `Example` prompts across Web/Full-Stack, Python AI/Analytics, Rust/Tauri, feature implementation, extensions, and architecture audits (with two-tier execution and stack-conflict confirmation).
+
 Prefer running the CLI yourself? Jump to [Manual setup & usage](#manual-setup--usage).
 
 ---
@@ -66,7 +68,7 @@ When your request leaves scale, persistence, or refactor tolerance open, the age
 
 ### Lean scaffolds, progressive skills & external tools
 
-- **Lean by default:** Every scaffold ships `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*`, and wrapper boundaries (`components/ui`, `utils/index.ts` barrel exposing `cn` + `common`, `lib/apis`) — without `feature-shell` bloat or legacy presets.
+- **Lean by default:** Every scaffold ships `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*`, and wrapper boundaries (`components/ui`, `utils/index.ts` barrel exposing `cn` + `common`, `lib/apis`) — starting clean without dummy `feature-a`/`feature-b`/`overview` bloat or legacy presets, and enforcing `as const` constants, ~200–250 line file splitting, and strict dependency direction in `project-structure`. Web templates render a working starter shell immediately, `.env` is auto-materialized from `.env.example` when missing (keeping `.env` gitignored), and local SQLite dev DB configs (`drizzle`, `prisma`, `sqlalchemy`) fall back to `data/app.db` with automatic `data/` directory creation.
 - **Progressive skills (opt-in when scaling):** Add `design-patterns` or `system-design` (`SKILL.md` + `reference.md`) only when an existing app outgrows simple helpers:
   - **Tier A foundational defaults** always applied where relevant: `Singleton` (DB pools, Redis, HTTP/fetcher, config, loggers, DI services), `Adapter`/`Facade`, `Repository`/`Mapper`, `Strategy`/`Factory`.
   - **Tier B scale & ROI gate:** Heavy patterns and distributed infra are explicitly rejected for low-concurrency B2B apps; unverified estimates are tagged `[Unverified — confirm with user]`.

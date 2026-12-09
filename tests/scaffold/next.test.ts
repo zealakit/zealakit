@@ -15,6 +15,7 @@ templateSuite("next", {
         "src/lib/utils/index.ts",
         "src/general.d.ts",
       ],
+      absent: ["src/app/[locale]/(landing)/campaign-example"],
       deps: ["shadcn", "@tailwindcss/postcss"],
       noDeps: ["@tailwindcss/vite"],
       contains: { "components.json": ['"rsc": true', "src/app/globals.css"] },

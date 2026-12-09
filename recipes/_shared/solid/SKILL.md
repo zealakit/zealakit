@@ -80,3 +80,4 @@ Before finishing a task, verify:
 3. Are TypeScript contracts written with `type` aliases (unless declaration merging requires `interface`)?
 4. Are concrete adapters wired in the existing composition root rather than instantiated inside use-cases or handlers?
 5. Did I avoid adding unnecessary wrapper interfaces or abstractions for trivial helpers or simple UI components?
+6. **Runtime Smoke Verify:** Did the app/service/CLI actually boot and respond cleanly (HTTP `200` + non-blank root UI for Web, `/health` `200` for APIs, or `--help`/smoke pass for CLI/workers) without missing-`.env`/DB crashes or orphan background processes?

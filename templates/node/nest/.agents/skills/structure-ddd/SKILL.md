@@ -109,6 +109,12 @@ Minimal create-flow files (mirror `feature-a`):
 - Putting Nest feature modules under `domain/` or `application/`
 - Shared kernel that grows into a junk drawer of use-cases
 - Feature B importing Feature A’s `ItemRepositoryAdapter` or handler class
+- Disconnected raw string-literal unions instead of `as const` constants (`export type Priority = (typeof PRIORITIES)[number]`)
+- Vague `-helpers.ts`, `misc/`, or dumping-ground `utils/` files, or single files growing past ~200–250 lines without splitting into focused sub-modules
+
+## Config & Tests
+
+- Centralize env/config parsing in `bootstrap/` / `shared/` and mirror `src/` modules under `test/` (unit + `*.e2e-spec.ts`).
 
 ## Progressive disclosure
 

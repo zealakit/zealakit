@@ -291,7 +291,11 @@ describe("add / doctor / outdated for Python projects", () => {
     assert.ok(fs.existsSync(path.join(workerDir, ".agents/skills/structure/SKILL.md")));
     assert.equal(fs.existsSync(path.join(workerDir, ".agents/skills/structure-ddd")), false);
 
-    const fastapiDir = await generate("fastapi-api");
+    const fastapiDir = await generate("fastapi-api", ["sqlalchemy"]);
     assert.ok(fs.existsSync(path.join(fastapiDir, ".agents/skills/structure-ddd/SKILL.md")));
+    assert.ok(fs.existsSync(path.join(fastapiDir, ".env")));
+    const dbPy = read(fastapiDir, "src/app/infrastructure/persistence/database.py");
+    assert.ok(dbPy.includes("sqlite:///./data/app.db"));
+    assert.ok(dbPy.includes("_ensure_sqlite_parent_dir"));
   });
 });

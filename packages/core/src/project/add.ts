@@ -336,6 +336,8 @@ function computeChanges(projectDir: string, oldDir: string, newDir: string, plan
       continue;
     }
     if (current.equals(after)) continue; // already in place
+    // Local .env is user-owned (may contain secrets); never modify or conflict when it already exists.
+    if (relative === ".env") continue;
 
     // Agent docs: insert each added recipe's entry line instead of replacing the file.
     if (AGENT_FILES.has(relative)) {

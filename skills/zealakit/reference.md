@@ -25,9 +25,11 @@ Run once per session before invoking `zealakit` commands:
 
 - Prefer **`oxc`** (`oxlint` + `oxfmt`) as the default Node linter when the user does not specify `biome` or `eslint`. Use `biome` or `eslint` when explicitly requested or already configured in the target project.
 
-## Stack Selection Criteria (Adaptive Two-Stage Clarify First)
+## Stack Selection Criteria & Two-Tier Execution
 
-- **Stage 1:** Start with 2–3 plain business/operational questions (load & audience, data/failure sensitivity, lean delivery vs. investment + open tech preference) — never lead with architecture jargon.
+- **Decide & proceed on minor details:** When requirements align with the chosen stack, do not stall on trivial UI, naming, or local-default questions; use lean defaults, wire a runnable UI + `.env`/SQLite `data/app.db` bootstrap out of the box, and summarize assumptions briefly at the end.
+- **Confirm once only on stack mismatch:** Pause before scaffolding with **Option A** (adapt requirement to fit chosen stack) vs. **Option B** (switch/add matching template/capability) if requirements conflict with the chosen stack (SSR/SEO on Vite SPA, native OS APIs on browser-only Web without Tauri, Python ML/AI or heavy binary work on Node-only, multi-user realtime sync/cron on static/local-only SQLite, or distributed streaming/Kafka on a tiny single-node app).
+- **Stage 1 (when stack is unspecified):** Start with 2–3 plain business/operational questions (load & audience, data/failure sensitivity, lean delivery vs. investment + open tech preference) — never lead with architecture jargon.
 - **Stage 2:** Unlock 1–2 deeper technical follow-up questions only if the user signals technical fluency (naming frameworks, queues, caching, DB locking, QPS/latency targets, or patterns); otherwise decide automatically in plain language.
 
 | Need / Requirement                                                                          | Recommended Choice                                                         | Typical Recipes                                                                          |
@@ -77,6 +79,14 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `zealakit tools list --json`            | `--category`                                                                                                      | List curated Lighthouse external tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`) |
 | `zealakit tools guide <id> --json`      |                                                                                                                   | Print setup steps, repository URL, and harness notes for a curated external tool                                                   |
 | `zealakit tools upgrade [id] --json`    | `--ttl`, `--policy`, `--force`, `--offline`                                                                       | Check upstream releases with local TTL cache (`3`/`7`/`30`d, default `7`) and offline fallback                                     |
+
+## Post-Scaffold Runtime Smoke Verify
+
+Before reporting completion after `create`, `create_stack`, or feature implementation (in addition to `zealakit check`, lint, typecheck, and unit tests):
+
+- **Web / Full-Stack:** Start the dev/app server briefly, confirm HTTP `200` + non-blank root UI + API proxy/health wiring (if present), then terminate the temporary process cleanly (no orphan ports).
+- **Backend / API (Node, Go, Python, Rust):** Boot with local defaults/DB, confirm `/health` or `/healthz` returns HTTP `200` with clean DB/config init, then shut down cleanly.
+- **CLI / Worker / Pipeline / Desktop:** Run `--help`, dry-run entry, or smoke test to confirm zero panics, missing-`.env`/DB crashes, or import/build failures.
 
 ## Exit Codes & Error Envelope
 

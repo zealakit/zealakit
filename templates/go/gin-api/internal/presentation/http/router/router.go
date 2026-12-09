@@ -23,10 +23,5 @@ func New(logger *slog.Logger) *gin.Engine {
 
 	engine.GET("/health", handler.Health)
 
-	v1 := engine.Group("/api/v1")
-	{
-		v1.GET("/hello", handler.Hello)
-	}
-
 	return engine
 }

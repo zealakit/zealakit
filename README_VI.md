@@ -44,6 +44,8 @@ Thêm vài câu lệnh tự nhiên hay dùng (không cần cờ CLI):
 - **Thêm tính năng sau này:** _"Dùng zealakit để thêm form validation, quản lý state hoặc Storybook vào project này."_
 - **Làm feature gọn gàng:** _"Làm màn hình lọc đơn hàng theo đúng cấu trúc project và kiểm tra lại bằng zealakit."_
 
+Xem [`PROMPT_TEMPLATES_VI.md`](https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES_VI.md) để lấy các mẫu prompt `Format` + `Example` copy-paste nhanh cho Web/Full-Stack, Python AI/Analytics, Rust/Tauri, làm tính năng mới, mở rộng project và kiểm tra kiến trúc (kèm quy tắc thực thi 2 tầng và xác nhận khi xung đột stack).
+
 Muốn tự chạy CLI thủ công? Xem ngay [Cài đặt & sử dụng thủ công](#cài-đặt--sử-dụng-thủ-công).
 
 ---
@@ -66,7 +68,7 @@ Khi yêu cầu chưa rõ về tải, lưu trữ hay mức độ refactor, AI age
 
 ### Dự án gọn nhẹ, kỹ năng mở rộng & công cụ ngoài
 
-- **Gọn ngay từ đầu:** Mỗi project sinh ra có sẵn `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*` và ranh giới wrapper (`components/ui`, barrel `utils/index.ts` re-export `cn` + `common`, `lib/apis`) — không `feature-shell` dư thừa, không `preset` cũ.
+- **Gọn ngay từ đầu:** Mỗi project sinh ra có sẵn `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*` và ranh giới wrapper (`components/ui`, barrel `utils/index.ts` re-export `cn` + `common`, `lib/apis`) — khởi tạo sạch không có code mẫu thừa `feature-a`/`feature-b`/`overview`, kèm quy tắc hằng số `as const`, tách file ~200–250 dòng và hướng phụ thuộc rõ ràng trong `project-structure`. Template web hiển thị sẵn giao diện khởi động ngay khi chạy, `.env` được tự động tạo từ `.env.example` nếu chưa có (vẫn giữ `.env` trong `.gitignore`), và cấu hình SQLite dev (`drizzle`, `prisma`, `sqlalchemy`) tự fallback về `data/app.db` kèm tự tạo thư mục `data/`.
 - **Progressive Skills (chỉ cài khi hệ thống lớn lên):** Thêm `design-patterns` hoặc `system-design` (`SKILL.md` + `reference.md`) khi dự án cần nâng cấp/refactor:
   - **Tầng A (mặc định nền tảng):** Luôn áp dụng khi đúng vai trò — `Singleton` (DB pool, Redis, HTTP/fetcher, config, logger, DI service), `Adapter`/`Facade`, `Repository`/`Mapper`, `Strategy`/`Factory`.
   - **Tầng B (cổng đánh giá tải & ROI):** Chủ động từ chối pattern/hạ tầng phân tán nặng cho app B2B tải thấp; mọi giả định chưa xác minh đều gắn `[Unverified — confirm with user]`.

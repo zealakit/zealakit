@@ -44,7 +44,6 @@ Environment variables are documented in `.env.example` (not auto-loaded).
 ## Endpoints
 
 - `GET /health` → `{ "status": "ok" }`
-- `GET /api/v1/hello` → `{ "message": "..." }` (optional `?name=`)
 
 ## Commands
 

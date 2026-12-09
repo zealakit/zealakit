@@ -240,7 +240,9 @@ mod tests {
 `,
     );
 
-    writeStagedFile(targetDir, "src/lib/desktop-bridge.ts", desktopBridgeSource());
+    const bridgePath =
+      context.config.templateId === "nuxt" ? "app/lib/desktop-bridge.ts" : "src/lib/desktop-bridge.ts";
+    writeStagedFile(targetDir, bridgePath, desktopBridgeSource());
     writeStagedFile(targetDir, ".agents/skills/desktop-structure/SKILL.md", desktopSkillSource());
   },
 });

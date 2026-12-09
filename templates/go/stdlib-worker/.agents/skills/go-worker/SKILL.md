@@ -59,3 +59,9 @@ go run ./cmd/worker
 2. Wire it in `internal/bootstrap/app.go` instead of `ExampleProcessor`.
 3. Keep domain logic out of `cmd/` and out of the ticker loop; as logic or persistence grows, hide external I/O behind narrow consumer-defined ports in `internal/domain/` or `internal/application/` implemented under `internal/infrastructure/` and wired in `internal/bootstrap/app.go`.
 4. Inspect `go.mod`, `.env.example`, and existing packages before adding files or dependencies so you match the live Go version and avoid duplicates.
+
+## Growth, Boundaries & Testing
+
+- **Package discipline:** Keep internals unexported, wrap errors explicitly (`fmt.Errorf("...: %w", err)`), use small consumer-defined interfaces, and ban `util/` or `common/` dumping packages.
+- **Boundary contracts:** Pass typed structs and typed errors between `application/` and `infrastructure/`—no raw `map[string]any` or SDK types leaking into `Processor` logic.
+- **Config & tests:** Centralize env loading in `internal/infrastructure/config/` and co-locate `*_test.go` files beside each package.

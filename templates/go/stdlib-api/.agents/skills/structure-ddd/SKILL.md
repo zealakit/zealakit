@@ -62,6 +62,12 @@ infrastructure ─────────────────────�
 - [ ] No imports from other features' infrastructure
 ```
 
+## Growth, Boundaries & Testing
+
+- **Package discipline:** Keep internals unexported, wrap errors explicitly (`fmt.Errorf("...: %w", err)`), define small consumer-side interfaces, and ban `util/` or `common/` dumping packages.
+- **Boundary contracts:** Pass typed structs and domain error values across layers—never leak `*http.Request` or raw `map[string]any` into `domain/` or `application/`.
+- **Config & tests:** Centralize env loading in `internal/infrastructure/config/` and co-locate `*_test.go` table-driven tests beside each package.
+
 ## Progressive disclosure
 
 - [folder-layout.md](references/folder-layout.md)
