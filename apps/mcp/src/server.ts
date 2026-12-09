@@ -454,6 +454,165 @@ export function createMcpServer(options: McpServerOptions) {
           resolveInsideRoot(root, typeof args.projectDir === "string" ? args.projectDir : "."),
         ),
     },
+    {
+      name: "list_tools",
+      description:
+        "List curated external developer tools (Lighthouse catalog), optionally filtered by category.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          category: {
+            enum: [
+              "code-review",
+              "token-optimization",
+              "bug-hunting",
+              "architecture",
+              "diagnostics",
+            ],
+          },
+        },
+      },
+      writes: false,
+      handler: (args) =>
+        zealakit.lighthouse.listTools(
+          typeof args.category === "string"
+            ? {
+                category: args.category as Parameters<
+                  typeof zealakit.lighthouse.listTools
+                >[0] extends { category?: infer C }
+                  ? C
+                  : never,
+              }
+            : {},
+        ),
+    },
+    {
+      name: "tool_guide",
+      description:
+        "Get setup guide, workflow hints, and repository info for a curated external tool.",
+      inputSchema: {
+        type: "object",
+        required: ["id"],
+        properties: { id: str },
+      },
+      writes: false,
+      handler: (args) => {
+        const id = asString(args.id, "id");
+        const tool = zealakit.lighthouse.getTool(id);
+        if (!tool) {
+          throw new ToolError(`Unknown external tool '${id}'.`);
+        }
+        return tool;
+      },
+    },
+    {
+      name: "upgrade_tools",
+      description:
+        "Check upstream releases for curated external tools using TTL cache policy and offline fallback.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          id: str,
+          ttlDays: { type: "number" },
+          policy: { enum: ["notify", "auto"] },
+          force: { type: "boolean" },
+          offline: { type: "boolean" },
+        },
+      },
+      writes: false,
+      handler: (args) => {
+        const ttlDays = typeof args.ttlDays === "number" ? args.ttlDays : undefined;
+        if (ttlDays !== undefined && (!Number.isInteger(ttlDays) || ttlDays < 1 || ttlDays > 365)) {
+          throw new ToolError("'ttlDays' must be an integer between 1 and 365.");
+        }
+        return zealakit.lighthouse.upgradeTools({
+          ...(typeof args.id === "string" ? { id: args.id } : {}),
+          ...(ttlDays !== undefined || typeof args.policy === "string"
+            ? {
+                policy: {
+                  ...(ttlDays !== undefined ? { ttlDays } : {}),
+                  ...(typeof args.policy === "string"
+                    ? { mode: args.policy as "notify" | "auto" }
+                    : {}),
+                },
+              }
+            : {}),
+          force: args.force === true,
+          offline: args.offline === true,
+        });
+      },
+    },
+    {
+      name: "list_skills",
+      description: "List Zealakit progressive skills and their installation status in a project.",
+      inputSchema: {
+        type: "object",
+        properties: { projectDir: str },
+      },
+      writes: false,
+      handler: (args) =>
+        zealakit.lighthouse.listSkills(
+          resolveInsideRoot(root, typeof args.projectDir === "string" ? args.projectDir : "."),
+        ),
+    },
+    {
+      name: "add_skill",
+      description:
+        "Install a progressive skill (e.g. design-patterns, system-design) into .agents/skills/<id>/. Defaults to dryRun: true.",
+      inputSchema: {
+        type: "object",
+        required: ["id"],
+        properties: {
+          id: str,
+          projectDir: str,
+          dryRun: { type: "boolean", description: "Default true." },
+          force: { type: "boolean" },
+        },
+      },
+      writes: true,
+      handler: (args) => {
+        const dir = resolveInsideRoot(
+          root,
+          typeof args.projectDir === "string" ? args.projectDir : ".",
+        );
+        const id = asString(args.id, "id");
+        const dryRun = args.dryRun !== false;
+        const result = zealakit.lighthouse.addSkill(dir, id, {
+          dryRun,
+          force: args.force === true,
+        });
+        return { ...result, dir: path.relative(root, result.dir) || "." };
+      },
+    },
+    {
+      name: "upgrade_skills",
+      description:
+        "Check or upgrade Zealakit-managed progressive skills in .agents/skills/. Defaults to dryRun: true; skips user-modified files unless force: true.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          id: str,
+          projectDir: str,
+          policy: { enum: ["notify", "auto"] },
+          dryRun: { type: "boolean", description: "Default true." },
+          force: { type: "boolean" },
+        },
+      },
+      writes: true,
+      handler: (args) => {
+        const dir = resolveInsideRoot(
+          root,
+          typeof args.projectDir === "string" ? args.projectDir : ".",
+        );
+        const result = zealakit.lighthouse.upgradeSkills(dir, {
+          ...(typeof args.id === "string" ? { id: args.id } : {}),
+          ...(typeof args.policy === "string" ? { policy: args.policy as "notify" | "auto" } : {}),
+          dryRun: args.dryRun !== false,
+          force: args.force === true,
+        });
+        return { ...result, dir: path.relative(root, result.dir) || "." };
+      },
+    },
   ];
 
   const byName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -495,6 +654,11 @@ export function createMcpServer(options: McpServerOptions) {
           break;
         case "boolean":
           if (typeof value !== "boolean") throw new ToolError(`'${key}' must be a boolean.`);
+          break;
+        case "number":
+          if (typeof value !== "number" || !Number.isFinite(value)) {
+            throw new ToolError(`'${key}' must be a number.`);
+          }
           break;
         case "object":
           if (typeof value !== "object" || value === null || Array.isArray(value)) {

@@ -28,9 +28,12 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
 
 ## 1. Clarify & Inspect
 
-- **Clarify first ("grill-me" style):** When the user describes what they want in plain language (e.g., _"build a simple todo app..."_ without specifying whether data is local-only, synced/persisted in SQL, or shared across users/devices), analyze their requirements and ask brief, high-impact clarifying questions before locking in a stack:
-  - **Persistence & multi-user/sync:** Is data browser/local-only, lightweight single-app server-backed, or persisted in SQL and shared across users/devices?
-  - **Scope & preferences:** Single app vs. multi-app stack (`monorepo`/`polyrepo`), preferred framework/language, auth/permissions, and UI kit/styling preference.
+- **Adaptive Two-Stage "Grill-Me" Clarification:** When requirements, scale, or persistence needs are unclear (e.g., _"build a simple todo app..."_), clarify in two stages before locking in a stack or major refactor:
+  - **Stage 1 — Plain, Non-Technical Questions First (2–3 questions max):** Ask everyday business/operational questions — never lead with architecture buzzwords (e.g., never open with _"Do you want to split this into Go + NestJS microservices behind a load balancer?"_):
+    - _Load, audience & persistence:_ Is data local-only in the browser or shared across users/devices, and is usage predictable low-to-moderate (internal/B2B) or high-concurrency mass-market (B2C)?
+    - _Data & failure sensitivity:_ Would duplicate actions or brief delays cause real business harm (payments, inventory, order finalization)?
+    - _Delivery vs. investment:_ Is the priority staying lean and easy to maintain now, plus any specific tools/tech you already want to use?
+  - **Stage 2 — Fluency-Gated Technical Follow-Up (Only If Signaled):** Inspect the prompt and Stage 1 replies for technical signals (specific frameworks, queues/workers, caching, DB transactions/locking, QPS/latency targets, monorepo/polyrepo, or design patterns). If **no technical signals** appear, stay in plain language, pick the stack/patterns automatically, and show a jargon-light summary before writing. If **technical fluency is signaled**, ask 1–2 targeted technical follow-ups tailored to their stack/bottleneck before finalizing.
   - Never expect the user to know Zealakit CLI flags or recipe IDs—translate their answers behind the scenes using these selection criteria:
     - **`vite-react` (or client SPA `vite-vue` / `vite-svelte`):** Best when the app is lightweight, client-side, or browser/local-persisted with no server/database requirement yet.
     - **`next` (or hybrid `nuxt` / `astro-react-hybrid`):** Suitable when combining UI with lightweight server/API handling for small-to-moderate apps without splitting separate services immediately.
@@ -40,6 +43,17 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
   - **Mandatory post-scaffold cleanup:** Remove or replace placeholder example features (`feature-a`, `feature-b`, and unused demo routes/nav items like `overview` or `auth` when not part of the user's app) instead of leaving dead example folders and routes behind.
   - **Respect layer boundaries (no monolithic feature dumps):** Put shared layouts and navigation shells (`sidebar`, `header`, `app-layout`, `workspace-shell`) in the template's layout layer (`layouts/` or `app/layouts/`), wire real app routes cleanly in the router/pages layer (`app/router/`, `routes/`, `pages/`), and keep `features/<domain>/` focused on domain screens, components, hooks/composables, and API calls consuming `components/ui` and the `utils` barrel (`index.ts` -> `cn.ts`, `common.ts`).
 - Existing project: read `zealakit.json` first; inspect drift with MCP `check` / `outdated` or `zealakit check --json`.
+- **Lighthouse (Progressive Skills & External Tools — Zero Harness Conflict):**
+  - Zealakit never hijacks or overwrites other agent harnesses (Cursor, Claude Code, Zed, Codex, or custom `.agents/skills/*`, `.cursor/rules/*`, `.claude/*`).
+  - Keep `zealakit create` lean; recommend **progressive skills** (`zealakit skill list`, `zealakit skill add <id>`, `zealakit skill upgrade`) only when complexity grows (each ships `SKILL.md` + `reference.md` with Tier A foundational defaults like `Singleton`/`Adapter`/`Repository`/`Strategy`, Tier B scale & business-context gates, and anti-overengineering/anti-hallucination rules):
+    - Complex domain logic / multiple strategies/adapters -> `design-patterns`
+    - Multi-service boundaries, caching, queues, or scale-up architecture -> `system-design`
+  - Recommend **curated external tools** (`zealakit tools list`, `zealakit tools guide <id>`, `zealakit tools upgrade`) contextually without reimplementing them, while keeping `zealakit check` and `.agents/skills/*` as structural guardrails:
+    - Pre-merge PR review / multi-file diff audit -> `open-code-review`
+    - Targeted bug hunting / edge-case sweeps -> `claude-bughunter`
+    - Large/existing repo symbol mapping to cut AI context tokens -> `graphify`
+    - High token consumption / prompt budget optimization -> `token-economizer`
+    - Ultra-terse output token reduction -> `caveman` (surface via `zealakit tools guide caveman`; never auto-install or mutate `~/.claude` or other harness configs)
 - New project: call MCP `list_templates` and `list_recipes` (or `zealakit info --json`) to discover valid IDs, `supportedScopes`, `uiFrameworks`, `conflicts`, and `dependsOn`.
 - **Optional `@zealakit/*` ecosystem (`category: "zealakit"`):** All `zealakit-*` recipes are strictly opt-in (`default: false`).
   - **Tier 1 (`promptGroup: "zealakit-headless"`, `headless: true`):** Pre-packaged **`zealakit-headless-kit`** (`Zealakit Headless (beta)` — unofficial beta release, subject to refinement; `unofficial beta · primitives · icons: lucide`, bundling `@zealakit/ui-engine`, framework-specific Lucide icons, and all 10 general client headless UI primitives: `overlay`, `notice`, `omniselect`, `disclosure`, `toggle`, `progress`, `treeview`, `pattern-input`, `chrono`, `datagrid`), offered inside `Select UI kit:` with `No UI kit` as the default. Selecting a `headless: true` UI kit reveals a conditional `Select CSS / styling:` prompt (`tailwindcss`, `unocss`, `sass`, or `No CSS library` default).
@@ -78,5 +92,17 @@ Stop immediately and report to the user when:
 - Two remediation iterations fail to clear `summary.errors`.
 - `zealakit add` reports a dirty git tree or user-edited `conflict` files.
 - An external recipe requires uncached network trust (`--trust-external`).
+
+## 7. Terse Reporting Discipline
+
+After executing tasks, cut filler prose to save output tokens without sacrificing precision:
+
+- **Strip filler:** No conversational intros, restatements of the user's request, step-by-step narration of obvious actions, or padded summaries.
+- **Never compress critical technical artifacts:** Keep file paths, exact CLI commands, code blocks, `zealakit check` / `doctor` diagnostics, JSON outputs, clarifying ("grill-me") questions, and pre-edit trade-off bullets exact and unambiguous.
+- **Keep clarifying questions natural:** Do not turn Stage 1/2 "grill-me" questions into cryptic broken grammar that confuses non-technical users.
+- **Standard compact post-task report format:**
+  - `Changed:` comma-separated modified/created file paths
+  - `Verified:` compact pass/fail status (`check`, `oxlint`, `oxfmt`, `typecheck`, `test:unit`)
+  - `Notes / Next:` only blockers, trade-offs, or decisions requiring user confirmation (omit if none)
 
 See [reference.md](reference.md) for full CLI `--json` flags, MCP tools, exit codes, and compliance codes.

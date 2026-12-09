@@ -171,3 +171,20 @@ export {
   validateTemplate,
 } from "./validation/index.js";
 export { computeOutdated, type OutdatedReport } from "./versions/outdated.js";
+export {
+  addProgressiveSkill,
+  checkExternalTools,
+  DEFAULT_LIGHTHOUSE_POLICY,
+  getExternalTool,
+  inspectInstalledSkills,
+  isUpgradePolicyMode,
+  isValidTtlDays,
+  type LighthouseDoctorSummary,
+  type LighthousePolicy,
+  listExternalTools,
+  readDoctorLighthouseSummary,
+  TOOL_CATEGORIES,
+  type ToolCategory,
+  upgradeInstalledSkills,
+  type UpgradePolicyMode,
+} from "./lighthouse/index.js";

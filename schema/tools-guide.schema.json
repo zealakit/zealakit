@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "zealakit tools guide --json",
+  "type": "object",
+  "required": ["ok", "tool"],
+  "properties": {
+    "ok": { "const": true },
+    "tool": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "category",
+        "repoUrl",
+        "summary",
+        "whenToUse",
+        "setupGuide",
+        "agentWorkflowHint"
+      ]
+    }
+  }
+}

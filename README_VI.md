@@ -65,7 +65,7 @@ Khi bạn mô tả nhu cầu bằng ngôn ngữ tự nhiên, AI agent dùng Zeal
 
 ### Kết nối AI editor (chỉ cần làm 1 lần)
 
-- **Qua MCP (Cursor, Claude Code, Zed, …):** khai báo `zealakit mcp --root .` trong `.cursor/mcp.json` hoặc `.mcp.json` (xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)) để AI dùng đủ 10 tool có cấu trúc (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`).
+- **Qua MCP (Cursor, Claude Code, Zed, …):** khai báo `zealakit mcp --root .` trong `.cursor/mcp.json` hoặc `.mcp.json` (xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)) để AI dùng đủ 16 tool có cấu trúc (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`, cùng Lighthouse `list_tools`, `tool_guide`, `upgrade_tools`, `list_skills`, `add_skill`, `upgrade_skills`).
 - **Qua CLI + Skills:** chạy `zealakit skill install` trong workspace để cài `.agents/skills/zealakit/` (và `.cursor -> .agents`) giúp AI chạy đúng vòng lặp clarify → inspect → plan → create/add → check.
 
 ### Ngữ cảnh có sẵn, ranh giới wrapper & kiểm tra
@@ -200,6 +200,19 @@ Cài bộ skill coding-agent đi kèm của Zealakit (`skills/zealakit/SKILL.md`
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
+zealakit skill list                                  # xem progressive skills (design-patterns, system-design: SKILL.md + reference.md)
+zealakit skill add design-patterns                   # cài skill hai tầng mở rộng mà không đụng file harness khác
+zealakit skill upgrade --policy notify               # kiểm tra/nâng cấp skill do Zealakit quản lý
+```
+
+### `zealakit tools` (Danh mục công cụ Lighthouse)
+
+Tra cứu các công cụ phát triển được tuyển chọn (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`) và theo dõi bản phát hành với cache TTL cục bộ (`3`/`7`/`30` ngày, mặc định `7`) kèm chế độ fallback khi offline (không bao giờ tự cài đè cấu hình harness của bạn):
+
+```bash
+zealakit tools list
+zealakit tools guide open-code-review
+zealakit tools upgrade --ttl 7 --policy notify       # hoặc --offline / --force
 ```
 
 ### `zealakit add`
@@ -220,7 +233,7 @@ zealakit add github-actions -y --json        # non-interactive, chuẩn JSON
 - **Stacks** — một lệnh, hai kiểu kiến trúc qua `--mode <monorepo|polyrepo>`:
   - `monorepo` (mặc định): `zealakit create shop --stack web=next,api=hono -w web:mui,api:oxc -y` tạo `apps/web`, `apps/api` (mỗi app là một project Zealakit đầy đủ), `packages/contracts` và root `zealakit.json` `schemaVersion: 2`. Thêm recipe vào từng app với `zealakit add <recipe> --app web`; `check`, `doctor`, `outdated` quét toàn bộ app. Chỉ hỗ trợ template Node.
   - `polyrepo`: `zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y` tạo các repo độc lập ngang hàng (`shop-web/`, `shop-api/`), hỗ trợ kết hợp Node, Go và Python, khởi tạo Git riêng cho từng repo (bỏ qua bằng `--no-git`), tạo sẵn `contracts/` (`README.md` + `openapi.yaml` ở server/hybrid), và chạy `zealakit add|check|doctor|outdated` tự nhiên trong từng repo.
-- **MCP** — `zealakit mcp --root <dir>` cung cấp 10 tool (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`) có bước xác nhận an toàn. Xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md).
+- **MCP** — `zealakit mcp --root <dir>` cung cấp 16 tool (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`, `list_tools`, `tool_guide`, `upgrade_tools`, `list_skills`, `add_skill`, `upgrade_skills`) có bước xác nhận an toàn. Xem [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md).
 - **Programmatic API** — `import { createZealakit } from "zealakit/api"`; xem [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md).
 
 ### `zealakit outdated`

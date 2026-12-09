@@ -1,11 +1,17 @@
 Usage: zealakit skill [options] [command]
 
-Manage the bundled Zealakit coding-agent skill (SKILL.md)
+Manage the bundled Zealakit coding-agent skills (SKILL.md)
 
 Options:
-  -h, --help         display help for command
+  -h, --help              display help for command
 
 Commands:
-  install [options]  Install skills/zealakit/{SKILL.md,reference.md} into
-                     .agents/skills/zealakit/
-  help [command]     display help for command
+  install [options]       Install skills/zealakit/{SKILL.md,reference.md} into
+                          .agents/skills/zealakit/
+  list [options]          List available progressive skills and their
+                          installation status
+  add [options] <id>      Install a progressive skill (e.g. design-patterns,
+                          system-design) into .agents/skills/
+  upgrade [options] [id]  Check or upgrade installed Zealakit-managed
+                          progressive skills
+  help [command]          display help for command

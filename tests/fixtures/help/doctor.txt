@@ -10,4 +10,6 @@ Options:
   --cwd <dir>                 Project directory to check as well (default:
                               current directory)
   --trust-external            Allow network fetch of uncached external recipes
+  --check-tools               Check Lighthouse external tool versions against
+                              upstream
   -h, --help                  display help for command

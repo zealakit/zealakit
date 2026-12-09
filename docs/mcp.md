@@ -27,5 +27,9 @@ Register it, for example in Claude Code (`.mcp.json`) or Cursor (`.cursor/mcp.js
 | `check`                          | only with `fix: true`     | Structural/manifest/skill compliance check (`schema/check.schema.json`)                         |
 | `doctor`                         | no                        | Project health check (`zealakit.project.check()`); CLI `zealakit doctor` adds toolchain checks  |
 | `outdated`                       | no                        | Compare project dependency ranges against the current kit                                       |
+| `list_tools`, `tool_guide`       | no                        | Browse curated Lighthouse external tools and setup/workflow guides                              |
+| `upgrade_tools`                  | no                        | Check upstream releases using TTL cache (`3`/`7`/`30`d) with offline fallback                   |
+| `list_skills`                    | no                        | List progressive skills (`design-patterns`, `system-design`) and install status                 |
+| `add_skill`, `upgrade_skills`    | only with `dryRun: false` | Preview or install/upgrade Zealakit-managed progressive skills without touching foreign skills  |
 
 Rules: every path is relative to `--root` and resolved with symlinks followed — anything that escapes is refused. stdout carries only protocol messages. The server is implemented directly on JSON-RPC/stdio (no SDK dependency) on top of `zealakit/api`.

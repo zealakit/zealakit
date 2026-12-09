@@ -65,7 +65,7 @@ Zealakit 为编码代理提供结构化工具与项目上下文，让 AI 遵循�
 
 ### 连接你的 AI 编辑器（一次性配置）
 
-- **通过 MCP（Cursor、Claude Code、Zed 等）：** 在 `.cursor/mcp.json` 或 `.mcp.json` 中注册 `zealakit mcp --root .`（见 [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)），开放全部 10 个结构化工具（`list_templates`、`list_recipes`、`plan`、`create`、`plan_stack`、`create_stack`、`add`、`check`、`doctor`、`outdated`）。
+- **通过 MCP（Cursor、Claude Code、Zed 等）：** 在 `.cursor/mcp.json` 或 `.mcp.json` 中注册 `zealakit mcp --root .`（见 [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)），开放全部 16 个结构化工具（`list_templates`、`list_recipes`、`plan`、`create`、`plan_stack`、`create_stack`、`add`、`check`、`doctor`、`outdated`，以及 Lighthouse 的 `list_tools`、`tool_guide`、`upgrade_tools`、`list_skills`、`add_skill`、`upgrade_skills`）。
 - **通过 CLI + Skills：** 在工作区运行 `zealakit skill install` 安装 `.agents/skills/zealakit/`（及 `.cursor -> .agents`），引导代理按 clarify → inspect → plan → create/add → check 闭环执行。
 
 ### 内置上下文、封装边界与校验
@@ -200,6 +200,19 @@ zealakit check --json           # 结构化诊断输出（`schemaVersion: 1`、`
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
+zealakit skill list                                  # 查看渐进式技能（design-patterns、system-design：SKILL.md + reference.md）
+zealakit skill add design-patterns                   # 按需添加双层技能，不覆盖其他代理配置
+zealakit skill upgrade --policy notify               # 检查或升级 Zealakit 托管的技能
+```
+
+### `zealakit tools`（Lighthouse 外部工具目录）
+
+浏览精选外部开发工具（`open-code-review`、`graphify`、`token-economizer`、`caveman`、`claude-bughunter`），并通过本地 TTL 缓存（`3`/`7`/`30` 天，默认 `7`）与离线回退跟踪上游版本（绝不擅自修改宿主代理配置）：
+
+```bash
+zealakit tools list
+zealakit tools guide open-code-review
+zealakit tools upgrade --ttl 7 --policy notify       # 或 --offline / --force
 ```
 
 ### `zealakit add`
@@ -220,7 +233,7 @@ zealakit add github-actions -y --json        # 非交互、机器可读输出
 - **多应用 Stack** — 一条命令支持两种拓扑 `--mode <monorepo|polyrepo>`：
   - `monorepo`（默认）：`zealakit create shop --stack web=next,api=hono -w web:mui,api:oxc -y` 创建 `apps/web`、`apps/api`（各自为完整 Zealakit 项目）、`packages/contracts` 以及根级 `schemaVersion: 2` 的 `zealakit.json`。用 `zealakit add <recipe> --app web` 追加配方；`check`、`doctor`、`outdated` 覆盖全部子应用。仅限 Node 模板。
   - `polyrepo`：`zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y` 创建独立同级仓库（`shop-web/`、`shop-api/`），支持混用 Node、Go 与 Python 模板，分别为每个仓库初始化 Git（`--no-git` 跳过），在服务端/混合仓库生成 `contracts/`（`README.md` + `openapi.yaml`），并可在各自仓库内直接使用 `zealakit add|check|doctor|outdated`。
-- **MCP** — `zealakit mcp --root <dir>` 提供 10 个带确认门禁的工具（`list_templates`、`list_recipes`、`plan`、`create`、`plan_stack`、`create_stack`、`add`、`check`、`doctor`、`outdated`）。见 [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)。
+- **MCP** — `zealakit mcp --root <dir>` 提供 16 个带确认门禁的工具（`list_templates`、`list_recipes`、`plan`、`create`、`plan_stack`、`create_stack`、`add`、`check`、`doctor`、`outdated`、`list_tools`、`tool_guide`、`upgrade_tools`、`list_skills`、`add_skill`、`upgrade_skills`）。见 [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)。
 - **编程 API** — `import { createZealakit } from "zealakit/api"`；见 [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md)。
 
 ### `zealakit outdated`

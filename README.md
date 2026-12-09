@@ -65,7 +65,7 @@ When you describe what you want in plain language, an AI agent using Zealakit wi
 
 ### Connect your AI editor (one-time setup)
 
-- **Via MCP (Cursor, Claude Code, Zed, etc.):** register `zealakit mcp --root .` in `.cursor/mcp.json` or `.mcp.json` (see [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)) to expose all 10 structured tools (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`).
+- **Via MCP (Cursor, Claude Code, Zed, etc.):** register `zealakit mcp --root .` in `.cursor/mcp.json` or `.mcp.json` (see [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md)) to expose all 16 structured tools (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`, plus Lighthouse `list_tools`, `tool_guide`, `upgrade_tools`, `list_skills`, `add_skill`, `upgrade_skills`).
 - **Via CLI + Skills:** run `zealakit skill install` in your workspace to install `.agents/skills/zealakit/` (and `.cursor -> .agents`) so agents follow the clarify → inspect → plan → create/add → check loop.
 
 ### Built-in context, wrapper boundaries & verification
@@ -200,6 +200,19 @@ Install Zealakit's bundled coding-agent skill (`skills/zealakit/SKILL.md` and `r
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
+zealakit skill list                                  # inspect progressive skills (design-patterns, system-design: SKILL.md + reference.md)
+zealakit skill add design-patterns                   # add opt-in two-tier skill without touching foreign harness files
+zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
+```
+
+### `zealakit tools` (Lighthouse External Tools)
+
+Browse curated external developer tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`) and track upstream releases with a local TTL cache (`3`/`7`/`30` days, default `7`) and offline fallback (never auto-installed into host harness configs):
+
+```bash
+zealakit tools list
+zealakit tools guide open-code-review
+zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 
 ### `zealakit add`
@@ -220,7 +233,7 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 - **Stacks** — one command, two topologies via `--mode <monorepo|polyrepo>`:
   - `monorepo` (default): `zealakit create shop --stack web=next,api=hono -w web:mui,api:oxc -y` creates `apps/web`, `apps/api` (each a normal zealakit project), `packages/contracts` and a root `zealakit.json` with `schemaVersion: 2`. Use `zealakit add <recipe> --app web`; `check`, `doctor`, and `outdated` cover every app. Node templates only.
   - `polyrepo`: `zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y` creates independent sibling repositories (`shop-web/`, `shop-api/`), supports mixing Node, Go, and Python templates, initializes an independent Git repository per sibling (skip with `--no-git`), scaffolds `contracts/` (`README.md` + `openapi.yaml` on server/hybrid repos), and works natively with `zealakit add|check|doctor|outdated` inside each repo.
-- **MCP** — `zealakit mcp --root <dir>` exposes 10 tools (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`) with confirmation gates. See [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md).
+- **MCP** — `zealakit mcp --root <dir>` exposes 16 tools (`list_templates`, `list_recipes`, `plan`, `create`, `plan_stack`, `create_stack`, `add`, `check`, `doctor`, `outdated`, `list_tools`, `tool_guide`, `upgrade_tools`, `list_skills`, `add_skill`, `upgrade_skills`) with confirmation gates. See [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md).
 - **Programmatic API** — `import { createZealakit } from "zealakit/api"`; see [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md).
 
 ### `zealakit outdated`

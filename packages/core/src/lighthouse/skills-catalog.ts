@@ -1,0 +1,75 @@
+import path from "node:path";
+
+import { getPackageRoot } from "../scaffold/paths.js";
+import type { ProgressiveSkillEntry } from "./types.js";
+
+export const BUILTIN_PROGRESSIVE_SKILLS: readonly ProgressiveSkillEntry[] = Object.freeze([
+  {
+    id: "design-patterns",
+    name: "Design Patterns",
+    category: "patterns",
+    version: "1.0.0",
+    sourceRelPath: "progressive/design-patterns",
+    targetDirName: "design-patterns",
+    summary:
+      "Practical design patterns (Strategy, Adapter, Factory, Repository, State, Command) applied only when domain complexity earns them.",
+    whenToUse: [
+      "Growing conditional branches across strategies, providers, or payment/notification adapters",
+      "Need to decouple domain rules from third-party libraries or complex state transitions",
+    ],
+    agentWorkflowHint:
+      "Install via `zealakit skill add design-patterns` once domain logic outgrows simple helpers.",
+    tags: ["patterns", "solid", "refactor", "oop", "typescript", "go", "python"],
+  },
+  {
+    id: "system-design",
+    name: "System Design",
+    category: "architecture",
+    version: "1.0.0",
+    sourceRelPath: "progressive/system-design",
+    targetDirName: "system-design",
+    summary:
+      "Pragmatic system architecture evolution: modular monoliths, service/contract boundaries, caching, async queues, and database scaling.",
+    whenToUse: [
+      "Single app outgrowing synchronous request/response into background jobs, caching, or split services",
+      "Planning monorepo/polyrepo service boundaries, idempotency, or high-traffic data flows",
+    ],
+    agentWorkflowHint:
+      "Install via `zealakit skill add system-design` when designing multi-service boundaries, queues, or scale-up architecture.",
+    tags: ["architecture", "scaling", "caching", "queues", "contracts", "databases"],
+  },
+]);
+
+export function listProgressiveSkills(
+  extraSkills: readonly ProgressiveSkillEntry[] = [],
+): ProgressiveSkillEntry[] {
+  const byId = new Map<string, ProgressiveSkillEntry>();
+  for (const skill of BUILTIN_PROGRESSIVE_SKILLS) {
+    byId.set(skill.id, skill);
+  }
+  for (const skill of extraSkills) {
+    byId.set(skill.id, skill);
+  }
+  return [...byId.values()];
+}
+
+export function getProgressiveSkill(
+  id: string,
+  extraSkills: readonly ProgressiveSkillEntry[] = [],
+): ProgressiveSkillEntry | undefined {
+  for (const skill of extraSkills) {
+    if (skill.id === id) return skill;
+  }
+  return BUILTIN_PROGRESSIVE_SKILLS.find((skill) => skill.id === id);
+}
+
+export function resolveKitSkillsRoot(kitRoot: string = getPackageRoot()): string {
+  return path.join(kitRoot, "skills");
+}
+
+export function resolveBundledProgressiveSkillDir(
+  skill: ProgressiveSkillEntry,
+  kitSkillsRoot: string = resolveKitSkillsRoot(),
+): string {
+  return path.join(kitSkillsRoot, skill.sourceRelPath);
+}

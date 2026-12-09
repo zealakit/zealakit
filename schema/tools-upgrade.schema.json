@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "zealakit tools upgrade --json",
+  "type": "object",
+  "required": ["ok", "policy", "cachePath", "offlineFallback", "tools"],
+  "properties": {
+    "ok": { "const": true },
+    "policy": {
+      "type": "object",
+      "required": ["ttlDays", "mode", "checkInDoctor"]
+    },
+    "cachePath": { "type": "string" },
+    "offlineFallback": { "type": "boolean" },
+    "tools": { "type": "array" },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}
