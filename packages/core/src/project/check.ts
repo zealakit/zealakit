@@ -855,7 +855,13 @@ function analyzeAgentSkills(
 }
 
 function manifestFileForEcosystem(ecosystem: EcosystemId): string {
-  return ecosystem === "go" ? "go.mod" : ecosystem === "python" ? "pyproject.toml" : "package.json";
+  return ecosystem === "go"
+    ? "go.mod"
+    : ecosystem === "python"
+      ? "pyproject.toml"
+      : ecosystem === "rust"
+        ? "Cargo.toml"
+        : "package.json";
 }
 
 function analyzeDependencies(
@@ -867,7 +873,13 @@ function analyzeDependencies(
   installCommand?: string,
 ): void {
   const manifestRel = manifestFileForEcosystem(ecosystem);
-  const manifestPath = path.join(root, manifestRel);
+  const directPath = path.join(root, manifestRel);
+  const tauriPath = path.join(root, "src-tauri", "Cargo.toml");
+  const effectiveRel =
+    ecosystem === "rust" && !fs.existsSync(directPath) && fs.existsSync(tauriPath)
+      ? "src-tauri/Cargo.toml"
+      : manifestRel;
+  const manifestPath = path.join(root, effectiveRel);
   const manifestStat = statOrUndefined(manifestPath);
 
   if (!manifestStat || !manifestStat.isFile()) {
@@ -876,9 +888,9 @@ function analyzeDependencies(
       category: "dependencies",
       severity: "error",
       rule: "ecosystem-manifest-present",
-      path: manifestRel,
-      message: `Ecosystem manifest '${manifestRel}' is missing.`,
-      fixHint: `Restore missing manifest '${manifestRel}'.`,
+      path: effectiveRel,
+      message: `Ecosystem manifest '${effectiveRel}' is missing.`,
+      fixHint: `Restore missing manifest '${effectiveRel}'.`,
       autoFixable: false,
     });
     return;
@@ -1053,7 +1065,14 @@ function analyzeDependencies(
       category: "dependencies",
       severity: "info",
       rule: "dependencies-installed",
-      path: ecosystem === "go" ? "go.sum" : ecosystem === "python" ? ".venv" : "node_modules",
+      path:
+        ecosystem === "go"
+          ? "go.sum"
+          : ecosystem === "python"
+            ? ".venv"
+            : ecosystem === "rust"
+              ? "Cargo.lock"
+              : "node_modules",
       message: status.message,
       fixHint: installCommand ?? status.fix,
       autoFixable: false,

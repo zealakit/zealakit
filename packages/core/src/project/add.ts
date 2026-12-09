@@ -73,6 +73,18 @@ export function inferProjectName(projectDir: string, ecosystem: EcosystemId): st
         : null;
       const value = name?.[1] ?? name?.[2];
       if (value) return value;
+    } else if (ecosystem === "rust") {
+      const rootCargo = path.join(projectDir, "Cargo.toml");
+      const cargoPath = fs.existsSync(rootCargo)
+        ? rootCargo
+        : path.join(projectDir, "src-tauri", "Cargo.toml");
+      const cargoToml = fs.readFileSync(cargoPath, "utf-8");
+      const pkgSection = /^\s*\[\s*package\s*\][^\r\n]*\r?\n([\s\S]*?)(?=^\s*\[|(?![\s\S]))/m.exec(
+        cargoToml,
+      )?.[1];
+      const name = pkgSection ? /^\s*name\s*=\s*(?:"([^"]+)"|'([^']+)')/m.exec(pkgSection) : null;
+      const value = name?.[1] ?? name?.[2];
+      if (value) return value;
     } else {
       const pkg = JSON.parse(fs.readFileSync(path.join(projectDir, "package.json"), "utf-8")) as {
         name?: unknown;

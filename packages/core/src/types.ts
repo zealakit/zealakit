@@ -98,7 +98,18 @@ export type PythonRecipeManifest = {
   devDependencies: Record<string, string>;
 };
 
-export type RecipeManifest = NpmRecipeManifest | GoRecipeManifest | PythonRecipeManifest;
+/** Rust crate requirements (crate name → version requirement, e.g. `"1.0"`). */
+export type RustRecipeManifest = {
+  ecosystem: "rust";
+  crates: Record<string, string>;
+  devCrates: Record<string, string>;
+};
+
+export type RecipeManifest =
+  | NpmRecipeManifest
+  | GoRecipeManifest
+  | PythonRecipeManifest
+  | RustRecipeManifest;
 
 /** What a recipe `finalize` hook can see besides the staging directory. */
 export type FinalizeContext = {

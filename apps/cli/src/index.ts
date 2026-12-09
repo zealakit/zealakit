@@ -10,6 +10,7 @@ import {
 import { registerGoEcosystem } from "@zealakit/ecosystem-go";
 import { registerNodeEcosystem } from "@zealakit/ecosystem-node";
 import { registerPythonEcosystem } from "@zealakit/ecosystem-python";
+import { registerRustEcosystem } from "@zealakit/ecosystem-rust";
 import { Command, CommanderError } from "commander";
 
 import { registerAddCommand } from "./add.js";
@@ -30,6 +31,7 @@ import { registerToolsCommands } from "./tools-commands.js";
 registerNodeEcosystem();
 registerPythonEcosystem();
 registerGoEcosystem();
+registerRustEcosystem();
 
 const program = new Command();
 

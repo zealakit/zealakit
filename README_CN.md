@@ -70,7 +70,9 @@ Zealakit 保持轻量且非侵入：通过单仓库 `zealakit.json` 配合标准
 - **渐进式技能（按需安装）：** 仅在系统复杂度上升时添加 `design-patterns` 或 `system-design`（`SKILL.md` + `reference.md`）：
   - **Tier A 基础默认模式：** 只要职责存在即默认应用——`Singleton`（DB 连接池、Redis、HTTP/fetcher、配置、日志、DI 服务）、`Adapter`/`Facade`、`Repository`/`Mapper`、`Strategy`/`Factory`。
   - **Tier B 规模与 ROI 门禁：** 明确拒绝为低并发 B2B 场景强上分布式/重型架构；未验证的假设标记为 `[Unverified — confirm with user]`。
-- **Lighthouse 外部工具目录：** 通过 `zealakit tools list|guide|upgrade` 对接精选工具（`open-code-review`、`graphify`、`token-economizer`、`caveman`、`claude-bughunter`），支持按调用触发的本地 TTL 缓存（`3`/`7`/`30` 天，默认 `7`，`notify`/`auto`，离线回退）——绝不自动改动 `~/.claude` 或外部代理配置。
+- **Lighthouse 外部工具目录：** 通过 `zealakit tools list|guide|upgrade` 对接精选工具（`open-code-review`、`graphify`、`token-economizer`、`caveman`、`claude-bughunter`，以及仅在运营团队需要可视化 LLMOps 界面时推荐的 `dify`，而非代码优先的 `py-ai-rag` / `py-ai-agent`），支持按调用触发的本地 TTL 缓存（`3`/`7`/`30` 天，默认 `7`，`notify`/`auto`，离线回退）——绝不自动改动 `~/.claude` 或外部代理配置。
+- **Python 分析与 AI 模板：** 精简的代码优先模板（`py-analytics`、`py-ai-rag`、`py-ai-agent`、`py-ml-inference`），具备清晰模块边界、`.env.example`、`pyproject.toml` 与冒烟测试——默认不捆绑 Airflow/Ray/Kubernetes 等重型基础设施。
+- **Rust 模板与 Tauri v2 桌面壳：** 5 个精简模板（`rust-file-io`、`rust-cli-worker`、`rust-service`、`rust-wasm-core`、`rust-desktop`），遵循原生 Rust 规范（`snake_case` `.rs` 文件与函数、`UpperCamelCase` 结构体/枚举/Trait、`cargo fmt --check`、`cargo clippy --all-targets -- -D warnings`、`cargo test`）及清晰的 `structure` / `desktop-structure` 边界。为现有 Web 项目追加桌面端且不重复复制 UI 代码，只需运行 `zealakit add tauri-shell`（挂载 `src-tauri/` 与带 `isDesktopRuntime()` 浏览器回退的 `src/lib/desktop-bridge.ts`）。
 - **精简任务汇报：** 完成后按 `Changed:` / `Verified:` / `Notes / Next:` 输出紧凑摘要以节省 Token，同时保持文件路径、CLI 命令、诊断信息与澄清问题准确完整。
 
 ```bash

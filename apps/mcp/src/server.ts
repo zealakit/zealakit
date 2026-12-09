@@ -9,6 +9,7 @@ import {
   type InfoFilter,
   nodeEcosystem,
   pythonEcosystem,
+  rustEcosystem,
   type ScaffoldConfig,
   type StackCreateInput,
   type StackMemberSpec,
@@ -149,7 +150,7 @@ export function createMcpServer(options: McpServerOptions) {
   const root = path.resolve(options.root);
   const zealakit =
     options.zealakit ??
-    createZealakit({ ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem] });
+    createZealakit({ ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem, rustEcosystem] });
 
   const configFrom = (args: Json): ScaffoldConfig => ({
     projectName: asString(args.projectName, "projectName"),
@@ -209,7 +210,7 @@ export function createMcpServer(options: McpServerOptions) {
       inputSchema: {
         type: "object",
         properties: {
-          ecosystem: { enum: ["node", "go", "python"] },
+          ecosystem: { enum: ["node", "go", "python", "rust"] },
           scope: str,
         },
       },
@@ -224,7 +225,7 @@ export function createMcpServer(options: McpServerOptions) {
         type: "object",
         properties: {
           templateId: str,
-          ecosystem: { enum: ["node", "go", "python"] },
+          ecosystem: { enum: ["node", "go", "python", "rust"] },
           category: str,
         },
       },
@@ -466,6 +467,7 @@ export function createMcpServer(options: McpServerOptions) {
               "code-review",
               "token-optimization",
               "bug-hunting",
+              "ai-platform",
               "architecture",
               "diagnostics",
             ],

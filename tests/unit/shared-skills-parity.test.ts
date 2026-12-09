@@ -26,6 +26,15 @@ const TEMPLATE_TARGETS = [
   "templates/node/vite-vue",
   "templates/python/fastapi-api",
   "templates/python/python-worker",
+  "templates/python/py-analytics",
+  "templates/python/py-ai-rag",
+  "templates/python/py-ai-agent",
+  "templates/python/py-ml-inference",
+  "templates/rust/rust-file-io",
+  "templates/rust/rust-cli-worker",
+  "templates/rust/rust-service",
+  "templates/rust/rust-wasm-core",
+  "templates/rust/rust-desktop",
 ];
 
 const REPO_DOCS_SHARED = path.join(PACKAGE_ROOT, "recipes/_shared/repo-docs");

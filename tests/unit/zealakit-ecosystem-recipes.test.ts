@@ -391,7 +391,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       const uiStep = tpl.promptSteps.find(
         (step) => step.kind === "select" && step.category === "ui",
       );
-      if (tpl.scope === "client" || tpl.scope === "hybrid") {
+      if (tpl.ecosystem === "node" && (tpl.scope === "client" || tpl.scope === "hybrid")) {
         assert.ok(uiStep && uiStep.kind === "select", `${tpl.id} missing ui select step`);
         assert.equal(uiStep.noneLabel, "No UI kit");
         assert.equal(uiStep.initialValue, null, `${tpl.id}: No UI kit must remain default`);

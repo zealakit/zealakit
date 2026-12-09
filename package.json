@@ -1,7 +1,7 @@
 {
   "name": "zealakit",
-  "version": "1.0.0-beta.6",
-  "description": "Recipe-based scaffolding CLI for multi-ecosystem project templates",
+  "version": "1.0.0-beta.7",
+  "description": "Recipe-based scaffolding CLI, structural compliance checker, and AI-agent skill hub for multi-ecosystem projects",
   "type": "module",
   "main": "./dist/index.js",
   "bin": {
@@ -46,7 +46,7 @@
     "check:skills": "tsx scripts/sync-shared-skills.ts --check",
     "sync:skills": "tsx scripts/sync-shared-skills.ts",
     "docs:check": "node .agents/skills/repo-docs/check-docs.mjs",
-    "typecheck": "tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/ecosystem-node/tsconfig.json && tsc --noEmit -p packages/ecosystem-go/tsconfig.json && tsc --noEmit -p packages/ecosystem-python/tsconfig.json && tsc --noEmit -p apps/cli/tsconfig.json && tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/mcp/tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p monitor/tsconfig.json",
+    "typecheck": "tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/ecosystem-node/tsconfig.json && tsc --noEmit -p packages/ecosystem-go/tsconfig.json && tsc --noEmit -p packages/ecosystem-python/tsconfig.json && tsc --noEmit -p packages/ecosystem-rust/tsconfig.json && tsc --noEmit -p apps/cli/tsconfig.json && tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/mcp/tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p monitor/tsconfig.json",
     "test": "tsx scripts/test.ts",
     "test:unit": "tsx scripts/test.ts --unit",
     "test:scaffold": "tsx scripts/test.ts --scaffold",
@@ -108,6 +108,7 @@
     "@zealakit/ecosystem-go": "workspace:*",
     "@zealakit/ecosystem-node": "workspace:*",
     "@zealakit/ecosystem-python": "workspace:*",
+    "@zealakit/ecosystem-rust": "workspace:*",
     "oxfmt": "~0.79.0",
     "oxlint": "^1.94.0",
     "tsup": "^9.0.0",

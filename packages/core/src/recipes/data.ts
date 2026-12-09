@@ -266,6 +266,9 @@ export function parseRecipeData(
     errors.push("only python recipes can declare python dependencies.");
   if (ecosystem === "go" && npm) errors.push("a go recipe cannot declare npm packages.");
   if (ecosystem === "node" && go) errors.push("a node recipe cannot declare go modules.");
+  if (ecosystem === "rust" && (npm || go || py)) {
+    errors.push("a rust recipe cannot declare npm, go, or python dependencies.");
+  }
 
   const fileTransforms: Record<string, RecipeFileTransform[]> = {};
   if (json.transforms !== undefined) {

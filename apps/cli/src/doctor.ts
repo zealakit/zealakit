@@ -91,6 +91,13 @@ export type DoctorReport = {
   go: GoEnvironmentDoctor;
   /** Optional: `uv` and a Python interpreter (needed only for Python templates). */
   python?: PythonEnvironmentDoctor;
+  /** Optional: `rustc` and `cargo` (needed only for Rust templates). */
+  rust?: {
+    available: boolean;
+    status: ToolchainStatus;
+    message: string;
+    issues: ToolchainIssue[];
+  };
   /** Optional Lighthouse external tool cache/version summary. */
   lighthouse?: LighthouseDoctorSummary;
   /** Present when the checked directory contains `zealakit.json`. */
@@ -175,6 +182,18 @@ async function detectPythonReport(): Promise<PythonEnvironmentDoctor | undefined
     uv,
     python,
     message: report.message ?? "Python environment checked.",
+    issues: report.issues,
+  };
+}
+
+async function detectRustReport(): Promise<DoctorReport["rust"] | undefined> {
+  const detector = getToolchainDetector("rust");
+  if (!detector) return undefined;
+  const report = await detector();
+  return {
+    available: report.ok,
+    status: report.status,
+    message: report.message ?? "Rust environment checked.",
     issues: report.issues,
   };
 }
@@ -321,6 +340,7 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
   const node = await detectNodeReport();
   const go = await detectGoReport(options.minGoVersion);
   const python = await detectPythonReport();
+  const rust = await detectRustReport();
 
   const projectDir = path.resolve(options.cwd ?? process.cwd());
   const allowNetwork = options.trustExternal === true;
@@ -388,6 +408,7 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
       node,
       go,
       ...(python ? { python } : {}),
+      ...(rust ? { rust } : {}),
       ...(lighthouse ? { lighthouse } : {}),
       stack: members,
     };

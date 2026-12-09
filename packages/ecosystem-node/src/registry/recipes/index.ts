@@ -26,6 +26,7 @@ import shadcnVue from "./shadcn-vue.js";
 import storybook from "./storybook.js";
 import tailwindcss from "./tailwindcss.js";
 import tanstackQuery from "./tanstack-query.js";
+import tauriShell from "./tauri-shell.js";
 import typeOrm from "./type-orm.js";
 import unocss from "./unocss.js";
 import veeValidateZod from "./vee-validate-zod.js";
@@ -75,6 +76,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   vitest,
   docker,
   docs,
+  tauriShell,
   betterAuth,
   nestAuth,
   githubActions,

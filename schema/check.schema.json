@@ -25,7 +25,7 @@
           "required": ["template", "ecosystem", "kitVersion", "recipes"],
           "properties": {
             "template": { "type": "string" },
-            "ecosystem": { "type": "string", "enum": ["node", "go", "python"] },
+            "ecosystem": { "type": "string", "enum": ["node", "go", "python", "rust"] },
             "kitVersion": { "type": "string" },
             "recipes": { "type": "array", "items": { "type": "string" } }
           }

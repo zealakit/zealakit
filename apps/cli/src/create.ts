@@ -482,7 +482,9 @@ export async function runCreateAction(
                 ? "go"
                 : getTemplate(plan.config.templateId)?.ecosystem === "python"
                   ? "uv"
-                  : post.packageManager,
+                  : getTemplate(plan.config.templateId)?.ecosystem === "rust"
+                    ? "cargo"
+                    : post.packageManager,
             install: post.install,
             git: post.git,
           },

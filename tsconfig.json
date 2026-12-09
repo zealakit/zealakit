@@ -9,6 +9,7 @@
     { "path": "./packages/ecosystem-go" },
     { "path": "./packages/ecosystem-node" },
     { "path": "./packages/ecosystem-python" },
+    { "path": "./packages/ecosystem-rust" },
     { "path": "./apps/api" },
     { "path": "./apps/cli" },
     { "path": "./apps/mcp" },

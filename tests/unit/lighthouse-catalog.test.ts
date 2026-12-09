@@ -11,7 +11,7 @@ import {
 } from "../../packages/core/src/lighthouse/index.js";
 
 describe("Lighthouse external tools catalog", () => {
-  it("includes all 5 curated external tools with required metadata", () => {
+  it("includes all 6 curated external tools with required metadata", () => {
     const tools = listExternalTools();
     const ids = tools.map((t) => t.id);
     assert.deepEqual(ids, [
@@ -19,6 +19,7 @@ describe("Lighthouse external tools catalog", () => {
       "graphify",
       "token-economizer",
       "caveman",
+      "dify",
       "claude-bughunter",
     ]);
 
@@ -40,6 +41,8 @@ describe("Lighthouse external tools catalog", () => {
     );
     assert.equal(getExternalTool("open-code-review")?.category, "code-review");
     assert.equal(getExternalTool("caveman")?.repoUrl, "https://github.com/JuliusBrussee/caveman");
+    assert.equal(getExternalTool("dify")?.category, "ai-platform");
+    assert.equal(getExternalTool("dify")?.repoUrl, "https://github.com/langgenius/dify");
     assert.equal(getExternalTool("does-not-exist"), undefined);
   });
 

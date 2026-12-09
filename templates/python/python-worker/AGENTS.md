@@ -4,7 +4,7 @@ This project uses skills and rules for **where files go** and **how to write asy
 
 ## Always follow
 
-- **Structure:** [.agents/skills/structure-ddd/SKILL.md](.agents/skills/structure-ddd/SKILL.md) — layers and composition root
+- **Structure:** [.agents/skills/structure/SKILL.md](.agents/skills/structure/SKILL.md) — module boundaries and worker wiring
 - **SOLID:** [.agents/skills/solid/SKILL.md](.agents/skills/solid/SKILL.md) — pragmatic module, port, and adapter design
 - **Clean Architecture:** [.agents/skills/clean-architecture/SKILL.md](.agents/skills/clean-architecture/SKILL.md) — layer boundaries and Dependency Rule (preserving existing layout)
 - **Rules:** [.agents/rules/](.agents/rules/)

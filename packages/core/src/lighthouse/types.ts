@@ -2,6 +2,7 @@ export const TOOL_CATEGORIES = [
   "code-review",
   "token-optimization",
   "bug-hunting",
+  "ai-platform",
   "architecture",
   "diagnostics",
 ] as const;

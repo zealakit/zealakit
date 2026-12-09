@@ -246,6 +246,7 @@ function buildRecipeMetadata(recipe: RecipeConfig, state: SelectionState): Recip
   const npm = recipe.manifest.ecosystem === "node" ? recipe.manifest : undefined;
   const go = recipe.manifest.ecosystem === "go" ? recipe.manifest : undefined;
   const py = recipe.manifest.ecosystem === "python" ? recipe.manifest : undefined;
+  const rust = recipe.manifest.ecosystem === "rust" ? recipe.manifest : undefined;
 
   return {
     id: recipe.id,
@@ -264,9 +265,9 @@ function buildRecipeMetadata(recipe: RecipeConfig, state: SelectionState): Recip
     templates: compatibleTemplates,
     incompatibleTemplates,
     conflictsWith: conflictsFor(recipe, state.recipeIds),
-    packages: sortRecord(npm?.packages ?? py?.dependencies),
+    packages: sortRecord(npm?.packages ?? py?.dependencies ?? rust?.crates),
     goModules: sortRecord(go?.goModules),
-    devDependencies: sortRecord(npm?.devDependencies ?? py?.devDependencies),
+    devDependencies: sortRecord(npm?.devDependencies ?? py?.devDependencies ?? rust?.devCrates),
     overlayPackages: sortNestedRecord(npm?.overlayPackages),
     overlayDevDependencies: sortNestedRecord(npm?.overlayDevDependencies),
     scripts: sortRecord(npm?.scripts),

@@ -142,7 +142,7 @@ describe("Lighthouse cache, TTL policy, and offline fallback", () => {
       now: () => Date.UTC(2026, 0, 3),
     });
     assert.equal(summary.cachedTools, 1);
-    assert.equal(summary.staleTools, 4);
+    assert.equal(summary.staleTools, 5);
   });
 
   it("blocks project-local zealakit.config.json from silently enabling mode=auto", () => {

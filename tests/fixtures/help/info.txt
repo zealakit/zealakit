@@ -5,23 +5,26 @@ Print kit metadata: templates, recipes, ecosystems, categories
 Options:
   --json                        Print only machine-readable JSON (stdout
                                 contains nothing else)
-  --ecosystem <ecosystem>       Filter by ecosystem: node, go, python
+  --ecosystem <ecosystem>       Filter by ecosystem: node, go, python, rust
   --scope <scope>               Filter by template scope: client, server,
                                 hybrid, infrastructure
   --ui-framework <uiFramework>  Filter by UI framework: react, vue, svelte
   --template <templateId>       Filter by template id: vite-react, vite-vue,
                                 vite-svelte, astro-react-client,
                                 astro-react-hybrid, next, nuxt, nest, hono,
-                                fastapi-api, python-worker, stdlib-api, gin-api,
-                                stdlib-worker
+                                fastapi-api, python-worker, py-analytics,
+                                py-ai-rag, py-ai-agent, py-ml-inference,
+                                stdlib-api, gin-api, stdlib-worker,
+                                rust-file-io, rust-cli-worker, rust-service,
+                                rust-wasm-core, rust-desktop
   --recipe <recipeId>           Filter by recipe id: oxc, biome, eslint,
                                 zustand, pinia, nanostores,
                                 client-shared-pieces, lodash, hookform-zod,
                                 vee-validate-zod, kyjs, axios, tanstack-query,
                                 antd, mui, shadcn-ui, nuxt-ui, shadcn-vue,
                                 tailwindcss, unocss, sass, storybook, vitest,
-                                docker, docs, better-auth, nest-auth,
-                                github-actions, type-orm, mikro-orm,
+                                docker, docs, tauri-shell, better-auth,
+                                nest-auth, github-actions, type-orm, mikro-orm,
                                 drizzle-orm, prisma, zealakit-headless-kit,
                                 zealakit-ui-engine, zealakit-overlay,
                                 zealakit-notice, zealakit-omniselect,

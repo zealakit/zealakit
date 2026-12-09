@@ -38,7 +38,7 @@ describe("project manifest", () => {
       [],
       { ...sample, schemaVersion: 2 },
       { ...sample, recipes: "x" },
-      { ...sample, ecosystem: "rust" },
+      { ...sample, ecosystem: "unknown-lang" },
     ]) {
       const parsed = parseProjectManifest(bad);
       assert.equal(parsed.ok, false);
