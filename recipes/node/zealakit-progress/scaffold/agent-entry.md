@@ -1,0 +1,1 @@
+- **Zealakit Progress:** [.agents/skills/zealakit-progress/SKILL.md](.agents/skills/zealakit-progress/SKILL.md) — headless `ProgressBar`, `ProgressCircle`, and `Stepper` primitives wrapped in `components/ui/`

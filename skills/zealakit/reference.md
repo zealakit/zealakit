@@ -21,24 +21,25 @@ Run once per session before invoking `zealakit` commands:
 - Only auto-upgrade within the **same major** version; pause and ask for confirmation on a **major** jump (e.g., `1.x` -> `2.x`).
 - If `zealakit check` reports `MANIFEST_KIT_VERSION_AHEAD`, the project's `zealakit.json` `kitVersion` is newer than the installed CLI—run the upgrade path above and re-run `zealakit check --json`.
 
-## Pre-Flight Version Check & Upgrade
+## Default Node Linter
 
-Run once per session before invoking `zealakit` commands:
+- Prefer **`oxc`** (`oxlint` + `oxfmt`) as the default Node linter when the user does not specify `biome` or `eslint`. Use `biome` or `eslint` when explicitly requested or already configured in the target project.
 
-- **Installed version:** `zealakit --version` (global) or `./node_modules/.bin/zealakit --version` (local).
-- **Registry channel lookup:** `npm view zealakit dist-tags --json` (or `pnpm view zealakit dist-tags --json`), matching the active dist-tag (`beta` for `-beta.*`, `next` for other prereleases, `latest` for stable or when stable supersedes a prerelease in the same major). Fallback for `latest`: `npm view zealakit version` / `pnpm view zealakit version`.
-- **Offline fallback:** If the registry lookup fails or times out, log a brief warning and continue with the installed version.
+## Stack Selection Criteria (Clarify First)
 
-| Install Method            | Upgrade / Invocation Command                                            |
-| ------------------------- | ----------------------------------------------------------------------- |
-| Global (`pnpm`)           | `pnpm add -g zealakit@<tag>`                                            |
-| Global (`npm`)            | `npm i -g zealakit@<tag>`                                               |
-| Project `devDependencies` | `pnpm add -D zealakit@<tag>` or `npm i -D zealakit@<tag>`               |
-| Ephemeral runner          | `npx -y zealakit@<tag> <cmd>` or `pnpm dlx zealakit@<tag> <cmd>`        |
-| Installed workspace skill | `zealakit skill install --force` (if `.agents/skills/zealakit/` exists) |
+| Need / Requirement                                                                          | Recommended Choice                                                         | Typical Recipes                                                                          |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Lightweight UI, browser/local-only persistence, no server/DB yet                            | Client SPA (`vite-react`, `vite-vue`, `vite-svelte`)                       | `oxc`, optional state/UI                                                                 |
+| Combined UI + lightweight server/API routes for small-to-moderate apps                      | Hybrid (`next`, `nuxt`, `astro-react-hybrid`)                              | `oxc`, optional `drizzle-orm` / `prisma` / `better-auth`                                 |
+| Persistent SQL storage, multi-user/multi-device sync, auth/permissions, or FE/BE separation | Separate Backend (`nest`, `hono`, Go, Python) + SQL (optionally `--stack`) | `drizzle-orm` / `prisma`, `sqlalchemy` + `alembic`, Go `postgres`/`mysql`/`sqlc`/`goose` |
 
-- Only auto-upgrade within the **same major** version; pause and ask for confirmation on a **major** jump (e.g., `1.x` -> `2.x`).
-- If `zealakit check` reports `MANIFEST_KIT_VERSION_AHEAD`, the project's `zealakit.json` `kitVersion` is newer than the installed CLI—run the upgrade path above and re-run `zealakit check --json`.
+## Stack Selection Criteria (Clarify First)
+
+| Need / Requirement | Recommended Choice | Typical Recipes |
+| --- | --- | --- |
+| Lightweight UI, browser/local-only persistence, no server/DB yet | Client SPA (`vite-react`, `vite-vue`, `vite-svelte`) | `oxc`, optional state/UI |
+| Combined UI + lightweight server/API routes for small-to-moderate apps | Hybrid (`next`, `nuxt`, `astro-react-hybrid`) | `oxc`, optional `drizzle-orm` / `prisma` / `better-auth` |
+| Persistent SQL storage, multi-user/multi-device sync, auth/permissions, or FE/BE separation | Separate Backend (`nest`, `hono`, Go, Python) + SQL (optionally `--stack`) | `drizzle-orm` / `prisma`, `sqlalchemy` + `alembic`, Go `postgres`/`mysql`/`sqlc`/`goose` |
 
 ## MCP Server (`zealakit mcp`)
 

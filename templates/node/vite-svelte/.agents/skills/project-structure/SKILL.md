@@ -149,3 +149,5 @@ Keep shared reactive modules in `.svelte.ts` files outside components (inspect e
 - Importing one feature's internals from another feature
 - Defining payloads with `interface` instead of `type`
 - Fetching/submitting forms inside `layouts/`
+- Leaving placeholder example features (`feature-a`, `feature-b`, unused `overview`/`auth` routes) behind after building real app features
+- Putting shared navigation shells (`sidebar`, `app-layout`) or multi-screen workspace dumps inside `features/<domain>/components/` instead of `src/layouts/` and `src/routes/`

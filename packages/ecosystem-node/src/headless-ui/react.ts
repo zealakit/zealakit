@@ -1074,6 +1074,195 @@ export function DataGrid({
 export { createDataGrid };
 `,
 
+    "switch.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
+  Switch as PrimitiveSwitch,
+  type SwitchProps,
+  SwitchThumb as PrimitiveSwitchThumb,
+  type SwitchThumbProps,
+  useSwitch,
+} from "@zealakit/toggle-react";
+
+export function Switch({ className, children, ...props }: SwitchProps) {
+  return (
+    <PrimitiveSwitch className={cn("${c.switchRoot}", className)} {...props}>
+      {children ?? <SwitchThumb />}
+    </PrimitiveSwitch>
+  );
+}
+
+export function SwitchThumb({ className, ...props }: SwitchThumbProps) {
+  return <PrimitiveSwitchThumb className={cn("${c.switchThumb}", className)} {...props} />;
+}
+
+export { useSwitch };
+`,
+
+    "toggle-button.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
+  ToggleButton as PrimitiveToggleButton,
+  type ToggleButtonProps,
+  ToggleGroup as PrimitiveToggleGroup,
+  ToggleGroupItem as PrimitiveToggleGroupItem,
+  type ToggleGroupItemProps,
+  type ToggleGroupProps,
+  useToggleButton,
+  useToggleGroup,
+} from "@zealakit/toggle-react";
+
+export function ToggleButton({ className, ...props }: ToggleButtonProps) {
+  return <PrimitiveToggleButton className={cn("${c.toggleButton}", className)} {...props} />;
+}
+
+export function ToggleGroup(props: ToggleGroupProps) {
+  return <PrimitiveToggleGroup {...props} className={cn("${c.toggleGroup}", props.className)} />;
+}
+
+export function ToggleGroupItem({ className, ...props }: ToggleGroupItemProps) {
+  return <PrimitiveToggleGroupItem className={cn("${c.toggleButton}", className)} {...props} />;
+}
+
+export { useToggleButton, useToggleGroup };
+`,
+
+    "progress-bar.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
+  ProgressBar as PrimitiveProgressBar,
+  ProgressBarIndicator as PrimitiveProgressBarIndicator,
+  type ProgressBarIndicatorProps,
+  ProgressBarLabel,
+  type ProgressBarProps,
+  ProgressBarTrack as PrimitiveProgressBarTrack,
+  type ProgressBarTrackProps,
+  ProgressBarValueText,
+  useProgressBar,
+} from "@zealakit/progress-react";
+
+export function ProgressBar({ className, ...props }: ProgressBarProps) {
+  return <PrimitiveProgressBar className={cn("${c.progressBar}", className)} {...props} />;
+}
+
+export function ProgressBarTrack({ className, ...props }: ProgressBarTrackProps) {
+  return <PrimitiveProgressBarTrack className={cn("${c.progressBarTrack}", className)} {...props} />;
+}
+
+export function ProgressBarIndicator({ className, ...props }: ProgressBarIndicatorProps) {
+  return (
+    <PrimitiveProgressBarIndicator
+      className={cn("${c.progressBarIndicator}", className)}
+      {...props}
+    />
+  );
+}
+
+export { ProgressBarLabel, ProgressBarValueText, useProgressBar };
+`,
+
+    "progress-circle.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
+  ProgressCircle as PrimitiveProgressCircle,
+  ProgressCircleIndicator as PrimitiveProgressCircleIndicator,
+  type ProgressCircleIndicatorProps,
+  ProgressCircleLabel as PrimitiveProgressCircleLabel,
+  type ProgressCircleLabelProps,
+  type ProgressCircleProps,
+  ProgressCircleRing,
+  ProgressCircleTrack as PrimitiveProgressCircleTrack,
+  type ProgressCircleTrackProps,
+  ProgressCircleValueText,
+  useProgressCircle,
+} from "@zealakit/progress-react";
+
+export function ProgressCircle({ className, ...props }: ProgressCircleProps) {
+  return <PrimitiveProgressCircle className={cn("${c.progressCircle}", className)} {...props} />;
+}
+
+export function ProgressCircleTrack({ className, ...props }: ProgressCircleTrackProps) {
+  return (
+    <PrimitiveProgressCircleTrack className={cn("${c.progressCircleTrack}", className)} {...props} />
+  );
+}
+
+export function ProgressCircleIndicator({ className, ...props }: ProgressCircleIndicatorProps) {
+  return (
+    <PrimitiveProgressCircleIndicator
+      className={cn("${c.progressCircleIndicator}", className)}
+      {...props}
+    />
+  );
+}
+
+export function ProgressCircleLabel({ className, ...props }: ProgressCircleLabelProps) {
+  return (
+    <PrimitiveProgressCircleLabel className={cn("${c.progressCircleLabel}", className)} {...props} />
+  );
+}
+
+export { ProgressCircleRing, ProgressCircleValueText, useProgressCircle };
+`,
+
+    "stepper.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+import {
+  Stepper as PrimitiveStepper,
+  StepperContent as PrimitiveStepperContent,
+  type StepperContentProps,
+  StepperDescription,
+  StepperIndicator as PrimitiveStepperIndicator,
+  type StepperIndicatorProps,
+  StepperList as PrimitiveStepperList,
+  type StepperListProps,
+  StepperNextTrigger,
+  StepperPrevTrigger,
+  type StepperProps,
+  StepperResetTrigger,
+  StepperSeparator,
+  StepperStep as PrimitiveStepperStep,
+  type StepperStepProps,
+  StepperTitle as PrimitiveStepperTitle,
+  type StepperTitleProps,
+  StepperTrigger as PrimitiveStepperTrigger,
+  type StepperTriggerProps,
+  useStepper,
+} from "@zealakit/progress-react";
+
+export function Stepper({ className, ...props }: StepperProps) {
+  return <PrimitiveStepper className={cn("${c.stepper}", className)} {...props} />;
+}
+
+export function StepperList({ className, ...props }: StepperListProps) {
+  return <PrimitiveStepperList className={cn("${c.stepperList}", className)} {...props} />;
+}
+
+export function StepperStep({ className, ...props }: StepperStepProps) {
+  return <PrimitiveStepperStep className={cn("${c.stepperStep}", className)} {...props} />;
+}
+
+export function StepperTrigger({ className, ...props }: StepperTriggerProps) {
+  return <PrimitiveStepperTrigger className={cn("${c.stepperTrigger}", className)} {...props} />;
+}
+
+export function StepperIndicator({ className, ...props }: StepperIndicatorProps) {
+  return <PrimitiveStepperIndicator className={cn("${c.stepperIndicator}", className)} {...props} />;
+}
+
+export function StepperTitle({ className, ...props }: StepperTitleProps) {
+  return <PrimitiveStepperTitle className={cn("${c.stepperTitle}", className)} {...props} />;
+}
+
+export function StepperContent({ className, ...props }: StepperContentProps) {
+  return <PrimitiveStepperContent className={cn("${c.stepperContent}", className)} {...props} />;
+}
+
+export {
+  StepperDescription,
+  StepperNextTrigger,
+  StepperPrevTrigger,
+  StepperResetTrigger,
+  StepperSeparator,
+  useStepper,
+};
+`,
+
     "index.ts": `${clientDirective}export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 export {
   Calendar,
@@ -1225,6 +1414,46 @@ export {
   TreeView,
   useTree,
 } from "./treeview";
+export { Switch, SwitchThumb, useSwitch } from "./switch";
+export {
+  ToggleButton,
+  ToggleGroup,
+  ToggleGroupItem,
+  useToggleButton,
+  useToggleGroup,
+} from "./toggle-button";
+export {
+  ProgressBar,
+  ProgressBarIndicator,
+  ProgressBarLabel,
+  ProgressBarTrack,
+  ProgressBarValueText,
+  useProgressBar,
+} from "./progress-bar";
+export {
+  ProgressCircle,
+  ProgressCircleIndicator,
+  ProgressCircleLabel,
+  ProgressCircleRing,
+  ProgressCircleTrack,
+  ProgressCircleValueText,
+  useProgressCircle,
+} from "./progress-circle";
+export {
+  Stepper,
+  StepperContent,
+  StepperDescription,
+  StepperIndicator,
+  StepperList,
+  StepperNextTrigger,
+  StepperPrevTrigger,
+  StepperResetTrigger,
+  StepperSeparator,
+  StepperStep,
+  StepperTitle,
+  StepperTrigger,
+  useStepper,
+} from "./stepper";
 `,
   };
 }

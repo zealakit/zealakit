@@ -4,7 +4,7 @@ This project uses Cursor skills and rules for **where files go** and **how to wr
 
 ## Always follow
 
-- **Structure:** [.agents/skills/project-structure/SKILL.md](.agents/skills/project-structure/SKILL.md) — pages, layouts, islands, lib placement
+- **Structure:** [.agents/skills/project-structure/SKILL.md](.agents/skills/project-structure/SKILL.md) — **read BEFORE creating any feature files** (pages, layouts, islands, lib placement, post-scaffold cleanup)
 - **Astro:** [.agents/skills/astro/SKILL.md](.agents/skills/astro/SKILL.md) — Astro-first architecture, hydration, server-first data
 - **UI:** [.agents/skills/reactjs/SKILL.md](.agents/skills/reactjs/SKILL.md) — React island patterns
 - **SOLID:** [.agents/skills/solid/SKILL.md](.agents/skills/solid/SKILL.md) — pragmatic module, hook, and component design

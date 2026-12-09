@@ -55,7 +55,7 @@ npm init -y
 npm install /tmp/zealakit-release/zealakit-*.tgz
 ./node_modules/.bin/zealakit --version
 ./node_modules/.bin/zealakit info --json
-./node_modules/.bin/zealakit create smoke -t vite-react -w biome -y
+./node_modules/.bin/zealakit create smoke -t vite-react -w oxc -y
 ```
 
 `pnpm test:integration` automates the same flow in a temporary directory.

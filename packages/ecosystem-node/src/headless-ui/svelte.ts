@@ -517,6 +517,86 @@ ${styleImport}  import { DataGrid } from "@zealakit/datagrid-svelte";
 </div>
 `,
 
+    "switch.svelte": `<script lang="ts">
+${styleImport}  import { Switch, SwitchThumb } from "@zealakit/toggle-svelte";
+  import type { ComponentProps } from "svelte";
+
+  let props: ComponentProps<typeof Switch> = $props();
+</script>
+
+<Switch class="${c.switchRoot}" {...props}>
+  <SwitchThumb class="${c.switchThumb}" />
+</Switch>
+`,
+
+    "toggle-button.svelte": `<script lang="ts">
+${styleImport}  import { ToggleButton } from "@zealakit/toggle-svelte";
+  import type { ComponentProps, Snippet } from "svelte";
+
+  type Props = ComponentProps<typeof ToggleButton> & { children?: Snippet };
+  let { children, ...rest }: Props = $props();
+</script>
+
+<ToggleButton class="${c.toggleButton}" {...rest}>
+  {#if children}
+    {@render children()}
+  {/if}
+</ToggleButton>
+`,
+
+    "progress-bar.svelte": `<script lang="ts">
+${styleImport}  import {
+    ProgressBar,
+    ProgressBarIndicator,
+    ProgressBarTrack,
+  } from "@zealakit/progress-svelte";
+  import type { ComponentProps } from "svelte";
+
+  let props: ComponentProps<typeof ProgressBar> = $props();
+</script>
+
+<ProgressBar class="${c.progressBar}" {...props}>
+  <ProgressBarTrack class="${c.progressBarTrack}">
+    <ProgressBarIndicator class="${c.progressBarIndicator}" />
+  </ProgressBarTrack>
+</ProgressBar>
+`,
+
+    "progress-circle.svelte": `<script lang="ts">
+${styleImport}  import {
+    ProgressCircle,
+    ProgressCircleIndicator,
+    ProgressCircleRing,
+    ProgressCircleTrack,
+  } from "@zealakit/progress-svelte";
+  import type { ComponentProps } from "svelte";
+
+  let props: ComponentProps<typeof ProgressCircle> = $props();
+</script>
+
+<ProgressCircle class="${c.progressCircle}" {...props}>
+  <ProgressCircleRing>
+    <ProgressCircleTrack class="${c.progressCircleTrack}" />
+    <ProgressCircleIndicator class="${c.progressCircleIndicator}" />
+  </ProgressCircleRing>
+</ProgressCircle>
+`,
+
+    "stepper.svelte": `<script lang="ts">
+${styleImport}  import { Stepper } from "@zealakit/progress-svelte";
+  import type { ComponentProps, Snippet } from "svelte";
+
+  type Props = ComponentProps<typeof Stepper> & { children?: Snippet };
+  let { children, ...rest }: Props = $props();
+</script>
+
+<Stepper class="${c.stepper}" {...rest}>
+  {#if children}
+    {@render children()}
+  {/if}
+</Stepper>
+`,
+
     "index.ts": `export { default as Button } from "./button.svelte";
 export { default as CalendarView } from "./calendar.svelte";
 export { default as Checkbox } from "./checkbox.svelte";
@@ -531,9 +611,14 @@ export { default as NoticeAlert } from "./notice-alert.svelte";
 export { default as NoticeToaster } from "./notice-toaster.svelte";
 export { default as OverlayDialog } from "./overlay-dialog.svelte";
 export { default as PatternInputField } from "./pattern-input.svelte";
+export { default as ProgressBarField } from "./progress-bar.svelte";
+export { default as ProgressCircleField } from "./progress-circle.svelte";
 export { default as RadioGroup } from "./radio-group.svelte";
 export { default as SelectField } from "./select.svelte";
+export { default as StepperField } from "./stepper.svelte";
+export { default as SwitchField } from "./switch.svelte";
 export { default as TimePickerField } from "./time-picker.svelte";
+export { default as ToggleButtonField } from "./toggle-button.svelte";
 export { default as TreeView } from "./treeview.svelte";
 export { createDataGrid } from "@zealakit/datagrid-svelte";
 export { toast, useToasts } from "@zealakit/notice-svelte";

@@ -57,7 +57,7 @@ templateSuite("vite-svelte", {
         "src/stores/session.svelte.ts",
         "src/composables/use-document-title.svelte.ts",
         "src/styles/globals.css",
-        "static/vite.svg",
+        "static/favicon.ico",
         "biome.json",
         "src/stores/something.store.ts",
         "src/lib/fetcher/index.ts",
@@ -105,7 +105,7 @@ templateSuite("vite-svelte", {
         "check:svelte": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
       },
       contains: {
-        "src/app.html": ["%sveltekit.head%", "%sveltekit.body%", "%sveltekit.assets%/vite.svg"],
+        "src/app.html": ["%sveltekit.head%", "%sveltekit.body%", "%sveltekit.assets%/favicon.ico"],
         "src/routes/+layout.svelte": [
           "@/configs/i18n.svelte",
           "styles/globals.css",

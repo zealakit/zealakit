@@ -508,7 +508,7 @@ export function attachCreateOptions(command: Command): Command {
     )
     .option(
       "-w, --with <recipes>",
-      `Recipes to apply, comma-separated (e.g. biome). Available: ${getAllRecipeIds().join(", ")}`,
+      `Recipes to apply, comma-separated (e.g. oxc). Available: ${getAllRecipeIds().join(", ")}`,
     )
     .option("-y, --yes", "Non-interactive: never prompt; refuses a non-empty target")
     .option("--force", "Overwrite a non-empty target directory without asking")

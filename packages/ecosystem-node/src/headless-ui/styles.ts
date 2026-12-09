@@ -125,6 +125,26 @@ export type HeadlessClassMap = {
   radioGroup: string;
   radioItem: string;
   radioInput: string;
+  // Toggle (switch, toggle-button, toggle-group)
+  switchRoot: string;
+  switchThumb: string;
+  toggleButton: string;
+  toggleGroup: string;
+  // Progress (progress-bar, progress-circle, stepper)
+  progressBar: string;
+  progressBarTrack: string;
+  progressBarIndicator: string;
+  progressCircle: string;
+  progressCircleTrack: string;
+  progressCircleIndicator: string;
+  progressCircleLabel: string;
+  stepper: string;
+  stepperList: string;
+  stepperStep: string;
+  stepperTrigger: string;
+  stepperIndicator: string;
+  stepperTitle: string;
+  stepperContent: string;
   // Shared icon size
   iconSm: string;
   iconChevron: string;
@@ -249,6 +269,34 @@ const UTILITY_CLASSES: HeadlessClassMap = {
   radioInput:
     "h-4 w-4 border border-neutral-300 accent-neutral-900 focus-visible:outline-none focus-visible:ring-2 dark:border-neutral-700 dark:accent-neutral-100",
 
+  switchRoot:
+    "inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-neutral-200 transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-neutral-900 dark:bg-neutral-700 dark:data-[state=checked]:bg-neutral-100",
+  switchThumb:
+    "pointer-events-none block h-5 w-5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-5 dark:bg-neutral-950",
+  toggleButton:
+    "inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-transparent px-3 text-sm font-medium transition-colors hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-neutral-900 data-[state=on]:text-white dark:border-neutral-800 dark:hover:bg-neutral-800 dark:data-[state=on]:bg-neutral-100 dark:data-[state=on]:text-neutral-900",
+  toggleGroup:
+    "inline-flex items-center gap-1 rounded-lg border border-neutral-200 p-1 dark:border-neutral-800",
+
+  progressBar: "flex w-full flex-col gap-1.5",
+  progressBarTrack:
+    "relative h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800",
+  progressBarIndicator: "h-full bg-neutral-900 transition-[width] duration-300 dark:bg-neutral-100",
+  progressCircle: "relative inline-flex items-center justify-center",
+  progressCircleTrack: "stroke-neutral-200 dark:stroke-neutral-800",
+  progressCircleIndicator:
+    "stroke-neutral-900 transition-[stroke-dashoffset] duration-300 dark:stroke-neutral-100",
+  progressCircleLabel: "text-xs font-medium tabular-nums",
+  stepper: "flex w-full flex-col gap-4",
+  stepperList: "flex items-center gap-2",
+  stepperStep: "flex flex-1 items-center gap-2",
+  stepperTrigger:
+    "inline-flex items-center gap-2 text-sm font-medium text-neutral-600 data-[active]:text-neutral-900 data-[completed]:text-neutral-900 dark:text-neutral-400 dark:data-[active]:text-neutral-100 dark:data-[completed]:text-neutral-100",
+  stepperIndicator:
+    "inline-flex h-7 w-7 items-center justify-center rounded-full border border-neutral-300 text-xs font-semibold data-[active]:border-neutral-900 data-[active]:bg-neutral-900 data-[active]:text-white data-[completed]:border-neutral-900 data-[completed]:bg-neutral-900 data-[completed]:text-white dark:border-neutral-700",
+  stepperTitle: "text-sm font-medium",
+  stepperContent: "rounded-lg border border-neutral-200 p-4 text-sm dark:border-neutral-800",
+
   iconSm: "h-4 w-4 shrink-0",
   iconChevron: "h-4 w-4 shrink-0 transition-transform duration-150",
 };
@@ -333,6 +381,26 @@ const SEMANTIC_CLASSES: HeadlessClassMap = {
   radioGroup: "zk-radio-group",
   radioItem: "zk-radio-item",
   radioInput: "zk-radio-input",
+
+  switchRoot: "zk-switch",
+  switchThumb: "zk-switch-thumb",
+  toggleButton: "zk-toggle-btn",
+  toggleGroup: "zk-toggle-group",
+
+  progressBar: "zk-progress-bar",
+  progressBarTrack: "zk-progress-track",
+  progressBarIndicator: "zk-progress-indicator",
+  progressCircle: "zk-progress-circle",
+  progressCircleTrack: "zk-progress-circle-track",
+  progressCircleIndicator: "zk-progress-circle-indicator",
+  progressCircleLabel: "zk-progress-circle-label",
+  stepper: "zk-stepper",
+  stepperList: "zk-stepper-list",
+  stepperStep: "zk-stepper-step",
+  stepperTrigger: "zk-stepper-trigger",
+  stepperIndicator: "zk-stepper-indicator",
+  stepperTitle: "zk-stepper-title",
+  stepperContent: "zk-stepper-content",
 
   iconSm: "zk-icon",
   iconChevron: "zk-icon zk-chevron",
@@ -510,6 +578,31 @@ export function renderVanillaCss(): string {
 .zk-checkbox, .zk-radio-item { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer; user-select: none; }
 .zk-checkbox-input, .zk-radio-input { width: 1rem; height: 1rem; accent-color: var(--zk-accent); }
 .zk-radio-group { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.zk-switch { display: inline-flex; align-items: center; width: 2.75rem; height: 1.5rem; padding: 2px; border: 0; border-radius: 9999px; background: var(--zk-border); cursor: pointer; transition: background-color 150ms ease; }
+.zk-switch[data-state="checked"] { background: var(--zk-accent); }
+.zk-switch-thumb { display: block; width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: var(--zk-bg); transition: transform 150ms ease; }
+.zk-switch-thumb[data-state="checked"] { transform: translateX(1.25rem); }
+.zk-toggle-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; height: 2.25rem; padding: 0 0.75rem; border: 1px solid var(--zk-border); border-radius: var(--zk-radius); background: transparent; color: var(--zk-fg); font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.zk-toggle-btn[data-state="on"] { background: var(--zk-accent); color: var(--zk-accent-fg); border-color: var(--zk-accent); }
+.zk-toggle-group { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--zk-border); border-radius: var(--zk-radius); }
+
+.zk-progress-bar { display: flex; flex-direction: column; gap: 0.375rem; width: 100%; }
+.zk-progress-track { position: relative; width: 100%; height: 0.5rem; overflow: hidden; border-radius: 9999px; background: var(--zk-surface); }
+.zk-progress-indicator { height: 100%; background: var(--zk-accent); transition: width 300ms ease; }
+.zk-progress-circle { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.zk-progress-circle-track { stroke: var(--zk-border); }
+.zk-progress-circle-indicator { stroke: var(--zk-accent); transition: stroke-dashoffset 300ms ease; }
+.zk-progress-circle-label { font-size: 0.75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.zk-stepper { display: flex; flex-direction: column; gap: 1rem; width: 100%; }
+.zk-stepper-list { display: flex; align-items: center; gap: 0.5rem; }
+.zk-stepper-step { display: flex; flex: 1; align-items: center; gap: 0.5rem; }
+.zk-stepper-trigger { display: inline-flex; align-items: center; gap: 0.5rem; border: 0; background: transparent; color: var(--zk-muted); font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.zk-stepper-trigger[data-active], .zk-stepper-trigger[data-completed] { color: var(--zk-fg); }
+.zk-stepper-indicator { display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--zk-border); border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+.zk-stepper-indicator[data-active], .zk-stepper-indicator[data-completed] { border-color: var(--zk-accent); background: var(--zk-accent); color: var(--zk-accent-fg); }
+.zk-stepper-title { font-size: 0.875rem; font-weight: 500; }
+.zk-stepper-content { padding: 1rem; border: 1px solid var(--zk-border); border-radius: var(--zk-radius); font-size: 0.875rem; }
 `;
 }
 
@@ -1138,6 +1231,179 @@ $zk-radius: 0.5rem !default;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.zk-switch {
+  display: inline-flex;
+  align-items: center;
+  width: 2.75rem;
+  height: 1.5rem;
+  padding: 2px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--zk-border);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+
+  &[data-state="checked"] {
+    background: var(--zk-accent);
+  }
+
+  &-thumb {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background: var(--zk-bg);
+    transition: transform 150ms ease;
+
+    &[data-state="checked"] {
+      transform: translateX(1.25rem);
+    }
+  }
+}
+
+.zk-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--zk-border);
+  border-radius: var(--zk-radius);
+  background: transparent;
+  color: var(--zk-fg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  &[data-state="on"] {
+    background: var(--zk-accent);
+    color: var(--zk-accent-fg);
+    border-color: var(--zk-accent);
+  }
+}
+
+.zk-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--zk-border);
+  border-radius: var(--zk-radius);
+}
+
+.zk-progress-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+.zk-progress-track {
+  position: relative;
+  width: 100%;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--zk-surface);
+}
+
+.zk-progress-indicator {
+  height: 100%;
+  background: var(--zk-accent);
+  transition: width 300ms ease;
+}
+
+.zk-progress-circle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &-track {
+    stroke: var(--zk-border);
+  }
+
+  &-indicator {
+    stroke: var(--zk-accent);
+    transition: stroke-dashoffset 300ms ease;
+  }
+
+  &-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.zk-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+
+  &-list {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &-step {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--zk-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &[data-active],
+    &[data-completed] {
+      color: var(--zk-fg);
+    }
+  }
+
+  &-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--zk-border);
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    &[data-active],
+    &[data-completed] {
+      border-color: var(--zk-accent);
+      background: var(--zk-accent);
+      color: var(--zk-accent-fg);
+    }
+  }
+
+  &-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  &-content {
+    padding: 1rem;
+    border: 1px solid var(--zk-border);
+    border-radius: var(--zk-radius);
+    font-size: 0.875rem;
+  }
 }
 `;
 }

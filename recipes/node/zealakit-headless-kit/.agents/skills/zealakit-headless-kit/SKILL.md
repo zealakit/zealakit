@@ -1,6 +1,6 @@
 ---
 name: zealakit-headless-kit
-description: Pre-packaged opt-in beta bundle (unofficial, subject to refinement) of Zealakit's 8 general client headless UI primitives on @zealakit/ui-engine.
+description: Pre-packaged opt-in beta bundle (unofficial, subject to refinement) of Zealakit's 10 general client headless UI primitives on @zealakit/ui-engine.
 ---
 
 # Zealakit Headless UI Kit (Beta)
@@ -9,12 +9,14 @@ description: Pre-packaged opt-in beta bundle (unofficial, subject to refinement)
 
 ## Included Primitives
 
-This bundle pulls in `@zealakit/ui-engine`, framework-specific Lucide icons (`lucide-react`, `lucide-vue-next`, or `lucide-svelte`), and all 8 general client headless UI primitives (with matching React, Vue, or Svelte framework adapters):
+This bundle pulls in `@zealakit/ui-engine`, framework-specific Lucide icons (`lucide-react`, `lucide-vue-next`, or `lucide-svelte`), and all 10 general client headless UI primitives (with matching React, Vue, or Svelte framework adapters):
 
 - `zealakit-overlay` — `Popover`, `Tooltip`, `Dialog`, `ContextMenu`
 - `zealakit-notice` — `Alert` and `Toast` (kept decoupled from `overlay`)
 - `zealakit-omniselect` — `NativeSelect` and `Select` as separate entrypoints
 - `zealakit-disclosure` — `Accordion` and `Collapsible`
+- `zealakit-toggle` — `Switch`, `ToggleButton`, and `ToggleGroup`
+- `zealakit-progress` — `ProgressBar`, `ProgressCircle`, and `Stepper`
 - `zealakit-treeview` — hierarchical tree state, selection, roving keyboard nav, and DnD
 - `zealakit-pattern-input` — OTP, mask, and currency inputs
 - `zealakit-chrono` — `@zealakit/chrono-*` (`calendar`) + `@zealakit/chrono-picker-*` (`date-picker`, `time-picker`, `datetime-picker`, with range variants; uses `@zealakit/ui-engine` directly without `@zealakit/overlay`)
@@ -23,9 +25,9 @@ This bundle pulls in `@zealakit/ui-engine`, framework-specific Lucide icons (`lu
 ## Starter Components in `components/ui/`
 
 Ready-to-use, shadcn-style starter UI components (wired with Lucide icons) are generated under `src/components/ui/` (or `app/components/ui/` in Nuxt):
-- **React / Next / Astro-React:** `.tsx` components (`button.tsx`, `input.tsx`, `checkbox.tsx`, `radio-group.tsx`, `overlay.tsx`, `notice.tsx`, `native-select.tsx`, `select.tsx`, `disclosure.tsx`, `treeview.tsx`, `pattern-input.tsx`, `calendar.tsx`, `date-picker.tsx`, `time-picker.tsx`, `datetime-picker.tsx`, `datagrid.tsx`, plus isomorphic `cn.ts` and barrel `index.ts`; `"use client";` on interactive components for Next.js).
-- **Vue / Nuxt:** `.vue` SFCs (`button.vue`, `input.vue`, `checkbox.vue`, `radio-group.vue`, `overlay-dialog.vue`, `notice-alert.vue`, `notice-toaster.vue`, `native-select.vue`, `select.vue`, `disclosure-accordion.vue`, `treeview.vue`, `pattern-input.vue`, `calendar.vue`, `date-picker.vue`, `time-picker.vue`, `datetime-picker.vue`, `datagrid.vue`, plus `cn.ts` and `index.ts`).
-- **Svelte:** `.svelte` Svelte 5 components (`button.svelte`, `input.svelte`, `checkbox.svelte`, `radio-group.svelte`, `overlay-dialog.svelte`, `notice-alert.svelte`, `notice-toaster.svelte`, `native-select.svelte`, `select.svelte`, `disclosure-accordion.svelte`, `treeview.svelte`, `pattern-input.svelte`, `calendar.svelte`, `date-picker.svelte`, `time-picker.svelte`, `datetime-picker.svelte`, `datagrid.svelte`, plus `cn.ts` and `index.ts`).
+- **React / Next / Astro-React:** `.tsx` components (`button.tsx`, `input.tsx`, `checkbox.tsx`, `radio-group.tsx`, `overlay.tsx`, `notice.tsx`, `native-select.tsx`, `select.tsx`, `disclosure.tsx`, `switch.tsx`, `toggle-button.tsx`, `progress-bar.tsx`, `progress-circle.tsx`, `stepper.tsx`, `treeview.tsx`, `pattern-input.tsx`, `calendar.tsx`, `date-picker.tsx`, `time-picker.tsx`, `datetime-picker.tsx`, `datagrid.tsx`, plus isomorphic `cn.ts` and barrel `index.ts`; `"use client";` on interactive components for Next.js).
+- **Vue / Nuxt:** `.vue` SFCs (`button.vue`, `input.vue`, `checkbox.vue`, `radio-group.vue`, `overlay-dialog.vue`, `notice-alert.vue`, `notice-toaster.vue`, `native-select.vue`, `select.vue`, `disclosure-accordion.vue`, `switch.vue`, `toggle-button.vue`, `progress-bar.vue`, `progress-circle.vue`, `stepper.vue`, `treeview.vue`, `pattern-input.vue`, `calendar.vue`, `date-picker.vue`, `time-picker.vue`, `datetime-picker.vue`, `datagrid.vue`, plus `cn.ts` and `index.ts`).
+- **Svelte:** `.svelte` Svelte 5 components (`button.svelte`, `input.svelte`, `checkbox.svelte`, `radio-group.svelte`, `overlay-dialog.svelte`, `notice-alert.svelte`, `notice-toaster.svelte`, `native-select.svelte`, `select.svelte`, `disclosure-accordion.svelte`, `switch.svelte`, `toggle-button.svelte`, `progress-bar.svelte`, `progress-circle.svelte`, `stepper.svelte`, `treeview.svelte`, `pattern-input.svelte`, `calendar.svelte`, `date-picker.svelte`, `time-picker.svelte`, `datetime-picker.svelte`, `datagrid.svelte`, plus `cn.ts` and `index.ts`).
 - **CSS-aware styling (`cn` + `cva`):**
   - **Tailwind CSS:** `cn.ts` combines `clsx` + `tailwind-merge`; components use `cva` (`VariantProps`) and Tailwind utility classes (`data-[state=open]`, `data-[disabled]`).
   - **UnoCSS:** `cn.ts` uses `clsx` (no `tailwind-merge`); components use `cva` (`VariantProps`) and UnoCSS utility classes.

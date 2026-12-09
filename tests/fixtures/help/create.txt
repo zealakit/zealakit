@@ -12,7 +12,7 @@ Options:
                              astro-react-hybrid, next, nuxt, nest, hono,
                              fastapi-api, python-worker, stdlib-api, gin-api,
                              stdlib-worker
-  -w, --with <recipes>       Recipes to apply, comma-separated (e.g. biome).
+  -w, --with <recipes>       Recipes to apply, comma-separated (e.g. oxc).
                              Available: oxc, biome, eslint, zustand, pinia,
                              nanostores, client-shared-pieces, lodash,
                              hookform-zod, vee-validate-zod, kyjs, axios,
@@ -23,6 +23,7 @@ Options:
                              prisma, zealakit-headless-kit, zealakit-ui-engine,
                              zealakit-overlay, zealakit-notice,
                              zealakit-omniselect, zealakit-disclosure,
+                             zealakit-toggle, zealakit-progress,
                              zealakit-treeview, zealakit-pattern-input,
                              zealakit-chrono, zealakit-datagrid,
                              zealakit-css-doctor, zealakit-media, zealakit-pdf,
