@@ -1,0 +1,87 @@
+import "../register.js";
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import {
+  BUILTIN_EXTERNAL_TOOLS,
+  createExternalToolCatalog,
+  getExternalTool,
+  listExternalTools,
+  recommendLighthouse,
+} from "../../packages/core/src/lighthouse/index.js";
+
+describe("Lighthouse external tools catalog", () => {
+  it("includes all 6 curated external tools with required metadata", () => {
+    const tools = listExternalTools();
+    const ids = tools.map((t) => t.id);
+    assert.deepEqual(ids, [
+      "open-code-review",
+      "graphify",
+      "token-economizer",
+      "caveman",
+      "dify",
+      "claude-bughunter",
+    ]);
+
+    for (const tool of BUILTIN_EXTERNAL_TOOLS) {
+      assert.ok(tool.name.length > 0);
+      assert.ok(tool.repoUrl.startsWith("https://github.com/"));
+      assert.ok(tool.summary.length > 0);
+      assert.ok(tool.whenToUse.length > 0);
+      assert.ok(tool.setupGuide.steps.length > 0);
+      assert.ok(tool.agentWorkflowHint.length > 0);
+    }
+  });
+
+  it("filters by category and looks up individual tools", () => {
+    const tokenTools = listExternalTools({ category: "token-optimization" });
+    assert.deepEqual(
+      tokenTools.map((t) => t.id),
+      ["graphify", "token-economizer", "caveman"],
+    );
+    assert.equal(getExternalTool("open-code-review")?.category, "code-review");
+    assert.equal(getExternalTool("caveman")?.repoUrl, "https://github.com/JuliusBrussee/caveman");
+    assert.equal(getExternalTool("dify")?.category, "ai-platform");
+    assert.equal(getExternalTool("dify")?.repoUrl, "https://github.com/langgenius/dify");
+    assert.equal(getExternalTool("does-not-exist"), undefined);
+  });
+
+  it("supports contextual recommendations and extensible catalogs", () => {
+    const recs = recommendLighthouse({
+      preReview: true,
+      hasLargeRepo: true,
+      highTokenUsage: true,
+      complexDomainPatterns: true,
+      growingArchitecture: true,
+    });
+    const recIds = new Set(recs.map((r) => r.id));
+    assert.ok(recIds.has("open-code-review"));
+    assert.ok(recIds.has("claude-bughunter"));
+    assert.ok(recIds.has("graphify"));
+    assert.ok(recIds.has("token-economizer"));
+    assert.ok(recIds.has("caveman"));
+    assert.ok(recIds.has("design-patterns"));
+    assert.ok(recIds.has("system-design"));
+
+    const custom = createExternalToolCatalog([
+      {
+        id: "custom-tool",
+        name: "Custom Tool",
+        category: "diagnostics",
+        repoUrl: "https://github.com/example/custom-tool",
+        releaseSource: { kind: "github-release", owner: "example", repo: "custom-tool" },
+        summary: "Custom diagnostic tool",
+        whenToUse: ["Diagnostics"],
+        setupGuide: {
+          prerequisites: [],
+          steps: ["Install custom tool"],
+          harnessNotes: "Safe",
+        },
+        agentWorkflowHint: "Use when diagnosing.",
+        upgradeHint: "Update custom tool",
+      },
+    ]);
+    assert.equal(custom.get("custom-tool")?.name, "Custom Tool");
+    assert.equal(getExternalTool("custom-tool"), undefined);
+  });
+});

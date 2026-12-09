@@ -1,0 +1,1 @@
+- **Zealakit Toggle:** [.agents/skills/zealakit-toggle/SKILL.md](.agents/skills/zealakit-toggle/SKILL.md) — headless `Switch`, `ToggleButton`, and `ToggleGroup` primitives wrapped in `components/ui/`

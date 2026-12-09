@@ -139,3 +139,4 @@ Split helpers in the same folder as the component grows. `components/ui/` stays 
 - [ ] React islands use an intentional hydration directive
 - [ ] TypeScript uses `type` aliases over `interface` (except ambient declaration merging)
 - [ ] Presentational UI stays decoupled from remote API calls (`lib/apis/`)
+- [ ] Placeholder example routes/pages are removed when building real app features, and layouts stay in `src/layouts/` rather than feature `components/`

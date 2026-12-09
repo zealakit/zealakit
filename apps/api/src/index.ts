@@ -17,22 +17,35 @@ export {
   type EcosystemMetadata,
   type EcosystemRegistration,
   ExitCode,
+  type ExternalToolEntry,
   type FileChange,
   type InfoFilter,
+  type InstalledSkillStatus,
+  type LighthouseClient,
+  type LighthouseDoctorSummary,
+  type LighthousePolicy,
+  type LighthouseRecommendation,
+  type LighthouseRecommendationContext,
+  type LighthouseTtlPreset,
   type MetadataQuery,
   type OutdatedEntry,
   type OutdatedReport,
+  type ProgressiveSkillEntry,
   type ProjectCheckReport,
   type ProjectClient,
   type ProjectTopology,
   type ProjectTopologySibling,
   type RecipeMetadata,
+  type ReleaseSource,
   type ScaffoldClient,
   ScaffoldCommitError,
   type ScaffoldConfig,
   type ScaffoldExecutionResult,
   type ScaffoldPlan,
   ScaffoldValidationError,
+  type SkillAddResult,
+  type SkillUpgradeItem,
+  type SkillUpgradeReport,
   type StackCreateInput,
   type StackExecutionResult,
   type StackMemberPlan,
@@ -42,6 +55,13 @@ export {
   type StructureDiagnostic,
   type StructureRuleSet,
   type TemplateMetadata,
+  type ToolCacheEntry,
+  type ToolCacheFile,
+  type ToolCategory,
+  type ToolSetupGuide,
+  type ToolUpgradeReport,
+  type ToolVersionCheckResult,
+  type UpgradePolicyMode,
   type ValidationResult,
   type Zealakit,
   type ZealakitOptions,
@@ -51,8 +71,10 @@ import type { EcosystemRegistration } from "../../../packages/core/src/index.js"
 import { goEcosystem as goRegistration } from "../../../packages/ecosystem-go/src/index.js";
 import { nodeEcosystem as nodeRegistration } from "../../../packages/ecosystem-node/src/index.js";
 import { pythonEcosystem as pythonRegistration } from "../../../packages/ecosystem-python/src/index.js";
+import { rustEcosystem as rustRegistration } from "../../../packages/ecosystem-rust/src/index.js";
 
 // Typed through core so the emitted declarations do not depend on ecosystem internals.
 export const nodeEcosystem: EcosystemRegistration = nodeRegistration;
 export const goEcosystem: EcosystemRegistration = goRegistration;
 export const pythonEcosystem: EcosystemRegistration = pythonRegistration;
+export const rustEcosystem: EcosystemRegistration = rustRegistration;

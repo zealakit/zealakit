@@ -73,6 +73,18 @@ export function inferProjectName(projectDir: string, ecosystem: EcosystemId): st
         : null;
       const value = name?.[1] ?? name?.[2];
       if (value) return value;
+    } else if (ecosystem === "rust") {
+      const rootCargo = path.join(projectDir, "Cargo.toml");
+      const cargoPath = fs.existsSync(rootCargo)
+        ? rootCargo
+        : path.join(projectDir, "src-tauri", "Cargo.toml");
+      const cargoToml = fs.readFileSync(cargoPath, "utf-8");
+      const pkgSection = /^\s*\[\s*package\s*\][^\r\n]*\r?\n([\s\S]*?)(?=^\s*\[|(?![\s\S]))/m.exec(
+        cargoToml,
+      )?.[1];
+      const name = pkgSection ? /^\s*name\s*=\s*(?:"([^"]+)"|'([^']+)')/m.exec(pkgSection) : null;
+      const value = name?.[1] ?? name?.[2];
+      if (value) return value;
     } else {
       const pkg = JSON.parse(fs.readFileSync(path.join(projectDir, "package.json"), "utf-8")) as {
         name?: unknown;
@@ -174,6 +186,26 @@ function appendMerge(current: Buffer, before: Buffer, after: Buffer, relative: s
   return Buffer.from(`${prefix ? `${prefix}${separator}` : ""}${added.join("\n")}\n`, "utf-8");
 }
 
+function normalizeDockerRecipesForEcosystem(
+  recipeIds: readonly string[],
+  ecosystem: EcosystemId,
+): string[] {
+  const mapped = recipeIds.map((id) => {
+    if (id !== "docker") return id;
+    switch (ecosystem) {
+      case "go":
+        return "docker-go";
+      case "python":
+        return "docker-python";
+      case "rust":
+        return "docker-rust";
+      default:
+        return "docker";
+    }
+  });
+  return [...new Set(mapped)];
+}
+
 /**
  * Plan adding recipes to an existing project.
  *
@@ -214,8 +246,12 @@ export function planAddRecipes(
   if (!loaded.ok) return empty(loaded.errors);
   const { manifest } = loaded;
 
-  const alreadyApplied = requestedRecipeIds.filter((id) => manifest.recipes.includes(id));
-  const toAdd = requestedRecipeIds.filter((id) => !manifest.recipes.includes(id));
+  const normalizedRequested = normalizeDockerRecipesForEcosystem(
+    requestedRecipeIds,
+    manifest.ecosystem,
+  );
+  const alreadyApplied = normalizedRequested.filter((id) => manifest.recipes.includes(id));
+  const toAdd = normalizedRequested.filter((id) => !manifest.recipes.includes(id));
   const projectName = inferProjectName(root, manifest.ecosystem);
   const baseConfig: ScaffoldConfig = {
     projectName,

@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "zealakit tools list --json",
+  "type": "object",
+  "required": ["ok", "tools"],
+  "properties": {
+    "ok": { "const": true },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "repoUrl",
+          "summary",
+          "whenToUse",
+          "setupGuide",
+          "agentWorkflowHint"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "type": "string" },
+          "repoUrl": { "type": "string" },
+          "summary": { "type": "string" },
+          "whenToUse": { "type": "array", "items": { "type": "string" } },
+          "setupGuide": { "type": "object" },
+          "agentWorkflowHint": { "type": "string" }
+        }
+      }
+    }
+  }
+}

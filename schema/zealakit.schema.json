@@ -25,7 +25,7 @@
       "description": "zealakit version that generated the project."
     },
     "ecosystem": {
-      "enum": ["node", "go", "python"]
+      "enum": ["node", "go", "python", "rust"]
     },
     "template": {
       "type": "string"
@@ -91,7 +91,7 @@
               "name": { "type": "string" },
               "repo": { "type": "string" },
               "template": { "type": "string" },
-              "ecosystem": { "enum": ["node", "go", "python"] }
+              "ecosystem": { "enum": ["node", "go", "python", "rust"] }
             }
           }
         }

@@ -1,0 +1,1 @@
+- **Desktop Shell (`tauri-shell`):** Follow `.agents/skills/desktop-structure/SKILL.md` — keep business logic in `src-tauri/src/core/`, thin IPC handlers in `src-tauri/src/commands/`, OS traits in `src-tauri/src/adapters/`, and use `src/lib/desktop-bridge.ts` (`isDesktopRuntime()` fallback) in the UI.

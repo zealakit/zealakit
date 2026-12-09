@@ -94,3 +94,5 @@ app/
 | Business logic or API calls inside `app/layouts/*.vue` | Keep layouts pure chrome; put logic in composables and pages |
 | Fat `server/api/*` handlers with inline DB/ORM queries | Keep Nitro handlers thin and delegate business rules/persistence to `server/utils/` |
 | `interface` for models/props by default | Prefer `type` aliases (`interface` only for declaration merging) |
+| Leave `feature-a` / `feature-b` examples behind | Remove placeholder `feature-a`/`feature-b` pages/components when building real app features |
+| Dump layouts or multi-screen views in one feature folder | Keep app chrome in `app/layouts/`, routes in `app/pages/`, and domain logic in `app/composables/` |

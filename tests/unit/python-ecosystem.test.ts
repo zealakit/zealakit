@@ -32,7 +32,8 @@ after(() => fs.rmSync(workRoot, { recursive: true, force: true }));
 let counter = 0;
 
 async function generate(template: string, recipes: string[] = []): Promise<string> {
-  const scope = template === "python-worker" ? "infrastructure" : "server";
+  const scope =
+    template === "python-worker" || template === "py-analytics" ? "infrastructure" : "server";
   return scaffoldProject(
     {
       projectName: `py-${++counter}`,
@@ -210,5 +211,87 @@ describe("add / doctor / outdated for Python projects", () => {
       report.entries.map((entry) => [entry.package, entry.status, entry.source]),
       [["sqlalchemy", "behind", "recipe:sqlalchemy"]],
     );
+  });
+
+  it("scaffolds lean Python Analytics & AI templates with per-repo zealakit.json and no progressive skill bloat", async () => {
+    const cases: Array<[string, string[]]> = [
+      [
+        "py-analytics",
+        [
+          "src/app/ingest.py",
+          "src/app/validate.py",
+          "src/app/metrics.py",
+          "src/app/outputs.py",
+          "tests/test_pipeline.py",
+        ],
+      ],
+      [
+        "py-ai-rag",
+        [
+          "src/app/providers.py",
+          "src/app/ingestion.py",
+          "src/app/retrieval.py",
+          "src/app/prompts.py",
+          "src/app/evals.py",
+          "tests/test_rag.py",
+        ],
+      ],
+      [
+        "py-ai-agent",
+        [
+          "src/app/providers.py",
+          "src/app/tools.py",
+          "src/app/state.py",
+          "src/app/guardrails.py",
+          "src/app/tracing.py",
+          "src/app/runner.py",
+          "tests/test_agent.py",
+        ],
+      ],
+      [
+        "py-ml-inference",
+        [
+          "src/app/features.py",
+          "src/app/artifacts.py",
+          "src/app/inference.py",
+          "tests/test_inference.py",
+        ],
+      ],
+    ];
+
+    for (const [templateId, expectedFiles] of cases) {
+      const dir = await generate(templateId);
+      assert.ok(fs.existsSync(path.join(dir, "zealakit.json")));
+      assert.ok(fs.existsSync(path.join(dir, ".env.example")));
+      assert.ok(fs.existsSync(path.join(dir, "pyproject.toml")));
+      assert.equal(fs.existsSync(path.join(dir, "zealakit.workspace.json")), false);
+      assert.ok(fs.existsSync(path.join(dir, ".agents/skills/structure/SKILL.md")));
+      const skillText = fs.readFileSync(
+        path.join(dir, ".agents/skills/structure/SKILL.md"),
+        "utf-8",
+      );
+      for (const heading of [
+        "## 1. Canonical Directory Layout",
+        "## 2. Dependency Direction Matrix",
+        "## 3. Growth & File-Splitting Rules",
+        "## 4. Boundary Data Contracts",
+        "## 5. Config & Test Mirroring",
+      ]) {
+        assert.ok(skillText.includes(heading), `${templateId} missing ${heading}`);
+      }
+      assert.equal(fs.existsSync(path.join(dir, ".agents/skills/structure-ddd")), false);
+      assert.equal(fs.existsSync(path.join(dir, ".agents/skills/design-patterns")), false);
+      assert.equal(fs.existsSync(path.join(dir, ".agents/skills/system-design")), false);
+      for (const rel of expectedFiles) {
+        assert.ok(fs.existsSync(path.join(dir, rel)), `missing ${rel} in ${templateId}`);
+      }
+    }
+
+    const workerDir = await generate("python-worker");
+    assert.ok(fs.existsSync(path.join(workerDir, ".agents/skills/structure/SKILL.md")));
+    assert.equal(fs.existsSync(path.join(workerDir, ".agents/skills/structure-ddd")), false);
+
+    const fastapiDir = await generate("fastapi-api");
+    assert.ok(fs.existsSync(path.join(fastapiDir, ".agents/skills/structure-ddd/SKILL.md")));
   });
 });

@@ -111,7 +111,6 @@ Own one business domain.
 
 ```
 features/<feature>/
-├── shell.vue                 # Layout + nested outlet + shared feature chrome
 ├── list.vue                  # List screen
 ├── detail.vue                # Detail screen
 ├── components/               # UI only this feature uses
@@ -302,6 +301,15 @@ Form validation: a form recipe may add a skill under `.agents/skills/`.
 | Business logic / CRUD in `layouts/` | Feature composables / screens |
 | Layouts under `components/layouts/` | Top-level `src/layouts/<name>-layout/` |
 | Bind a folder to one library forever | Same folder, recipe picks the library |
+
+---
+
+## Post-Scaffold Cleanup & Anti-Monolith Rules
+
+- **Clean up template examples first:** When building a real app on top of this template, remove or replace placeholder example features (`feature-a`, `feature-b`, and unused demo `overview` / `auth` routes and nav items if not part of your app) instead of leaving dead example folders behind.
+- **Wire real routes in `src/app/router/`:** Register every real screen in `src/app/router/` (and update `CONSTANTS.ROUTES`). Never leave screens unrouted inside `features/<name>/components/`.
+- **Layouts stay in `src/layouts/`:** Shared navigation shells (`sidebar`, `header`, `app-layout`, `workspace-shell`) belong in `src/layouts/<name>-layout/`, **never** inside `src/app/features/<domain>/components/`.
+- **No monolithic feature dumps:** Never dump an entire multi-screen app (`sidebar`, `list-view`, `kanban-view`, `calendar-view`, `trash-view`, `workspace`) inside a single flat `features/<domain>/components/` folder. Keep screens at feature roots, shared primitives in `src/components/ui/`, and utilities imported from `@/lib/utils`.
 
 ---
 

@@ -1,10 +1,14 @@
 import path from "node:path";
 
 import {
+  checkExternalTools,
   checkProjectStructure,
   ExitCode,
   getToolchainDetector,
+  type LighthouseDoctorSummary,
+  listExternalTools,
   type ProjectReport,
+  readDoctorLighthouseSummary,
   readStackManifest,
   stackMemberDir,
   type StructureDiagnostic,
@@ -14,6 +18,7 @@ import {
 } from "@zealakit/core/internal";
 import pc from "picocolors";
 
+import { loadLighthousePolicy } from "./config.js";
 import { loadProjectExternals } from "./external.js";
 import { emitJson, emitJsonError } from "./json-output.js";
 import { readKitManifest } from "./manifest.js";
@@ -27,6 +32,8 @@ export type DoctorOptions = {
   cwd?: string;
   /** Allow network fetch of external GitHub recipes (default: false). */
   trustExternal?: boolean;
+  /** Check Lighthouse external tool versions against upstream (default: false, cache-only). */
+  checkTools?: boolean;
 };
 
 type RuntimeReport = {
@@ -84,6 +91,15 @@ export type DoctorReport = {
   go: GoEnvironmentDoctor;
   /** Optional: `uv` and a Python interpreter (needed only for Python templates). */
   python?: PythonEnvironmentDoctor;
+  /** Optional: `rustc` and `cargo` (needed only for Rust templates). */
+  rust?: {
+    available: boolean;
+    status: ToolchainStatus;
+    message: string;
+    issues: ToolchainIssue[];
+  };
+  /** Optional Lighthouse external tool cache/version summary. */
+  lighthouse?: LighthouseDoctorSummary;
   /** Present when the checked directory contains `zealakit.json`. */
   project?: DoctorProjectSection;
   /** Per-app reports when the directory is a stack workspace. */
@@ -166,6 +182,18 @@ async function detectPythonReport(): Promise<PythonEnvironmentDoctor | undefined
     uv,
     python,
     message: report.message ?? "Python environment checked.",
+    issues: report.issues,
+  };
+}
+
+async function detectRustReport(): Promise<DoctorReport["rust"] | undefined> {
+  const detector = getToolchainDetector("rust");
+  if (!detector) return undefined;
+  const report = await detector();
+  return {
+    available: report.ok,
+    status: report.status,
+    message: report.message ?? "Rust environment checked.",
     issues: report.issues,
   };
 }
@@ -257,6 +285,22 @@ function formatDoctorHuman(report: DoctorReport): string {
       lines.push(`  ${icon} ${check.message}${check.fix ? pc.dim(`  → ${check.fix}`) : ""}`);
     }
   }
+  if (report.lighthouse) {
+    lines.push("");
+    lines.push(pc.bold("Lighthouse Tools"));
+    lines.push(
+      field(
+        "Policy:",
+        `ttl=${report.lighthouse.policy.ttlDays}d, mode=${report.lighthouse.policy.mode}`,
+      ),
+    );
+    lines.push(
+      field(
+        "Cached:",
+        `${report.lighthouse.cachedTools}/${report.lighthouse.tools.length} (${report.lighthouse.staleTools} stale)`,
+      ),
+    );
+  }
   return lines.join("\n");
 }
 
@@ -296,9 +340,32 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
   const node = await detectNodeReport();
   const go = await detectGoReport(options.minGoVersion);
   const python = await detectPythonReport();
+  const rust = await detectRustReport();
 
   const projectDir = path.resolve(options.cwd ?? process.cwd());
   const allowNetwork = options.trustExternal === true;
+  let lighthouse: LighthouseDoctorSummary | undefined;
+  try {
+    const loadedPolicy = loadLighthousePolicy(projectDir);
+    if (options.checkTools) {
+      const upgradeReport = await checkExternalTools(listExternalTools(), {
+        policy: loadedPolicy.policy,
+      });
+      lighthouse = {
+        cachePath: upgradeReport.cachePath,
+        policy: upgradeReport.policy,
+        cachedTools: upgradeReport.tools.filter((t) => t.checkedAt !== null).length,
+        staleTools: upgradeReport.tools.filter((t) => t.stale).length,
+        offlineEntries: upgradeReport.tools.filter((t) => t.status !== "ok").length,
+        tools: upgradeReport.tools,
+      };
+    } else if (loadedPolicy.policy.checkInDoctor) {
+      lighthouse = readDoctorLighthouseSummary({ policy: loadedPolicy.policy });
+    }
+  } catch {
+    // Lighthouse summary is advisory and must never break doctor.
+  }
+
   const stack = readStackManifest(projectDir);
   if (stack?.ok) {
     const members: Record<string, DoctorProjectSection> = {};
@@ -341,6 +408,8 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
       node,
       go,
       ...(python ? { python } : {}),
+      ...(rust ? { rust } : {}),
+      ...(lighthouse ? { lighthouse } : {}),
       stack: members,
     };
   }
@@ -352,6 +421,7 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
     node,
     go,
     ...(python ? { python } : {}),
+    ...(lighthouse ? { lighthouse } : {}),
     ...(project.isZealakitProject ? { project } : {}),
   };
 }

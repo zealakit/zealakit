@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "zealakit skill add --json",
+  "type": "object",
+  "required": [
+    "ok",
+    "dryRun",
+    "id",
+    "dir",
+    "skillDir",
+    "version",
+    "files",
+    "skippedFiles",
+    "cursorLinked",
+    "alreadyInstalled"
+  ],
+  "properties": {
+    "ok": { "const": true },
+    "dryRun": { "type": "boolean" },
+    "id": { "type": "string" },
+    "dir": { "type": "string" },
+    "skillDir": { "type": "string" },
+    "version": { "type": "string" },
+    "files": { "type": "array", "items": { "type": "string" } },
+    "skippedFiles": { "type": "array", "items": { "type": "string" } },
+    "cursorLinked": { "type": "boolean" },
+    "alreadyInstalled": { "type": "boolean" }
+  }
+}

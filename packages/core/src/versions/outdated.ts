@@ -133,6 +133,10 @@ function adapterSource(
       const has = (record: { [name: string]: string }) =>
         Object.keys(record).some((n) => n.toLowerCase() === key);
       if (has(manifest.dependencies) || has(manifest.devDependencies)) return `recipe:${id}`;
+    } else if (manifest.ecosystem === "rust") {
+      if (Object.hasOwn(manifest.crates, name) || Object.hasOwn(manifest.devCrates, name)) {
+        return `recipe:${id}`;
+      }
     } else if (manifest.ecosystem === "go") {
       if (Object.hasOwn(manifest.goModules, name)) return `recipe:${id}`;
     } else if (manifest.ecosystem === "node") {

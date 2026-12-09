@@ -3,7 +3,7 @@ title: Hello World
 description: Sample static article from the content collection (good for micro sites).
 pubDate: 2026-11-04
 author: Zealakit
-image: /favicon.svg
+image: /favicon.ico
 ---
 
 # Hello World

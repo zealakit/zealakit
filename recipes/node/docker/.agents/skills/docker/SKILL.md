@@ -1,6 +1,6 @@
 ---
 name: docker
-description: Build and run this app in containers with the multi-stage Dockerfile and compose.yaml. Use when changing the image, adding services, or debugging container startup.
+description: Build and run this app in containers with the multi-stage Dockerfile and optional compose.yaml. Use when changing the image, adding services, or debugging container startup.
 ---
 
 # Docker
@@ -8,18 +8,18 @@ description: Build and run this app in containers with the multi-stage Dockerfil
 ## Commands
 
 - `docker build -t app .` — build the production image
-- `docker compose up --build` — run the app (and its database service when one was generated)
+- `docker compose up --build` — run the app + database service (when `compose.yaml` was generated with an ORM recipe)
 
 ## Layout
 
-- `Dockerfile` — `deps` → `build` → slim `runtime` stage running as the unprivileged `node` user. It uses `npm`; if the project uses pnpm/yarn/bun, swap the install lines (`corepack enable` + `pnpm install --frozen-lockfile`) and copy that lockfile.
-- `.dockerignore` — keeps `node_modules`, build output and `.env*` out of the build context.
-- `compose.yaml` — the `app` service on port 3000. With an ORM recipe selected it also defines a `db` service (Postgres by default) and passes `DATABASE_URL` to the app.
+- `Dockerfile` — lockfile-aware `pnpm` (`corepack enable`, `pnpm install --frozen-lockfile`, with `npm ci` fallback) `deps` → `build` (with prod pruning) → slim `runtime` stage running as the unprivileged `node` user.
+- `.dockerignore` — excludes `.git`, `.agents`, `.claude`, `.cursor`, `node_modules`, build output, and `.env*` from the build context.
+- `compose.yaml` — generated **only** when an ORM recipe (`prisma`, `drizzle-orm`, `type-orm`, `mikro-orm`) is selected, wiring a healthy Postgres `db` service and `DATABASE_URL`.
 
 ## Conventions
 
 - Configuration comes from environment variables; never bake secrets into the image or commit `.env`.
 - Keep the runtime stage free of dev dependencies and source files.
-- Next.js uses `output: "standalone"`; Nuxt runs the Nitro `.output` server.
+- Next.js uses `output: "standalone"`; Nuxt runs `.output/server/index.mjs`; Astro hybrid runs `dist/server/entry.mjs`.
 - Change the database engine by editing the `db` image and the `DATABASE_URL` scheme together.
 - ORM clients that need a generate step (for example Prisma) must run it in the `build` stage.

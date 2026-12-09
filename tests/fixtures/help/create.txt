@@ -10,27 +10,31 @@ Options:
                              vite-react). Available: vite-react, vite-vue,
                              vite-svelte, astro-react-client,
                              astro-react-hybrid, next, nuxt, nest, hono,
-                             fastapi-api, python-worker, stdlib-api, gin-api,
-                             stdlib-worker
-  -w, --with <recipes>       Recipes to apply, comma-separated (e.g. biome).
+                             fastapi-api, python-worker, py-analytics,
+                             py-ai-rag, py-ai-agent, py-ml-inference,
+                             stdlib-api, gin-api, stdlib-worker, rust-file-io,
+                             rust-cli-worker, rust-service, rust-wasm-core,
+                             rust-desktop
+  -w, --with <recipes>       Recipes to apply, comma-separated (e.g. oxc).
                              Available: oxc, biome, eslint, zustand, pinia,
                              nanostores, client-shared-pieces, lodash,
                              hookform-zod, vee-validate-zod, kyjs, axios,
                              tanstack-query, antd, mui, shadcn-ui, nuxt-ui,
                              shadcn-vue, tailwindcss, unocss, sass, storybook,
-                             vitest, docker, docs, better-auth, nest-auth,
-                             github-actions, type-orm, mikro-orm, drizzle-orm,
-                             prisma, zealakit-headless-kit, zealakit-ui-engine,
-                             zealakit-overlay, zealakit-notice,
-                             zealakit-omniselect, zealakit-disclosure,
-                             zealakit-treeview, zealakit-pattern-input,
-                             zealakit-chrono, zealakit-datagrid,
-                             zealakit-css-doctor, zealakit-media, zealakit-pdf,
-                             zealakit-quill, sqlalchemy, alembic,
-                             postgres-python, docker-python, docs-python,
-                             github-actions-python, postgres, mysql, mongodb,
-                             docker-go, docs-go, github-actions-go, goose, sqlc,
-                             redis
+                             vitest, docker, docs, tauri-shell, better-auth,
+                             nest-auth, github-actions, type-orm, mikro-orm,
+                             drizzle-orm, prisma, zealakit-headless-kit,
+                             zealakit-ui-engine, zealakit-overlay,
+                             zealakit-notice, zealakit-omniselect,
+                             zealakit-disclosure, zealakit-toggle,
+                             zealakit-progress, zealakit-treeview,
+                             zealakit-pattern-input, zealakit-chrono,
+                             zealakit-datagrid, zealakit-css-doctor,
+                             zealakit-media, zealakit-pdf, zealakit-quill,
+                             sqlalchemy, alembic, postgres-python,
+                             docker-python, docs-python, github-actions-python,
+                             postgres, mysql, mongodb, docker-go, docs-go,
+                             github-actions-go, goose, sqlc, redis, docker-rust
   -y, --yes                  Non-interactive: never prompt; refuses a non-empty
                              target
   --force                    Overwrite a non-empty target directory without
@@ -52,6 +56,8 @@ Options:
                              or polyrepo
   --trust-external           Apply external (path or github:) recipes without
                              asking; required with -y or --json
+  --docker                   Include multi-stage Dockerfile and .dockerignore
+                             (plus compose.yaml when backing services exist)
   --json                     Machine-readable output: non-interactive (needs -y,
                              -w, or --dry-run) and print one JSON result on
                              stdout

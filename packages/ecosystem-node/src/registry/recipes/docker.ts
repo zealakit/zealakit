@@ -3,15 +3,20 @@ import { defineRecipe } from "./define.js";
 
 const ORM_RECIPES = ["prisma", "drizzle-orm", "type-orm", "mikro-orm"];
 
+const TEMPLATE_PORTS: Record<string, number> = {
+  "astro-react-hybrid": 4321,
+};
+
 /** compose.yaml with a Postgres `db` service wired to the app via DATABASE_URL. */
-export const COMPOSE_WITH_DB = `services:
+export function composeWithDb(port = 3000): string {
+  return `services:
   app:
     build: .
     ports:
-      - "3000:3000"
+      - "${port}:${port}"
     environment:
       NODE_ENV: production
-      PORT: "3000"
+      PORT: "${port}"
       # Postgres by default; change the image and this URL together for MySQL.
       DATABASE_URL: postgres://postgres:postgres@db:5432/app
     depends_on:
@@ -36,6 +41,9 @@ export const COMPOSE_WITH_DB = `services:
 volumes:
   db-data:
 `;
+}
+
+export const COMPOSE_WITH_DB = composeWithDb(3000);
 
 export function hasOrmRecipe(recipeIds: readonly string[]): boolean {
   return recipeIds.some((id) => ORM_RECIPES.includes(id));
@@ -43,7 +51,8 @@ export function hasOrmRecipe(recipeIds: readonly string[]): boolean {
 
 function finalizeCompose(targetDir: string, { config }: FinalizeContext): void {
   if (!hasOrmRecipe(config.recipeIds)) return;
-  writeStagedFile(targetDir, "compose.yaml", COMPOSE_WITH_DB);
+  const port = TEMPLATE_PORTS[config.templateId] ?? 3000;
+  writeStagedFile(targetDir, "compose.yaml", composeWithDb(port));
 }
 
 export default defineRecipe({

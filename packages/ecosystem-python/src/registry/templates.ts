@@ -24,4 +24,48 @@ export const templateList: TemplateConfig[] = [
     path: "python/python-worker",
     devCommand: "uv run python -m app.main",
   },
+  {
+    id: "py-analytics",
+    name: "Python Analytics",
+    label: "Python Data Analytics / ETL",
+    scope: "infrastructure",
+    ecosystem: "python",
+    description:
+      "Lean ETL & analytics pipeline (ingest, validate, metrics, outputs) with pytest and ruff (managed with uv)",
+    path: "python/py-analytics",
+    devCommand: "uv run python -m app.main",
+  },
+  {
+    id: "py-ai-rag",
+    name: "Python AI RAG",
+    label: "Python AI / RAG Workflow",
+    scope: "server",
+    ecosystem: "python",
+    description:
+      "Lean RAG & LLM workflow (providers, ingestion, retrieval, prompts, evals) with pytest and ruff (managed with uv)",
+    path: "python/py-ai-rag",
+    devCommand: "uv run python -m app.main",
+  },
+  {
+    id: "py-ai-agent",
+    name: "Python AI Agent",
+    label: "Python AI Agent & Tool-Use",
+    scope: "server",
+    ecosystem: "python",
+    description:
+      "Lean AI agent runtime (tools, state, guardrails, tracing, runner) with pytest and ruff (managed with uv)",
+    path: "python/py-ai-agent",
+    devCommand: "uv run python -m app.main",
+  },
+  {
+    id: "py-ml-inference",
+    name: "Python ML Inference",
+    label: "Python Tabular & Batch Inference",
+    scope: "server",
+    ecosystem: "python",
+    description:
+      "Lean tabular ML inference service (shared features, artifacts, batch scoring) with pytest and ruff (managed with uv)",
+    path: "python/py-ml-inference",
+    devCommand: "uv run python -m app.main",
+  },
 ];

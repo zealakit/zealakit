@@ -16,6 +16,8 @@ export default defineRecipe({
     "zealakit-notice",
     "zealakit-omniselect",
     "zealakit-disclosure",
+    "zealakit-toggle",
+    "zealakit-progress",
     "zealakit-treeview",
     "zealakit-pattern-input",
     "zealakit-chrono",

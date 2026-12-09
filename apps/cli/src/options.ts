@@ -24,4 +24,6 @@ export type CliOptions = {
   mode?: string;
   /** Allow external (path / github:) recipes without an interactive confirmation. */
   trustExternal?: boolean;
+  /** Include ecosystem-appropriate Docker packaging (`Dockerfile`, `.dockerignore`, conditional `compose.yaml`). */
+  docker?: boolean;
 };

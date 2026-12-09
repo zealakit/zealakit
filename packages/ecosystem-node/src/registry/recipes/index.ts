@@ -26,6 +26,7 @@ import shadcnVue from "./shadcn-vue.js";
 import storybook from "./storybook.js";
 import tailwindcss from "./tailwindcss.js";
 import tanstackQuery from "./tanstack-query.js";
+import tauriShell from "./tauri-shell.js";
 import typeOrm from "./type-orm.js";
 import unocss from "./unocss.js";
 import veeValidateZod from "./vee-validate-zod.js";
@@ -41,7 +42,9 @@ import zealakitOmniselect from "./zealakit-omniselect.js";
 import zealakitOverlay from "./zealakit-overlay.js";
 import zealakitPatternInput from "./zealakit-pattern-input.js";
 import zealakitPdf from "./zealakit-pdf.js";
+import zealakitProgress from "./zealakit-progress.js";
 import zealakitQuill from "./zealakit-quill.js";
+import zealakitToggle from "./zealakit-toggle.js";
 import zealakitTreeview from "./zealakit-treeview.js";
 import zealakitUiEngine from "./zealakit-ui-engine.js";
 import zustand from "./zustand.js";
@@ -73,6 +76,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   vitest,
   docker,
   docs,
+  tauriShell,
   betterAuth,
   nestAuth,
   githubActions,
@@ -86,6 +90,8 @@ export const RECIPE_LIST: RecipeConfig[] = [
   zealakitNotice,
   zealakitOmniselect,
   zealakitDisclosure,
+  zealakitToggle,
+  zealakitProgress,
   zealakitTreeview,
   zealakitPatternInput,
   zealakitChrono,

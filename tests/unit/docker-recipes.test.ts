@@ -1,11 +1,12 @@
 import "../register.js";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import { scaffoldProject } from "@zealakit/core/internal";
+import { planAddRecipes, scaffoldProject, validateScaffoldConfig } from "@zealakit/core/internal";
 
 import { composeFor } from "../../packages/ecosystem-go/src/registry/recipes/docker-go.js";
 import { hasOrmRecipe } from "../../packages/ecosystem-node/src/registry/recipes/docker.js";
@@ -26,12 +27,14 @@ describe("docker (node)", () => {
     assert.equal(hasOrmRecipe(["biome"]), false);
   });
 
-  it("generates Dockerfile, .dockerignore and an app-only compose without an ORM", async () => {
+  it("generates Dockerfile and .dockerignore without compose.yaml when no ORM is selected", async () => {
     const dir = await generate("hono", ["docker"]);
-    for (const file of ["Dockerfile", ".dockerignore", "compose.yaml"]) {
-      assert.ok(fs.existsSync(path.join(dir, file)), file);
-    }
-    assert.doesNotMatch(read(dir, "compose.yaml"), /db:/);
+    assert.ok(fs.existsSync(path.join(dir, "Dockerfile")));
+    assert.ok(fs.existsSync(path.join(dir, ".dockerignore")));
+    assert.equal(fs.existsSync(path.join(dir, "compose.yaml")), false);
+    assert.match(read(dir, "Dockerfile"), /pnpm install --frozen-lockfile/);
+    assert.match(read(dir, "Dockerfile"), /USER node/);
+    assert.match(read(dir, ".dockerignore"), /\.agents/);
   });
 
   it("adds a healthy Postgres db service and DATABASE_URL when an ORM is selected", async () => {
@@ -42,20 +45,26 @@ describe("docker (node)", () => {
     assert.match(compose, /condition: service_healthy/);
   });
 
-  it("switches Next to standalone output", async () => {
-    const dir = await generate("next", ["docker"]);
-    assert.match(read(dir, "next.config.ts"), /output: "standalone"/);
-    assert.match(read(dir, "Dockerfile"), /\.next\/standalone/);
+  it("switches Next to standalone output and supports astro-react-hybrid", async () => {
+    const nextDir = await generate("next", ["docker"]);
+    assert.match(read(nextDir, "next.config.ts"), /output: "standalone"/);
+    assert.match(read(nextDir, "Dockerfile"), /\.next\/standalone/);
+
+    const astroDir = await generate("astro-react-hybrid", ["docker"]);
+    assert.match(read(astroDir, "Dockerfile"), /dist\/server\/entry\.mjs/);
   });
 });
 
 describe("docker-go", () => {
-  it("builds the right entrypoint per template", async () => {
+  it("caches go.mod before src, omits compose.yaml without DB/Redis, and sets the right entrypoint", async () => {
     const api = await generate("stdlib-api", ["docker-go"]);
+    assert.match(read(api, "Dockerfile"), /COPY go\.mod go\.su\[m\]/);
     assert.match(read(api, "Dockerfile"), /\.\/cmd\/api/);
+    assert.equal(fs.existsSync(path.join(api, "compose.yaml")), false);
+
     const worker = await generate("stdlib-worker", ["docker-go"]);
     assert.match(read(worker, "Dockerfile"), /\.\/cmd\/worker/);
-    assert.doesNotMatch(read(worker, "compose.yaml"), /ports:/);
+    assert.equal(fs.existsSync(path.join(worker, "compose.yaml")), false);
   });
 
   it("wires each database recipe", () => {
@@ -68,8 +77,93 @@ describe("docker-go", () => {
     assert.doesNotMatch(composeFor("gin-api", []), /db:/);
   });
 
-  it("scaffolds with a database recipe", async () => {
+  it("scaffolds compose.yaml only when a database or redis recipe is selected", async () => {
     const dir = await generate("stdlib-api", ["postgres", "docker-go"]);
     assert.match(read(dir, "compose.yaml"), /depends_on:/);
+  });
+});
+
+describe("docker-python", () => {
+  it("supports fastapi-api and AI/analytics templates without compose.yaml unless postgres-python is selected", async () => {
+    const ragDir = await generate("py-ai-rag", ["docker-python"]);
+    assert.ok(fs.existsSync(path.join(ragDir, "Dockerfile")));
+    assert.ok(fs.existsSync(path.join(ragDir, ".dockerignore")));
+    assert.equal(fs.existsSync(path.join(ragDir, "compose.yaml")), false);
+    assert.match(read(ragDir, "Dockerfile"), /USER nonroot/);
+    assert.match(read(ragDir, ".dockerignore"), /models/);
+
+    const mlDir = await generate("py-ml-inference", ["docker-python"]);
+    assert.match(read(mlDir, "Dockerfile"), /uv sync/);
+
+    const apiDbDir = await generate("fastapi-api", ["docker-python", "postgres-python"]);
+    assert.match(read(apiDbDir, "compose.yaml"), /image: postgres:/);
+  });
+});
+
+describe("docker-rust & cross-ecosystem add", () => {
+  it("generates multi-stage Cargo release Dockerfile for rust-service, rust-cli-worker, and rust-desktop", async () => {
+    const svcDir = await generate("rust-service", ["docker-rust"]);
+    assert.match(read(svcDir, "Dockerfile"), /cargo build --release/);
+    assert.match(read(svcDir, "Dockerfile"), /USER nonroot/);
+    assert.equal(fs.existsSync(path.join(svcDir, "compose.yaml")), false);
+
+    const desktopDir = await generate("rust-desktop", ["docker-rust"]);
+    assert.match(read(desktopDir, "Dockerfile"), /src-tauri\/Cargo\.toml/);
+  });
+
+  it("rejects docker-rust on rust-wasm-core", () => {
+    const check = validateScaffoldConfig({
+      projectName: "wasm-lib",
+      templateId: "rust-wasm-core",
+      recipeIds: ["docker-rust"],
+    });
+    assert.equal(check.valid, false);
+  });
+
+  it("maps `zealakit add docker` to the project's ecosystem docker recipe", async () => {
+    const goDir = await generate("stdlib-api", []);
+    const goPlan = planAddRecipes(goDir, ["docker"]);
+    assert.deepEqual(goPlan.added, ["docker-go"]);
+    assert.equal(goPlan.blockers.length, 0);
+
+    const rustDir = await generate("rust-service", []);
+    const rustPlan = planAddRecipes(rustDir, ["docker"]);
+    assert.deepEqual(rustPlan.added, ["docker-rust"]);
+    assert.equal(rustPlan.blockers.length, 0);
+  });
+
+  it("supports `--docker` on `zealakit create` across ecosystems and rejects rust-wasm-core", () => {
+    const repoRoot = path.resolve(import.meta.dirname, "../..");
+    const tsxBin = path.join(repoRoot, "node_modules/.bin/tsx");
+    const cliEntry = path.join(repoRoot, "apps/cli/src/index.ts");
+    const runCreate = (name: string, template: string) =>
+      spawnSync(
+        tsxBin,
+        [cliEntry, "create", name, "-t", template, "--docker", "--dry-run", "--json"],
+        {
+          cwd: workRoot,
+          env: { ...process.env, ZEALAKIT_CONFIG_DIR: workRoot },
+          encoding: "utf-8",
+        },
+      );
+
+    for (const [template, expectedRecipe] of [
+      ["hono", "docker"],
+      ["stdlib-api", "docker-go"],
+      ["py-ai-rag", "docker-python"],
+      ["rust-service", "docker-rust"],
+    ] as const) {
+      const res = runCreate(`cli-docker-${template}`, template);
+      assert.equal(res.status, 0, res.stderr || res.stdout);
+      const parsed = JSON.parse(res.stdout) as { ok: boolean; config?: { recipeIds?: string[] } };
+      assert.equal(parsed.ok, true);
+      assert.ok(
+        parsed.config?.recipeIds?.includes(expectedRecipe),
+        `${template} -> ${expectedRecipe}`,
+      );
+    }
+
+    const wasmRes = runCreate("cli-docker-wasm", "rust-wasm-core");
+    assert.equal(wasmRes.status, 3);
   });
 });

@@ -14,7 +14,7 @@ This project uses Cursor skills and rules for **where files go** and **how to wr
 
 ## Always follow
 
-- **Structure:** [.agents/skills/project-structure/SKILL.md](.agents/skills/project-structure/SKILL.md) — route groups, `_components` / `_shared`, server vs client exports, i18n placement
+- **Structure:** [.agents/skills/project-structure/SKILL.md](.agents/skills/project-structure/SKILL.md) — **read BEFORE creating any feature files** (route groups, `_components` / `_shared`, server vs client exports, i18n placement, post-scaffold cleanup)
 - **UI:** [.agents/skills/reactjs/SKILL.md](.agents/skills/reactjs/SKILL.md) — generating, refactoring, and optimizing React / Next UI
 - **Next.js guides:** read `node_modules/next/dist/docs/` before using unfamiliar APIs (see block above)
 - **SOLID:** [.agents/skills/solid/SKILL.md](.agents/skills/solid/SKILL.md) — pragmatic module, hook, and component design

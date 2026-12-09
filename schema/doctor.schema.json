@@ -40,6 +40,18 @@
       }
     },
     "project": { "$ref": "#/definitions/projectSection" },
+    "lighthouse": {
+      "type": "object",
+      "required": ["cachePath", "policy", "cachedTools", "staleTools", "offlineEntries", "tools"],
+      "properties": {
+        "cachePath": { "type": "string" },
+        "policy": { "type": "object" },
+        "cachedTools": { "type": "integer" },
+        "staleTools": { "type": "integer" },
+        "offlineEntries": { "type": "integer" },
+        "tools": { "type": "array" }
+      }
+    },
     "stack": {
       "type": "object",
       "additionalProperties": { "$ref": "#/definitions/projectSection" }

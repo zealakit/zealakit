@@ -486,6 +486,75 @@ defineOptions({ inheritAttrs: false });
 </template>
 `,
 
+    "switch.vue": `<script setup lang="ts">
+${styleImport}import { Switch, SwitchThumb } from "@zealakit/toggle-vue";
+</script>
+
+<template>
+  <Switch class="${c.switchRoot}" v-bind="$attrs">
+    <SwitchThumb class="${c.switchThumb}" />
+  </Switch>
+</template>
+`,
+
+    "toggle-button.vue": `<script setup lang="ts">
+${styleImport}import { ToggleButton } from "@zealakit/toggle-vue";
+</script>
+
+<template>
+  <ToggleButton class="${c.toggleButton}" v-bind="$attrs">
+    <slot />
+  </ToggleButton>
+</template>
+`,
+
+    "progress-bar.vue": `<script setup lang="ts">
+${styleImport}import {
+  ProgressBar,
+  ProgressBarIndicator,
+  ProgressBarTrack,
+} from "@zealakit/progress-vue";
+</script>
+
+<template>
+  <ProgressBar class="${c.progressBar}" v-bind="$attrs">
+    <ProgressBarTrack class="${c.progressBarTrack}">
+      <ProgressBarIndicator class="${c.progressBarIndicator}" />
+    </ProgressBarTrack>
+  </ProgressBar>
+</template>
+`,
+
+    "progress-circle.vue": `<script setup lang="ts">
+${styleImport}import {
+  ProgressCircle,
+  ProgressCircleIndicator,
+  ProgressCircleRing,
+  ProgressCircleTrack,
+} from "@zealakit/progress-vue";
+</script>
+
+<template>
+  <ProgressCircle class="${c.progressCircle}" v-bind="$attrs">
+    <ProgressCircleRing>
+      <ProgressCircleTrack class="${c.progressCircleTrack}" />
+      <ProgressCircleIndicator class="${c.progressCircleIndicator}" />
+    </ProgressCircleRing>
+  </ProgressCircle>
+</template>
+`,
+
+    "stepper.vue": `<script setup lang="ts">
+${styleImport}import { Stepper } from "@zealakit/progress-vue";
+</script>
+
+<template>
+  <Stepper class="${c.stepper}" v-bind="$attrs">
+    <slot />
+  </Stepper>
+</template>
+`,
+
     "index.ts": `export { default as Button } from "./button.vue";
 export { default as CalendarView } from "./calendar.vue";
 export { default as Checkbox } from "./checkbox.vue";
@@ -500,9 +569,14 @@ export { default as NoticeAlert } from "./notice-alert.vue";
 export { default as NoticeToaster } from "./notice-toaster.vue";
 export { default as OverlayDialog } from "./overlay-dialog.vue";
 export { default as PatternInputField } from "./pattern-input.vue";
+export { default as ProgressBarField } from "./progress-bar.vue";
+export { default as ProgressCircleField } from "./progress-circle.vue";
 export { default as RadioGroup } from "./radio-group.vue";
 export { default as SelectField } from "./select.vue";
+export { default as StepperField } from "./stepper.vue";
+export { default as SwitchField } from "./switch.vue";
 export { default as TimePickerField } from "./time-picker.vue";
+export { default as ToggleButtonField } from "./toggle-button.vue";
 export { default as TreeView } from "./treeview.vue";
 export { createDataGrid } from "@zealakit/datagrid-vue";
 export { toast, useToasts } from "@zealakit/notice-vue";

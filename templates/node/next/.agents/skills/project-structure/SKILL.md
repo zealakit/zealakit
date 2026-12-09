@@ -419,6 +419,13 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
 
 ---
 
+## Post-Scaffold Cleanup & Anti-Monolith Rules
+
+- **Clean up template examples first:** Remove or replace demo/placeholder segments when building real app features instead of leaving unused example routes behind.
+- **Keep layouts & routes separated:** Shared navigation shells (`sidebar`, `header`, `app-layout`) belong in `src/layouts/` (rendered by route group `layout.tsx`), routes live in `src/app/`, and domain feature UI stays scoped to its feature/segment rather than dumping multi-screen workspaces into a single flat `components/` folder.
+
+---
+
 ## Related
 
 - UI generation / refactor / performance → [.agents/skills/reactjs/SKILL.md](../reactjs/SKILL.md)

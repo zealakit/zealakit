@@ -56,6 +56,30 @@ type ResolvedCreateConfig = {
   interactive: boolean;
 };
 
+function resolveDockerRecipeForTemplate(templateId: string): string {
+  const ecosystem = getTemplate(templateId)?.ecosystem ?? "node";
+  switch (ecosystem) {
+    case "go":
+      return "docker-go";
+    case "python":
+      return "docker-python";
+    case "rust":
+      return "docker-rust";
+    default:
+      return "docker";
+  }
+}
+
+function appendDockerRecipeIfRequested(
+  templateId: string,
+  recipeIds: string[],
+  dockerFlag: boolean | undefined,
+): string[] {
+  if (!dockerFlag) return recipeIds;
+  const dockerRecipe = resolveDockerRecipeForTemplate(templateId);
+  return recipeIds.includes(dockerRecipe) ? recipeIds : [...recipeIds, dockerRecipe];
+}
+
 /**
  * Non-interactive when a project name is given together with `-w` or `-y`;
  * otherwise prompts for whatever is missing (keeping `-t` if provided).
@@ -82,13 +106,18 @@ export async function resolveScaffoldConfig(
   }
 
   const recipesFlag = options.with?.trim();
-  if (projectName && (recipesFlag || options.yes || options.dryRun)) {
+  if (projectName && (recipesFlag || options.yes || options.dryRun || options.docker)) {
+    const templateId = options.template ?? DEFAULT_TEMPLATE_ID;
     return {
       interactive: false,
       config: {
         projectName,
-        templateId: options.template ?? DEFAULT_TEMPLATE_ID,
-        recipeIds: parseRecipeList(recipesFlag ?? ""),
+        templateId,
+        recipeIds: appendDockerRecipeIfRequested(
+          templateId,
+          parseRecipeList(recipesFlag ?? ""),
+          options.docker,
+        ),
       },
     };
   }
@@ -102,7 +131,14 @@ export async function resolveScaffoldConfig(
   }
   return {
     interactive: true,
-    config: prompted,
+    config: {
+      ...prompted,
+      recipeIds: appendDockerRecipeIfRequested(
+        prompted.templateId,
+        prompted.recipeIds,
+        options.docker,
+      ),
+    },
   };
 }
 
@@ -482,7 +518,9 @@ export async function runCreateAction(
                 ? "go"
                 : getTemplate(plan.config.templateId)?.ecosystem === "python"
                   ? "uv"
-                  : post.packageManager,
+                  : getTemplate(plan.config.templateId)?.ecosystem === "rust"
+                    ? "cargo"
+                    : post.packageManager,
             install: post.install,
             git: post.git,
           },
@@ -508,7 +546,7 @@ export function attachCreateOptions(command: Command): Command {
     )
     .option(
       "-w, --with <recipes>",
-      `Recipes to apply, comma-separated (e.g. biome). Available: ${getAllRecipeIds().join(", ")}`,
+      `Recipes to apply, comma-separated (e.g. oxc). Available: ${getAllRecipeIds().join(", ")}`,
     )
     .option("-y, --yes", "Non-interactive: never prompt; refuses a non-empty target")
     .option("--force", "Overwrite a non-empty target directory without asking")
@@ -534,5 +572,9 @@ export function attachCreateOptions(command: Command): Command {
     .option(
       "--trust-external",
       "Apply external (path or github:) recipes without asking; required with -y or --json",
+    )
+    .option(
+      "--docker",
+      "Include multi-stage Dockerfile and .dockerignore (plus compose.yaml when backing services exist)",
     );
 }

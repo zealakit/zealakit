@@ -188,7 +188,9 @@ export function toLegacyProjectReport(
         ? "go.sum present."
         : manifest?.ecosystem === "python"
           ? ".venv present."
-          : "node_modules present.";
+          : manifest?.ecosystem === "rust"
+            ? "Cargo.lock present."
+            : "node_modules present.";
     checks.push({ id: "dependencies", status: "ok", message: installedMsg });
   }
 

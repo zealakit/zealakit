@@ -48,6 +48,8 @@ const EXPECTED_IDS = [
   "zealakit-chrono",
   "zealakit-datagrid",
   "zealakit-disclosure",
+  "zealakit-toggle",
+  "zealakit-progress",
   "zealakit-notice",
   "zealakit-omniselect",
   "zealakit-overlay",
@@ -71,7 +73,7 @@ function runCli(args: string[], cwd: string) {
 }
 
 describe("zealakit ecosystem recipes (strictly opt-in)", () => {
-  it("registers all 14 recipes under category 'zealakit' with default: false and exclusive: false", async () => {
+  it("registers all 16 recipes under category 'zealakit' with default: false and exclusive: false", async () => {
     assert.ok((RECIPE_CATEGORIES as readonly string[]).includes("zealakit"));
 
     const info = getInfo({ category: "zealakit" });
@@ -257,7 +259,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     assert.deepEqual(allZealakit, [...EXPECTED_IDS].sort());
   });
 
-  it("keeps all 14 zealakit-* recipe modules directly parseable by monitor/server.ts", () => {
+  it("keeps all 16 zealakit-* recipe modules directly parseable by monitor/server.ts", () => {
     for (const id of EXPECTED_IDS) {
       const recipe = getRecipe(id);
       assert.ok(recipe && recipe.manifest.ecosystem === "node", `missing node recipe ${id}`);
@@ -301,6 +303,8 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       "zealakit-notice",
       "zealakit-omniselect",
       "zealakit-disclosure",
+      "zealakit-toggle",
+      "zealakit-progress",
       "zealakit-treeview",
       "zealakit-pattern-input",
       "zealakit-chrono",
@@ -387,7 +391,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       const uiStep = tpl.promptSteps.find(
         (step) => step.kind === "select" && step.category === "ui",
       );
-      if (tpl.scope === "client" || tpl.scope === "hybrid") {
+      if (tpl.ecosystem === "node" && (tpl.scope === "client" || tpl.scope === "hybrid")) {
         assert.ok(uiStep && uiStep.kind === "select", `${tpl.id} missing ui select step`);
         assert.equal(uiStep.noneLabel, "No UI kit");
         assert.equal(uiStep.initialValue, null, `${tpl.id}: No UI kit must remain default`);
@@ -477,6 +481,11 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       "native-select.tsx",
       "select.tsx",
       "disclosure.tsx",
+      "switch.tsx",
+      "toggle-button.tsx",
+      "progress-bar.tsx",
+      "progress-circle.tsx",
+      "stepper.tsx",
       "treeview.tsx",
       "pattern-input.tsx",
       "calendar.tsx",
@@ -695,6 +704,18 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     assert.match(
       fs.readFileSync(path.join(svelteDir, "src/components/ui/datetime-picker.svelte"), "utf-8"),
       /@zealakit\/chrono-picker-svelte/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(svelteDir, "src/components/ui/switch.svelte"), "utf-8"),
+      /@zealakit\/toggle-svelte/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(svelteDir, "src/components/ui/progress-bar.svelte"), "utf-8"),
+      /@zealakit\/progress-svelte/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(svelteDir, "src/components/ui/stepper.svelte"), "utf-8"),
+      /@zealakit\/progress-svelte/,
     );
 
     // Vue and Svelte templates receive matching Lucide adapters

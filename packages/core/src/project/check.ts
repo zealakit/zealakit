@@ -542,6 +542,113 @@ function analyzeLayout(
         }
       }
     }
+
+    if (template.scope === "client" || template.scope === "hybrid") {
+      const featureRoots =
+        template.id === "nuxt"
+          ? [`${srcDir}/pages`, `${srcDir}/features`]
+          : [`${srcDir}/app/features`, `${srcDir}/features`];
+      const layoutHint = `${srcDir}/layouts/`;
+      const routerHint =
+        template.id === "vite-svelte"
+          ? "src/routes/"
+          : template.id === "nuxt"
+            ? "app/pages/"
+            : template.id === "next"
+              ? "src/app/"
+              : `${srcDir}/app/router/`;
+      const layoutShellFileRe =
+        /^(?:app-layout|main-layout|root-layout|shell-layout|workspace-shell|nav-bar|navbar|sidebar|top-bar|topbar|app-header|app-sidebar|side-nav|sidenav)\./i;
+      const viewDumpFileRe = /-(?:view|workspace|page|screen)\.[^/]+$/i;
+      const placeholderNames = new Set(["feature-a", "feature-b"]);
+      const templateReservedNames = new Set(["feature-a", "feature-b", "auth", "overview"]);
+
+      for (const featuresRel of featureRoots) {
+        const featuresDir = path.join(root, featuresRel);
+        if (!lstatOrUndefined(featuresDir)?.isDirectory()) continue;
+
+        let featureEntries: fs.Dirent[];
+        try {
+          featureEntries = fs.readdirSync(featuresDir, { withFileTypes: true });
+        } catch {
+          continue;
+        }
+        const featureDirs = featureEntries
+          .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+          .map((entry) => entry.name);
+
+        const hasRealUserFeature = featureDirs.some((name) => !templateReservedNames.has(name));
+        if (hasRealUserFeature) {
+          for (const name of featureDirs) {
+            if (!placeholderNames.has(name)) continue;
+            const rel = `${featuresRel}/${name}`;
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "warn",
+              rule: "unused-example-features",
+              path: rel,
+              message: `Template placeholder '${rel}' still exists alongside real app features.`,
+              fixHint: `Remove unused template example '${rel}' (and any unused demo routes/nav links) once your real app features are in place.`,
+              autoFixable: false,
+            });
+          }
+        }
+
+        for (const featureName of featureDirs) {
+          const componentsDir = path.join(featuresDir, featureName, "components");
+          if (!lstatOrUndefined(componentsDir)?.isDirectory()) continue;
+          const viewFiles: string[] = [];
+          const walkComponents = (dir: string): void => {
+            let entries: fs.Dirent[];
+            try {
+              entries = fs.readdirSync(dir, { withFileTypes: true });
+            } catch {
+              return;
+            }
+            for (const entry of entries) {
+              if (entry.name.startsWith(".")) continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                walkComponents(full);
+                continue;
+              }
+              if (!entry.isFile()) continue;
+              const rel = path.relative(root, full).split(path.sep).join("/");
+              if (layoutShellFileRe.test(entry.name)) {
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "warn",
+                  rule: "no-layout-in-feature-components",
+                  path: rel,
+                  message: `Layout/navigation shell '${entry.name}' is inside '${featuresRel}/${featureName}/components/'.`,
+                  fixHint: `Move shared layout/navigation shells to '${layoutHint}' as described in '.agents/skills/project-structure/SKILL.md'.`,
+                  autoFixable: false,
+                });
+              }
+              if (viewDumpFileRe.test(entry.name)) {
+                viewFiles.push(rel);
+              }
+            }
+          };
+          walkComponents(componentsDir);
+
+          if (viewFiles.length >= 4) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "warn",
+              rule: "no-monolithic-feature-components",
+              path: `${featuresRel}/${featureName}/components`,
+              message: `Found ${viewFiles.length} view/workspace files dumped inside '${featuresRel}/${featureName}/components/'.`,
+              fixHint: `Split routeable screens to feature root files and register routes in '${routerHint}' instead of dumping multi-screen views inside 'components/'.`,
+              autoFixable: false,
+            });
+          }
+        }
+      }
+    }
   }
 }
 
@@ -748,7 +855,13 @@ function analyzeAgentSkills(
 }
 
 function manifestFileForEcosystem(ecosystem: EcosystemId): string {
-  return ecosystem === "go" ? "go.mod" : ecosystem === "python" ? "pyproject.toml" : "package.json";
+  return ecosystem === "go"
+    ? "go.mod"
+    : ecosystem === "python"
+      ? "pyproject.toml"
+      : ecosystem === "rust"
+        ? "Cargo.toml"
+        : "package.json";
 }
 
 function analyzeDependencies(
@@ -760,7 +873,13 @@ function analyzeDependencies(
   installCommand?: string,
 ): void {
   const manifestRel = manifestFileForEcosystem(ecosystem);
-  const manifestPath = path.join(root, manifestRel);
+  const directPath = path.join(root, manifestRel);
+  const tauriPath = path.join(root, "src-tauri", "Cargo.toml");
+  const effectiveRel =
+    ecosystem === "rust" && !fs.existsSync(directPath) && fs.existsSync(tauriPath)
+      ? "src-tauri/Cargo.toml"
+      : manifestRel;
+  const manifestPath = path.join(root, effectiveRel);
   const manifestStat = statOrUndefined(manifestPath);
 
   if (!manifestStat || !manifestStat.isFile()) {
@@ -769,9 +888,9 @@ function analyzeDependencies(
       category: "dependencies",
       severity: "error",
       rule: "ecosystem-manifest-present",
-      path: manifestRel,
-      message: `Ecosystem manifest '${manifestRel}' is missing.`,
-      fixHint: `Restore missing manifest '${manifestRel}'.`,
+      path: effectiveRel,
+      message: `Ecosystem manifest '${effectiveRel}' is missing.`,
+      fixHint: `Restore missing manifest '${effectiveRel}'.`,
       autoFixable: false,
     });
     return;
@@ -946,7 +1065,14 @@ function analyzeDependencies(
       category: "dependencies",
       severity: "info",
       rule: "dependencies-installed",
-      path: ecosystem === "go" ? "go.sum" : ecosystem === "python" ? ".venv" : "node_modules",
+      path:
+        ecosystem === "go"
+          ? "go.sum"
+          : ecosystem === "python"
+            ? ".venv"
+            : ecosystem === "rust"
+              ? "Cargo.lock"
+              : "node_modules",
       message: status.message,
       fixHint: installCommand ?? status.fix,
       autoFixable: false,

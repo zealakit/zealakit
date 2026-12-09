@@ -8,6 +8,25 @@ import {
   type RecipeMetadata,
   type TemplateMetadata,
 } from "./info/index.js";
+import {
+  addProgressiveSkill,
+  checkExternalTools,
+  type ExternalToolEntry,
+  getExternalTool,
+  inspectInstalledSkills,
+  type InstalledSkillStatus,
+  type LighthouseRecommendation,
+  type LighthouseRecommendationContext,
+  listExternalTools,
+  recommendLighthouse,
+  type SkillAddResult,
+  type SkillUpgradeReport,
+  type ToolCategory,
+  type ToolUpgradeReport,
+  upgradeInstalledSkills,
+  type UpgradePolicyMode,
+  type VersionCheckOptions,
+} from "./lighthouse/index.js";
 import type { PackageManager } from "./package-manager.js";
 import { type AddPlan, type ApplyAddResult, applyAddPlan, planAddRecipes } from "./project/add.js";
 import {
@@ -114,12 +133,30 @@ export type ScaffoldExecutionResult = {
   recipeIds: string[];
 };
 
+export type LighthouseClient = {
+  listTools: (filter?: { category?: ToolCategory }) => ExternalToolEntry[];
+  getTool: (id: string) => ExternalToolEntry | undefined;
+  upgradeTools: (options?: VersionCheckOptions & { id?: string }) => Promise<ToolUpgradeReport>;
+  listSkills: (projectDir?: string) => InstalledSkillStatus[];
+  addSkill: (
+    projectDir: string,
+    id: string,
+    options?: { force?: boolean; dryRun?: boolean },
+  ) => SkillAddResult;
+  upgradeSkills: (
+    projectDir: string,
+    options?: { id?: string; policy?: UpgradePolicyMode; force?: boolean; dryRun?: boolean },
+  ) => SkillUpgradeReport;
+  recommend: (context: LighthouseRecommendationContext) => LighthouseRecommendation[];
+};
+
 export type Zealakit = {
   /** Ecosystems registered through this instance. */
   ecosystems: readonly EcosystemId[];
   metadata: MetadataQuery;
   scaffold: ScaffoldClient;
   project: ProjectClient;
+  lighthouse: LighthouseClient;
 };
 
 function validateEcosystems(ecosystems: readonly EcosystemRegistration[]): EcosystemId[] {
@@ -168,6 +205,27 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
       check: (projectDir, checkOptions) =>
         runWithRegistry(registry, () => checkProjectStructure(projectDir, checkOptions)),
       outdated: (projectDir) => runWithRegistry(registry, () => computeOutdated(projectDir)),
+    },
+    lighthouse: {
+      listTools: (filter) => listExternalTools(filter),
+      getTool: (id) => getExternalTool(id),
+      upgradeTools: (upgradeOptions = {}) => {
+        const tools = upgradeOptions.id
+          ? (() => {
+              const found = getExternalTool(upgradeOptions.id);
+              if (!found) {
+                throw new Error(`Unknown external tool '${upgradeOptions.id}'.`);
+              }
+              return [found];
+            })()
+          : listExternalTools();
+        return checkExternalTools(tools, upgradeOptions);
+      },
+      listSkills: (projectDir = process.cwd()) => inspectInstalledSkills(projectDir),
+      addSkill: (projectDir, id, addOptions) => addProgressiveSkill(projectDir, id, addOptions),
+      upgradeSkills: (projectDir, upgradeOptions) =>
+        upgradeInstalledSkills(projectDir, upgradeOptions),
+      recommend: (context) => recommendLighthouse(context),
     },
     scaffold: {
       plan(config, planOptions = {}) {

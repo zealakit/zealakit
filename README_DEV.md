@@ -1,6 +1,6 @@
 # Zealakit — maintainer notes
 
-Developer-facing notes for working on this repository. End-user docs live in [README.md](README.md).
+Lean multi-language project scaffolding and architecture guardrails for AI agents and developers. End-user docs live in [README.md](README.md).
 
 ## Metadata for tooling
 
@@ -45,9 +45,9 @@ This repo is a pnpm monorepo. The published npm package remains **`zealakit`**
 (root); workspace packages are private and bundled into `dist/`.
 
 ```text
-apps/cli/                         # CLI entry (create, check, add, doctor, outdated, skill, mcp, recipe, info)
+apps/cli/                         # CLI entry (create, check, add, doctor, outdated, skill, tools, mcp, recipe, info)
 apps/api/                         # Programmatic API surface (published as zealakit/api)
-apps/mcp/                         # Local MCP server over stdio JSON-RPC (10 tools)
+apps/mcp/                         # Local MCP server over stdio JSON-RPC (16 tools incl. Lighthouse)
 monitor/                          # Local dependency monitor dashboard (pnpm monitor)
 packages/core/
   src/constants/                  # scopes, ecosystems, categories, ui-frameworks
@@ -55,6 +55,7 @@ packages/core/
   src/compat.ts                   # recipe × template compatibility
   src/scaffold/                   # plan → stage → validate → commit
   src/project/                    # check (structural, skill, and utils/lodash boundary engine), add, doctor, outdated
+  src/lighthouse/                 # external tools catalog, progressive skills ops, TTL cache & offline version check
   src/info/                       # shared metadata queries + filters (info --json)
   src/prompts/                    # interactive create step metadata
 packages/ecosystem-node/          # Node templates + recipes + npm adapter
@@ -69,6 +70,7 @@ recipes/python/<id>/              # Python recipes (sqlalchemy, alembic, postgre
 recipes/_shared/                  # Canonical shared skills (repo-docs, solid, clean-architecture) synced to kit + targets
 schema/                           # JSON Schemas for manifests and all --json outputs
 skills/zealakit/                  # Bundled consumer coding-agent skill (SKILL.md + reference.md)
+skills/progressive/               # Opt-in progressive skills (design-patterns, system-design: SKILL.md + reference.md)
 docs/                             # Reference contracts & maintainer docs
 ```
 

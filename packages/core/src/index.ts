@@ -8,6 +8,7 @@
 export {
   createZealakit,
   type EcosystemRegistration,
+  type LighthouseClient,
   type MetadataQuery,
   type ProjectClient,
   type ScaffoldClient,
@@ -17,6 +18,27 @@ export {
   type Zealakit,
   type ZealakitOptions,
 } from "./client.js";
+export type {
+  ExternalToolEntry,
+  InstalledSkillStatus,
+  LighthouseDoctorSummary,
+  LighthousePolicy,
+  LighthouseRecommendation,
+  LighthouseRecommendationContext,
+  LighthouseTtlPreset,
+  ProgressiveSkillEntry,
+  ReleaseSource,
+  SkillAddResult,
+  SkillUpgradeItem,
+  SkillUpgradeReport,
+  ToolCacheEntry,
+  ToolCacheFile,
+  ToolCategory,
+  ToolSetupGuide,
+  ToolUpgradeReport,
+  ToolVersionCheckResult,
+  UpgradePolicyMode,
+} from "./lighthouse/index.js";
 export {
   type Diagnostic,
   ExitCode,

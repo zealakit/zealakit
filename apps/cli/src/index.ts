@@ -10,6 +10,7 @@ import {
 import { registerGoEcosystem } from "@zealakit/ecosystem-go";
 import { registerNodeEcosystem } from "@zealakit/ecosystem-node";
 import { registerPythonEcosystem } from "@zealakit/ecosystem-python";
+import { registerRustEcosystem } from "@zealakit/ecosystem-rust";
 import { Command, CommanderError } from "commander";
 
 import { registerAddCommand } from "./add.js";
@@ -25,10 +26,12 @@ import { registerOutdatedCommand } from "./outdated.js";
 import { failDiagnostic } from "./output.js";
 import { registerRecipeCommands } from "./recipe-commands.js";
 import { registerSkillCommands } from "./skill-commands.js";
+import { registerToolsCommands } from "./tools-commands.js";
 
 registerNodeEcosystem();
 registerPythonEcosystem();
 registerGoEcosystem();
+registerRustEcosystem();
 
 const program = new Command();
 
@@ -101,24 +104,28 @@ program
   )
   .option("--cwd <dir>", "Project directory to check as well (default: current directory)")
   .option("--trust-external", "Allow network fetch of uncached external recipes")
+  .option("--check-tools", "Check Lighthouse external tool versions against upstream")
   .action(
     async (options: {
       json?: boolean;
       minGoVersion?: string;
       cwd?: string;
       trustExternal?: boolean;
+      checkTools?: boolean;
     }) => {
       await runDoctor({
         json: options.json === true,
         minGoVersion: options.minGoVersion,
         cwd: options.cwd,
         trustExternal: Boolean(options.trustExternal),
+        checkTools: Boolean(options.checkTools),
       });
     },
   );
 
 registerCheckCommand(program);
 registerSkillCommands(program);
+registerToolsCommands(program);
 registerAddCommand(program);
 registerOutdatedCommand(program);
 registerRecipeCommands(program);

@@ -69,7 +69,7 @@ describe("metadata retrieval", () => {
       assert.equal(template.ecosystem, template.path.split("/")[0]);
       assert.deepEqual(
         template.defaultRecipes,
-        withDefaultRecipes(template.scope, []),
+        withDefaultRecipes(template.scope, [], template.ecosystem),
         template.id,
       );
       for (const step of template.promptSteps) {
