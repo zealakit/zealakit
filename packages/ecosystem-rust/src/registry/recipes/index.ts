@@ -1,3 +1,5 @@
 import type { RecipeConfig } from "@zealakit/core/ecosystem";
 
-export const RECIPE_LIST: RecipeConfig[] = [];
+import dockerRust from "./docker-rust.js";
+
+export const RECIPE_LIST: RecipeConfig[] = [dockerRust];

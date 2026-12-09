@@ -1,0 +1,1 @@
+- **Docker:** [.agents/skills/docker-rust/SKILL.md](.agents/skills/docker-rust/SKILL.md) — multi-stage Cargo release `Dockerfile` and `.dockerignore`

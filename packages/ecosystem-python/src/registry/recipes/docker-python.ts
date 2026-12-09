@@ -46,6 +46,10 @@ export function composeFor(templateId: string, recipeIds: readonly string[]): st
   return `${lines.join("\n")}\n`;
 }
 
+export function hasPythonBackingService(recipeIds: readonly string[]): boolean {
+  return recipeIds.includes("postgres-python");
+}
+
 export default defineRecipe({
   id: "docker-python",
   name: "Docker",
@@ -54,6 +58,7 @@ export default defineRecipe({
   supportedScopes: ["server", "infrastructure"],
   exclusive: false,
   finalize(targetDir: string, { config }: FinalizeContext) {
+    if (!hasPythonBackingService(config.recipeIds)) return;
     writeStagedFile(targetDir, "compose.yaml", composeFor(config.templateId, config.recipeIds));
   },
 });

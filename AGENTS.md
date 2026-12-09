@@ -1,6 +1,6 @@
 # Agent instructions (zealakit kit)
 
-This repo builds and maintains **zealakit** — a recipe-based scaffolding CLI and structural compliance engine for AI-agent and developer workflows.
+This repo builds and maintains **zealakit** — lean multi-language project scaffolding and architecture guardrails for AI agents and developers.
 It is **not** a consumer frontend app. Skills under `templates/` and `recipes/` are for _generated_ projects.
 
 ## Always follow
@@ -26,7 +26,7 @@ It is **not** a consumer frontend app. Skills under `templates/` and `recipes/` 
 | Go ecosystem                     | `packages/ecosystem-go/`                                                                                                                                                                                                                              |
 | Python ecosystem                 | `packages/ecosystem-python/`                                                                                                                                                                                                                          |
 | Rust ecosystem                   | `packages/ecosystem-rust/` (`rust-file-io`, `rust-cli-worker`, `rust-service`, `rust-wasm-core`, `rust-desktop` + `tauri-shell` recipe on Node web apps)                                                                                              |
-| Templates                        | `templates/node/` + `templates/go/` + `templates/python/`                                                                                                                                                                                             |
+| Templates                        | `templates/node/` + `templates/go/` + `templates/python/` + `templates/rust/`                                                                                                                                                                         |
 | Recipes                          | `recipes/node/` + `recipes/go/` (9 recipes incl. `goose`, `sqlc`, `redis`) + `recipes/python/` (6 recipes incl. `docs-python`) + `recipes/_shared/` (`repo-docs`, `solid`, `clean-architecture`, synced via `pnpm sync:skills` / `pnpm check:skills`) |
 | JSON Schemas                     | `schema/` (`zealakit`, `zealakit-stack`, `info`, `check`, `doctor`, `outdated`, `recipe`, `create-result`, `create-plan`, `add-result`, `stack-result`)                                                                                               |
 | Bundled agent skill              | `skills/zealakit/` (installed via `zealakit skill install`) + `skills/progressive/` (`design-patterns`, `system-design` `SKILL.md` + `reference.md` via `zealakit skill add`)                                                                         |

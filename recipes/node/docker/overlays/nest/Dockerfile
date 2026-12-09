@@ -1,19 +1,27 @@
 # syntax=docker/dockerfile:1
-FROM node:22-alpine AS deps
+FROM cgr.dev/chainguard/node:latest-dev AS base
+USER root
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+FROM base AS deps
 WORKDIR /app
-COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+COPY package.json pnpm-lock.yam[l] package-lock.jso[n] ./
+RUN if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile; \
+    elif [ -f package-lock.json ]; then npm ci; \
+    else pnpm install; fi
 
 FROM deps AS build
 COPY . .
-RUN npm run build
+RUN if [ -f package-lock.json ]; then npm run build && npm prune --omit=dev; \
+    else pnpm run build && pnpm prune --prod; fi
 
-FROM node:22-alpine AS runtime
+FROM cgr.dev/chainguard/node:latest AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
-COPY package*.json ./
-RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi
-COPY --from=build /app/dist ./dist
+COPY --from=build --chown=node:node /app/package.json ./package.json
+COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/dist ./dist
 EXPOSE 3000
 USER node
+ENTRYPOINT []
 CMD ["node", "dist/bootstrap/main.js"]

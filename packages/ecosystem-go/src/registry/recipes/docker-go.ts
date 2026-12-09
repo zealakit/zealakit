@@ -25,7 +25,7 @@ const DATABASES: Database[] = [
   },
   {
     recipe: "mysql",
-    service: `    image: mysql:8
+    service: `    image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: password
       MYSQL_DATABASE: app
@@ -40,7 +40,7 @@ const DATABASES: Database[] = [
   },
   {
     recipe: "mongodb",
-    service: `    image: mongo:7
+    service: `    image: mongo:8
     ports:
       - "27017:27017"
     healthcheck:
@@ -98,7 +98,15 @@ export function composeFor(templateId: string, recipeIds: readonly string[]): st
   return `${lines.join("\n")}\n`;
 }
 
+export function hasGoBackingService(recipeIds: readonly string[]): boolean {
+  return (
+    DATABASES.some((candidate) => recipeIds.includes(candidate.recipe)) ||
+    recipeIds.includes("redis")
+  );
+}
+
 function finalizeCompose(targetDir: string, { config }: FinalizeContext): void {
+  if (!hasGoBackingService(config.recipeIds)) return;
   writeStagedFile(targetDir, "compose.yaml", composeFor(config.templateId, config.recipeIds));
 }
 

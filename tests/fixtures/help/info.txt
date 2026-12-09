@@ -37,7 +37,7 @@ Options:
                                 docker-python, docs-python,
                                 github-actions-python, postgres, mysql, mongodb,
                                 docker-go, docs-go, github-actions-go, goose,
-                                sqlc, redis
+                                sqlc, redis, docker-rust
   --category <category>         Filter by recipe category: linter, state, ui,
                                 css, form, fetcher, orm, infrastructure, utils,
                                 testing, documentation, auth, ci, zealakit

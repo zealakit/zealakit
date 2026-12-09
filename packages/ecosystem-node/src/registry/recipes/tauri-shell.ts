@@ -1,6 +1,15 @@
 import { type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
 import { defineRecipe } from "./define.js";
 
+function sanitizeCrateName(projectName: string): string {
+  const cleaned = projectName
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^[^a-z]+/, "")
+    .replace(/-+$/g, "");
+  return cleaned || "desktop-app";
+}
+
 function devUrlForTemplate(templateId: string): string {
   switch (templateId) {
     case "next":
@@ -116,7 +125,7 @@ export default defineRecipe({
   finalize(targetDir: string, context: FinalizeContext): void {
     const devUrl = devUrlForTemplate(context.config.templateId);
     const frontendDist = frontendDistForTemplate(context.config.templateId);
-    const crateName = context.config.projectName.replace(/[^A-Za-z0-9_-]/g, "-") || "desktop-app";
+    const crateName = sanitizeCrateName(context.config.projectName);
 
     writeStagedFile(
       targetDir,
@@ -139,7 +148,7 @@ edition = "2021"
         {
           productName: crateName,
           version: "0.1.0",
-          identifier: `com.zealakit.${crateName.replace(/-/g, "") || "app"}`,
+          identifier: `com.zealakit.${crateName.replace(/[^a-z0-9]/g, "") || "app"}`,
           build: {
             beforeDevCommand: "pnpm dev",
             devUrl,

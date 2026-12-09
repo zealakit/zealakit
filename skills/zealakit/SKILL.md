@@ -1,7 +1,7 @@
 ---
 name: zealakit
 description: >-
-  Scaffold, extend, and verify Node/Go/Python projects with Zealakit using
+  Scaffold, extend, and verify Node/Go/Python/Rust projects with Zealakit using
   deterministic dry-run planning, gated execution, and structure compliance
   checks. Use when creating a project, adding recipes, or fixing zealakit.json
   / agent-skill / layout drift via MCP or CLI `--json`.
@@ -45,7 +45,7 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
   - **Mandatory post-scaffold cleanup:** Remove or replace placeholder example features (`feature-a`, `feature-b`, and unused demo routes/nav items like `overview` or `auth` when not part of the user's app) instead of leaving dead example folders and routes behind.
   - **Respect layer boundaries (no monolithic feature dumps):** Put shared layouts and navigation shells (`sidebar`, `header`, `app-layout`, `workspace-shell`) in the template's layout layer (`layouts/` or `app/layouts/`), wire real app routes cleanly in the router/pages layer (`app/router/`, `routes/`, `pages/`), and keep `features/<domain>/` focused on domain screens, components, hooks/composables, and API calls consuming `components/ui` and the `utils` barrel (`index.ts` -> `cn.ts`, `common.ts`).
 - Existing project: read `zealakit.json` first; inspect drift with MCP `check` / `outdated` or `zealakit check --json`.
-- **Lighthouse (Progressive Skills & External Tools — Zero Harness Conflict):**
+- **Progressive Skills & External Tools (Zero Harness Conflict):**
   - Zealakit never hijacks or overwrites other agent harnesses (Cursor, Claude Code, Zed, Codex, or custom `.agents/skills/*`, `.cursor/rules/*`, `.claude/*`).
   - Keep `zealakit create` lean; recommend **progressive skills** (`zealakit skill list`, `zealakit skill add <id>`, `zealakit skill upgrade`) only when complexity grows (each ships `SKILL.md` + `reference.md` with Tier A foundational defaults like `Singleton`/`Adapter`/`Repository`/`Strategy`, Tier B scale & business-context gates, and anti-overengineering/anti-hallucination rules):
     - Complex domain logic / multiple strategies/adapters -> `design-patterns`
@@ -58,6 +58,7 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
     - Ultra-terse output token reduction -> `caveman` (surface via `zealakit tools guide caveman`; never auto-install or mutate `~/.claude` or other harness configs)
 - New project: call MCP `list_templates` and `list_recipes` (or `zealakit info --json`) to discover valid IDs, `supportedScopes`, `uiFrameworks`, `conflicts`, and `dependsOn`.
 - **Optional `@zealakit/*` ecosystem (`category: "zealakit"`):** All `zealakit-*` recipes are strictly opt-in (`default: false`).
+- **Docker packaging (`--docker` / `zealakit add docker`):** Opt-in multi-stage non-root `Dockerfile` + strict `.dockerignore` across Node (`docker`), Go (`docker-go`), Python (`docker-python`), and Rust (`docker-rust` — excluding `rust-wasm-core`). `compose.yaml` is emitted only when backing services (DB/ORM/Redis) exist.
   - **Tier 1 (`promptGroup: "zealakit-headless"`, `headless: true`):** Pre-packaged **`zealakit-headless-kit`** (`Zealakit Headless (beta)` — unofficial beta release, subject to refinement; `unofficial beta · primitives · icons: lucide`, bundling `@zealakit/ui-engine`, framework-specific Lucide icons, and all 10 general client headless UI primitives: `overlay`, `notice`, `omniselect`, `disclosure`, `toggle`, `progress`, `treeview`, `pattern-input`, `chrono`, `datagrid`), offered inside `Select UI kit:` with `No UI kit` as the default. Selecting a `headless: true` UI kit reveals a conditional `Select CSS / styling:` prompt (`tailwindcss`, `unocss`, `sass`, or `No CSS library` default).
   - **Tier 2 (agent/CLI `-w` / `add`):** All 15 individual recipes remain available for granular opt-in—the 10 individual headless primitives + `zealakit-ui-engine` when only specific primitives are needed, plus specialized feature & dev-tool recipes (`zealakit-quill`, `zealakit-pdf`, `zealakit-media`, and `zealakit-css-doctor` which is also offered in the optional `Dev Tools` multiselect alongside `storybook` with empty default `[]`)—surfaced via `zealakit info --json --category zealakit` / MCP `list_recipes`. Consider them only when project requirements genuinely match, and never add any `zealakit-*` recipe without explicit user confirmation.
 

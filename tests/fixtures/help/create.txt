@@ -34,7 +34,7 @@ Options:
                              sqlalchemy, alembic, postgres-python,
                              docker-python, docs-python, github-actions-python,
                              postgres, mysql, mongodb, docker-go, docs-go,
-                             github-actions-go, goose, sqlc, redis
+                             github-actions-go, goose, sqlc, redis, docker-rust
   -y, --yes                  Non-interactive: never prompt; refuses a non-empty
                              target
   --force                    Overwrite a non-empty target directory without
@@ -56,6 +56,8 @@ Options:
                              or polyrepo
   --trust-external           Apply external (path or github:) recipes without
                              asking; required with -y or --json
+  --docker                   Include multi-stage Dockerfile and .dockerignore
+                             (plus compose.yaml when backing services exist)
   --json                     Machine-readable output: non-interactive (needs -y,
                              -w, or --dry-run) and print one JSON result on
                              stdout

@@ -1,6 +1,6 @@
 # Zealakit — maintainer notes
 
-Developer-facing notes for working on this repository. End-user docs live in [README.md](README.md).
+Lean multi-language project scaffolding and architecture guardrails for AI agents and developers. End-user docs live in [README.md](README.md).
 
 ## Metadata for tooling
 
