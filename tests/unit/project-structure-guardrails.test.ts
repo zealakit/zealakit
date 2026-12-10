@@ -27,7 +27,9 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     assert.match(consumerSkill, /feature-a.*feature-b/);
     assert.match(consumerSkill, /Nearest-Scope `\.agent` \/ `\.agents` Priority/);
     assert.match(consumerSkill, /Mandatory Execution Order/);
-    assert.match(consumerSkill, /Mandatory Pre-Test Structure & Convention Audit/);
+    assert.match(consumerSkill, /Mandatory Structure & Static Verification/);
+    assert.match(consumerSkill, /Hand Off Runtime Execution to the User/);
+    assert.match(consumerSkill, /Multi-Repo Session Isolation/);
     assert.match(consumerSkill, /UI Kit Selection \(Frontend \/ Hybrid Apps\)/);
     assert.match(consumerSkill, /Zealakit Headless \(`@zealakit\/\*` primitives\)/);
 
@@ -71,14 +73,14 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
       assert.match(structureSkill, /200.?250/);
       if (templateId === "vite-react" || templateId === "vite-vue") {
         assert.match(agentsMd, /## Non-Negotiable Layout Rules/);
-        assert.match(agentsMd, /audit before smoke test/i);
+        assert.match(agentsMd, /audit & static checks/i);
         assert.match(agentsMd, /zealakit check/);
         const claudeMd = fs.readFileSync(
           path.join(PACKAGE_ROOT, "templates/node", templateId, "CLAUDE.md"),
           "utf-8",
         );
         assert.match(claudeMd, /## Non-Negotiable Layout Rules/);
-        assert.match(claudeMd, /audit before smoke test/i);
+        assert.match(claudeMd, /audit & static checks/i);
         assert.match(claudeMd, /src\/app\/features\/<feature>\//);
         assert.match(structureSkill, /## Non-Negotiable Checklist/);
         assert.match(structureSkill, /`src\/lib\/apis\/` only/);
@@ -353,6 +355,93 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
           d.rule === "no-api-calls-in-layout" &&
           d.path === "src/layouts/entry-layout/index.ts" &&
           d.severity === "warn",
+      ),
+    );
+
+    const consoleLayout = fs.readFileSync(
+      path.join(reactDir, "src/layouts/console-layout/index.tsx"),
+      "utf-8",
+    );
+    assert.match(consoleLayout, /<header/);
+    assert.match(consoleLayout, /<aside/);
+    assert.match(consoleLayout, /<footer/);
+    assert.match(consoleLayout, /<Outlet/);
+
+    fs.mkdirSync(path.join(reactDir, "src/app/features/tasks"), { recursive: true });
+    fs.writeFileSync(
+      path.join(reactDir, "src/app/features/tasks/list.tsx"),
+      "export default function TasksList() {\n  return <div><aside>Sidebar</aside><main>Tasks</main></div>;\n}\n",
+    );
+    const inlineChromeReport = checkProjectStructure(reactDir);
+    assert.ok(
+      inlineChromeReport.diagnostics.some(
+        (d) =>
+          d.rule === "layout-shell-separation" &&
+          d.path === "src/app/features/tasks/list.tsx" &&
+          d.severity === "error",
+      ),
+    );
+  });
+
+  it("wires src/lib/constants/locales/ + useTranslation in layouts and catches unused or drifted i18n in zealakit check", async () => {
+    const reactDir = await executeScaffoldPlan(
+      buildScaffoldPlan(
+        {
+          projectName: "i18n-check",
+          templateId: "vite-react",
+          recipeIds: ["client-shared-pieces"],
+        },
+        tmp(),
+      ),
+    );
+    const consoleLayout = fs.readFileSync(
+      path.join(reactDir, "src/layouts/console-layout/index.tsx"),
+      "utf-8",
+    );
+    assert.match(consoleLayout, /useTranslation/);
+    assert.match(consoleLayout, /CONSTANTS\.LOCALES\.CODES/);
+    assert.equal(
+      checkProjectStructure(reactDir).diagnostics.some(
+        (d) =>
+          (d.rule === "i18n-locale-unused" || d.rule === "i18n-locale-key-parity") &&
+          d.severity === "error",
+      ),
+      false,
+    );
+
+    // Drifted locale key fails i18n-locale-key-parity.
+    const enCommonPath = path.join(reactDir, "src/assets/locales/en/common.json");
+    const enCommon = JSON.parse(fs.readFileSync(enCommonPath, "utf-8")) as Record<string, string>;
+    enCommon.EXTRA_ONLY_EN = "Extra";
+    fs.writeFileSync(enCommonPath, `${JSON.stringify(enCommon, null, 2)}\n`);
+    const driftReport = checkProjectStructure(reactDir);
+    assert.ok(
+      driftReport.diagnostics.some(
+        (d) =>
+          d.rule === "i18n-locale-key-parity" &&
+          d.path === "src/assets/locales/vi/common.json" &&
+          d.severity === "error",
+      ),
+    );
+
+    // Stripping i18n usage from layouts/features fails i18n-locale-unused.
+    fs.writeFileSync(
+      path.join(reactDir, "src/layouts/console-layout/index.tsx"),
+      "export function ConsoleLayout() { return <main>Hardcoded</main>; }\n",
+    );
+    fs.writeFileSync(
+      path.join(reactDir, "src/layouts/entry-layout/index.tsx"),
+      "export function EntryLayout() { return <main>Hardcoded</main>; }\n",
+    );
+    fs.rmSync(path.join(reactDir, "src/app/features"), { recursive: true, force: true });
+    fs.writeFileSync(
+      path.join(reactDir, "src/app/router/index.tsx"),
+      "export default function Router() { return null; }\n",
+    );
+    const unusedReport = checkProjectStructure(reactDir);
+    assert.ok(
+      unusedReport.diagnostics.some(
+        (d) => d.rule === "i18n-locale-unused" && d.severity === "error",
       ),
     );
   });

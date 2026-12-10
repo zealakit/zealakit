@@ -8,8 +8,9 @@ Copy and adapt these plain-language prompts when working with your AI coding ass
 
 1. **No minor grilling:** When your goal and platform match, the agent picks sensible lightweight defaults (such as Zealakit's built-in accessible UI primitives when no other UI library is specified) and starts building instead of stalling on trivial questions.
 2. **Confirm once only on real conflicts:** If a request clashes with the chosen platform (for example, needing offline desktop file access on a browser-only web app), the agent pauses once with **Option A** (adjust the feature to fit) vs. **Option B** (switch or add the right setup).
-3. **Runnable out of the box:** New apps and workspaces are always created in their own dedicated `<project-name>/` folder with a working starter screen and local defaults/data ready to run—never a blank page or missing-config crash.
-4. **Structure inspection & live runtime check before finishing:** Before reporting done, the agent audits structure and convention compliance and passes checks first, then briefly launches the app, service, or tool to confirm it starts and responds cleanly before stopping temporary processes.
+3. **Quick blueprint approval before creating:** Before creating a new project, the agent shows a brief System Design & Tech Stack summary table for your one-step approval (or changes/questions) before generating files.
+4. **Runnable out of the box:** New apps and workspaces are always created in their own dedicated `<project-name>/` folder with a working starter screen and local defaults/data ready to run—never a blank page or missing-config crash.
+5. **Structure & static checks before finishing (you run the app):** Before reporting done, the agent audits structure and convention compliance and passes static checks, builds, and unit tests, then gives you the exact command(s) to start and test the app yourself.
 
 ---
 
@@ -18,13 +19,13 @@ Copy and adapt these plain-language prompts when working with your AI coding ass
 ### Format
 
 ```text
-Use zealakit to build a fast interactive demo or landing page for <your idea and key screens>. Keep it lightweight with realistic sample data so it opens and works in the browser right away without a backend or database. Pick sensible defaults without asking minor questions, follow project standards, and check structure plus do a quick startup test before finishing.
+Use zealakit to build a fast interactive demo or landing page for <your idea and key screens>. Keep it lightweight with realistic sample data so it opens and works in the browser right away without a backend or database. Pick sensible defaults without asking minor questions, follow project standards, and check structure, run lint/typecheck/build checks, and give me the command to start it.
 ```
 
 ### Example
 
 ```text
-Use zealakit to build an interactive product launch demo and pricing calculator for "PulseNote" (hero section, live note-tagging preview, billing toggle, and FAQ). Keep it frontend-only with realistic sample data so it works immediately in the browser, pick sensible defaults without asking minor questions, follow project standards, and check structure plus do a quick startup test before finishing.
+Use zealakit to build an interactive product launch demo and pricing calculator for "PulseNote" (hero section, live note-tagging preview, billing toggle, and FAQ). Keep it frontend-only with realistic sample data so it works immediately in the browser, pick sensible defaults without asking minor questions, follow project standards, and check structure, run lint/typecheck/build checks, and give me the command to start it.
 ```
 
 ---
@@ -34,13 +35,13 @@ Use zealakit to build an interactive product launch demo and pricing calculator 
 ### Format
 
 ```text
-Use zealakit to build a full web application for <your goal, user flows, and key screens>. Confirm once only if any requirement conflicts with a web app; otherwise pick sensible defaults without minor questions, set up clean navigation, forms, filtering, and local ready-to-run data, follow project standards, and check structure plus do a quick startup test before finishing.
+Use zealakit to build a full web application for <your goal, user flows, and key screens>. Confirm once only if any requirement conflicts with a web app; otherwise pick sensible defaults without minor questions, set up clean navigation, forms, filtering, and local ready-to-run data, follow project standards, and check structure, run lint/typecheck/build checks, and give me the command to start it.
 ```
 
 ### Example
 
 ```text
-Use zealakit to build a web application for a personal finance and budget tracker with multi-page navigation (Overview, Transactions, Budgets, Settings), validated forms, filters, and local persistence. Confirm once only if anything conflicts with a web app; otherwise pick sensible defaults without minor questions, follow project standards, and check structure plus do a quick startup test before finishing.
+Use zealakit to build a web application for a personal finance and budget tracker with multi-page navigation (Overview, Transactions, Budgets, Settings), validated forms, filters, and local persistence. Confirm once only if anything conflicts with a web app; otherwise pick sensible defaults without minor questions, follow project standards, and check structure, run lint/typecheck/build checks, and give me the command to start it.
 ```
 
 ---
@@ -50,13 +51,13 @@ Use zealakit to build a web application for a personal finance and budget tracke
 ### Format
 
 ```text
-Use zealakit to build a single-repo full-stack web app (using Next.js or Astro) for <your product, user flows, and data needs> with UI, server routes or actions, and a local database all in one project without splitting into a multi-app workspace. Confirm once only if anything conflicts with a single-repo setup; otherwise pick sensible defaults, wire a working starter screen and local database out of the box, follow project standards, and verify structure plus a live startup test before finishing.
+Use zealakit to build a single-repo full-stack web app (using Next.js or Astro) for <your product, user flows, and data needs> with UI, server routes or actions, and a local database all in one project without splitting into a multi-app workspace. Confirm once only if anything conflicts with a single-repo setup; otherwise pick sensible defaults, wire a working starter screen and local database out of the box, follow project standards, and verify structure, run lint/typecheck/build checks, and give me the command to start it.
 ```
 
 ### Example
 
 ```text
-Use zealakit to build a single-repo Next.js full-stack app for a boutique bookings and client portal with public landing pages, authenticated booking management, server actions, and local SQLite persistence all in one project. Confirm once only on real conflicts; otherwise pick sensible defaults, wire a working starter screen and local database out of the box, follow project standards, and verify structure plus a live startup test before finishing.
+Use zealakit to build a single-repo Next.js full-stack app for a boutique bookings and client portal with public landing pages, authenticated booking management, server actions, and local SQLite persistence all in one project. Confirm once only on real conflicts; otherwise pick sensible defaults, wire a working starter screen and local database out of the box, follow project standards, and verify structure, run lint/typecheck/build checks, and give me the command to start it.
 ```
 
 ---
@@ -66,13 +67,13 @@ Use zealakit to build a single-repo Next.js full-stack app for a boutique bookin
 ### Format
 
 ```text
-Use zealakit to create a full-stack workspace for <your product, user roles, and core workflows> combining a web frontend, a backend API, and a local database in a dedicated project folder. Keep the workspace setup lean by default (only adding extra build caching if requested), confirm once only on real conflicts, wire a working starter screen and local database out of the box, follow project standards, and verify structure plus a live startup test across web and backend before finishing.
+Use zealakit to create a full-stack workspace for <your product, user roles, and core workflows> combining a web frontend, a backend API, and a local database in a dedicated project folder. Keep the workspace setup lean by default (only adding extra build caching if requested), confirm once only on real conflicts, wire a working starter screen and local database out of the box, follow project standards, and verify structure, run static checks, build, and tests, and give me the command to start web and backend.
 ```
 
 ### Example
 
 ```text
-Use zealakit to create a full-stack workspace for a team todo and project hub with role-aware views, creating and editing tasks, filtering by status or tags, due dates, and List/Kanban views, powered by a React web app and a Node API with local SQLite storage. Create it in its own project folder, keep the workspace lean by default, confirm once only on real conflicts, wire working local defaults out of the box, follow project standards, and verify structure plus a live startup test of both web and API before finishing.
+Use zealakit to create a full-stack workspace for a team todo and project hub with role-aware views, creating and editing tasks, filtering by status or tags, due dates, and List/Kanban views, powered by a React web app and a Node API with local SQLite storage. Create it in its own project folder, keep the workspace lean by default, confirm once only on real conflicts, wire working local defaults out of the box, follow project standards, and verify structure, run static checks, build, and tests, and give me the command to start both web and API.
 ```
 
 ---

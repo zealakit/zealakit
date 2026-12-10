@@ -18,6 +18,9 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 ## Stack Matrix & Two-Tier Execution
 
 - **Decide & proceed on minor details** when business scope and technical baseline are aligned; **Confirm once only on stack mismatch** (**Option A** adapt vs. **Option B** switch/add template).
+- **Multi-repo session isolation:** Treat unrelated repos created in the same chat as clean-slate builds scoped strictly to `<project-name>/` (fresh discovery & UI kit selection; no cross-repo copying or wiring unless explicitly linked via `.env`/contracts).
+- **Pre-scaffold approval gate:** Before running `create` / `create_stack`, show a compact **System Design + Tech Stack** summary table (**Project & Folder**, **System Design / Topology**, **Frontend & UI Kit**, **Backend & Storage**, **Key Boundaries**) and pause once for approval (_"Approve this setup to scaffold, or let me know what you'd like to change/ask?"_).
+- **Pre-scaffold approval gate:** Before running `create` / `create_stack`, show a compact **System Design + Tech Stack** summary table (**Project & Folder**, **System Design / Topology**, **Frontend & UI Kit**, **Backend & Storage**, **Key Boundaries**) and pause once for approval (*"Approve this setup to scaffold, or let me know what you'd like to change/ask?"*).
 - Default Node linter: **`oxc`** (`oxlint` + `oxfmt`). Default UI kit for frontend/hybrid apps: **Zealakit Headless (`@zealakit/*` + Tailwind CSS)** via `zealakit-headless-kit,tailwindcss`.
 
 | Need / Requirement                                      | Recommended Choice                                                                         | Topology & Typical Recipes                                                          |
@@ -71,10 +74,10 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `zealakit tools guide <id> --json`      |                                                                                                                                                      | Print setup steps, repository URL, and harness notes for a curated external tool                                                   |
 | `zealakit tools upgrade [id] --json`    | `--ttl`, `--policy`, `--force`, `--offline`                                                                                                          | Check upstream releases with local TTL cache (`3`/`7`/`30`d, default `7`) and offline fallback                                     |
 
-## Post-Scaffold Runtime Smoke Verify
+## Post-Scaffold Static Verification & User Run Handoff
 
-1. Re-open each workspace's `project-structure` / `structure*` skill, audit `src/` against its checklist, and pass `zealakit check --json`, `oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, and unit tests.
-2. Run a live boot check (web HTTP `200` + non-blank UI, API `/health` -> `200`, or CLI/desktop `--help`/smoke test) and terminate temporary processes cleanly.
+1. Run `zealakit check --json`, re-open each workspace's `project-structure` / `structure*` skill to audit `src/`, and pass non-interactive static checks (`oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, `build`, and non-interactive unit tests).
+2. Do not auto-boot dev servers or interactive app runtimes; give the user the exact command(s) (`pnpm dev`, `uvicorn ...`, `cargo run`, etc.) to start and test the app themselves.
 
 ## Exit Codes & Error Envelope
 

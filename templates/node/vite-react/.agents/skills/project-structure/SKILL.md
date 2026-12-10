@@ -14,10 +14,11 @@ description: >-
 - **Single feature root:** `src/app/features/<feature>/` only (`list.tsx`, `components/`, `hooks/`, `types/` — never sibling `src/features/` or feature-local `api.ts`/`*.api.ts`).
 - **API layer & models:** `src/lib/apis/` only (`src/lib/apis/<resource>.ts` exported via `src/lib/apis/index.ts`, endpoints in `src/lib/constants/apis/`, models in `src/lib/apis/models/<name>.model.ts` — never `src/api/` or bare `task.ts`).
 - **Types:** `src/app/features/<feature>/types/`, `src/lib/apis/models/`, or `src/general.d.ts` (never `src/types/`).
-- **Chrome, shell & routes:** `src/layouts/<name>-layout/index.tsx` (`.tsx`, never `index.ts`; no business logic/CRUD/APIs) + `src/app/router/` + thin `src/app/index.tsx` (`<Outlet />`/provider only); define all routes with `as const` in `src/lib/constants/routes/<area>.ts` (`CONSTANTS.ROUTES...`, never raw route strings).
+- **Chrome, shell & routes:** `src/layouts/<name>-layout/index.tsx` (`.tsx`, never `index.ts`; put shared `sidebar`, `header`, `nav`, and `footer` chrome here, free of business logic/CRUD/APIs) + `src/app/router/` + thin `src/app/index.tsx` (`<Outlet />`/provider only); define all routes with `as const` in `src/lib/constants/routes/<area>.ts` (`CONSTANTS.ROUTES...`, never raw route strings).
 - **TypeScript & naming:** `kebab-case` file/folder names (React component identifiers `PascalCase`, e.g., `product-card.tsx` exporting `ProductCard`); `type` over `interface` (except ambient `.d.ts` merging); `as const` constants-first.
 - **Env & URLs:** active defaults in `.env` (`VITE_PUBLIC_API_URL=http://localhost:3000`), key-only `.env.example` (`KEY=`), read via `import.meta.env.VITE_*` (`src/vite-env.d.ts`) — never hardcode `http://localhost:...` or ports in `src/`.
-- **Self-check before finishing:** audit `src/` for forbidden folders (`api`, `types`, sibling `features`), `interface`, and raw routes, run `zealakit check`, and run runtime smoke verification.
+- **Localization / i18n:** inspect `src/lib/constants/locales/` and `src/assets/locales/<lang>/` first; render all UI copy in `src/layouts/` and `src/app/features/` via `useTranslation()` (`t("namespace:KEY")`) with matching keys across every supported locale — never hardcode raw UI copy in JSX.
+- **Self-check before finishing:** audit `src/` for forbidden folders (`api`, `types`, sibling `features`), `interface`, and raw routes, run `zealakit check` + static checks/build/tests, and hand off the run command to the user.
 
 Opinionated layout for a multi-feature SPA. Prefer **feature modules** over dumping everything into `components/`.
 

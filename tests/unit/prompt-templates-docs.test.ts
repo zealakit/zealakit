@@ -82,21 +82,26 @@ describe("localized prompt template guides and two-tier rules", () => {
     });
   }
 
-  it("skills/zealakit and shared skills enforce two-tier execution, stack-mismatch gate, and runtime smoke verify", () => {
+  it("skills/zealakit and shared skills enforce two-tier execution, stack-mismatch gate, and static verification handoff", () => {
     const skillText = readRoot("skills/zealakit/SKILL.md");
     assert.ok(skillText.includes("Two-Tier Execution & Stack-Mismatch Gate"));
     assert.ok(skillText.includes("Do NOT grill on minor details"));
     assert.ok(skillText.includes("Option A"));
     assert.ok(skillText.includes("Option B"));
-    assert.ok(skillText.includes("Mandatory Runtime Smoke Verify"));
+    assert.ok(skillText.includes("Mandatory Structure & Static Verification"));
+    assert.ok(skillText.includes("Hand Off Runtime Execution to the User"));
+    assert.ok(skillText.includes("Multi-Repo Session Isolation"));
+    assert.ok(skillText.includes("Pre-Scaffold Approval Gate"));
 
     const refText = readRoot("skills/zealakit/reference.md");
     assert.ok(refText.includes("Two-Tier Execution"));
+    assert.ok(refText.includes("Multi-repo session isolation"));
+    assert.ok(refText.includes("Pre-scaffold approval gate"));
     assert.ok(refText.includes("Decide & proceed on minor details"));
     assert.ok(refText.includes("Confirm once only on stack mismatch"));
-    assert.ok(refText.includes("Post-Scaffold Runtime Smoke Verify"));
+    assert.ok(refText.includes("Post-Scaffold Static Verification & User Run Handoff"));
 
     const solidText = readRoot("recipes/_shared/solid/SKILL.md");
-    assert.ok(solidText.includes("Runtime Smoke Verify"));
+    assert.ok(solidText.includes("Static & Structure Verify"));
   });
 });

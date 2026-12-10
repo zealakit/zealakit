@@ -15,6 +15,7 @@ Read the project skills and rules before adding features, moving files, or writi
 - **APIs & types:** APIs in `src/lib/apis/<resource>.ts` (`src/lib/apis/index.ts`, endpoints in `src/lib/constants/apis/`), models in `src/lib/apis/models/<resource>.model.ts`, types in `features/<feature>/types/` or `src/general.d.ts` (never `src/api/` or `src/types/`).
 - **Shell, routes & naming:** `src/layouts/<name>-layout/index.tsx` + `src/app/router/` with `as const` routes in `src/lib/constants/routes/<area>.ts` (`CONSTANTS.ROUTES...`, no raw route strings); `kebab-case` files/folders (never `TaskBoardApp.tsx`); `type` over `interface`.
 - **Env & `pnpm`:** active defaults in `.env` (`VITE_PUBLIC_API_URL=http://localhost:3000`), key-only `.env.example` (`KEY=`), read via `import.meta.env` (no hardcoded `localhost` URLs in `src/`); always use `pnpm` (no `npm install` or `package-lock.json`).
-- **Verify (audit before smoke test):** re-open `.agents/skills/project-structure/SKILL.md` to audit `src/` before running `zealakit check`, lint/typecheck/tests, and the runtime smoke check.
+- **Localization:** inspect `src/lib/constants/locales/` and `src/assets/locales/` first; register all UI copy across supported locales with matching keys and render via `useTranslation()` rather than hardcoding JSX text.
+- **Verify (audit & static checks):** re-open `.agents/skills/project-structure/SKILL.md` to audit `src/`, run `zealakit check` + lint/typecheck/build/tests, and give the user the exact run command (`pnpm dev`) to start the app.
 
 Path alias: `@/*` → `src/*`.

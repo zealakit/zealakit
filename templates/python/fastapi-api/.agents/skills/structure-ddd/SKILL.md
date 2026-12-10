@@ -48,4 +48,4 @@ description: >-
 
 - **Growth & splitting:** Promote single modules exceeding ~200–250 lines or holding 2+ implementations into a same-named package with `__init__.py` re-exports. Ban `helpers.py` and `misc/` dumping grounds.
 - **Boundary contracts:** Pass typed dataclasses / Pydantic models and domain exceptions across layers—never leak raw dicts or ORM/HTTP SDK types into `domain/` or `application/`.
-- **Config, tests & runtime smoke verify:** Centralize settings in `src/app/bootstrap/` (`pydantic-settings`), mirror `src/app/` under `tests/`, and before reporting completion boot `uvicorn` briefly to confirm `GET /health` returns HTTP `200` before shutting down cleanly.
+- **Config, tests & static verification:** Centralize settings in `src/app/bootstrap/` (`pydantic-settings`), mirror `src/app/` under `tests/`, and before reporting completion run `zealakit check`, `uv run ruff check .`, and `uv run pytest`, then present the exact start command (`uv run uvicorn app.main:app --reload`) for the user.

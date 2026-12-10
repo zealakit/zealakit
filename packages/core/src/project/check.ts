@@ -799,6 +799,159 @@ function analyzeLayout(
           }
         }
 
+        const shellChromeRe = /<(?:aside|header|footer)\b/i;
+        const layoutImportRe = /from\s+["'][^"']*layouts\/[^"']+["']/;
+        const layoutExt = template.id === "vite-vue" ? "vue" : "tsx";
+        const scanShellChrome = (dirOrFile: string): void => {
+          const stat = lstatOrUndefined(dirOrFile);
+          if (!stat) return;
+          if (stat.isDirectory()) {
+            let entries: fs.Dirent[];
+            try {
+              entries = fs.readdirSync(dirOrFile, { withFileTypes: true });
+            } catch {
+              return;
+            }
+            for (const entry of entries) {
+              if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+              scanShellChrome(path.join(dirOrFile, entry.name));
+            }
+            return;
+          }
+          if (!stat.isFile() || !/\.(?:tsx|jsx|vue)$/.test(dirOrFile)) return;
+          const rel = path.relative(root, dirOrFile).split(path.sep).join("/");
+          try {
+            const content = fs.readFileSync(dirOrFile, "utf-8");
+            if (shellChromeRe.test(content) && !layoutImportRe.test(content)) {
+              diagnostics.push({
+                code: "LAYOUT_RULE_VIOLATION",
+                category: "layout",
+                severity: "error",
+                rule: "layout-shell-separation",
+                path: rel,
+                message: `Shared shell chrome (<header>, <aside>, <footer>) in '${rel}' must live in '${srcDir}/layouts/<name>-layout/index.${layoutExt}' rather than feature screens or router files.`,
+                fixHint: `Move shared sidebar/header/footer chrome into '${srcDir}/layouts/<name>-layout/index.${layoutExt}' and wrap routes with it in '${srcDir}/app/router/'.`,
+                autoFixable: false,
+              });
+            }
+          } catch {
+            // Ignore unreadable file.
+          }
+        };
+        for (const targetRel of [
+          `${srcDir}/app/features`,
+          `${srcDir}/app/router`,
+          `${srcDir}/app/index.tsx`,
+        ] as const) {
+          scanShellChrome(path.join(root, targetRel));
+        }
+
+        const localesAssetsAbs = path.join(root, srcDir, "assets/locales");
+        if (lstatOrUndefined(localesAssetsAbs)?.isDirectory()) {
+          const langDirs = fs
+            .readdirSync(localesAssetsAbs, { withFileTypes: true })
+            .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+            .map((entry) => entry.name)
+            .sort();
+          if (langDirs.length >= 2) {
+            const keysByFile = new Map<string, Set<string>>();
+            const langFileKeys = new Map<string, Map<string, Set<string>>>();
+            for (const lang of langDirs) {
+              const langAbs = path.join(localesAssetsAbs, lang);
+              const fileMap = new Map<string, Set<string>>();
+              for (const file of fs.readdirSync(langAbs, { withFileTypes: true })) {
+                if (!file.isFile() || !file.name.endsWith(".json")) continue;
+                try {
+                  const parsed = JSON.parse(
+                    fs.readFileSync(path.join(langAbs, file.name), "utf-8"),
+                  ) as Record<string, unknown>;
+                  const keys = new Set(Object.keys(parsed));
+                  fileMap.set(file.name, keys);
+                  const union = keysByFile.get(file.name) ?? new Set<string>();
+                  for (const k of keys) union.add(k);
+                  keysByFile.set(file.name, union);
+                } catch {
+                  // Ignore malformed JSON here; caught elsewhere if needed.
+                }
+              }
+              langFileKeys.set(lang, fileMap);
+            }
+            for (const [fileName, allKeys] of keysByFile) {
+              for (const lang of langDirs) {
+                const fileKeys = langFileKeys.get(lang)?.get(fileName);
+                const missing = fileKeys
+                  ? [...allKeys].filter((k) => !fileKeys.has(k))
+                  : [...allKeys];
+                if (missing.length > 0) {
+                  diagnostics.push({
+                    code: "LAYOUT_RULE_VIOLATION",
+                    category: "layout",
+                    severity: "error",
+                    rule: "i18n-locale-key-parity",
+                    path: `${srcDir}/assets/locales/${lang}/${fileName}`,
+                    message: `Locale dictionary '${srcDir}/assets/locales/${lang}/${fileName}' is missing key(s): ${missing.join(", ")}.`,
+                    fixHint: `Keep identical keys across all locale dictionaries in '${srcDir}/assets/locales/<lang>/${fileName}'.`,
+                    autoFixable: false,
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        const localesConstAbs = path.join(root, srcDir, "lib/constants/locales");
+        if (lstatOrUndefined(localesConstAbs)?.isDirectory()) {
+          const i18nUsageRe = /\buseTranslation\b|\$t\s*\(|CONSTANTS\.LOCALES|\bi18n\b|\/locales\b/;
+          let hasUiFiles = false;
+          let usesI18n = false;
+          const scanI18nUsage = (dir: string): void => {
+            if (usesI18n) return;
+            let entries: fs.Dirent[];
+            try {
+              entries = fs.readdirSync(dir, { withFileTypes: true });
+            } catch {
+              return;
+            }
+            for (const entry of entries) {
+              if (usesI18n) return;
+              if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                scanI18nUsage(full);
+              } else if (entry.isFile() && /\.(?:tsx|jsx|vue|svelte)$/.test(entry.name)) {
+                hasUiFiles = true;
+                try {
+                  if (i18nUsageRe.test(fs.readFileSync(full, "utf-8"))) {
+                    usesI18n = true;
+                  }
+                } catch {
+                  // Ignore unreadable file.
+                }
+              }
+            }
+          };
+          for (const uiRoot of [
+            `${srcDir}/layouts`,
+            `${srcDir}/app/features`,
+            `${srcDir}/app/router`,
+          ] as const) {
+            const abs = path.join(root, uiRoot);
+            if (lstatOrUndefined(abs)?.isDirectory()) scanI18nUsage(abs);
+          }
+          if (hasUiFiles && !usesI18n) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "i18n-locale-unused",
+              path: `${srcDir}/lib/constants/locales`,
+              message: `Localization setup in '${srcDir}/lib/constants/locales/' is unused across '${srcDir}/layouts/' and '${srcDir}/app/features/'.`,
+              fixHint: `Render UI copy through useTranslation() / $t() and CONSTANTS.LOCALES in '${srcDir}/layouts/' and '${srcDir}/app/features/' instead of hardcoding JSX text.`,
+              autoFixable: false,
+            });
+          }
+        }
+
         const routeLiteralRe = /\bpath\s*:\s*["']([^"']+)["']/g;
         const navLiteralRe =
           /(?:\bnavigate\(\s*["']\/[^"']+["']|<Link\b[^>]*\bto\s*=\s*["']\/[^"']+["']|\bto\s*:\s*["']\/[^"']+["'])/;

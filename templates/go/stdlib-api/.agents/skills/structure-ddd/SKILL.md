@@ -68,7 +68,7 @@ infrastructure ─────────────────────�
 
 - **Package discipline:** Keep internals unexported, wrap errors explicitly (`fmt.Errorf("...: %w", err)`), define small consumer-side interfaces, and ban `util/` or `common/` dumping packages.
 - **Boundary contracts:** Pass typed structs and domain error values across layers—never leak `*http.Request` or raw `map[string]any` into `domain/` or `application/`.
-- **Config, tests & runtime smoke verify:** Centralize env loading in `internal/infrastructure/config/`, co-locate `*_test.go` table-driven tests beside each package, and before reporting completion boot the server briefly to confirm `GET /health` returns HTTP `200` before shutting down cleanly.
+- **Config, tests & static verification:** Centralize env loading in `internal/infrastructure/config/`, co-locate `*_test.go` table-driven tests beside each package, and before reporting completion run `zealakit check`, `go vet ./...`, and `go test ./...`, then present the exact run command (`go run ./cmd/api`) for the user.
 
 ## Progressive disclosure
 

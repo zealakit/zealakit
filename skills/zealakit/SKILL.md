@@ -21,6 +21,10 @@ Run **Once per Session** before invoking any `zealakit` command (see [reference.
 
 ## 1. Clarify & Inspect
 
+- **Multi-Repo Session Isolation:**
+  - **Validate relationship first:** When creating another repo in a chat session that already touched an earlier repo, check whether it belongs to the same system or an unrelated business domain. If unrelated (or not explicitly linked), treat it as a clean-slate independent build.
+  - **Isolate context & files:** Never inspect, copy, or reuse domain models, routes, feature names, ports, `.env` values, stack overrides, or UI kit choices from sibling/earlier repos. Run discovery, UI kit selection (defaulting to Zealakit Headless `@zealakit/*`), `.agents/skills/*` reading, `zealakit check`, and static checks/tests strictly inside the new `<project-name>/` directory.
+  - **Cross-repo wiring:** Only share API contracts, ports, or cross-repo URLs (via `.env`, never hardcoded) when the user explicitly requests or confirms in one clarifying prompt that the repos belong to the same system.
 - **Two-Tier Execution & Stack-Mismatch Gate:**
   - **Do NOT grill on minor details:** When both business scope and technical baseline are clear and aligned, pick lean defaults, wire a runnable UI + `.env`/DB bootstrap, and note assumptions briefly at the end.
   - **Confirm ONCE only on real stack conflicts:** Pause before scaffolding if requirements contradict the chosen stack (SSR/SEO on Vite SPA; native OS APIs on web-only without `rust-desktop`/`tauri-shell`; heavy binary/Python ML on Node-only; multi-user realtime/cron on static/local-only SQLite; distributed streaming/Kafka on a tiny app). State the conflict and present **Option A** (adapt requirement to stack) vs. **Option B** (switch/add matching Zealakit template or capability).
@@ -61,6 +65,13 @@ Run **Once per Session** before invoking any `zealakit` command (see [reference.
 ## 3. Gate & Execute
 
 - Never force execution when `blockers.length > 0`, never pass `--trust-external` without explicit approval for the exact source/ref, and never pass `--overwrite-files` without user review of conflict diffs.
+- **Pre-Scaffold Approval Gate (System Design + Tech Stack):** Before running `zealakit create` / `create_stack` or writing files for a new repository, present a compact Markdown table (or short list) with crisp cells and **pause for explicit user approval**:
+  - **Project & Folder:** `<project-name>/` (isolated from any prior repo in the chat session)
+  - **System Design / Topology:** Single-repo SPA, Single-repo Hybrid (`next`/`astro-react-hybrid`), Full-stack Monorepo (`apps/web` + `apps/api`), Tauri Desktop, Standalone API, Python AI/Data, or Rust CLI + core modules/flows
+  - **Frontend & UI Kit** _(when UI applies)_: Framework + Styling + UI Kit (defaulting to **Zealakit Headless `@zealakit/*`** unless specified)
+  - **Backend & Storage** _(when applicable)_: Runtime/framework + local database/storage
+  - **Key Boundaries:** layout shell (`src/layouts/`), centralized APIs (`src/lib/apis/`), localization (`src/lib/constants/locales/`), active `.env` + key-only `.env.example` (`KEY=`)
+  - End with: _"Approve this setup to scaffold, or let me know what you'd like to change/ask?"_ Once approved, execute immediately without further grilling.
 - Execute (`confirm: true` / `dryRun: false`) only after user confirmation.
 - **Mandatory Execution Order (`Scaffold -> Read .agents skills -> Generate feature code`):**
   1. **Scaffold** into `<project-name>/` with `pnpm` (no `package-lock.json`) and run subsequent commands inside `<project-name>/`.
@@ -69,14 +80,13 @@ Run **Once per Session** before invoking any `zealakit` command (see [reference.
 
 ## 4. Verify
 
-- **Mandatory Pre-Test Structure & Convention Audit (before runtime smoke testing):** Re-open each target workspace's `project-structure` / `structure*` skill and audit `src/`:
-  - **Frontend (`vite-react`, `next`, `astro`, Tauri TS UI):** single feature root `src/app/features/<feature>/` (no `src/features/`, no feature-local `api.ts`), APIs in `src/lib/apis/` + `src/lib/apis/models/<name>.model.ts`, routes via `as const` in `src/lib/constants/routes/` (no raw route strings), layouts in `src/layouts/<name>-layout/index.tsx` (`.tsx`), thin `src/app/index.tsx`, `kebab-case` filenames (no `App.tsx`), `type` over `interface`, active `.env` + key-only `.env.example` (`KEY=`), no hardcoded `localhost` URLs in `src/`, no `clean-architecture` in client `src`.
-  - **Backend / Python / Rust / Desktop:** backend-scoped `clean-architecture`, pragmatic SRP/lightweight seams in Python without enterprise over-engineering, real Tauri v2 wiring (`@tauri-apps/cli`, `tauri` + `tauri-build`, `tauri::Builder`), and key-only `.env.example`.
-  - Fix drift immediately and pass `zealakit check --json` (`strict: true` in CI), `oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, and unit tests.
-- **Mandatory Runtime Smoke Verify (only after structure audit passes):**
-  - **Web / Monorepo:** Boot dev server (`pnpm dev` at monorepo root), confirm HTTP `200`, non-blank UI, and API/health wiring with zero uncaught startup/mount/env errors, then stop temporary processes cleanly.
-  - **Backend API (Node/Go/Python/Rust):** Boot with local defaults/DB, confirm `/health` or `/healthz` returns HTTP `200`, then shut down cleanly.
-  - **CLI / Worker / Pipeline / Desktop:** Run `--help`, dry-run entry, or core smoke test confirming zero panics, missing-env/DB crashes, or build failures.
+- **Mandatory Structure & Static Verification (Before Reporting Done):**
+  1. Run `zealakit check --json` (`strict: true` in CI).
+  2. Re-open each target workspace's `project-structure` / `structure*` skill and audit `src/`:
+     - **Frontend (`vite-react`, `next`, `astro`, Tauri TS UI):** single feature root `src/app/features/<feature>/` (no `src/features/`, no feature-local `api.ts`), APIs in `src/lib/apis/` + `src/lib/apis/models/<name>.model.ts`, routes via `as const` in `src/lib/constants/routes/` (no raw route strings), layouts in `src/layouts/<name>-layout/index.tsx` (`.tsx`), thin `src/app/index.tsx`, `kebab-case` filenames (no `App.tsx`), `type` over `interface`, active `.env` + key-only `.env.example` (`KEY=`), no hardcoded `localhost` URLs in `src/`, no `clean-architecture` in client `src`.
+     - **Backend / Python / Rust / Desktop:** backend-scoped `clean-architecture`, pragmatic SRP/lightweight seams in Python without enterprise over-engineering, real Tauri v2 wiring (`@tauri-apps/cli`, `tauri` + `tauri-build`, `tauri::Builder`), and key-only `.env.example`.
+  3. Fix any drift immediately and pass non-interactive static checks (`oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, `build`, and non-interactive unit tests where applicable).
+- **Hand Off Runtime Execution to the User:** Do **not** auto-start dev servers or interactive CLI/runtime processes (`pnpm dev`, `next dev`, `tauri:dev`, `uvicorn`, `cargo run`), since interactive prompts or long-running servers can hang the agent. Present the exact command(s) for the user to start and test the app themselves when ready.
 
 ## 5. Targeted Remediation
 
@@ -96,7 +106,7 @@ Stop and report when:
 - Strip filler prose while keeping file paths, exact commands, diagnostics, clarifying questions, and trade-offs precise.
 - Compact post-task format:
   - `Changed:` comma-separated modified/created paths
-  - `Verified:` compact pass/fail status (`check`, `oxlint`, `oxfmt`, `typecheck`, `test:unit`, smoke)
-  - `Notes / Next:` only blockers, trade-offs, or decisions needing approval (omit if none)
+  - `Verified:` compact pass/fail status (`check`, `oxlint`, `oxfmt`, `typecheck`, `build`, `test:unit`)
+  - `Notes / Next:` exact run command(s) for the user to start the app, plus any blockers or decisions needing approval
 
 See [reference.md](reference.md) for CLI `--json` flags, MCP tools, exit codes, and compliance codes.

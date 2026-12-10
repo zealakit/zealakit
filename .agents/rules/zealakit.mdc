@@ -9,7 +9,7 @@ This repository is the **zealakit scaffolding CLI**, not a generated app.
 
 Before changing structure, recipes, templates, or packages:
 
-1. **Nearest-Scope `.agent` / `.agents` Priority:** Read and follow the `.agent` / `.agents` skills belonging to **that specific `src`/workspace first** before writing code (root rules are baseline only); self-audit every touched file against those local skills before finishing.
+1. **Nearest-Scope `.agent` / `.agents` Priority:** Read and follow the `.agent` / `.agents` skills belonging to **that specific `src`/workspace first** before writing code (root rules are baseline only); self-audit every touched file against those local skills before finishing, and keep unrelated repos in the same session strictly isolated (`skills/zealakit/SKILL.md`).
 2. Read [.agents/skills/zealakit-kit/SKILL.md](../skills/zealakit-kit/SKILL.md)
 3. When adding/changing templates or recipes, also read [.agents/skills/zealakit-kit/extending.md](../skills/zealakit-kit/extending.md)
 4. Before creating or editing `README*.md` or `docs/`, read [.agents/skills/repo-docs/SKILL.md](../skills/repo-docs/SKILL.md) and run `pnpm docs:check`

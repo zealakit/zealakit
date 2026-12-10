@@ -112,10 +112,10 @@ Minimal create-flow files for a new domain `<feature>`:
 - Passing unvalidated `process.env.*` strings into config APIs expecting literal unions (narrow against `as const` tuples first)
 - Vague `-helpers.ts`, `misc/`, or dumping-ground `utils/` files, or single files growing past ~200–250 lines without splitting into focused sub-modules
 
-## Config, Tests & Runtime Smoke Verify
+## Config, Tests & Static Verification
 
 - Centralize env/config parsing in `bootstrap/` / `shared/` and mirror `src/` modules under `test/` (unit + `*.e2e-spec.ts`).
-- Before reporting completion, boot the server briefly, confirm `GET /api/health` returns HTTP `200`, and terminate the temporary process cleanly.
+- Before reporting completion, run `zealakit check`, `oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, and unit tests, then present the exact start command (`pnpm dev`) for the user.
 
 ## Progressive disclosure
 
