@@ -24,7 +24,7 @@ const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-add-equivalence
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));
 
 let counter = 0;
-const IGNORED = new Set(["zealakit.json"]);
+const IGNORED = new Set(["zealakit.json", ".env"]);
 
 function snapshot(root: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -57,7 +57,11 @@ for (const template of getAllTemplates()) {
           {
             projectName: name,
             templateId: template.id,
-            recipeIds: withDefaultRecipes(template.scope, [...baseRecipes, recipe.id]),
+            recipeIds: withDefaultRecipes(
+              template.scope,
+              [...baseRecipes, recipe.id],
+              template.ecosystem,
+            ),
           },
           path.join(workRoot, "created"),
         );
@@ -66,7 +70,7 @@ for (const template of getAllTemplates()) {
           {
             projectName: name,
             templateId: template.id,
-            recipeIds: withDefaultRecipes(template.scope, baseRecipes),
+            recipeIds: withDefaultRecipes(template.scope, baseRecipes, template.ecosystem),
           },
           path.join(workRoot, "base"),
         );

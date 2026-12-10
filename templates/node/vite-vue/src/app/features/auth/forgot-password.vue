@@ -1,5 +1,5 @@
 <script setup lang="ts"></script>
 
 <template>
-  <div>Forgot password</div>
+  <div>{{ $t("common:FORGOT_PASSWORD") }}</div>
 </template>

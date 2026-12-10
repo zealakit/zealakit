@@ -22,6 +22,7 @@ export {
   directoryHasFiles,
   nonEmptyTargetMessage,
   type OverwritePolicy,
+  resolveScaffoldTargetDir,
   type TargetDirectoryCheck,
 } from "./target-dir.js";
 

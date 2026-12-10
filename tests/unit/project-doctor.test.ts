@@ -87,6 +87,8 @@ describe("checkProject", () => {
 
   it("compares .env with .env.example (Go postgres)", async () => {
     const dir = await project("stdlib-api", "server", ["postgres"]);
+    assert.equal(status(dir, "env")?.status, "ok");
+    fs.rmSync(path.join(dir, ".env"));
     assert.equal(status(dir, "env")?.status, "warn");
     fs.writeFileSync(path.join(dir, ".env"), "APP_NAME=x\n");
     assert.match(status(dir, "env")?.message ?? "", /missing: .*DATABASE_URL/);

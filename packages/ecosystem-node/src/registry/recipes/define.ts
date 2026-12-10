@@ -147,9 +147,9 @@ export function serverOrmWiring({ skill, nest, hono }: ServerOrmWiring): {
     hono: [
       {
         file: "src/bootstrap/container.ts",
-        pattern: /import \{ createFeatureA \} from "\.\/modules\/feature-a\.js";/,
+        pattern: /export type AppContainer = /,
         replacement: (match) =>
-          `${note}\n// import { ${hono.factory} } from "${hono.from}";\n${match}`,
+          `${note}\n// import { ${hono.factory} } from "${hono.from}";\n\n${match}`,
       },
       {
         file: "src/bootstrap/container.ts",

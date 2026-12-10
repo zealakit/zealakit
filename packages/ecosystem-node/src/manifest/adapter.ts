@@ -118,6 +118,7 @@ export const nodeManifestAdapter: ManifestAdapter = {
       }
     }
     if (pm === "pnpm") {
+      fs.rmSync(path.join(targetDir, "package-lock.json"), { force: true });
       ensurePnpmWorkspaceConfig(targetDir, config);
     }
     if (!options.install) {
@@ -128,6 +129,9 @@ export const nodeManifestAdapter: ManifestAdapter = {
       timeoutMs: 300_000,
       stdio: "inherit-stderr",
     });
+    if (pm === "pnpm") {
+      fs.rmSync(path.join(targetDir, "package-lock.json"), { force: true });
+    }
     if (result.timedOut) {
       return { install: "failed", message: `${pm} install timed out.` };
     }
@@ -179,6 +183,6 @@ export const nodeManifestAdapter: ManifestAdapter = {
     const installed = fs.existsSync(path.join(projectDir, "node_modules"));
     return installed
       ? { ok: true, message: "node_modules present." }
-      : { ok: false, message: "node_modules is missing.", fix: "npm install" };
+      : { ok: false, message: "node_modules is missing.", fix: "pnpm install" };
   },
 };

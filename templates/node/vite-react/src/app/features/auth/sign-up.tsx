@@ -1,5 +1,8 @@
+import { useTranslation } from "react-i18next";
+
 const SignUp = () => {
-  return <div>SignUp</div>;
+  const { t } = useTranslation();
+  return <div>{t("common:SIGN_UP")}</div>;
 };
 
 export default SignUp;

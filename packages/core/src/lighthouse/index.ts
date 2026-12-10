@@ -11,6 +11,8 @@ export {
 } from "./cache.js";
 export {
   addProgressiveSkill,
+  type CompanionHarnessPlugin,
+  inspectCompanionHarness,
   inspectInstalledSkills,
   upgradeInstalledSkills,
 } from "./skill-ops.js";

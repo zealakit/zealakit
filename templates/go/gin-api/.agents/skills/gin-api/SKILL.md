@@ -38,6 +38,12 @@ Before writing code, inspect:
 4. **Explicit middleware & lifecycle:** Use the project's custom recovery/logging middleware (avoid framework default engines that duplicate middleware) and honor server timeouts + graceful shutdown on termination signals.
 5. **Minimal dependencies & stdlib-first tests:** Justify any new Go module before adding it; write fast HTTP tests against the router using Go's `testing` + `net/http/httptest` packages.
 
+## Growth, Boundaries & Testing
+
+- **Growth & splitting:** Keep package internals unexported, wrap errors explicitly (`fmt.Errorf("...: %w", err)`), define small consumer-side interfaces, and ban `util/` or `common/` dumping packages.
+- **Boundary contracts:** Pass typed structs and domain error values between layers—never leak `*gin.Context` or raw `map[string]any` into `domain/` or `application/`.
+- **Config & tests:** Load env config once in `internal/infrastructure/config/` and co-locate `*_test.go` files beside the package they verify.
+
 ## Related
 
 - Micro-design → [solid](../solid/SKILL.md)

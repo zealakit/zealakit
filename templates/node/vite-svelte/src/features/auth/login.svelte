@@ -14,7 +14,7 @@
       return;
     }
     signIn(value);
-    void goto(ROUTES.overview);
+    void goto(ROUTES.home);
   }
 </script>
 

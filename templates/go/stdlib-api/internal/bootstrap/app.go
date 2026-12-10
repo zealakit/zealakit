@@ -29,10 +29,7 @@ func New() (*App, error) {
 		"env", cfg.Environment,
 	)
 
-	featureA := newFeatureA()
-	router := httpapi.NewRouter(httpapi.RouterDeps{
-		FeatureA: featureA.Handler,
-	})
+	router := httpapi.NewRouter()
 	server := httpapi.NewServer(cfg, logger, router)
 
 	return &App{

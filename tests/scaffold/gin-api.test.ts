@@ -32,6 +32,7 @@ describe("gin-api template", () => {
     assert.ok(!app.exists("package.json"));
     assert.ok(!app.exists("internal/domain"));
     assert.ok(!app.exists("internal/application"));
+    assert.ok(!app.exists("internal/presentation/http/handler/hello.go"));
 
     for (const leaked of ["overlays", "shared", "scaffold", "pnpm-workspace.yaml"]) {
       assert.ok(!app.exists(leaked), `${leaked} must not leak`);

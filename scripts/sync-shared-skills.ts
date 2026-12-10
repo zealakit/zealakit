@@ -15,6 +15,13 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+const CLIENT_TEMPLATE_DIRS = new Set([
+  "templates/node/astro-react-client",
+  "templates/node/vite-react",
+  "templates/node/vite-svelte",
+  "templates/node/vite-vue",
+]);
+
 const TEMPLATE_DIRS = [
   "templates/go/gin-api",
   "templates/go/stdlib-api",
@@ -41,6 +48,10 @@ const TEMPLATE_DIRS = [
   "templates/rust/rust-desktop",
 ] as const;
 
+const BACKEND_AND_HYBRID_TEMPLATE_DIRS = TEMPLATE_DIRS.filter(
+  (rel) => !CLIENT_TEMPLATE_DIRS.has(rel),
+);
+
 type Target = {
   /** Directory that owns the skill folder. */
   dir: string;
@@ -56,10 +67,13 @@ type SharedSkillGroup = {
   targets: Target[];
 };
 
-function templateSkillTargets(skillName: string): Target[] {
+function templateSkillTargets(
+  skillName: string,
+  dirs: readonly string[] = TEMPLATE_DIRS,
+): Target[] {
   return [
     { dir: ROOT, skillPath: `.agents/skills/${skillName}`, preserve: [] },
-    ...TEMPLATE_DIRS.map((rel) => ({
+    ...dirs.map((rel) => ({
       dir: path.join(ROOT, rel),
       skillPath: `.agents/skills/${skillName}`,
       preserve: [],
@@ -98,7 +112,7 @@ const GROUPS: SharedSkillGroup[] = [
   {
     name: "clean-architecture",
     source: path.join(ROOT, "recipes/_shared/clean-architecture"),
-    targets: templateSkillTargets("clean-architecture"),
+    targets: templateSkillTargets("clean-architecture", BACKEND_AND_HYBRID_TEMPLATE_DIRS),
   },
 ];
 

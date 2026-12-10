@@ -1,12 +1,10 @@
-import path from "node:path";
-
 import { HYBRID_ORM_WARNING, hybridOrmSelections } from "../orm-warnings.js";
 import { PROJECT_MANIFEST_FILE } from "../project-manifest.js";
 import { getRecipe, getTemplate, withDefaultRecipes } from "../registry/index.js";
 import { formatRecipeResolveError, resolveRecipeDependencies } from "../resolve-recipes.js";
 import type { ScaffoldConfig, ValidationResult } from "../types.js";
 import { validateRecipeIds, validateScaffoldConfig } from "../validation/index.js";
-import { directoryHasFiles } from "../validation/target-dir.js";
+import { directoryHasFiles, resolveScaffoldTargetDir } from "../validation/target-dir.js";
 import { listRecipeFiles, listTemplateFiles, type PlannedFileSource } from "./inventory.js";
 import { emptyPackagePlan, getManifestAdapterForConfig, type PackagePlan } from "./manifest.js";
 import { getRecipeTransforms } from "./transforms.js";
@@ -53,6 +51,8 @@ export type BuildPlanOptions = {
   requestedRecipeIds?: string[];
   /** Write `zealakit.json` into the project (default true). */
   manifest?: boolean;
+  /** Scaffold directly into `cwd` instead of creating a `<projectName>/` subdirectory (default false). */
+  inPlace?: boolean;
 };
 
 /**
@@ -72,7 +72,9 @@ export function buildScaffoldPlan(
   const checks: PlanCheck[] = [];
   const blockers: string[] = [];
   const warnings: string[] = [];
-  const targetDir = path.resolve(cwd, config.projectName);
+  const targetDir = resolveScaffoldTargetDir(config.projectName, cwd, {
+    inPlace: options.inPlace,
+  });
   const manifest = options.manifest ?? true;
   const destinationExists = directoryHasFiles(targetDir);
 

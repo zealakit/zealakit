@@ -14,7 +14,7 @@
 ## Repository adapter shape
 
 ```typescript
-// infrastructure/persistence/feature-a/item.repository.adapter.ts
+// infrastructure/persistence/orders/order.repository.adapter.ts
 export class ItemRepositoryAdapter /* implements ItemRepository */ {
   constructor(private readonly prisma: PrismaClient) {}
 

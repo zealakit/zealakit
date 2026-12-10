@@ -1,9 +1,11 @@
 ---
 name: system-design
 description: >-
-  Pragmatic system architecture router: enforce a Scale & Business-Context Gate
-  before upgrading from a Modular Monolith to caching, async queues, or service
-  extraction, with anti-overengineering and anti-hallucination guardrails.
+  Pragmatic system architecture router & quantitative 6-dimension readiness
+  rubric: enforce a Two-Phase Discovery Gate and Scale & Business-Context Gate
+  before scaffolding or upgrading from a Modular Monolith to caching, async
+  queues, or service extraction, with anti-overengineering and
+  anti-hallucination guardrails.
 ---
 
 # System Design — Decision Router
@@ -23,21 +25,23 @@ Never jump straight to distributed architecture. Before proposing Tier B infrast
 
 > **Concrete Rejection Rule:** Even if distributed caching, event buses, or microservices scale to extreme traffic, **explicitly reject them** for a niche B2B app with low concurrency where a clean Modular Monolith, Tier A `design-patterns` defaults (`Singleton` connection pools/clients, `Repository`, `Strategy`, `Adapter`), and indexed SQL solve the problem cleanly.
 
-### Adaptive Two-Stage "Grill-Me" Clarification
+### Two-Phase Discovery Gate ("Grill-Me" Clarification)
 
-When expected traffic, data volume, SLA, or operational tolerance is unclear, clarify in two stages:
+Never jump straight to architecture evaluation or scaffolding when the user only gives a vague business idea or drops 1–2 isolated technology buzzwords. Clarify in two phases before scoring or scaffolding:
 
-- **Stage 1 — Plain, Non-Technical Questions First (2–3 questions max):**
+- **Phase A (Stage 1) — Business & Scope Clarity (2–3 plain, non-technical questions max):**
+  - _Business goal & workflows:_ Who uses this, what are the core workflows, and is this a UI prototype/demo or a production system?
   - _Load & audience:_ Is usage predictable and low-to-moderate (e.g., internal/B2B) or high-concurrency mass-market (B2C)?
   - _Data & failure sensitivity:_ Would duplicate actions or brief delays cause real business harm (payments, inventory, order finalization)?
-  - _Delivery vs. investment:_ Is the priority staying lean and easy to maintain now, and are there any specific tools or technologies you already want to use?
   - **Never lead with technical buzzwords** (e.g., do **not** open with _"Do you want to split this into Go + NestJS microservices behind a load balancer?"_).
-- **Stage 2 — Fluency-Gated Technical Follow-Up (Only If Signaled):**
-  - Inspect the user's prompt and Stage 1 answers for concrete technical signals (frameworks, queues/workers, caching layers, DB locking/transactions, QPS/latency targets, monorepo/polyrepo boundaries, or architecture patterns).
-  - **No technical signals:** Keep the conversation in plain language, pick the right stage automatically (defaulting to a clean Modular Monolith + Tier A defaults and rejecting heavy Tier B infra when unjustified), and present a clear, jargon-light summary before editing.
-  - **Technical fluency signaled:** Ask 1–2 targeted technical follow-ups tailored to their stack and bottleneck (e.g., consistency/idempotency guarantees, sync vs. async worker boundaries, cache invalidation strategy, or service/contract interfaces) before finalizing the plan.
+- **Phase B (Stage 2) — Technical & Operational Clarity:**
+  - Once Phase A business intent is clear, check for missing technical/operational constraints: preferred language/ecosystem, deployment target, team size, expected scale, and existing infra/integrations.
+  - If critical technical choices are unspecified or ambiguous, ask 1–2 targeted follow-up questions calibrated to user fluency (plain options if non-technical; concrete technical trade-offs if technical fluency is signaled) instead of silently guessing.
+- **Stop Condition:** Exit `grill-me` and run the **System Design Evaluation Rubric** only when both business scope and technical baseline are clear.
 
-## 2. Upgrade Path Progression (Earn Each Stage)
+## 2. Upgrade Path Progression & Microservices Readiness (Earn Each Stage)
+
+> **Microservices Scope Note:** **Zealakit does not currently scaffold full microservices topologies.** When future growth is anticipated, structure the monolith with **clear domain module boundaries**, **explicit contracts (`packages/contracts` or `contracts/openapi.yaml`)**, and **stateless service interfaces** so extracting services later does not require a rewrite.
 
 1. **Stage 1 — Clean Modular Monolith (Default):**
    - Domain module boundaries, `Singleton` DB/HTTP clients, `Repository` data access, and targeted SQL indexes inside one deployable unit.
@@ -48,7 +52,51 @@ When expected traffic, data volume, SLA, or operational tolerance is unclear, cl
 4. **Stage 4 — Shared Contracts & Service Extraction (`monorepo` / `polyrepo`):**
    - Split services only when independent scaling, language/runtime needs, or team ownership boundaries require it, backed by `packages/contracts` or `contracts/openapi.yaml`.
 
-## 3. Anti-Overengineering & Anti-Hallucination Rules
+## 3. System Design Evaluation Rubric (Thước đo đánh giá dựng system)
+
+Before running `zealakit create` / `--stack` or applying major structural changes, score the proposed architecture across all **6 dimensions (1–5 scale, 30 points max)** using the anchors and red flags in [reference.md](reference.md) (Section 7):
+
+1. **Requirement & Domain Fit:** Matches real business complexity without over-engineering (YAGNI) or under-engineering.
+2. **Data & State Modeling:** Database engine, schema ownership, consistency/transaction boundaries, and caching boundaries are clearly defined.
+3. **Scalability & Bottleneck Awareness:** Expected load, concurrency, and growth bottlenecks are identified with realistic mitigation paths.
+4. **Maintainability & Modularity (Microservices-Ready Boundaries):** Domain modules, explicit contracts, and inward dependencies are decoupled enough to evolve or extract later.
+5. **Operational & Deployment Simplicity:** Topology (`single`, `monorepo`, `polyrepo`, Docker/CI) matches team size and DevOps capacity.
+6. **Security & Reliability Baseline:** Authn/authz, edge input validation, `.env`/secret handling, and failure modes (timeouts/idempotency) are accounted for.
+
+### Scoring & Gate Thresholds
+
+- **Hard Per-Dimension Gate (`<= 2`):** Any single dimension scoring **`<= 2`** **blocks** `zealakit create` / `--stack` and triggers targeted refinement (re-entering `grill-me` or revising the architecture) before scaffolding.
+- **Total Score Bands (mutually exclusive & exhaustive):**
+  - **`24–30` and all dimensions `>= 4`:** **Ready to Scaffold** — proceed to `plan` / `plan_stack`.
+  - **`18–28` with all dimensions `>= 3` and at least one dimension `= 3`:** **Conditional Pass** — proceed only after logging explicit `[Unverified — confirm with user]` assumptions and short-term follow-ups for each `3`-scored dimension.
+  - **`< 18` or any dimension `<= 2`:** **Blocked — Refine First** — resolve weak dimensions before running any scaffold command.
+
+### Mandatory Pre-Scaffold Evaluation Output Template
+
+Render this compact evaluation after `grill-me` finishes and before running `zealakit plan` / `create` / `--stack`:
+
+```markdown
+### Tech & Topology Evaluation
+
+- **Topology & Stack:** `<single | monorepo | polyrepo>` — `<template(s)>` + `<key recipes>`
+- **Why It Fits:** <1–2 concise bullets tied to Phase A/B answers>
+- **Rejected Alternatives:** <what was ruled out & why>
+- **Microservices Readiness:** <module/contract boundary note; Zealakit scaffolds modular monoliths, not full microservices>
+
+### System Design Evaluation Rubric
+
+| #   | Dimension                           | Score (1–5) | Key Rationale / Evidence                                 | Risk / Follow-up |
+| --- | ----------------------------------- | :---------: | -------------------------------------------------------- | ---------------- |
+| 1   | Requirement & Domain Fit            |     X/5     | ...                                                      | ...              |
+| 2   | Data & State Modeling               |     X/5     | ...                                                      | ...              |
+| 3   | Scalability & Bottleneck Awareness  |     X/5     | ...                                                      | ...              |
+| 4   | Maintainability & Modularity        |     X/5     | ...                                                      | ...              |
+| 5   | Operational & Deployment Simplicity |     X/5     | ...                                                      | ...              |
+| 6   | Security & Reliability Baseline     |     X/5     | ...                                                      | ...              |
+|     | **Total**                           |  **XX/30**  | **Gate:** `Ready` / `Conditional Pass` / `Blocked (<=2)` |                  |
+```
+
+## 4. Anti-Overengineering & Anti-Hallucination Rules
 
 - **Ground every recommendation** in actual files, schemas, routes, and dependencies inspected in the repo. Never invent nonexistent metrics or packages.
 - **Tag assumptions explicitly:** Mark any unverified traffic/SLA/dataset estimate as `[Unverified — confirm with user]`.
@@ -58,7 +106,7 @@ When expected traffic, data volume, SLA, or operational tolerance is unclear, cl
   3. **Intentionally Rejected Alternatives & Why**
   4. **Estimated Refactor & Operational Scope**
 
-## 4. Repo Guardrails & Terse Post-Task Reporting
+## 5. Repo Guardrails & Terse Post-Task Reporting
 
 - Align multi-app splits with `zealakit create --stack ... --mode monorepo|polyrepo`.
 - Preserve `.agents/skills/project-structure/SKILL.md` and `.agents/skills/clean-architecture/SKILL.md`, and run `zealakit check --json` after structural changes.

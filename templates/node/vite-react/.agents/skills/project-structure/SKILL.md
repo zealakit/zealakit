@@ -9,9 +9,18 @@ description: >-
 
 # Project structure
 
-Opinionated layout for a multi-feature SPA. Prefer **feature modules** over dumping everything into `components/`.
+## Non-Negotiable Checklist
 
-**Naming hard rule:** all source **file and folder** names use **kebab-case** (including `.tsx`). React component **identifiers** use **PascalCase**. Never `ProductCard.tsx` — use `product-card.tsx` (or `product-card/index.tsx`) exporting `ProductCard`.
+- **Single feature root:** `src/app/features/<feature>/` only (`list.tsx`, `components/`, `hooks/`, `types/` — never sibling `src/features/` or feature-local `api.ts`/`*.api.ts`).
+- **API layer & models:** `src/lib/apis/` only (`src/lib/apis/<resource>.ts` exported via `src/lib/apis/index.ts`, endpoints in `src/lib/constants/apis/`, models in `src/lib/apis/models/<name>.model.ts` — never `src/api/` or bare `task.ts`).
+- **Types:** `src/app/features/<feature>/types/`, `src/lib/apis/models/`, or `src/general.d.ts` (never `src/types/`).
+- **Chrome, shell & routes:** `src/layouts/<name>-layout/index.tsx` (`.tsx`, never `index.ts`; put shared `sidebar`, `header`, `nav`, and `footer` chrome here, free of business logic/CRUD/APIs) + `src/app/router/` + thin `src/app/index.tsx` (`<Outlet />`/provider only); define all routes with `as const` in `src/lib/constants/routes/<area>.ts` (`CONSTANTS.ROUTES...`, never raw route strings).
+- **TypeScript & naming:** `kebab-case` file/folder names (React component identifiers `PascalCase`, e.g., `product-card.tsx` exporting `ProductCard`); `type` over `interface` (except ambient `.d.ts` merging); `as const` constants-first.
+- **Env & URLs:** active defaults in `.env` (`VITE_PUBLIC_API_URL=http://localhost:3000`), key-only `.env.example` (`KEY=`), read via `import.meta.env.VITE_*` (`src/vite-env.d.ts`) — never hardcode `http://localhost:...` or ports in `src/`.
+- **Localization / i18n:** inspect `src/lib/constants/locales/` and `src/assets/locales/<lang>/` first; render all UI copy (headings, filters, priority labels, actions, empty/error states) in `src/layouts/`, `src/app/features/`, and `src/stores/` via `useTranslation()` (`t("namespace:KEY")`) with matching keys across every supported locale — never hardcode raw UI strings in JSX or state.
+- **Self-check before finishing:** audit `src/` for forbidden folders (`api`, `types`, sibling `features`), `interface`, and raw routes, run `zealakit check` + static checks/build/tests, and hand off the run command to the user.
+
+Opinionated layout for a multi-feature SPA. Prefer **feature modules** over dumping everything into `components/`.
 
 Path alias: `@/*` → `src/*`.
 
@@ -79,6 +88,12 @@ Folders added by recipes (same **role**, library may vary):
 
 Optional later (create when needed; do not invent a dump drawer): `queries/`.
 
+### Forbidden / Misplaced Directory Rule (Non-Negotiable)
+
+- **`src/app/features/<feature>/` is the ONLY valid location for feature modules.**
+- **NEVER create a duplicate `src/features/` directory sibling to `src/app/`**, and **NEVER** invent ad-hoc top-level folders under `src/` (such as `src/pages/`, `src/api/`, `src/types/`, `src/utils/`) outside the `src/` tree above.
+- If any misplaced `src/features/` folder exists, move its feature files into `src/app/features/<feature>/`, update route imports in `src/app/router/`, and delete `src/features/` before finishing.
+
 ---
 
 ## Folder roles
@@ -97,20 +112,20 @@ Assemble the route tree. Stay thin — **no feature UI here**.
 | Unit | Role |
 | --- | --- |
 | `index.tsx` | Create the router, compose area arrays |
-| `auth.tsx` / `overview.tsx` / `feature-a.tsx` / `feature-b.tsx` | Split route tables by area |
+| `<feature>.tsx` | Split route tables by feature area |
 
 **Rules**
 
 - Lazy-load feature screen modules.
 - Register the screen as a route component field (e.g. React Router `Component`, not a JSX `element`) so `.ts`/`.tsx` both work.
-- Paths come from `CONSTANTS.ROUTES` — no magic URL strings.
+- Paths come from `CONSTANTS.ROUTES` (defined with `as const` in `src/lib/constants/routes/<area>.ts` and re-exported from `src/lib/constants/routes/index.ts`) — never write raw route strings in router configs, `navigate(...)`, or `<Link to=...>` links.
 
 ### `src/app/features/<feature>/`
 
 Own one business domain.
 
 ```
-features/<feature>/
+src/app/features/<feature>/
 ├── list.tsx                  # List screen
 ├── detail.tsx                # Detail screen
 ├── components/               # UI only this feature uses
@@ -122,6 +137,8 @@ features/<feature>/
 ```
 
 Auth-style features use one file per screen: `login.tsx`, `sign-up.tsx`, `forgot-password.tsx`.
+
+Feature modules contain only screens, `components/`, `hooks/`, `constants/`, and `types/` — never raw API client modules (`api.ts`, `apis.ts`, `*.api.ts`).
 
 | Unit | Role |
 | --- | --- |
@@ -214,9 +231,9 @@ Global stylesheets and token files. Component-scoped styles live next to the com
 
 | What | Case | Example |
 | --- | --- | --- |
-| Folders | `kebab-case` | `feature-a/`, `console-layout/` |
+| Folders | `kebab-case` | `orders/`, `console-layout/` |
 | Source files | `kebab-case` | `use-sth-in-feature.ts` |
-| Component / type identifiers | `PascalCase` | `FeatureAList`, `ConsoleLayout`, `ExampleModel` |
+| Component / type identifiers | `PascalCase` | `OrderList`, `ConsoleLayout`, `ExampleModel` |
 | Hooks / functions | `camelCase` | `useSthInFeature`; file `use-sth-in-feature.ts` |
 
 **Exceptions:** dotfiles / tooling (`package.json`, lint configs, `tsconfig.json`, bundler config), `index.html`, `main.tsx`, locale `*.json` names.
@@ -224,14 +241,14 @@ Global stylesheets and token files. Component-scoped styles live next to the com
 | Artifact | Pattern | Example |
 | --- | --- | --- |
 | Feature screens | `<intent>.tsx` at feature root | `list.tsx`, `detail.tsx`, `login.tsx` |
-| Router area | `app/router/<area>.tsx` | `feature-a.tsx`, `feature-b.tsx` |
+| Router area | `app/router/<area>.tsx` | `orders.tsx`, `auth.tsx` |
 | Component folder | `kebab-case/` + `index.tsx` | `some-comp/index.tsx` |
 | App layout | `layouts/<name>-layout/` + `index.tsx` | `layouts/entry-layout/index.tsx` |
 | API module | `kebab-case.ts` | `example.ts` |
 | Models | `<name>.model.ts` | `example.model.ts` |
 | Schemas | `<name>.schema.ts` | `example.schema.ts` |
 | Stores | `<name>.store.ts` | `auth.store.ts` |
-| Constants | grouped folders | `constants/routes/feature-a.ts` |
+| Constants | grouped folders | `constants/routes/orders.ts` |
 
 **Never:** `ProductCard.tsx`, `LoginPage.tsx`, `src/pages/`, `src/api/`, `src/utils/` as a primary root, `src/types/` as a junk drawer.
 
@@ -289,8 +306,9 @@ Form validation: a form recipe may add a skill under `.agents/skills/`.
 
 | Don’t | Do instead |
 | --- | --- |
-| `src/pages/` + `LoginPage.tsx` | `app/features/auth/login.tsx` |
-| `src/api/` / `src/utils/` as roots | `lib/apis/` / `lib/utils/` |
+| `src/pages/` + `LoginPage.tsx` | `src/app/features/auth/login.tsx` |
+| `src/features/` (sibling to `src/app/`) | `src/app/features/<feature>/` (single feature location) |
+| `src/api/` / `src/utils/` as roots | `src/lib/apis/` / `src/lib/utils/` |
 | Inline routes in a fat app entry | `app/router/` + thin `app/index.tsx` |
 | Magic URL/API strings in JSX | `CONSTANTS.ROUTES` / `CONSTANTS.APIS` |
 | Import another feature’s `components/` | Promote to `components/` or `lib/` |
@@ -304,12 +322,13 @@ Form validation: a form recipe may add a skill under `.agents/skills/`.
 
 ---
 
-## Post-Scaffold Cleanup & Anti-Monolith Rules
+## Feature Scaling, `as const` Constants & Dependency Rules
 
-- **Clean up template examples first:** When building a real app on top of this template, remove or replace placeholder example features (`feature-a`, `feature-b`, and unused demo `overview` / `auth` routes and nav items if not part of your app) instead of leaving dead example folders behind.
-- **Wire real routes in `src/app/router/`:** Register every real screen in `src/app/router/` (and update `CONSTANTS.ROUTES`). Never leave screens unrouted inside `features/<name>/components/`.
-- **Layouts stay in `src/layouts/`:** Shared navigation shells (`sidebar`, `header`, `app-layout`, `workspace-shell`) belong in `src/layouts/<name>-layout/`, **never** inside `src/app/features/<domain>/components/`.
-- **No monolithic feature dumps:** Never dump an entire multi-screen app (`sidebar`, `list-view`, `kanban-view`, `calendar-view`, `trash-view`, `workspace`) inside a single flat `features/<domain>/components/` folder. Keep screens at feature roots, shared primitives in `src/components/ui/`, and utilities imported from `@/lib/utils`.
+- **Clean blank start & single feature root:** The scaffold starts without dummy `feature-a`, `feature-b`, or `overview` modules. Create each real domain **only** under `src/app/features/<feature>/` (never `src/features/`, with sub-folders `components/`, `hooks/`, `constants/`, `types/`, `utils/` added only when needed) and wire its routes in `src/app/router/`.
+- **Constants-First (`as const`) Rule:** Define fixed option lists, statuses, and enums as `as const` arrays or objects in `src/lib/constants/` (app-wide) or `src/app/features/<feature>/constants/` (feature-specific), and derive `type` aliases from them (`export type Priority = (typeof PRIORITIES)[number]`) instead of duplicating raw string unions.
+- **Clean Naming & Scaling (~200–250 lines):** Use specific `kebab-case` filenames (`order-status.ts`, `task-filters.ts`). Ban vague `-helpers.ts` or `misc/` catch-alls. When a file exceeds ~200–250 lines or accumulates distinct responsibilities, split it into focused sub-modules.
+- **Dependency Direction:** Keep `src/lib/` and `src/lib/utils/` free of feature or UI imports, keep `src/layouts/` free of business logic, and keep features decoupled from unrelated features (import shared primitives from `@/components/ui` and utilities from `@/lib/utils`).
+- **No monolithic feature dumps:** Never dump an entire multi-screen app (`sidebar`, `list-view`, `kanban-view`, `calendar-view`, `trash-view`, `workspace`) inside a single flat `features/<domain>/components/` folder. Keep shared chrome in `src/layouts/<name>-layout/` and register real routes in `src/app/router/`.
 
 ---
 

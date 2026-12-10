@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 
 import {
@@ -134,12 +135,15 @@ export async function runStackCreate(
     return fail(ExitCode.VALIDATION, spec.errors);
   }
 
-  const packageManager =
-    parsePackageManagerOption(
-      options.pm,
-      json,
-      "Run: zealakit create <name> --stack web=next,api=hono --pm pnpm -y",
-    ) ?? detectPackageManager(process.env.npm_config_user_agent);
+  const explicitPm = parsePackageManagerOption(
+    options.pm,
+    json,
+    "Run: zealakit create <name> --stack web=next,api=hono --pm pnpm -y",
+  );
+  const detectedPm = process.env.npm_config_user_agent
+    ? detectPackageManager(process.env.npm_config_user_agent)
+    : undefined;
+  const packageManager = explicitPm ?? (detectedPm && detectedPm !== "npm" ? detectedPm : "pnpm");
 
   let plan!: StackPlan;
   try {
@@ -148,6 +152,8 @@ export async function runStackCreate(
       packageManager,
       mode,
       manifest: options.manifest !== false,
+      inPlace: options.inPlace === true,
+      turbo: options.turbo === true,
     });
   } catch (error) {
     return fail(
@@ -189,6 +195,7 @@ export async function runStackCreate(
     const overwrite = await resolveOverwritePolicy(plan.projectName, process.cwd(), {
       yes: true,
       force: options.force,
+      inPlace: options.inPlace === true,
     });
     if (!overwrite.result.valid) fail(ExitCode.VALIDATION, overwrite.result.errors);
     overwritePolicy = overwrite.policy;
@@ -229,12 +236,18 @@ export async function runStackCreate(
   if (plan.mode === "monorepo") {
     let install: "skipped" | "ok" | "failed" = "skipped";
     if (options.install) {
+      if (packageManager === "pnpm") {
+        fs.rmSync(path.join(target, "package-lock.json"), { force: true });
+      }
       const run = spawnSync(packageManager, ["install"], {
         cwd: target,
         stdio: json ? ["ignore", "pipe", "pipe"] : ["ignore", 2, 2],
         shell: process.platform === "win32",
         windowsHide: true,
       });
+      if (packageManager === "pnpm") {
+        fs.rmSync(path.join(target, "package-lock.json"), { force: true });
+      }
       install = run.status === 0 ? "ok" : "failed";
       if (install === "failed") {
         warnings.push(

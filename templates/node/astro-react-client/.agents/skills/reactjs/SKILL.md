@@ -26,4 +26,4 @@ Before writing code, inspect `package.json`, `astro.config.mjs`, and existing is
 
 - Astro rendering & hydration → [astro](../astro/SKILL.md)
 - Folder roles → [project-structure](../project-structure/SKILL.md)
-- Micro-design & boundaries → [solid](../solid/SKILL.md), [clean-architecture](../clean-architecture/SKILL.md)
+- Micro-design & boundaries → [solid](../solid/SKILL.md) and [project-structure](../project-structure/SKILL.md)

@@ -18,7 +18,7 @@ Aligns with [typescript](../typescript/SKILL.md) and [javascript](../javascript/
 
 Before writing code, inspect:
 - `package.json`, `tsconfig.json`, `nest-cli.json`, and `src/bootstrap/main.ts` for the installed NestJS version, module resolution, and test/validation tooling.
-- The existing `feature-a` vertical slice (`domain/`, `application/`, `infrastructure/`, `presentation/http/`, `bootstrap/modules/`) and any installed ORM recipe skill under `.agents/skills/`.
+- Existing `src/bootstrap/app.module.ts`, `src/presentation/http/health.controller.ts`, `src/bootstrap/modules/<feature>.module.ts` slices, and any installed ORM recipe skill under `.agents/skills/`.
 
 ## Critical rules
 

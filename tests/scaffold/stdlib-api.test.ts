@@ -23,17 +23,23 @@ describe("stdlib-api template", () => {
     assert.ok(app.exists("go.mod"));
     assert.ok(app.exists("cmd/api/main.go"));
     assert.ok(app.exists("internal/bootstrap/app.go"));
-    assert.ok(app.exists("internal/bootstrap/featurea.go"));
-    assert.ok(app.exists("internal/domain/featurea/item.go"));
-    assert.ok(app.exists("internal/application/featurea/create_item.go"));
-    assert.ok(app.exists("internal/infrastructure/persistence/featurea/memory_item_repository.go"));
-    assert.ok(app.exists("internal/presentation/http/api/v1/featurea/handler.go"));
+    assert.ok(app.exists("internal/presentation/http/handler/health.go"));
     assert.ok(app.exists("internal/presentation/http/router.go"));
     assert.ok(app.exists("AGENTS.md"));
     assert.ok(app.exists(".agents/skills/structure-ddd/SKILL.md"));
-    assert.ok(app.exists(".agents/skills/structure-ddd/references/feature-a-walkthrough.md"));
     assert.ok(app.exists(".agents/skills/go-stdlib/SKILL.md"));
     assert.ok(!app.exists("package.json"));
+
+    for (const removed of [
+      "internal/bootstrap/featurea.go",
+      "internal/domain/featurea",
+      "internal/application/featurea",
+      "internal/infrastructure/persistence/featurea",
+      "internal/presentation/http/api/v1/featurea",
+      ".agents/skills/structure-ddd/references/feature-a-walkthrough.md",
+    ]) {
+      assert.ok(!app.exists(removed), `${removed} placeholder must not exist`);
+    }
 
     for (const leaked of ["overlays", "shared", "scaffold", "pnpm-workspace.yaml"]) {
       assert.ok(!app.exists(leaked), `${leaked} must not leak`);

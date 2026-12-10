@@ -18,9 +18,30 @@ export type TargetDirectoryCheck = {
   path: string;
 };
 
+/**
+ * Resolve the destination directory for a scaffolded project or monorepo.
+ * Always creates `<baseDir>/<projectName>` unless `inPlace` is true or
+ * `path.basename(resolvedBase) === projectName`.
+ */
+export function resolveScaffoldTargetDir(
+  projectName: string,
+  baseDir: string = process.cwd(),
+  options: { inPlace?: boolean } = {},
+): string {
+  const resolvedBase = path.resolve(baseDir);
+  if (options.inPlace) return resolvedBase;
+  return path.basename(resolvedBase) === projectName
+    ? resolvedBase
+    : path.resolve(resolvedBase, projectName);
+}
+
 /** Pure inspection of the destination. Prompting for overwrite is the caller's job. */
-export function checkTargetDirectory(projectName: string, cwd: string): TargetDirectoryCheck {
-  const resolved = path.resolve(cwd, projectName);
+export function checkTargetDirectory(
+  projectName: string,
+  cwd: string,
+  options: { inPlace?: boolean } = {},
+): TargetDirectoryCheck {
+  const resolved = resolveScaffoldTargetDir(projectName, cwd, options);
   return { status: directoryHasFiles(resolved) ? "non-empty" : "empty", path: resolved };
 }
 

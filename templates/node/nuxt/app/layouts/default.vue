@@ -11,8 +11,6 @@ const { locales, locale } = useI18n();
       <nav>
         <NuxtLink :to="localePath('/')">Home</NuxtLink>
         <NuxtLink :to="localePath('/about-us')">About</NuxtLink>
-        <NuxtLink :to="localePath('/feature-a')">Feature A</NuxtLink>
-        <NuxtLink :to="localePath('/feature-b')">Feature B</NuxtLink>
         <NuxtLink :to="localePath('/auth/login')">Login</NuxtLink>
         <NuxtLink :to="localePath('/console')">Console</NuxtLink>
         <span aria-label="Language">

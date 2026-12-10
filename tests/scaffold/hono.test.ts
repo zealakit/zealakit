@@ -23,7 +23,20 @@ templateSuite("hono", {
         ".agents/skills/hono/SKILL.md",
         "AGENTS.md",
       ],
-      absent: ["src/lib/apis/example.ts"],
+      absent: [
+        "src/lib/apis/example.ts",
+        "src/bootstrap/modules/feature-a.ts",
+        "src/bootstrap/modules/feature-b.ts",
+        "src/domain/feature-a",
+        "src/domain/feature-b",
+        "src/application/feature-a",
+        "src/application/feature-b",
+        "src/infrastructure/persistence/feature-a",
+        "src/infrastructure/persistence/feature-b",
+        "src/presentation/http/api/v1/feature-a",
+        "src/presentation/http/api/v1/feature-b",
+        ".agents/skills/structure-ddd/references/feature-a-walkthrough.md",
+      ],
       deps: ["hono", "@hono/node-server"],
       noDeps: ["@nestjs/common"],
       scripts: { dev: "tsx watch src/bootstrap/main.ts" },
@@ -58,7 +71,15 @@ templateSuite("hono", {
       absent: ["src/infrastructure/persistence/drizzle/drizzle.module.ts"],
       deps: ["hono"],
       noDeps: ["better-sqlite3", "@nestjs/typeorm"],
-      contains: { "src/bootstrap/container.ts": ["// import { createDrizzleClient }"] },
+      contains: {
+        "src/bootstrap/container.ts": ["// import { createDrizzleClient }"],
+        "drizzle.config.ts": [
+          "DRIZZLE_DIALECTS",
+          "resolveDrizzleDialect",
+          "file:./data/app.db",
+          "mkdirSync",
+        ],
+      },
     },
     {
       name: "type-orm enables decorators",
@@ -83,7 +104,7 @@ templateSuite("hono", {
       contains: {
         "src/bootstrap/container.ts": ["// import { createPrismaClient }"],
         "AGENTS.md": [".agents/skills/prisma/SKILL.md"],
-        "prisma.config.ts": ["DATABASE_URL"],
+        "prisma.config.ts": ["DATABASE_URL", "file:./data/app.db", "mkdirSync"],
       },
       check(app) {
         assert.doesNotMatch(app.read("prisma/schema.prisma"), /^\s*url\s*=/m);

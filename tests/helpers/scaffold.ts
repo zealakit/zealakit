@@ -102,9 +102,17 @@ export function assertScaffoldInvariants(app: ScaffoldedApp): void {
   const template = getTemplate(app.templateId);
   assert.ok(template);
   const overlayId = getTemplateOverlayId(app.templateId);
-  const pkg = app.pkg();
-
-  assert.equal(pkg.name, path.basename(app.dir), "package.json name should be the project name");
+  const pkg = template.ecosystem === "rust" ? undefined : app.pkg();
+  if (template.ecosystem === "rust") {
+    const cargoPath = app.templateId === "rust-desktop" ? "src-tauri/Cargo.toml" : "Cargo.toml";
+    assert.match(
+      app.read(cargoPath),
+      new RegExp(`name = "${path.basename(app.dir)}"`),
+      `${cargoPath} name should be the project name`,
+    );
+  } else if (pkg) {
+    assert.equal(pkg.name, path.basename(app.dir), "package.json name should be the project name");
+  }
 
   const projectManifest = readProjectManifest(app.dir);
   assert.ok(projectManifest?.ok, "zealakit.json must exist and parse");
@@ -131,10 +139,11 @@ export function assertScaffoldInvariants(app: ScaffoldedApp): void {
     const recipe = getRecipe(recipeId);
     assert.ok(recipe);
     const npm = getNpmManifest(recipe);
-    assert.ok(npm);
-    Object.assign(expectedDeps, npm.packages, npm.overlayPackages?.[overlayId]);
-    Object.assign(expectedDevDeps, npm.devDependencies, npm.overlayDevDependencies?.[overlayId]);
-    Object.assign(expectedScripts, npm.scripts);
+    if (npm) {
+      Object.assign(expectedDeps, npm.packages, npm.overlayPackages?.[overlayId]);
+      Object.assign(expectedDevDeps, npm.devDependencies, npm.overlayDevDependencies?.[overlayId]);
+      Object.assign(expectedScripts, npm.scripts);
+    }
 
     const entry = getRecipeAgentEntry(recipeId);
     for (const file of ["AGENTS.md", "CLAUDE.md"]) {
@@ -149,13 +158,15 @@ export function assertScaffoldInvariants(app: ScaffoldedApp): void {
     }
   }
 
-  for (const [name, version] of Object.entries(expectedDeps)) {
-    assert.equal(pkg.dependencies?.[name], version, `dependency ${name}`);
-  }
-  for (const [name, version] of Object.entries(expectedDevDeps)) {
-    assert.equal(pkg.devDependencies?.[name], version, `devDependency ${name}`);
-  }
-  for (const [name, command] of Object.entries(expectedScripts)) {
-    assert.equal(pkg.scripts?.[name], command, `script ${name}`);
+  if (pkg) {
+    for (const [name, version] of Object.entries(expectedDeps)) {
+      assert.equal(pkg.dependencies?.[name], version, `dependency ${name}`);
+    }
+    for (const [name, version] of Object.entries(expectedDevDeps)) {
+      assert.equal(pkg.devDependencies?.[name], version, `devDependency ${name}`);
+    }
+    for (const [name, command] of Object.entries(expectedScripts)) {
+      assert.equal(pkg.scripts?.[name], command, `script ${name}`);
+    }
   }
 }

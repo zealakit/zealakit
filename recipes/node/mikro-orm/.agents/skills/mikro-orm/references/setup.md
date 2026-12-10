@@ -34,8 +34,8 @@ Scaffold leaves Nest `MikroOrmPersistenceModule` / Hono `createMikroOrm` **comme
 // bootstrap/app.module.ts
 imports: [
   MikroOrmPersistenceModule,
-  FeatureAModule,
-  FeatureBModule,
+  OrdersModule,
+  BillingModule,
 ],
 ```
 

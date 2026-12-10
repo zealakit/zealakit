@@ -5,7 +5,7 @@
 Decorate only infrastructure entities:
 
 ```typescript
-// infrastructure/persistence/feature-a/entities/item.orm-entity.ts
+// infrastructure/persistence/orders/entities/order.orm-entity.ts
 import { Column, Entity, PrimaryColumn } from "typeorm";
 
 @Entity({ name: "items" })
@@ -49,7 +49,7 @@ Bind in the feature module:
 ```typescript
 TypeOrmModule.forFeature([ItemOrmEntity]),
 {
-  provide: FEATURE_A_TOKENS.ITEM_REPOSITORY,
+  provide: ORDERS_TOKENS.ORDER_REPOSITORY,
   useClass: ItemRepositoryAdapter,
 },
 ```

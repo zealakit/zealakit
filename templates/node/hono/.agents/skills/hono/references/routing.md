@@ -1,6 +1,6 @@
 # Routing (Pattern-First)
 
-Inspect `src/presentation/http/api/v1/feature-a/feature-a.routes.ts` and `src/bootstrap/create-app.ts` to match the installed Hono version's exact router API.
+Inspect `src/bootstrap/create-app.ts` and `src/presentation/http/api/v1/<feature>/<feature>.routes.ts` to match the installed Hono version's exact router API.
 
 ## Do
 

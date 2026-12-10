@@ -13,6 +13,8 @@ description: >-
 
 Aligns with [go-stdlib](../go-stdlib/SKILL.md) for HTTP and tooling.
 
+**Clean blank start:** This scaffold starts without dummy `feature-a`/`featurea` modules; `GET /health` is wired in `internal/presentation/http/router.go` and verified in `router_test.go`. Place real domains under `internal/domain/<feature>/`, `internal/application/<feature>/`, `internal/infrastructure/persistence/<feature>/`, `internal/presentation/http/api/v1/<feature>/`, and `internal/bootstrap/<feature>.go`.
+
 ## Critical rules
 
 1. **Layer-first paths** — features appear under each layer they need (`internal/domain/<feature>/`, `internal/application/<feature>/`, …).
@@ -62,10 +64,15 @@ infrastructure ─────────────────────�
 - [ ] No imports from other features' infrastructure
 ```
 
+## Growth, Boundaries & Testing
+
+- **Package discipline:** Keep internals unexported, wrap errors explicitly (`fmt.Errorf("...: %w", err)`), define small consumer-side interfaces, and ban `util/` or `common/` dumping packages.
+- **Boundary contracts:** Pass typed structs and domain error values across layers—never leak `*http.Request` or raw `map[string]any` into `domain/` or `application/`.
+- **Config, tests & static verification:** Centralize env loading in `internal/infrastructure/config/`, co-locate `*_test.go` table-driven tests beside each package, and before reporting completion run `zealakit check`, `go vet ./...`, and `go test ./...`, then present the exact run command (`go run ./cmd/api`) for the user.
+
 ## Progressive disclosure
 
 - [folder-layout.md](references/folder-layout.md)
 - [layer-rules.md](references/layer-rules.md)
 - [composition-root.md](references/composition-root.md)
-- [feature-a-walkthrough.md](references/feature-a-walkthrough.md)
 - [add-endpoint.md](references/add-endpoint.md)

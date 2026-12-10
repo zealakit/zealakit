@@ -14,6 +14,7 @@ import {
   parseStackSpec,
   readProjectManifest,
   readStackManifest,
+  resolveScaffoldTargetDir,
   stackMemberDir,
 } from "@zealakit/core/internal";
 
@@ -125,10 +126,33 @@ describe("stack workspace", () => {
     assert.deepEqual(pkg.workspaces, ["apps/*", "packages/*"]);
     assert.equal(fs.existsSync(path.join(npmTarget, "pnpm-workspace.yaml")), false);
     const pnpmTarget = executeStackPlan(build("pnpm"));
-    assert.equal(
-      JSON.parse(fs.readFileSync(path.join(pnpmTarget, "package.json"), "utf-8")).workspaces,
-      undefined,
+    const pnpmPkg = JSON.parse(fs.readFileSync(path.join(pnpmTarget, "package.json"), "utf-8"));
+    assert.equal(pnpmPkg.workspaces, undefined);
+    assert.deepEqual(pnpmPkg.scripts, {
+      dev: "pnpm -r --parallel --if-present run dev",
+      build: "pnpm -r --if-present run build",
+      typecheck: "pnpm -r --if-present run typecheck",
+      lint: "pnpm -r --if-present run lint",
+      test: "pnpm -r --if-present run test",
+    });
+    assert.equal(pkg.scripts.typecheck, "npm run typecheck --workspaces --if-present");
+    assert.equal(pkg.scripts.dev, "npm run dev --workspaces --if-present");
+
+    const rootAgents = fs.readFileSync(path.join(pnpmTarget, "AGENTS.md"), "utf-8");
+    assert.match(rootAgents, /Nearest-Scope `\.agent` \/ `\.agents` Priority/);
+    assert.match(rootAgents, /pnpm dev/);
+    const rootReadme = fs.readFileSync(path.join(pnpmTarget, "README.md"), "utf-8");
+    assert.match(rootReadme, /`dev`, `build`, `typecheck`, `lint`, `test`/);
+
+    const nestSpec = parseStackSpec("web=vite-react,api=nest", []);
+    assert.ok(nestSpec.ok);
+    const nestTarget = executeStackPlan(
+      buildStackPlan("shop-nest", nestSpec.members, { cwd: tmp(), packageManager: "pnpm" }),
     );
+    const nestAppPkg = JSON.parse(
+      fs.readFileSync(path.join(nestTarget, "apps/api/package.json"), "utf-8"),
+    );
+    assert.ok(typeof nestAppPkg.scripts?.dev === "string" && nestAppPkg.scripts.dev.length > 0);
   });
 });
 
@@ -171,6 +195,241 @@ describe("zealakit create --stack (CLI)", () => {
 
     const outdated = JSON.parse(run(["outdated", "--json", "--cwd", root], cwd).stdout);
     assert.equal(outdated.ok, true);
+  });
+
+  it("creates monorepo inside a dedicated <project-name>/ folder defaulting to pnpm without package-lock.json", () => {
+    const cwd = tmp();
+    const created = run(
+      [
+        "create",
+        "team-todo-workspace",
+        "--stack",
+        "web=vite-react,api=hono",
+        "-w",
+        "web:oxc,api:oxc",
+        "-y",
+        "--json",
+      ],
+      cwd,
+    );
+    assert.equal(created.status, 0, created.stderr);
+    const payload = JSON.parse(created.stdout) as {
+      ok: boolean;
+      outputDirectory: string;
+      packageManager: string;
+    };
+    assert.equal(payload.ok, true);
+    assert.equal(payload.packageManager, "pnpm");
+    const projectDir = path.join(cwd, "team-todo-workspace");
+    assert.equal(fs.realpathSync(payload.outputDirectory), fs.realpathSync(projectDir));
+
+    // Dedicated directory contains monorepo files; outer cwd stays unpolluted.
+    assert.ok(fs.existsSync(path.join(projectDir, "pnpm-workspace.yaml")));
+    assert.ok(fs.existsSync(path.join(projectDir, "zealakit.json")));
+    const rootManifestJson = JSON.parse(
+      fs.readFileSync(path.join(projectDir, "zealakit.json"), "utf-8"),
+    ) as { $schema?: string; kitVersion: string };
+    // No node_modules/zealakit in fresh tmp dir -> version-pinned $schema matching kitVersion.
+    assert.equal(
+      rootManifestJson.$schema,
+      `https://unpkg.com/zealakit@${rootManifestJson.kitVersion}/schema/zealakit-stack.schema.json`,
+    );
+    const webManifestJson = JSON.parse(
+      fs.readFileSync(path.join(projectDir, "apps/web/zealakit.json"), "utf-8"),
+    ) as { $schema?: string; kitVersion: string };
+    assert.equal(
+      webManifestJson.$schema,
+      `https://unpkg.com/zealakit@${webManifestJson.kitVersion}/schema/zealakit.schema.json`,
+    );
+    assert.ok(fs.existsSync(path.join(projectDir, "apps/web/package.json")));
+    assert.ok(fs.existsSync(path.join(projectDir, "apps/api/package.json")));
+    assert.equal(
+      fs.existsSync(path.join(projectDir, "apps/web/.agents/skills/clean-architecture")),
+      false,
+    );
+    assert.ok(
+      fs.existsSync(path.join(projectDir, "apps/api/.agents/skills/clean-architecture/SKILL.md")),
+    );
+    assert.ok(fs.existsSync(path.join(projectDir, "packages/contracts/src/index.ts")));
+    assert.equal(fs.existsSync(path.join(projectDir, "package-lock.json")), false);
+    assert.equal(fs.existsSync(path.join(projectDir, "turbo.json")), false);
+
+    const rootAgentsMd = fs.readFileSync(path.join(projectDir, "AGENTS.md"), "utf-8");
+    assert.match(rootAgentsMd, /Per-Workspace Skill Discovery/);
+    assert.match(rootAgentsMd, /apps\/web.*apps\/api/);
+    assert.match(rootAgentsMd, /Split boundary:/);
+
+    assert.equal(fs.existsSync(path.join(cwd, "apps")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "packages")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "package.json")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "pnpm-workspace.yaml")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "zealakit.json")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "package-lock.json")), false);
+  });
+
+  it("resolves <projectName>/ from a non-empty sandbox root and requires --in-place + --force to target cwd directly", () => {
+    const sandbox = tmp();
+    fs.writeFileSync(path.join(sandbox, "existing-file.txt"), "keep me\n");
+
+    assert.equal(
+      resolveScaffoldTargetDir("team-todo-app", sandbox),
+      path.join(sandbox, "team-todo-app"),
+    );
+    assert.equal(
+      resolveScaffoldTargetDir("team-todo-app", path.join(sandbox, "team-todo-app")),
+      path.join(sandbox, "team-todo-app"),
+    );
+    assert.equal(
+      resolveScaffoldTargetDir("team-todo-app", sandbox, { inPlace: true }),
+      path.resolve(sandbox),
+    );
+
+    // Non-empty sandbox root does NOT block creating <sandbox>/team-todo-app/.
+    const created = run(
+      ["create", "team-todo-app", "--stack", "web=vite-react,api=hono", "-y", "--json"],
+      sandbox,
+    );
+    assert.equal(created.status, 0, created.stderr);
+    const projectDir = path.join(sandbox, "team-todo-app");
+    assert.ok(fs.existsSync(path.join(projectDir, "apps/web/package.json")));
+    assert.ok(fs.existsSync(path.join(projectDir, "apps/api/package.json")));
+    assert.ok(fs.existsSync(path.join(projectDir, "packages/contracts/src/index.ts")));
+    assert.ok(fs.existsSync(path.join(projectDir, "pnpm-workspace.yaml")));
+    assert.ok(fs.existsSync(path.join(projectDir, "zealakit.json")));
+    assert.equal(fs.existsSync(path.join(sandbox, "apps")), false);
+    assert.equal(fs.existsSync(path.join(sandbox, "packages")), false);
+    assert.equal(fs.existsSync(path.join(sandbox, "pnpm-workspace.yaml")), false);
+
+    // Explicit --in-place or --here on a non-empty directory refuses without --force.
+    const refusedInPlace = run(
+      [
+        "create",
+        "team-todo-app",
+        "--stack",
+        "web=vite-react,api=hono",
+        "--in-place",
+        "-y",
+        "--json",
+      ],
+      sandbox,
+    );
+    assert.notEqual(refusedInPlace.status, 0);
+
+    const refusedHere = run(
+      ["create", "team-todo-app", "--stack", "web=vite-react,api=hono", "--here", "-y", "--json"],
+      sandbox,
+    );
+    assert.notEqual(refusedHere.status, 0);
+
+    // Running inside an already-named non-empty <sandbox>/team-todo-app/ also refuses without --force.
+    const refusedNamedDir = run(
+      ["create", "team-todo-app", "--stack", "web=vite-react,api=hono", "-y", "--json"],
+      projectDir,
+    );
+    assert.notEqual(refusedNamedDir.status, 0);
+  });
+
+  it("supports opt-in --turbo monorepo preset while rejecting --turbo outside monorepo mode", () => {
+    const cwd = tmp();
+    const created = run(
+      [
+        "create",
+        "turbo-workspace",
+        "--stack",
+        "web=vite-react,api=hono",
+        "--turbo",
+        "-y",
+        "--json",
+      ],
+      cwd,
+    );
+    assert.equal(created.status, 0, created.stderr);
+    const projectDir = path.join(cwd, "turbo-workspace");
+    assert.ok(fs.existsSync(path.join(projectDir, "pnpm-workspace.yaml")));
+    assert.ok(fs.existsSync(path.join(projectDir, "turbo.json")));
+
+    const turboJson = JSON.parse(fs.readFileSync(path.join(projectDir, "turbo.json"), "utf-8")) as {
+      tasks: Record<string, { dependsOn?: string[]; cache?: boolean; persistent?: boolean }>;
+    };
+    assert.deepEqual(turboJson.tasks.build?.dependsOn, ["^build"]);
+    assert.deepEqual(turboJson.tasks.typecheck?.dependsOn, ["^build"]);
+    assert.deepEqual(turboJson.tasks.test?.dependsOn, ["^build"]);
+    assert.equal(turboJson.tasks.dev?.cache, false);
+    assert.equal(turboJson.tasks.dev?.persistent, true);
+
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(projectDir, "package.json"), "utf-8")) as {
+      packageManager?: string;
+      scripts?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    assert.match(rootPkg.packageManager ?? "", /^pnpm@/);
+    assert.equal(rootPkg.scripts?.dev, "turbo run dev");
+    assert.equal(rootPkg.scripts?.build, "turbo run build");
+    assert.equal(rootPkg.scripts?.typecheck, "turbo run typecheck");
+    assert.equal(rootPkg.scripts?.lint, "turbo run lint");
+    assert.equal(rootPkg.scripts?.test, "turbo run test");
+    assert.ok(rootPkg.devDependencies?.turbo);
+
+    const gitignore = fs.readFileSync(path.join(projectDir, ".gitignore"), "utf-8");
+    assert.match(gitignore, /^\.turbo$/m);
+
+    assert.equal(
+      fs.existsSync(path.join(projectDir, "apps/web/.agents/skills/clean-architecture")),
+      false,
+    );
+    assert.ok(
+      fs.existsSync(path.join(projectDir, "apps/api/.agents/skills/clean-architecture/SKILL.md")),
+    );
+
+    // --turbo without --stack fails
+    assert.notEqual(run(["create", "single-app", "--turbo", "-y"], cwd).status, 0);
+    // --turbo with --mode polyrepo fails
+    assert.notEqual(
+      run(
+        [
+          "create",
+          "poly-turbo",
+          "--stack",
+          "web=vite-react,api=hono",
+          "--mode",
+          "polyrepo",
+          "--turbo",
+          "-y",
+        ],
+        cwd,
+      ).status,
+      0,
+    );
+  });
+
+  it("defaults single-project and polyrepo create to pnpm without emitting package-lock.json", () => {
+    const cwd = tmp();
+    const single = run(["create", "single-pnpm", "-t", "vite-react", "-y", "--json"], cwd);
+    assert.equal(single.status, 0, single.stderr);
+    const singlePayload = JSON.parse(single.stdout) as {
+      nextSteps: string[];
+    };
+    assert.ok(singlePayload.nextSteps.includes("pnpm install"));
+    assert.ok(singlePayload.nextSteps.includes("pnpm dev"));
+    assert.equal(fs.existsSync(path.join(cwd, "single-pnpm/package-lock.json")), false);
+
+    const poly = run(
+      [
+        "create",
+        "poly-pnpm",
+        "--stack",
+        "web=vite-react,api=hono",
+        "--mode",
+        "polyrepo",
+        "-y",
+        "--json",
+      ],
+      cwd,
+    );
+    assert.equal(poly.status, 0, poly.stderr);
+    const polyPayload = JSON.parse(poly.stdout) as { packageManager: string };
+    assert.equal(polyPayload.packageManager, "pnpm");
+    assert.equal(fs.existsSync(path.join(cwd, "poly-pnpm-web/package-lock.json")), false);
   });
 
   it("previews with --dry-run and needs -y otherwise", () => {

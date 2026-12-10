@@ -1,13 +1,18 @@
 import "../register.js";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it } from "node:test";
 
 import {
   BUILTIN_EXTERNAL_TOOLS,
   createExternalToolCatalog,
   getExternalTool,
+  getProgressiveSkill,
   listExternalTools,
+  listProgressiveSkills,
   recommendLighthouse,
+  resolveBundledProgressiveSkillDir,
 } from "../../packages/core/src/lighthouse/index.js";
 
 describe("Lighthouse external tools catalog", () => {
@@ -83,5 +88,24 @@ describe("Lighthouse external tools catalog", () => {
     ]);
     assert.equal(custom.get("custom-tool")?.name, "Custom Tool");
     assert.equal(getExternalTool("custom-tool"), undefined);
+  });
+
+  it("registers progressive skills at 1.1.0 with rubric metadata and bundled files on disk", () => {
+    const skills = listProgressiveSkills();
+    assert.deepEqual(
+      skills.map((s) => s.id),
+      ["design-patterns", "system-design", "grill-me"],
+    );
+    for (const skill of skills) {
+      assert.equal(skill.version, "1.1.0");
+      const dir = resolveBundledProgressiveSkillDir(skill);
+      assert.ok(fs.existsSync(path.join(dir, "SKILL.md")));
+      assert.ok(fs.existsSync(path.join(dir, "reference.md")));
+    }
+    const sd = getProgressiveSkill("system-design");
+    assert.ok(sd);
+    assert.ok(sd.tags.includes("rubric"));
+    assert.ok(sd.tags.includes("evaluation"));
+    assert.ok(sd.summary.includes("rubric"));
   });
 });

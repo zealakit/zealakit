@@ -8,7 +8,7 @@ This project uses Cursor skills and rules for **where files go** and **how to wr
 - **Astro:** [.agents/skills/astro/SKILL.md](.agents/skills/astro/SKILL.md) — Astro-first architecture, hydration, server-first data
 - **UI:** [.agents/skills/reactjs/SKILL.md](.agents/skills/reactjs/SKILL.md) — React island patterns
 - **SOLID:** [.agents/skills/solid/SKILL.md](.agents/skills/solid/SKILL.md) — pragmatic module, hook, and component design
-- **Clean Architecture:** [.agents/skills/clean-architecture/SKILL.md](.agents/skills/clean-architecture/SKILL.md) — layer boundaries and Dependency Rule (preserving existing layout)
+- **Clean Architecture (backend/server lane only):** [.agents/skills/clean-architecture/SKILL.md](.agents/skills/clean-architecture/SKILL.md) — API routes, Actions, and server/DB boundaries (frontend UI follows `project-structure`)
 - **Rules:** [.agents/rules/](.agents/rules/)
 
 Path alias: `@/*` → `src/*`. Server surfaces: `src/middleware.ts`, `src/actions/`, `src/pages/api/` (keep thin; delegate business logic and persistence to `src/lib/`).

@@ -1,19 +1,11 @@
-type TauriWindow = {
-  __TAURI_INTERNALS__?: {
-    invoke?: <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
-  };
-};
+import { invoke } from "@tauri-apps/api/core";
 
 export function isDesktopRuntime(): boolean {
-  return typeof window !== "undefined" && Boolean((window as unknown as TauriWindow).__TAURI_INTERNALS__?.invoke);
+  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
 export async function greetWorkspace(workspaceName: string): Promise<string> {
-  const invoke =
-    typeof window !== "undefined"
-      ? (window as unknown as TauriWindow).__TAURI_INTERNALS__?.invoke
-      : undefined;
-  if (invoke) {
+  if (isDesktopRuntime()) {
     return invoke<string>("greet_workspace_command", { workspaceName });
   }
   return `${workspaceName.trim() || "Workspace"}: browser fallback`;

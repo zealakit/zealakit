@@ -4,8 +4,7 @@ description: >-
   Hexagonal / Clean Architecture layout for this Hono repo: domain,
   application, presentation, infrastructure, shared, bootstrap. Use when
   scaffolding features, placing files under src/, wiring composition-root
-  ports/adapters, reviewing layer boundaries, or when the user mentions DDD,
-  hexagonal, clean architecture, feature-a/feature-b, or repository adapters.
+  ports/adapters, or reviewing layer boundaries.
 ---
 
 # Structure DDD (Hexagonal)
@@ -14,14 +13,14 @@ description: >-
 
 Aligns with [hono](../hono/SKILL.md) for HTTP wiring, [typescript](../typescript/SKILL.md) / [javascript](../javascript/SKILL.md) for language rules.
 
-Canonical example in the codebase: `feature-a` (Create Item flow).
+**Clean blank start:** This scaffold starts without dummy `feature-a` or `feature-b` modules; `GET /health` is wired in `src/bootstrap/create-app.ts` and verified in `test/app.e2e-spec.ts`. Create each real domain under `domain/<feature>/`, `application/<feature>/`, `infrastructure/persistence/<feature>/`, `presentation/http/api/v1/<feature>/`, and `bootstrap/modules/<feature>.ts`.
 
 ## Critical rules
 
 1. **Layer-first paths** — every feature appears under each layer it needs (`domain/<feature>/`, `application/<feature>/`, …).
 2. **Dependency direction** — `presentation → application → domain ← infrastructure`. Domain has **zero** Hono/ORM/HTTP imports.
 3. **Features do not import each other** — cross-feature work goes through application ports or domain events, never direct adapter/handler imports.
-4. **kebab-case files & folders** — e.g. `create-item.command.ts`, `item.repository.adapter.ts`, `feature-a.ts`.
+4. **kebab-case files & folders** — e.g. `create-order.command.ts`, `order.repository.adapter.ts`, `orders.ts`.
 5. **Ports vs adapters** — repository **ports** live in `domain/.../repositories/` (+ application `ports/output/` re-export). **Adapters** live only in `infrastructure/`.
 6. **ORM-agnostic adapter names** — prefer `*.repository.adapter.ts` / `ItemRepositoryAdapter`, not `typeorm-*` / `mikro-*`.
 7. **Port tokens in application** — `application/<feature>/tokens/<feature>.tokens.ts` with `Symbol.for(...)` for documentation; wire concrete adapters in `bootstrap/modules/<feature>.ts`.
@@ -71,7 +70,7 @@ Feature scaffold:
 - [ ] No imports from other features' infrastructure or handlers
 ```
 
-Minimal create-flow files (mirror `feature-a`):
+Minimal create-flow files for a new domain `<feature>`:
 
 1. VO + Aggregate (+ optional domain event)
 2. `repositories/<thing>.repository.ts` (port)
@@ -86,18 +85,18 @@ Minimal create-flow files (mirror `feature-a`):
 
 | Kind | Pattern | Example |
 | --- | --- | --- |
-| Feature folder | kebab-case | `feature-a` |
-| Aggregate | `<name>.aggregate.ts` | `item.aggregate.ts` |
-| Value object | `<name>.vo.ts` | `item-id.vo.ts` |
-| Domain event | `<past-tense>.event.ts` | `item-created.event.ts` |
-| Repository port | `<name>.repository.ts` | `item.repository.ts` |
-| App output port | `ports/output/<name>.repository.port.ts` | `item.repository.port.ts` |
+| Feature folder | kebab-case | `orders` |
+| Aggregate | `<name>.aggregate.ts` | `order.aggregate.ts` |
+| Value object | `<name>.vo.ts` | `order-id.vo.ts` |
+| Domain event | `<past-tense>.event.ts` | `order-created.event.ts` |
+| Repository port | `<name>.repository.ts` | `order.repository.ts` |
+| App output port | `ports/output/<name>.repository.port.ts` | `order.repository.port.ts` |
 | Command / handler | `create-<name>.command.ts` / `create-<name>.handler.ts` | |
 | HTTP DTO | `<action>.request.dto.ts` / `<name>.response.dto.ts` | |
 | Persistence model | `<name>.orm-entity.ts` | ORM-neutral “row” model |
-| Repository adapter | `<name>.repository.adapter.ts` | `ItemRepositoryAdapter` |
-| Feature factory | `bootstrap/modules/<feature>.ts` | `createFeatureA` |
-| Port token map | `FEATURE_X_TOKENS` | `FEATURE_A_TOKENS.ITEM_REPOSITORY` |
+| Repository adapter | `<name>.repository.adapter.ts` | `OrderRepositoryAdapter` |
+| Feature factory | `bootstrap/modules/<feature>.ts` | `createOrdersModule` |
+| Port token map | `<FEATURE>_TOKENS` | `ORDERS_TOKENS.ORDER_REPOSITORY` |
 
 ## Anti-patterns
 
@@ -106,7 +105,15 @@ Minimal create-flow files (mirror `feature-a`):
 - Naming adapters after a vendor (`typeorm-item.repository.ts`) when the port is ORM-agnostic
 - Putting composition factories under `domain/` or `application/`
 - Shared kernel that grows into a junk drawer of use-cases
-- Feature B importing Feature A’s `ItemRepositoryAdapter` or handler class
+- One feature importing another feature’s `RepositoryAdapter` or handler class directly
+- Disconnected raw string-literal unions instead of `as const` constants (`export type Priority = (typeof PRIORITIES)[number]`)
+- Passing unvalidated `process.env.*` strings into config APIs expecting literal unions (narrow against `as const` tuples first)
+- Vague `-helpers.ts`, `misc/`, or dumping-ground `utils/` files, or single files growing past ~200–250 lines without splitting into focused sub-modules
+
+## Config, Tests & Static Verification
+
+- Centralize env/config parsing in `bootstrap/` / `shared/` and mirror `src/` modules under `test/` (unit + `*.e2e-spec.ts`).
+- Before reporting completion, run `zealakit check`, `oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, and unit tests, then present the exact start command (`pnpm dev`) for the user.
 
 ## Progressive disclosure
 
@@ -115,7 +122,6 @@ Minimal create-flow files (mirror `feature-a`):
 | Full folder tree + file placement | [folder-layout.md](references/folder-layout.md) |
 | Per-layer allow/deny imports | [layer-rules.md](references/layer-rules.md) |
 | Composition root & port wiring | [composition-root.md](references/composition-root.md) |
-| End-to-end feature-a walkthrough | [feature-a-walkthrough.md](references/feature-a-walkthrough.md) |
 
 ## When reviewing PRs
 

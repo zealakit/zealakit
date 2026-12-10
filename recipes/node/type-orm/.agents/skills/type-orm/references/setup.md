@@ -36,8 +36,8 @@ Scaffold leaves Nest `TypeormPersistenceModule` / Hono `createTypeOrmDataSource`
 // bootstrap/app.module.ts
 imports: [
   TypeormPersistenceModule,
-  FeatureAModule,
-  FeatureBModule,
+  OrdersModule,
+  BillingModule,
 ],
 ```
 

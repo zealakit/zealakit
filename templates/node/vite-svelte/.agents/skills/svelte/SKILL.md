@@ -36,4 +36,4 @@ Before writing code, inspect:
 
 - Folder roles & placement → [project-structure](../project-structure/SKILL.md)
 - Micro-design → [solid](../solid/SKILL.md)
-- Layer boundaries → [clean-architecture](../clean-architecture/SKILL.md)
+- Layer boundaries → [project-structure](../project-structure/SKILL.md)

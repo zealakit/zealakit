@@ -14,7 +14,7 @@ Hono is the **HTTP transport layer** at the edge of this DDD backend. Keep busin
 
 Before writing code, inspect:
 - `package.json`, `tsconfig.json`, and `src/bootstrap/create-app.ts` / `src/bootstrap/container.ts` for the installed Hono version, runtime adapter, module resolution, and test runner.
-- The existing `feature-a` vertical slice (`domain/`, `application/`, `infrastructure/`, `presentation/http/`, `bootstrap/modules/`) to match the project's live wiring and conventions.
+- Existing `src/bootstrap/create-app.ts` (`/health`) and `src/bootstrap/modules/<feature>.ts` vertical slices to match the project's live wiring and conventions.
 
 ## Critical rules
 

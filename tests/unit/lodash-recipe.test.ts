@@ -103,11 +103,13 @@ describe("lodash recipe (opt-in common.ts wrapper + utils/index.ts barrel enforc
     );
 
     // Comment mentioning from "lodash" must NOT trigger a false positive
-    const featureFile = path.join(reactDir, "src/app/features/feature-a/list.tsx");
-    const originalFeature = fs.readFileSync(featureFile, "utf-8");
+    const featureDir = path.join(reactDir, "src/app/features/orders");
+    fs.mkdirSync(featureDir, { recursive: true });
+    const featureFile = path.join(featureDir, "list.tsx");
+    const baseBody = "export default function OrderList() { return null; }\n";
     fs.writeFileSync(
       featureFile,
-      `// migrated from "lodash" to "@/lib/utils"\nimport { debounceFn } from "@/lib/utils";\n${originalFeature}`,
+      `// migrated from "lodash" to "@/lib/utils"\nimport { debounceFn } from "@/lib/utils";\n${baseBody}`,
       "utf-8",
     );
     assert.equal(checkProjectStructure(reactDir).summary.errors, 0);
@@ -115,7 +117,7 @@ describe("lodash recipe (opt-in common.ts wrapper + utils/index.ts barrel enforc
     // Direct child import (@/lib/utils/common) is flagged by no-direct-utils-child-import
     fs.writeFileSync(
       featureFile,
-      `import { debounceFn } from "@/lib/utils/common";\n${originalFeature}`,
+      `import { debounceFn } from "@/lib/utils/common";\n${baseBody}`,
       "utf-8",
     );
     const childFailed = checkProjectStructure(reactDir);
@@ -124,12 +126,12 @@ describe("lodash recipe (opt-in common.ts wrapper + utils/index.ts barrel enforc
       (d) => d.rule === "no-direct-utils-child-import",
     );
     assert.ok(childViolation, "expected no-direct-utils-child-import diagnostic");
-    assert.equal(childViolation.path, "src/app/features/feature-a/list.tsx");
+    assert.equal(childViolation.path, "src/app/features/orders/list.tsx");
 
     // Direct lodash import (including dynamic import("lodash/debounce")) is flagged
     fs.writeFileSync(
       featureFile,
-      `const load = () => import("lodash/debounce");\n${originalFeature}`,
+      `const load = () => import("lodash/debounce");\n${baseBody}`,
       "utf-8",
     );
     const lodashFailed = checkProjectStructure(reactDir);
@@ -139,7 +141,7 @@ describe("lodash recipe (opt-in common.ts wrapper + utils/index.ts barrel enforc
     );
     assert.ok(lodashViolation, "expected no-direct-lodash-import diagnostic");
     assert.equal(lodashViolation.code, "LAYOUT_RULE_VIOLATION");
-    assert.equal(lodashViolation.path, "src/app/features/feature-a/list.tsx");
+    assert.equal(lodashViolation.path, "src/app/features/orders/list.tsx");
   });
 
   it("places common.ts in src/shared/utils/common.ts with utils/index.ts barrel on BE (hono & nest) and enforces rules", async () => {

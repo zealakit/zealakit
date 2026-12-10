@@ -24,6 +24,7 @@ Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
 5. **Do not commit a default dialect** — leave `schema.ts` / `drizzle.client.ts` as stubs until the DB is chosen.
 6. **ORM-agnostic adapter names** — `item.repository.adapter.ts`, not `drizzle-item.repository.ts`.
 7. **Prefer explicit SQL/joins** — Drizzle does not lazy-load relations; N+1 is usually “loop of queries you wrote”.
+8. **Narrow `DB_DIALECT` via `as const` tuple** — validate `process.env.DB_DIALECT` against `DRIZZLE_DIALECTS` (`as const`) rather than passing a raw `string` or `as any` into `defineConfig({ dialect })`.
 
 ## Progressive disclosure
 

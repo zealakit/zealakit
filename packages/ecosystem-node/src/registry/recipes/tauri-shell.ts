@@ -113,7 +113,9 @@ export default defineRecipe({
   default: false,
   exclusive: false,
   supportedScopes: ["client", "hybrid"],
-  packages: {},
+  packages: {
+    "@tauri-apps/api": "^2.2.0",
+  },
   devDependencies: {
     "@tauri-apps/cli": "^2.2.0",
   },
@@ -126,6 +128,7 @@ export default defineRecipe({
     const devUrl = devUrlForTemplate(context.config.templateId);
     const frontendDist = frontendDistForTemplate(context.config.templateId);
     const crateName = sanitizeCrateName(context.config.projectName);
+    const libName = `${crateName.replace(/-/g, "_")}_desktop_lib`;
 
     writeStagedFile(
       targetDir,
@@ -135,10 +138,45 @@ name = "${crateName}-desktop"
 version = "0.1.0"
 edition = "2021"
 
+[lib]
+name = "${libName}"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
 
 [dev-dependencies]
 `,
+    );
+
+    writeStagedFile(
+      targetDir,
+      "src-tauri/build.rs",
+      `fn main() {
+    tauri_build::build();
+}
+`,
+    );
+
+    writeStagedFile(
+      targetDir,
+      "src-tauri/capabilities/default.json",
+      `${JSON.stringify(
+        {
+          $schema: "../gen/schemas/desktop-schema.json",
+          identifier: "default",
+          description: "Capability for the main window",
+          windows: ["main"],
+          permissions: ["core:default"],
+        },
+        null,
+        2,
+      )}\n`,
     );
 
     writeStagedFile(
@@ -156,7 +194,8 @@ edition = "2021"
             frontendDist,
           },
           app: {
-            windows: [{ title: crateName, width: 1024, height: 720 }],
+            windows: [{ label: "main", title: crateName, width: 1024, height: 720 }],
+            security: { csp: null },
           },
         },
         null,
@@ -203,9 +242,14 @@ impl SystemPort for NativeSystemAdapter {
       `use crate::adapters::NativeSystemAdapter;
 use crate::core::{desktop_status, DesktopError};
 
-pub fn status_command() -> Result<String, DesktopError> {
+pub fn status_command_core() -> Result<String, DesktopError> {
     let adapter = NativeSystemAdapter;
     desktop_status(&adapter)
+}
+
+#[tauri::command]
+pub fn status_command() -> Result<String, String> {
+    status_command_core().map_err(|err| format!("{err:?}"))
 }
 `,
     );
@@ -217,13 +261,21 @@ pub fn status_command() -> Result<String, DesktopError> {
 pub mod commands;
 pub mod core;
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![commands::status_command])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+
 #[cfg(test)]
 mod tests {
-    use crate::commands::status_command;
+    use crate::commands::status_command_core;
 
     #[test]
     fn shell_core_runs_without_webview() {
-        assert_eq!(status_command().unwrap(), "tauri shell ready");
+        assert_eq!(status_command_core().unwrap(), "tauri shell ready");
     }
 }
 `,
@@ -232,15 +284,26 @@ mod tests {
     writeStagedFile(
       targetDir,
       "src-tauri/src/main.rs",
-      `fn main() {
-    if let Ok(msg) = ${crateName.replace(/-/g, "_")}_desktop::commands::status_command() {
-        println!("{msg}");
-    }
+      `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+fn main() {
+    ${libName}::run();
 }
 `,
     );
 
-    writeStagedFile(targetDir, "src/lib/desktop-bridge.ts", desktopBridgeSource());
+    writeStagedFile(
+      targetDir,
+      "src-tauri/icons/icon.png",
+      Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAL0lEQVR4nO3OMQ0AAAgDsMlYgn+dIIOnR/+mnf0UAQEBAQEBAQEBAQEBAQGB78ABj4EoTIakqHAAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    );
+
+    const bridgePath =
+      context.config.templateId === "nuxt" ? "app/lib/desktop-bridge.ts" : "src/lib/desktop-bridge.ts";
+    writeStagedFile(targetDir, bridgePath, desktopBridgeSource());
     writeStagedFile(targetDir, ".agents/skills/desktop-structure/SKILL.md", desktopSkillSource());
   },
 });

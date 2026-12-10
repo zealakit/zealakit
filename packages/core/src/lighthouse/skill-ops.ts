@@ -24,6 +24,22 @@ import type {
 const MARKER_FILE = ".zealakit-skill.json";
 const DEFAULT_SKILL_FILE = "SKILL.md";
 
+export type CompanionHarnessPlugin = {
+  id: string;
+  kind: "skill" | "tool";
+  locations: string[];
+};
+
+const COMPANION_SKILL_IDS = ["design-patterns", "system-design", "grill-me"] as const;
+const COMPANION_TOOL_IDS = [
+  "caveman",
+  "open-code-review",
+  "graphify",
+  "token-economizer",
+  "claude-bughunter",
+  "dify",
+] as const;
+
 function sha256(content: string): string {
   return crypto.createHash("sha256").update(content, "utf-8").digest("hex");
 }
@@ -109,6 +125,44 @@ function listBundledSkillFiles(sourceDir: string): string[] {
     .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
     .map((entry) => entry.name)
     .sort();
+}
+
+export function inspectCompanionHarness(
+  projectDir: string,
+  homeDir: string = process.env.HOME ?? "",
+): CompanionHarnessPlugin[] {
+  const root = path.resolve(projectDir);
+  const searchBases = new Set<string>([
+    path.join(root, ".agents/skills"),
+    path.join(root, ".cursor/skills"),
+    path.join(root, ".claude/skills"),
+  ]);
+  if (homeDir) {
+    const resolvedHome = path.resolve(homeDir);
+    searchBases.add(path.join(resolvedHome, ".agents/skills"));
+    searchBases.add(path.join(resolvedHome, ".cursor/skills"));
+    searchBases.add(path.join(resolvedHome, ".claude/skills"));
+    searchBases.add(path.join(resolvedHome, ".claude/plugins"));
+  }
+
+  const found: CompanionHarnessPlugin[] = [];
+  const checkIds = (ids: readonly string[], kind: "skill" | "tool"): void => {
+    for (const id of ids) {
+      const locations = new Set<string>();
+      for (const base of searchBases) {
+        const candidate = path.join(base, id);
+        if (fs.existsSync(candidate)) {
+          locations.add(candidate);
+        }
+      }
+      if (locations.size > 0) {
+        found.push({ id, kind, locations: [...locations] });
+      }
+    }
+  };
+  checkIds(COMPANION_SKILL_IDS, "skill");
+  checkIds(COMPANION_TOOL_IDS, "tool");
+  return found;
 }
 
 export function inspectInstalledSkills(

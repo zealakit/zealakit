@@ -3,15 +3,15 @@
 ## Port tokens (application)
 
 ```typescript
-// application/feature-a/tokens/feature-a.tokens.ts
-export const FEATURE_A_TOKENS = {
-  ITEM_REPOSITORY: Symbol.for("feature-a.ItemRepository"),
+// application/<feature>/tokens/<feature>.tokens.ts
+export const ORDERS_TOKENS = {
+  ORDER_REPOSITORY: Symbol.for("orders.OrderRepository"),
 } as const;
 ```
 
 Rules:
 
-- One token map per feature (`FEATURE_<X>_TOKENS`).
+- One token map per feature (`<FEATURE>_TOKENS`).
 - Use `Symbol.for("feature.PortName")` for stable documentation keys.
 - Never import adapter classes in the tokens file.
 - Hono does not inject by token — tokens document the port; factories pass concrete deps.
@@ -29,11 +29,11 @@ Type the parameter as the **port** (`ItemRepositoryPort` / `ItemRepository`), no
 ## Binding (bootstrap)
 
 ```typescript
-// bootstrap/modules/feature-a.ts
-export function createFeatureA() {
-  const itemRepository = new ItemRepositoryAdapter();
-  const createItemHandler = new CreateItemHandler(itemRepository);
-  return { createItemHandler };
+// bootstrap/modules/orders.ts
+export function createOrdersModule() {
+  const orderRepository = new OrderRepositoryAdapter();
+  const createOrderHandler = new CreateOrderHandler(orderRepository);
+  return { createOrderHandler };
 }
 ```
 
@@ -45,13 +45,12 @@ Only `bootstrap/modules/*` (and `container.ts` / `create-app.ts`) should know bo
 // bootstrap/container.ts
 export function createContainer(): AppContainer {
   return {
-    featureA: createFeatureA(),
-    featureB: createFeatureB(),
+    orders: createOrdersModule(),
   };
 }
 
 // bootstrap/create-app.ts
-app.route("/api/v1/feature-a", createFeatureARoutes(container.featureA));
+app.route("/api/v1/orders", createOrdersRoutes(container.orders));
 ```
 
 ## Port re-export
@@ -59,14 +58,14 @@ app.route("/api/v1/feature-a", createFeatureARoutes(container.featureA));
 Domain owns the repository interface. Application re-exports for the use-case boundary:
 
 ```typescript
-// application/feature-a/ports/output/item.repository.port.ts
-import type { ItemRepository } from "@/domain/feature-a/repositories/item.repository.js";
+// application/orders/ports/output/order.repository.port.ts
+import type { OrderRepository } from "@/domain/orders/repositories/order.repository.js";
 
-export type ItemRepositoryPort = ItemRepository;
+export type OrderRepositoryPort = OrderRepository;
 ```
 
 ## Swapping ORM
 
 1. Keep `ItemRepository` / handler constructor unchanged.
 2. Replace or rewrite `ItemRepositoryAdapter` internals (TypeORM, MikroORM, Drizzle, …).
-3. Update only the `new Adapter(...)` call in `bootstrap/modules/feature-a.ts`.
+3. Update only the `new Adapter(...)` call in `bootstrap/modules/<feature>.ts`.

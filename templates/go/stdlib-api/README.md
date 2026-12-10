@@ -8,9 +8,9 @@ Minimal Go HTTP API using only the Standard Library (`net/http`, `log/slog`, `co
 | --- | --- |
 | `cmd/api/` | Process entry (`main`) |
 | `internal/bootstrap/` | Composition root — wire config, logger, features, server |
-| `internal/domain/featurea/` | Sample Item aggregate + repository port |
-| `internal/application/featurea/` | CreateItem use case |
-| `internal/infrastructure/` | Config, logging, in-memory persistence adapter |
+| `internal/domain/` | Domain entities, value objects, repository ports (`<feature>/`) |
+| `internal/application/` | Use cases / services (`<feature>/`) |
+| `internal/infrastructure/` | Config, logging, persistence/external adapters |
 | `internal/presentation/http/` | Handlers, middleware, router, JSON helpers |
 | `pkg/` | Optional public libraries (keep empty unless needed) |
 
@@ -27,13 +27,6 @@ make build   # go build -o bin/api ./cmd/api
 
 - `GET /health` → `{ "status": "ok" }`
 - `GET /api/v1/hello` → `{ "message": "Hello from Zealakit Go API" }`
-- `POST /api/v1/feature-a/items` → `{ "id", "name" }` (`201`) — sample feature slice
-
-```bash
-curl -s -X POST localhost:8080/api/v1/feature-a/items \
-  -H 'content-type: application/json' \
-  -d '{"name":"Widget"}'
-```
 
 ## Configuration
 

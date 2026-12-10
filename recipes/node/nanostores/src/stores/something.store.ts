@@ -1,10 +1,10 @@
 import { map } from "nanostores";
 
-export interface SomethingState {
+export type SomethingState = {
   count: number;
   name: string;
   isLoading: boolean;
-}
+};
 
 const initialState: SomethingState = {
   count: 0,

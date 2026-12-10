@@ -63,9 +63,9 @@ Only code that would stay valid if every feature were deleted. No “shared Item
 ## Cross-feature
 
 ```text
-❌ application/feature-b/handlers/*  imports  application/feature-a/handlers/*
-❌ infrastructure/persistence/feature-b/*  imports  feature-a adapters
+❌ application/billing/handlers/*  imports  application/orders/handlers/*
+❌ infrastructure/persistence/billing/*  imports  orders adapters
 
-✅ feature-b listens to a domain/integration event published from feature-a
-✅ feature-b depends on an explicit application port implemented in bootstrap wiring
+✅ billing listens to a domain/integration event published from orders
+✅ billing depends on an explicit application port implemented in bootstrap wiring
 ```

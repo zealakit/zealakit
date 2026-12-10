@@ -2,8 +2,7 @@
   "TEST": "Kiểm tra",
   "APP": {
     "TITLE": "Vite + Svelte",
-    "DESCRIPTION": "Starter Svelte 5 tối giản với i18n.",
-    "OPEN_FEATURE_A": "Mở Feature A"
+    "DESCRIPTION": "Starter Svelte 5 tối giản với i18n."
   },
   "LANGUAGE": {
     "LABEL": "Ngôn ngữ",

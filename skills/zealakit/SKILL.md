@@ -13,99 +13,102 @@ Follow this exact loop. Never guess template/recipe IDs or write without a plan.
 
 ## 0. Mandatory Pre-Flight Version Check & Upgrade
 
-Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `outdated`, `info`), verify once per session that the installed `zealakit` CLI is up to date:
+Run **Once per Session** before invoking any `zealakit` command (see [reference.md](reference.md) for upgrade commands):
 
-1. **Check Installed vs. Latest Version**:
-   - Check the installed version with `zealakit --version` (or `./node_modules/.bin/zealakit --version` if installed locally; for ephemeral `npx` / `pnpm dlx` usage, prefer invoking `zealakit@<tag>` directly).
-   - Compare against the npm registry using the project's package manager or global install tool: run `npm view zealakit dist-tags --json` (or `pnpm view zealakit dist-tags --json`) and match the release channel to the installed version (`beta` for `-beta.*`, `next` for other prereleases, or `latest` for stable—upgrading to `latest` if a stable release supersedes an installed prerelease within the same major). Fall back to `npm view zealakit version` / `pnpm view zealakit version` when querying `latest`.
-   - If the registry check fails or times out (offline environment), log a brief warning and proceed with the currently installed version.
-2. **Upgrade Policy**:
-   - **Up to date**: Proceed immediately to Step 1.
-   - **Newer patch / minor / pre-release within the same major** (e.g., `1.0.0-beta.5` -> `1.0.0-beta.6`, `1.0.0-beta.6` -> `1.0.0`, or `1.0.0` -> `1.1.0`): Upgrade automatically using the matching install method (`pnpm add -g zealakit@<tag>`, `npm i -g zealakit@<tag>`, updating local `devDependencies`, or running `npx -y zealakit@<tag>` / `pnpm dlx zealakit@<tag>` when invoked ephemerally), then verify with `zealakit --version`.
-   - **Post-upgrade skill refresh**: After upgrading `zealakit`, if `.agents/skills/zealakit/` is already installed in the target workspace, refresh it via `zealakit skill install --force`.
-   - **Newer major version** (e.g., `1.x` -> `2.x`): Do NOT upgrade blindly—inform the user of the major version jump and potential breaking changes, and ask for confirmation before upgrading.
-3. **Once per Session**: Run this check once at the start of a task/session rather than repeating it on every subsequent `zealakit` call in the same turn. (If using `zealakit mcp` and upgrading mid-session, note that the host must restart the MCP server to pick up the new version.)
+1. Check installed version (`zealakit --version` or `./node_modules/.bin/zealakit --version`) against `npm view zealakit dist-tags --json` (or `pnpm view`; fallback for `latest`: `npm view zealakit version`), matching channel (`beta` for `-beta.*`, `next` for other prereleases, `latest` for stable or when stable supersedes a prerelease in the same major). If offline, warn briefly and continue.
+2. **Same-major upgrade:** Upgrade automatically via the matching install method, verify with `zealakit --version`, and refresh `.agents/skills/zealakit/` with `zealakit skill install --force` if present. (If using `zealakit mcp`, note that the host must restart the MCP server.)
+3. **Major version jump** (`1.x` -> `2.x`): Do NOT auto-upgrade—inform the user of breaking changes and ask first.
 
 ## 1. Clarify & Inspect
 
-- **Adaptive Two-Stage "Grill-Me" Clarification:** When requirements, scale, or persistence needs are unclear (e.g., _"build a simple todo app..."_), clarify in two stages before locking in a stack or major refactor:
-  - **Stage 1 — Plain, Non-Technical Questions First (2–3 questions max):** Ask everyday business/operational questions — never lead with architecture buzzwords (e.g., never open with _"Do you want to split this into Go + NestJS microservices behind a load balancer?"_):
-    - _Load, audience & persistence:_ Is data local-only in the browser or shared across users/devices, and is usage predictable low-to-moderate (internal/B2B) or high-concurrency mass-market (B2C)?
-    - _Data & failure sensitivity:_ Would duplicate actions or brief delays cause real business harm (payments, inventory, order finalization)?
-    - _Delivery vs. investment:_ Is the priority staying lean and easy to maintain now, plus any specific tools/tech you already want to use?
-  - **Stage 2 — Fluency-Gated Technical Follow-Up (Only If Signaled):** Inspect the prompt and Stage 1 replies for technical signals (specific frameworks, queues/workers, caching, DB transactions/locking, QPS/latency targets, monorepo/polyrepo, or design patterns). If **no technical signals** appear, stay in plain language, pick the stack/patterns automatically, and show a jargon-light summary before writing. If **technical fluency is signaled**, ask 1–2 targeted technical follow-ups tailored to their stack/bottleneck before finalizing.
-  - Never expect the user to know Zealakit CLI flags or recipe IDs—translate their answers behind the scenes using these selection criteria:
-    - **`vite-react` (or client SPA `vite-vue` / `vite-svelte`):** Best when the app is lightweight, client-side, or browser/local-persisted with no server/database requirement yet.
-    - **`next` (or hybrid `nuxt` / `astro-react-hybrid`):** Suitable when combining UI with lightweight server/API handling for small-to-moderate apps without splitting separate services immediately.
-    - **Separate Backend (`nest`, `hono`, Go `gin-api`/`stdlib-api`, or Python `fastapi-api`) + SQL (`drizzle-orm`, `prisma`, `sqlalchemy`, Go SQL recipes `postgres`/`mysql`/`sqlc`/`goose`):** Recommended when requirements call for persistent relational storage, multi-device/multi-user data, auth/permissions, or clear frontend/backend separation (paired with a client frontend via `--stack`).
-    - **Python Analytics & AI (`py-analytics`, `py-ai-rag`, `py-ai-agent`, `py-ml-inference`):** Use for code-first ETL/analytics, RAG workflows (provider/ingestion/retrieval/prompts/evals), bounded tool-use agents (tools/state/guardrails/tracing/runner), or tabular/batch ML inference (shared `features` + `artifacts`). Recommend external `dify` (`zealakit tools guide dify`) ONLY when non-technical/ops staff need a visual LLMOps UI; do not reimplement Dify in `zealakit`.
-    - **Rust (`rust-file-io`, `rust-cli-worker`, `rust-service`, `rust-wasm-core`, `rust-desktop`) & Web Desktop (`tauri-shell`):** Use `rust-file-io` for bounded-memory streaming/magic-byte-guarded I/O, `rust-cli-worker` for `cli -> core <- adapters`, `rust-service` for lean single-crate `routes -> services -> repositories`, `rust-wasm-core` for pure `core` + `bindings`, and `rust-desktop` (Tauri v2 + React/Vite) for greenfield desktop. For an **existing web project**, add `-w tauri-shell` / `zealakit add tauri-shell` to attach `src-tauri/` + `src/lib/desktop-bridge.ts` (`isDesktopRuntime()` fallback) without duplicating UI code. Enforce native Rust conventions (`snake_case` `.rs` files/fns, `UpperCamelCase` structs/enums/traits, `SCREAMING_SNAKE_CASE` consts; `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`).
-- **Default Node linter (`oxc`):** When selecting recipes for a Node project and the user has not explicitly requested another linter (`biome` or `eslint`), default to **`oxc`** (`oxlint` + `oxfmt`) rather than `biome`. Keep `biome` and `eslint` available when explicitly requested by the user or when working in an existing project that already uses them.
-- **Read `project-structure` BEFORE creating any feature files:** When building an app on top of a scaffolded template, read `.agents/skills/project-structure/SKILL.md` first.
-  - **Mandatory post-scaffold cleanup:** Remove or replace placeholder example features (`feature-a`, `feature-b`, and unused demo routes/nav items like `overview` or `auth` when not part of the user's app) instead of leaving dead example folders and routes behind.
-  - **Respect layer boundaries (no monolithic feature dumps):** Put shared layouts and navigation shells (`sidebar`, `header`, `app-layout`, `workspace-shell`) in the template's layout layer (`layouts/` or `app/layouts/`), wire real app routes cleanly in the router/pages layer (`app/router/`, `routes/`, `pages/`), and keep `features/<domain>/` focused on domain screens, components, hooks/composables, and API calls consuming `components/ui` and the `utils` barrel (`index.ts` -> `cn.ts`, `common.ts`).
-- Existing project: read `zealakit.json` first; inspect drift with MCP `check` / `outdated` or `zealakit check --json`.
-- **Progressive Skills & External Tools (Zero Harness Conflict):**
-  - Zealakit never hijacks or overwrites other agent harnesses (Cursor, Claude Code, Zed, Codex, or custom `.agents/skills/*`, `.cursor/rules/*`, `.claude/*`).
-  - Keep `zealakit create` lean; recommend **progressive skills** (`zealakit skill list`, `zealakit skill add <id>`, `zealakit skill upgrade`) only when complexity grows (each ships `SKILL.md` + `reference.md` with Tier A foundational defaults like `Singleton`/`Adapter`/`Repository`/`Strategy`, Tier B scale & business-context gates, and anti-overengineering/anti-hallucination rules):
-    - Complex domain logic / multiple strategies/adapters -> `design-patterns`
-    - Multi-service boundaries, caching, queues, or scale-up architecture -> `system-design`
-  - Recommend **curated external tools** (`zealakit tools list`, `zealakit tools guide <id>`, `zealakit tools upgrade`) contextually without reimplementing them, while keeping `zealakit check` and `.agents/skills/*` as structural guardrails:
-    - Pre-merge PR review / multi-file diff audit -> `open-code-review`
-    - Targeted bug hunting / edge-case sweeps -> `claude-bughunter`
-    - Large/existing repo symbol mapping to cut AI context tokens -> `graphify`
-    - High token consumption / prompt budget optimization -> `token-economizer`
-    - Ultra-terse output token reduction -> `caveman` (surface via `zealakit tools guide caveman`; never auto-install or mutate `~/.claude` or other harness configs)
-- New project: call MCP `list_templates` and `list_recipes` (or `zealakit info --json`) to discover valid IDs, `supportedScopes`, `uiFrameworks`, `conflicts`, and `dependsOn`.
-- **Optional `@zealakit/*` ecosystem (`category: "zealakit"`):** All `zealakit-*` recipes are strictly opt-in (`default: false`).
-- **Docker packaging (`--docker` / `zealakit add docker`):** Opt-in multi-stage non-root `Dockerfile` + strict `.dockerignore` across Node (`docker`), Go (`docker-go`), Python (`docker-python`), and Rust (`docker-rust` — excluding `rust-wasm-core`). `compose.yaml` is emitted only when backing services (DB/ORM/Redis) exist.
-  - **Tier 1 (`promptGroup: "zealakit-headless"`, `headless: true`):** Pre-packaged **`zealakit-headless-kit`** (`Zealakit Headless (beta)` — unofficial beta release, subject to refinement; `unofficial beta · primitives · icons: lucide`, bundling `@zealakit/ui-engine`, framework-specific Lucide icons, and all 10 general client headless UI primitives: `overlay`, `notice`, `omniselect`, `disclosure`, `toggle`, `progress`, `treeview`, `pattern-input`, `chrono`, `datagrid`), offered inside `Select UI kit:` with `No UI kit` as the default. Selecting a `headless: true` UI kit reveals a conditional `Select CSS / styling:` prompt (`tailwindcss`, `unocss`, `sass`, or `No CSS library` default).
-  - **Tier 2 (agent/CLI `-w` / `add`):** All 15 individual recipes remain available for granular opt-in—the 10 individual headless primitives + `zealakit-ui-engine` when only specific primitives are needed, plus specialized feature & dev-tool recipes (`zealakit-quill`, `zealakit-pdf`, `zealakit-media`, and `zealakit-css-doctor` which is also offered in the optional `Dev Tools` multiselect alongside `storybook` with empty default `[]`)—surfaced via `zealakit info --json --category zealakit` / MCP `list_recipes`. Consider them only when project requirements genuinely match, and never add any `zealakit-*` recipe without explicit user confirmation.
+- **Multi-Repo Session Isolation:**
+  - **Validate relationship first:** When creating another repo in a chat session that already touched an earlier repo, check whether it belongs to the same system or an unrelated business domain. If unrelated (or not explicitly linked), treat it as a clean-slate independent build.
+  - **Isolate context & files:** Never inspect, copy, or reuse domain models, routes, feature names, ports, `.env` values, stack overrides, or UI kit choices from sibling/earlier repos. Run discovery, UI kit selection (defaulting to Zealakit Headless `@zealakit/*`), `.agents/skills/*` reading, `zealakit check`, and static checks/tests strictly inside the new `<project-name>/` directory.
+  - **Cross-repo wiring:** Only share API contracts, ports, or cross-repo URLs (via `.env`, never hardcoded) when the user explicitly requests or confirms in one clarifying prompt that the repos belong to the same system.
+- **Two-Tier Execution & Stack-Mismatch Gate:**
+  - **Do NOT grill on minor details:** When both business scope and technical baseline are clear and aligned, pick lean defaults, wire a runnable UI + `.env`/DB bootstrap, and note assumptions briefly at the end.
+  - **Confirm ONCE only on real stack conflicts:** Pause before scaffolding if requirements contradict the chosen stack (SSR/SEO on Vite SPA; native OS APIs on web-only without `rust-desktop`/`tauri-shell`; heavy binary/Python ML on Node-only; multi-user realtime/cron on static/local-only SQLite; distributed streaming/Kafka on a tiny app). State the conflict and present **Option A** (adapt requirement to stack) vs. **Option B** (switch/add matching Zealakit template or capability).
+- **Two-Phase Discovery Gate ("Grill-Me" — Hard Rule):**
+  - **No Silent Default Bypass:** If a request only names a generic app idea (e.g., `"create a todo app v5"` / `"tạo 1 to do app v5"`) without specifying **platform/topology** (SPA web, Next.js hybrid, monorepo, desktop, mobile), **data persistence** (`localStorage`, local SQLite + API, etc.), and **core scope/UI kit**, you are **forbidden** from silently picking defaults or running `zealakit create`.
+  - **Mandatory Pre-Scaffold Sequence:**
+    1. **Step 1 — `grill-me` Discovery:** Ask 3–5 concise multiple-choice questions with **(Recommended)** defaults (platform/topology, persistence/backend, core features, and UI kit defaulting to **Zealakit Headless `@zealakit/*`**) and **stop to wait for the user's answers**.
+    2. **Step 2 — System Design & Tech Stack Approval:** Present a compact **System Design & Tech Stack** summary table/list from the user's answers and **wait for explicit approval** before creating any directory or running `zealakit create`.
+    3. **Step 3 — Scaffold & Static Audit:** Only after approval, run `zealakit create` inside `<project-name>/` (isolated from prior repos in the same chat), implement features using `locales` (no hardcoded UI text), `src/layouts/*-layout/index.tsx`, `oxc`, active `.env` + key-only `.env.example` (`KEY=`), and finish with `zealakit check` + static/build checks (never auto-starting live dev servers).
+- **Tech & Topology Evaluation (Pre-Scaffold Decision Matrix):** Output a concise evaluation before `plan`/`create`/`--stack`:
+  1. **UI Prototype / Demo Only:** No real persistence/auth/backend → client SPA with local/mocked data (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`).
+  2. **All-in-One Monolith:** Small-scale full-stack app needing real server + DB + single deploy unit → `next`, `astro-react-hybrid`, or `nuxt` + SQL/ORM (`drizzle-orm`, `prisma`).
+  3. **Modular FE + Monolith BE:** Distinct domain logic, jobs, or multi-client expansion → dedicated FE + 1 backend by domain fit:
+     - **Node/TS (`hono`, `nest`):** High I/O, BFF, real-time, shared TS types.
+     - **Go (`gin-api`, `stdlib-api`, `stdlib-worker`):** High-concurrency networking, gateways, infra services.
+     - **Python (`fastapi-api`, `python-worker`, `py-analytics`, `py-ai-rag`, `py-ai-agent`, `py-ml-inference`):** AI/ML, RAG, agents, data/analytics. (Recommend `dify` via `zealakit tools guide dify` only when ops/non-technical staff need a visual LLMOps UI.)
+     - **Rust (`rust-service`, `rust-cli-worker`, `rust-file-io`, `rust-wasm-core`, `rust-desktop`) & Web Desktop (`tauri-shell`):** CPU-bound/systems workloads or native desktop (`tauri-shell` attaches to existing web apps without duplicating UI). Enforce native Rust conventions (`snake_case`, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`).
+  4. **Topology (`single` vs. `monorepo` vs. `polyrepo`):** `single` for SPAs/monoliths/services; `monorepo` (`--stack --mode monorepo`, Node-only `apps/*` + `packages/contracts`) for shared TS packages; `polyrepo` (`--stack --mode polyrepo`, cross-ecosystem `<name>-<member>/` + `contracts/`) for decoupled ownership or non-Node backends.
+  5. **Microservices Readiness:** **Zealakit does not currently scaffold full microservices topologies.** Future-proof modular monoliths with clean domain boundaries (`.agents/skills/clean-architecture/SKILL.md`), explicit contracts, and stateless interfaces.
+  - For non-prototype/multi-layer systems, evaluate the 6-dimension **System Design Evaluation Rubric** (`zealakit skill add system-design`) and refine any dimension scoring `<= 2`.
+- **Defaults & Choices:**
+  - **Node linter:** Default to **`oxc`** (`oxlint` + `oxfmt`) unless the user specifies `biome` or `eslint`.
+  - **UI Kit Selection (Frontend / Hybrid Apps):** Ask once for UI kit choice instead of hand-rolling raw primitives — **Default (Option A / Recommended):** **Zealakit Headless (`@zealakit/*` primitives)** + Tailwind CSS (`zealakit-headless-kit,tailwindcss`) if the user says "use defaults" or skips; alternatives: **Zealestial UI** or compatible kits (`shadcn-ui`, `mui`, `antd`). All other `zealakit-*` recipes (`category: "zealakit"`) are strictly opt-in (`default: false`).
+  - **Docker (`--docker` / `zealakit add docker`):** Opt-in multi-stage non-root `Dockerfile` + `.dockerignore` (`compose.yaml` emitted only when DB/Redis exists).
+- **Nearest-Scope `.agent` / `.agents` Priority:** Before editing any `src`, app, or monorepo workspace (`apps/*`), read that workspace's local `.agents/skills/*` (`project-structure/SKILL.md`, `structure*.md`, framework skill) first; root `AGENTS.md` is baseline only.
+  - Scaffolds start blank without `feature-a`, `feature-b`, `featurea`, `feature_a`, or `overview` placeholders, ship active localhost `.env` defaults (gitignored) + key-only `.env.example` (`KEY=`), and default local SQLite to `data/app.db`. Remove unused starter routes (e.g., `auth`) when not needed.
+- **Discovery & Ecosystem Tools:**
+  - Existing project: read `zealakit.json` first and inspect drift with `zealakit check --json` / `outdated`.
+  - New project: discover live IDs/constraints via MCP `list_templates`/`list_recipes` or `zealakit info --json`.
+  - Never overwrite foreign harness configs (`.cursor/rules/*`, `.claude/*`). Honor active companion `lighthouse` plugins installed in `.agents/skills/`, `.cursor/skills/`, or `.claude/` (such as concise `caveman` response formatting when enabled) consistently throughout the workflow.
+  - Recommend progressive skills (`grill-me`, `design-patterns`, `system-design`) via `zealakit skill add <id>` and external tools (`open-code-review`, `claude-bughunter`, `graphify`, `token-economizer`, `caveman`) via `zealakit tools guide <id>` only when complexity warrants them.
 
 ## 2. Plan (Mandatory Dry-Run)
 
-- New project: call MCP `plan` or `zealakit create <name> -t <template> -w <recipes> --dry-run --json`.
-- Multi-app stack: call MCP `plan_stack` or `zealakit create <name> --stack <members> [--mode monorepo|polyrepo] -w <member:recipe> --dry-run --json`.
-  - `monorepo` (default): single Node workspace (`apps/*`, `packages/contracts`, `zealakit.json` `schemaVersion: 2`).
-  - `polyrepo`: independent sibling repositories (`<name>-<member>/`, supports mixing `node`, `go`, `python`, independent git repos, `contracts/` OpenAPI/JSON Schema boundary).
-- Existing project: call MCP `add` (default `dryRun: true`) or `zealakit add <recipes> --dry-run --json`.
+- New project / stack: run MCP `plan` / `plan_stack` or `zealakit create <name> [-t <template> | --stack <members> --mode monorepo|polyrepo] -w <recipes> --dry-run --json`.
+  - Always target a dedicated `<target-dir>/<name>/` directory (never `.` or an outer workspace root unless `--in-place` / `inPlace: true` is explicitly requested), use `pnpm` (`pnpm install`, never `npm install` or `package-lock.json`), and keep monorepos on lean `pnpm -r` scripts (Turborepo `--turbo` is opt-in).
+- Existing project: run MCP `add` (`dryRun: true`) or `zealakit add <recipes> --dry-run --json`.
 - Inspect `blockers`, `warnings`, `files`, `packageChanges`, and `changes` (`kind: "conflict"`).
 
 ## 3. Gate & Execute
 
-- If `blockers.length > 0`, resolve configuration issues and re-plan; never force execution.
-- Only execute (`create` / `create_stack` with `confirm: true`, or `add` with `dryRun: false`) after user confirmation of the plan.
-- Never pass `--trust-external` without explicit user approval for the exact external source/ref, and never pass `--overwrite-files` / `overwriteFiles: true` without user review of conflict diffs.
+- Never force execution when `blockers.length > 0`, never pass `--trust-external` without explicit approval for the exact source/ref, and never pass `--overwrite-files` without user review of conflict diffs.
+- **Pre-Scaffold Approval Gate (System Design + Tech Stack):** Before running `zealakit create` / `create_stack` or writing files for a new repository, present a compact Markdown table (or short list) with crisp cells and **pause for explicit user approval**:
+  - **Project & Folder:** `<project-name>/` (isolated from any prior repo in the chat session)
+  - **System Design / Topology:** Single-repo SPA, Single-repo Hybrid (`next`/`astro-react-hybrid`), Full-stack Monorepo (`apps/web` + `apps/api`), Tauri Desktop, Standalone API, Python AI/Data, or Rust CLI + core modules/flows
+  - **Frontend & UI Kit** _(when UI applies)_: Framework + Styling + UI Kit (defaulting to **Zealakit Headless `@zealakit/*`** unless specified)
+  - **Backend & Storage** _(when applicable)_: Runtime/framework + local database/storage
+  - **Key Boundaries:** layout shell (`src/layouts/`), centralized APIs (`src/lib/apis/`), localization (`src/lib/constants/locales/`), active `.env` + key-only `.env.example` (`KEY=`)
+  - End with: _"Approve this setup to scaffold, or let me know what you'd like to change/ask?"_ Do not skip this approval gate by running `zealakit create ... -y` immediately on a fresh repository request. Once approved, execute immediately without further grilling.
+- Execute (`confirm: true` / `dryRun: false`) only after user confirmation.
+- **Mandatory Execution Order (`Scaffold -> Read .agents skills -> Generate feature code`):**
+  1. **Scaffold** into `<project-name>/` with `pnpm` (no `package-lock.json`) and run subsequent commands inside `<project-name>/`.
+  2. **Read `.agents/skills/*`** inside each target workspace (`apps/web`, `apps/api`, etc.) before writing feature code.
+  3. **Generate code** strictly inside each workspace's documented boundaries (e.g., frontend features in `src/app/features/<feature>/`, models in `src/lib/apis/models/<name>.model.ts`, routes in `src/app/router/` via `CONSTANTS.ROUTES`).
 
 ## 4. Verify
 
-- Run MCP `check` (`strict: true` in CI) or `zealakit check --json` after every `create`, `create_stack` (at monorepo root or inside each polyrepo sibling), or `add`.
+- **Mandatory Structure & Static Verification (Before Reporting Done):**
+  1. Run `zealakit check --json` (`strict: true` in CI).
+  2. Re-open each target workspace's `project-structure` / `structure*` skill and audit `src/`:
+     - **Frontend (`vite-react`, `next`, `astro`, Tauri TS UI):** single feature root `src/app/features/<feature>/` (no `src/features/`, no feature-local `api.ts`), APIs in `src/lib/apis/` + `src/lib/apis/models/<name>.model.ts`, routes via `as const` in `src/lib/constants/routes/` (no raw route strings), layouts in `src/layouts/<name>-layout/index.tsx` (`.tsx`), thin `src/app/index.tsx`, `kebab-case` filenames (no `App.tsx`), `type` over `interface`, active `.env` + key-only `.env.example` (`KEY=`), no hardcoded `localhost` URLs in `src/`, no `clean-architecture` in client `src`.
+     - **Backend / Python / Rust / Desktop:** backend-scoped `clean-architecture`, pragmatic SRP/lightweight seams in Python without enterprise over-engineering, real Tauri v2 wiring (`@tauri-apps/cli`, `tauri` + `tauri-build`, `tauri::Builder`), and key-only `.env.example`.
+  3. Fix any drift immediately and pass non-interactive static checks (`oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, `build`, and non-interactive unit tests where applicable).
+- **Hand Off Runtime Execution to the User:** Do **not** auto-start dev servers or interactive CLI/runtime processes (`pnpm dev`, `next dev`, `tauri:dev`, `uvicorn`, `cargo run`), since interactive prompts or long-running servers can hang the agent. Present the exact command(s) for the user to start and test the app themselves when ready.
 
 ## 5. Targeted Remediation
 
-- If `summary.autoFixable > 0`, run `zealakit check --fix --json` (or MCP `check` with `fix: true`; pass `--force` / `force: true` only with user confirmation if git has uncommitted changes).
-- For non-autoFixable diagnostics, apply the targeted edit from `fixHint` at `path`, then re-run `check --json`.
+- If `summary.autoFixable > 0`, run `zealakit check --fix --json` (pass `--force` only with user approval on a dirty git tree).
+- For non-autoFixable diagnostics, apply the targeted edit from `fixHint` at `path` and re-run `check --json`.
 
 ## 6. Stop Conditions
 
-Stop immediately and report to the user when:
+Stop and report when:
 
-- A newer **major** version of `zealakit` is available and requires user confirmation before upgrading.
-- Any `blockers` remain unresolved.
-- Two remediation iterations fail to clear `summary.errors`.
-- `zealakit add` reports a dirty git tree or user-edited `conflict` files.
-- An external recipe requires uncached network trust (`--trust-external`).
+- A newer **major** version of `zealakit` requires confirmation.
+- Any `blockers` remain unresolved or 2 remediation rounds fail to clear `summary.errors`.
+- `zealakit add` hits a dirty git tree or user-edited `conflict` files, or an external recipe requires uncached `--trust-external`.
 
 ## 7. Terse Reporting Discipline
 
-After executing tasks, cut filler prose to save output tokens without sacrificing precision:
+- Strip filler prose while keeping file paths, exact commands, diagnostics, clarifying questions, and trade-offs precise.
+- Compact post-task format:
+  - `Changed:` comma-separated modified/created paths
+  - `Verified:` compact pass/fail status (`check`, `oxlint`, `oxfmt`, `typecheck`, `build`, `test:unit`)
+  - `Notes / Next:` exact run command(s) for the user to start the app, plus any blockers or decisions needing approval
 
-- **Strip filler:** No conversational intros, restatements of the user's request, step-by-step narration of obvious actions, or padded summaries.
-- **Never compress critical technical artifacts:** Keep file paths, exact CLI commands, code blocks, `zealakit check` / `doctor` diagnostics, JSON outputs, clarifying ("grill-me") questions, and pre-edit trade-off bullets exact and unambiguous.
-- **Keep clarifying questions natural:** Do not turn Stage 1/2 "grill-me" questions into cryptic broken grammar that confuses non-technical users.
-- **Standard compact post-task report format:**
-  - `Changed:` comma-separated modified/created file paths
-  - `Verified:` compact pass/fail status (`check`, `oxlint`, `oxfmt`, `typecheck`, `test:unit`)
-  - `Notes / Next:` only blockers, trade-offs, or decisions requiring user confirmation (omit if none)
-
-See [reference.md](reference.md) for full CLI `--json` flags, MCP tools, exit codes, and compliance codes.
+See [reference.md](reference.md) for CLI `--json` flags, MCP tools, exit codes, and compliance codes.

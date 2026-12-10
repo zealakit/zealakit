@@ -79,6 +79,8 @@ export type StackCreateInput = {
   members: StackMemberSpec[];
   packageManager?: PackageManager;
   manifest?: boolean;
+  inPlace?: boolean;
+  turbo?: boolean;
 };
 
 export type StackExecutionResult = {
@@ -98,15 +100,18 @@ export type StackExecutionResult = {
 
 export type ScaffoldClient = {
   /** Read-only preflight; never writes files. */
-  plan: (config: ScaffoldConfig, options?: { cwd?: string }) => ScaffoldPlan;
+  plan: (config: ScaffoldConfig, options?: { cwd?: string; inPlace?: boolean }) => ScaffoldPlan;
   /** Explicit execution through the existing scaffold pipeline. */
-  create: (config: ScaffoldConfig, options?: { cwd?: string }) => Promise<ScaffoldExecutionResult>;
+  create: (
+    config: ScaffoldConfig,
+    options?: { cwd?: string; inPlace?: boolean },
+  ) => Promise<ScaffoldExecutionResult>;
   /** Read-only multi-app preflight (`monorepo` or `polyrepo`). */
-  planStack: (input: StackCreateInput, options?: { cwd?: string }) => StackPlan;
+  planStack: (input: StackCreateInput, options?: { cwd?: string; inPlace?: boolean }) => StackPlan;
   /** Explicit multi-app execution (`monorepo` or `polyrepo`). */
   createStack: (
     input: StackCreateInput,
-    options?: { cwd?: string },
+    options?: { cwd?: string; inPlace?: boolean },
   ) => Promise<StackExecutionResult>;
 };
 
@@ -230,7 +235,9 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
     scaffold: {
       plan(config, planOptions = {}) {
         return runWithRegistry(registry, () =>
-          buildScaffoldPlan(config, planOptions.cwd ?? process.cwd()),
+          buildScaffoldPlan(config, planOptions.cwd ?? process.cwd(), {
+            inPlace: planOptions.inPlace,
+          }),
         );
       },
       async create(config, createOptions = {}) {
@@ -238,7 +245,7 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
         return runWithRegistry(registry, async () => {
           // One plan drives validation and execution. Programmatic callers never
           // get a prompt: a non-empty target is refused.
-          const plan = buildScaffoldPlan(config, cwd);
+          const plan = buildScaffoldPlan(config, cwd, { inPlace: createOptions.inPlace });
           const outputDirectory = await executeScaffoldPlan(plan, { overwrite: "refuse" });
           return {
             outputDirectory,
@@ -250,6 +257,7 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
       },
       planStack(input, planOptions = {}) {
         const cwd = planOptions.cwd ?? process.cwd();
+        const inPlace = planOptions.inPlace ?? input.inPlace;
         return runWithRegistry(registry, () => {
           const specString = input.members.map((m) => `${m.name}=${m.templateId}`).join(",");
           const recipeEntries = input.members.flatMap((m) =>
@@ -261,6 +269,8 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
             mode: input.mode,
             packageManager: input.packageManager,
             manifest: input.manifest,
+            inPlace,
+            turbo: input.turbo,
           });
           if (!parsed.ok) {
             plan.blockers = [...new Set([...parsed.errors, ...plan.blockers])];
@@ -270,6 +280,7 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
       },
       async createStack(input, createOptions = {}) {
         const cwd = createOptions.cwd ?? process.cwd();
+        const inPlace = createOptions.inPlace ?? input.inPlace;
         return runWithRegistry(registry, () => {
           const specString = input.members.map((m) => `${m.name}=${m.templateId}`).join(",");
           const recipeEntries = input.members.flatMap((m) =>
@@ -281,6 +292,8 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
             mode: input.mode,
             packageManager: input.packageManager,
             manifest: input.manifest,
+            inPlace,
+            turbo: input.turbo,
           });
           if (!parsed.ok) {
             plan.blockers = [...new Set([...parsed.errors, ...plan.blockers])];

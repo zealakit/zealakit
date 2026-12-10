@@ -1,7 +1,18 @@
+use std::fmt;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DesktopError {
     InvalidInput(String),
     Storage(String),
+}
+
+impl fmt::Display for DesktopError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidInput(msg) => write!(f, "invalid input: {msg}"),
+            Self::Storage(msg) => write!(f, "storage error: {msg}"),
+        }
+    }
 }
 
 pub trait PreferencesPort {

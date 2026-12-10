@@ -120,6 +120,25 @@ describe("planAddRecipes", () => {
     assert.match(text, /Storybook/);
     assert.match(text, /keep me/);
   });
+
+  it("never modifies or conflicts with an existing user-owned .env when adding env-bearing recipes", async () => {
+    const dir = await scaffoldProject(
+      { projectName: "api", templateId: "stdlib-api", recipeIds: [] },
+      path.join(workRoot, `case-${++counter}`),
+    );
+    const envPath = path.join(dir, ".env");
+    const userSecret = "APP_NAME=custom\nSECRET_TOKEN=do-not-overwrite\n";
+    fs.writeFileSync(envPath, userSecret, "utf-8");
+
+    const plan = planAddRecipes(dir, ["postgres"]);
+    assert.equal(
+      plan.changes.some((c) => c.path === ".env"),
+      false,
+      "planAddRecipes must not touch an existing .env",
+    );
+    applyAddPlan(plan, { overwriteFiles: true });
+    assert.equal(fs.readFileSync(envPath, "utf-8"), userSecret);
+  });
 });
 
 describe("zealakit add (CLI)", () => {

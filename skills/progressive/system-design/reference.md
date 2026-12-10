@@ -71,3 +71,51 @@ Detailed reference for each system-design capability, paired with its **Minimum 
 - **Metrics & Distributed Tracing (OpenTelemetry):**
   - _Minimum scale threshold:_ Multi-service architectures or production SLAs requiring p95/p99 latency, error rate, and queue depth alerting.
   - _When NOT to use:_ Early-stage single-service apps where structured logs + healthcheck endpoint (`/health`) are sufficient.
+
+---
+
+## 7. System Design Evaluation Rubric — Scoring Anchors & Red Flags
+
+Use these anchors when scoring each of the 6 dimensions (`1–5`). Any dimension at `1–2` **blocks** scaffolding until refined.
+
+### 1. Requirement & Domain Fit
+
+- **1–2 (Blocked / Red Flag):** Over-engineered distributed infra (Kafka, Redis cluster, microservices) for a low-concurrency app or UI demo; or frontend-only SPA chosen for multi-user/server-authoritative workflows.
+- **3 (Conditional):** Core workflows fit the chosen template, with 1–2 minor scope assumptions tagged `[Unverified — confirm with user]`.
+- **4–5 (Strong):** Stack directly matches verified business workflows, delivery target (prototype vs. production), and YAGNI principles.
+- _Remediation:_ Re-run Phase A `grill-me` questions; downgrade to `vite-react`/`next` or modular monolith if infra is premature.
+
+### 2. Data & State Modeling
+
+- **1–2 (Blocked / Red Flag):** Persistent multi-user app with no DB/ORM decision, unclear schema ownership, or long-running DB transactions held across external HTTP/AI calls.
+- **3 (Conditional):** Primary DB/ORM chosen (`drizzle-orm`, `prisma`, `sqlalchemy`, `sqlc`) with basic schema boundaries; caching/migration strategy noted as follow-up.
+- **4–5 (Strong):** Clear schema ownership, transaction boundaries, composite index plan for hot filters, and explicit caching/state boundaries.
+- _Remediation:_ Define primary store, entity ownership, and short-transaction boundaries before `zealakit create`.
+
+### 3. Scalability & Bottleneck Awareness
+
+- **1–2 (Blocked / Red Flag):** Unbounded `OFFSET` pagination or synchronous >500ms external I/O on hot paths, or speculative "millions of users" scaling without verified load numbers.
+- **3 (Conditional):** Expected load/concurrency estimated (`[Unverified — confirm with user]` where needed) with a clear Stage 1–3 upgrade trigger.
+- **4–5 (Strong):** Concrete QPS/dataset expectations, identified hot paths, and proportional mitigations (cursor pagination, bounded TTL cache, or idempotent async jobs).
+- _Remediation:_ Clarify expected load/latency in Phase B; document concrete upgrade triggers instead of premature infra.
+
+### 4. Maintainability & Modularity (Microservices-Ready Boundaries)
+
+- **1–2 (Blocked / Red Flag):** Cross-module direct DB table coupling, business logic mixed into HTTP handlers/UI components, or no shared contract boundary across FE/BE.
+- **3 (Conditional):** Uses Zealakit's `clean-architecture` / `project-structure` boundaries; contract schema (`packages/contracts` or `contracts/openapi.yaml`) planned.
+- **4–5 (Strong):** Strict inward dependency direction, narrow consumer-owned ports, stateless service interfaces, and explicit contract boundaries ready for future service extraction without a rewrite.
+- _Remediation:_ Enforce `domain/` / `application/` / `infrastructure/` separation and add `packages/contracts` or `contracts/openapi.yaml` via `--stack`.
+
+### 5. Operational & Deployment Simplicity
+
+- **1–2 (Blocked / Red Flag):** Choosing `polyrepo` or multi-service Docker/orchestration for a solo/small team iterating rapidly on a single Node stack; or choosing `--mode monorepo` for non-Node backends (unsupported).
+- **3 (Conditional):** Topology (`single`, `monorepo`, `polyrepo`) matches team size and ecosystem constraints; basic `.env` and dev scripts wired.
+- **4–5 (Strong):** Topology, package manager, linter (`oxc` default for Node), and optional `--docker` / CI match team DevOps capacity with zero unnecessary moving parts.
+- _Remediation:_ Consolidate to `single` or Node `monorepo` for small teams, or switch to `--mode polyrepo` when mixing Node + Go/Python/Rust.
+
+### 6. Security & Reliability Baseline
+
+- **1–2 (Blocked / Red Flag):** Multi-user app with no authn/authz plan, secrets hardcoded outside `.env`, missing edge input validation, or outbound HTTP/payment webhooks lacking timeouts and idempotency keys.
+- **3 (Conditional):** Auth recipe (`better-auth`, `nest-auth`, or JWT guard) and `.env.example` planned; retry/timeout defaults noted.
+- **4–5 (Strong):** Edge DTO validation, auth verified at transport boundary, `.env` gitignored, explicit outbound timeouts, and idempotency keys on non-idempotent mutations/webhooks.
+- _Remediation:_ Add auth recipe/boundary, Zod/Pydantic/validator edge parsing, and `Singleton` client timeouts before scaffolding.

@@ -5,44 +5,41 @@ Canonical `src/` tree for this repository (layer → feature).
 ```text
 src/
 ├── application/
-│   ├── feature-a/
-│   │   ├── commands/
-│   │   ├── queries/
-│   │   ├── handlers/
-│   │   ├── dtos/
-│   │   ├── mappers/
-│   │   ├── tokens/
-│   │   └── ports/
-│   │       ├── input/
-│   │       └── output/
-│   └── feature-b/                    # same shape as feature-a
+│   └── <feature>/
+│       ├── commands/
+│       ├── queries/
+│       ├── handlers/
+│       ├── dtos/
+│       ├── mappers/
+│       ├── tokens/
+│       └── ports/
+│           ├── input/
+│           └── output/
 ├── bootstrap/
 │   ├── main.ts
 │   ├── app.module.ts
 │   └── modules/
-│       ├── feature-a.module.ts
-│       └── feature-b.module.ts
+│       └── <feature>.module.ts
 ├── domain/
-│   ├── feature-a/
-│   │   ├── aggregates/
-│   │   ├── entities/
-│   │   ├── value-objects/
-│   │   ├── events/
-│   │   └── repositories/             # ports (interfaces)
-│   └── feature-b/
+│   └── <feature>/
+│       ├── aggregates/
+│       ├── entities/
+│       ├── value-objects/
+│       ├── events/
+│       └── repositories/             # ports (types)
 ├── infrastructure/
 │   ├── persistence/
-│   │   ├── feature-a/
-│   │   │   ├── entities/             # ORM/persistence models
-│   │   │   ├── mappers/
-│   │   │   └── *.repository.adapter.ts
-│   │   └── feature-b/
+│   │   └── <feature>/
+│   │       ├── entities/             # ORM/persistence models
+│   │       ├── mappers/
+│   │       └── *.repository.adapter.ts
 │   ├── cache/redis/
 │   ├── messaging/rabbitmq/
 │   ├── http-clients/external-provider/   # ACL — vendor name here, not in domain
 │   └── security/crypto/
 ├── presentation/
 │   └── http/
+│       ├── health.controller.ts
 │       ├── api/v1/<feature>/{dto,docs,<feature>.controller.ts}
 │       ├── webhooks/
 │       ├── guards/

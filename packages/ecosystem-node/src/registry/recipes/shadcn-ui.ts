@@ -14,10 +14,12 @@ export default defineRecipe({
     cn: "^0.5.2",
     "class-variance-authority": "^0.7.1",
     "lucide-react": "^1.66.0",
-    tailwindcss: "^4.3.3",
     "tw-animate-css": "^1.4.0",
   },
-  overlayPackages: {
+  devDependencies: {
+    tailwindcss: "^4.3.3",
+  },
+  overlayDevDependencies: {
     "vite-react": {
       "@tailwindcss/vite": "^4.3.3",
     },
@@ -31,7 +33,6 @@ export default defineRecipe({
       "@tailwindcss/postcss": "^4.3.3",
     },
   },
-  devDependencies: {},
   scripts: {},
   fileTransforms: {
     "vite-react": [appendExport("src/lib/utils/index.ts", "./other")],

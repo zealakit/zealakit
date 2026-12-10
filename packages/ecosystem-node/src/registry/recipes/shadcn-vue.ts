@@ -13,19 +13,24 @@ export default defineRecipe({
     clsx: "^2.1.1",
     "tailwind-merge": "^3.7.0",
     "@lucide/vue": "^1.67.0",
-    tailwindcss: "^4.3.3",
     "tw-animate-css": "^1.4.0",
   },
   overlayPackages: {
+    nuxt: {
+      "shadcn-nuxt": "^2.9.0",
+    },
+  },
+  devDependencies: {
+    tailwindcss: "^4.3.3",
+  },
+  overlayDevDependencies: {
     "vite-vue": {
       "@tailwindcss/vite": "^4.3.3",
     },
     nuxt: {
       "@tailwindcss/vite": "^4.3.3",
-      "shadcn-nuxt": "^2.9.0",
     },
   },
-  devDependencies: {},
   scripts: {},
   fileTransforms: {
     "vite-vue": [appendExport("src/lib/utils/index.ts", "./other")],

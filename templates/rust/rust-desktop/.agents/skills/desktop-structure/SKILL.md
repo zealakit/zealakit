@@ -11,7 +11,16 @@ description: >-
 
 ```text
 src/
-  lib/desktop-bridge.ts   # Single typed IPC adapter with isDesktopRuntime() fallback
+  main.tsx                           # Bootstrap entry
+  app/
+    index.tsx                        # Thin app shell (renders router; never PascalCase App.tsx)
+    router/index.tsx                 # Route tree using CONSTANTS.ROUTES
+    features/<feature>/              # Feature screens, components/, hooks/, types/ (no api.ts)
+  layouts/<name>-layout/index.tsx    # App chrome shells (.tsx, never index.ts)
+  lib/
+    apis/models/<name>.model.ts      # Typed models + API modules (barrel index.ts)
+    constants/routes/<area>.ts       # Route constants (as const)
+    desktop-bridge.ts                # Single typed IPC adapter with isDesktopRuntime() fallback
 src-tauri/
   Cargo.toml              # Tauri Rust crate manifest
   tauri.conf.json         # Points devUrl/frontendDist at existing or Vite web app

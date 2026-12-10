@@ -8,7 +8,7 @@ export const BUILTIN_PROGRESSIVE_SKILLS: readonly ProgressiveSkillEntry[] = Obje
     id: "design-patterns",
     name: "Design Patterns",
     category: "patterns",
-    version: "1.0.0",
+    version: "1.1.0",
     sourceRelPath: "progressive/design-patterns",
     targetDirName: "design-patterns",
     summary:
@@ -25,18 +25,46 @@ export const BUILTIN_PROGRESSIVE_SKILLS: readonly ProgressiveSkillEntry[] = Obje
     id: "system-design",
     name: "System Design",
     category: "architecture",
-    version: "1.0.0",
+    version: "1.1.0",
     sourceRelPath: "progressive/system-design",
     targetDirName: "system-design",
     summary:
-      "Pragmatic system architecture evolution: modular monoliths, service/contract boundaries, caching, async queues, and database scaling.",
+      "Pragmatic system architecture evolution & quantitative 6-dimension readiness rubric: modular monoliths, service/contract boundaries, caching, async queues, and database scaling.",
     whenToUse: [
+      "Scoring a proposed architecture with the 6-dimension System Design Evaluation Rubric before scaffolding",
       "Single app outgrowing synchronous request/response into background jobs, caching, or split services",
-      "Planning monorepo/polyrepo service boundaries, idempotency, or high-traffic data flows",
+      "Planning monorepo/polyrepo service boundaries, microservices-ready modules, idempotency, or high-traffic data flows",
     ],
     agentWorkflowHint:
-      "Install via `zealakit skill add system-design` when designing multi-service boundaries, queues, or scale-up architecture.",
-    tags: ["architecture", "scaling", "caching", "queues", "contracts", "databases"],
+      "Install via `zealakit skill add system-design` when evaluating pre-scaffold readiness or designing multi-service boundaries, queues, or scale-up architecture.",
+    tags: [
+      "architecture",
+      "scaling",
+      "caching",
+      "queues",
+      "contracts",
+      "databases",
+      "rubric",
+      "topology",
+      "evaluation",
+    ],
+  },
+  {
+    id: "grill-me",
+    name: "Grill-Me",
+    category: "patterns",
+    version: "1.1.0",
+    sourceRelPath: "progressive/grill-me",
+    targetDirName: "grill-me",
+    summary:
+      "Focused pre-scaffold discovery gate (3–4 short multiple-choice questions with recommended defaults, including Zealakit Headless @zealakit/*) for underspecified prompts.",
+    whenToUse: [
+      "Prompt lacks platform, core feature scope, or storage details (e.g. 'create a todo app v2')",
+      "Need fast 1-turn clarification before System Design & Tech Stack approval",
+    ],
+    agentWorkflowHint:
+      "Install via `zealakit skill add grill-me` or run before `system-design` whenever requirements are underspecified.",
+    tags: ["discovery", "clarification", "grill-me", "ui-kit", "pre-scaffold"],
   },
 ]);
 

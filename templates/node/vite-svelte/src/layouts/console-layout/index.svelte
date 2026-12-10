@@ -7,7 +7,7 @@
   let { children } = $props();
 
   const navItems = [
-    { label: "Overview", href: ROUTES.overview },
+    { label: "Home", href: ROUTES.home },
     { label: "Feature A", href: ROUTES.featureA },
   ] as const;
 
@@ -19,7 +19,7 @@
 
 <div class="console">
   <aside class="console__sidebar">
-    <a class="console__brand" href={ROUTES.overview}>Zealakit</a>
+    <a class="console__brand" href={ROUTES.home}>Zealakit</a>
     <nav class="console__nav">
       {#each navItems as item (item.href)}
         <a

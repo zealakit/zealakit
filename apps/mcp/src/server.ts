@@ -189,7 +189,7 @@ export function createMcpServer(options: McpServerOptions) {
         resolveInsideRoot(root, `${projectName}-${member.name}`);
       }
     }
-    return { projectName, mode, members };
+    return { projectName, mode, members, turbo: args.turbo === true };
   };
 
   const filterFrom = (args: Json): InfoFilter => {
@@ -239,13 +239,33 @@ export function createMcpServer(options: McpServerOptions) {
       inputSchema: {
         type: "object",
         required: ["projectName", "templateId"],
-        properties: { projectName: str, templateId: str, recipeIds: strList },
+        properties: {
+          projectName: str,
+          templateId: str,
+          recipeIds: strList,
+          targetDir: {
+            type: "string",
+            description: "Relative base directory inside MCP root (default '.').",
+          },
+          inPlace: {
+            type: "boolean",
+            description:
+              "Scaffold directly into targetDir instead of creating <projectName>/ (default false).",
+          },
+        },
       },
       writes: false,
       handler: (args) => {
+        const baseDir = resolveInsideRoot(
+          root,
+          typeof args.targetDir === "string" ? args.targetDir : ".",
+        );
         const config = configFrom(args);
-        resolveInsideRoot(root, config.projectName);
-        return zealakit.scaffold.plan(config, { cwd: root });
+        resolveInsideRoot(baseDir, config.projectName);
+        return zealakit.scaffold.plan(config, {
+          cwd: baseDir,
+          inPlace: args.inPlace === true,
+        });
       },
     },
     {
@@ -259,6 +279,15 @@ export function createMcpServer(options: McpServerOptions) {
           projectName: str,
           templateId: str,
           recipeIds: strList,
+          targetDir: {
+            type: "string",
+            description: "Relative base directory inside MCP root (default '.').",
+          },
+          inPlace: {
+            type: "boolean",
+            description:
+              "Scaffold directly into targetDir instead of creating <projectName>/ (default false).",
+          },
           confirm: { type: "boolean", description: "Must be true to write files." },
         },
       },
@@ -269,9 +298,16 @@ export function createMcpServer(options: McpServerOptions) {
             "Refusing to write files: pass confirm: true after reviewing the plan.",
           );
         }
+        const baseDir = resolveInsideRoot(
+          root,
+          typeof args.targetDir === "string" ? args.targetDir : ".",
+        );
         const config = configFrom(args);
-        resolveInsideRoot(root, config.projectName);
-        const result = await zealakit.scaffold.create(config, { cwd: root });
+        resolveInsideRoot(baseDir, config.projectName);
+        const result = await zealakit.scaffold.create(config, {
+          cwd: baseDir,
+          inPlace: args.inPlace === true,
+        });
         return { ...result, outputDirectory: path.relative(root, result.outputDirectory) || "." };
       },
     },
@@ -285,6 +321,20 @@ export function createMcpServer(options: McpServerOptions) {
         properties: {
           projectName: str,
           mode: { enum: ["monorepo", "polyrepo"] },
+          turbo: {
+            type: "boolean",
+            description:
+              "Include Turborepo (turbo.json + turbo devDependency) in monorepo mode (default false).",
+          },
+          targetDir: {
+            type: "string",
+            description: "Relative base directory inside MCP root (default '.').",
+          },
+          inPlace: {
+            type: "boolean",
+            description:
+              "Scaffold directly into targetDir instead of creating <projectName>/ (default false).",
+          },
           members: {
             type: "array",
             items: {
@@ -297,8 +347,15 @@ export function createMcpServer(options: McpServerOptions) {
       },
       writes: false,
       handler: (args) => {
+        const baseDir = resolveInsideRoot(
+          root,
+          typeof args.targetDir === "string" ? args.targetDir : ".",
+        );
         const input = stackInputFrom(args);
-        const plan = zealakit.scaffold.planStack(input, { cwd: root });
+        const plan = zealakit.scaffold.planStack(input, {
+          cwd: baseDir,
+          inPlace: args.inPlace === true,
+        });
         return {
           ok: plan.blockers.length === 0,
           projectName: plan.projectName,
@@ -329,6 +386,20 @@ export function createMcpServer(options: McpServerOptions) {
         properties: {
           projectName: str,
           mode: { enum: ["monorepo", "polyrepo"] },
+          turbo: {
+            type: "boolean",
+            description:
+              "Include Turborepo (turbo.json + turbo devDependency) in monorepo mode (default false).",
+          },
+          targetDir: {
+            type: "string",
+            description: "Relative base directory inside MCP root (default '.').",
+          },
+          inPlace: {
+            type: "boolean",
+            description:
+              "Scaffold directly into targetDir instead of creating <projectName>/ (default false).",
+          },
           members: {
             type: "array",
             items: {
@@ -347,8 +418,15 @@ export function createMcpServer(options: McpServerOptions) {
             "Refusing to write files: pass confirm: true after reviewing plan_stack.",
           );
         }
+        const baseDir = resolveInsideRoot(
+          root,
+          typeof args.targetDir === "string" ? args.targetDir : ".",
+        );
         const input = stackInputFrom(args);
-        const result = await zealakit.scaffold.createStack(input, { cwd: root });
+        const result = await zealakit.scaffold.createStack(input, {
+          cwd: baseDir,
+          inPlace: args.inPlace === true,
+        });
         return {
           ...result,
           outputDirectory: path.relative(root, result.outputDirectory) || ".",

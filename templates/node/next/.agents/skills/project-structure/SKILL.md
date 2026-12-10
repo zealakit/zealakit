@@ -149,7 +149,7 @@ Inside a route group `(<group-name>)`:
 | `(site)` | Always (default) | `/`, `/about-us`, … | Public header / footer in `(site)/layout.tsx` |
 | `(entry)` | Auth / onboarding before the app | `/auth/login`, `/auth/sign-up`, forgot-password, … | `(entry)/layout.tsx` renders `src/layouts/entry-layout` |
 | `(console)` | Signed-in product UI | `/console`, settings, resource CRUD, … | `(console)/layout.tsx` renders `src/layouts/console-layout` |
-| `(landing)` | Campaign or one-off pages that should **not** inherit `(site)` chrome | `/campaign-example`, promo slugs, … | Sparse or custom layout in the group (or none) |
+| `(landing)` | Campaign or one-off pages that should **not** inherit `(site)` chrome | promo slugs, … | Sparse or custom layout in the group (or none) |
 
 **Rules for optional groups**
 
@@ -419,10 +419,12 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
 
 ---
 
-## Post-Scaffold Cleanup & Anti-Monolith Rules
+## Feature Scaling, `as const` Constants & Dependency Rules
 
-- **Clean up template examples first:** Remove or replace demo/placeholder segments when building real app features instead of leaving unused example routes behind.
-- **Keep layouts & routes separated:** Shared navigation shells (`sidebar`, `header`, `app-layout`) belong in `src/layouts/` (rendered by route group `layout.tsx`), routes live in `src/app/`, and domain feature UI stays scoped to its feature/segment rather than dumping multi-screen workspaces into a single flat `components/` folder.
+- **Clean blank start & cleanup:** Remove or replace unused demo segments (`about-us`) when building real app features instead of leaving unused example routes behind.
+- **Constants-First (`as const`) Rule:** Define fixed option lists, statuses, and enums as `as const` arrays or objects in `src/lib/constants/` (or feature-local `constants/`), and derive `type` aliases from them (`export type Priority = (typeof PRIORITIES)[number]`) instead of duplicating raw string unions.
+- **Clean Naming & Scaling (~200–250 lines):** Use specific `kebab-case` filenames; ban vague `-helpers.ts` or `misc/` catch-alls. Split files exceeding ~200–250 lines into focused sub-modules.
+- **Keep layouts, routes & features separated:** Shared navigation shells (`sidebar`, `header`, `app-layout`) belong in `src/layouts/`, routes live in `src/app/`, `src/lib/` stays free of feature/UI coupling, and domain UI stays scoped rather than dumping multi-screen workspaces into a single flat `components/` folder.
 
 ---
 
