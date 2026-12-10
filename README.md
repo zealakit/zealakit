@@ -44,7 +44,7 @@ More everyday prompts (no CLI flags needed):
 - **Add capabilities later:** _"Use zealakit to add form validation, state management, or Storybook to this project."_
 - **Build a feature cleanly:** _"Build the orders filter screen following the project structure and verify it with zealakit."_
 
-See [`PROMPT_TEMPLATES.md`](https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES.md) for copy-pasteable `Format` + `Example` prompts across Web/Full-Stack, Python AI/Analytics, Rust/Tauri, feature implementation, extensions, and architecture audits (with two-tier execution and stack-conflict confirmation).
+See [`docs/prompt-templates/en.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/en.md) for copy-pasteable `Format` + `Example` prompts across Web/Full-Stack, Python AI/Analytics, Rust/Tauri, feature implementation, extensions, and architecture audits (with two-tier execution and stack-conflict confirmation).
 
 Prefer running the CLI yourself? Jump to [Manual setup & usage](#manual-setup--usage).
 
@@ -54,12 +54,13 @@ Prefer running the CLI yourself? Jump to [Manual setup & usage](#manual-setup--u
 
 Zealakit stays out of your way: it uses per-repo `zealakit.json` plus standard workspace discovery (`pnpm-workspace.yaml`, `turbo.json`, monorepo/polyrepo folders) — **no `zealakit.workspace.json`**, **no background file-watcher daemon**, and **no hijacking** of Cursor, Claude Code, Zed, Codex, or custom harness configs.
 
-### Adaptive two-stage "grill-me" clarification
+### Two-phase discovery gate ("grill-me") & Tech evaluation
 
-When your request leaves scale, persistence, or refactor tolerance open, the agent clarifies in two stages:
+When your request leaves business scope or technical baseline open (including vague ideas or 1–2 isolated buzzwords), the agent clarifies in two phases before scaffolding:
 
-1. **Stage 1 — Plain business questions first (2–3 max):** Expected load/audience (internal/B2B vs. mass-market B2C), data/failure sensitivity (e.g., payments/inventory), and whether staying lean now matters most. Never opens with architecture buzzwords.
-2. **Stage 2 — Technical follow-ups only if you signal technical fluency:** If you mention frameworks, queues, caching, locking, QPS/latency targets, or patterns, the agent asks 1–2 targeted follow-ups; otherwise it picks the right stack automatically (`vite-react` for local/client apps, `next` for small-to-moderate hybrid apps, or a separate backend + SQL stack when multi-user persistence or FE/BE separation is needed) and defaults Node linting to **`oxc`** (`oxlint` + `oxfmt`).
+1. **Phase A — Business & scope clarity (2–3 plain questions max):** Goals, target users, core workflows, persistence/audience (internal/B2B vs. mass-market B2C), demo vs. production, and failure sensitivity. Never opens with architecture buzzwords.
+2. **Phase B — Technical & operational clarity:** Once business intent is clear, checks for missing language/ecosystem, deployment target, team size, or scale constraints and asks 1–2 targeted follow-ups calibrated to your fluency instead of guessing.
+3. **Tech & Topology Evaluation:** Before running `zealakit create` / `--stack`, the agent explains why the chosen setup fits—UI prototype (`vite-react`), all-in-one monolith (`next` / `astro-react-hybrid` / `nuxt`), or dedicated FE + modular monolith BE (`hono`/`nest`, Go, Python, Rust) across `single`, `monorepo`, or `polyrepo`—plus microservices-ready module boundaries (Zealakit does not scaffold full microservices) and defaults Node linting to **`oxc`** (`oxlint` + `oxfmt`).
 
 ### Connect your AI editor (one-time)
 
@@ -71,7 +72,7 @@ When your request leaves scale, persistence, or refactor tolerance open, the age
 - **Lean by default:** Every scaffold ships `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*`, and wrapper boundaries (`components/ui`, `utils/index.ts` barrel exposing `cn` + `common`, `lib/apis`) — starting clean without dummy `feature-a`/`feature-b`/`overview` bloat or legacy presets, and enforcing `as const` constants, ~200–250 line file splitting, and strict dependency direction in `project-structure`. Web templates render a working starter shell immediately, `.env` is auto-materialized from `.env.example` when missing (keeping `.env` gitignored), and local SQLite dev DB configs (`drizzle`, `prisma`, `sqlalchemy`) fall back to `data/app.db` with automatic `data/` directory creation.
 - **Progressive skills (opt-in when scaling):** Add `design-patterns` or `system-design` (`SKILL.md` + `reference.md`) only when an existing app outgrows simple helpers:
   - **Tier A foundational defaults** always applied where relevant: `Singleton` (DB pools, Redis, HTTP/fetcher, config, loggers, DI services), `Adapter`/`Facade`, `Repository`/`Mapper`, `Strategy`/`Factory`.
-  - **Tier B scale & ROI gate:** Heavy patterns and distributed infra are explicitly rejected for low-concurrency B2B apps; unverified estimates are tagged `[Unverified — confirm with user]`.
+  - **Tier B scale, ROI & readiness rubric:** Heavy patterns and distributed infra are explicitly rejected for low-concurrency B2B apps; `system-design` also provides a 6-dimension quantitative **System Design Evaluation Rubric** (gating any dimension `<= 2` before scaffolding) and tags unverified estimates `[Unverified — confirm with user]`.
 - **External tools catalog (Lighthouse):** Connect curated tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify` for visual LLMOps when ops teams need a UI rather than code-first `py-ai-rag` / `py-ai-agent`) via `zealakit tools list|guide|upgrade` with on-invoke TTL checks (`3`/`7`/`30` days, default `7`, `notify`/`auto`, offline fallback) — never auto-modifying `~/.claude` or foreign harness configs.
 - **Python Analytics & AI templates:** Lean code-first scaffolds (`py-analytics`, `py-ai-rag`, `py-ai-agent`, `py-ml-inference`) with clear module boundaries, `.env.example`, `pyproject.toml`, and smoke tests — no heavy Airflow/Ray/Kubernetes bloat out of the box.
 - **Rust templates & Tauri v2 desktop shell:** 5 lean templates (`rust-file-io`, `rust-cli-worker`, `rust-service`, `rust-wasm-core`, `rust-desktop`) following native Rust conventions (`snake_case` `.rs`, `UpperCamelCase` types/enums/traits, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`) and plain `structure` / `desktop-structure` skills. To add desktop support to an existing web app without duplicating UI code, run `zealakit add tauri-shell` (attaches `src-tauri/` + `src/lib/desktop-bridge.ts` with `isDesktopRuntime()` browser fallback).

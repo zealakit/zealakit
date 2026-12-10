@@ -9,9 +9,9 @@ import { PACKAGE_ROOT } from "@zealakit/core/internal";
 const readRoot = (file: string) => fs.readFileSync(path.join(PACKAGE_ROOT, file), "utf-8");
 
 const PROMPT_DOCS = [
-  { readme: "README.md", promptDoc: "PROMPT_TEMPLATES.md" },
-  { readme: "README_VI.md", promptDoc: "PROMPT_TEMPLATES_VI.md" },
-  { readme: "README_CN.md", promptDoc: "PROMPT_TEMPLATES_CN.md" },
+  { readme: "README.md", promptDoc: "docs/prompt-templates/en.md" },
+  { readme: "README_VI.md", promptDoc: "docs/prompt-templates/vi.md" },
+  { readme: "README_CN.md", promptDoc: "docs/prompt-templates/cn.md" },
 ] as const;
 
 const FORBIDDEN_PROMPT_JARGON = [
@@ -29,13 +29,19 @@ describe("localized prompt template guides and two-tier rules", () => {
     it(`${promptDoc} exists, has cross-language & README links, Format + Example sections, and stays jargon-free`, () => {
       const docText = readRoot(promptDoc);
       assert.ok(
-        docText.includes("https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES.md"),
+        docText.includes(
+          "https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/en.md",
+        ),
       );
       assert.ok(
-        docText.includes("https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES_VI.md"),
+        docText.includes(
+          "https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/vi.md",
+        ),
       );
       assert.ok(
-        docText.includes("https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES_CN.md"),
+        docText.includes(
+          "https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/cn.md",
+        ),
       );
       assert.ok(
         docText.includes(`https://github.com/zealakit/zealakit/blob/main/${readme}`),

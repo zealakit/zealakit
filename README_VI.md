@@ -44,7 +44,7 @@ Thêm vài câu lệnh tự nhiên hay dùng (không cần cờ CLI):
 - **Thêm tính năng sau này:** _"Dùng zealakit để thêm form validation, quản lý state hoặc Storybook vào project này."_
 - **Làm feature gọn gàng:** _"Làm màn hình lọc đơn hàng theo đúng cấu trúc project và kiểm tra lại bằng zealakit."_
 
-Xem [`PROMPT_TEMPLATES_VI.md`](https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES_VI.md) để lấy các mẫu prompt `Format` + `Example` copy-paste nhanh cho Web/Full-Stack, Python AI/Analytics, Rust/Tauri, làm tính năng mới, mở rộng project và kiểm tra kiến trúc (kèm quy tắc thực thi 2 tầng và xác nhận khi xung đột stack).
+Xem [`docs/prompt-templates/vi.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/vi.md) để lấy các mẫu prompt `Format` + `Example` copy-paste nhanh cho Web/Full-Stack, Python AI/Analytics, Rust/Tauri, làm tính năng mới, mở rộng project và kiểm tra kiến trúc (kèm quy tắc thực thi 2 tầng và xác nhận khi xung đột stack).
 
 Muốn tự chạy CLI thủ công? Xem ngay [Cài đặt & sử dụng thủ công](#cài-đặt--sử-dụng-thủ-công).
 
@@ -54,12 +54,13 @@ Muốn tự chạy CLI thủ công? Xem ngay [Cài đặt & sử dụng thủ c�
 
 Zealakit luôn gọn nhẹ và không xâm lấn: dùng `zealakit.json` theo từng repo kết hợp tự nhận diện monorepo (`pnpm-workspace.yaml`, `turbo.json`) và polyrepo — **không tạo `zealakit.workspace.json`**, **không chạy file-watcher daemon**, và **không chiếm quyền hay ghi đè** cấu hình của Cursor, Claude Code, Zed, Codex hay harness riêng.
 
-### Hỏi làm rõ thích ứng 2 tầng ("grill-me")
+### Cổng làm rõ 2 pha ("grill-me") & Đánh giá công nghệ
 
-Khi yêu cầu chưa rõ về tải, lưu trữ hay mức độ refactor, AI agent hỏi theo 2 tầng:
+Khi yêu cầu chưa rõ phạm vi nghiệp vụ hoặc nền tảng kỹ thuật (kể cả khi chỉ nêu ý tưởng chung chung hoặc 1–2 từ khóa công nghệ rời rạc), AI agent sẽ làm rõ qua 2 pha trước khi scaffold:
 
-1. **Tầng 1 — Câu hỏi nghiệp vụ dễ hiểu trước (tối đa 2–3 câu):** Tải và đối tượng sử dụng (nội bộ/B2B ổn định hay B2C lượng lớn), độ nhạy cảm dữ liệu/lỗi (thanh toán, tồn kho), và ưu tiên gọn nhẹ dễ bảo trì. Tuyệt đối không mở đầu bằng thuật ngữ kiến trúc nặng nề.
-2. **Tầng 2 — Chỉ hỏi sâu kỹ thuật khi bạn chủ động nêu tín hiệu kỹ thuật:** Nếu bạn nhắc framework, queue, cache, transaction/locking, QPS/latency hay pattern, AI hỏi thêm 1–2 câu sát stack; ngược lại AI tự chốt phương án hợp lý (`vite-react` cho app local/client, `next` cho hybrid vừa và nhỏ, hoặc tách backend + SQL khi cần đa người dùng/tách rõ FE-BE) và mặc định linter Node là **`oxc`** (`oxlint` + `oxfmt`).
+1. **Pha A — Làm rõ nghiệp vụ & phạm vi (tối đa 2–3 câu dễ hiểu):** Mục tiêu, người dùng, luồng chính, nhu cầu lưu trữ/đối tượng (nội bộ/B2B hay B2C lượng lớn), bản demo hay production, và độ nhạy cảm dữ liệu. Tuyệt đối không mở đầu bằng thuật ngữ kiến trúc nặng nề.
+2. **Pha B — Làm rõ kỹ thuật & vận hành:** Khi nghiệp vụ đã rõ, kiểm tra các ràng buộc còn thiếu (ngôn ngữ/ecosystem, nơi triển khai, quy mô team, tải dự kiến) và hỏi thêm 1–2 câu sát mức độ kỹ thuật của bạn thay vì tự đoán.
+3. **Đánh giá Tech & Topology:** Trước khi chạy `zealakit create` / `--stack`, AI giải thích rõ lý do chọn kiến trúc—UI prototype (`vite-react`), all-in-one monolith (`next` / `astro-react-hybrid` / `nuxt`), hay FE riêng + Modular Monolith BE (`hono`/`nest`, Go, Python, Rust) theo `single`, `monorepo` hoặc `polyrepo`—kèm ranh giới module sẵn sàng tách microservices sau này (Zealakit không scaffold sẵn microservices) và mặc định linter Node là **`oxc`** (`oxlint` + `oxfmt`).
 
 ### Kết nối AI editor (chỉ làm 1 lần)
 
@@ -71,7 +72,7 @@ Khi yêu cầu chưa rõ về tải, lưu trữ hay mức độ refactor, AI age
 - **Gọn ngay từ đầu:** Mỗi project sinh ra có sẵn `AGENTS.md`, `CLAUDE.md`, `.agents/skills/*` và ranh giới wrapper (`components/ui`, barrel `utils/index.ts` re-export `cn` + `common`, `lib/apis`) — khởi tạo sạch không có code mẫu thừa `feature-a`/`feature-b`/`overview`, kèm quy tắc hằng số `as const`, tách file ~200–250 dòng và hướng phụ thuộc rõ ràng trong `project-structure`. Template web hiển thị sẵn giao diện khởi động ngay khi chạy, `.env` được tự động tạo từ `.env.example` nếu chưa có (vẫn giữ `.env` trong `.gitignore`), và cấu hình SQLite dev (`drizzle`, `prisma`, `sqlalchemy`) tự fallback về `data/app.db` kèm tự tạo thư mục `data/`.
 - **Progressive Skills (chỉ cài khi hệ thống lớn lên):** Thêm `design-patterns` hoặc `system-design` (`SKILL.md` + `reference.md`) khi dự án cần nâng cấp/refactor:
   - **Tầng A (mặc định nền tảng):** Luôn áp dụng khi đúng vai trò — `Singleton` (DB pool, Redis, HTTP/fetcher, config, logger, DI service), `Adapter`/`Facade`, `Repository`/`Mapper`, `Strategy`/`Factory`.
-  - **Tầng B (cổng đánh giá tải & ROI):** Chủ động từ chối pattern/hạ tầng phân tán nặng cho app B2B tải thấp; mọi giả định chưa xác minh đều gắn `[Unverified — confirm with user]`.
+  - **Tầng B (cổng đánh giá tải, ROI & thước đo system):** Chủ động từ chối pattern/hạ tầng phân tán nặng cho app B2B tải thấp; `system-design` bổ sung **Thước đo đánh giá dựng system** 6 tiêu chí (chặn nếu tiêu chí nào `<= 2` trước khi scaffold) và gắn `[Unverified — confirm with user]` cho giả định chưa xác minh.
 - **Danh mục công cụ ngoài (Lighthouse):** Kết nối các công cụ tuyển chọn (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, và `dify` cho LLMOps trực quan khi team vận hành cần UI thay vì pipeline code thuần `py-ai-rag` / `py-ai-agent`) qua `zealakit tools list|guide|upgrade` với cache TTL theo lệnh gọi (`3`/`7`/`30` ngày, mặc định `7`, chế độ `notify`/`auto`, fallback offline) — không bao giờ tự sửa `~/.claude` hay cấu hình harness khác.
 - **Template Python Analytics & AI:** Scaffold code-first gọn nhẹ (`py-analytics`, `py-ai-rag`, `py-ai-agent`, `py-ml-inference`) tách rõ ranh giới module, kèm `.env.example`, `pyproject.toml` và smoke test — không nhồi sẵn Airflow/Ray/Kubernetes nặng nề.
 - **Template Rust & Tauri v2 desktop shell:** 5 template gọn nhẹ (`rust-file-io`, `rust-cli-worker`, `rust-service`, `rust-wasm-core`, `rust-desktop`) theo chuẩn Rust tự nhiên (`snake_case` `.rs`, `UpperCamelCase` type/enum/trait, `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`) và skill `structure` / `desktop-structure` rõ ràng. Để gắn desktop cho web app có sẵn mà không nhân bản code UI, chạy `zealakit add tauri-shell` (gắn `src-tauri/` + `src/lib/desktop-bridge.ts` có fallback trình duyệt `isDesktopRuntime()`).

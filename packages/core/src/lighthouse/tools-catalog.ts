@@ -279,7 +279,8 @@ export function createExternalToolCatalog(
           kind: "skill",
           id: "system-design",
           name: "System Design",
-          reason: "Guides caching, queues, service boundaries, and scaling evolution.",
+          reason:
+            "Guides pre-scaffold readiness rubric scoring, caching, queues, service boundaries, and scaling evolution.",
           command: "zealakit skill add system-design",
         });
       }

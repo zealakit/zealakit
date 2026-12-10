@@ -44,7 +44,7 @@ npx zealakit@beta create
 - **后续追加能力：** _“用 zealakit 为这个项目添加表单校验、状态管理或 Storybook。”_
 - **按规范开发功能：** _“按照项目结构实现订单筛选页面，并用 zealakit 做一次校验。”_
 
-完整可复制的 `Format` + `Example` 提示词模板见 [`PROMPT_TEMPLATES_CN.md`](https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES_CN.md)，覆盖 Web/全栈、Python AI/分析、Rust/Tauri、新功能开发、项目扩展与架构审计（含两级执行与技术栈冲突确认规则）。
+完整可复制的 `Format` + `Example` 提示词模板见 [`docs/prompt-templates/cn.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/cn.md)，覆盖 Web/全栈、Python AI/分析、Rust/Tauri、新功能开发、项目扩展与架构审计（含两级执行与技术栈冲突确认规则）。
 
 想手动跑 CLI？直接跳到 [手动安装与使用](#手动安装与使用)。
 
@@ -54,12 +54,13 @@ npx zealakit@beta create
 
 Zealakit 保持轻量且非侵入：通过单仓库 `zealakit.json` 配合标准工作区发现（`pnpm-workspace.yaml`、`turbo.json`、monorepo/polyrepo 目录）运作——**不新增 `zealakit.workspace.json`**、**不启动后台文件监听守护进程**，也**不劫持或覆盖** Cursor、Claude Code、Zed、Codex 或自定义代理配置。
 
-### 自适应两阶段 "grill-me" 澄清流程
+### 两阶段澄清门禁（"grill-me"）与技术评估
 
-当需求中未明确规模、持久化或重构容忍度时，Agent 按两阶段澄清：
+当需求中未明确业务范围或技术基线（包括仅给出模糊想法或 1–2 个孤立技术热词）时，Agent 在脚手架生成前按两阶段澄清：
 
-1. **阶段 1 — 先问通俗业务问题（最多 2–3 个）：** 预期负载与受众（内部/B2B 稳定访问还是大众 B2C 高并发）、数据与失败敏感度（支付、库存等），以及当前是否以精简易维护为先。绝不用架构黑话开场。
-2. **阶段 2 — 仅在用户释放技术信号时追问技术细节：** 若用户提及具体框架、队列、缓存、锁/事务、QPS/延迟指标或设计模式，再追问 1–2 个针对性问题；否则自动选定合适技术栈（本地/纯前端选 `vite-react`，中小型一体化选 `next`，多用户 SQL 持久化或前后端分离选独立后端 + SQL），Node Linter 默认优先 **`oxc`**（`oxlint` + `oxfmt`）。
+1. **阶段 A — 业务与范围澄清（最多 2–3 个通俗问题）：** 业务目标、目标用户、核心流程、持久化/受众（内部/B2B 还是大众 B2C）、演示原型还是生产系统，以及数据与失败敏感度。绝不用架构黑话开场。
+2. **阶段 B — 技术与运维澄清：** 业务意图明确后，检查缺失的技术约束（偏好语言/生态、部署目标、团队规模、预期负载），按你的技术熟悉度追问 1–2 个针对性问题，而非盲目猜测。
+3. **技术与拓扑评估：** 在执行 `zealakit create` / `--stack` 前，Agent 先说明选型依据——纯前端原型（`vite-react`）、一体化单体（`next` / `astro-react-hybrid` / `nuxt`）或独立前端 + 模块化单体后端（`hono`/`nest`、Go、Python、Rust）及 `single`/`monorepo`/`polyrepo` 拓扑——并说明面向未来微服务的模块边界（Zealakit 暂不直接生成微服务拓扑），Node Linter 默认优先 **`oxc`**（`oxlint` + `oxfmt`）。
 
 ### 连接 AI 编辑器（一次性配置）
 
@@ -71,7 +72,7 @@ Zealakit 保持轻量且非侵入：通过单仓库 `zealakit.json` 配合标准
 - **默认精简：** 每个生成的仓库自带 `AGENTS.md`、`CLAUDE.md`、`.agents/skills/*` 与封装层边界（`components/ui`、导出 `cn` + `common` 的 `utils/index.ts`、`lib/apis`）——开箱即净、无 `feature-a`/`feature-b`/`overview` 占位代码与旧版 `preset`，并在 `project-structure` 中明确 `as const` 常量推导、~200–250 行拆分与依赖方向规范。Web 模板开箱即可渲染完整启动界面，脚手架会在缺少 `.env` 时自动从 `.env.example` 生成（且 `.env` 保持在 `.gitignore` 中），本地 SQLite 开发配置（`drizzle`、`prisma`、`sqlalchemy`）会自动回退到 `data/app.db` 并创建 `data/` 目录。
 - **渐进式技能（按需安装）：** 仅在系统复杂度上升时添加 `design-patterns` 或 `system-design`（`SKILL.md` + `reference.md`）：
   - **Tier A 基础默认模式：** 只要职责存在即默认应用——`Singleton`（DB 连接池、Redis、HTTP/fetcher、配置、日志、DI 服务）、`Adapter`/`Facade`、`Repository`/`Mapper`、`Strategy`/`Factory`。
-  - **Tier B 规模与 ROI 门禁：** 明确拒绝为低并发 B2B 场景强上分布式/重型架构；未验证的假设标记为 `[Unverified — confirm with user]`。
+  - **Tier B 规模、ROI 与系统评估门禁：** 明确拒绝为低并发 B2B 场景强上分布式/重型架构；`system-design` 内置 6 维度量化 **System Design Evaluation Rubric**（任意维度 `<= 2` 分即阻断脚手架生成并先优化），未验证假设标记为 `[Unverified — confirm with user]`。
 - **外部工具目录（Lighthouse）：** 通过 `zealakit tools list|guide|upgrade` 对接精选工具（`open-code-review`、`graphify`、`token-economizer`、`caveman`、`claude-bughunter`，以及仅在运营团队需要可视化 LLMOps 界面时推荐的 `dify`，而非代码优先的 `py-ai-rag` / `py-ai-agent`），支持按调用触发的本地 TTL 缓存（`3`/`7`/`30` 天，默认 `7`，`notify`/`auto`，离线回退）——绝不自动改动 `~/.claude` 或外部代理配置。
 - **Python 分析与 AI 模板：** 精简的代码优先模板（`py-analytics`、`py-ai-rag`、`py-ai-agent`、`py-ml-inference`），具备清晰模块边界、`.env.example`、`pyproject.toml` 与冒烟测试——默认不捆绑 Airflow/Ray/Kubernetes 等重型基础设施。
 - **Rust 模板与 Tauri v2 桌面壳：** 5 个精简模板（`rust-file-io`、`rust-cli-worker`、`rust-service`、`rust-wasm-core`、`rust-desktop`），遵循原生 Rust 规范（`snake_case` `.rs` 文件与函数、`UpperCamelCase` 结构体/枚举/Trait、`cargo fmt --check`、`cargo clippy --all-targets -- -D warnings`、`cargo test`）及清晰的 `structure` / `desktop-structure` 边界。为现有 Web 项目追加桌面端且不重复复制 UI 代码，只需运行 `zealakit add tauri-shell`（挂载 `src-tauri/` 与带 `isDesktopRuntime()` 浏览器回退的 `src/lib/desktop-bridge.ts`）。

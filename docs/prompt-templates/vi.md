@@ -1,6 +1,6 @@
 # Mẫu Prompt Zealakit (Prompt Templates)
 
-[English](https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES_VI.md) · [中文](https://github.com/zealakit/zealakit/blob/main/PROMPT_TEMPLATES_CN.md)
+[English](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/en.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/vi.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/cn.md)
 
 Quay lại: [README_VI.md](https://github.com/zealakit/zealakit/blob/main/README_VI.md)
 

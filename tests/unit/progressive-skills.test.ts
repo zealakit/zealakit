@@ -143,6 +143,26 @@ describe("Progressive skills & harness non-interference", () => {
     assert.ok(sdSkill.includes("[Unverified — confirm with user]"));
     assert.ok(sdSkill.includes("Stage 1"));
     assert.ok(sdSkill.includes("Stage 2"));
+    assert.ok(sdSkill.includes("Phase A"));
+    assert.ok(sdSkill.includes("Phase B"));
+    assert.ok(sdSkill.includes("Stop Condition"));
+    assert.ok(sdSkill.includes("System Design Evaluation Rubric"));
+    assert.ok(sdSkill.includes("Requirement & Domain Fit"));
+    assert.ok(sdSkill.includes("Data & State Modeling"));
+    assert.ok(sdSkill.includes("Scalability & Bottleneck Awareness"));
+    assert.ok(sdSkill.includes("Maintainability & Modularity"));
+    assert.ok(sdSkill.includes("Operational & Deployment Simplicity"));
+    assert.ok(sdSkill.includes("Security & Reliability Baseline"));
+    assert.ok(sdSkill.includes("<= 2"));
+    assert.ok(sdSkill.includes("does not currently scaffold full microservices topologies"));
+
+    const sdRef = fs.readFileSync(
+      path.join(freshDir, ".agents/skills/system-design/reference.md"),
+      "utf-8",
+    );
+    assert.ok(sdRef.includes("System Design Evaluation Rubric — Scoring Anchors & Red Flags"));
+    assert.ok(sdRef.includes("1–2 (Blocked / Red Flag)"));
+    assert.ok(sdRef.includes("4–5 (Strong)"));
 
     const dpSkill = fs.readFileSync(
       path.join(freshDir, ".agents/skills/design-patterns/SKILL.md"),
@@ -158,6 +178,14 @@ describe("Progressive skills & harness non-interference", () => {
       path.resolve(import.meta.dirname, "../../skills/zealakit/SKILL.md"),
       "utf-8",
     );
+    assert.ok(coreSkill.includes("Two-Phase Discovery Gate"));
+    assert.ok(coreSkill.includes("Tech & Topology Evaluation"));
+    assert.ok(coreSkill.includes("UI Prototype / Demo Only"));
+    assert.ok(coreSkill.includes("All-in-One Monolith"));
+    assert.ok(coreSkill.includes("monorepo"));
+    assert.ok(coreSkill.includes("polyrepo"));
+    assert.ok(coreSkill.includes("does not currently scaffold full microservices topologies"));
+    assert.ok(coreSkill.includes("System Design Evaluation Rubric"));
     assert.ok(coreSkill.includes("Terse Reporting Discipline"));
     assert.ok(coreSkill.includes("Changed:"));
     assert.ok(coreSkill.includes("Verified:"));
@@ -201,5 +229,21 @@ describe("Progressive skills & harness non-interference", () => {
     assert.deepEqual(skippedRef.items[0]?.skippedFiles, [
       ".agents/skills/system-design/reference.md",
     ]);
+
+    // Older installed marker version (e.g. 1.0.0) triggers updateAvailable and upgrades cleanly when unmodified.
+    const v1Dir = path.join(tmpRoot, "v1-upgrade");
+    addProgressiveSkill(v1Dir, "system-design");
+    const v1MarkerPath = path.join(v1Dir, ".agents/skills/system-design/.zealakit-skill.json");
+    const v1Marker = JSON.parse(fs.readFileSync(v1MarkerPath, "utf-8")) as {
+      version: string;
+    };
+    v1Marker.version = "1.0.0";
+    fs.writeFileSync(v1MarkerPath, JSON.stringify(v1Marker, null, 2), "utf-8");
+    const v1Status = inspectInstalledSkills(v1Dir).find((s) => s.id === "system-design");
+    assert.equal(v1Status?.updateAvailable, true);
+    const v1Upgraded = upgradeInstalledSkills(v1Dir, { id: "system-design", policy: "auto" });
+    assert.equal(v1Upgraded.items[0]?.status, "upgraded");
+    assert.equal(v1Upgraded.items[0]?.fromVersion, "1.0.0");
+    assert.equal(v1Upgraded.items[0]?.toVersion, "1.1.0");
   });
 });

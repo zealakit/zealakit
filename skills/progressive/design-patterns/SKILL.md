@@ -36,19 +36,19 @@ Before proposing any Tier B pattern or structural refactor, evaluate all three a
 
 > **Concrete Rejection Rule:** Even if a Tier B pattern scales to extreme traffic, **explicitly reject it** for a niche B2B domain with low concurrency where a clean Modular Monolith, Tier A defaults (`Singleton` for connections/clients, `Repository`, `Strategy`, `Adapter`), and indexed SQL solve the problem at a fraction of the cost.
 
-### Adaptive Two-Stage "Grill-Me" Clarification
+### Two-Phase Discovery Gate ("Grill-Me" Clarification)
 
-When expected load, business model, or refactor tolerance is unclear from the codebase/prompt, clarify in two stages:
+When business scope, expected load, or technical constraints are unclear from the codebase/prompt (including when only 1–2 isolated buzzwords are mentioned), clarify in two phases before locking in patterns or refactoring:
 
-- **Stage 1 — Plain, Non-Technical Questions First (2–3 questions max):**
+- **Phase A (Stage 1) — Business & Scope Clarity (2–3 plain, non-technical questions max):**
   - _Load & audience:_ Is usage predictable and low-to-moderate (e.g., internal tool or B2B) or high-concurrency mass-market (B2C)?
   - _Data & failure sensitivity:_ Would duplicate actions or brief delays cause real business harm (payments, inventory, order finalization)?
-  - _Delivery vs. investment:_ Is the priority staying lean and easy to maintain right now, and are there any specific tools or technologies you already want to use?
+  - _Delivery vs. investment:_ Is the priority a lean prototype or production maintainability?
   - **Never lead with technical buzzwords** (e.g., do **not** open with _"Do you want to split this into Go + NestJS microservices behind a load balancer?"_).
-- **Stage 2 — Fluency-Gated Technical Follow-Up (Only If Signaled):**
-  - Inspect the user's prompt and Stage 1 replies for technical signals (naming frameworks, queues/workers, caching layers, DB locking/transactions, QPS/latency targets, monorepo/polyrepo boundaries, or specific patterns).
-  - **No technical signals:** Keep the conversation in plain language, select the right patterns automatically (applying Tier A defaults and rejecting unjustified Tier B complexity), and present a clear, jargon-light summary before editing.
-  - **Technical fluency signaled:** Ask 1–2 targeted technical follow-up questions tailored to their stack and bottleneck (e.g., idempotency/consistency guarantees, sync vs. async boundaries, cache invalidation, or module/contract interfaces) before finalizing the plan.
+- **Phase B (Stage 2) — Technical & Operational Clarity:**
+  - Once Phase A business intent is clear, check for missing technical/operational constraints (preferred language/ecosystem, deployment target, team size, scale, or existing infra).
+  - If critical technical choices are unspecified or ambiguous, ask 1–2 targeted follow-up questions calibrated to user fluency (plain language if non-technical; concrete trade-offs if technical fluency is signaled) instead of silently guessing.
+  - **Stop Condition:** Exit `grill-me` and finalize the pattern/architecture plan only when both business scope and technical baseline are clear.
 
 ## 3. Anti-Overengineering, Anti-Hallucination & Harness Non-Interference Rules
 
