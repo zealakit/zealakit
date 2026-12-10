@@ -28,7 +28,7 @@ Before writing code, inspect:
 
 ## Business & architecture patterns
 
-1. **Business logic outside UI components:** Keep domain calculations, validation rules, and data access in `src/lib/` (or route-group `_handlers/` for view models), not inside presentational JSX.
+1. **Business logic outside UI components:** Keep domain calculations, validation rules, and data access in `src/lib/` (or per-page `_views/<surface>/<page>/_handlers/` for view models), not inside presentational JSX.
 2. **Server-first by default:** Render static and server-resolved UI on the server; cross into client components only where genuine browser interactivity, browser APIs, or client-only libraries are needed.
 3. **Thin transport edges:** Route files (`page.tsx`, `app/api/*/route.ts`) and server mutations are thin boundaries—validate input, authenticate/authorize before mutating, and delegate business rules and persistence to `src/lib/`.
 4. **Minimal boundary payloads:** Pass only the serializable data a client boundary actually needs—never ship secrets, privileged env vars, or oversized server trees to the client.

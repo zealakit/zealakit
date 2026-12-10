@@ -18,7 +18,7 @@ Path alias: `@/*` → `src/*`.
 
 ## Inspect first & business-first boundary
 
-Before creating files, inspect `package.json`, `next.config.*`, `tsconfig.json`, and `src/proxy.ts` to verify the installed Next.js / React / i18n versions and conventions. Keep business rules and persistence access in `src/lib/` (and view models in `<group>/_handlers/`), leaving pages, layouts, Route Handlers, and server mutations thin.
+Before creating files, inspect `package.json`, `next.config.*`, `tsconfig.json`, and `src/proxy.ts` to verify the installed Next.js / React / i18n versions and conventions. Keep business rules and persistence access in `src/lib/` (and view models in `src/app/_views/<surface>/<page>/_handlers/`), leaving pages, layouts, Route Handlers, and server mutations thin.
 
 ## When to apply
 
@@ -57,15 +57,17 @@ src/
 │   ├── globals.css
 │   ├── api/                      # Route Handlers (no locale prefix)
 │   │   └── health/route.ts       # GET /api/health
-│   └── [locale]/
+│   ├── _views/                   # Screen, feature & shared views (keeps app/[locale]/ shallow)
+│   │   ├── shared/               # Views/widgets reused across multiple routes / groups
+│   │   ├── site/                 # Public marketing views (`home/`, `about-us/`, …)
+│   │   ├── entry/                # Optional — unauthenticated entry views
+│   │   └── console/              # Optional — authenticated product views
+│   └── [locale]/                 # Strictly route segments, route groups, layout.tsx, page.tsx
 │       ├── layout.tsx            # Validate locale + NextIntlClientProvider
-│       ├── _shared/              # Widgets reused across multiple routes / groups
 │       ├── (site)/               # Public marketing / site route group
 │       │   ├── layout.tsx        # Site chrome (header, nav)
-│       │   ├── page.tsx          # Home (index)
-│       │   ├── about-us/page.tsx
-│       │   ├── _handlers/        # View models for this group (calls lib/apis)
-│       │   └── _components/      # Only if layout.tsx and/or this group's index page.tsx use them
+│       │   ├── page.tsx          # Thin route delegating to @/app/_views/site/home
+│       │   └── about-us/page.tsx
 │       ├── (entry)/              # Optional — unauthenticated entry flows
 │       ├── (console)/            # Optional — authenticated app / dashboard
 │       └── (landing)/            # Optional — campaign / one-off landing pages
@@ -97,47 +99,41 @@ Folders added by recipes (same **role**, library may vary):
 
 ---
 
-## Route groups vs shared
+## Route groups vs `_views/` & `_views/shared/`
 
 | Location | Role |
 | --- | --- |
-| `app/[locale]/(site)/` | Default public area: pages + optional `_components` / `_handlers` |
-| `app/[locale]/(<group>)/_components/<name>/` | Widgets imported by that group’s **`layout.tsx`** and/or the group’s **index** `page.tsx` only |
-| `app/[locale]/(<group>)/<route>/_components/<name>/` | Widgets used by **that route alone** (e.g. `(landing)/black-friday/_components/…`) |
-| `app/[locale]/_shared/<name>/` | Widgets reused across **multiple routes and/or groups**; often needs both SSR and CSR exports |
+| `app/[locale]/(<group>)/` | Strictly route segments, route groups, `layout.tsx`, and `page.tsx` delegating to `_views/` |
+| `app/_views/<surface>/<page>/` | Page view entry (`index.tsx`), page widgets, and per-page `_handlers/` |
+| `app/_views/shared/<name>/` | Shared views/widgets reused across **multiple routes and/or groups**; often needs both SSR and CSR exports |
 | `app/[locale]/layout.tsx` | Locale boundary + i18n provider only |
 | `app/layout.tsx` | Global Next shell (`html` / `body` / fonts / CSS) |
 
-Route group folders `(…)` do **not** appear in the URL. Each group may have its own `layout.tsx` and `_handlers/`. Add a group-level `_components/` **only** when the group layout or index page actually imports widgets from it.
+Route group folders `(…)` do **not** appear in the URL. Keep `app/[locale]/` strictly for routing and layout boundaries; place page views, per-page `_handlers/`, and widgets under `src/app/_views/<surface>/<page>/`, and cross-route shared views under `src/app/_views/shared/`.
 
-### `_components` placement (hard rules)
+### `_views/` placement (hard rules)
 
-Inside a route group `(<group-name>)`:
-
-1. **Group-level `_components/`** — only when that group’s `layout.tsx` uses the widgets, **or** they belong to the group’s **index** `page.tsx` (no nested segment folder for that page). If the layout does not import any group widgets and the index page has none, **do not** create `(group)/_components/`.
-2. **Route-level `_components/`** — when a widget is used only by one nested route, put it under that route: `(group)/<route>/_components/<widget>/`. Example: flash-sale UI only on Black Friday → `(landing)/black-friday/_components/flash-sale-counter/`, **not** `(landing)/_components/…`.
-3. **`[locale]/_shared/`** — when the same widget is used in **more than one** place (multiple routes in the group, or across groups). Do **not** park single-route widgets in `_shared/` “just in case”, and do **not** use group-level `_components/` as a dumping ground for every child route.
+1. **Page views & `_handlers/` in `src/app/_views/<surface>/<page>/`** — organize by surface (`site/`, `console/`, `entry/`, `landing/`) and page (`home/`, `tasks/`, `login/`). Export a view entry (`index.tsx`) and keep its widgets (`<widget>/template.tsx` + `server.tsx`/`client.tsx`) and `_handlers/` directly beneath `<page>/`.
+2. **Keep `app/[locale]/` strictly for routing & layouts** — `page.tsx` should only handle route params/metadata/Suspense and render the view from `@/app/_views/...`; `layout.tsx` for `(entry)`/`(console)` should compose `src/layouts/<name>-layout/index.tsx`.
+3. **`src/app/_views/shared/` (no leading `_`)** — only when the same widget is reused across **more than one** route or group. Do **not** park single-page widgets in `shared/` “just in case”, and do **not** place `_shared/` or deep `_components/` trees inside `app/[locale]/`.
 
 ```
-# ✅ widget only for /black-friday
-(landing)/
-├── layout.tsx                      # sparse/custom; no _components unless layout imports widgets
-└── black-friday/
-    ├── page.tsx
-    └── _components/
-        └── flash-sale-counter/
+# ✅ page view, per-page _handlers, and widgets in _views/site/home/
+src/app/
+├── _views/
+│   ├── shared/
+│   │   └── locale-switcher/
+│   └── site/home/
+│       ├── index.tsx
+│       ├── _handlers/index.ts
+│       ├── hero-banner/
+│       └── solutions/
+└── [locale]/(site)/
+    └── page.tsx                    # renders <HomeView /> from @/app/_views/site/home
 
-# ❌ group-level _components owned by a single child route
-(landing)/
-├── _components/
-│   └── flash-sale-counter/         # wrong — only black-friday uses it
-└── black-friday/
-    └── page.tsx
-
-# ✅ reused by black-friday + another campaign (or another group)
-[locale]/
-└── _shared/
-    └── flash-sale-counter/
+# ❌ group-level _handlers or _shared inside app/[locale]/
+src/app/[locale]/_shared/locale-switcher/
+src/app/_views/site/_handlers/index.ts
 ```
 
 ### Optional route groups
@@ -159,7 +155,7 @@ Inside a route group `(<group-name>)`:
 - Do not force campaign pages through the marketing header — use `(landing)`.
 - `(entry)/layout.tsx` and `(console)/layout.tsx` are the App Router boundaries. Visual chrome (sidebar, header, logo) lives in `src/layouts/` and is rendered from those files.
 - `(site)` and `(landing)` chrome stays in that group’s `layout.tsx`. Do not fold marketing or campaign shells into `src/layouts/`.
-- Cross-route / cross-group widgets (e.g. locale switcher) stay in `[locale]/_shared/`.
+- Cross-route / cross-group widgets (e.g. locale switcher) stay in `src/app/_views/shared/`.
 - Delete unused optional groups rather than leaving empty placeholders in a real app.
 
 Example shapes (optional):
@@ -176,11 +172,9 @@ Example shapes (optional):
 └── console/page.tsx
 
 (landing)/
-├── layout.tsx                 # Optional; add _components/ here only if this layout uses widgets
+├── layout.tsx                 # Optional sparse/custom layout
 └── campaign-example/
-    ├── page.tsx
-    └── _components/           # Only if these widgets are campaign-example–local
-        └── hero/
+    └── page.tsx               # Delegates to @/app/_views/landing/campaign-example
 ```
 
 ---
@@ -235,7 +229,7 @@ import { apis } from "@/lib/apis";
 | `constants/` | `ROUTES`, `APIS`, `STORAGE` — path and endpoint strings. Locale codes stay in `src/i18n/` |
 | `utils/` | Pure helpers |
 
-Route-group `_handlers/` map API results into view models. They call `lib/apis`; they do not replace it.
+Per-page `_handlers/` map API results into view models. They call `lib/apis`; they do not replace it.
 
 ### `src/hooks/`
 
@@ -249,7 +243,7 @@ Bootstrap configuration modules (theme, env-derived flags). Not a business featu
 
 ## Component folder contract
 
-Each widget folder under `_components/` or `_shared/`:
+Each widget folder under `_views/<surface>/<page>/` or `_views/shared/`:
 
 ```
 <widget-name>/
@@ -271,38 +265,41 @@ Each widget folder under `_components/` or `_shared/`:
 3. **Usually create only one of `server.tsx` or `client.tsx`.**
    - SEO-critical / first-paint content → `server.tsx`
    - Deferred / interactive / secondary blocks → `client.tsx`
-4. **Use `_shared/` when the same widget is reused in multiple places and some call sites need SSR while others need CSR.**
+4. **Use `_views/shared/` when the same widget is reused in multiple places and some call sites need SSR while others need CSR.**
    - Then provide **both** `server.tsx` and `client.tsx`.
    - Still: never import both from a sibling file; call sites choose one entry.
 5. **`skeleton.tsx`** is the loading fallback (often with `Suspense`).
-6. **CSS module name:** `<page>-<component-name>.module.css` for page/group widgets (e.g. `home-hero-banner.module.css`), or `shared-<component-name>.module.css` for `_shared/`.
+6. **CSS module name:** `<page>-<component-name>.module.css` for page widgets (e.g. `home-hero-banner.module.css`), or `shared-<component-name>.module.css` for `_views/shared/`.
    - Skip the CSS file when styling comes from a library (MUI, Tailwind, …).
+7. **No stray files or bare entrypoints:** Every widget folder under `_views/<surface>/<page>/`, `_views/shared/`, or `_components/` must pair `template.tsx` with `server.tsx` and/or `client.tsx` (never emit `client.tsx` or `server.tsx` without `template.tsx`, and never place stray `*-tab.tsx` or standalone `.tsx` files directly at the container root).
+8. **Max 2 folder levels under `_components/`:** Keep `_components/` flat at `<widget>/` (`_components/<section-or-widget>/template.tsx`) or at most 2 levels when grouping tightly coupled section sub-parts (`_components/<section>/<sub-widget>/template.tsx`). Never nest 3+ folder levels deep under `_components/`.
 
 ### Examples in this template
 
 | Widget | Mode | Why / placement |
 | --- | --- | --- |
-| `(site)/_components/hero-banner` | `server.tsx` only | Homepage index `page.tsx` only (group index → group `_components`) |
-| `(site)/_components/solutions` | `client.tsx` only | Homepage index only; deferred section |
-| `[locale]/_shared/locale-switcher` | both exports | Used from `(site)` layout (and reusable elsewhere) → `_shared` |
+| `_views/site/home/hero-banner` | `server.tsx` only | Home page view under `src/app/_views/site/home/` |
+| `_views/site/home/solutions` | `client.tsx` only | Home page deferred section under `src/app/_views/site/home/` |
+| `_views/shared/locale-switcher` | both exports | Used from `(site)` layout (and reusable elsewhere) → `_views/shared` |
 
 Import examples:
 
 ```ts
-import { HeroBanner } from "./_components/hero-banner/server";
-import { Solutions } from "./_components/solutions/client";
-import { LocaleSwitcher } from "../_shared/locale-switcher/server";
-// import { LocaleSwitcher } from "../_shared/locale-switcher/client";
+import { HomeView } from "@/app/_views/site/home";
+import { LocaleSwitcher } from "@/app/_views/shared/locale-switcher/server";
+// import { LocaleSwitcher } from "@/app/_views/shared/locale-switcher/client";
+import { HeroBanner } from "./hero-banner/server";
+import { Solutions } from "./solutions/client";
 ```
 
 ---
 
 ## `_handlers/`
 
-Route-group view models for pages and server components. Remote calls stay in `lib/apis`.
+Per-page view models for pages and server components. Remote calls stay in `lib/apis`.
 
 ```
-(site)/_handlers/index.ts
+_views/<surface>/<page>/_handlers/index.ts
 ```
 
 - Map `lib/apis` results into the shape the page needs — not inside `template.tsx`.
@@ -336,7 +333,7 @@ Keys use `namespace:PATH.TO.KEY` (e.g. `common:SITE.NAV.HOME`). Add every new ke
 | Component / type identifiers | `PascalCase` | `HeroBanner`, `ConsoleLayout`, `EntryLayout` |
 | Hooks / functions | `camelCase` | `useMediaQuery`; file `use-media-query.ts` |
 
-**Never:** `PascalCase.tsx` filenames, importing both `server` and `client` from the same sibling module, putting page-only widgets in `_shared/` “just in case”.
+**Never:** `PascalCase.tsx` filenames, importing both `server` and `client` from the same sibling module, putting page-only widgets in `_views/shared/` “just in case”.
 
 ---
 
@@ -353,9 +350,8 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
    - Auth / onboarding → `(entry)/` *(optional)*
    - Signed-in app → `(console)/` *(optional)*
    - Campaign / one-off → `(landing)/` *(optional)*
-2. **UI for one nested route only?** → `<group>/<route>/_components/<widget>/`
-3. **UI for this group’s `layout.tsx` or index `page.tsx` only?** → `<group>/_components/<widget>/` (omit the folder if neither needs it)
-4. **UI reused across multiple routes / groups?** → `[locale]/_shared/<widget>/`
+2. **Page view, widgets & handlers?** → `src/app/_views/<surface>/<page>/` (e.g. `src/app/_views/console/tasks/` with `_handlers/`)
+3. **UI reused across multiple routes / groups?** → `src/app/_views/shared/<widget>/`
 5. **Entry or console chrome (sidebar / auth frame)?** → `layouts/<name>-layout/`, rendered from that group’s `layout.tsx`
 6. **Primitive control?** → `components/ui/` (when a UI recipe is applied)
 8. **SEO / first paint?** → export via `server.tsx`
@@ -364,8 +360,8 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
 11. **First-party Route Handler (this app’s HTTP API)?** → `app/api/<name>/route.ts` (never under `[locale]/`; keep `api` excluded in `proxy.ts` matcher)
 12. **Remote endpoint function (calling another service)?** → `lib/apis/`
 13. **Path or endpoint string?** → `lib/constants/` (`ROUTES`, `APIS`, `STORAGE`)
-14. **View model for one route group?** → `<group>/_handlers/` (calls `lib/apis`)
-15. **Pure helper?** → `lib/utils/`
+14. **View model for one page?** → `src/app/_views/<surface>/<page>/_handlers/` (calls `lib/apis`)
+15. **Pure helper (including `cn`)?** → `lib/utils/` (e.g. `src/lib/utils/cn.ts`, re-exported from `src/lib/utils/index.ts` and imported via `@/lib/utils`, never `components/ui/cn.ts`)
 16. **Cross-route hook?** → `hooks/`
 17. **Theme or env bootstrap?** → `configs/`
 18. **Locale code or copy?** → `src/i18n/`
@@ -378,13 +374,13 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
 [ ] Add app/[locale]/<group>/<route>/page.tsx
 [ ] Register nav Link via @/i18n/navigation; href from CONSTANTS.ROUTES (no locale prefix)
 [ ] Add locale keys in every language under src/i18n/locales/
-[ ] Put widgets under <route>/_components/ (one route), <group>/_components/ (layout/index only), or _shared/ (multi-route)
-[ ] Choose server.tsx OR client.tsx (both only for _shared dual use)
+[ ] Put page view, widgets & _handlers under src/app/_views/<surface>/<page>/ (or _views/shared/ for multi-route)
+[ ] Choose server.tsx OR client.tsx (both only for _views/shared/ dual use)
 [ ] Add skeleton.tsx when the section suspends or loads async
 [ ] Name CSS <page>-<component>.module.css when using CSS modules
 [ ] Keep template.tsx free of export-entry imports
 [ ] (entry)/(console) only: compose the group layout from src/layouts/
-[ ] Remote calls in lib/apis; that group's view models in _handlers/
+[ ] Remote calls in lib/apis; per-page view models in _views/<surface>/<page>/_handlers/
 ```
 
 ---
@@ -397,17 +393,20 @@ Prefer **functional** style and **`type` aliases**, not `interface`. Use `import
 | Business rules or raw ORM queries directly inside `app/api/*/route.ts` or Server Actions | Keep handlers/actions thin (validate + auth at edge) and delegate to `src/lib/` services/adapters |
 | Import `./server` from `./client` (or vice versa) | Call sites import one entry; both wrap `template.tsx` |
 | Put `"use client"` on `template.tsx` by default | Keep template presentational; client entry owns interactivity |
-| Dump all widgets in `_shared/` | `_shared/` only for true multi-route / multi-group reuse |
-| Group-level `_components/` for a single child route (e.g. only `black-friday`) | `<route>/_components/` under that route |
-| Empty `(group)/_components/` when layout/index never import it | Omit the folder until something needs it |
+| Dump all widgets in `_views/shared/` | `_views/shared/` only for true multi-route / multi-group reuse |
+| Deep `_components/` trees inside `app/[locale]/` route folders | Place page views, `_handlers/`, and widgets under `src/app/_views/<surface>/<page>/` |
+| Group-level `_views/<surface>/_handlers/` or `app/[locale]/_shared/` | Scope `_handlers/` per page (`_views/<surface>/<page>/_handlers/`) and move shared views to `src/app/_views/shared/` |
 | `HeroBanner.tsx` PascalCase file | `hero-banner/server.tsx` exporting `HeroBanner` |
+| Stray `*-tab.tsx` or standalone `.tsx` at `_components/` root | Group sub-parts inside `_components/<section>/` or give each widget its own `<widget>/` folder |
+| Bare `client.tsx` / `server.tsx` without `template.tsx`, or nesting `> 2` levels under `_components/` | Pair `template.tsx` with `server.tsx` / `client.tsx` and keep `_components/` `<= 2` folder levels deep |
 | Magic `/en/...` or raw paths in JSX | `Link` / `redirect` from `@/i18n/navigation`, href from `CONSTANTS.ROUTES` |
 | Fetch inside `template.tsx` or a second HTTP client in `_handlers/` | `lib/apis` for the call; `_handlers/` for the view model |
 | Inline endpoint strings | `CONSTANTS.APIS` in `lib/constants` |
 | Sidebar markup only inside `(console)/layout.tsx` | Compose `src/layouts/console-layout` from that layout |
 | Marketing header inside `src/layouts/` | Keep `(site)` chrome in `(site)/layout.tsx` |
 | API calls inside `components/ui` or a page template | `lib/apis` from `_handlers/` |
-| Import the vendor UI package from a page | `@/components/ui` when a UI recipe is applied |
+| Import the vendor UI package from a page | `@/components/ui` when a UI recipe (e.g. Zealakit Headless `@zealakit/*`, `shadcn-ui`) is applied |
+| Place `cn.ts` inside `src/components/ui/` | Put `cn` in `src/lib/utils/cn.ts`, export via `src/lib/utils/index.ts`, and import from `@/lib/utils` |
 | Business logic / CRUD in `layouts/` | Page handlers and screens |
 | Layouts under `components/layouts/` | Top-level `src/layouts/<name>-layout/` |
 | Login under `(site)` with marketing chrome | `(entry)/auth/...` composing `entry-layout` |

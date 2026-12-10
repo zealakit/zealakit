@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getHomeSolutions, type HomeSolutionsData } from "../../_handlers";
+import { getHomeSolutions, type HomeSolutionsData } from "../_handlers";
 import { SolutionsSkeleton } from "./skeleton";
 import { SolutionsTemplate } from "./template";
 

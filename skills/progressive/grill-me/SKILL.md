@@ -23,7 +23,7 @@ Ask **3–4 short multiple-choice questions** in plain language with a **(Recomm
 1. **Platform & Topology:** e.g., Web App SPA (Recommended for UI/local), Full-Stack Web + DB, Desktop (Tauri), or Standalone API/CLI.
 2. **Core Workflows & Scope:** Main user flows/screens and whether this is a local single-user app or multi-user with auth.
 3. **Data & Storage:** Local browser storage / SQLite (`data/app.db`, Recommended for local-first) vs. PostgreSQL / external API.
-4. **UI Kit** _(when UI applies)_: **Zealakit Headless (`@zealakit/*` + Tailwind CSS)** (Recommended default), Zealestial UI, or another kit (`shadcn-ui`, `mui`, `antd`).
+4. **UI Kit** _(when UI applies)_: **Zealakit Headless (`@zealakit/*` + Tailwind CSS)** (Recommended default), or another kit (`shadcn-ui`, `mui`, `antd`).
 
 ## 3. Handoff to `system-design` Approval Gate
 

@@ -1,4 +1,4 @@
-import type { HomeSolutionsData } from "../../_handlers";
+import type { HomeSolutionsData } from "../_handlers";
 import styles from "./home-solutions.module.css";
 
 type SolutionsTemplateProps = HomeSolutionsData;

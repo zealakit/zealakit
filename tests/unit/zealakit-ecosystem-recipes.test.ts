@@ -473,7 +473,6 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     }
 
     const expectedReactFiles = [
-      "cn.ts",
       "button.tsx",
       "input.tsx",
       "checkbox.tsx",
@@ -535,9 +534,18 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       fs.readFileSync(path.join(appDir, "src/components/ui/button.tsx"), "utf-8"),
       /type = "button"/,
     );
+    assert.equal(fs.existsSync(path.join(appDir, "src/components/ui/cn.ts")), false);
     assert.match(
-      fs.readFileSync(path.join(appDir, "src/components/ui/cn.ts"), "utf-8"),
+      fs.readFileSync(path.join(appDir, "src/lib/utils/cn.ts"), "utf-8"),
       /tailwind-merge/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(appDir, "src/lib/utils/index.ts"), "utf-8"),
+      /export \* from "\.\/cn";/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(appDir, "src/components/ui/button.tsx"), "utf-8"),
+      /import \{ cn \} from "@\/lib\/utils";/,
     );
     assert.equal(pkg.dependencies["class-variance-authority"], "^0.7.1");
     assert.equal(pkg.dependencies.clsx, "^2.1.1");
@@ -592,8 +600,9 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       fs.readFileSync(path.join(sassDir, "src/components/ui/button.tsx"), "utf-8"),
       /zk-button/,
     );
+    assert.equal(fs.existsSync(path.join(sassDir, "src/components/ui/cn.ts")), false);
     assert.doesNotMatch(
-      fs.readFileSync(path.join(sassDir, "src/components/ui/cn.ts"), "utf-8"),
+      fs.readFileSync(path.join(sassDir, "src/lib/utils/cn.ts"), "utf-8"),
       /tailwind-merge/,
     );
     assert.match(
@@ -614,18 +623,51 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     );
     assert.equal(checkProjectStructure(nextDir).summary.errors, 0);
     assert.ok(fs.existsSync(path.join(nextDir, "src/components/ui/headless-ui.css")));
+    assert.equal(fs.existsSync(path.join(nextDir, "src/components/ui/cn.ts")), false);
+    assert.match(
+      fs.readFileSync(path.join(nextDir, "src/components/ui/button.tsx"), "utf-8"),
+      /^"use client";/,
+    );
     assert.match(
       fs.readFileSync(path.join(nextDir, "src/components/ui/button.tsx"), "utf-8"),
       /cva\("zk-button"/,
     );
+    assert.match(
+      fs.readFileSync(path.join(nextDir, "src/components/ui/button.tsx"), "utf-8"),
+      /import \{ cn \} from "@\/lib\/utils";/,
+    );
     assert.doesNotMatch(
-      fs.readFileSync(path.join(nextDir, "src/components/ui/cn.ts"), "utf-8"),
+      fs.readFileSync(path.join(nextDir, "src/lib/utils/cn.ts"), "utf-8"),
       /tailwind-merge/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(nextDir, "src/lib/utils/index.ts"), "utf-8"),
+      /export \* from "\.\/cn";/,
     );
     assert.match(
       fs.readFileSync(path.join(nextDir, "src/components/ui/overlay.tsx"), "utf-8"),
       /^"use client";/,
     );
+    assert.match(
+      fs.readFileSync(path.join(nextDir, "src/components/ui/overlay.tsx"), "utf-8"),
+      /@zealakit\/overlay-react/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(nextDir, "src/components/ui/select.tsx"), "utf-8"),
+      /@zealakit\/omniselect-react\/select/,
+    );
+    // Flag misplaced components/ui/cn.ts in checkProjectStructure
+    fs.writeFileSync(
+      path.join(nextDir, "src/components/ui/cn.ts"),
+      "export const cn = () => '';\n",
+    );
+    const misplacedCnReport = checkProjectStructure(nextDir);
+    assert.ok(
+      misplacedCnReport.diagnostics.some(
+        (d) => d.rule === "no-cn-in-components-ui" && d.severity === "error",
+      ),
+    );
+    fs.rmSync(path.join(nextDir, "src/components/ui/cn.ts"));
 
     // Nuxt + UnoCSS scaffolds real .vue SFCs under app/components/ui/ with utility classes and lucide-vue-next
     const nuxtDir = await executeScaffoldPlan(
@@ -652,9 +694,14 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       fs.readFileSync(path.join(nuxtDir, "app/components/ui/calendar.vue"), "utf-8"),
       /@zealakit\/chrono-vue\/calendar/,
     );
+    assert.equal(fs.existsSync(path.join(nuxtDir, "app/components/ui/cn.ts")), false);
     assert.doesNotMatch(
-      fs.readFileSync(path.join(nuxtDir, "app/components/ui/cn.ts"), "utf-8"),
+      fs.readFileSync(path.join(nuxtDir, "app/lib/utils/cn.ts"), "utf-8"),
       /tailwind-merge/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(nuxtDir, "app/components/ui/button.vue"), "utf-8"),
+      /import \{ cn \} from "~\/lib\/utils";/,
     );
     assert.match(
       fs.readFileSync(path.join(nuxtDir, "app/components/ui/button.vue"), "utf-8"),

@@ -1,24 +1,20 @@
-import {
-  getHeadlessClasses,
-  type HeadlessCssMode,
-  renderCnHelper,
-  stylesheetFilename,
-} from "./styles.js";
+import { getHeadlessClasses, type HeadlessCssMode, stylesheetFilename } from "./styles.js";
 
-export function renderSvelteHeadlessFiles(mode: HeadlessCssMode): Record<string, string> {
+export function renderSvelteHeadlessFiles(
+  mode: HeadlessCssMode,
+  cnImportPath = "$lib/utils",
+): Record<string, string> {
   const c = getHeadlessClasses(mode);
   const sheet = stylesheetFilename(mode);
   const styleImport = sheet ? `  import "./${sheet}";\n` : "";
 
   return {
-    "cn.ts": renderCnHelper(mode),
-
     "button.svelte":
       mode === "sass"
         ? `<script lang="ts">
 ${styleImport}  import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
-  import { cn } from "./cn";
+  import { cn } from "${cnImportPath}";
 
   export type ButtonVariant = "default" | "outline" | "ghost" | "destructive";
   export type ButtonSize = "sm" | "md" | "lg";
@@ -53,7 +49,7 @@ ${styleImport}  import type { Snippet } from "svelte";
 ${styleImport}  import { cva, type VariantProps } from "class-variance-authority";
   import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
-  import { cn } from "./cn";
+  import { cn } from "${cnImportPath}";
 
   const buttonVariants = cva("${c.buttonBase}", {
     variants: {
@@ -106,7 +102,7 @@ ${styleImport}  import { cva, type VariantProps } from "class-variance-authority
 
     "input.svelte": `<script lang="ts">
 ${styleImport}  import type { HTMLInputAttributes } from "svelte/elements";
-  import { cn } from "./cn";
+  import { cn } from "${cnImportPath}";
 
   type Props = HTMLInputAttributes & {
     value?: string;
@@ -121,7 +117,7 @@ ${styleImport}  import type { HTMLInputAttributes } from "svelte/elements";
     "checkbox.svelte": `<script lang="ts">
 ${styleImport}  import type { Snippet } from "svelte";
   import type { HTMLInputAttributes } from "svelte/elements";
-  import { cn } from "./cn";
+  import { cn } from "${cnImportPath}";
 
   type Props = Omit<HTMLInputAttributes, "type"> & {
     checked?: boolean;
@@ -600,7 +596,6 @@ ${styleImport}  import { Stepper } from "@zealakit/progress-svelte";
     "index.ts": `export { default as Button } from "./button.svelte";
 export { default as CalendarView } from "./calendar.svelte";
 export { default as Checkbox } from "./checkbox.svelte";
-export { cn } from "./cn";
 export { default as DataGridView } from "./datagrid.svelte";
 export { default as DatePickerField } from "./date-picker.svelte";
 export { default as DateTimePickerField } from "./datetime-picker.svelte";

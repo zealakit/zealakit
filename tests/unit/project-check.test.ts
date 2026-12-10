@@ -222,4 +222,36 @@ describe("checkProjectStructure compliance engine", () => {
       false,
     );
   });
+
+  it("enforces Next.js _views and _components widget contracts, stray file ban, and nesting limits", async () => {
+    const dir = await createCase("next", "hybrid");
+    assert.equal(checkProjectStructure(dir).summary.errors, 0);
+    assert.ok(fs.existsSync(path.join(dir, "src/app/_views/site/home/index.tsx")));
+    assert.ok(fs.existsSync(path.join(dir, "src/app/_views/site/home/_handlers/index.ts")));
+    assert.ok(fs.existsSync(path.join(dir, "src/app/_views/shared/locale-switcher/template.tsx")));
+
+    const viewsDir = path.join(dir, "src/app/_views");
+    // 1. Stray standalone file at _views/ root
+    fs.writeFileSync(path.join(viewsDir, "stray-tab.tsx"), "export function StrayTab() {}\n");
+    // 2. Incomplete widget folder under _views/<surface>/<screen>/<widget>/ (client.tsx without template.tsx)
+    fs.mkdirSync(path.join(viewsDir, "console/tasks/bare-widget"), { recursive: true });
+    fs.writeFileSync(
+      path.join(viewsDir, "console/tasks/bare-widget/client.tsx"),
+      '"use client";\nexport function BareWidget() {}\n',
+    );
+    // 3. Deep nesting (> 3 levels under _views/)
+    fs.mkdirSync(path.join(viewsDir, "console/tasks/section/sub/deep"), { recursive: true });
+    // 4. Group-level _handlers/ instead of per-page _handlers/
+    fs.mkdirSync(path.join(viewsDir, "site/_handlers"), { recursive: true });
+    // 5. Underscore _shared inside app/[locale]/ instead of _views/shared/
+    fs.mkdirSync(path.join(dir, "src/app/[locale]/_shared"), { recursive: true });
+
+    const report = checkProjectStructure(dir);
+    const rules = new Set(report.diagnostics.map((d) => d.rule));
+    assert.ok(rules.has("no-stray-widget-file"));
+    assert.ok(rules.has("incomplete-widget-folder"));
+    assert.ok(rules.has("no-deep-widget-nesting"));
+    assert.ok(rules.has("no-group-level-handlers"));
+    assert.ok(rules.has("no-locale-underscore-shared"));
+  });
 });

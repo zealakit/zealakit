@@ -59,6 +59,16 @@ describe("localized prompt template guides and two-tier rules", () => {
       );
       assert.ok(docText.includes("Format"));
       assert.ok(docText.includes("Example"));
+      assert.equal(
+        docText.includes("```"),
+        false,
+        `${promptDoc} should use blockquotes (>) instead of fenced code blocks`,
+      );
+      assert.equal(
+        (docText.match(/^### (?:Format|Example)\n\n> /gm) ?? []).length,
+        22,
+        `${promptDoc} must use > blockquotes for all 11 Format and 11 Example prompts`,
+      );
       for (let section = 1; section <= 11; section += 1) {
         assert.ok(
           docText.includes(`## ${section}.`),

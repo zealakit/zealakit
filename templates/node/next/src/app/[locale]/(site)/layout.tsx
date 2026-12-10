@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { getTranslation } from "@/i18n/get-translation";
 import { Link } from "@/i18n/navigation";
-import { LocaleSwitcher } from "../_shared/locale-switcher/server";
-import { LocaleSwitcherSkeleton } from "../_shared/locale-switcher/skeleton";
+import { LocaleSwitcher } from "@/app/_views/shared/locale-switcher/server";
+import { LocaleSwitcherSkeleton } from "@/app/_views/shared/locale-switcher/skeleton";
 
 export default async function SiteLayout({ children }: LayoutProps<"/[locale]">) {
   const t = await getTranslation(["common"]);
