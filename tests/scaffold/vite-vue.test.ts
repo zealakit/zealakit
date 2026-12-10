@@ -19,6 +19,7 @@ templateSuite("vite-vue", {
         "src/app/features/feature-b",
         "src/app/features/overview",
         "src/app/router/feature-a.ts",
+        "src/features",
       ],
       deps: ["vue", "vue-router", "nanostores", "@nanostores/vue", "vee-validate", "ky"],
       noDeps: ["@nanostores/react", "react"],

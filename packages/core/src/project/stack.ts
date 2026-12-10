@@ -270,12 +270,26 @@ function rootPackageJson(plan: StackPlan): string {
         : pm === "bun"
           ? `bun run --filter '*' ${script}`
           : `npm run ${script} --workspaces --if-present`;
+  const runParallel = (script: string): string =>
+    pm === "pnpm"
+      ? `pnpm -r --parallel --if-present run ${script}`
+      : pm === "yarn"
+        ? `yarn workspaces foreach -Ap run ${script}`
+        : pm === "bun"
+          ? `bun run --parallel --filter '*' ${script}`
+          : `npm run ${script} --workspaces --if-present`;
   const pkg = {
     name: plan.projectName,
     private: true,
     version: "0.0.0",
     ...(pm === "pnpm" ? {} : { workspaces: ["apps/*", "packages/*"] }),
-    scripts: { build: run("build"), lint: run("lint"), test: run("test") },
+    scripts: {
+      dev: runParallel("dev"),
+      build: run("build"),
+      typecheck: run("typecheck"),
+      lint: run("lint"),
+      test: run("test"),
+    },
   };
   return `${JSON.stringify(pkg, null, 2)}\n`;
 }
@@ -326,11 +340,11 @@ function writeRootFiles(plan: StackPlan, stageDir: string): void {
     .join("\n");
   write(
     "README.md",
-    `# ${plan.projectName}\n\nA zealakit monorepo stack.\n\n${apps}\n- \`packages/contracts\` — shared types\n\nEach app is a regular zealakit project: run commands inside it, or from the root with the workspace scripts (\`build\`, \`lint\`, \`test\`). Add recipes with \`zealakit add <recipe> --app <name>\`.\n${plan.warnings.map((warning) => `\n> ${warning}\n`).join("")}`,
+    `# ${plan.projectName}\n\nA zealakit monorepo stack.\n\n${apps}\n- \`packages/contracts\` — shared types\n\nEach app is a regular zealakit project: run commands inside it, or from the root with the workspace scripts (\`dev\`, \`build\`, \`typecheck\`, \`lint\`, \`test\`). Add recipes with \`zealakit add <recipe> --app <name>\`.\n${plan.warnings.map((warning) => `\n> ${warning}\n`).join("")}`,
   );
   write(
     "AGENTS.md",
-    `# Agent instructions\n\nThis is a workspace with one project per app. Read each app's own \`AGENTS.md\` before changing it.\n\n${plan.members.map((member) => `- [${member.dir}/AGENTS.md](${member.dir}/AGENTS.md)`).join("\n")}\n- Shared types live in \`packages/contracts\`; import them from apps instead of duplicating shapes.\n`,
+    `# Agent instructions\n\nThis is a workspace with one project per app.\n\n## Nearest-Scope \`.agent\` / \`.agents\` Priority\n\n- Whenever creating or editing files inside an app, read and follow **that app's own \`AGENTS.md\` and local \`.agent\` / \`.agents/skills/*\` first** before writing code (treating root instructions as baseline only).\n- Verify every touched file against that app's local skills, run static checks + \`zealakit check --json\`, and run a runtime smoke check (\`pnpm dev\` at the root or per-app) before finishing.\n\n${plan.members.map((member) => `- [${member.dir}/AGENTS.md](${member.dir}/AGENTS.md)`).join("\n")}\n- Shared types live in \`packages/contracts\`; import them from apps instead of duplicating shapes.\n`,
   );
   write("CLAUDE.md", "@AGENTS.md\n");
   write(".gitignore", "node_modules\ndist\n.env\n.env.*\n!.env.example\n");

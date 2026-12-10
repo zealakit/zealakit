@@ -79,6 +79,12 @@ Folders added by recipes (same **role**, library may vary):
 
 Optional later (create when needed; do not invent a dump drawer): `queries/`.
 
+### Forbidden / Misplaced Directory Rule (Non-Negotiable)
+
+- **`src/app/features/<feature>/` is the ONLY valid location for feature modules.**
+- **NEVER create a duplicate `src/features/` directory sibling to `src/app/`**, and **NEVER** invent ad-hoc top-level folders under `src/` (such as `src/pages/`, `src/api/`, `src/utils/`) outside the `src/` tree above.
+- If any misplaced `src/features/` folder exists, move its feature files into `src/app/features/<feature>/`, update route imports in `src/app/router/`, and delete `src/features/` before finishing.
+
 ---
 
 ## Folder roles
@@ -110,7 +116,7 @@ Assemble the route tree. Stay thin — **no feature UI here**.
 Own one business domain.
 
 ```
-features/<feature>/
+src/app/features/<feature>/
 ├── list.tsx                  # List screen
 ├── detail.tsx                # Detail screen
 ├── components/               # UI only this feature uses
@@ -289,8 +295,9 @@ Form validation: a form recipe may add a skill under `.agents/skills/`.
 
 | Don’t | Do instead |
 | --- | --- |
-| `src/pages/` + `LoginPage.tsx` | `app/features/auth/login.tsx` |
-| `src/api/` / `src/utils/` as roots | `lib/apis/` / `lib/utils/` |
+| `src/pages/` + `LoginPage.tsx` | `src/app/features/auth/login.tsx` |
+| `src/features/` (sibling to `src/app/`) | `src/app/features/<feature>/` (single feature location) |
+| `src/api/` / `src/utils/` as roots | `src/lib/apis/` / `src/lib/utils/` |
 | Inline routes in a fat app entry | `app/router/` + thin `app/index.tsx` |
 | Magic URL/API strings in JSX | `CONSTANTS.ROUTES` / `CONSTANTS.APIS` |
 | Import another feature’s `components/` | Promote to `components/` or `lib/` |
@@ -306,7 +313,7 @@ Form validation: a form recipe may add a skill under `.agents/skills/`.
 
 ## Feature Scaling, `as const` Constants & Dependency Rules
 
-- **Clean blank start:** The scaffold starts without dummy `feature-a`, `feature-b`, or `overview` modules. Create each real domain under `src/app/features/<feature>/` (with sub-folders `components/`, `hooks/`, `constants/`, `types/`, `utils/` added only when needed) and wire its routes in `src/app/router/`.
+- **Clean blank start & single feature root:** The scaffold starts without dummy `feature-a`, `feature-b`, or `overview` modules. Create each real domain **only** under `src/app/features/<feature>/` (never `src/features/`, with sub-folders `components/`, `hooks/`, `constants/`, `types/`, `utils/` added only when needed) and wire its routes in `src/app/router/`.
 - **Constants-First (`as const`) Rule:** Define fixed option lists, statuses, and enums as `as const` arrays or objects in `src/lib/constants/` (app-wide) or `src/app/features/<feature>/constants/` (feature-specific), and derive `type` aliases from them (`export type Priority = (typeof PRIORITIES)[number]`) instead of duplicating raw string unions.
 - **Clean Naming & Scaling (~200–250 lines):** Use specific `kebab-case` filenames (`order-status.ts`, `task-filters.ts`). Ban vague `-helpers.ts` or `misc/` catch-alls. When a file exceeds ~200–250 lines or accumulates distinct responsibilities, split it into focused sub-modules.
 - **Dependency Direction:** Keep `src/lib/` and `src/lib/utils/` free of feature or UI imports, keep `src/layouts/` free of business logic, and keep features decoupled from unrelated features (import shared primitives from `@/components/ui` and utilities from `@/lib/utils`).

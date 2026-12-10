@@ -34,7 +34,7 @@ func TestServerGracefulShutdown(t *testing.T) {
 		LogFormat:    "text",
 	}
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelError}))
-	server := httpapi.NewServer(cfg, logger, httpapi.NewRouter(httpapi.RouterDeps{}))
+	server := httpapi.NewServer(cfg, logger, httpapi.NewRouter())
 
 	ctx, cancel := context.WithCancel(context.Background())
 	errCh := make(chan error, 1)

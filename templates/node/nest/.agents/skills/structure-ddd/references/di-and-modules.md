@@ -3,15 +3,15 @@
 ## Token definition (application)
 
 ```typescript
-// application/feature-a/tokens/feature-a.tokens.ts
-export const FEATURE_A_TOKENS = {
-  ITEM_REPOSITORY: Symbol.for("feature-a.ItemRepository"),
+// application/orders/tokens/orders.tokens.ts
+export const ORDERS_TOKENS = {
+  ORDER_REPOSITORY: Symbol.for("orders.OrderRepository"),
 } as const;
 ```
 
 Rules:
 
-- One token map per feature (`FEATURE_<X>_TOKENS`).
+- One token map per feature (`<FEATURE>_TOKENS`).
 - Use `Symbol.for("feature.PortName")` for stable keys across bundles.
 - Never import adapter classes in the tokens file.
 
@@ -21,7 +21,7 @@ Rules:
 @Injectable()
 export class CreateItemHandler {
   constructor(
-    @Inject(FEATURE_A_TOKENS.ITEM_REPOSITORY)
+    @Inject(ORDERS_TOKENS.ORDER_REPOSITORY)
     private readonly itemRepository: ItemRepositoryPort,
   ) {}
 }
@@ -32,24 +32,24 @@ Type the parameter as the **port** (`ItemRepositoryPort` / `ItemRepository`), no
 ## Binding (bootstrap)
 
 ```typescript
-// bootstrap/modules/feature-a.module.ts
-import { CreateItemHandler } from "@/application/feature-a/handlers/create-item.handler.js";
-import { FEATURE_A_TOKENS } from "@/application/feature-a/tokens/feature-a.tokens.js";
-import { ItemRepositoryAdapter } from "@/infrastructure/persistence/feature-a/item.repository.adapter.js";
-import { FeatureAController } from "@/presentation/http/api/v1/feature-a/feature-a.controller.js";
+// bootstrap/modules/orders.module.ts
+import { CreateOrderHandler } from "@/application/orders/handlers/create-order.handler.js";
+import { ORDERS_TOKENS } from "@/application/orders/tokens/orders.tokens.js";
+import { OrderRepositoryAdapter } from "@/infrastructure/persistence/orders/order.repository.adapter.js";
+import { OrdersController } from "@/presentation/http/api/v1/orders/orders.controller.js";
 
 @Module({
-  controllers: [FeatureAController],
+  controllers: [OrdersController],
   providers: [
-    CreateItemHandler,
+    CreateOrderHandler,
     {
-      provide: FEATURE_A_TOKENS.ITEM_REPOSITORY,
-      useClass: ItemRepositoryAdapter,
+      provide: ORDERS_TOKENS.ORDER_REPOSITORY,
+      useClass: OrderRepositoryAdapter,
     },
   ],
-  exports: [FEATURE_A_TOKENS.ITEM_REPOSITORY],
+  exports: [ORDERS_TOKENS.ORDER_REPOSITORY],
 })
-export class FeatureAModule {}
+export class OrdersModule {}
 ```
 
 Only `bootstrap/modules/*` (and `app.module.ts`) should know both the token and the concrete adapter.
@@ -59,7 +59,7 @@ Only `bootstrap/modules/*` (and `app.module.ts`) should know both the token and 
 ```typescript
 // bootstrap/app.module.ts
 @Module({
-  imports: [FeatureAModule, FeatureBModule],
+  imports: [OrdersModule, BillingModule],
 })
 export class AppModule {}
 ```
@@ -69,14 +69,14 @@ export class AppModule {}
 Domain owns the repository interface. Application re-exports for the use-case boundary:
 
 ```typescript
-// application/feature-a/ports/output/item.repository.port.ts
-import type { ItemRepository } from "@/domain/feature-a/repositories/item.repository.js";
+// application/orders/ports/output/order.repository.port.ts
+import type { OrderRepository } from "@/domain/orders/repositories/order.repository.js";
 
-export type ItemRepositoryPort = ItemRepository;
+export type OrderRepositoryPort = OrderRepository;
 ```
 
 ## Swapping ORM
 
-1. Keep `ItemRepository` / `FEATURE_A_TOKENS.ITEM_REPOSITORY` unchanged.
-2. Replace or rewrite `ItemRepositoryAdapter` internals (TypeORM, MikroORM, …).
-3. Update only the `useClass` (or `useFactory`) binding in `feature-a.module.ts`.
+1. Keep `OrderRepository` / `ORDERS_TOKENS.ORDER_REPOSITORY` unchanged.
+2. Replace or rewrite `OrderRepositoryAdapter` internals (TypeORM, MikroORM, …).
+3. Update only the `useClass` (or `useFactory`) binding in `orders.module.ts`.

@@ -34,8 +34,8 @@ Scaffold leaves Nest `DrizzlePersistenceModule` / Hono `createDrizzleClient` **c
 // bootstrap/app.module.ts
 imports: [
   DrizzlePersistenceModule, // @Global() — exports DRIZZLE
-  FeatureAModule,
-  FeatureBModule,
+  OrdersModule,
+  BillingModule,
 ],
 ```
 

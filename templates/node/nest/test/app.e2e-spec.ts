@@ -4,7 +4,7 @@ import { Test, type TestingModule } from "@nestjs/testing";
 import request from "supertest";
 import { AppModule } from "../src/bootstrap/app.module.js";
 
-describe("FeatureA (e2e)", () => {
+describe("Health (e2e)", () => {
   let app: NestNodeApplication;
 
   beforeEach(async () => {
@@ -18,16 +18,10 @@ describe("FeatureA (e2e)", () => {
     await app.init();
   });
 
-  it("POST /api/v1/feature-a/items", async () => {
-    const response = await request(app.getHttpServer())
-      .post("/api/v1/feature-a/items")
-      .send({ name: "Hexagonal Item" })
-      .expect(201);
+  it("GET /api/health returns 200 ok", async () => {
+    const response = await request(app.getHttpServer()).get("/api/health").expect(200);
 
-    expect(response.body).toMatchObject({
-      name: "Hexagonal Item",
-    });
-    expect(response.body.id).toEqual(expect.any(String));
+    expect(response.body).toEqual({ status: "ok" });
   });
 
   afterEach(async () => {

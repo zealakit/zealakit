@@ -12,8 +12,6 @@ Do **not** create a domain entity just to return a static JSON payload.
 
 ## Feature endpoint (business logic)
 
-Follow [feature-a-walkthrough.md](feature-a-walkthrough.md):
-
 1. Domain types/ports under `internal/domain/<feature>/`
 2. Use case under `internal/application/<feature>/`
 3. Adapter under `internal/infrastructure/…` when persistence is needed

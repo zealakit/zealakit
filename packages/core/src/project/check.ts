@@ -563,6 +563,22 @@ function analyzeLayout(
       const placeholderNames = new Set(["feature-a", "feature-b"]);
       const templateReservedNames = new Set(["feature-a", "feature-b", "auth", "overview"]);
 
+      if (
+        (template.id === "vite-react" || template.id === "vite-vue") &&
+        lstatOrUndefined(path.join(root, `${srcDir}/features`))?.isDirectory()
+      ) {
+        diagnostics.push({
+          code: "LAYOUT_RULE_VIOLATION",
+          category: "layout",
+          severity: "warn",
+          rule: "no-duplicate-src-features",
+          path: `${srcDir}/features`,
+          message: `Duplicate '${srcDir}/features/' directory is not allowed alongside '${srcDir}/app/features/'.`,
+          fixHint: `Move feature modules from '${srcDir}/features/' into '${srcDir}/app/features/<feature>/', update routes in '${srcDir}/app/router/', and remove '${srcDir}/features/'.`,
+          autoFixable: false,
+        });
+      }
+
       for (const featuresRel of featureRoots) {
         const featuresDir = path.join(root, featuresRel);
         if (!lstatOrUndefined(featuresDir)?.isDirectory()) continue;

@@ -5,6 +5,7 @@ It is **not** a consumer frontend app. Skills under `templates/` and `recipes/` 
 
 ## Always follow
 
+- **Nearest-Scope `.agent` / `.agents` Priority Rule:** Whenever creating or editing code inside any `src`, app, template, or package directory, read and follow the `.agent` / `.agents` skills belonging to **that specific `src`/workspace first** before writing code (treating root rules as baseline only where not specialized locally), check layout/naming/typing conventions (`as const`, narrowed env, single feature root, no `feature-a`/`feature-b`/`overview` placeholders) pre-write, and self-audit every touched file against those local skills alongside static checks and runtime smoke verification before finishing.
 - **Kit architecture:** [.agents/skills/zealakit-kit/SKILL.md](.agents/skills/zealakit-kit/SKILL.md) — layout, registry, scaffolder, conventions
 - **Extending:** [.agents/skills/zealakit-kit/extending.md](.agents/skills/zealakit-kit/extending.md) — add templates/recipes/overlays
 - **Consumer skill:** [skills/zealakit/SKILL.md](skills/zealakit/SKILL.md) — bundled skill for consumer agents (`zealakit skill install`)

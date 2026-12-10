@@ -25,6 +25,17 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     );
     assert.match(consumerSkill, /project-structure\/SKILL\.md/);
     assert.match(consumerSkill, /feature-a.*feature-b/);
+    assert.match(consumerSkill, /Nearest-Scope `\.agent` \/ `\.agents` Priority/);
+    assert.match(consumerSkill, /Post-edit self-audit/);
+
+    const rootAgentsMd = fs.readFileSync(path.join(PACKAGE_ROOT, "AGENTS.md"), "utf-8");
+    assert.match(rootAgentsMd, /Nearest-Scope `\.agent` \/ `\.agents` Priority Rule/);
+
+    const rootRule = fs.readFileSync(
+      path.join(PACKAGE_ROOT, ".agents/rules/zealakit.mdc"),
+      "utf-8",
+    );
+    assert.match(rootRule, /Nearest-Scope `\.agent` \/ `\.agents` Priority/);
 
     for (const templateId of [
       "vite-react",
@@ -55,6 +66,10 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
       );
       assert.match(structureSkill, /as const/);
       assert.match(structureSkill, /200.?250/);
+      if (templateId === "vite-react" || templateId === "vite-vue") {
+        assert.match(structureSkill, /Forbidden \/ Misplaced Directory Rule/);
+        assert.match(structureSkill, /NEVER create a duplicate `src\/features\/`/);
+      }
     }
 
     for (const relPath of [
@@ -108,6 +123,8 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
 
     const leftoverFeatureA = path.join(reactDir, "src/app/features/feature-a");
     fs.mkdirSync(leftoverFeatureA, { recursive: true });
+    const duplicateSrcFeatures = path.join(reactDir, "src/features/todo");
+    fs.mkdirSync(duplicateSrcFeatures, { recursive: true });
     const todoComponents = path.join(reactDir, "src/app/features/todo/components");
     fs.mkdirSync(todoComponents, { recursive: true });
     for (const file of [
@@ -129,6 +146,11 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     assert.ok(
       report.diagnostics.some(
         (d) => d.rule === "unused-example-features" && d.path === "src/app/features/feature-a",
+      ),
+    );
+    assert.ok(
+      report.diagnostics.some(
+        (d) => d.rule === "no-duplicate-src-features" && d.path === "src/features",
       ),
     );
     assert.ok(

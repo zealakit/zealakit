@@ -5,18 +5,18 @@ cmd/api/main.go
 internal/
   bootstrap/
     app.go
-    featurea.go              # feature composition factories
+    <feature>.go             # per-feature composition factories (when added)
   domain/
-    featurea/                # Item aggregate, VO, repository port
+    <feature>/               # aggregates, VOs, repository ports
   application/
-    featurea/                # CreateItem use case
+    <feature>/               # use cases / commands / queries
   infrastructure/
     config/
     logging/
-    persistence/featurea/    # in-memory ItemRepository adapter
+    persistence/<feature>/   # repository adapters
   presentation/http/
-    handler/                 # health, hello (non-domain samples)
-    api/v1/featurea/         # feature HTTP handlers
+    handler/                 # health, hello (non-domain endpoints)
+    api/v1/<feature>/        # feature HTTP handlers
     middleware/
     respond/
     router.go
@@ -32,6 +32,6 @@ pkg/                         # public libs only if needed
 | Business rule / aggregate | `domain/<feature>/` |
 | Use case | `application/<feature>/` |
 | DB / external API client | `infrastructure/…` adapter |
-| Wire constructors | `internal/bootstrap` (`featureX.go` + `app.go`) |
+| Wire constructors | `internal/bootstrap` (`<feature>.go` + `app.go`) |
 | Process entry / signals | `cmd/api/main.go` |
 | Shared pure helper | small package under `internal/` (not `pkg/` unless public) |

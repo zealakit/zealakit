@@ -33,6 +33,7 @@ templateSuite("vite-react", {
         "src/app/features/feature-b",
         "src/app/features/overview",
         "src/app/router/feature-a.tsx",
+        "src/features",
       ],
       noDeps: ["axios", "antd", "@mui/material", "shadcn"],
       devDeps: ["@types/node"],

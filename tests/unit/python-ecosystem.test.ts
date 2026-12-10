@@ -116,7 +116,7 @@ describe("python adapter", () => {
     assert.equal(fs.existsSync(path.join(dir, "package.json")), false);
     assert.match(
       read(dir, "src/app/bootstrap/container.py"),
-      /SqlAlchemyItemRepository\(create_session_factory\(\)\)/,
+      /session_factory=create_session_factory\(\)/,
     );
     assert.match(
       read(dir, "src/app/infrastructure/persistence/database.py"),
@@ -294,6 +294,24 @@ describe("add / doctor / outdated for Python projects", () => {
     const fastapiDir = await generate("fastapi-api", ["sqlalchemy"]);
     assert.ok(fs.existsSync(path.join(fastapiDir, ".agents/skills/structure-ddd/SKILL.md")));
     assert.ok(fs.existsSync(path.join(fastapiDir, ".env")));
+    assert.ok(fs.existsSync(path.join(fastapiDir, "tests/test_database.py")));
+    for (const removed of [
+      "src/app/domain/feature_a",
+      "src/app/application/feature_a",
+      "src/app/infrastructure/persistence/feature_a",
+      "src/app/presentation/http/api/v1/feature_a.py",
+      "tests/test_create_item.py",
+      "tests/test_domain_item.py",
+      "tests/test_sqlalchemy_repository.py",
+    ]) {
+      assert.equal(
+        fs.existsSync(path.join(fastapiDir, removed)),
+        false,
+        `${removed} placeholder must not exist`,
+      );
+    }
+    const containerPy = read(fastapiDir, "src/app/bootstrap/container.py");
+    assert.ok(containerPy.includes("create_session_factory()"));
     const dbPy = read(fastapiDir, "src/app/infrastructure/persistence/database.py");
     assert.ok(dbPy.includes("sqlite:///./data/app.db"));
     assert.ok(dbPy.includes("_ensure_sqlite_parent_dir"));

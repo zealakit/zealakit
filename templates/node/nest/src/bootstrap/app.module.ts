@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
-import { FeatureAModule } from "./modules/feature-a.module.js";
-import { FeatureBModule } from "./modules/feature-b.module.js";
+import { HealthController } from "../presentation/http/health.controller.js";
 
 @Module({
-  imports: [FeatureAModule, FeatureBModule],
+  imports: [],
+  controllers: [HealthController],
 })
 export class AppModule {}

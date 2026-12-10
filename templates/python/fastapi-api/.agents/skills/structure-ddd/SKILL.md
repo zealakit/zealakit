@@ -10,6 +10,8 @@ description: >-
 
 **Layer first, feature second**: `src/app/<layer>/<feature>/`.
 
+**Clean blank start:** This scaffold starts without dummy `feature_a` or `feature-a` modules; `GET /health` is wired in `src/app/presentation/http/health.py` and verified in `tests/test_http.py`.
+
 ## Rules
 
 1. Dependency direction: `presentation → application → domain ← infrastructure`.
@@ -46,4 +48,4 @@ description: >-
 
 - **Growth & splitting:** Promote single modules exceeding ~200–250 lines or holding 2+ implementations into a same-named package with `__init__.py` re-exports. Ban `helpers.py` and `misc/` dumping grounds.
 - **Boundary contracts:** Pass typed dataclasses / Pydantic models and domain exceptions across layers—never leak raw dicts or ORM/HTTP SDK types into `domain/` or `application/`.
-- **Config & tests:** Centralize settings in `src/app/bootstrap/` (`pydantic-settings`) and mirror `src/app/` under `tests/`.
+- **Config, tests & runtime smoke verify:** Centralize settings in `src/app/bootstrap/` (`pydantic-settings`), mirror `src/app/` under `tests/`, and before reporting completion boot `uvicorn` briefly to confirm `GET /health` returns HTTP `200` before shutting down cleanly.

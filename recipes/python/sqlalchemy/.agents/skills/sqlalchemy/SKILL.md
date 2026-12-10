@@ -7,7 +7,7 @@ description: SQLAlchemy 2 persistence for this service. Use when adding models, 
 
 - `infrastructure/persistence/database.py` — engine + session factory from `DATABASE_URL` (default `sqlite:///./app.db`).
 - `infrastructure/persistence/models.py` — declarative `Base` and ORM models (persistence only; never import ORM models or SQLAlchemy `Session` outside `infrastructure/`).
-- `infrastructure/persistence/feature_a/sqlalchemy_item_repository.py` — implements the `ItemRepository` port.
+- `infrastructure/persistence/<feature>/sqlalchemy_<entity>_repository.py` — implements each domain repository port (`Protocol`) using `session_factory`.
 
 ## Conventions
 

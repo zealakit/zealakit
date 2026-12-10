@@ -32,8 +32,8 @@ Scaffold leaves Nest `PrismaPersistenceModule` / Hono `createPrismaClient` **com
 // bootstrap/app.module.ts
 imports: [
   PrismaPersistenceModule, // @Global() — exports PRISMA
-  FeatureAModule,
-  FeatureBModule,
+  OrdersModule,
+  BillingModule,
 ],
 ```
 

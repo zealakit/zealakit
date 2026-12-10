@@ -125,10 +125,33 @@ describe("stack workspace", () => {
     assert.deepEqual(pkg.workspaces, ["apps/*", "packages/*"]);
     assert.equal(fs.existsSync(path.join(npmTarget, "pnpm-workspace.yaml")), false);
     const pnpmTarget = executeStackPlan(build("pnpm"));
-    assert.equal(
-      JSON.parse(fs.readFileSync(path.join(pnpmTarget, "package.json"), "utf-8")).workspaces,
-      undefined,
+    const pnpmPkg = JSON.parse(fs.readFileSync(path.join(pnpmTarget, "package.json"), "utf-8"));
+    assert.equal(pnpmPkg.workspaces, undefined);
+    assert.deepEqual(pnpmPkg.scripts, {
+      dev: "pnpm -r --parallel --if-present run dev",
+      build: "pnpm -r --if-present run build",
+      typecheck: "pnpm -r --if-present run typecheck",
+      lint: "pnpm -r --if-present run lint",
+      test: "pnpm -r --if-present run test",
+    });
+    assert.equal(pkg.scripts.typecheck, "npm run typecheck --workspaces --if-present");
+    assert.equal(pkg.scripts.dev, "npm run dev --workspaces --if-present");
+
+    const rootAgents = fs.readFileSync(path.join(pnpmTarget, "AGENTS.md"), "utf-8");
+    assert.match(rootAgents, /Nearest-Scope `\.agent` \/ `\.agents` Priority/);
+    assert.match(rootAgents, /pnpm dev/);
+    const rootReadme = fs.readFileSync(path.join(pnpmTarget, "README.md"), "utf-8");
+    assert.match(rootReadme, /`dev`, `build`, `typecheck`, `lint`, `test`/);
+
+    const nestSpec = parseStackSpec("web=vite-react,api=nest", []);
+    assert.ok(nestSpec.ok);
+    const nestTarget = executeStackPlan(
+      buildStackPlan("shop-nest", nestSpec.members, { cwd: tmp(), packageManager: "pnpm" }),
     );
+    const nestAppPkg = JSON.parse(
+      fs.readFileSync(path.join(nestTarget, "apps/api/package.json"), "utf-8"),
+    );
+    assert.ok(typeof nestAppPkg.scripts?.dev === "string" && nestAppPkg.scripts.dev.length > 0);
   });
 });
 
