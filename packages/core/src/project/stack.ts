@@ -178,7 +178,7 @@ export function buildStackPlan(
   },
 ): StackPlan {
   const mode = options.mode ?? DEFAULT_STACK_MODE;
-  const packageManager = options.packageManager ?? "npm";
+  const packageManager = options.packageManager ?? (mode === "monorepo" ? "pnpm" : "npm");
   const resolvedCwd = path.resolve(options.cwd);
   const targetDir = mode === "monorepo" ? path.resolve(resolvedCwd, projectName) : resolvedCwd;
 

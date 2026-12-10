@@ -196,6 +196,55 @@ describe("zealakit create --stack (CLI)", () => {
     assert.equal(outdated.ok, true);
   });
 
+  it("creates monorepo inside a dedicated <project-name>/ folder defaulting to pnpm without package-lock.json", () => {
+    const cwd = tmp();
+    const created = run(
+      [
+        "create",
+        "team-todo-workspace",
+        "--stack",
+        "web=vite-react,api=hono",
+        "-w",
+        "web:oxc,api:oxc",
+        "-y",
+        "--json",
+      ],
+      cwd,
+    );
+    assert.equal(created.status, 0, created.stderr);
+    const payload = JSON.parse(created.stdout) as {
+      ok: boolean;
+      outputDirectory: string;
+      packageManager: string;
+    };
+    assert.equal(payload.ok, true);
+    assert.equal(payload.packageManager, "pnpm");
+    const projectDir = path.join(cwd, "team-todo-workspace");
+    assert.equal(fs.realpathSync(payload.outputDirectory), fs.realpathSync(projectDir));
+
+    // Dedicated directory contains monorepo files; outer cwd stays unpolluted.
+    assert.ok(fs.existsSync(path.join(projectDir, "pnpm-workspace.yaml")));
+    assert.ok(fs.existsSync(path.join(projectDir, "zealakit.json")));
+    assert.ok(fs.existsSync(path.join(projectDir, "apps/web/package.json")));
+    assert.ok(fs.existsSync(path.join(projectDir, "apps/api/package.json")));
+    assert.equal(
+      fs.existsSync(path.join(projectDir, "apps/web/.agents/skills/clean-architecture")),
+      false,
+    );
+    assert.ok(
+      fs.existsSync(path.join(projectDir, "apps/api/.agents/skills/clean-architecture/SKILL.md")),
+    );
+    assert.ok(fs.existsSync(path.join(projectDir, "packages/contracts/src/index.ts")));
+    assert.equal(fs.existsSync(path.join(projectDir, "package-lock.json")), false);
+
+    assert.equal(fs.existsSync(path.join(cwd, "apps")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "packages")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "package.json")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "pnpm-workspace.yaml")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "zealakit.json")), false);
+    assert.equal(fs.existsSync(path.join(cwd, "package-lock.json")), false);
+  });
+
   it("previews with --dry-run and needs -y otherwise", () => {
     const cwd = tmp();
     const dry = run(["create", "shop", "--stack", "web=vite-react,api=hono", "--dry-run"], cwd);

@@ -1,6 +1,6 @@
 {
   "name": "zealakit",
-  "version": "1.0.0-beta.8",
+  "version": "1.0.0-beta.7",
   "description": "Recipe-based scaffolding CLI, structural compliance checker, and AI-agent skill hub for multi-ecosystem projects",
   "type": "module",
   "main": "./dist/index.js",

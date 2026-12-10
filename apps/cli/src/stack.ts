@@ -134,12 +134,21 @@ export async function runStackCreate(
     return fail(ExitCode.VALIDATION, spec.errors);
   }
 
+  const explicitPm = parsePackageManagerOption(
+    options.pm,
+    json,
+    "Run: zealakit create <name> --stack web=next,api=hono --pm pnpm -y",
+  );
+  const detectedPm = process.env.npm_config_user_agent
+    ? detectPackageManager(process.env.npm_config_user_agent)
+    : undefined;
   const packageManager =
-    parsePackageManagerOption(
-      options.pm,
-      json,
-      "Run: zealakit create <name> --stack web=next,api=hono --pm pnpm -y",
-    ) ?? detectPackageManager(process.env.npm_config_user_agent);
+    explicitPm ??
+    (mode === "monorepo"
+      ? detectedPm && detectedPm !== "npm"
+        ? detectedPm
+        : "pnpm"
+      : (detectedPm ?? "npm"));
 
   let plan!: StackPlan;
   try {

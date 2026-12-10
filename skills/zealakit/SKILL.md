@@ -89,7 +89,7 @@ Before invoking any `zealakit` command (`create`, `add`, `check`, `doctor`, `out
 
 - New project: call MCP `plan` or `zealakit create <name> -t <template> -w <recipes> --dry-run --json`.
 - Multi-app stack: call MCP `plan_stack` or `zealakit create <name> --stack <members> [--mode monorepo|polyrepo] -w <member:recipe> --dry-run --json`.
-  - `monorepo` (default): single Node workspace (`apps/*`, `packages/contracts`, `zealakit.json` `schemaVersion: 2`).
+  - `monorepo` (default): creates a dedicated `<target-dir>/<name>/` directory (`apps/*`, `packages/contracts`, `package.json` with `dev`/`build`/`typecheck`/`lint`/`test`, `pnpm-workspace.yaml`, `zealakit.json` `schemaVersion: 2`) — **never** dump or copy `apps/`, `packages/`, or root manifests directly into an existing outer workspace root unless the user explicitly asks for an in-place scaffold. Defaults to `pnpm` (`pnpm install`; never generate `package-lock.json`).
   - `polyrepo`: independent sibling repositories (`<name>-<member>/`, supports mixing `node`, `go`, `python`, `rust`, independent git repos, `contracts/` OpenAPI/JSON Schema boundary).
 - Existing project: call MCP `add` (default `dryRun: true`) or `zealakit add <recipes> --dry-run --json`.
 - Inspect `blockers`, `warnings`, `files`, `packageChanges`, and `changes` (`kind: "conflict"`).

@@ -9,7 +9,7 @@ description: >-
 
 # Clean Architecture (DDD-Preserving)
 
-Enforce clean **macro-level boundaries** and the **Dependency Rule** while strictly preserving the repository's existing directory layout and DDD structure.
+Enforce clean **macro-level boundaries** and the **Dependency Rule** for **backend services and the server/backend lane of hybrid apps** while strictly preserving the repository's existing directory layout and DDD structure. (Frontend client `src/` directories do **not** use `clean-architecture` — they follow `.agents/skills/project-structure/SKILL.md`.)
 
 - **DDD** defines bounded contexts, ubiquitous language, and existing folder layouts where present.
 - **Clean Architecture** enforces inward dependency direction *within* those existing boundaries.
@@ -52,8 +52,7 @@ Adapt boundary depth to match the project's existing template and complexity:
 |---|---|
 | **Full 4-Layer DDD Services** (`hono`, `nest`, `stdlib-api`, `fastapi-api`) | Enforce all 4 layers strictly inside existing `domain/`, `application/`, `infrastructure/`, `presentation/`, and `bootstrap/` folders. |
 | **Lightweight APIs & Workers** (`gin-api`, `stdlib-worker`, `python-worker`) | Keep `presentation/http` or worker loops thin and composition in `bootstrap/`; add `domain/` and `application/` inside the existing `internal/` or `src/app/` tree only when business rules outgrow simple handlers. |
-| **Hybrid Full-Stack Apps** (`next`, `nuxt`, `astro-react-hybrid`) | Keep `app/api/*/route.ts`, Server Actions, Nitro `server/api/*`, `src/pages/api/*`, `src/actions/*`, and `.astro` frontmatter thin; delegate business rules and DB/ORM access to `src/lib/` or `server/utils/` modules without inventing artificial `domain/` folders unless server complexity warrants it. |
-| **Frontend SPAs** (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`) | Separate UI primitives (`components/ui/`) and feature screens (`features/<name>/`) from HTTP clients (`lib/apis/`), query/mutation hooks or composables, and client stores (`stores/`). Keep feature screens free of raw UI-kit or raw `fetch` coupling. |
+| **Hybrid Full-Stack Apps (Server Lane Only)** (`next`, `nuxt`, `astro-react-hybrid`) | Scope `clean-architecture` strictly to the server/backend lane (`app/api/*/route.ts`, Server Actions, Nitro `server/api/*`, `src/pages/api/*`, `src/actions/*`, and server/DB modules under `src/lib/` or `server/utils/`); frontend UI screens follow `project-structure` without inventing artificial `domain/` folders. |
 | **CLIs & Utility Libraries** (including `zealakit` kit packages) | Keep pure core logic/engine packages free of CLI prompting, terminal formatting, process exits, and ecosystem/transport adapters. |
 
 ## Boundary DTOs, Auth & Transactions

@@ -11,6 +11,13 @@ import { PACKAGE_ROOT } from "@zealakit/core/internal";
  * difference. Run `pnpm sync:skills` after editing a canonical source.
  */
 
+const CLIENT_TEMPLATE_TARGETS = new Set([
+  "templates/node/astro-react-client",
+  "templates/node/vite-react",
+  "templates/node/vite-svelte",
+  "templates/node/vite-vue",
+]);
+
 const TEMPLATE_TARGETS = [
   "templates/go/gin-api",
   "templates/go/stdlib-api",
@@ -92,6 +99,10 @@ describe("repo-docs shared skill parity", () => {
 for (const skill of ["solid", "clean-architecture"] as const) {
   const shared = path.join(PACKAGE_ROOT, "recipes/_shared", skill);
   const skillPath = `.agents/skills/${skill}`;
+  const targets =
+    skill === "clean-architecture"
+      ? TEMPLATE_TARGETS.filter((target) => !CLIENT_TEMPLATE_TARGETS.has(target))
+      : TEMPLATE_TARGETS;
 
   describe(`${skill} shared skill parity`, () => {
     it("has a canonical source and synced kit copy", () => {
@@ -99,7 +110,7 @@ for (const skill of ["solid", "clean-architecture"] as const) {
       assertMatchesShared(shared, path.join(PACKAGE_ROOT, skillPath), skillPath);
     });
 
-    for (const target of TEMPLATE_TARGETS) {
+    for (const target of targets) {
       it(`${target} ships a byte-identical copy`, () => {
         assertMatchesShared(
           shared,
@@ -107,6 +118,14 @@ for (const skill of ["solid", "clean-architecture"] as const) {
           `${target}/${skillPath}`,
         );
       });
+    }
+
+    if (skill === "clean-architecture") {
+      for (const clientTarget of CLIENT_TEMPLATE_TARGETS) {
+        it(`${clientTarget} does not ship backend clean-architecture skill`, () => {
+          assert.equal(fs.existsSync(path.join(PACKAGE_ROOT, clientTarget, skillPath)), false);
+        });
+      }
     }
   });
 }

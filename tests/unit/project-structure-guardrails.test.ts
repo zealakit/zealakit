@@ -105,6 +105,7 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
         tmp(),
       ),
     );
+    assert.equal(fs.existsSync(path.join(reactDir, ".agents/skills/clean-architecture")), false);
     const report = checkProjectStructure(reactDir);
     assert.equal(report.summary.errors, 0);
     assert.equal(
@@ -125,6 +126,9 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     fs.mkdirSync(leftoverFeatureA, { recursive: true });
     const duplicateSrcFeatures = path.join(reactDir, "src/features/todo");
     fs.mkdirSync(duplicateSrcFeatures, { recursive: true });
+    fs.writeFileSync(path.join(reactDir, "pnpm-workspace.yaml"), "packages:\n  - apps/*\n");
+    fs.writeFileSync(path.join(reactDir, "package-lock.json"), "{}\n");
+    fs.mkdirSync(path.join(reactDir, ".agents/skills/clean-architecture"), { recursive: true });
     const todoComponents = path.join(reactDir, "src/app/features/todo/components");
     fs.mkdirSync(todoComponents, { recursive: true });
     for (const file of [
@@ -151,6 +155,18 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     assert.ok(
       report.diagnostics.some(
         (d) => d.rule === "no-duplicate-src-features" && d.path === "src/features",
+      ),
+    );
+    assert.ok(
+      report.diagnostics.some(
+        (d) => d.rule === "no-npm-lockfile-in-pnpm-monorepo" && d.path === "package-lock.json",
+      ),
+    );
+    assert.ok(
+      report.diagnostics.some(
+        (d) =>
+          d.rule === "no-backend-clean-architecture-in-client" &&
+          d.path === ".agents/skills/clean-architecture",
       ),
     );
     assert.ok(

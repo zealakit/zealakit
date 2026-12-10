@@ -51,4 +51,4 @@ Prefer `type` aliases over `interface` (except declaration merging).
 ## Related
 
 - Folder layout → [project-structure](../project-structure/SKILL.md)
-- Micro-design & boundaries → [solid](../solid/SKILL.md), [clean-architecture](../clean-architecture/SKILL.md)
+- Micro-design & boundaries → [solid](../solid/SKILL.md) and [project-structure](../project-structure/SKILL.md)

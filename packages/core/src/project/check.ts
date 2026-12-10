@@ -579,6 +579,23 @@ function analyzeLayout(
         });
       }
 
+      if (
+        lstatOrUndefined(path.join(root, "package-lock.json"))?.isFile() &&
+        (lstatOrUndefined(path.join(root, "pnpm-workspace.yaml"))?.isFile() ||
+          lstatOrUndefined(path.join(root, "../../pnpm-workspace.yaml"))?.isFile())
+      ) {
+        diagnostics.push({
+          code: "LAYOUT_RULE_VIOLATION",
+          category: "layout",
+          severity: "warn",
+          rule: "no-npm-lockfile-in-pnpm-monorepo",
+          path: "package-lock.json",
+          message: "Stray 'package-lock.json' found inside a pnpm workspace/monorepo.",
+          fixHint: "Remove 'package-lock.json' and use 'pnpm install' at the monorepo root.",
+          autoFixable: false,
+        });
+      }
+
       for (const featuresRel of featureRoots) {
         const featuresDir = path.join(root, featuresRel);
         if (!lstatOrUndefined(featuresDir)?.isDirectory()) continue;
@@ -750,6 +767,27 @@ function analyzeAgentSkills(
         autoFixable: true,
       });
     }
+  }
+
+  const templateMeta = getTemplate(templateId);
+  if (
+    agentsDirValid &&
+    templateMeta?.scope === "client" &&
+    (templateMeta.ecosystem ?? "node") === "node" &&
+    lstatOrUndefined(path.join(root, ".agents/skills/clean-architecture"))
+  ) {
+    diagnostics.push({
+      code: "LAYOUT_RULE_VIOLATION",
+      category: "layout",
+      severity: "warn",
+      rule: "no-backend-clean-architecture-in-client",
+      path: ".agents/skills/clean-architecture",
+      message:
+        "Backend-oriented 'clean-architecture' skill should not be placed in frontend client scaffolds.",
+      fixHint:
+        "Remove '.agents/skills/clean-architecture' and rely on '.agents/skills/project-structure/SKILL.md'.",
+      autoFixable: false,
+    });
   }
 
   const { skills, expectsAgentDocs } = collectExpectedSkills(templateId, recipes);

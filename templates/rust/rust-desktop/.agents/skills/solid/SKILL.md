@@ -13,7 +13,7 @@ Use SOLID for **micro-level** module, component, and function design inside the 
 
 - **Inspect first:** Read the project's manifest (`package.json`, `go.mod`, or `pyproject.toml`), configs, and an existing canonical module before designing or refactoring so you match the active language/framework version and repo conventions.
 - **DDD** owns bounded contexts, aggregates, and existing folder structure (`domain/`, `application/`, `infrastructure/`, `presentation/`, `bootstrap/`).
-- **Clean Architecture** (`.agents/skills/clean-architecture/SKILL.md`) owns cross-layer dependency direction.
+- **Clean Architecture** (on backend/server & hybrid server lanes, `.agents/skills/clean-architecture/SKILL.md`) owns cross-layer dependency direction; frontend clients follow `.agents/skills/project-structure/SKILL.md`.
 - **SOLID** governs how individual entities, use-cases, ports, adapters, hooks, and components stay focused, composable, and easy to change.
 
 Never rename existing folders or introduce wrapper layers solely to look "textbook SOLID".
