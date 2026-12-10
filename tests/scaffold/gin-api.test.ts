@@ -25,7 +25,11 @@ describe("gin-api template", () => {
     assert.ok(app.exists("cmd/api/main.go"));
     assert.ok(app.exists("internal/bootstrap/app.go"));
     assert.ok(app.exists("internal/presentation/http/router/router.go"));
+    assert.ok(app.exists("internal/presentation/http/router/lifecycle_test.go"));
     assert.ok(app.exists("internal/presentation/http/handler/health.go"));
+    assert.ok(app.exists("internal/presentation/http/middleware/auth.go"));
+    assert.ok(app.exists("internal/presentation/http/middleware/error_handler.go"));
+    assert.ok(app.exists("internal/presentation/http/request/bind.go"));
     assert.ok(app.exists("AGENTS.md"));
     assert.ok(app.exists(".agents/skills/gin-api/SKILL.md"));
     assert.ok(app.exists(".env.example"));

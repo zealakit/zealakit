@@ -3,6 +3,8 @@ package middleware
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"regexp"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -13,11 +15,13 @@ const (
 	requestIDKey    = "request_id"
 )
 
-// RequestID ensures every request has a correlation id.
+var safeRequestIDPattern = regexp.MustCompile(`^[a-zA-Z0-9._-]{1,128}$`)
+
+// RequestID ensures every request has a safe correlation id.
 func RequestID() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		id := c.GetHeader(RequestIDHeader)
-		if id == "" {
+		id := strings.TrimSpace(c.GetHeader(RequestIDHeader))
+		if !safeRequestIDPattern.MatchString(id) {
 			id = newRequestID()
 		}
 		c.Writer.Header().Set(RequestIDHeader, id)

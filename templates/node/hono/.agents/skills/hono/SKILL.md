@@ -22,7 +22,7 @@ Before writing code, inspect:
 2. **Thin route adapters** — `src/presentation/http/` parses/validates input, invokes one application handler, and serializes the HTTP response. No business logic or DB queries in routes.
 3. **Composition root only in `src/bootstrap/`** — wire concrete adapters, middleware, and feature routers in `bootstrap/container.ts` and `bootstrap/create-app.ts`.
 4. **Domain stays framework-free** — never import Hono or HTTP context objects in `src/domain/` or `src/application/`.
-5. **Validate at the edge & map errors centrally** — validate untrusted payloads at the route boundary and map domain errors to HTTP status codes in presentation error handling.
+5. **Validate at the edge & map errors centrally** — use `validateJson` / `parseIdParam` (`middleware/validate.ts`), `requireAuth` / `requireRole` (`middleware/auth.ts`), `requestLogging` (`middleware/request-logging.ts`), `ok` / `paginated` (`response/http-response.ts`), and `registerErrorHandlers` (`errors/error-handler.ts`) so all routes share `{ success: true, data, meta? }` and `{ success: false, statusCode, code, message, details, timestamp, path }` envelopes.
 6. **Env isolated at startup** — validate environment variables in `src/bootstrap/env.ts`; never scatter direct `process.env` reads across business logic.
 7. **In-process HTTP tests** — test routes through the app factory without binding live sockets, and test domain/use-case logic directly with fake ports.
 

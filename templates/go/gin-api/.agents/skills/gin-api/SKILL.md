@@ -26,8 +26,9 @@ Before writing code, inspect:
 | `internal/infrastructure/logging` | Structured logger setup |
 | `internal/presentation/http/router` | Engine + route groups |
 | `internal/presentation/http/handler` | Thin HTTP handlers |
-| `internal/presentation/http/middleware` | Request ID, recovery, request logging |
-| `internal/presentation/http/response` | Consistent JSON/error response helpers |
+| `internal/presentation/http/middleware` | Request ID, recovery, request logging, `Auth` / `RequireRoles`, `ErrorHandler` |
+| `internal/presentation/http/request` | Strict JSON binding (`BindStrictJSON`), validator translation, `ParseIDParam` |
+| `internal/presentation/http/response` | Unified `OK` / `Paginated` (`{ success: true, data, meta? }`) and `ErrorEnvelope` helpers |
 | `internal/presentation/http/server.go` | HTTP server timeouts & graceful shutdown |
 
 ## Core principles

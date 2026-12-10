@@ -32,6 +32,7 @@ Before writing code, inspect:
 8. **Repository ports in domain/application** — implementations live in `infrastructure/`.
 9. **Behavior-focused tests** — unit-test domain/use-cases with fake ports; test HTTP wiring through Nest's testing module without mocking framework internals.
 10. **Centralized config** — read env through the app config module; no scattered `process.env` in domain/application code.
+11. **HTTP lifecycle via DI (`APP_*`)** — register global exception filters (`AllExceptionsFilter`), guards (`RolesGuard` + `@Roles()`), interceptors (`RequestLoggingInterceptor`, `TransformResponseInterceptor` + `@SkipTransform()`), and pipes (`TrimStringsPipe`, `AppValidationPipe`, `ParseIdPipe`) via `APP_FILTER`, `APP_INTERCEPTOR`, and `APP_PIPE` in `bootstrap/app.module.ts` so Nest injects dependencies cleanly. Execution order: `Middleware -> Guards -> Interceptors (pre) -> Pipes -> Controller -> Interceptors (post) -> Exception Filters`.
 
 ## Persistence
 

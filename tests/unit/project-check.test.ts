@@ -254,4 +254,24 @@ describe("checkProjectStructure compliance engine", () => {
     assert.ok(rules.has("no-group-level-handlers"));
     assert.ok(rules.has("no-locale-underscore-shared"));
   });
+
+  it("enforces populated HTTP lifecycle primitives and flags empty .gitkeep stubs on server templates", async () => {
+    const fastapiDir = await createCase("fastapi-api", "server");
+    assert.equal(checkProjectStructure(fastapiDir).summary.errors, 0);
+    assert.ok(fs.existsSync(path.join(fastapiDir, "src/app/presentation/http/schemas.py")));
+    assert.ok(fs.existsSync(path.join(fastapiDir, "src/app/presentation/http/errors/handlers.py")));
+    assert.ok(
+      fs.existsSync(
+        path.join(fastapiDir, "src/app/presentation/http/middleware/request_logging.py"),
+      ),
+    );
+    assert.ok(
+      fs.existsSync(path.join(fastapiDir, "src/app/presentation/http/dependencies/auth.py")),
+    );
+    assert.ok(fs.existsSync(path.join(fastapiDir, "tests/test_http_lifecycle.py")));
+
+    fs.writeFileSync(path.join(fastapiDir, "src/app/presentation/http/middleware/.gitkeep"), "");
+    const report = checkProjectStructure(fastapiDir);
+    assert.ok(report.diagnostics.some((d) => d.rule === "no-empty-http-gitkeep"));
+  });
 });

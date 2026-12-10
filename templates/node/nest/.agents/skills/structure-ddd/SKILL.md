@@ -34,7 +34,7 @@ Aligns with [nestjs](../nestjs/SKILL.md) for Nest wiring, [typescript](../typesc
 | --- | --- |
 | `domain/` | Aggregates, entities, VOs, domain events, repository **ports** |
 | `application/` | Commands/queries, handlers, DTOs, mappers, ports, DI tokens |
-| `presentation/` | HTTP/webhooks, request/response DTOs, guards, pipes, filters |
+| `presentation/` | HTTP/webhooks, request/response DTOs, guards, decorators, pipes, interceptors, filters |
 | `infrastructure/` | Persistence/cache/messaging/HTTP clients/security **adapters** |
 | `shared/` | Cross-cutting pure helpers (no business policy) |
 | `bootstrap/` | `main.ts`, `app.module.ts`, per-feature Nest modules |

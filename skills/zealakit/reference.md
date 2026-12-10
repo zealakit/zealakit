@@ -33,6 +33,8 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 | AI/ML pipelines, RAG, agents, or analytics (Python)        | Python (`fastapi-api`, `python-worker`, `py-analytics`, `py-ai-*`, `py-ml-inference`)      | `single` or `--mode polyrepo` (`sqlalchemy` + `alembic`)                              |
 | CPU-bound workloads, systems, or native desktop (Rust)     | Rust (`rust-service`, `rust-cli-worker`, `rust-file-io`, `rust-wasm-core`, `rust-desktop`) | `single` or `--mode polyrepo` (`tauri-shell` for existing web apps)                   |
 
+- **Backend HTTP Lifecycle Contract (`nest`, `hono`, `gin-api`, `fastapi-api`):** All backend API templates ship populated HTTP lifecycle primitives (no empty `.gitkeep` stubs in HTTP middleware/filters/pipes): unified `{ success: true, data, meta? }` and `{ success: false, statusCode, code, message, details, timestamp, path }` envelopes, strict input validation, auth/role guards, request ID/logging, and production-safe error handling.
+
 ## MCP Server (`zealakit mcp`)
 
 JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:

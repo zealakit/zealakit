@@ -445,6 +445,45 @@ function analyzeLayout(
     }
   }
 
+  if (template?.scope === "server") {
+    const httpLifecycleDirs: Readonly<Record<string, readonly string[]>> = {
+      nest: [
+        "src/presentation/http/filters",
+        "src/presentation/http/guards",
+        "src/presentation/http/interceptors",
+        "src/presentation/http/pipes",
+      ],
+      hono: ["src/presentation/http/middleware"],
+      "gin-api": [
+        "internal/presentation/http/middleware",
+        "internal/presentation/http/request",
+        "internal/presentation/http/response",
+      ],
+      "fastapi-api": [
+        "src/app/presentation/http/middleware",
+        "src/app/presentation/http/errors",
+        "src/app/presentation/http/dependencies",
+      ],
+    };
+
+    const dirsToCheck = httpLifecycleDirs[template.id] ?? [];
+    for (const relDir of dirsToCheck) {
+      const gitkeepRel = `${relDir}/.gitkeep`;
+      if (lstatOrUndefined(path.join(root, gitkeepRel))?.isFile()) {
+        diagnostics.push({
+          code: "LAYOUT_RULE_VIOLATION",
+          category: "layout",
+          severity: "error",
+          rule: "no-empty-http-gitkeep",
+          path: gitkeepRel,
+          message: `HTTP lifecycle folder '${relDir}/' should contain real primitives, not an empty '.gitkeep' placeholder.`,
+          fixHint: `Implement the HTTP lifecycle primitive in '${relDir}/' and remove '${gitkeepRel}'.`,
+          autoFixable: false,
+        });
+      }
+    }
+  }
+
   if (
     template &&
     (((template.ecosystem ?? "node") === "node" &&

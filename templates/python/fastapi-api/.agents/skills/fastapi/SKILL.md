@@ -21,7 +21,7 @@ Before writing code, inspect:
 1. **Business rules first:** Model domain entities, invariants, domain errors, and narrow ports in `src/app/domain/<feature>/` and orchestrate workflows in `src/app/application/<feature>/` before exposing an HTTP route.
 2. **Thin routers:** Routers under `src/app/presentation/http/` only parse/validate transport input, resolve dependencies from the composition root (`src/app/bootstrap/container.py`), invoke one use-case, and serialize the response.
 3. **Strict boundary isolation:** Never import `src/app/infrastructure/` adapters or ORM sessions in routers, and never pass HTTP request/response objects into `application/` or `domain/`.
-4. **Edge validation & error translation:** Define request/response schemas at the HTTP boundary and translate domain errors to appropriate HTTP status codes in presentation (never leak raw internal/DB exceptions).
+4. **Edge validation & error translation:** Use `StrictRequestModel` (`extra="forbid"`), `ApiResponse[T]`, `parse_id_param` (`schemas.py`), `require_actor` / `require_roles` (`dependencies/auth.py`), `RequestLoggingMiddleware` (`middleware/request_logging.py`), and `register_exception_handlers` (`errors/handlers.py`) so all endpoints share `{ success: true, data, meta? }` and `{ success: false, statusCode, code, message, details, timestamp, path }` envelopes without leaking tracebacks in production.
 5. **Centralized configuration:** Read environment settings through `src/app/bootstrap/config.py` (never scatter direct environment lookups across domain/application modules).
 6. **Behavior-oriented tests:** Test domain rules and use-cases with unit tests against in-memory/fake ports, and verify HTTP routing, status codes, and serialization through the app factory in `tests/`.
 

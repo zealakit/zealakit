@@ -7,6 +7,7 @@ import (
 
 	"example.com/zealakit/gin-api/internal/presentation/http/handler"
 	"example.com/zealakit/gin-api/internal/presentation/http/middleware"
+	"example.com/zealakit/gin-api/internal/presentation/http/response"
 )
 
 // New builds the Gin engine with middleware and routes.
@@ -19,7 +20,11 @@ func New(logger *slog.Logger) *gin.Engine {
 		middleware.RequestID(),
 		middleware.Recovery(logger),
 		middleware.Logging(logger),
+		middleware.ErrorHandler(logger),
 	)
+	engine.NoRoute(func(c *gin.Context) {
+		response.NotFound(c, "route not found")
+	})
 
 	engine.GET("/health", handler.Health)
 

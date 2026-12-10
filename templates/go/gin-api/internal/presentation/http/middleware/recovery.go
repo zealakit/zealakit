@@ -19,7 +19,9 @@ func Recovery(logger *slog.Logger) gin.HandlerFunc {
 					"path", c.Request.URL.Path,
 					"request_id", RequestIDFromContext(c),
 				)
-				response.Internal(c)
+				if !c.Writer.Written() {
+					response.Internal(c)
+				}
 			}
 		}()
 		c.Next()

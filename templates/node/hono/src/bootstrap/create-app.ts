@@ -1,10 +1,15 @@
 import { Hono } from "hono";
+import { registerErrorHandlers } from "../presentation/http/errors/error-handler.js";
+import { requestLogging } from "../presentation/http/middleware/request-logging.js";
 import { createContainer } from "./container.js";
 
 export function createApp(): Hono {
   createContainer();
   // strict:false — `/health` and `/health/` both match (browsers often add a trailing slash).
   const app = new Hono({ strict: false });
+
+  app.use("*", requestLogging());
+  registerErrorHandlers(app);
 
   app.get("/health", (c) => c.json({ status: "ok" }));
 
