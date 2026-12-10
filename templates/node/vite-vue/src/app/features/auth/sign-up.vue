@@ -1,5 +1,5 @@
 <script setup lang="ts"></script>
 
 <template>
-  <div>{{ $t("common:HOME") }}</div>
+  <div>{{ $t("common:SIGN_UP") }}</div>
 </template>

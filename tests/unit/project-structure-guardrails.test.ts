@@ -409,6 +409,14 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
       false,
     );
 
+    // Starter auth screens use dedicated auth locale keys (not common:HOME).
+    const loginSource = fs.readFileSync(
+      path.join(reactDir, "src/app/features/auth/login.tsx"),
+      "utf-8",
+    );
+    assert.match(loginSource, /common:LOGIN/);
+    assert.doesNotMatch(loginSource, /common:HOME/);
+
     // Drifted locale key fails i18n-locale-key-parity.
     const enCommonPath = path.join(reactDir, "src/assets/locales/en/common.json");
     const enCommon = JSON.parse(fs.readFileSync(enCommonPath, "utf-8")) as Record<string, string>;
@@ -474,6 +482,24 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
           d.rule === "i18n-feature-unlocalized" &&
           d.path === "src/app/features/todo" &&
           d.severity === "warn",
+      ),
+    );
+
+    // Comments with Vietnamese text and JS/TS comparison syntax do not trigger false positives.
+    fs.writeFileSync(
+      path.join(reactDir, "src/stores/todo.store.ts"),
+      '// Ghi chú nội bộ về bộ lọc\nexport const DEFAULT_FILTER = "all";\n',
+    );
+    fs.writeFileSync(
+      path.join(reactDir, "src/app/features/todo/list.tsx"),
+      "const isSmall = (count: number) => count < 10;\nexport default function TodoList() { return <section data-small={isSmall(3)} />; }\n",
+    );
+    const cleanCommentReport = checkProjectStructure(reactDir);
+    assert.ok(
+      !cleanCommentReport.diagnostics.some(
+        (d) =>
+          d.rule === "i18n-no-hardcoded-ui-text" ||
+          (d.rule === "i18n-feature-unlocalized" && d.path === "src/app/features/todo"),
       ),
     );
   });

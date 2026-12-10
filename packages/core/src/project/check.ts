@@ -926,6 +926,14 @@ function analyzeLayout(
         if (lstatOrUndefined(localesConstAbs)?.isDirectory()) {
           const i18nUsageRe = /\buseTranslation\b|\$t\s*\(|CONSTANTS\.LOCALES|\bi18n\b|\/locales\b/;
           const hardcodedViRe = /[\u0102-\u01B0\u1EA0-\u1EF9]/;
+          const stripComments = (source: string): string =>
+            source.replace(
+              /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g,
+              (match) =>
+                match.startsWith("//") || match.startsWith("/*") || match.startsWith("<!--")
+                  ? ""
+                  : match,
+            );
           let hasUiFiles = false;
           let usesI18n = false;
           const scanI18nUsage = (dir: string): void => {
@@ -945,10 +953,11 @@ function analyzeLayout(
                 if (isUiFile) hasUiFiles = true;
                 try {
                   const content = fs.readFileSync(full, "utf-8");
-                  if (isUiFile && i18nUsageRe.test(content)) {
+                  const codeOnly = stripComments(content);
+                  if (isUiFile && i18nUsageRe.test(codeOnly)) {
                     usesI18n = true;
                   }
-                  if (hardcodedViRe.test(content)) {
+                  if (hardcodedViRe.test(codeOnly)) {
                     const rel = path.relative(root, full).split(path.sep).join("/");
                     diagnostics.push({
                       code: "LAYOUT_RULE_VIOLATION",
@@ -997,7 +1006,8 @@ function analyzeLayout(
             } catch {
               featureDirs = [];
             }
-            const jsxTextRe = />\s*[A-Za-z][^<{\n]{2,}\s*</;
+            const jsxTextRe =
+              /<[A-Za-z][\w.-]*(?:\s[^<>]*)?>\s*[A-Za-z][^<{\n=>&|;]{1,}\s*<\/[A-Za-z][\w.-]*>/;
             for (const feat of featureDirs) {
               if (!feat.isDirectory() || feat.name.startsWith(".")) continue;
               const featAbs = path.join(featuresRootAbs, feat.name);
@@ -1019,9 +1029,9 @@ function analyzeLayout(
                   } else if (item.isFile() && /\.(?:tsx|jsx|vue|svelte)$/.test(item.name)) {
                     featHasUi = true;
                     try {
-                      const content = fs.readFileSync(full, "utf-8");
-                      if (i18nUsageRe.test(content)) featUsesI18n = true;
-                      if (jsxTextRe.test(content)) featHasJsxText = true;
+                      const codeOnly = stripComments(fs.readFileSync(full, "utf-8"));
+                      if (i18nUsageRe.test(codeOnly)) featUsesI18n = true;
+                      if (jsxTextRe.test(codeOnly)) featHasJsxText = true;
                     } catch {
                       // Ignore unreadable file.
                     }

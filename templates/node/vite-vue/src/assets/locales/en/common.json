@@ -4,5 +4,8 @@
   "OVERVIEW": "Overview",
   "LANGUAGE": "Language",
   "SWITCH_LANGUAGE": "Switch language",
+  "LOGIN": "Login",
+  "SIGN_UP": "Sign up",
+  "FORGOT_PASSWORD": "Forgot password",
   "TEST": "Test"
 }
