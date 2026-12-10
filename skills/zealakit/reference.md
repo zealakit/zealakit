@@ -1,14 +1,8 @@
 # Zealakit CLI & MCP Reference
 
-Machine-readable interfaces, exit codes, and compliance diagnostics for coding agents.
+Machine-readable interfaces, exit codes, and compliance diagnostics for coding agents. See [SKILL.md](SKILL.md) for the full workflow and discovery gates.
 
 ## Pre-Flight Version Check & Upgrade
-
-Run once per session before invoking `zealakit` commands:
-
-- **Installed version:** `zealakit --version` (global) or `./node_modules/.bin/zealakit --version` (local).
-- **Registry channel lookup:** `npm view zealakit dist-tags --json` (or `pnpm view zealakit dist-tags --json`), matching the active dist-tag (`beta` for `-beta.*`, `next` for other prereleases, `latest` for stable or when stable supersedes a prerelease in the same major). Fallback for `latest`: `npm view zealakit version` / `pnpm view zealakit version`.
-- **Offline fallback:** If the registry lookup fails or times out, log a brief warning and continue with the installed version.
 
 | Install Method            | Upgrade / Invocation Command                                            |
 | ------------------------- | ----------------------------------------------------------------------- |
@@ -18,30 +12,22 @@ Run once per session before invoking `zealakit` commands:
 | Ephemeral runner          | `npx -y zealakit@<tag> <cmd>` or `pnpm dlx zealakit@<tag> <cmd>`        |
 | Installed workspace skill | `zealakit skill install --force` (if `.agents/skills/zealakit/` exists) |
 
-- Only auto-upgrade within the **same major** version; pause and ask for confirmation on a **major** jump (e.g., `1.x` -> `2.x`).
-- If `zealakit check` reports `MANIFEST_KIT_VERSION_AHEAD`, the project's `zealakit.json` `kitVersion` is newer than the installed CLI—run the upgrade path above and re-run `zealakit check --json`.
+- Check `zealakit --version` vs `npm view zealakit dist-tags --json` once per session; auto-upgrade only within the same major version (ask on major jumps).
+- On `MANIFEST_KIT_VERSION_AHEAD`, upgrade the CLI via the table above and re-run `zealakit check --json`.
 
-## Default Node Linter
+## Stack Matrix & Two-Tier Execution
 
-- **Default Node Linter (`oxc`):** Prefer `oxc` (`oxlint` + `oxfmt`) when the user does not specify `biome` or `eslint`.
-- **UI Kit Selection (Frontend / Hybrid Apps):** Offer a concise single-step UI kit choice defaulting to **Zealakit Headless (`@zealakit/*` primitives)** styled with Tailwind CSS (`zealakit-headless-kit,tailwindcss`) when the user says "use defaults" or skips, with **Zealestial UI** or compatible UI kits (`shadcn-ui`, `mui`, `antd`) as alternatives.
+- **Decide & proceed on minor details** when business scope and technical baseline are aligned; **Confirm once only on stack mismatch** (**Option A** adapt vs. **Option B** switch/add template).
+- Default Node linter: **`oxc`** (`oxlint` + `oxfmt`). Default UI kit for frontend/hybrid apps: **Zealakit Headless (`@zealakit/*` + Tailwind CSS)** via `zealakit-headless-kit,tailwindcss`.
 
-## Stack Selection Criteria & Two-Tier Execution
-
-- **Decide & proceed on minor details:** Only when **both** business scope and technical baseline are clear and aligned, do not stall on trivial UI, naming, or local-default questions; use lean defaults, wire a runnable UI + `.env`/SQLite `data/app.db` bootstrap out of the box, and summarize assumptions briefly at the end.
-- **Confirm once only on stack mismatch:** Pause before scaffolding with **Option A** (adapt requirement to fit chosen stack) vs. **Option B** (switch/add matching template/capability) if requirements conflict with the chosen stack (SSR/SEO on Vite SPA, native OS APIs on browser-only Web without Tauri, Python ML/AI or heavy binary work on Node-only, multi-user realtime sync/cron on static/local-only SQLite, or distributed streaming/Kafka on a tiny single-node app).
-- **Phase A (Stage 1) — Business & Scope Clarity:** When business goals, users, workflows, persistence, or demo-vs-prod expectations are unclear, ask 2–3 plain business/operational questions first — never lead with architecture jargon.
-- **Phase B (Stage 2) — Technical & Operational Clarity:** Once business intent is clear, check for missing language/ecosystem, deployment target, team size, scale, or infra constraints; ask 1–2 targeted follow-ups calibrated to user fluency rather than silently guessing (including when a user only drops 1–2 isolated buzzwords). Exit `grill-me` only when both business scope and technical baseline are clear.
-- **Microservices Readiness:** Zealakit does **not** currently scaffold full microservices topologies. For anticipated future scale, structure modular monoliths with clean domain boundaries, explicit `packages/contracts` or `contracts/openapi.yaml` boundaries, and stateless service interfaces.
-
-| Need / Requirement                                                                  | Recommended Choice                                                                         | Topology & Typical Recipes                                                          |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| UI prototype / pitch demo only (no real persistence/auth/backend)                   | Client SPA (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`)                 | `single`; `oxc`, mocked/local state                                                 |
-| Complete small-scale full-stack app (real server + DB, single deploy unit)          | All-in-one monolith (`next`, `astro-react-hybrid`, `nuxt`)                                 | `single`; `oxc`, `drizzle-orm` / `prisma` / `better-auth`                           |
-| Specialized domain logic / heavy API / jobs (Node/TS: shared types, BFF, real-time) | Dedicated FE + Modular Monolith BE (`hono`, `nest`)                                        | `--stack` (`monorepo` for Node-only `apps/*` + `packages/contracts`, or `polyrepo`) |
-| High-concurrency networking, gateways, or infra/CLI services (Go)                   | Dedicated FE + Go BE (`gin-api`, `stdlib-api`, `stdlib-worker`)                            | `--stack --mode polyrepo` (`contracts/` + `postgres`/`mysql`/`sqlc`/`goose`)        |
-| AI/ML pipelines, RAG, tool-use agents, or analytics (Python)                        | Python (`fastapi-api`, `python-worker`, `py-analytics`, `py-ai-*`, `py-ml-inference`)      | `single` or `--mode polyrepo` (`sqlalchemy` + `alembic`)                            |
-| CPU-bound workloads, strict memory/latency, systems or desktop (Rust)               | Rust (`rust-service`, `rust-cli-worker`, `rust-file-io`, `rust-wasm-core`, `rust-desktop`) | `single` or `--mode polyrepo` (`tauri-shell` for existing web apps)                 |
+| Need / Requirement                                      | Recommended Choice                                                                         | Topology & Typical Recipes                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| UI prototype / demo only (no real persistence/auth/BE)  | Client SPA (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`)                 | `single`; `oxc`, mocked/local state                                                 |
+| Small-scale full-stack app (real server + DB, 1 deploy) | All-in-one monolith (`next`, `astro-react-hybrid`, `nuxt`)                                 | `single`; `oxc`, `drizzle-orm` / `prisma` / `better-auth`                           |
+| Modular FE + Node/TS BE (shared types, BFF, real-time)  | Dedicated FE + Modular Monolith BE (`hono`, `nest`)                                        | `--stack` (`monorepo` for Node-only `apps/*` + `packages/contracts`, or `polyrepo`) |
+| High-concurrency networking, gateways, or infra (Go)    | Dedicated FE + Go BE (`gin-api`, `stdlib-api`, `stdlib-worker`)                            | `--stack --mode polyrepo` (`contracts/` + `postgres`/`mysql`/`sqlc`/`goose`)        |
+| AI/ML pipelines, RAG, agents, or analytics (Python)     | Python (`fastapi-api`, `python-worker`, `py-analytics`, `py-ai-*`, `py-ml-inference`)      | `single` or `--mode polyrepo` (`sqlalchemy` + `alembic`)                            |
+| CPU-bound workloads, systems, or native desktop (Rust)  | Rust (`rust-service`, `rust-cli-worker`, `rust-file-io`, `rust-wasm-core`, `rust-desktop`) | `single` or `--mode polyrepo` (`tauri-shell` for existing web apps)                 |
 
 ## MCP Server (`zealakit mcp`)
 
@@ -70,7 +56,7 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 
 | Command                                 | Typical Flags                                                                                                                                        | Purpose                                                                                                                            |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `zealakit info --json`                  | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`                                                                   | Full template/recipe metadata snapshot (use `--category zealakit` for optional `@zealakit/*` packages)                             |
+| `zealakit info --json`                  | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`                                                                   | Full template/recipe metadata snapshot (`--category zealakit` for optional `@zealakit/*` packages)                                 |
 | `zealakit create <name> --json`         | `-t`, `-w`, `-y`, `--docker`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--in-place`, `--here`, `--turbo`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`)                                                                |
 | `zealakit add <recipes...> --json`      | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external`                                                              | Plan or apply recipes to an existing project                                                                                       |
 | `zealakit check [dir] --json`           | `--strict`, `--fix`, `--force`, `--app`, `--trust-external`                                                                                          | Offline compliance audit with `StructureDiagnostic[]`                                                                              |
@@ -87,13 +73,8 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 
 ## Post-Scaffold Runtime Smoke Verify
 
-Before reporting completion after `create`, `create_stack`, or feature implementation:
-
-1. **Pre-Runtime Structure-Skill Audit:** Re-open `.agents/skills/project-structure/SKILL.md` (and backend `structure*` skills) in each target workspace, audit `src/` for forbidden folders (`src/features/`, `src/api/`, `src/types/`, `src/pages/`), `*.model.ts`, `src/layouts/*-layout/index.tsx`, `kebab-case`, `type` over `interface`, and backend-only `clean-architecture`, and pass `zealakit check --json`, `oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, and unit tests first.
-2. **Runtime Smoke Verify (only after structure audit passes):**
-   - **Web / Full-Stack:** Start the dev/app server briefly, confirm HTTP `200` + non-blank root UI + API proxy/health wiring (if present), then terminate the temporary process cleanly (no orphan ports).
-   - **Backend / API (Node, Go, Python, Rust):** Boot with local defaults/DB, confirm `/health` or `/healthz` returns HTTP `200` with clean DB/config init, then shut down cleanly.
-   - **CLI / Worker / Pipeline / Desktop:** Run `--help`, dry-run entry, or smoke test to confirm zero panics, missing-`.env`/DB crashes, or import/build failures.
+1. Re-open each workspace's `project-structure` / `structure*` skill, audit `src/` against its checklist, and pass `zealakit check --json`, `oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, and unit tests.
+2. Run a live boot check (web HTTP `200` + non-blank UI, API `/health` -> `200`, or CLI/desktop `--help`/smoke test) and terminate temporary processes cleanly.
 
 ## Exit Codes & Error Envelope
 
@@ -122,4 +103,4 @@ All `--json` failures emit on `stdout` (with empty `stderr`):
 - **Layout:** `LAYOUT_FORBIDDEN_META_DIR`, `LAYOUT_SRCDIR_UNFOLDED`, `LAYOUT_SYMLINK_ESCAPE`, `LAYOUT_RECIPE_FILE_MISSING`, `LAYOUT_RULE_VIOLATION`
 - **Agent Skills:** `AGENT_DIR_MISSING`, `AGENT_CURSOR_SYMLINK_INVALID` (`autoFixable`), `AGENT_DOC_MISSING`, `AGENT_ENTRY_MISSING` (`autoFixable`), `AGENT_SKILL_MISSING` (`autoFixable`), `AGENT_DOCS_PROFILE_INVALID` (`autoFixable` when `scripts/check-docs.mjs` is missing)
 - **Dependencies:** `DEP_MANIFEST_MISSING`, `DEP_MANIFEST_INVALID`, `DEP_PACKAGE_MISSING`, `DEP_SCRIPT_MISSING`, `DEP_INSTALL_MISSING`
-- **Environment:** `ENV_FILE_MISSING`, `ENV_KEY_MISSING`
+- **Environment:** `ENV_FILE_MISSING`, `ENV_KEY_MISSING`, `ENV_VALUE_IN_EXAMPLE`
