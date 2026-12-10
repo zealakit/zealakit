@@ -444,6 +444,38 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
         (d) => d.rule === "i18n-locale-unused" && d.severity === "error",
       ),
     );
+
+    // Hardcoded Vietnamese UI string inside a store or feature fails i18n-no-hardcoded-ui-text.
+    fs.mkdirSync(path.join(reactDir, "src/stores"), { recursive: true });
+    fs.writeFileSync(
+      path.join(reactDir, "src/stores/todo.store.ts"),
+      'export const DEFAULT_FILTER = "Tất cả";\n',
+    );
+    const hardcodedReport = checkProjectStructure(reactDir);
+    assert.ok(
+      hardcodedReport.diagnostics.some(
+        (d) =>
+          d.rule === "i18n-no-hardcoded-ui-text" &&
+          d.path === "src/stores/todo.store.ts" &&
+          d.severity === "error",
+      ),
+    );
+
+    // Unlocalized feature rendering hardcoded English JSX text triggers i18n-feature-unlocalized.
+    fs.mkdirSync(path.join(reactDir, "src/app/features/todo"), { recursive: true });
+    fs.writeFileSync(
+      path.join(reactDir, "src/app/features/todo/list.tsx"),
+      "export default function TodoList() { return <section><h2>My Tasks</h2></section>; }\n",
+    );
+    const featureReport = checkProjectStructure(reactDir);
+    assert.ok(
+      featureReport.diagnostics.some(
+        (d) =>
+          d.rule === "i18n-feature-unlocalized" &&
+          d.path === "src/app/features/todo" &&
+          d.severity === "warn",
+      ),
+    );
   });
 
   it("flags hardcoded route strings in src/app/router/ and navigation calls via zealakit check", async () => {

@@ -267,8 +267,9 @@ describe("Progressive skills & harness non-interference", () => {
       path.resolve(import.meta.dirname, "../../skills/zealakit/SKILL.md"),
       "utf-8",
     );
-    assert.match(coreSkill, /Underspecified Prompt Check \(`grill-me`\)/);
-    assert.match(coreSkill, /System Design & Tech Stack Gate/);
+    assert.match(coreSkill, /No Silent Default Bypass/);
+    assert.match(coreSkill, /Step 1 — `grill-me` Discovery/);
+    assert.match(coreSkill, /Step 2 — System Design & Tech Stack Approval/);
     assert.match(coreSkill, /Honor active companion `lighthouse` plugins/);
   });
 });

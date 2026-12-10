@@ -28,12 +28,12 @@ Run **Once per Session** before invoking any `zealakit` command (see [reference.
 - **Two-Tier Execution & Stack-Mismatch Gate:**
   - **Do NOT grill on minor details:** When both business scope and technical baseline are clear and aligned, pick lean defaults, wire a runnable UI + `.env`/DB bootstrap, and note assumptions briefly at the end.
   - **Confirm ONCE only on real stack conflicts:** Pause before scaffolding if requirements contradict the chosen stack (SSR/SEO on Vite SPA; native OS APIs on web-only without `rust-desktop`/`tauri-shell`; heavy binary/Python ML on Node-only; multi-user realtime/cron on static/local-only SQLite; distributed streaming/Kafka on a tiny app). State the conflict and present **Option A** (adapt requirement to stack) vs. **Option B** (switch/add matching Zealakit template or capability).
-- **Two-Phase Discovery Gate ("Grill-Me"):**
-  - Never jump straight into `plan`, `create`, `--stack`, or code generation on an underspecified prompt (e.g., `"create a todo app v2"`, vague idea, or 1–2 isolated buzzwords) lacking platform, core feature scope, or storage details.
-  - **Underspecified Prompt Check (`grill-me`):** Run a focused `grill-me` pass (3–4 short multiple-choice questions with **(Recommended)** defaults, including UI kit choice defaulting to **Zealakit Headless `@zealakit/*`**) instead of guessing silently:
-    - **Phase A — Business & Scope:** Clarify users/workflows, prototype/demo vs. shared multi-user production, and data/failure sensitivity (no architecture jargon).
-    - **Phase B — Technical & Operational:** Clarify platform/ecosystem, storage/DB, deployment target, and UI kit calibrated to user fluency.
-  - **Stop Condition:** Exit `grill-me` and proceed to the **System Design & Tech Stack Gate** (`system-design`) only when both business scope and technical baseline are clear.
+- **Two-Phase Discovery Gate ("Grill-Me" — Hard Rule):**
+  - **No Silent Default Bypass:** If a request only names a generic app idea (e.g., `"create a todo app v5"` / `"tạo 1 to do app v5"`) without specifying **platform/topology** (SPA web, Next.js hybrid, monorepo, desktop, mobile), **data persistence** (`localStorage`, local SQLite + API, etc.), and **core scope/UI kit**, you are **forbidden** from silently picking defaults or running `zealakit create`.
+  - **Mandatory Pre-Scaffold Sequence:**
+    1. **Step 1 — `grill-me` Discovery:** Ask 3–5 concise multiple-choice questions with **(Recommended)** defaults (platform/topology, persistence/backend, core features, and UI kit defaulting to **Zealakit Headless `@zealakit/*`**) and **stop to wait for the user's answers**.
+    2. **Step 2 — System Design & Tech Stack Approval:** Present a compact **System Design & Tech Stack** summary table/list from the user's answers and **wait for explicit approval** before creating any directory or running `zealakit create`.
+    3. **Step 3 — Scaffold & Static Audit:** Only after approval, run `zealakit create` inside `<project-name>/` (isolated from prior repos in the same chat), implement features using `locales` (no hardcoded UI text), `src/layouts/*-layout/index.tsx`, `oxc`, active `.env` + key-only `.env.example` (`KEY=`), and finish with `zealakit check` + static/build checks (never auto-starting live dev servers).
 - **Tech & Topology Evaluation (Pre-Scaffold Decision Matrix):** Output a concise evaluation before `plan`/`create`/`--stack`:
   1. **UI Prototype / Demo Only:** No real persistence/auth/backend → client SPA with local/mocked data (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`).
   2. **All-in-One Monolith:** Small-scale full-stack app needing real server + DB + single deploy unit → `next`, `astro-react-hybrid`, or `nuxt` + SQL/ORM (`drizzle-orm`, `prisma`).
@@ -73,7 +73,7 @@ Run **Once per Session** before invoking any `zealakit` command (see [reference.
   - **Frontend & UI Kit** _(when UI applies)_: Framework + Styling + UI Kit (defaulting to **Zealakit Headless `@zealakit/*`** unless specified)
   - **Backend & Storage** _(when applicable)_: Runtime/framework + local database/storage
   - **Key Boundaries:** layout shell (`src/layouts/`), centralized APIs (`src/lib/apis/`), localization (`src/lib/constants/locales/`), active `.env` + key-only `.env.example` (`KEY=`)
-  - End with: _"Approve this setup to scaffold, or let me know what you'd like to change/ask?"_ Once approved, execute immediately without further grilling.
+  - End with: _"Approve this setup to scaffold, or let me know what you'd like to change/ask?"_ Do not skip this approval gate by running `zealakit create ... -y` immediately on a fresh repository request. Once approved, execute immediately without further grilling.
 - Execute (`confirm: true` / `dryRun: false`) only after user confirmation.
 - **Mandatory Execution Order (`Scaffold -> Read .agents skills -> Generate feature code`):**
   1. **Scaffold** into `<project-name>/` with `pnpm` (no `package-lock.json`) and run subsequent commands inside `<project-name>/`.

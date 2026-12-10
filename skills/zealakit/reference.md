@@ -19,7 +19,7 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 
 - **Decide & proceed on minor details** when business scope and technical baseline are aligned; **Confirm once only on stack mismatch** (**Option A** adapt vs. **Option B** switch/add template).
 - **Multi-repo session isolation:** Treat unrelated repos created in the same chat as clean-slate builds scoped strictly to `<project-name>/` (fresh discovery & UI kit selection; no cross-repo copying or wiring unless explicitly linked via `.env`/contracts).
-- **Pre-scaffold approval gate:** Before running `create` / `create_stack`, show a compact **System Design + Tech Stack** summary table (**Project & Folder**, **System Design / Topology**, **Frontend & UI Kit**, **Backend & Storage**, **Key Boundaries**) and pause once for approval (_"Approve this setup to scaffold, or let me know what you'd like to change/ask?"_).
+- **No silent default bypass (`grill-me`):** If a prompt lacks platform/topology, persistence, or core scope/UI kit (e.g. `"create a todo app v5"`), ask 3–5 short multiple-choice questions with **(Recommended)** defaults and wait for answers before the System Design approval gate.
 - **Pre-scaffold approval gate:** Before running `create` / `create_stack`, show a compact **System Design + Tech Stack** summary table (**Project & Folder**, **System Design / Topology**, **Frontend & UI Kit**, **Backend & Storage**, **Key Boundaries**) and pause once for approval (_"Approve this setup to scaffold, or let me know what you'd like to change/ask?"_).
 - Default Node linter: **`oxc`** (`oxlint` + `oxfmt`). Default UI kit for frontend/hybrid apps: **Zealakit Headless (`@zealakit/*` + Tailwind CSS)** via `zealakit-headless-kit,tailwindcss`.
 

@@ -925,10 +925,10 @@ function analyzeLayout(
         const localesConstAbs = path.join(root, srcDir, "lib/constants/locales");
         if (lstatOrUndefined(localesConstAbs)?.isDirectory()) {
           const i18nUsageRe = /\buseTranslation\b|\$t\s*\(|CONSTANTS\.LOCALES|\bi18n\b|\/locales\b/;
+          const hardcodedViRe = /[\u0102-\u01B0\u1EA0-\u1EF9]/;
           let hasUiFiles = false;
           let usesI18n = false;
           const scanI18nUsage = (dir: string): void => {
-            if (usesI18n) return;
             let entries: fs.Dirent[];
             try {
               entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -936,16 +936,30 @@ function analyzeLayout(
               return;
             }
             for (const entry of entries) {
-              if (usesI18n) return;
               if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
               const full = path.join(dir, entry.name);
               if (entry.isDirectory()) {
                 scanI18nUsage(full);
-              } else if (entry.isFile() && /\.(?:tsx|jsx|vue|svelte)$/.test(entry.name)) {
-                hasUiFiles = true;
+              } else if (entry.isFile() && /\.(?:ts|tsx|js|jsx|vue|svelte)$/.test(entry.name)) {
+                const isUiFile = /\.(?:tsx|jsx|vue|svelte)$/.test(entry.name);
+                if (isUiFile) hasUiFiles = true;
                 try {
-                  if (i18nUsageRe.test(fs.readFileSync(full, "utf-8"))) {
+                  const content = fs.readFileSync(full, "utf-8");
+                  if (isUiFile && i18nUsageRe.test(content)) {
                     usesI18n = true;
+                  }
+                  if (hardcodedViRe.test(content)) {
+                    const rel = path.relative(root, full).split(path.sep).join("/");
+                    diagnostics.push({
+                      code: "LAYOUT_RULE_VIOLATION",
+                      category: "layout",
+                      severity: "error",
+                      rule: "i18n-no-hardcoded-ui-text",
+                      path: rel,
+                      message: `Hardcoded localized UI text in '${rel}'; move display strings into '${srcDir}/assets/locales/<lang>/' and reference via useTranslation() / $t().`,
+                      fixHint: `Register display keys in '${srcDir}/assets/locales/<lang>/*.json' and render via t("namespace:KEY") in '${rel}'.`,
+                      autoFixable: false,
+                    });
                   }
                 } catch {
                   // Ignore unreadable file.
@@ -957,6 +971,7 @@ function analyzeLayout(
             `${srcDir}/layouts`,
             `${srcDir}/app/features`,
             `${srcDir}/app/router`,
+            `${srcDir}/stores`,
           ] as const) {
             const abs = path.join(root, uiRoot);
             if (lstatOrUndefined(abs)?.isDirectory()) scanI18nUsage(abs);
@@ -972,6 +987,61 @@ function analyzeLayout(
               fixHint: `Render UI copy through useTranslation() / $t() and CONSTANTS.LOCALES in '${srcDir}/layouts/' and '${srcDir}/app/features/' instead of hardcoding JSX text.`,
               autoFixable: false,
             });
+          }
+
+          const featuresRootAbs = path.join(root, `${srcDir}/app/features`);
+          if (lstatOrUndefined(featuresRootAbs)?.isDirectory()) {
+            let featureDirs: fs.Dirent[] = [];
+            try {
+              featureDirs = fs.readdirSync(featuresRootAbs, { withFileTypes: true });
+            } catch {
+              featureDirs = [];
+            }
+            const jsxTextRe = />\s*[A-Za-z][^<{\n]{2,}\s*</;
+            for (const feat of featureDirs) {
+              if (!feat.isDirectory() || feat.name.startsWith(".")) continue;
+              const featAbs = path.join(featuresRootAbs, feat.name);
+              let featHasUi = false;
+              let featHasJsxText = false;
+              let featUsesI18n = false;
+              const scanFeatureI18n = (dir: string): void => {
+                let items: fs.Dirent[] = [];
+                try {
+                  items = fs.readdirSync(dir, { withFileTypes: true });
+                } catch {
+                  return;
+                }
+                for (const item of items) {
+                  if (item.name.startsWith(".")) continue;
+                  const full = path.join(dir, item.name);
+                  if (item.isDirectory()) {
+                    scanFeatureI18n(full);
+                  } else if (item.isFile() && /\.(?:tsx|jsx|vue|svelte)$/.test(item.name)) {
+                    featHasUi = true;
+                    try {
+                      const content = fs.readFileSync(full, "utf-8");
+                      if (i18nUsageRe.test(content)) featUsesI18n = true;
+                      if (jsxTextRe.test(content)) featHasJsxText = true;
+                    } catch {
+                      // Ignore unreadable file.
+                    }
+                  }
+                }
+              };
+              scanFeatureI18n(featAbs);
+              if (featHasUi && featHasJsxText && !featUsesI18n) {
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "warn",
+                  rule: "i18n-feature-unlocalized",
+                  path: `${srcDir}/app/features/${feat.name}`,
+                  message: `Feature '${srcDir}/app/features/${feat.name}' renders hardcoded UI text without using the project's localization setup.`,
+                  fixHint: `Register display keys in '${srcDir}/assets/locales/<lang>/*.json' and render via useTranslation() / $t() in '${srcDir}/app/features/${feat.name}/'.`,
+                  autoFixable: false,
+                });
+              }
+            }
           }
         }
 
