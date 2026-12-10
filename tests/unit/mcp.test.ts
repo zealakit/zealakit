@@ -329,6 +329,104 @@ describe("MCP tools", () => {
     assert.ok(fs.existsSync(path.join(root, "shop-web/contracts/README.md")));
     assert.ok(fs.existsSync(path.join(root, "shop-api/contracts/openapi.yaml")));
   });
+
+  it("creates monorepo inside <projectName>/ by default even when targetDir is '.' and supports inPlace: true", async () => {
+    const root = newRoot();
+    // Simulate an outer sandbox workspace containing an unrelated file.
+    fs.writeFileSync(path.join(root, "README.sandbox.md"), "# sandbox\n");
+    const server = createMcpServer({ root, version: "0.0.0-test" });
+
+    const planned = await call(server, "plan_stack", {
+      projectName: "team-todo-app",
+      targetDir: ".",
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "hono" },
+      ],
+    });
+    assert.equal(planned.isError, false, planned.text);
+    const planJson = planned.json() as {
+      ok: boolean;
+      members: Array<{ name: string; dir: string }>;
+      blockers: string[];
+    };
+    assert.equal(planJson.ok, true);
+    assert.deepEqual(planJson.blockers, []);
+    assert.equal(planJson.members[0]?.dir, "apps/web");
+
+    const created = await call(server, "create_stack", {
+      projectName: "team-todo-app",
+      targetDir: ".",
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "hono" },
+      ],
+      confirm: true,
+    });
+    assert.equal(created.isError, false, created.text);
+    const createdJson = created.json() as { outputDirectory: string };
+    assert.equal(createdJson.outputDirectory, "team-todo-app");
+
+    // Outer root stays clean; monorepo files live inside <root>/team-todo-app/.
+    assert.equal(fs.existsSync(path.join(root, "apps")), false);
+    assert.equal(fs.existsSync(path.join(root, "packages")), false);
+    assert.equal(fs.existsSync(path.join(root, "pnpm-workspace.yaml")), false);
+    assert.equal(fs.existsSync(path.join(root, "zealakit.json")), false);
+
+    const projectDir = path.join(root, "team-todo-app");
+    assert.ok(fs.existsSync(path.join(projectDir, "apps/web/package.json")));
+    assert.ok(fs.existsSync(path.join(projectDir, "apps/api/package.json")));
+    assert.ok(fs.existsSync(path.join(projectDir, "packages/contracts/src/index.ts")));
+    assert.ok(fs.existsSync(path.join(projectDir, "pnpm-workspace.yaml")));
+    assert.ok(fs.existsSync(path.join(projectDir, "zealakit.json")));
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(projectDir, "package.json"), "utf-8")) as {
+      scripts?: Record<string, string>;
+    };
+    assert.equal(rootPkg.scripts?.dev, "pnpm -r --parallel --if-present run dev");
+    assert.equal(rootPkg.scripts?.typecheck, "pnpm -r --if-present run typecheck");
+
+    // Explicit inPlace: true scaffolds directly into targetDir.
+    const inPlaceDir = "in-place-workspace";
+    fs.mkdirSync(path.join(root, inPlaceDir));
+    const inPlaceCreated = await call(server, "create_stack", {
+      projectName: "custom-monorepo",
+      targetDir: inPlaceDir,
+      inPlace: true,
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "hono" },
+      ],
+      confirm: true,
+    });
+    assert.equal(inPlaceCreated.isError, false, inPlaceCreated.text);
+    assert.ok(fs.existsSync(path.join(root, inPlaceDir, "pnpm-workspace.yaml")));
+    assert.equal(fs.existsSync(path.join(root, inPlaceDir, "custom-monorepo")), false);
+
+    // Opt-in turbo: true generates turbo.json
+    const turboPlanned = await call(server, "plan_stack", {
+      projectName: "turbo-app",
+      turbo: true,
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "hono" },
+      ],
+    });
+    assert.equal(turboPlanned.isError, false, turboPlanned.text);
+    const turboPlanJson = turboPlanned.json() as { rootFiles: string[] };
+    assert.ok(turboPlanJson.rootFiles.includes("turbo.json"));
+
+    const turboCreated = await call(server, "create_stack", {
+      projectName: "turbo-app",
+      turbo: true,
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "hono" },
+      ],
+      confirm: true,
+    });
+    assert.equal(turboCreated.isError, false, turboCreated.text);
+    assert.ok(fs.existsSync(path.join(root, "turbo-app/turbo.json")));
+  });
 });
 
 describe("zealakit mcp over stdio", () => {

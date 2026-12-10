@@ -274,7 +274,7 @@ zealakit info --json --category orm
 
 ### `zealakit.json`
 
-每个生成的项目都会记录其生成信息（`kitVersion`、`template`、解析后的 `recipes`、`requestedRecipes`、`createdAt`）。包内附带 JSON Schema（`schema/zealakit.schema.json`）。可通过 `--no-manifest` 关闭。
+每个生成的项目都会记录其生成信息（`kitVersion`、`template`、解析后的 `recipes`、`requestedRecipes`、`createdAt`）。包内附带 JSON Schema（`schema/zealakit.schema.json`），生成的 `zealakit.json` 将 `$schema` 指向 `./node_modules/zealakit/schema/zealakit.schema.json` 以支持离线编辑器校验。可通过 `--no-manifest` 关闭。
 
 安装依赖或 git 初始化失败不会导致脚手架失败：项目文件已写入磁盘，CLI 会打印警告并保持退出码 `0`。
 

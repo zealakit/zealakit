@@ -11,10 +11,14 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "Zealakit Desktop",
         "width": 1024,
         "height": 720
       }
-    ]
+    ],
+    "security": {
+      "csp": null
+    }
   }
 }

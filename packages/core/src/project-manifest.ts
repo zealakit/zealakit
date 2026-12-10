@@ -50,16 +50,47 @@ export type ProjectManifestInput = {
   createdAt?: string;
   externalRecipes?: Array<ExternalRecipeInfo & { id: string }>;
   topology?: ProjectTopology;
+  targetDir?: string;
 };
 
-export function projectManifestSchemaUrl(kitVersion: string = KIT_VERSION): string {
-  return `https://unpkg.com/zealakit@${kitVersion}/schema/zealakit.schema.json`;
+export const PROJECT_MANIFEST_SCHEMA_PATH = "./node_modules/zealakit/schema/zealakit.schema.json";
+
+/**
+ * Locate `<root>/node_modules/zealakit/schema/<file>` at `targetDir` or any ancestor directory,
+ * returning a forward-slash relative path for `$schema`, or `undefined` when not installed locally.
+ */
+export function resolveLocalSchemaPath(
+  targetDir: string,
+  schemaFileName: "zealakit.schema.json" | "zealakit-stack.schema.json" = "zealakit.schema.json",
+): string | undefined {
+  const resolvedTarget = path.resolve(targetDir);
+  let current = resolvedTarget;
+  while (true) {
+    const candidate = path.join(current, "node_modules", "zealakit", "schema", schemaFileName);
+    if (fs.existsSync(candidate)) {
+      const relative = path.relative(resolvedTarget, candidate).split(path.sep).join("/");
+      return relative.startsWith(".") ? relative : `./${relative}`;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return undefined;
+}
+
+export function projectManifestSchemaUrl(
+  kitVersion: string = KIT_VERSION,
+  targetDir?: string,
+  schemaFileName: "zealakit.schema.json" | "zealakit-stack.schema.json" = "zealakit.schema.json",
+): string {
+  const localPath = targetDir ? resolveLocalSchemaPath(targetDir, schemaFileName) : undefined;
+  return localPath ?? `https://unpkg.com/zealakit@${kitVersion}/schema/${schemaFileName}`;
 }
 
 export function buildProjectManifest(input: ProjectManifestInput): ProjectManifest {
   const kitVersion = input.kitVersion ?? KIT_VERSION;
   return {
-    $schema: projectManifestSchemaUrl(kitVersion),
+    $schema: projectManifestSchemaUrl(kitVersion, input.targetDir, "zealakit.schema.json"),
     schemaVersion: PROJECT_MANIFEST_SCHEMA_VERSION,
     kitVersion,
     ecosystem: input.ecosystem,
@@ -192,7 +223,10 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
   return {
     ok: true,
     manifest: {
-      $schema: typeof data.$schema === "string" ? data.$schema : projectManifestSchemaUrl(),
+      $schema:
+        typeof data.$schema === "string"
+          ? data.$schema
+          : projectManifestSchemaUrl(data.kitVersion as string),
       schemaVersion: PROJECT_MANIFEST_SCHEMA_VERSION,
       kitVersion: data.kitVersion as string,
       ecosystem: data.ecosystem as EcosystemId,

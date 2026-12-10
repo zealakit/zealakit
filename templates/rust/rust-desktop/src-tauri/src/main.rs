@@ -1,5 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 fn main() {
-    if let Ok(msg) = rust_desktop::commands::greet_workspace_command("Zealakit") {
-        println!("{msg}");
-    }
+    rust_desktop_lib::run();
 }

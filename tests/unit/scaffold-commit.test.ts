@@ -337,6 +337,11 @@ describe("scaffoldProject commit integration", () => {
     const envPath = path.join(target, ".env");
     assert.equal(fs.existsSync(envExamplePath), true);
     assert.equal(fs.existsSync(envPath), true);
-    assert.equal(fs.readFileSync(envPath, "utf-8"), fs.readFileSync(envExamplePath, "utf-8"));
+    const envRaw = fs.readFileSync(envPath, "utf-8");
+    const envExampleRaw = fs.readFileSync(envExamplePath, "utf-8");
+    assert.match(envRaw, /^PORT=3000$/m);
+    assert.match(envRaw, /^CORS_ORIGIN=http:\/\/localhost:5173$/m);
+    assert.match(envExampleRaw, /^PORT=$/m);
+    assert.match(envExampleRaw, /^CORS_ORIGIN=$/m);
   });
 });

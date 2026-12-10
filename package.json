@@ -126,6 +126,8 @@
       "import": "./dist/api.js",
       "default": "./dist/api.js"
     },
+    "./schema/zealakit.schema.json": "./schema/zealakit.schema.json",
+    "./schema/zealakit-stack.schema.json": "./schema/zealakit-stack.schema.json",
     "./schema/*": "./schema/*",
     "./package.json": "./package.json"
   }

@@ -274,7 +274,7 @@ Các bộ lọc kết hợp theo logic AND; giá trị không hợp lệ trả v
 
 ### `zealakit.json`
 
-Mỗi project sinh ra đều ghi lại nguồn gốc cấu hình (`kitVersion`, `template`, danh sách `recipes` đã phân giải, `requestedRecipes`, `createdAt`). Schema đi kèm sẵn trong gói (`schema/zealakit.schema.json`). Tắt tạo file này bằng `--no-manifest`.
+Mỗi project sinh ra đều ghi lại nguồn gốc cấu hình (`kitVersion`, `template`, danh sách `recipes` đã phân giải, `requestedRecipes`, `createdAt`). Schema đi kèm sẵn trong gói (`schema/zealakit.schema.json`) và file `zealakit.json` trỏ `$schema` tới `./node_modules/zealakit/schema/zealakit.schema.json` để validate offline ngay trong editor. Tắt tạo file này bằng `--no-manifest`.
 
 Lỗi ở bước install hoặc git không bao giờ làm hỏng scaffold: project đã nằm nguyên trên đĩa, CLI chỉ in cảnh báo và giữ exit code `0`.
 

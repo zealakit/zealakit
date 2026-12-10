@@ -26,4 +26,8 @@ export type CliOptions = {
   trustExternal?: boolean;
   /** Include ecosystem-appropriate Docker packaging (`Dockerfile`, `.dockerignore`, conditional `compose.yaml`). */
   docker?: boolean;
+  /** Scaffold directly into the current directory instead of creating `<project-name>/`. */
+  inPlace?: boolean;
+  /** Include Turborepo (`turbo.json`) in a monorepo `--stack`. */
+  turbo?: boolean;
 };

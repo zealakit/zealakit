@@ -122,7 +122,8 @@ describe("python adapter", () => {
       read(dir, "src/app/infrastructure/persistence/database.py"),
       /AUTO_CREATE_TABLES = False/,
     );
-    assert.match(read(dir, ".env.example"), /DATABASE_URL=postgresql\+psycopg/);
+    assert.match(read(dir, ".env"), /DATABASE_URL=postgresql\+psycopg/);
+    assert.match(read(dir, ".env.example"), /^DATABASE_URL=$/m);
   });
 
   it("requires sqlalchemy for alembic by dependency, and orm is exclusive", () => {

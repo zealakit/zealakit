@@ -197,8 +197,29 @@ describe("checkProjectStructure compliance engine", () => {
     const elapsedMs = performance.now() - start;
     assert.equal(report.isZealakitProject, true);
     assert.ok(
+      report.diagnostics.some(
+        (d) =>
+          d.code === "ENV_VALUE_IN_EXAMPLE" &&
+          d.rule === "env-example-keys-only" &&
+          d.severity === "warn",
+      ),
+    );
+    assert.ok(
       elapsedMs < 200,
       `Expected checkProjectStructure < 200ms, got ${elapsedMs.toFixed(1)}ms`,
+    );
+  });
+
+  it("passes env checks when .env.example is key-only and .env holds runnable values", async () => {
+    const dir = await createCase("gin-api", "server");
+    const envExample = fs.readFileSync(path.join(dir, ".env.example"), "utf-8");
+    const envLocal = fs.readFileSync(path.join(dir, ".env"), "utf-8");
+    assert.match(envExample, /^APP_PORT=$/m);
+    assert.match(envLocal, /^APP_PORT=8080$/m);
+    const report = checkProjectStructure(dir);
+    assert.equal(
+      report.diagnostics.some((d) => d.category === "env"),
+      false,
     );
   });
 });

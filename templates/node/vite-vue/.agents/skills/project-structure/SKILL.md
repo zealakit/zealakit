@@ -10,6 +10,17 @@ description: >-
 
 # Project structure
 
+## Non-Negotiable Checklist
+
+- **Single feature root:** `src/app/features/<feature>/` only (e.g. `src/app/features/task/list.vue`, `components/`, `composables/`, `types/` — never create a sibling `src/features/`).
+- **API layer:** `src/lib/apis/` only; put all remote API functions in `src/lib/apis/<resource>.ts` (exported via `src/lib/apis/index.ts`, using endpoint constants from `src/lib/constants/apis/`), and every file in `src/lib/apis/models/` must follow `<name>.model.ts` (e.g., `task.model.ts`, never bare `task.ts`). **Never** place `api.ts`, `apis.ts`, or `*.api.ts` inside `src/app/features/<feature>/` (or `src/api/`).
+- **Types:** `src/app/features/<feature>/types/`, `src/lib/apis/models/`, or `src/general.d.ts` (never `src/types/`).
+- **Chrome / shell:** `src/layouts/<name>-layout/index.vue` + `src/app/router/`; keep `src/app/index.vue` thin (router view / loading fallback only — never dump feature screens, task state, or feature markup directly into `src/app/index.vue`).
+- **Routes & constants:** define all route paths with `as const` in `src/lib/constants/routes/<area>.ts`, re-export via `src/lib/constants/routes/index.ts` (`CONSTANTS.ROUTES...`), and import `CONSTANTS.ROUTES` everywhere in `src/app/router/`, `router.push(...)`, and `<RouterLink>` — never hardcode raw route strings (e.g., `"transactions"`, `"/budgets"`, `"settings"`).
+- **TypeScript & naming:** `type` over `interface` by default (keep `interface` only where ambient `.d.ts` declaration merging requires it); `kebab-case` file/folder names; `as const` constants-first.
+- **Env & localhost URLs:** never hardcode `http://localhost:...`, `http://127.0.0.1:...`, ports, or secrets in `src/`; define active defaults in `.env` (`VITE_PUBLIC_API_URL=http://localhost:3000`) and read via `import.meta.env.VITE_*` (typed in `src/vite-env.d.ts`).
+- **Self-check before finishing:** scan `src/` for forbidden folders (`api`, `types`, sibling `features`) and `interface` usage, fix any drift, and run runtime smoke verification.
+
 Opinionated layout for a multi-feature SPA. Prefer **feature modules** over dumping everything into `components/`.
 
 **Naming hard rule:** all source **file and folder** names use **kebab-case** (including `.vue`). Vue component **identifiers** use **PascalCase**. Never `ProductCard.vue` — use `product-card.vue` (or `product-card/index.vue`) exporting `ProductCard`.
@@ -82,7 +93,7 @@ Optional later (create when needed; do not invent a dump drawer): `queries/`.
 ### Forbidden / Misplaced Directory Rule (Non-Negotiable)
 
 - **`src/app/features/<feature>/` is the ONLY valid location for feature modules.**
-- **NEVER create a duplicate `src/features/` directory sibling to `src/app/`**, and **NEVER** invent ad-hoc top-level folders under `src/` (such as `src/pages/`, `src/api/`, `src/utils/`) outside the `src/` tree above.
+- **NEVER create a duplicate `src/features/` directory sibling to `src/app/`**, and **NEVER** invent ad-hoc top-level folders under `src/` (such as `src/pages/`, `src/api/`, `src/types/`, `src/utils/`) outside the `src/` tree above.
 - If any misplaced `src/features/` folder exists, move its feature files into `src/app/features/<feature>/`, update route imports in `src/app/router/`, and delete `src/features/` before finishing.
 
 ---
@@ -109,7 +120,7 @@ Assemble the route tree. Stay thin — **no feature UI here**.
 
 - Lazy-load feature screen modules.
 - Register the screen as a route component field (e.g. Vue Router `component`, not an inline template) so `.ts`/`.vue` both work.
-- Paths come from `CONSTANTS.ROUTES` — no magic URL strings.
+- Paths come from `CONSTANTS.ROUTES` (defined with `as const` in `src/lib/constants/routes/<area>.ts` and re-exported from `src/lib/constants/routes/index.ts`) — never write raw route strings in router configs, `router.push(...)`, or `<RouterLink>` links.
 
 ### `src/app/features/<feature>/`
 
@@ -128,6 +139,8 @@ src/app/features/<feature>/
 ```
 
 Auth-style features use one file per screen: `login.vue`, `sign-up.vue`, `forgot-password.vue`.
+
+Feature modules contain only screens, `components/`, `composables/`, `constants/`, and `types/` — never raw API client modules (`api.ts`, `apis.ts`, `*.api.ts`).
 
 | Unit | Role |
 | --- | --- |

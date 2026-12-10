@@ -105,7 +105,8 @@ describe("redis", () => {
     const dir = await generate("stdlib-worker", ["redis"]);
     assert.ok(fs.existsSync(path.join(dir, "internal/infrastructure/cache/redis.go")));
     assert.match(read(dir, "go.mod"), /github\.com\/redis\/go-redis\/v9 v9\.14\.0/);
-    assert.match(read(dir, ".env.example"), /REDIS_URL=redis:\/\/localhost:6379\/0/);
+    assert.match(read(dir, ".env"), /REDIS_URL=redis:\/\/localhost:6379\/0/);
+    assert.match(read(dir, ".env.example"), /^REDIS_URL=$/m);
   });
 
   it("coexists with a database recipe", () => {

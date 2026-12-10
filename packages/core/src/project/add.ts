@@ -53,7 +53,7 @@ export type AddPlan = {
 
 const AGENT_FILES = new Set(["AGENTS.md", "CLAUDE.md"]);
 /** Files users edit constantly; only lines the recipe added are appended. */
-const APPEND_MERGE_FILES = new Set([".env.example", "go.mod", "go.sum"]);
+const APPEND_MERGE_FILES = new Set([".env", ".env.example", "go.mod", "go.sum"]);
 
 /** The name the project was generated with (so staged output matches module paths). */
 export function inferProjectName(projectDir: string, ecosystem: EcosystemId): string {

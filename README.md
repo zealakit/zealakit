@@ -274,7 +274,7 @@ Filters combine with AND semantics; unknown values exit `2` (`{ "ok": false, "er
 
 ### `zealakit.json`
 
-Every generated project records how it was made (`kitVersion`, `template`, resolved `recipes`, the `requestedRecipes`, `createdAt`). Its schema ships in the package (`schema/zealakit.schema.json`). Disable it with `--no-manifest`.
+Every generated project records how it was made (`kitVersion`, `template`, resolved `recipes`, the `requestedRecipes`, `createdAt`). Its schema ships in the package (`schema/zealakit.schema.json`) and generated `zealakit.json` files point `$schema` to `./node_modules/zealakit/schema/zealakit.schema.json` for offline editor validation. Disable it with `--no-manifest`.
 
 An install or git failure never fails the scaffold: the project is already on disk, a warning is printed, and the exit code stays `0`.
 

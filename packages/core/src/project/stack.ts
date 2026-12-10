@@ -8,6 +8,7 @@ import type { PackageManager } from "../package-manager.js";
 import {
   buildProjectManifest,
   PROJECT_MANIFEST_FILE,
+  projectManifestSchemaUrl,
   type ProjectTopology,
   readProjectManifest,
   serializeProjectManifest,
@@ -21,7 +22,11 @@ import { isPathInsideRoot, KIT_VERSION } from "../scaffold/paths.js";
 import { buildScaffoldPlan, planIsReady, type ScaffoldPlan } from "../scaffold/plan.js";
 import type { EcosystemId, Scope } from "../types.js";
 import { validateProjectName } from "../validation/index.js";
-import { directoryHasFiles, nonEmptyTargetMessage } from "../validation/target-dir.js";
+import {
+  directoryHasFiles,
+  nonEmptyTargetMessage,
+  resolveScaffoldTargetDir,
+} from "../validation/target-dir.js";
 
 /**
  * Multi-app stack scaffolding supports two topologies:
@@ -135,6 +140,7 @@ export type StackPlan = {
   mode: StackMode;
   targetDir: string;
   packageManager: PackageManager;
+  turbo: boolean;
   members: StackMemberPlan[];
   /** Workspace files written by a monorepo stack itself (empty for polyrepo). */
   rootFiles: string[];
@@ -144,10 +150,11 @@ export type StackPlan = {
 
 const CONTRACT_FILES = ["packages/contracts/package.json", "packages/contracts/src/index.ts"];
 
-function rootFileList(pm: PackageManager): string[] {
+function rootFileList(pm: PackageManager, turbo: boolean): string[] {
   return [
     "package.json",
     ...(pm === "pnpm" ? ["pnpm-workspace.yaml"] : []),
+    ...(turbo ? ["turbo.json"] : []),
     "README.md",
     "AGENTS.md",
     "CLAUDE.md",
@@ -175,23 +182,34 @@ export function buildStackPlan(
     packageManager?: PackageManager;
     mode?: StackMode;
     manifest?: boolean;
+    inPlace?: boolean;
+    turbo?: boolean;
   },
 ): StackPlan {
   const mode = options.mode ?? DEFAULT_STACK_MODE;
-  const packageManager = options.packageManager ?? (mode === "monorepo" ? "pnpm" : "npm");
+  const turbo = options.turbo === true;
+  const packageManager = options.packageManager ?? "pnpm";
   const resolvedCwd = path.resolve(options.cwd);
-  const targetDir = mode === "monorepo" ? path.resolve(resolvedCwd, projectName) : resolvedCwd;
+  const targetDir =
+    mode === "monorepo"
+      ? resolveScaffoldTargetDir(projectName, resolvedCwd, { inPlace: options.inPlace })
+      : resolvedCwd;
 
   const result: StackPlan = {
     projectName,
     mode,
     targetDir,
     packageManager,
+    turbo,
     members: [],
-    rootFiles: mode === "monorepo" ? rootFileList(packageManager) : [],
+    rootFiles: mode === "monorepo" ? rootFileList(packageManager, turbo) : [],
     blockers: [],
     warnings: [],
   };
+
+  if (turbo && mode !== "monorepo") {
+    result.blockers.push("Option 'turbo' is only supported in 'monorepo' mode.");
+  }
 
   const nameValidation = validateProjectName(projectName, "node");
   if (!nameValidation.valid) {
@@ -224,8 +242,12 @@ export function buildStackPlan(
         recipeIds: spec.recipeIds,
         packageManager,
       },
-      resolvedCwd,
-      { requestedRecipeIds: spec.recipeIds, manifest: options.manifest },
+      mode === "monorepo" ? memberTargetDir : resolvedCwd,
+      {
+        requestedRecipeIds: spec.recipeIds,
+        manifest: options.manifest,
+        ...(mode === "monorepo" ? { inPlace: true } : {}),
+      },
     );
 
     if (!planIsReady(plan)) {
@@ -260,28 +282,64 @@ export function buildStackPlan(
   return result;
 }
 
+const PACKAGE_MANAGER_SPEC: Record<PackageManager, string> = {
+  pnpm: "pnpm@10.0.0",
+  yarn: "yarn@4.5.0",
+  bun: "bun@1.2.0",
+  npm: "npm@10.9.0",
+};
+
+function turboConfigJson(): string {
+  const config = {
+    $schema: "https://turbo.build/schema.json",
+    tasks: {
+      build: {
+        dependsOn: ["^build"],
+        outputs: ["dist/**", ".next/**", "!.next/cache/**", "build/**"],
+      },
+      dev: {
+        cache: false,
+        persistent: true,
+      },
+      typecheck: {
+        dependsOn: ["^build"],
+      },
+      lint: {},
+      test: {
+        dependsOn: ["^build"],
+      },
+    },
+  };
+  return `${JSON.stringify(config, null, 2)}\n`;
+}
+
 function rootPackageJson(plan: StackPlan): string {
   const pm = plan.packageManager;
   const run = (script: string): string =>
-    pm === "pnpm"
-      ? `pnpm -r --if-present run ${script}`
-      : pm === "yarn"
-        ? `yarn workspaces foreach -A run ${script}`
-        : pm === "bun"
-          ? `bun run --filter '*' ${script}`
-          : `npm run ${script} --workspaces --if-present`;
+    plan.turbo
+      ? `turbo run ${script}`
+      : pm === "pnpm"
+        ? `pnpm -r --if-present run ${script}`
+        : pm === "yarn"
+          ? `yarn workspaces foreach -A run ${script}`
+          : pm === "bun"
+            ? `bun run --filter '*' ${script}`
+            : `npm run ${script} --workspaces --if-present`;
   const runParallel = (script: string): string =>
-    pm === "pnpm"
-      ? `pnpm -r --parallel --if-present run ${script}`
-      : pm === "yarn"
-        ? `yarn workspaces foreach -Ap run ${script}`
-        : pm === "bun"
-          ? `bun run --parallel --filter '*' ${script}`
-          : `npm run ${script} --workspaces --if-present`;
+    plan.turbo
+      ? `turbo run ${script}`
+      : pm === "pnpm"
+        ? `pnpm -r --parallel --if-present run ${script}`
+        : pm === "yarn"
+          ? `yarn workspaces foreach -Ap run ${script}`
+          : pm === "bun"
+            ? `bun run --parallel --filter '*' ${script}`
+            : `npm run ${script} --workspaces --if-present`;
   const pkg = {
     name: plan.projectName,
     private: true,
     version: "0.0.0",
+    ...(plan.turbo ? { packageManager: PACKAGE_MANAGER_SPEC[pm] } : {}),
     ...(pm === "pnpm" ? {} : { workspaces: ["apps/*", "packages/*"] }),
     scripts: {
       dev: runParallel("dev"),
@@ -290,6 +348,7 @@ function rootPackageJson(plan: StackPlan): string {
       lint: run("lint"),
       test: run("test"),
     },
+    ...(plan.turbo ? { devDependencies: { turbo: "^2.5.0" } } : {}),
   };
   return `${JSON.stringify(pkg, null, 2)}\n`;
 }
@@ -344,10 +403,21 @@ function writeRootFiles(plan: StackPlan, stageDir: string): void {
   );
   write(
     "AGENTS.md",
-    `# Agent instructions\n\nThis is a workspace with one project per app.\n\n## Nearest-Scope \`.agent\` / \`.agents\` Priority\n\n- Whenever creating or editing files inside an app, read and follow **that app's own \`AGENTS.md\` and local \`.agent\` / \`.agents/skills/*\` first** before writing code (treating root instructions as baseline only).\n- Verify every touched file against that app's local skills, run static checks + \`zealakit check --json\`, and run a runtime smoke check (\`pnpm dev\` at the root or per-app) before finishing.\n\n${plan.members.map((member) => `- [${member.dir}/AGENTS.md](${member.dir}/AGENTS.md)`).join("\n")}\n- Shared types live in \`packages/contracts\`; import them from apps instead of duplicating shapes.\n`,
+    `# Agent instructions\n\nThis is a workspace with one project per app.\n\n## Nearest-Scope \`.agent\` / \`.agents\` Priority (Per-Workspace Skill Discovery)\n\n- Before writing or editing code in ANY workspace (\`apps/web\`, \`apps/api\`, \`packages/*\`), you **must** read that specific workspace's own \`AGENTS.md\` and \`.agents/skills/*\` first — never rely only on root instructions or a sibling workspace's skills.\n- **Split boundary:** backend lanes (\`apps/api\`) follow backend/\`clean-architecture\` skills, while frontend lanes (\`apps/web\`) follow frontend \`project-structure\` skills (never apply \`clean-architecture\` to frontend \`src/\`).\n- **Package manager:** always use \`pnpm\` (\`pnpm install\`, \`pnpm dev\`, \`pnpm exec ...\`); never run \`npm install\` or keep \`package-lock.json\`.\n- **Env & URLs:** never hardcode \`http://localhost:...\`, \`http://127.0.0.1:...\`, or ports inside \`src/\`; keep active localhost defaults in each app's \`.env\` (\`VITE_PUBLIC_API_URL=http://localhost:3000\`, \`PORT=3000\`, \`CORS_ORIGIN=http://localhost:5173\`) and read via env config.\n- **Pre-runtime structure audit:** before running the runtime smoke check (\`pnpm dev\`), re-open each app's \`project-structure\` / \`structure-ddd\` skill, audit \`src/\`, and pass \`zealakit check --json\` plus static checks/tests.\n\n${plan.members.map((member) => `- [${member.dir}/AGENTS.md](${member.dir}/AGENTS.md)`).join("\n")}\n- Shared types live in \`packages/contracts\`; import them from apps instead of duplicating shapes.\n`,
   );
   write("CLAUDE.md", "@AGENTS.md\n");
-  write(".gitignore", "node_modules\ndist\n.env\n.env.*\n!.env.example\n");
+  if (plan.turbo) {
+    write("turbo.json", turboConfigJson());
+  }
+  const gitignoreEntries = [
+    "node_modules",
+    "dist",
+    ...(plan.turbo ? [".turbo"] : []),
+    ".env",
+    ".env.*",
+    "!.env.example",
+  ];
+  write(".gitignore", `${gitignoreEntries.join("\n")}\n`);
   write(
     "packages/contracts/package.json",
     `${JSON.stringify(
@@ -387,7 +457,7 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
 `,
   );
   const manifest: StackManifest = {
-    $schema: `https://unpkg.com/zealakit@${KIT_VERSION}/schema/zealakit-stack.schema.json`,
+    $schema: projectManifestSchemaUrl(KIT_VERSION, plan.targetDir, "zealakit-stack.schema.json"),
     schemaVersion: 2,
     mode: "monorepo",
     kitVersion: KIT_VERSION,
@@ -534,6 +604,7 @@ function enrichStagedPolyrepoMember(
         createdAt: loaded.manifest.createdAt,
         externalRecipes: loaded.manifest.externalRecipes,
         topology: buildMemberTopology(plan, member),
+        targetDir: member.plan.targetDir,
       });
       fs.writeFileSync(
         path.join(stagedDir, PROJECT_MANIFEST_FILE),
@@ -552,6 +623,7 @@ function enrichStagedPolyrepoMember(
         requestedRecipes: member.plan.selectedIds,
         externalRecipes,
         topology: buildMemberTopology(plan, member),
+        targetDir: member.plan.targetDir,
       });
       fs.writeFileSync(
         path.join(stagedDir, PROJECT_MANIFEST_FILE),

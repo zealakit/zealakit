@@ -4,105 +4,185 @@
 
 Quay lại: [README_VI.md](https://github.com/zealakit/zealakit/blob/main/README_VI.md)
 
-Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm việc với trợ lý AI. Zealakit sẽ tự lo phần cấu trúc kỹ thuật và kiểm tra phía sau theo 4 nguyên tắc:
+Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm việc với trợ lý AI. Zealakit sẽ tự lo phần cấu trúc kỹ thuật, quy ước và kiểm tra phía sau theo 4 nguyên tắc:
 
-1. **Không hỏi lặt vặt:** Khi mục tiêu và nền tảng khớp nhau, AI tự chọn mặc định gọn nhẹ và bắt tay vào làm ngay thay vì hỏi những câu vụn vặt.
+1. **Không hỏi lặt vặt:** Khi mục tiêu và nền tảng khớp nhau, AI tự chọn mặc định gọn nhẹ (như bộ thành phần giao diện mặc định của Zealakit nếu bạn chưa chọn thư viện UI khác) và bắt tay vào làm ngay thay vì hỏi những câu vụn vặt.
 2. **Chỉ xác nhận 1 lần khi có xung đột thật sự:** Nếu yêu cầu mâu thuẫn với nền tảng đã chọn (ví dụ: cần đọc ghi file máy tính trực tiếp trên web thuần trình duyệt), AI dừng 1 lần đưa **Phương án A** (điều chỉnh tính năng cho khớp) và **Phương án B** (đổi hoặc gắn thêm nền tảng phù hợp).
-3. **Chạy được ngay từ đầu:** App mới tạo luôn có sẵn màn hình khởi động và cấu hình/dữ liệu local mặc định — không bị trắng trang hay lỗi thiếu file cấu hình.
-4. **Chạy thử thực tế trước khi báo xong:** Trước khi kết thúc, AI khởi chạy nhanh app, API hoặc CLI để chắc chắn chạy lên và phản hồi ổn, rồi tắt tiến trình tạm gọn gàng.
+3. **Chạy được ngay từ đầu:** App và workspace mới luôn được tạo trong thư mục riêng `<project-name>/` với màn hình khởi động và cấu hình/dữ liệu local mặc định sẵn sàng — không bị trắng trang hay lỗi thiếu cấu hình.
+4. **Kiểm tra cấu trúc & chạy thử thực tế trước khi báo xong:** Trước khi kết thúc, AI kiểm tra tuân thủ cấu trúc và quy ước cùng các bước kiểm tra trước, rồi khởi chạy nhanh app, dịch vụ hoặc công cụ để xác nhận chạy và phản hồi ổn trước khi tắt tiến trình tạm gọn gàng.
 
 ---
 
-## 1. Tạo ứng dụng mới từ đầu (Web / Full-Stack Monorepo / API Service)
+## 1. Demo Nhỏ / Prototype Nhanh / Landing Page
 
 ### Format
 
 ```text
-Dùng zealakit để tạo một ứng dụng phục vụ <mục tiêu và các tính năng chính>. Nền tảng / hướng triển khai (không bắt buộc): <ví dụ: web app, monorepo web + API, hoặc API service>. Chỉ dừng xác nhận 1 lần nếu có yêu cầu xung đột với nền tảng đã chọn; nếu khớp thì tự chọn mặc định hợp lý không hỏi lặt vặt, nối sẵn màn hình khởi động và cấu hình/database local chạy được ngay, tuân thủ quy tắc cấu trúc của project, và chạy thử thực tế để chắc chắn app khởi động và phản hồi ổn trước khi báo xong.
+Dùng zealakit để tạo một bản demo tương tác nhanh hoặc landing page cho <ý tưởng và các màn hình chính>. Chỉ làm phần giao diện với dữ liệu mẫu thực tế để mở lên trình duyệt chạy được ngay mà không cần backend hay database. Tự chọn mặc định hợp lý không hỏi lặt vặt, tuân thủ chuẩn dự án, kiểm tra cấu trúc và chạy thử thực tế trước khi báo xong.
 ```
 
 ### Example
 
 ```text
-Dùng zealakit để tạo một ứng dụng quản lý công việc cho team, cho phép thêm, sửa, lọc công việc theo trạng thái hoặc nhãn, đặt hạn chót và độ ưu tiên, tìm kiếm, và chuyển đổi giữa dạng Danh sách và Kanban. Nền tảng / hướng triển khai: monorepo gồm web app React và một Node API gọn nhẹ lưu dữ liệu bằng SQLite local. Chỉ dừng xác nhận 1 lần nếu có yêu cầu xung đột với nền tảng đã chọn; nếu khớp thì tự chọn mặc định hợp lý không hỏi lặt vặt, nối sẵn màn hình khởi động và cấu hình/database local chạy được ngay, tuân thủ quy tắc cấu trúc của project, và chạy thử thực tế để chắc chắn cả web và API khởi động, phản hồi ổn trước khi báo xong.
+Dùng zealakit để tạo một bản demo giới thiệu sản phẩm và bảng tính giá cho "PulseNote" (hero section, xem trước tính năng gắn thẻ ghi chú trực tiếp, nút chuyển gói giá và FAQ). Chỉ làm phần giao diện với dữ liệu mẫu để chạy ngay trên trình duyệt, không hỏi lặt vặt, tuân thủ chuẩn dự án, kiểm tra cấu trúc và chạy thử thực tế trước khi báo xong.
 ```
 
 ---
 
-## 2. Tạo dự án AI, Phân tích dữ liệu, Hệ thống hoặc Desktop (`Python` & `Rust`)
-
-### Python (Hỏi đáp tài liệu, AI Agent, Phân tích dữ liệu, Chạy mô hình AI)
-
-#### Format
-
-```text
-Dùng zealakit để tạo project Python cho bài toán <hỏi đáp tài liệu / AI agent tự động / phân tích dữ liệu / chạy mô hình AI> để xử lý <mô tả nhu cầu>. Chỉ dừng xác nhận 1 lần nếu yêu cầu xung đột với template đã chọn; nếu khớp thì dùng mặc định hợp lý, tách bạch phần đọc dữ liệu, xử lý chính và kết nối mô hình bên ngoài, có sẵn cấu hình local mặc định, và kiểm tra bằng tests cùng một lượt chạy thử thực tế trước khi báo xong.
-```
-
-#### Example
-
-```text
-Dùng zealakit để tạo project Python hỏi đáp tài liệu cho sổ tay kỹ thuật nội bộ bằng Markdown, hỗ trợ tìm kiếm thông tin và trả lời kèm trích dẫn nguồn. Chỉ dừng xác nhận 1 lần nếu yêu cầu xung đột với template đã chọn; nếu khớp thì dùng mặc định hợp lý, tách bạch phần nạp tài liệu, tìm kiếm, prompt và nhà cung cấp AI, có sẵn cấu hình local mặc định, và kiểm tra bằng tests cùng một lượt chạy thử thực tế trước khi báo xong.
-```
-
-### Rust (Xử lý file/media, CLI & Worker chạy nền, Service tải cao, Desktop App)
-
-#### Format
-
-```text
-Dùng zealakit để tạo project Rust cho <xử lý file/media / CLI & worker chạy nền / backend service / ứng dụng desktop> để xử lý <mô tả nhu cầu>. Chỉ dừng xác nhận 1 lần nếu yêu cầu xung đột với template đã chọn; nếu khớp thì dùng mặc định hợp lý, tách phần xử lý cốt lõi khỏi lớp lệnh, mạng hoặc giao diện, và kiểm tra bằng các lệnh kiểm tra Rust, tests cùng một lượt chạy thử thực tế trước khi báo xong.
-```
-
-#### Example
-
-```text
-Dùng zealakit để tạo project Rust dạng CLI và worker chạy nền để theo dõi thư mục export local, kiểm tra file CSV/JSON hợp lệ và gửi theo lô lên webhook có thử lại và giới hạn thời gian chờ. Chỉ dừng xác nhận 1 lần nếu yêu cầu xung đột với template đã chọn; nếu khớp thì dùng mặc định hợp lý, tách phần xử lý cốt lõi khỏi CLI và kết nối mạng, và kiểm tra bằng các lệnh kiểm tra Rust, tests cùng một lượt chạy thử thực tế trước khi báo xong.
-```
-
----
-
-## 3. Thêm tính năng vào project có sẵn
+## 2. Ứng Dụng Web Hoàn Chỉnh
 
 ### Format
 
 ```text
-Xem cấu hình Zealakit và các hướng dẫn skill trong project trước, sau đó thêm <mô tả tính năng> vào project này. Chỉ dừng xác nhận 1 lần nếu tính năng xung đột với nền tảng hoặc stack hiện tại; nếu khớp thì đặt file đúng cấu trúc sẵn có, chạy đầy đủ kiểm tra và tests của project, rồi chạy thử để chắc chắn app vẫn mở và hoạt động bình thường.
+Dùng zealakit để xây dựng ứng dụng web hoàn chỉnh cho <mục tiêu, luồng người dùng và các màn hình chính>. Chỉ dừng xác nhận 1 lần nếu có yêu cầu xung đột với web app; nếu không thì tự chọn mặc định hợp lý không hỏi lặt vặt, nối sẵn điều hướng, form, bộ lọc và dữ liệu local chạy được ngay, tuân thủ chuẩn dự án, kiểm tra cấu trúc và chạy thử thực tế trước khi báo xong.
 ```
 
 ### Example
 
 ```text
-Xem cấu hình Zealakit và các hướng dẫn skill trong project trước, sau đó thêm tính năng lịch lặp lại cho công việc (hàng ngày, hàng tuần, hàng tháng) và nhắc việc quá hạn vào project này. Chỉ dừng xác nhận 1 lần nếu tính năng xung đột với nền tảng hoặc stack hiện tại; nếu khớp thì đặt file đúng cấu trúc sẵn có, chạy đầy đủ kiểm tra và tests của project, rồi chạy thử để chắc chắn app vẫn mở và hoạt động bình thường.
+Dùng zealakit để xây dựng ứng dụng web quản lý tài chính cá nhân với điều hướng nhiều màn hình (Tổng quan, Giao dịch, Ngân sách, Cài đặt), form có kiểm tra dữ liệu, bộ lọc và lưu dữ liệu local. Chỉ dừng xác nhận 1 lần nếu có xung đột với web app; nếu không thì tự chọn mặc định hợp lý, tuân thủ chuẩn dự án, kiểm tra cấu trúc và chạy thử thực tế trước khi báo xong.
 ```
 
 ---
 
-## 4. Mở rộng project có sẵn (Desktop App Shell, Docker, hoặc Hạ tầng tùy chọn)
+## 3. Ứng Dụng Full-Stack Một Repo (Next.js / Astro)
 
 ### Format
 
 ```text
-Xem cấu hình Zealakit của project trước, sau đó mở rộng project này với <desktop app shell / đóng gói Docker / Redis / Kafka>. Chỉ dừng xác nhận 1 lần nếu phần mở rộng xung đột với thiết lập hiện tại hoặc kéo thêm hạ tầng quá nặng so với quy mô; nếu phù hợp thì gắn gọn gàng sau các ranh giới sẵn có (tái sử dụng giao diện web hiện tại cho bản desktop mà không nhân bản code) và kiểm tra bằng Zealakit cùng một lượt chạy thử thực tế.
+Dùng zealakit để xây dựng ứng dụng web full-stack trong một repo duy nhất (dùng Next.js hoặc Astro) cho <sản phẩm, luồng người dùng và nhu cầu dữ liệu> gồm cả giao diện, xử lý phía server và database local mà không cần tách thành workspace nhiều app. Chỉ dừng xác nhận 1 lần nếu có xung đột thật sự; nếu không thì tự chọn mặc định hợp lý, nối sẵn màn hình khởi động và database local chạy được ngay, tuân thủ chuẩn dự án, kiểm tra cấu trúc và chạy thử thực tế trước khi báo xong.
 ```
 
 ### Example
 
 ```text
-Xem cấu hình Zealakit của project trước, sau đó gắn thêm desktop app shell cho macOS và Windows vào web app này và thêm cấu hình đóng gói Docker cho phần API. Chỉ dừng xác nhận 1 lần nếu phần mở rộng xung đột với thiết lập hiện tại; nếu phù hợp thì gắn phần desktop mà vẫn dùng chung giao diện web hiện có không nhân bản code, giữ phần Docker tách khỏi code ứng dụng, và kiểm tra bằng Zealakit cùng một lượt chạy thử thực tế.
+Dùng zealakit để xây dựng ứng dụng Next.js full-stack một repo cho hệ thống đặt lịch và cổng khách hàng gồm trang giới thiệu công khai, quản lý lịch hẹn có đăng nhập, xử lý phía server và lưu SQLite local trong cùng một dự án. Chỉ xác nhận 1 lần nếu có xung đột; nếu không thì tự chọn mặc định hợp lý, nối sẵn dữ liệu local chạy được ngay, tuân thủ chuẩn dự án, kiểm tra cấu trúc và chạy thử thực tế trước khi báo xong.
 ```
 
 ---
 
-## 5. Kiểm tra và dọn dẹp cấu trúc project
+## 4. Monorepo Full-Stack Quy Mô Lớn
 
 ### Format
 
 ```text
-Kiểm tra repo này bằng công cụ check cấu trúc của Zealakit và các hướng dẫn skill trong project. Liệt kê các file đặt sai chỗ, file quá lớn, cấu hình xử lý chưa an toàn hoặc phần code thiết kế rườm rà dư thừa, đề xuất cách sửa gọn nhất nếu có đánh đổi, rồi dọn dẹp và chạy lại kiểm tra, tests cùng một lượt chạy thử thực tế để chắc chắn app vẫn chạy ổn.
+Dùng zealakit để tạo một không gian làm việc full-stack trong thư mục dự án riêng cho <sản phẩm, vai trò người dùng và luồng nghiệp vụ chính> gồm web frontend, backend API và database local. Giữ cấu hình workspace gọn nhẹ theo mặc định (chỉ thêm bộ nhớ đệm build khi được yêu cầu), chỉ dừng xác nhận 1 lần nếu có xung đột thật sự, nối sẵn màn hình khởi động và database local chạy được ngay, tuân thủ chuẩn dự án, kiểm tra cấu trúc và chạy thử cả web lẫn backend trước khi báo xong.
 ```
 
 ### Example
 
 ```text
-Kiểm tra repo này bằng công cụ check cấu trúc của Zealakit và các hướng dẫn skill trong project. Liệt kê các file tính năng đặt sai chỗ, chỗ gọi trực tiếp thư viện ngoài bên ngoài lớp wrapper chung, file quá lớn hoặc phần trừu tượng thừa, đề xuất cách sửa gọn nhất nếu có đánh đổi, rồi dọn dẹp và chạy lại kiểm tra, tests cùng một lượt chạy thử thực tế để chắc chắn app vẫn chạy ổn.
+Dùng zealakit để tạo một không gian làm việc full-stack quản lý công việc cho team với giao diện theo vai trò, thêm/sửa công việc, lọc theo trạng thái hoặc nhãn, hạn chót, chuyển đổi dạng Danh sách và Kanban, gồm web app React và Node API lưu SQLite local. Tạo vào thư mục dự án riêng, giữ cấu hình gọn nhẹ theo mặc định, chỉ xác nhận 1 lần nếu có xung đột, nối sẵn mặc định chạy được ngay, tuân thủ chuẩn dự án, kiểm tra cấu trúc và chạy thử cả web lẫn API trước khi báo xong.
+```
+
+---
+
+## 5. Ứng Dụng Desktop
+
+### Format
+
+```text
+Dùng zealakit để tạo ứng dụng desktop cho <mục tiêu và các thao tác file hoặc hệ điều hành trên máy>. Tách bạch gọn gàng phần giao diện khỏi phần xử lý file và hệ thống, tạo vào thư mục dự án riêng, tự chọn mặc định hợp lý không hỏi lặt vặt, tuân thủ chuẩn dự án, kiểm tra cấu trúc, build và chạy thử khởi động trước khi báo xong.
+```
+
+### Example
+
+```text
+Dùng zealakit để tạo ứng dụng desktop quản lý ghi chú Markdown và tài nguyên cho phép chọn thư mục trên máy tính, tìm kiếm ghi chú, xem trước Markdown và xuất gói dữ liệu. Tách riêng phần truy cập file khỏi giao diện, tạo vào thư mục dự án riêng, không hỏi lặt vặt, tuân thủ chuẩn dự án, kiểm tra cấu trúc, build và chạy thử khởi động ổn trước khi báo xong.
+```
+
+---
+
+## 6. Backend API Độc Lập & Background Workers
+
+### Format
+
+```text
+Dùng zealakit để tạo một dịch vụ backend API độc lập (và worker nền nếu cần) bằng <ngôn ngữ hoặc framework> cho <nghiệp vụ, endpoints, webhooks, hàng đợi hoặc job định kỳ> với ranh giới trách nhiệm rõ ràng và cấu hình/database local sẵn sàng ngay. Tuân thủ chuẩn dự án, kiểm tra cấu trúc, test và kiểm tra health check thực tế trước khi báo xong.
+```
+
+### Example
+
+```text
+Dùng zealakit để tạo một dịch vụ Go API độc lập xử lý hóa đơn và webhook có health check, thông báo lỗi rõ ràng, kiểm tra dữ liệu đầu vào và lưu SQLite local. Tự chọn mặc định hợp lý không hỏi lặt vặt, tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy test và kiểm tra health check thực tế trước khi báo xong.
+```
+
+---
+
+## 7. AI, Hỏi Đáp Tài Liệu, Agents & Dữ Liệu/Phân Tích (Python)
+
+### Format
+
+```text
+Dùng zealakit để tạo dự án Python <trợ lý AI / hỏi đáp tài liệu / agent / phân tích dữ liệu> cho <luồng xử lý và đầu vào/ra>. Tách rõ phần nạp dữ liệu, xử lý hoặc truy xuất, và phần kết nối mô hình với cấu hình local chạy được ngay. Tuân thủ chuẩn dự án, kiểm tra cấu trúc, test và chạy thử thực tế trước khi báo xong.
+```
+
+### Example
+
+```text
+Dùng zealakit để tạo dịch vụ Python hỏi đáp tài liệu giúp đọc tài liệu PDF và Markdown trên máy rồi trả lời kèm trích dẫn nguồn. Tách rõ phần nạp tài liệu, tìm kiếm/truy xuất và kết nối mô hình với mặc định local hợp lý, tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy test và chạy thử thực tế trước khi báo xong.
+```
+
+---
+
+## 8. Công Cụ CLI & Hệ Thống Hiệu Năng Cao (Rust)
+
+### Format
+
+```text
+Dùng zealakit để xây dựng <công cụ dòng lệnh / worker nền / dịch vụ hiệu năng cao> bằng Rust cho <tác vụ xử lý chính>. Tách bạch phần xử lý cốt lõi khỏi phần đọc tham số dòng lệnh, đọc ghi file hoặc xử lý mạng. Tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy test và chạy thử thực tế trước khi báo xong.
+```
+
+### Example
+
+```text
+Dùng zealakit để xây dựng công cụ dòng lệnh Rust phân tích log, đọc file log nén, tính phân vị độ trễ và xuất ra JSON hoặc bảng tổng hợp. Tách riêng phần tính toán cốt lõi khỏi phần xử lý file và dòng lệnh, tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy test và chạy thử thực tế trên file mẫu trước khi báo xong.
+```
+
+---
+
+## 9. Thêm Tính Năng Vào Dự Án Hiện Có
+
+### Format
+
+```text
+Kiểm tra thiết lập và hướng dẫn sẵn có của dự án trước, sau đó thêm <mô tả tính năng hoặc luồng mới> gọn gàng trong đúng ranh giới hiện tại. Không để sót phần code mẫu thừa, chạy kiểm tra cấu trúc và test, rồi chạy thử thực tế để chắc chắn mọi thứ vẫn khởi động ổn trước khi báo xong.
+```
+
+### Example
+
+```text
+Kiểm tra thiết lập và hướng dẫn sẵn có của dự án trước, sau đó thêm tính năng "Công việc lặp lại" (lịch lặp, bộ lọc nhanh và lưu trữ lâu dài) theo đúng bố cục và quy ước hiện tại của dự án. Không để sót code mẫu thừa, chạy kiểm tra cấu trúc và test, rồi chạy thử thực tế trước khi báo xong.
+```
+
+---
+
+## 10. Mở Rộng Quy Mô & Hạ Tầng Cho Dự Án Hiện Có
+
+### Format
+
+```text
+Kiểm tra thiết lập và hướng dẫn sẵn có của dự án trước, sau đó mở rộng thêm <ví dụ: đóng gói container, giao diện desktop, hoặc hạ tầng tùy chọn> một cách gọn gàng, không lặp lại màn hình sẵn có hay làm phức tạp hóa các phần nhỏ. Chạy kiểm tra cấu trúc và xác minh khởi chạy ổn trước khi báo xong.
+```
+
+### Example
+
+```text
+Kiểm tra thiết lập và hướng dẫn sẵn có của không gian làm việc này trước, sau đó thêm cấu hình đóng gói container cho web app và API mà không làm thay đổi hành vi tính năng hiện có hay thêm phần dư thừa. Chạy kiểm tra cấu trúc và xác minh mọi thứ khởi động ổn trước khi báo xong.
+```
+
+---
+
+## 11. Kiểm Toán, Tái Cấu Trúc & Dọn Dẹp Repository Đang Phình To
+
+### Format
+
+```text
+Kiểm tra toàn bộ repository theo các hướng dẫn cấu trúc và quy ước. Báo cáo các file đặt sai chỗ, file quá lớn, đoạn xử lý thiếu an toàn hoặc lớp trừu tượng dư thừa kèm đánh đổi, dọn dẹp các vấn đề đã xác nhận, rồi kiểm tra lại bằng kiểm tra cấu trúc, test và chạy thử thực tế trước khi báo xong.
+```
+
+### Example
+
+```text
+Kiểm tra toàn bộ repository theo các hướng dẫn cấu trúc và quy ước. Báo cáo các thư mục đặt sai chỗ, file quá lớn hoặc cách đặt tên chưa đồng nhất kèm đánh đổi rõ ràng, sắp xếp lại gọn gàng đúng vị trí, rồi kiểm tra lại bằng kiểm tra cấu trúc, test và chạy thử thực tế trước khi báo xong.
 ```

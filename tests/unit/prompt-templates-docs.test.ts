@@ -22,6 +22,16 @@ const FORBIDDEN_PROMPT_JARGON = [
   "isDesktopRuntime",
   "HTTP 200",
   "vendor SDK",
+  ".agents/skills",
+  "src/app/features",
+  "src/features/",
+  "src/api/",
+  "src/types/",
+  ".model.ts",
+  "clean-architecture",
+  "package-lock.json",
+  "pnpm-workspace",
+  "kebab-case",
 ] as const;
 
 describe("localized prompt template guides and two-tier rules", () => {
@@ -49,6 +59,12 @@ describe("localized prompt template guides and two-tier rules", () => {
       );
       assert.ok(docText.includes("Format"));
       assert.ok(docText.includes("Example"));
+      for (let section = 1; section <= 11; section += 1) {
+        assert.ok(
+          docText.includes(`## ${section}.`),
+          `${promptDoc} must include progressive section ## ${section}.`,
+        );
+      }
 
       for (const jargon of FORBIDDEN_PROMPT_JARGON) {
         assert.equal(

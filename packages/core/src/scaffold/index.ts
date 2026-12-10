@@ -43,6 +43,7 @@ export {
   setManifestAdapter,
 } from "./manifest.js";
 export { buildScaffoldPlan, planIsReady, type ScaffoldPlan } from "./plan.js";
+import { stripEnvExampleValues } from "./staged-files.js";
 export { validateGeneratedOutput } from "./validate-output.js";
 
 function runFinalizers(recipes: RecipeConfig[], targetDir: string, config: ScaffoldConfig): void {
@@ -54,9 +55,15 @@ function runFinalizers(recipes: RecipeConfig[], targetDir: string, config: Scaff
 function materializeLocalEnv(targetDir: string): void {
   const exampleFile = resolveStagingPath(targetDir, ".env.example");
   const envFile = resolveStagingPath(targetDir, ".env");
-  if (!fs.existsSync(exampleFile) || fs.existsSync(envFile)) return;
-  if (!fs.lstatSync(exampleFile).isFile()) return;
-  fs.copyFileSync(exampleFile, envFile);
+  if (!fs.existsSync(exampleFile) || !fs.lstatSync(exampleFile).isFile()) return;
+  if (!fs.existsSync(envFile)) {
+    fs.copyFileSync(exampleFile, envFile);
+  }
+  const exampleRaw = fs.readFileSync(exampleFile, "utf-8");
+  const stripped = stripEnvExampleValues(exampleRaw);
+  if (stripped !== exampleRaw) {
+    fs.writeFileSync(exampleFile, stripped, "utf-8");
+  }
 }
 
 function writeProjectManifest(plan: ScaffoldPlan, targetDir: string): void {
@@ -69,6 +76,7 @@ function writeProjectManifest(plan: ScaffoldPlan, targetDir: string): void {
         template: plan.config.templateId,
         recipes: plan.config.recipeIds,
         requestedRecipes: plan.selectedIds,
+        targetDir: plan.targetDir,
         externalRecipes: plan.config.recipeIds.flatMap((id) => {
           const external = getRecipe(id)?.external;
           return external ? [{ id, ...external }] : [];
@@ -200,7 +208,7 @@ export async function executeScaffoldPlan(
 export async function scaffoldProject(
   config: ScaffoldConfig,
   cwd: string = process.cwd(),
-  options: ExecutePlanOptions = {},
+  options: ExecutePlanOptions & { inPlace?: boolean } = {},
 ): Promise<string> {
-  return executeScaffoldPlan(buildScaffoldPlan(config, cwd), options);
+  return executeScaffoldPlan(buildScaffoldPlan(config, cwd, { inPlace: options.inPlace }), options);
 }

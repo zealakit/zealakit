@@ -9,10 +9,11 @@ export default defineRecipe({
   exclusive: true,
   packages: {
     "@nuxt/ui": "^4.12.0",
-    tailwindcss: "^4.3.3",
   },
   overlayPackages: {},
-  devDependencies: {},
+  devDependencies: {
+    tailwindcss: "^4.3.3",
+  },
   scripts: {},
   fileTransforms: {
     "vite-vue": [

@@ -290,9 +290,12 @@ async function runCreate(
     );
   }
 
+  const detectedPm = process.env.npm_config_user_agent
+    ? detectPackageManager(process.env.npm_config_user_agent)
+    : undefined;
   const packageManager =
     parsePackageManagerOption(options.pm, Boolean(options.json)) ??
-    detectPackageManager(process.env.npm_config_user_agent);
+    (detectedPm && detectedPm !== "npm" ? detectedPm : "pnpm");
 
   // External recipes (`./dir`, `github:owner/repo/path#ref`) are inspected offline first.
   // Any uncached GitHub fetch requires `--trust-external` or interactive confirmation BEFORE network/tar.
@@ -342,6 +345,7 @@ async function runCreate(
   const plan = buildScaffoldPlan({ ...resolved.config, packageManager }, process.cwd(), {
     requestedRecipeIds: resolved.config.recipeIds,
     manifest: options.manifest !== false,
+    inPlace: options.inPlace === true,
   });
 
   for (const recipe of externals) {
@@ -456,6 +460,13 @@ export async function runCreateAction(
       json,
     );
   }
+  if (rawOptions.turbo && rawOptions.stack === undefined) {
+    usageError(
+      "Flag --turbo requires --stack.",
+      "Run: zealakit create <name> --stack web=vite-react,api=hono --turbo -y",
+      json,
+    );
+  }
 
   const defaultedOptions = applyConfigDefaults(rawOptions);
   // JSON mode never prompts: a non-empty target is refused unless --force.
@@ -550,6 +561,10 @@ export function attachCreateOptions(command: Command): Command {
     )
     .option("-y, --yes", "Non-interactive: never prompt; refuses a non-empty target")
     .option("--force", "Overwrite a non-empty target directory without asking")
+    .option(
+      "--in-place, --here",
+      "Scaffold directly into the current directory instead of creating <project-name>/",
+    )
     .option("--dry-run", "Resolve and validate without writing files")
     .option(
       "--pm <manager>",
@@ -569,6 +584,7 @@ export function attachCreateOptions(command: Command): Command {
       "Create a workspace of several apps, e.g. web=next,api=hono (recipes: -w web:mui,api:prisma)",
     )
     .option("--mode <mode>", "Multi-app topology for --stack: monorepo (default) or polyrepo")
+    .option("--turbo", "Include Turborepo (turbo.json) in a monorepo --stack")
     .option(
       "--trust-external",
       "Apply external (path or github:) recipes without asking; required with -y or --json",

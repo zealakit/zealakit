@@ -23,7 +23,8 @@ Run once per session before invoking `zealakit` commands:
 
 ## Default Node Linter
 
-- Prefer **`oxc`** (`oxlint` + `oxfmt`) as the default Node linter when the user does not specify `biome` or `eslint`. Use `biome` or `eslint` when explicitly requested or already configured in the target project.
+- **Default Node Linter (`oxc`):** Prefer `oxc` (`oxlint` + `oxfmt`) when the user does not specify `biome` or `eslint`.
+- **UI Kit Selection (Frontend / Hybrid Apps):** Offer a concise single-step UI kit choice defaulting to **Zealakit Headless (`@zealakit/*` primitives)** styled with Tailwind CSS (`zealakit-headless-kit,tailwindcss`) when the user says "use defaults" or skips, with **Zealestial UI** or compatible UI kits (`shadcn-ui`, `mui`, `antd`) as alternatives.
 
 ## Stack Selection Criteria & Two-Tier Execution
 
@@ -46,51 +47,53 @@ Run once per session before invoking `zealakit` commands:
 
 JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 
-| Tool             |         Writes          | Key Arguments                                            | Purpose                                                        |
-| ---------------- | :---------------------: | -------------------------------------------------------- | -------------------------------------------------------------- |
-| `list_templates` |         `false`         | `ecosystem?`, `scope?`                                   | List templates, scopes, frameworks, and defaults               |
-| `list_recipes`   |         `false`         | `templateId?`, `ecosystem?`, `category?`                 | List compatible recipes, dependencies, and conflicts           |
-| `plan`           |         `false`         | `projectName`, `templateId`, `recipeIds?`                | Dry-run project generation without writing files               |
-| `create`         |         `true`          | `projectName`, `templateId`, `recipeIds?`, `confirm`     | Generate project (requires `confirm: true`)                    |
-| `plan_stack`     |         `false`         | `projectName`, `mode?`, `members[]`                      | Dry-run multi-app `monorepo` or `polyrepo` stack               |
-| `create_stack`   |         `true`          | `projectName`, `mode?`, `members[]`, `confirm`           | Generate multi-app stack (requires `confirm: true`)            |
-| `add`            |         `true`          | `projectDir?`, `recipeIds`, `dryRun?`, `overwriteFiles?` | Preview (`dryRun: true`) or apply recipes cleanly              |
-| `check`          | `true` (on `fix: true`) | `projectDir?`, `strict?`, `fix?`, `force?`               | Audit `zealakit.json` layout, agent skills, deps, and env      |
-| `doctor`         |         `false`         | `projectDir?`                                            | Check project health cleanly                                   |
-| `outdated`       |         `false`         | `projectDir?`                                            | Compare declared dependency ranges with current kit            |
-| `list_tools`     |         `false`         | `category?`                                              | List curated Lighthouse external tools                         |
-| `tool_guide`     |         `false`         | `id`                                                     | Get setup guide and workflow hints for an external tool        |
-| `upgrade_tools`  |         `false`         | `id?`, `ttlDays?`, `policy?`, `force?`, `offline?`       | Check upstream tool releases with TTL cache & offline fallback |
-| `list_skills`    |         `false`         | `projectDir?`                                            | List progressive skills and install status                     |
-| `add_skill`      | `true` (unless dryRun)  | `id`, `projectDir?`, `dryRun?`, `force?`                 | Preview (`dryRun: true`) or install a progressive skill        |
-| `upgrade_skills` | `true` (unless dryRun)  | `id?`, `projectDir?`, `policy?`, `dryRun?`, `force?`     | Preview or upgrade Zealakit-managed progressive skills         |
+| Tool             |         Writes          | Key Arguments                                                                      | Purpose                                                        |
+| ---------------- | :---------------------: | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `list_templates` |         `false`         | `ecosystem?`, `scope?`                                                             | List templates, scopes, frameworks, and defaults               |
+| `list_recipes`   |         `false`         | `templateId?`, `ecosystem?`, `category?`                                           | List compatible recipes, dependencies, and conflicts           |
+| `plan`           |         `false`         | `projectName`, `templateId`, `recipeIds?`, `targetDir?`, `inPlace?`                | Dry-run project generation without writing files               |
+| `create`         |         `true`          | `projectName`, `templateId`, `recipeIds?`, `targetDir?`, `inPlace?`, `confirm`     | Generate project (requires `confirm: true`)                    |
+| `plan_stack`     |         `false`         | `projectName`, `mode?`, `members[]`, `targetDir?`, `inPlace?`, `turbo?`            | Dry-run multi-app `monorepo` or `polyrepo` stack               |
+| `create_stack`   |         `true`          | `projectName`, `mode?`, `members[]`, `targetDir?`, `inPlace?`, `turbo?`, `confirm` | Generate multi-app stack (requires `confirm: true`)            |
+| `add`            |         `true`          | `projectDir?`, `recipeIds`, `dryRun?`, `overwriteFiles?`                           | Preview (`dryRun: true`) or apply recipes cleanly              |
+| `check`          | `true` (on `fix: true`) | `projectDir?`, `strict?`, `fix?`, `force?`                                         | Audit `zealakit.json` layout, agent skills, deps, and env      |
+| `doctor`         |         `false`         | `projectDir?`                                                                      | Check project health cleanly                                   |
+| `outdated`       |         `false`         | `projectDir?`                                                                      | Compare declared dependency ranges with current kit            |
+| `list_tools`     |         `false`         | `category?`                                                                        | List curated Lighthouse external tools                         |
+| `tool_guide`     |         `false`         | `id`                                                                               | Get setup guide and workflow hints for an external tool        |
+| `upgrade_tools`  |         `false`         | `id?`, `ttlDays?`, `policy?`, `force?`, `offline?`                                 | Check upstream tool releases with TTL cache & offline fallback |
+| `list_skills`    |         `false`         | `projectDir?`                                                                      | List progressive skills and install status                     |
+| `add_skill`      | `true` (unless dryRun)  | `id`, `projectDir?`, `dryRun?`, `force?`                                           | Preview (`dryRun: true`) or install a progressive skill        |
+| `upgrade_skills` | `true` (unless dryRun)  | `id?`, `projectDir?`, `policy?`, `dryRun?`, `force?`                               | Preview or upgrade Zealakit-managed progressive skills         |
 
 ## CLI `--json` Commands
 
-| Command                                 | Typical Flags                                                                                                     | Purpose                                                                                                                            |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `zealakit info --json`                  | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`                                | Full template/recipe metadata snapshot (use `--category zealakit` for optional `@zealakit/*` packages)                             |
-| `zealakit create <name> --json`         | `-t`, `-w`, `-y`, `--docker`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`)                                                                |
-| `zealakit add <recipes...> --json`      | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external`                           | Plan or apply recipes to an existing project                                                                                       |
-| `zealakit check [dir] --json`           | `--strict`, `--fix`, `--force`, `--app`, `--trust-external`                                                       | Offline compliance audit with `StructureDiagnostic[]`                                                                              |
-| `zealakit doctor --json`                | `--cwd`, `--min-go-version`, `--trust-external`                                                                   | Node/Go/Python toolchain + project checks                                                                                          |
-| `zealakit outdated --json`              | `--cwd`, `--trust-external`                                                                                       | Compare project ranges against installed kit                                                                                       |
-| `zealakit recipe validate <dir> --json` |                                                                                                                   | Validate `recipe.json` and stage against compatible templates                                                                      |
-| `zealakit skill install --json`         | `--dir`, `--force`                                                                                                | Install this skill into `.agents/skills/zealakit/`                                                                                 |
-| `zealakit skill list --json`            | `--dir`                                                                                                           | List progressive skills (`design-patterns`, `system-design`) and install status                                                    |
-| `zealakit skill add <id> --json`        | `--dir`, `--force`                                                                                                | Install a progressive skill into `.agents/skills/<id>/` without touching foreign harness skills                                    |
-| `zealakit skill upgrade [id] --json`    | `--dir`, `--policy`, `--force`                                                                                    | Check or upgrade Zealakit-managed progressive skills (skips user-modified files unless `--force`)                                  |
-| `zealakit tools list --json`            | `--category`                                                                                                      | List curated Lighthouse external tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`) |
-| `zealakit tools guide <id> --json`      |                                                                                                                   | Print setup steps, repository URL, and harness notes for a curated external tool                                                   |
-| `zealakit tools upgrade [id] --json`    | `--ttl`, `--policy`, `--force`, `--offline`                                                                       | Check upstream releases with local TTL cache (`3`/`7`/`30`d, default `7`) and offline fallback                                     |
+| Command                                 | Typical Flags                                                                                                                                        | Purpose                                                                                                                            |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `zealakit info --json`                  | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`                                                                   | Full template/recipe metadata snapshot (use `--category zealakit` for optional `@zealakit/*` packages)                             |
+| `zealakit create <name> --json`         | `-t`, `-w`, `-y`, `--docker`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--in-place`, `--here`, `--turbo`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`)                                                                |
+| `zealakit add <recipes...> --json`      | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external`                                                              | Plan or apply recipes to an existing project                                                                                       |
+| `zealakit check [dir] --json`           | `--strict`, `--fix`, `--force`, `--app`, `--trust-external`                                                                                          | Offline compliance audit with `StructureDiagnostic[]`                                                                              |
+| `zealakit doctor --json`                | `--cwd`, `--min-go-version`, `--trust-external`                                                                                                      | Node/Go/Python toolchain + project checks                                                                                          |
+| `zealakit outdated --json`              | `--cwd`, `--trust-external`                                                                                                                          | Compare project ranges against installed kit                                                                                       |
+| `zealakit recipe validate <dir> --json` |                                                                                                                                                      | Validate `recipe.json` and stage against compatible templates                                                                      |
+| `zealakit skill install --json`         | `--dir`, `--force`                                                                                                                                   | Install this skill into `.agents/skills/zealakit/`                                                                                 |
+| `zealakit skill list --json`            | `--dir`                                                                                                                                              | List progressive skills (`design-patterns`, `system-design`) and install status                                                    |
+| `zealakit skill add <id> --json`        | `--dir`, `--force`                                                                                                                                   | Install a progressive skill into `.agents/skills/<id>/` without touching foreign harness skills                                    |
+| `zealakit skill upgrade [id] --json`    | `--dir`, `--policy`, `--force`                                                                                                                       | Check or upgrade Zealakit-managed progressive skills (skips user-modified files unless `--force`)                                  |
+| `zealakit tools list --json`            | `--category`                                                                                                                                         | List curated Lighthouse external tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`) |
+| `zealakit tools guide <id> --json`      |                                                                                                                                                      | Print setup steps, repository URL, and harness notes for a curated external tool                                                   |
+| `zealakit tools upgrade [id] --json`    | `--ttl`, `--policy`, `--force`, `--offline`                                                                                                          | Check upstream releases with local TTL cache (`3`/`7`/`30`d, default `7`) and offline fallback                                     |
 
 ## Post-Scaffold Runtime Smoke Verify
 
-Before reporting completion after `create`, `create_stack`, or feature implementation (in addition to `zealakit check`, lint, typecheck, and unit tests):
+Before reporting completion after `create`, `create_stack`, or feature implementation:
 
-- **Web / Full-Stack:** Start the dev/app server briefly, confirm HTTP `200` + non-blank root UI + API proxy/health wiring (if present), then terminate the temporary process cleanly (no orphan ports).
-- **Backend / API (Node, Go, Python, Rust):** Boot with local defaults/DB, confirm `/health` or `/healthz` returns HTTP `200` with clean DB/config init, then shut down cleanly.
-- **CLI / Worker / Pipeline / Desktop:** Run `--help`, dry-run entry, or smoke test to confirm zero panics, missing-`.env`/DB crashes, or import/build failures.
+1. **Pre-Runtime Structure-Skill Audit:** Re-open `.agents/skills/project-structure/SKILL.md` (and backend `structure*` skills) in each target workspace, audit `src/` for forbidden folders (`src/features/`, `src/api/`, `src/types/`, `src/pages/`), `*.model.ts`, `src/layouts/*-layout/index.tsx`, `kebab-case`, `type` over `interface`, and backend-only `clean-architecture`, and pass `zealakit check --json`, `oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, and unit tests first.
+2. **Runtime Smoke Verify (only after structure audit passes):**
+   - **Web / Full-Stack:** Start the dev/app server briefly, confirm HTTP `200` + non-blank root UI + API proxy/health wiring (if present), then terminate the temporary process cleanly (no orphan ports).
+   - **Backend / API (Node, Go, Python, Rust):** Boot with local defaults/DB, confirm `/health` or `/healthz` returns HTTP `200` with clean DB/config init, then shut down cleanly.
+   - **CLI / Worker / Pipeline / Desktop:** Run `--help`, dry-run entry, or smoke test to confirm zero panics, missing-`.env`/DB crashes, or import/build failures.
 
 ## Exit Codes & Error Envelope
 

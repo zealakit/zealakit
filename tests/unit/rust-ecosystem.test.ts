@@ -143,17 +143,33 @@ describe("Rust ecosystem", () => {
     applyAddPlan(plan);
 
     assert.ok(fs.existsSync(path.join(webDir, "src-tauri/Cargo.toml")));
+    assert.ok(fs.existsSync(path.join(webDir, "src-tauri/build.rs")));
+    assert.ok(fs.existsSync(path.join(webDir, "src-tauri/capabilities/default.json")));
     assert.ok(fs.existsSync(path.join(webDir, "src-tauri/src/core/mod.rs")));
     assert.ok(fs.existsSync(path.join(webDir, "src-tauri/src/commands/mod.rs")));
     assert.ok(fs.existsSync(path.join(webDir, "src-tauri/src/adapters/mod.rs")));
     assert.ok(fs.existsSync(path.join(webDir, "src/lib/desktop-bridge.ts")));
     assert.ok(fs.existsSync(path.join(webDir, ".agents/skills/desktop-structure/SKILL.md")));
 
+    const cargoToml = fs.readFileSync(path.join(webDir, "src-tauri/Cargo.toml"), "utf-8");
+    assert.match(cargoToml, /\btauri\b/);
+    assert.match(cargoToml, /\btauri-build\b/);
+    const libRs = fs.readFileSync(path.join(webDir, "src-tauri/src/lib.rs"), "utf-8");
+    assert.match(libRs, /tauri::Builder::default\(\)/);
+    assert.match(libRs, /tauri::generate_context!\(\)/);
+
     const tauriConf = JSON.parse(
       fs.readFileSync(path.join(webDir, "src-tauri/tauri.conf.json"), "utf-8"),
     ) as { build: { devUrl: string; frontendDist: string } };
     assert.equal(tauriConf.build.devUrl, "http://localhost:5173");
     assert.equal(tauriConf.build.frontendDist, "../dist");
+
+    const pkg = JSON.parse(fs.readFileSync(path.join(webDir, "package.json"), "utf-8")) as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+    assert.ok(pkg.dependencies["@tauri-apps/api"]);
+    assert.ok(pkg.devDependencies["@tauri-apps/cli"]);
 
     const bridge = fs.readFileSync(path.join(webDir, "src/lib/desktop-bridge.ts"), "utf-8");
     assert.ok(bridge.includes("isDesktopRuntime"));

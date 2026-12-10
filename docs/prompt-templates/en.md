@@ -4,105 +4,185 @@
 
 Back to: [README.md](https://github.com/zealakit/zealakit/blob/main/README.md)
 
-Copy and adapt these plain-language prompts when working with your AI coding assistant. Zealakit handles the technical structure and checks behind the scenes while following four guardrails:
+Copy and adapt these plain-language prompts when working with your AI coding assistant. Zealakit handles project structure, conventions, and verification behind the scenes while following four guardrails:
 
-1. **No minor grilling:** When your goal and platform match, the agent picks sensible defaults and starts building instead of stalling on trivial questions.
+1. **No minor grilling:** When your goal and platform match, the agent picks sensible lightweight defaults (such as Zealakit's built-in accessible UI primitives when no other UI library is specified) and starts building instead of stalling on trivial questions.
 2. **Confirm once only on real conflicts:** If a request clashes with the chosen platform (for example, needing offline desktop file access on a browser-only web app), the agent pauses once with **Option A** (adjust the feature to fit) vs. **Option B** (switch or add the right setup).
-3. **Working out of the box:** New apps render a real starting screen with local config and database defaults ready—never a blank page or missing-config crash.
-4. **Runtime smoke check before finishing:** Before reporting done, the agent briefly launches the app, API, or CLI to confirm it starts and responds cleanly, then shuts down the temporary process.
+3. **Runnable out of the box:** New apps and workspaces are always created in their own dedicated `<project-name>/` folder with a working starter screen and local defaults/data ready to run—never a blank page or missing-config crash.
+4. **Structure inspection & live runtime check before finishing:** Before reporting done, the agent audits structure and convention compliance and passes checks first, then briefly launches the app, service, or tool to confirm it starts and responds cleanly before stopping temporary processes.
 
 ---
 
-## 1. Create a New App From Scratch (Web / Full-Stack Monorepo / API Service)
+## 1. Small Demos / Quick Prototypes / Landing Pages
 
 ### Format
 
 ```text
-Use zealakit to create an app for <your goal and key features>. Platform / stack preference (optional): <e.g., web app, web + API monorepo, or API service>. Only pause to confirm once if any requirement conflicts with the chosen platform; otherwise pick sensible defaults without asking minor questions, wire a working starting screen and local config/database defaults out of the box, follow the project's structure rules, and run a quick startup check to confirm the app launches and responds cleanly before finishing.
+Use zealakit to build a fast interactive demo or landing page for <your idea and key screens>. Keep it lightweight with realistic sample data so it opens and works in the browser right away without a backend or database. Pick sensible defaults without asking minor questions, follow project standards, and check structure plus do a quick startup test before finishing.
 ```
 
 ### Example
 
 ```text
-Use zealakit to create an app for a team todo workspace where members can create, edit, and filter tasks by status or tags, set due dates and priorities, search, and switch between List and Kanban views. Platform / stack preference: full-stack monorepo with a React web app and a lightweight Node API with local SQLite storage. Only pause to confirm once if any requirement conflicts with the chosen platform; otherwise pick sensible defaults without asking minor questions, wire a working starting screen and local config/database defaults out of the box, follow the project's structure rules, and run a quick startup check to confirm both web and API launch and respond cleanly before finishing.
+Use zealakit to build an interactive product launch demo and pricing calculator for "PulseNote" (hero section, live note-tagging preview, billing toggle, and FAQ). Keep it frontend-only with realistic sample data so it works immediately in the browser, pick sensible defaults without asking minor questions, follow project standards, and check structure plus do a quick startup test before finishing.
 ```
 
 ---
 
-## 2. Create AI, Data Analytics, or Systems/Desktop Projects (`Python` & `Rust`)
-
-### Python (Document Q&A, AI Agent, Data Analytics, Model Inference)
-
-#### Format
-
-```text
-Use zealakit to create a Python project for <document Q&A / autonomous AI agent / data analytics / AI model inference> to handle <your use case>. Only pause to confirm once if any requirement conflicts with the chosen template; otherwise use sensible defaults, keep data loading, core logic, and external model clients cleanly separated, include working local config defaults, and verify with tests and a quick startup check before finishing.
-```
-
-#### Example
-
-```text
-Use zealakit to create a Python document Q&A project for searching our internal engineering handbook in Markdown and returning answers with source citations. Only pause to confirm once if any requirement conflicts with the chosen template; otherwise use sensible defaults, keep ingestion, retrieval, prompts, and model providers cleanly separated, include working local config defaults, and verify with tests and a quick startup check before finishing.
-```
-
-### Rust (File Processing, CLI & Worker, High-Throughput Service, Desktop App)
-
-#### Format
-
-```text
-Use zealakit to create a Rust project for <file/media processing / CLI & background worker / backend service / desktop app> to handle <your use case>. Only pause to confirm once if any requirement conflicts with the chosen template; otherwise use sensible defaults, keep core logic separate from command/network/UI layers, and verify with Rust checks, tests, and a quick startup check before finishing.
-```
-
-#### Example
-
-```text
-Use zealakit to create a Rust CLI and background worker that watches a local export folder, validates CSV and JSON files, and sends batches to a webhook with retries and timeouts. Only pause to confirm once if any requirement conflicts with the chosen template; otherwise use sensible defaults, keep core logic separate from CLI and network adapters, and verify with Rust checks, tests, and a quick startup check before finishing.
-```
-
----
-
-## 3. Add a Feature to an Existing Project
+## 2. Full Web Applications
 
 ### Format
 
 ```text
-Inspect the project's Zealakit config and local skill guides first, then add <feature description> to this project. Only pause to confirm once if the feature conflicts with the current platform or stack; otherwise place files according to the existing project structure, run all project checks and tests, and verify the app still launches and works cleanly.
+Use zealakit to build a full web application for <your goal, user flows, and key screens>. Confirm once only if any requirement conflicts with a web app; otherwise pick sensible defaults without minor questions, set up clean navigation, forms, filtering, and local ready-to-run data, follow project standards, and check structure plus do a quick startup test before finishing.
 ```
 
 ### Example
 
 ```text
-Inspect the project's Zealakit config and local skill guides first, then add recurring task schedules (daily, weekly, monthly) and overdue reminders to this project. Only pause to confirm once if the feature conflicts with the current platform or stack; otherwise place files according to the existing project structure, run all project checks and tests, and verify the app still launches and works cleanly.
+Use zealakit to build a web application for a personal finance and budget tracker with multi-page navigation (Overview, Transactions, Budgets, Settings), validated forms, filters, and local persistence. Confirm once only if anything conflicts with a web app; otherwise pick sensible defaults without minor questions, follow project standards, and check structure plus do a quick startup test before finishing.
 ```
 
 ---
 
-## 4. Extend an Existing Project (Desktop App Shell, Docker, or Optional Infrastructure)
+## 3. Single-Repo Hybrid Full-Stack Apps (Next.js / Astro)
 
 ### Format
 
 ```text
-Inspect the project's Zealakit config first, then extend this project with <a desktop app shell / Docker packaging / Redis / Kafka>. Only pause to confirm once if the addition conflicts with the current setup or adds heavy infrastructure unnecessary for the project's scale; otherwise wire it cleanly behind existing boundaries (reusing existing web UI for desktop without duplicating it) and verify with Zealakit checks and a quick startup check.
+Use zealakit to build a single-repo full-stack web app (using Next.js or Astro) for <your product, user flows, and data needs> with UI, server routes or actions, and a local database all in one project without splitting into a multi-app workspace. Confirm once only if anything conflicts with a single-repo setup; otherwise pick sensible defaults, wire a working starter screen and local database out of the box, follow project standards, and verify structure plus a live startup test before finishing.
 ```
 
 ### Example
 
 ```text
-Inspect the project's Zealakit config first, then extend this web app with a desktop app shell for macOS and Windows and add Docker packaging for the API. Only pause to confirm once if the addition conflicts with the current setup; otherwise attach the desktop shell while reusing the existing web UI without duplicating code, keep Docker setup out of app source files, and verify with Zealakit checks and a quick startup check.
+Use zealakit to build a single-repo Next.js full-stack app for a boutique bookings and client portal with public landing pages, authenticated booking management, server actions, and local SQLite persistence all in one project. Confirm once only on real conflicts; otherwise pick sensible defaults, wire a working starter screen and local database out of the box, follow project standards, and verify structure plus a live startup test before finishing.
 ```
 
 ---
 
-## 5. Audit and Clean Up Project Structure
+## 4. Large Full-Stack Monorepos
 
 ### Format
 
 ```text
-Audit this repository using Zealakit's structure check and local skill guides. List any misplaced files, oversized modules, unsafe config handling, or unnecessary abstractions, suggest the leanest fix if trade-offs exist, then clean them up and re-verify with checks, tests, and a quick startup check to confirm the app still runs properly.
+Use zealakit to create a full-stack workspace for <your product, user roles, and core workflows> combining a web frontend, a backend API, and a local database in a dedicated project folder. Keep the workspace setup lean by default (only adding extra build caching if requested), confirm once only on real conflicts, wire a working starter screen and local database out of the box, follow project standards, and verify structure plus a live startup test across web and backend before finishing.
 ```
 
 ### Example
 
 ```text
-Audit this repository using Zealakit's structure check and local skill guides. List any misplaced feature files, direct third-party library imports outside shared wrappers, oversized files, or unnecessary abstractions, suggest the leanest fix if trade-offs exist, then clean them up and re-verify with checks, tests, and a quick startup check to confirm the app still runs properly.
+Use zealakit to create a full-stack workspace for a team todo and project hub with role-aware views, creating and editing tasks, filtering by status or tags, due dates, and List/Kanban views, powered by a React web app and a Node API with local SQLite storage. Create it in its own project folder, keep the workspace lean by default, confirm once only on real conflicts, wire working local defaults out of the box, follow project standards, and verify structure plus a live startup test of both web and API before finishing.
+```
+
+---
+
+## 5. Desktop Applications
+
+### Format
+
+```text
+Use zealakit to build a desktop application for <your goal and local file or OS workflows>. Keep the interface cleanly separated from local system and file handling, create it in its own project folder, pick sensible defaults without minor questions, follow project standards, and verify structure, build, and a live launch test before finishing.
+```
+
+### Example
+
+```text
+Use zealakit to build a desktop Markdown and asset organizer where users can pick a local folder on their computer, search notes, preview Markdown, and export bundles. Keep local file access cleanly separated from the UI, create it in its own project folder, pick sensible defaults without minor questions, follow project standards, and verify structure, build, and a live launch test before finishing.
+```
+
+---
+
+## 6. Standalone Backend API Services & Background Workers
+
+### Format
+
+```text
+Use zealakit to create a standalone backend API service (and background worker if needed) in <language or framework> for <your domain, endpoints, webhooks, queues, or scheduled jobs> with clean separation of responsibilities and local config/database defaults ready out of the box. Follow project standards and verify structure, tests, and a live health check before finishing.
+```
+
+### Example
+
+```text
+Use zealakit to create a standalone Go API service for an invoice and webhook processor with health checks, clear error responses, request validation, and local SQLite storage. Pick sensible defaults without minor questions, follow project standards, and verify structure, tests, and a live health check before finishing.
+```
+
+---
+
+## 7. AI, Document Q&A, Agents & Data/Analytics (Python)
+
+### Format
+
+```text
+Use zealakit to create a Python <AI assistant / document Q&A / agent / data analytics> project for <your workflow and inputs/outputs>. Keep data loading, processing or retrieval, and model integration cleanly separated with local config defaults ready to run. Follow project standards and verify structure, tests, and a quick smoke run before finishing.
+```
+
+### Example
+
+```text
+Use zealakit to create a Python document Q&A service for indexing local PDF and Markdown manuals and answering questions with citations. Keep document loading, search/retrieval, and model integration cleanly separated with sensible local defaults, follow project standards, and verify structure, tests, and a quick smoke run before finishing.
+```
+
+---
+
+## 8. CLI Tools & High-Throughput Systems (Rust)
+
+### Format
+
+```text
+Use zealakit to build a Rust <command-line tool / background worker / high-throughput service> for <your core task>. Keep core processing logic cleanly separated from command-line flags, file I/O, or network handling. Follow project standards and verify structure, tests, and a quick command-line smoke run before finishing.
+```
+
+### Example
+
+```text
+Use zealakit to build a Rust command-line log analyzer that reads compressed log files, computes latency percentiles, and outputs JSON or table summaries. Keep core calculation logic cleanly separated from file and command-line handling, follow project standards, and verify structure, tests, and a live smoke run on a sample file before finishing.
+```
+
+---
+
+## 9. Adding Features to Existing Projects
+
+### Format
+
+```text
+Inspect this project's existing setup and guidelines first, then add <describe the new feature or workflow> cleanly within the established boundaries. Avoid placeholder leftovers, run structural checks and tests, and do a quick startup check to confirm everything still launches cleanly before finishing.
+```
+
+### Example
+
+```text
+Inspect this project's existing setup and guidelines first, then add a "Recurring Tasks" feature (repeat schedules, filter chip, and saved persistence) matching the project's established layout and conventions. Avoid leaving placeholder code behind, run structural checks and tests, and do a quick startup check before finishing.
+```
+
+---
+
+## 10. Scaling & Extending Existing Projects
+
+### Format
+
+```text
+Inspect this project's existing setup and guidelines first, then extend it with <e.g., container packaging, a desktop shell, or optional infrastructure> cleanly without duplicating existing screens or over-complicating small setups. Run structural checks and a quick startup verification before finishing.
+```
+
+### Example
+
+```text
+Inspect this workspace's existing setup and guidelines first, then add container deployment files for the web app and API without changing existing feature behavior or adding unnecessary complexity. Run structural checks and verify everything starts cleanly before finishing.
+```
+
+---
+
+## 11. Auditing, Refactoring & Cleaning Up Growing Repositories
+
+### Format
+
+```text
+Audit this repository against its structure and convention guidelines. Report any misplaced files, oversized files, unsafe handling, or redundant abstractions along with trade-offs, clean up the confirmed issues, and re-verify with structural checks, tests, and a live startup check before finishing.
+```
+
+### Example
+
+```text
+Audit this repository against its structure and convention guidelines. Report any misplaced folders, oversized files, or inconsistent naming with clear trade-offs, refactor confirmed issues cleanly into the right places, and re-verify with structural checks, tests, and a live startup check before finishing.
 ```

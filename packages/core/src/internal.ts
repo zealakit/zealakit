@@ -74,6 +74,7 @@ export {
   buildProjectManifest,
   parseProjectManifest,
   readProjectManifest,
+  resolveLocalSchemaPath,
 } from "./project-manifest.js";
 export {
   getStepInitialValue,
@@ -165,6 +166,7 @@ export {
   checkTargetDirectory,
   nonEmptyTargetMessage,
   type OverwritePolicy,
+  resolveScaffoldTargetDir,
   validateRecipeConflicts,
   validateRecipeIds,
   validateScaffoldConfig,

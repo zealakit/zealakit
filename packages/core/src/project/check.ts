@@ -447,8 +447,11 @@ function analyzeLayout(
 
   if (
     template &&
-    (template.ecosystem ?? "node") === "node" &&
-    (template.scope === "client" || template.scope === "hybrid" || template.scope === "server")
+    (((template.ecosystem ?? "node") === "node" &&
+      (template.scope === "client" ||
+        template.scope === "hybrid" ||
+        template.scope === "server")) ||
+      template.id === "rust-desktop")
   ) {
     const srcDir = template.srcDir ?? "src";
     const isServer = template.scope === "server";
@@ -543,7 +546,11 @@ function analyzeLayout(
       }
     }
 
-    if (template.scope === "client" || template.scope === "hybrid") {
+    if (
+      template.scope === "client" ||
+      template.scope === "hybrid" ||
+      template.id === "rust-desktop"
+    ) {
       const featureRoots =
         template.id === "nuxt"
           ? [`${srcDir}/pages`, `${srcDir}/features`]
@@ -564,19 +571,402 @@ function analyzeLayout(
       const templateReservedNames = new Set(["feature-a", "feature-b", "auth", "overview"]);
 
       if (
-        (template.id === "vite-react" || template.id === "vite-vue") &&
+        (template.id === "vite-react" ||
+          template.id === "vite-vue" ||
+          template.id === "rust-desktop") &&
         lstatOrUndefined(path.join(root, `${srcDir}/features`))?.isDirectory()
       ) {
         diagnostics.push({
           code: "LAYOUT_RULE_VIOLATION",
           category: "layout",
-          severity: "warn",
+          severity: "error",
           rule: "no-duplicate-src-features",
           path: `${srcDir}/features`,
           message: `Duplicate '${srcDir}/features/' directory is not allowed alongside '${srcDir}/app/features/'.`,
           fixHint: `Move feature modules from '${srcDir}/features/' into '${srcDir}/app/features/<feature>/', update routes in '${srcDir}/app/router/', and remove '${srcDir}/features/'.`,
           autoFixable: false,
         });
+      }
+
+      if (
+        template.id === "vite-react" ||
+        template.id === "vite-vue" ||
+        template.id === "rust-desktop"
+      ) {
+        const forbiddenSrcDirs: ReadonlyArray<{ name: string; hint: string }> = [
+          {
+            name: "api",
+            hint: `Move API clients and models into '${srcDir}/lib/apis/' and remove '${srcDir}/api/'.`,
+          },
+          {
+            name: "types",
+            hint: `Move types into '${srcDir}/app/features/<feature>/types/', '${srcDir}/lib/apis/models/', or '${srcDir}/general.d.ts', and remove '${srcDir}/types/'.`,
+          },
+          {
+            name: "pages",
+            hint: `Move screens into '${srcDir}/app/features/<feature>/' and compose routes in '${srcDir}/app/router/', then remove '${srcDir}/pages/'.`,
+          },
+          {
+            name: "utils",
+            hint: `Move pure helpers into '${srcDir}/lib/utils/' and remove '${srcDir}/utils/'.`,
+          },
+        ];
+        for (const forbidden of forbiddenSrcDirs) {
+          if (lstatOrUndefined(path.join(root, srcDir, forbidden.name))?.isDirectory()) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "forbidden-src-root-folder",
+              path: `${srcDir}/${forbidden.name}`,
+              message: `Forbidden top-level folder '${srcDir}/${forbidden.name}/' violates project-structure.`,
+              fixHint: forbidden.hint,
+              autoFixable: false,
+            });
+          }
+        }
+
+        const kebabSegmentRe = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+        const kebabFileRe = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
+        const interfaceDeclRe = /^[ \t]*(?:export\s+(?:default\s+)?)?interface\s+[A-Za-z_$]/m;
+        const srcRootAbs = path.join(root, srcDir);
+        const walkFrontendSrc = (dir: string): void => {
+          let entries: fs.Dirent[];
+          try {
+            entries = fs.readdirSync(dir, { withFileTypes: true });
+          } catch {
+            return;
+          }
+          for (const entry of entries) {
+            if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+            const full = path.join(dir, entry.name);
+            const rel = path.relative(root, full).split(path.sep).join("/");
+            if (entry.isDirectory()) {
+              if (!kebabSegmentRe.test(entry.name)) {
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "error",
+                  rule: "kebab-case-src-paths",
+                  path: rel,
+                  message: `Non-kebab-case folder '${rel}' under '${srcDir}/'.`,
+                  fixHint: "Rename folders under 'src/' to kebab-case.",
+                  autoFixable: false,
+                });
+              }
+              walkFrontendSrc(full);
+              continue;
+            }
+            if (!entry.isFile()) continue;
+            const isDts = entry.name.endsWith(".d.ts");
+            if (!isDts && !kebabFileRe.test(entry.name)) {
+              diagnostics.push({
+                code: "LAYOUT_RULE_VIOLATION",
+                category: "layout",
+                severity: "error",
+                rule: "kebab-case-src-paths",
+                path: rel,
+                message: `Non-kebab-case file '${rel}' under '${srcDir}/'.`,
+                fixHint:
+                  "Rename files under 'src/' to kebab-case (for example 'task-board.tsx' instead of 'TaskBoardApp.tsx').",
+                autoFixable: false,
+              });
+            }
+            if (!isDts && /\.(?:ts|tsx|vue)$/.test(entry.name)) {
+              try {
+                const content = fs.readFileSync(full, "utf-8");
+                if (interfaceDeclRe.test(content)) {
+                  diagnostics.push({
+                    code: "LAYOUT_RULE_VIOLATION",
+                    category: "layout",
+                    severity: "error",
+                    rule: "no-interface-in-frontend-src",
+                    path: rel,
+                    message: `'interface' declaration found in '${rel}'; prefer 'type' aliases.`,
+                    fixHint:
+                      "Replace 'interface' with 'type Foo = { ... }' (reserve 'interface' only for ambient '.d.ts' declaration merging).",
+                    autoFixable: false,
+                  });
+                }
+              } catch {
+                // Ignore unreadable files; other checks surface filesystem errors.
+              }
+            }
+          }
+        };
+        if (lstatOrUndefined(srcRootAbs)?.isDirectory()) {
+          walkFrontendSrc(srcRootAbs);
+        }
+
+        const modelsDirAbs = path.join(root, srcDir, "lib/apis/models");
+        if (lstatOrUndefined(modelsDirAbs)?.isDirectory()) {
+          let modelEntries: fs.Dirent[];
+          try {
+            modelEntries = fs.readdirSync(modelsDirAbs, { withFileTypes: true });
+          } catch {
+            modelEntries = [];
+          }
+          for (const entry of modelEntries) {
+            if (!entry.isFile() || entry.name.startsWith(".")) continue;
+            if (entry.name === "index.ts" || entry.name.endsWith(".d.ts")) continue;
+            if (entry.name.endsWith(".ts") && !entry.name.endsWith(".model.ts")) {
+              const rel = `${srcDir}/lib/apis/models/${entry.name}`;
+              diagnostics.push({
+                code: "LAYOUT_RULE_VIOLATION",
+                category: "layout",
+                severity: "error",
+                rule: "api-model-naming",
+                path: rel,
+                message: `API model '${rel}' must use '<name>.model.ts' naming.`,
+                fixHint: `Rename '${entry.name}' to '${entry.name.replace(/\.ts$/, ".model.ts")}' and export it via '${srcDir}/lib/apis/models/index.ts'.`,
+                autoFixable: false,
+              });
+            }
+          }
+        }
+
+        const layoutsDirAbs = path.join(root, srcDir, "layouts");
+        if (lstatOrUndefined(layoutsDirAbs)?.isDirectory()) {
+          let layoutEntries: fs.Dirent[];
+          try {
+            layoutEntries = fs.readdirSync(layoutsDirAbs, { withFileTypes: true });
+          } catch {
+            layoutEntries = [];
+          }
+          for (const entry of layoutEntries) {
+            if (entry.name.startsWith(".")) continue;
+            if (entry.isFile()) {
+              const rel = `${srcDir}/layouts/${entry.name}`;
+              diagnostics.push({
+                code: "LAYOUT_RULE_VIOLATION",
+                category: "layout",
+                severity: "error",
+                rule: "layout-folder-structure",
+                path: rel,
+                message: `Layout file '${rel}' must live inside a '<name>-layout/' folder.`,
+                fixHint: `Move '${rel}' into '${srcDir}/layouts/<name>-layout/index.${template.id === "vite-vue" ? "vue" : "tsx"}'.`,
+                autoFixable: false,
+              });
+              continue;
+            }
+            if (!entry.isDirectory()) continue;
+            const layoutSubdir = path.join(layoutsDirAbs, entry.name);
+            let subEntries: fs.Dirent[];
+            try {
+              subEntries = fs.readdirSync(layoutSubdir, { withFileTypes: true });
+            } catch {
+              subEntries = [];
+            }
+            for (const sub of subEntries) {
+              if (!sub.isFile() || sub.name.startsWith(".")) continue;
+              const rel = `${srcDir}/layouts/${entry.name}/${sub.name}`;
+              if (sub.name === "index.ts") {
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "error",
+                  rule: "layout-component-extension",
+                  path: rel,
+                  message: `Layout file '${rel}' must use '.tsx' instead of '.ts'.`,
+                  fixHint: `Rename '${rel}' to '${rel.replace(/\.ts$/, ".tsx")}'.`,
+                  autoFixable: false,
+                });
+              }
+              if (/\.(?:ts|tsx|vue)$/.test(sub.name)) {
+                try {
+                  const content = fs.readFileSync(path.join(layoutSubdir, sub.name), "utf-8");
+                  if (
+                    /from\s+["'][^"']*\/lib\/apis(?:\/[^"']*)?["']/.test(content) ||
+                    /\bfetch\s*\(/.test(content)
+                  ) {
+                    diagnostics.push({
+                      code: "LAYOUT_RULE_VIOLATION",
+                      category: "layout",
+                      severity: "warn",
+                      rule: "no-api-calls-in-layout",
+                      path: rel,
+                      message: `Layout '${rel}' should not contain API calls or business logic.`,
+                      fixHint:
+                        "Keep layout shells focused on chrome/navigation (<Outlet />) and move data fetching or business logic into src/app/features/<feature>/ and src/lib/apis/.",
+                      autoFixable: false,
+                    });
+                  }
+                } catch {
+                  // Ignore unreadable layout file.
+                }
+              }
+            }
+          }
+        }
+
+        const routeLiteralRe = /\bpath\s*:\s*["']([^"']+)["']/g;
+        const navLiteralRe =
+          /(?:\bnavigate\(\s*["']\/[^"']+["']|<Link\b[^>]*\bto\s*=\s*["']\/[^"']+["']|\bto\s*:\s*["']\/[^"']+["'])/;
+        const routeFixHint = `Define route paths with 'as const' in '${srcDir}/lib/constants/routes/<area>.ts', export via '${srcDir}/lib/constants/routes/index.ts', and reference 'CONSTANTS.ROUTES...' instead of hardcoded route strings.`;
+
+        const routerDirAbs = path.join(root, srcDir, "app/router");
+        if (lstatOrUndefined(routerDirAbs)?.isDirectory()) {
+          let routerFiles: fs.Dirent[];
+          try {
+            routerFiles = fs.readdirSync(routerDirAbs, { withFileTypes: true });
+          } catch {
+            routerFiles = [];
+          }
+          for (const entry of routerFiles) {
+            if (!entry.isFile() || !/\.(?:ts|tsx)$/.test(entry.name)) continue;
+            const rel = `${srcDir}/app/router/${entry.name}`;
+            try {
+              const content = fs.readFileSync(path.join(routerDirAbs, entry.name), "utf-8");
+              for (const match of content.matchAll(routeLiteralRe)) {
+                const literal = match[1] ?? "";
+                if (literal === "/" || literal === "*" || /^:[^/]+$/.test(literal)) continue;
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "error",
+                  rule: "no-hardcoded-route-strings",
+                  path: rel,
+                  message: `Hardcoded route path '${literal}' in '${rel}'; use CONSTANTS.ROUTES instead.`,
+                  fixHint: routeFixHint,
+                  autoFixable: false,
+                });
+                break;
+              }
+            } catch {
+              // Ignore unreadable router file.
+            }
+          }
+        }
+
+        const scanNavFiles = (dir: string): void => {
+          let entries: fs.Dirent[];
+          try {
+            entries = fs.readdirSync(dir, { withFileTypes: true });
+          } catch {
+            return;
+          }
+          for (const entry of entries) {
+            if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+              scanNavFiles(full);
+              continue;
+            }
+            if (!entry.isFile() || !/\.(?:ts|tsx|vue)$/.test(entry.name)) continue;
+            const rel = path.relative(root, full).split(path.sep).join("/");
+            try {
+              const content = fs.readFileSync(full, "utf-8");
+              if (navLiteralRe.test(content)) {
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "error",
+                  rule: "no-hardcoded-route-strings",
+                  path: rel,
+                  message: `Hardcoded navigation route string in '${rel}'; use CONSTANTS.ROUTES instead.`,
+                  fixHint: routeFixHint,
+                  autoFixable: false,
+                });
+              }
+            } catch {
+              // Ignore unreadable file.
+            }
+          }
+        };
+        for (const sub of ["app", "layouts"] as const) {
+          const dirAbs = path.join(root, srcDir, sub);
+          if (lstatOrUndefined(dirAbs)?.isDirectory()) scanNavFiles(dirAbs);
+        }
+
+        const featureApiFileRe = /^(?:apis?|.*\.api)\.(?:ts|tsx|js|jsx)$/i;
+        const scanFeatureApiFiles = (dir: string): void => {
+          let entries: fs.Dirent[];
+          try {
+            entries = fs.readdirSync(dir, { withFileTypes: true });
+          } catch {
+            return;
+          }
+          for (const entry of entries) {
+            if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+            const full = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+              scanFeatureApiFiles(full);
+              continue;
+            }
+            if (!entry.isFile() || !featureApiFileRe.test(entry.name)) continue;
+            const rel = path.relative(root, full).split(path.sep).join("/");
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "no-feature-local-api-file",
+              path: rel,
+              message: `Feature-local API file '${rel}' is forbidden; API functions belong in '${srcDir}/lib/apis/'.`,
+              fixHint: `Move API functions into '${srcDir}/lib/apis/<resource>.ts' (exported via '${srcDir}/lib/apis/index.ts'), endpoint constants into '${srcDir}/lib/constants/apis/', and models into '${srcDir}/lib/apis/models/<resource>.model.ts', then remove '${rel}'.`,
+              autoFixable: false,
+            });
+          }
+        };
+        for (const featRoot of [`${srcDir}/app/features`, `${srcDir}/features`] as const) {
+          const featAbs = path.join(root, featRoot);
+          if (lstatOrUndefined(featAbs)?.isDirectory()) scanFeatureApiFiles(featAbs);
+        }
+      }
+
+      if ((template.ecosystem ?? "node") === "node" || template.id === "rust-desktop") {
+        const localhostUrlRe = /https?:\/\/(?:localhost|127\.0\.0\.1):\d+/;
+        const scanLocalhostUrls = (dir: string): void => {
+          let entries: fs.Dirent[];
+          try {
+            entries = fs.readdirSync(dir, { withFileTypes: true });
+          } catch {
+            return;
+          }
+          for (const entry of entries) {
+            if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+            const full = path.join(dir, entry.name);
+            const rel = path.relative(root, full).split(path.sep).join("/");
+            if (entry.isDirectory()) {
+              if (
+                rel === `${srcDir}/configs` ||
+                rel === `${srcDir}/test` ||
+                rel === `${srcDir}/tests`
+              ) {
+                continue;
+              }
+              scanLocalhostUrls(full);
+              continue;
+            }
+            if (
+              !entry.isFile() ||
+              entry.name.endsWith(".d.ts") ||
+              /\.(?:test|spec)\.[^/]+$/.test(entry.name) ||
+              !/\.(?:ts|tsx|js|jsx|vue|svelte)$/.test(entry.name)
+            ) {
+              continue;
+            }
+            try {
+              const content = fs.readFileSync(full, "utf-8");
+              if (localhostUrlRe.test(content)) {
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "error",
+                  rule: "no-hardcoded-localhost-url",
+                  path: rel,
+                  message: `Hardcoded localhost URL in '${rel}'; read base URLs and ports from environment config instead.`,
+                  fixHint:
+                    "Define active localhost values in '.env' (for example 'VITE_PUBLIC_API_URL=http://localhost:3000' or 'PORT=3000') and read via 'import.meta.env.VITE_*' or centralized env config.",
+                  autoFixable: false,
+                });
+              }
+            } catch {
+              // Ignore unreadable file.
+            }
+          }
+        };
+        const srcAbs = path.join(root, srcDir);
+        if (lstatOrUndefined(srcAbs)?.isDirectory()) scanLocalhostUrls(srcAbs);
       }
 
       if (
@@ -594,6 +984,227 @@ function analyzeLayout(
           fixHint: "Remove 'package-lock.json' and use 'pnpm install' at the monorepo root.",
           autoFixable: false,
         });
+      }
+
+      const viteConfigRel = [
+        "vite.config.ts",
+        "vite.config.js",
+        "vite.config.mts",
+        "vite.config.cts",
+      ].find((candidate) => lstatOrUndefined(path.join(root, candidate))?.isFile());
+      const nextConfigRel = ["next.config.ts", "next.config.mjs", "next.config.js"].find(
+        (candidate) => lstatOrUndefined(path.join(root, candidate))?.isFile(),
+      );
+
+      let hasTailwindPkg = recipes.includes("tailwindcss");
+      let hasTailwindVitePkg = recipes.includes("tailwindcss") && Boolean(viteConfigRel);
+      let hasTailwindPostcssPkg = recipes.includes("tailwindcss") && Boolean(nextConfigRel);
+      const pkgJsonPath = path.join(root, "package.json");
+      if (lstatOrUndefined(pkgJsonPath)?.isFile()) {
+        try {
+          const parsed = JSON.parse(fs.readFileSync(pkgJsonPath, "utf-8")) as {
+            dependencies?: Record<string, unknown>;
+            devDependencies?: Record<string, unknown>;
+            scripts?: Record<string, unknown>;
+          };
+          const hasDep = (name: string) =>
+            typeof parsed.dependencies?.[name] === "string" ||
+            typeof parsed.devDependencies?.[name] === "string";
+          if (hasDep("tailwindcss")) hasTailwindPkg = true;
+          if (hasDep("@tailwindcss/vite")) {
+            hasTailwindPkg = true;
+            hasTailwindVitePkg = true;
+          }
+          if (hasDep("@tailwindcss/postcss")) {
+            hasTailwindPkg = true;
+            hasTailwindPostcssPkg = true;
+          }
+          const hasSrcTauri =
+            lstatOrUndefined(path.join(root, "src-tauri"))?.isDirectory() ?? false;
+          const hasTauriScript = Object.values(parsed.scripts ?? {}).some(
+            (cmd) => typeof cmd === "string" && /\btauri\s+(?:dev|build)\b/.test(cmd),
+          );
+          if ((hasSrcTauri || hasTauriScript) && !hasDep("@tauri-apps/cli")) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "tauri-cli-dependency",
+              path: "package.json",
+              message:
+                "Tauri project is missing '@tauri-apps/cli' in package.json devDependencies.",
+              fixHint:
+                "Add '@tauri-apps/cli' to devDependencies (e.g. `pnpm add -D @tauri-apps/cli`) and '@tauri-apps/api' to dependencies so `pnpm tauri:dev` and `pnpm tauri:build` work without a global tauri binary.",
+              autoFixable: false,
+            });
+          }
+        } catch {
+          // Ignore malformed package.json here; manifest checks handle it.
+        }
+      }
+
+      if (lstatOrUndefined(path.join(root, "src-tauri"))?.isDirectory()) {
+        const tauriCargoPath = path.join(root, "src-tauri/Cargo.toml");
+        if (!lstatOrUndefined(tauriCargoPath)?.isFile()) {
+          diagnostics.push({
+            code: "LAYOUT_RULE_VIOLATION",
+            category: "layout",
+            severity: "error",
+            rule: "tauri-cargo-deps",
+            path: "src-tauri/Cargo.toml",
+            message: "Tauri project is missing 'src-tauri/Cargo.toml'.",
+            fixHint: "Add 'src-tauri/Cargo.toml' with `tauri` and `tauri-build` dependencies.",
+            autoFixable: false,
+          });
+        } else {
+          const cargoRaw = fs.readFileSync(tauriCargoPath, "utf-8");
+          if (!/\btauri\b/.test(cargoRaw) || !/\btauri-build\b/.test(cargoRaw)) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "tauri-cargo-deps",
+              path: "src-tauri/Cargo.toml",
+              message: "'src-tauri/Cargo.toml' must declare both `tauri` and `tauri-build`.",
+              fixHint:
+                'Add `tauri = { version = "2", features = [] }` under `[dependencies]` and `tauri-build = { version = "2", features = [] }` under `[build-dependencies]`.',
+              autoFixable: false,
+            });
+          }
+        }
+
+        if (!lstatOrUndefined(path.join(root, "src-tauri/build.rs"))?.isFile()) {
+          diagnostics.push({
+            code: "LAYOUT_RULE_VIOLATION",
+            category: "layout",
+            severity: "error",
+            rule: "tauri-build-rs",
+            path: "src-tauri/build.rs",
+            message:
+              "Tauri project is missing 'src-tauri/build.rs' calling `tauri_build::build()`.",
+            fixHint: "Create 'src-tauri/build.rs' with `fn main() { tauri_build::build(); }`.",
+            autoFixable: false,
+          });
+        }
+
+        if (!lstatOrUndefined(path.join(root, "src-tauri/tauri.conf.json"))?.isFile()) {
+          diagnostics.push({
+            code: "LAYOUT_RULE_VIOLATION",
+            category: "layout",
+            severity: "error",
+            rule: "tauri-config-present",
+            path: "src-tauri/tauri.conf.json",
+            message: "Tauri project is missing 'src-tauri/tauri.conf.json'.",
+            fixHint:
+              "Create 'src-tauri/tauri.conf.json' with valid Tauri v2 build and window config.",
+            autoFixable: false,
+          });
+        }
+
+        const tauriSrcFiles = ["src-tauri/src/lib.rs", "src-tauri/src/main.rs"]
+          .map((rel) => path.join(root, rel))
+          .filter((abs) => lstatOrUndefined(abs)?.isFile())
+          .map((abs) => fs.readFileSync(abs, "utf-8"))
+          .join("\n");
+        if (
+          !tauriSrcFiles.includes("tauri::Builder") ||
+          !tauriSrcFiles.includes("tauri::generate_context!")
+        ) {
+          diagnostics.push({
+            code: "LAYOUT_RULE_VIOLATION",
+            category: "layout",
+            severity: "error",
+            rule: "tauri-builder-entrypoint",
+            path: "src-tauri/src/lib.rs",
+            message:
+              "Tauri Rust entrypoint must launch a real window via `tauri::Builder` and `tauri::generate_context!()`.",
+            fixHint:
+              "Wire `tauri::Builder::default().invoke_handler(tauri::generate_handler![...]).run(tauri::generate_context!())` in 'src-tauri/src/lib.rs' and call it from 'src-tauri/src/main.rs'.",
+            autoFixable: false,
+          });
+        }
+      }
+
+      if (viteConfigRel && hasTailwindVitePkg) {
+        try {
+          const viteConfigRaw = fs.readFileSync(path.join(root, viteConfigRel), "utf-8");
+          if (
+            !/["']@tailwindcss\/vite["']/.test(viteConfigRaw) ||
+            !/\btailwindcss\s*\(/.test(viteConfigRaw)
+          ) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "tailwind-vite-plugin-wired",
+              path: viteConfigRel,
+              message: `'${viteConfigRel}' is missing '@tailwindcss/vite' plugin registration (tailwindcss()).`,
+              fixHint: `Import tailwindcss from "@tailwindcss/vite" and add tailwindcss() to plugins in '${viteConfigRel}'.`,
+              autoFixable: false,
+            });
+          }
+        } catch {
+          // Ignore unreadable vite.config file.
+        }
+      }
+
+      if (nextConfigRel && hasTailwindPostcssPkg) {
+        const postcssRel = ["postcss.config.mjs", "postcss.config.js", "postcss.config.cjs"].find(
+          (candidate) => lstatOrUndefined(path.join(root, candidate))?.isFile(),
+        );
+        const postcssRaw = postcssRel
+          ? (() => {
+              try {
+                return fs.readFileSync(path.join(root, postcssRel), "utf-8");
+              } catch {
+                return "";
+              }
+            })()
+          : "";
+        if (!postcssRel || !postcssRaw.includes("@tailwindcss/postcss")) {
+          diagnostics.push({
+            code: "LAYOUT_RULE_VIOLATION",
+            category: "layout",
+            severity: "error",
+            rule: "tailwind-postcss-plugin-wired",
+            path: postcssRel ?? "postcss.config.mjs",
+            message: `'${postcssRel ?? "postcss.config.mjs"}' is missing '@tailwindcss/postcss' plugin configuration.`,
+            fixHint:
+              'Configure `@tailwindcss/postcss` in `postcss.config.mjs` (plugins: { "@tailwindcss/postcss": {} }).',
+            autoFixable: false,
+          });
+        }
+      }
+
+      if (hasTailwindPkg) {
+        const cssFiles = [
+          "src/app/globals.css",
+          "app/globals.css",
+          "src/styles/globals.css",
+          "src/styles/global.css",
+          "app/assets/css/main.css",
+          "src/lib/styles/index.css",
+          "src/index.css",
+        ].filter((candidate) => lstatOrUndefined(path.join(root, candidate))?.isFile());
+        const hasTailwindImport = cssFiles.some((rel) => {
+          try {
+            return /['"]tailwindcss['"]/.test(fs.readFileSync(path.join(root, rel), "utf-8"));
+          } catch {
+            return false;
+          }
+        });
+        if (!hasTailwindImport) {
+          diagnostics.push({
+            code: "LAYOUT_RULE_VIOLATION",
+            category: "layout",
+            severity: "error",
+            rule: "tailwind-css-import",
+            path: cssFiles[0] ?? "src/styles/globals.css",
+            message: `Tailwind CSS is configured, but no global stylesheet imports '@import "tailwindcss";'.`,
+            fixHint: `Add '@import "tailwindcss";' at the top of '${cssFiles[0] ?? "src/styles/globals.css"}'.`,
+            autoFixable: false,
+          });
+        }
       }
 
       for (const featuresRel of featureRoots) {
@@ -1164,8 +1775,29 @@ function analyzeEnv(
   }
 
   const exampleKeys = hasExample ? readEnvKeys(examplePath) : [];
+  if (hasExample) {
+    const rawExample = fs.readFileSync(examplePath, "utf-8");
+    for (const line of rawExample.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const match = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(trimmed);
+      if (match?.[1] && (match[2] ?? "").trim().length > 0) {
+        diagnostics.push({
+          code: "ENV_VALUE_IN_EXAMPLE",
+          category: "env",
+          severity: "warn",
+          rule: "env-example-keys-only",
+          path: ".env.example",
+          message: `.env.example key '${match[1]}' must be empty ('${match[1]}=') without concrete values or secrets.`,
+          fixHint: `Set '${match[1]}=' in .env.example and keep runnable local defaults in '.env'.`,
+          autoFixable: false,
+        });
+      }
+    }
+  }
+
+  const haveExample = new Set(exampleKeys);
   if (hasExample && requiredKeys.size > 0) {
-    const haveExample = new Set(exampleKeys);
     for (const key of requiredKeys) {
       if (!haveExample.has(key)) {
         diagnostics.push({
@@ -1183,10 +1815,27 @@ function analyzeEnv(
   }
 
   for (const key of exampleKeys) requiredKeys.add(key);
+  const envKeys = hasEnv ? readEnvKeys(envPath) : [];
+  if (hasExample && hasEnv) {
+    for (const key of envKeys) {
+      if (!haveExample.has(key)) {
+        diagnostics.push({
+          code: "ENV_KEY_MISSING",
+          category: "env",
+          severity: "warn",
+          rule: "required-env-key-present",
+          path: ".env.example",
+          message: `.env.example is missing key '${key}' defined in .env.`,
+          fixHint: `Add '${key}=' to .env.example.`,
+          autoFixable: false,
+        });
+      }
+    }
+  }
   if (requiredKeys.size === 0) return;
 
   if (hasEnv) {
-    const have = new Set(readEnvKeys(envPath));
+    const have = new Set(envKeys);
     for (const key of requiredKeys) {
       if (!have.has(key)) {
         diagnostics.push({
@@ -1268,6 +1917,19 @@ function runReadOnlyAnalysis(
     kitVersion: manifest.kitVersion,
     recipes: [...manifest.recipes],
   };
+
+  if (manifest.kitVersion !== KIT_VERSION) {
+    state.diagnostics.push({
+      code: "MANIFEST_KIT_VERSION_SKEW",
+      category: "manifest",
+      severity: "info",
+      rule: "kit-version-match",
+      path: PROJECT_MANIFEST_FILE,
+      message: `${PROJECT_MANIFEST_FILE} records kitVersion '${manifest.kitVersion}', while the active zealakit runner is '${KIT_VERSION}'.`,
+      fixHint: `Install or run zealakit@${manifest.kitVersion} (or re-align the project's kitVersion) if collaborators see different scaffold or check behavior.`,
+      autoFixable: false,
+    });
+  }
 
   if (!getTemplate(manifest.template)) {
     state.diagnostics.push({

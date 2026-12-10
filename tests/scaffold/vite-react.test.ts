@@ -14,7 +14,7 @@ templateSuite("vite-react", {
         "src/lib/utils/index.ts",
         "src/lib/constants/index.ts",
         "src/hooks/use-mobile-view.ts",
-        "src/layouts/console-layout/index.ts",
+        "src/layouts/console-layout/index.tsx",
         "src/configs/i18n.ts",
         "src/lib/schemas/example.schema.ts",
         "src/lib/fetcher/index.ts",

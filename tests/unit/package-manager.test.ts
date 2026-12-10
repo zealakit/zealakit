@@ -44,6 +44,8 @@ describe("adapter nextSteps", () => {
     assert.deepEqual(adapter.nextSteps(node, { packageManager: "bun", installed: true }).commands, [
       "bun run dev",
     ]);
+    assert.equal(adapter.dependencyStatus?.(process.cwd()).ok, true);
+    assert.equal(adapter.dependencyStatus?.("/tmp/nonexistent-zealakit-dir").fix, "pnpm install");
   });
 
   it("go: go mod tidy unless already run", () => {

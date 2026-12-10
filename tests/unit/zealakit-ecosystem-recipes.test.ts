@@ -457,8 +457,10 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     };
     assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0-beta.2");
     assert.equal(pkg.dependencies["lucide-react"], "^1.66.0");
-    assert.equal(pkg.dependencies.tailwindcss, "^4.3.3");
-    assert.equal(pkg.dependencies["@tailwindcss/vite"], "^4.3.3");
+    assert.equal(pkg.dependencies.tailwindcss, undefined);
+    assert.equal(pkg.dependencies["@tailwindcss/vite"], undefined);
+    assert.equal(pkg.devDependencies.tailwindcss, "^4.3.3");
+    assert.equal(pkg.devDependencies["@tailwindcss/vite"], "^4.3.3");
     for (const id of bundledPrimitives) {
       const pkgName = `@zealakit/${id.slice("zealakit-".length)}`;
       assert.ok(pkg.dependencies[pkgName], `missing ${pkgName}`);

@@ -39,6 +39,8 @@ Options:
                              target
   --force                    Overwrite a non-empty target directory without
                              asking
+  --in-place, --here         Scaffold directly into the current directory
+                             instead of creating <project-name>/
   --dry-run                  Resolve and validate without writing files
   --pm <manager>             Package manager for install and next steps: npm,
                              pnpm, yarn, bun (default: detected)
@@ -54,6 +56,8 @@ Options:
                              web=next,api=hono (recipes: -w web:mui,api:prisma)
   --mode <mode>              Multi-app topology for --stack: monorepo (default)
                              or polyrepo
+  --turbo                    Include Turborepo (turbo.json) in a monorepo
+                             --stack
   --trust-external           Apply external (path or github:) recipes without
                              asking; required with -y or --json
   --docker                   Include multi-stage Dockerfile and .dockerignore
