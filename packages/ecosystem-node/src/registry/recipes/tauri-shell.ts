@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
 import { defineRecipe } from "./define.js";
 
@@ -294,10 +292,9 @@ fn main() {
 `,
     );
 
-    const iconDir = path.join(targetDir, "src-tauri/icons");
-    fs.mkdirSync(iconDir, { recursive: true });
-    fs.writeFileSync(
-      path.join(iconDir, "icon.png"),
+    writeStagedFile(
+      targetDir,
+      "src-tauri/icons/icon.png",
       Buffer.from(
         "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAL0lEQVR4nO3OMQ0AAAgDsMlYgn+dIIOnR/+mnf0UAQEBAQEBAQEBAQEBAQGB78ABj4EoTIakqHAAAAAASUVORK5CYII=",
         "base64",

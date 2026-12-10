@@ -132,32 +132,31 @@ export function inspectCompanionHarness(
   homeDir: string = process.env.HOME ?? "",
 ): CompanionHarnessPlugin[] {
   const root = path.resolve(projectDir);
-  const searchBases: string[] = [
+  const searchBases = new Set<string>([
     path.join(root, ".agents/skills"),
     path.join(root, ".cursor/skills"),
     path.join(root, ".claude/skills"),
-  ];
+  ]);
   if (homeDir) {
-    searchBases.push(
-      path.join(homeDir, ".agents/skills"),
-      path.join(homeDir, ".cursor/skills"),
-      path.join(homeDir, ".claude/skills"),
-      path.join(homeDir, ".claude/plugins"),
-    );
+    const resolvedHome = path.resolve(homeDir);
+    searchBases.add(path.join(resolvedHome, ".agents/skills"));
+    searchBases.add(path.join(resolvedHome, ".cursor/skills"));
+    searchBases.add(path.join(resolvedHome, ".claude/skills"));
+    searchBases.add(path.join(resolvedHome, ".claude/plugins"));
   }
 
   const found: CompanionHarnessPlugin[] = [];
   const checkIds = (ids: readonly string[], kind: "skill" | "tool"): void => {
     for (const id of ids) {
-      const locations: string[] = [];
+      const locations = new Set<string>();
       for (const base of searchBases) {
         const candidate = path.join(base, id);
         if (fs.existsSync(candidate)) {
-          locations.push(candidate);
+          locations.add(candidate);
         }
       }
-      if (locations.length > 0) {
-        found.push({ id, kind, locations });
+      if (locations.size > 0) {
+        found.push({ id, kind, locations: [...locations] });
       }
     }
   };

@@ -848,24 +848,47 @@ function analyzeLayout(
 
         const localesAssetsAbs = path.join(root, srcDir, "assets/locales");
         if (lstatOrUndefined(localesAssetsAbs)?.isDirectory()) {
-          const langDirs = fs
-            .readdirSync(localesAssetsAbs, { withFileTypes: true })
-            .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
-            .map((entry) => entry.name)
-            .sort();
+          const flattenKeys = (obj: Record<string, unknown>, prefix = ""): string[] => {
+            const out: string[] = [];
+            for (const [k, v] of Object.entries(obj)) {
+              const fullKey = prefix ? `${prefix}.${k}` : k;
+              if (v !== null && typeof v === "object" && !Array.isArray(v)) {
+                out.push(...flattenKeys(v as Record<string, unknown>, fullKey));
+              } else {
+                out.push(fullKey);
+              }
+            }
+            return out;
+          };
+          let langDirs: string[] = [];
+          try {
+            langDirs = fs
+              .readdirSync(localesAssetsAbs, { withFileTypes: true })
+              .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+              .map((entry) => entry.name)
+              .sort();
+          } catch {
+            langDirs = [];
+          }
           if (langDirs.length >= 2) {
             const keysByFile = new Map<string, Set<string>>();
             const langFileKeys = new Map<string, Map<string, Set<string>>>();
             for (const lang of langDirs) {
               const langAbs = path.join(localesAssetsAbs, lang);
               const fileMap = new Map<string, Set<string>>();
-              for (const file of fs.readdirSync(langAbs, { withFileTypes: true })) {
+              let files: fs.Dirent[] = [];
+              try {
+                files = fs.readdirSync(langAbs, { withFileTypes: true });
+              } catch {
+                files = [];
+              }
+              for (const file of files) {
                 if (!file.isFile() || !file.name.endsWith(".json")) continue;
                 try {
                   const parsed = JSON.parse(
                     fs.readFileSync(path.join(langAbs, file.name), "utf-8"),
                   ) as Record<string, unknown>;
-                  const keys = new Set(Object.keys(parsed));
+                  const keys = new Set(flattenKeys(parsed));
                   fileMap.set(file.name, keys);
                   const union = keysByFile.get(file.name) ?? new Set<string>();
                   for (const k of keys) union.add(k);
@@ -1210,19 +1233,23 @@ function analyzeLayout(
             autoFixable: false,
           });
         } else {
-          const cargoRaw = fs.readFileSync(tauriCargoPath, "utf-8");
-          if (!/\btauri\b/.test(cargoRaw) || !/\btauri-build\b/.test(cargoRaw)) {
-            diagnostics.push({
-              code: "LAYOUT_RULE_VIOLATION",
-              category: "layout",
-              severity: "error",
-              rule: "tauri-cargo-deps",
-              path: "src-tauri/Cargo.toml",
-              message: "'src-tauri/Cargo.toml' must declare both `tauri` and `tauri-build`.",
-              fixHint:
-                'Add `tauri = { version = "2", features = [] }` under `[dependencies]` and `tauri-build = { version = "2", features = [] }` under `[build-dependencies]`.',
-              autoFixable: false,
-            });
+          try {
+            const cargoRaw = fs.readFileSync(tauriCargoPath, "utf-8");
+            if (!/\btauri\b/.test(cargoRaw) || !/\btauri-build\b/.test(cargoRaw)) {
+              diagnostics.push({
+                code: "LAYOUT_RULE_VIOLATION",
+                category: "layout",
+                severity: "error",
+                rule: "tauri-cargo-deps",
+                path: "src-tauri/Cargo.toml",
+                message: "'src-tauri/Cargo.toml' must declare both `tauri` and `tauri-build`.",
+                fixHint:
+                  'Add `tauri = { version = "2", features = [] }` under `[dependencies]` and `tauri-build = { version = "2", features = [] }` under `[build-dependencies]`.',
+                autoFixable: false,
+              });
+            }
+          } catch {
+            // Ignore unreadable Cargo.toml here; manifest checks handle it.
           }
         }
 
@@ -1257,7 +1284,13 @@ function analyzeLayout(
         const tauriSrcFiles = ["src-tauri/src/lib.rs", "src-tauri/src/main.rs"]
           .map((rel) => path.join(root, rel))
           .filter((abs) => lstatOrUndefined(abs)?.isFile())
-          .map((abs) => fs.readFileSync(abs, "utf-8"))
+          .map((abs) => {
+            try {
+              return fs.readFileSync(abs, "utf-8");
+            } catch {
+              return "";
+            }
+          })
           .join("\n");
         if (
           !tauriSrcFiles.includes("tauri::Builder") ||
@@ -1929,23 +1962,27 @@ function analyzeEnv(
 
   const exampleKeys = hasExample ? readEnvKeys(examplePath) : [];
   if (hasExample) {
-    const rawExample = fs.readFileSync(examplePath, "utf-8");
-    for (const line of rawExample.split(/\r?\n/)) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-      const match = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(trimmed);
-      if (match?.[1] && (match[2] ?? "").trim().length > 0) {
-        diagnostics.push({
-          code: "ENV_VALUE_IN_EXAMPLE",
-          category: "env",
-          severity: "warn",
-          rule: "env-example-keys-only",
-          path: ".env.example",
-          message: `.env.example key '${match[1]}' must be empty ('${match[1]}=') without concrete values or secrets.`,
-          fixHint: `Set '${match[1]}=' in .env.example and keep runnable local defaults in '.env'.`,
-          autoFixable: false,
-        });
+    try {
+      const rawExample = fs.readFileSync(examplePath, "utf-8");
+      for (const line of rawExample.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) continue;
+        const match = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(trimmed);
+        if (match?.[1] && (match[2] ?? "").trim().length > 0) {
+          diagnostics.push({
+            code: "ENV_VALUE_IN_EXAMPLE",
+            category: "env",
+            severity: "warn",
+            rule: "env-example-keys-only",
+            path: ".env.example",
+            message: `.env.example key '${match[1]}' must be empty ('${match[1]}=') without concrete values or secrets.`,
+            fixHint: `Set '${match[1]}=' in .env.example and keep runnable local defaults in '.env'.`,
+            autoFixable: false,
+          });
+        }
       }
+    } catch {
+      // Ignore unreadable .env.example.
     }
   }
 
