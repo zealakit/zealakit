@@ -29,10 +29,11 @@ Run **Once per Session** before invoking any `zealakit` command (see [reference.
   - **Do NOT grill on minor details:** When both business scope and technical baseline are clear and aligned, pick lean defaults, wire a runnable UI + `.env`/DB bootstrap, and note assumptions briefly at the end.
   - **Confirm ONCE only on real stack conflicts:** Pause before scaffolding if requirements contradict the chosen stack (SSR/SEO on Vite SPA; native OS APIs on web-only without `rust-desktop`/`tauri-shell`; heavy binary/Python ML on Node-only; multi-user realtime/cron on static/local-only SQLite; distributed streaming/Kafka on a tiny app). State the conflict and present **Option A** (adapt requirement to stack) vs. **Option B** (switch/add matching Zealakit template or capability).
 - **Two-Phase Discovery Gate ("Grill-Me"):**
-  - Never jump straight into `plan`, `create`, `--stack`, or code generation on a vague idea or 1–2 isolated buzzwords.
-  - **Phase A — Business & Scope (2–3 plain questions max, no jargon):** Clarify users/workflows, prototype/demo vs. shared multi-user production, and data/failure sensitivity (payments, inventory, duplicates).
-  - **Phase B — Technical & Operational (1–2 targeted follow-ups if unspecified):** Clarify language/ecosystem, deployment target, team size, scale, and existing infra calibrated to user fluency.
-  - **Stop Condition:** Exit `grill-me` only when both business scope and technical baseline justify a concrete stack and topology.
+  - Never jump straight into `plan`, `create`, `--stack`, or code generation on an underspecified prompt (e.g., `"create a todo app v2"`, vague idea, or 1–2 isolated buzzwords) lacking platform, core feature scope, or storage details.
+  - **Underspecified Prompt Check (`grill-me`):** Run a focused `grill-me` pass (3–4 short multiple-choice questions with **(Recommended)** defaults, including UI kit choice defaulting to **Zealakit Headless `@zealakit/*`**) instead of guessing silently:
+    - **Phase A — Business & Scope:** Clarify users/workflows, prototype/demo vs. shared multi-user production, and data/failure sensitivity (no architecture jargon).
+    - **Phase B — Technical & Operational:** Clarify platform/ecosystem, storage/DB, deployment target, and UI kit calibrated to user fluency.
+  - **Stop Condition:** Exit `grill-me` and proceed to the **System Design & Tech Stack Gate** (`system-design`) only when both business scope and technical baseline are clear.
 - **Tech & Topology Evaluation (Pre-Scaffold Decision Matrix):** Output a concise evaluation before `plan`/`create`/`--stack`:
   1. **UI Prototype / Demo Only:** No real persistence/auth/backend → client SPA with local/mocked data (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`).
   2. **All-in-One Monolith:** Small-scale full-stack app needing real server + DB + single deploy unit → `next`, `astro-react-hybrid`, or `nuxt` + SQL/ORM (`drizzle-orm`, `prisma`).
@@ -53,7 +54,8 @@ Run **Once per Session** before invoking any `zealakit` command (see [reference.
 - **Discovery & Ecosystem Tools:**
   - Existing project: read `zealakit.json` first and inspect drift with `zealakit check --json` / `outdated`.
   - New project: discover live IDs/constraints via MCP `list_templates`/`list_recipes` or `zealakit info --json`.
-  - Never overwrite foreign harness configs (`.cursor/rules/*`, `.claude/*`). Recommend progressive skills (`design-patterns`, `system-design`) via `zealakit skill add <id>` and external tools (`open-code-review`, `claude-bughunter`, `graphify`, `token-economizer`, `caveman`) via `zealakit tools guide <id>` only when complexity warrants them.
+  - Never overwrite foreign harness configs (`.cursor/rules/*`, `.claude/*`). Honor active companion `lighthouse` plugins installed in `.agents/skills/`, `.cursor/skills/`, or `.claude/` (such as concise `caveman` response formatting when enabled) consistently throughout the workflow.
+  - Recommend progressive skills (`grill-me`, `design-patterns`, `system-design`) via `zealakit skill add <id>` and external tools (`open-code-review`, `claude-bughunter`, `graphify`, `token-economizer`, `caveman`) via `zealakit tools guide <id>` only when complexity warrants them.
 
 ## 2. Plan (Mandatory Dry-Run)
 

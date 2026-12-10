@@ -7,6 +7,7 @@ import {
   ensureCursorAgentsSymlink,
   ExitCode,
   getPackageRoot,
+  inspectCompanionHarness,
   inspectInstalledSkills,
   isUpgradePolicyMode,
   upgradeInstalledSkills,
@@ -104,8 +105,9 @@ export function runSkillList(options: { dir?: string; json?: boolean } = {}): vo
   const targetDir = path.resolve(options.dir ?? process.cwd());
   try {
     const skills = inspectInstalledSkills(targetDir);
+    const companionPlugins = inspectCompanionHarness(targetDir);
     if (json) {
-      emitJson({ ok: true, dir: targetDir, skills });
+      emitJson({ ok: true, dir: targetDir, skills, companionPlugins });
     } else {
       printInfo(pc.bold("Progressive Skills:"));
       for (const skill of skills) {
@@ -118,6 +120,14 @@ export function runSkillList(options: { dir?: string; json?: boolean } = {}): vo
           : pc.dim("not installed");
         printInfo(`  ${pc.cyan(skill.id)} ${pc.dim(`[${skill.category}]`)} — ${status}`);
         printInfo(`    ${pc.dim(skill.summary)}`);
+      }
+      if (companionPlugins.length > 0) {
+        printInfo(pc.bold("Active Companion Plugins:"));
+        for (const plugin of companionPlugins) {
+          printInfo(
+            `  ${pc.cyan(plugin.id)} ${pc.dim(`[${plugin.kind}]`)} — ${plugin.locations[0]}`,
+          );
+        }
       }
     }
     process.exit(ExitCode.OK);

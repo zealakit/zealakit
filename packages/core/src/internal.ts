@@ -178,6 +178,7 @@ export {
   checkExternalTools,
   DEFAULT_LIGHTHOUSE_POLICY,
   getExternalTool,
+  inspectCompanionHarness,
   inspectInstalledSkills,
   isUpgradePolicyMode,
   isValidTtlDays,

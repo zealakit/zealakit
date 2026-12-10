@@ -8,6 +8,7 @@ import { after, describe, it } from "node:test";
 import { createZealakit } from "../../packages/core/src/index.js";
 import {
   addProgressiveSkill,
+  inspectCompanionHarness,
   inspectInstalledSkills,
   upgradeInstalledSkills,
 } from "../../packages/core/src/lighthouse/index.js";
@@ -33,7 +34,7 @@ describe("Progressive skills & harness non-interference", () => {
     const before = inspectInstalledSkills(projDir);
     assert.deepEqual(
       before.map((s) => s.id),
-      ["design-patterns", "system-design"],
+      ["design-patterns", "system-design", "grill-me"],
     );
     assert.equal(
       before.every((s) => !s.installed),
@@ -245,5 +246,29 @@ describe("Progressive skills & harness non-interference", () => {
     assert.equal(v1Upgraded.items[0]?.status, "upgraded");
     assert.equal(v1Upgraded.items[0]?.fromVersion, "1.0.0");
     assert.equal(v1Upgraded.items[0]?.toVersion, "1.1.0");
+  });
+
+  it("registers grill-me progressive skill, detects companion harness plugins like caveman, and routes underspecified prompts", () => {
+    const dir = path.join(tmpRoot, "companion-harness");
+    const fakeHome = path.join(tmpRoot, "fake-home");
+    fs.mkdirSync(path.join(dir, ".claude/skills/grill-me"), { recursive: true });
+    fs.mkdirSync(path.join(fakeHome, ".claude/plugins/caveman"), { recursive: true });
+
+    const addedGrill = addProgressiveSkill(dir, "grill-me");
+    assert.equal(addedGrill.ok, true);
+    assert.ok(fs.existsSync(path.join(dir, ".agents/skills/grill-me/SKILL.md")));
+    assert.ok(fs.existsSync(path.join(dir, ".agents/skills/grill-me/reference.md")));
+
+    const plugins = inspectCompanionHarness(dir, fakeHome);
+    assert.ok(plugins.some((p) => p.id === "grill-me" && p.kind === "skill"));
+    assert.ok(plugins.some((p) => p.id === "caveman" && p.kind === "tool"));
+
+    const coreSkill = fs.readFileSync(
+      path.resolve(import.meta.dirname, "../../skills/zealakit/SKILL.md"),
+      "utf-8",
+    );
+    assert.match(coreSkill, /Underspecified Prompt Check \(`grill-me`\)/);
+    assert.match(coreSkill, /System Design & Tech Stack Gate/);
+    assert.match(coreSkill, /Honor active companion `lighthouse` plugins/);
   });
 });

@@ -49,6 +49,23 @@ export const BUILTIN_PROGRESSIVE_SKILLS: readonly ProgressiveSkillEntry[] = Obje
       "evaluation",
     ],
   },
+  {
+    id: "grill-me",
+    name: "Grill-Me",
+    category: "patterns",
+    version: "1.1.0",
+    sourceRelPath: "progressive/grill-me",
+    targetDirName: "grill-me",
+    summary:
+      "Focused pre-scaffold discovery gate (3–4 short multiple-choice questions with recommended defaults, including Zealakit Headless @zealakit/*) for underspecified prompts.",
+    whenToUse: [
+      "Prompt lacks platform, core feature scope, or storage details (e.g. 'create a todo app v2')",
+      "Need fast 1-turn clarification before System Design & Tech Stack approval",
+    ],
+    agentWorkflowHint:
+      "Install via `zealakit skill add grill-me` or run before `system-design` whenever requirements are underspecified.",
+    tags: ["discovery", "clarification", "grill-me", "ui-kit", "pre-scaffold"],
+  },
 ]);
 
 export function listProgressiveSkills(

@@ -94,7 +94,7 @@ describe("Lighthouse external tools catalog", () => {
     const skills = listProgressiveSkills();
     assert.deepEqual(
       skills.map((s) => s.id),
-      ["design-patterns", "system-design"],
+      ["design-patterns", "system-design", "grill-me"],
     );
     for (const skill of skills) {
       assert.equal(skill.version, "1.1.0");
