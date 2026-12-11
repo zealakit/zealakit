@@ -1,8 +1,6 @@
 # External consumer fixture
 
-This fixture behaves like an independent repository that installed `zealakit`
-from a local tarball. It must not import `@zealakit/*` packages or read the
-Zealakit workspace source.
+This fixture behaves like an independent repository that installed `zealakit` from a local tarball. It must not import `@zealakit/*` packages or read the Zealakit workspace source.
 
 ## Run manually
 
@@ -23,5 +21,4 @@ pnpm install --ignore-workspace --ignore-scripts --prefer-offline
 node consumer.mjs
 ```
 
-`pnpm test:integration` automates the same flow in a temporary directory and
-removes it afterwards.
+`pnpm test:integration` automates the same flow in a temporary directory and removes it afterwards.

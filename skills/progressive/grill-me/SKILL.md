@@ -1,10 +1,7 @@
 ---
 name: grill-me
 description: >-
-  Focused pre-scaffold discovery gate for underspecified prompts: ask 3–4 short
-  multiple-choice questions with recommended defaults (including UI kit choice
-  defaulting to Zealakit Headless @zealakit/*) before System Design approval
-  and zealakit create.
+  Focused pre-scaffold discovery gate for underspecified prompts: ask 3–4 short multiple-choice questions with recommended defaults (including UI kit choice defaulting to Zealakit Headless @zealakit/*) before System Design approval and zealakit create.
 ---
 
 # Grill-Me — Pre-Scaffold Discovery Gate

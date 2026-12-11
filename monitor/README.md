@@ -2,9 +2,7 @@
 
 Local web dashboard for viewing, comparing, and updating dependency versions in the **Zealakit** pnpm monorepo — the kit packages, the Node templates it ships, and the npm versions its recipes write into generated projects.
 
-It is synced with the Zealakit Overlay monitor (same architecture, row model, registry
-classification, safety rules, review dialog, and check + auto-upgrade AI prompts). Zealakit-specific
-adaptations:
+It is synced with the Zealakit Overlay monitor (same architecture, row model, registry classification, safety rules, review dialog, and check + auto-upgrade AI prompts). Zealakit-specific adaptations:
 
 - Scope is wider: `apps/*`, `templates/node/*`, and **recipe registry modules** are monitored, not only `packages/*`.
 - Recipe versions live in TypeScript (`defineRecipe({ packages, devDependencies, overlayPackages, overlayDevDependencies })`), so recipe updates edit that source in place.
@@ -56,12 +54,12 @@ pnpm exec tsc --noEmit -p monitor/tsconfig.json
 
 ## Monitoring scope
 
-| Manifest id                      | Kind      | Source file                                            | Write path                                                      |
-| -------------------------------- | --------- | ------------------------------------------------------ | --------------------------------------------------------------- |
-| `.`                              | root      | `package.json`                                         | JSON write + `pnpm install`                                     |
-| `apps/<name>`, `packages/<name>` | workspace | `<id>/package.json`                                    | JSON write + `pnpm install`                                     |
-| `templates/node/<id>`            | template  | `<id>/package.json`                                    | JSON write + `pnpm install` (templates are workspace importers) |
-| `recipe/<id>`                    | recipe    | `packages/ecosystem-node/src/registry/recipes/<id>.ts` | In-place edit of the version string only                        |
+| Manifest id | Kind | Source file | Write path |
+| --- | --- | --- | --- |
+| `.` | root | `package.json` | JSON write + `pnpm install` |
+| `apps/<name>`, `packages/<name>` | workspace | `<id>/package.json` | JSON write + `pnpm install` |
+| `templates/node/<id>` | template | `<id>/package.json` | JSON write + `pnpm install` (templates are workspace importers) |
+| `recipe/<id>` | recipe | `packages/ecosystem-node/src/registry/recipes/<id>.ts` | In-place edit of the version string only |
 
 Discovery is **explicit**: root + readdir of `apps/`, `packages/`, `templates/node/`, plus the registered recipe list (`RECIPE_LIST`). Do not replace this with a recursive “find every package.json” walk.
 
@@ -69,35 +67,35 @@ Recipe rows are read from the module source on every request (never from the in-
 
 ## Data model (API rows)
 
-| Field         | Description                                                                                                                                   |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`          | `{manifestId}::{depType}[@{overlay}]::{dependency}`                                                                                           |
-| `dependency`  | Package name on npm                                                                                                                           |
-| `manifestId`  | See scope table                                                                                                                               |
-| `packageName` | `name` from the manifest (recipe id for recipes)                                                                                              |
-| `kind`        | `root` \| `workspace` \| `template` \| `recipe`                                                                                               |
-| `depType`     | `dependencies` \| `devDependencies` \| `peerDependencies` \| `optionalDependencies` (recipes: `dependencies` = `packages`, `devDependencies`) |
-| `overlay`     | Recipe overlay family for `overlayPackages` / `overlayDevDependencies` (e.g. `next`), else `null`                                             |
-| `declared`    | Version range/string                                                                                                                          |
-| `resolved`    | Lockfile version for package.json manifests; `null` for recipes                                                                               |
-| `ecosystem`   | Always `"node"`                                                                                                                               |
-| `local`       | `true` for `workspace:` / `file:` / `link:` / `portal:` / `catalog:` / git-url specs                                                          |
-| `registry`    | Latest/patch/minor/major, version list, deprecated flag, classification, optional error                                                       |
+| Field | Description |
+| --- | --- |
+| `id` | `{manifestId}::{depType}[@{overlay}]::{dependency}` |
+| `dependency` | Package name on npm |
+| `manifestId` | See scope table |
+| `packageName` | `name` from the manifest (recipe id for recipes) |
+| `kind` | `root` \| `workspace` \| `template` \| `recipe` |
+| `depType` | `dependencies` \| `devDependencies` \| `peerDependencies` \| `optionalDependencies` (recipes: `dependencies` = `packages`, `devDependencies`) |
+| `overlay` | Recipe overlay family for `overlayPackages` / `overlayDevDependencies` (e.g. `next`), else `null` |
+| `declared` | Version range/string |
+| `resolved` | Lockfile version for package.json manifests; `null` for recipes |
+| `ecosystem` | Always `"node"` |
+| `local` | `true` for `workspace:` / `file:` / `link:` / `portal:` / `catalog:` / git-url specs |
+| `registry` | Latest/patch/minor/major, version list, deprecated flag, classification, optional error |
 
 Classifications (`up-to-date`, `patch-available`, `minor-available`, `major-available`, `deprecated`, `registry-check-failed`, `skipped`) and summary counting (unique dependency names, worst classification wins) are identical to the Overlay monitor.
 
 ## HTTP API
 
-| Method | Path                  | Purpose                                                                                |
-| ------ | --------------------- | -------------------------------------------------------------------------------------- |
-| `GET`  | `/`                   | Serve `index.html`                                                                     |
-| `GET`  | `/api/packages`       | Monitored manifests (`kind`, `tags`, `tagKind`, `relativePath`) + scope/category order |
-| `GET`  | `/api/dependencies`   | All rows + `summary`                                                                   |
-| `GET`  | `/api/summary`        | Counters only                                                                          |
-| `POST` | `/api/refresh`        | Clear registry cache, reload rows                                                      |
-| `GET`  | `/api/versions?name=` | Registry info for one package                                                          |
-| `POST` | `/api/update`         | Update one declaration                                                                 |
-| `POST` | `/api/update-bulk`    | Update many declarations                                                               |
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/` | Serve `index.html` |
+| `GET` | `/api/packages` | Monitored manifests (`kind`, `tags`, `tagKind`, `relativePath`) + scope/category order |
+| `GET` | `/api/dependencies` | All rows + `summary` |
+| `GET` | `/api/summary` | Counters only |
+| `POST` | `/api/refresh` | Clear registry cache, reload rows |
+| `GET` | `/api/versions?name=` | Registry info for one package |
+| `POST` | `/api/update` | Update one declaration |
+| `POST` | `/api/update-bulk` | Update many declarations |
 
 ### Update payload
 
@@ -114,13 +112,13 @@ Classifications (`up-to-date`, `patch-available`, `minor-available`, `major-avai
 }
 ```
 
-| Field           | Notes                                                                                           |
-| --------------- | ----------------------------------------------------------------------------------------------- |
-| `manifestId`    | Must match a discovered manifest                                                                |
-| `overlay`       | Recipe manifests only; selects `overlayPackages.<overlay>` / `overlayDevDependencies.<overlay>` |
-| `targetVersion` | Exact semver (no path/`..`/whitespace); `^`/`~` re-applied when `preserveRange` is true         |
-| `dryRun`        | Plan only; returns `from` / `to`, no writes                                                     |
-| `allowMajor`    | Bulk major bumps refused unless `true`                                                          |
+| Field | Notes |
+| --- | --- |
+| `manifestId` | Must match a discovered manifest |
+| `overlay` | Recipe manifests only; selects `overlayPackages.<overlay>` / `overlayDevDependencies.<overlay>` |
+| `targetVersion` | Exact semver (no path/`..`/whitespace); `^`/`~` re-applied when `preserveRange` is true |
+| `dryRun` | Plan only; returns `from` / `to`, no writes |
+| `allowMajor` | Bulk major bumps refused unless `true` |
 
 Update flow:
 
@@ -142,16 +140,16 @@ Both prompts are generated client-side; the monitor never calls an AI API and wr
 
 Zealakit-specific content in `buildPrompt()`:
 
-| Block                    | Zealakit value                                                                                                                                                                 |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Identity                 | Zealakit repository; published root `zealakit` package bundling `dist` + `templates/` + `recipes/`                                                                             |
-| Package / template lists | from `/api/packages` (`publishedPackageList()`, `templateList()`)                                                                                                              |
-| Architecture             | core ecosystem-independent ← `ecosystem-*` ← `apps/cli`; templates/recipes are data                                                                                            |
-| Inventory                | `Kind` column instead of `Ecosystem`; Type includes the recipe overlay                                                                                                         |
-| Upgrade write path       | root/apps/packages/templates `package.json` + recipe buckets in `registry/recipes/<id>.ts`, then `pnpm install`                                                                |
-| Verification             | `pnpm build` → `pnpm typecheck` → `pnpm test` (includes scaffold suites for every template/recipe) → `pnpm check` (Oxlint + Oxfmt); plus a sandbox build per affected template |
-| Investigation            | recipe ↔ template framework majors, overlays and `fileTransforms` still matching template source, tsup bundle / `pnpm test:pack`                                               |
-| Constraints              | no `dist/`, `.sandbox/`, `templates/go/**`, `templates/python/**`; keep recipe versions compatible with templates; respect `minimumReleaseAge`                                 |
+| Block | Zealakit value |
+| --- | --- |
+| Identity | Zealakit repository; published root `zealakit` package bundling `dist` + `templates/` + `recipes/` |
+| Package / template lists | from `/api/packages` (`publishedPackageList()`, `templateList()`) |
+| Architecture | core ecosystem-independent ← `ecosystem-*` ← `apps/cli`; templates/recipes are data |
+| Inventory | `Kind` column instead of `Ecosystem`; Type includes the recipe overlay |
+| Upgrade write path | root/apps/packages/templates `package.json` + recipe buckets in `registry/recipes/<id>.ts`, then `pnpm install` |
+| Verification | `pnpm build` → `pnpm typecheck` → `pnpm test` (includes scaffold suites for every template/recipe) → `pnpm check` (Oxlint + Oxfmt); plus a sandbox build per affected template |
+| Investigation | recipe ↔ template framework majors, overlays and `fileTransforms` still matching template source, tsup bundle / `pnpm test:pack` |
+| Constraints | no `dist/`, `.sandbox/`, `templates/go/**`, `templates/python/**`; keep recipe versions compatible with templates; respect `minimumReleaseAge` |
 
 Find leftover strings from other ports before shipping changes:
 
@@ -184,10 +182,10 @@ grep -n "overlay-core\|Overlay repository\|examples/\|pnpm lint\|css-doctor" mon
 
 ## Current Zealakit defaults
 
-| Setting         | Value                                                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Package manager | pnpm (`packageManager` in root `package.json`)                                                                            |
-| Scope           | root + `apps/cli` + `packages/{core,ecosystem-node,ecosystem-go,ecosystem-python}` + `templates/node/*` + recipe registry |
-| Excluded        | `templates/go/**`, `templates/python/**`, `tests/**`, `scripts/**`, `.sandbox/**`, `dist/**`                              |
-| URL             | http://127.0.0.1:4177 (was 4000 before the sync)                                                                          |
-| Runner          | `tsx monitor/server.ts`                                                                                                   |
+| Setting | Value |
+| --- | --- |
+| Package manager | pnpm (`packageManager` in root `package.json`) |
+| Scope | root + `apps/cli` + `packages/{core,ecosystem-node,ecosystem-go,ecosystem-python}` + `templates/node/*` + recipe registry |
+| Excluded | `templates/go/**`, `templates/python/**`, `tests/**`, `scripts/**`, `.sandbox/**`, `dist/**` |
+| URL | http://127.0.0.1:4177 (was 4000 before the sync) |
+| Runner | `tsx monitor/server.ts` |

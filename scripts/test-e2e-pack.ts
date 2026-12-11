@@ -132,8 +132,8 @@ function verifyTarballContents(tarballPath: string): string[] {
   const errors: string[] = [];
   if (!packed.has("dist/index.js")) errors.push("tarball is missing dist/index.js");
   if (!packed.has("dist/api.js")) errors.push("tarball is missing dist/api.js");
-  for (const readme of ["README.md", "README_VI.md", "README_CN.md"]) {
-    if (!packed.has(readme)) errors.push(`tarball is missing ${readme}`);
+  if (!packed.has("README.md")) {
+    errors.push("tarball is missing README.md");
   }
   if (!packed.has("schema/zealakit.schema.json")) {
     errors.push("tarball is missing schema/zealakit.schema.json");

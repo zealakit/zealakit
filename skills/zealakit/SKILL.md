@@ -1,10 +1,7 @@
 ---
 name: zealakit
 description: >-
-  Scaffold, extend, and verify Node/Go/Python/Rust projects with Zealakit using
-  deterministic dry-run planning, gated execution, and structure compliance
-  checks. Use when creating a project, adding recipes, or fixing zealakit.json
-  / agent-skill / layout drift via MCP or CLI `--json`.
+  Scaffold, extend, and verify Node/Go/Python/Rust projects with Zealakit using deterministic dry-run planning, gated execution, and structure compliance checks. Use when creating a project, adding recipes, or fixing zealakit.json / agent-skill / layout drift via MCP or CLI `--json`.
 ---
 
 # Zealakit Agent Workflow

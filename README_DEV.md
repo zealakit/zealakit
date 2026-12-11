@@ -10,10 +10,7 @@ npx zealakit@beta info --json --scope server
 npx zealakit@beta info --json --template nest
 ```
 
-`info` reads the live registry through the shared metadata layer in
-`packages/core/src/info/` (no duplicated mapping in the CLI). JSON output is one
-versioned envelope (`schemaVersion: 5`), and stdout contains nothing else — no
-ANSI, no prompts. Invalid filters in `--json` mode emit `{ "ok": false, "error": { "code": "usage", "messages": [...] } }` on stdout with empty stderr and exit `2`.
+`info` reads the live registry through the shared metadata layer in `packages/core/src/info/` (no duplicated mapping in the CLI). JSON output is one versioned envelope (`schemaVersion: 5`), and stdout contains nothing else — no ANSI, no prompts. Invalid filters in `--json` mode emit `{ "ok": false, "error": { "code": "usage", "messages": [...] } }` on stdout with empty stderr and exit `2`.
 
 ```jsonc
 {
@@ -41,8 +38,7 @@ Without `--json`, `info` prints a human-readable summary that respects the same 
 
 ## Repository layout
 
-This repo is a pnpm monorepo. The published npm package remains **`zealakit`**
-(root); workspace packages are private and bundled into `dist/`.
+This repo is a pnpm monorepo. The published npm package remains **`zealakit`** (root); workspace packages are private and bundled into `dist/`.
 
 ```text
 apps/cli/                         # CLI entry (create, check, add, doctor, outdated, skill, tools, mcp, recipe, info)
@@ -84,9 +80,7 @@ Metadata ownership is intentional:
 | Compliance diagnostics & safe auto-fixes            | `packages/core/src/project/check.ts` |
 | Human/JSON output, CLI flags, package.json metadata | `apps/cli/src/`                      |
 
-Adding a template or recipe does not require touching `info`: register it in the
-ecosystem package — the query layer, prompts, structural checker, and
-`info --json` pick it up automatically.
+Adding a template or recipe does not require touching `info`: register it in the ecosystem package — the query layer, prompts, structural checker, and `info --json` pick it up automatically.
 
 ## Documentation and packaging
 
@@ -97,16 +91,11 @@ Public documentation lives at the repository root:
 - `README_CN.md` — Chinese.
 - `README_DEV.md` — this maintainer document; never shipped.
 
-The root `package.json` `files` allowlist ships `dist/` (excluding `*.map`),
-`README.md`, `README_VI.md`, `README_CN.md`, `LICENSE`, `templates/`,
-`recipes/`, `schema/`, and `skills/`, and excludes `README_DEV.md`. Do not
-copy docs into `dist/`; `tsup` owns that directory.
+The root `package.json` `files` allowlist ships `dist/` (excluding `*.map`), `README.md`, `README_VI.md`, `README_CN.md`, `LICENSE`, `templates/`, `recipes/`, `schema/`, and `skills/`, and excludes `README_DEV.md`. Do not copy docs into `dist/`; `tsup` owns that directory.
 
 ### Docs system
 
-READMEs and `docs/` follow the `repo-docs` skill
-([.agents/skills/repo-docs/SKILL.md](.agents/skills/repo-docs/SKILL.md)). The
-repository-specific facts live in `.agents/skills/repo-docs/profile.json`.
+READMEs and `docs/` follow the `repo-docs` skill ([.agents/skills/repo-docs/SKILL.md](.agents/skills/repo-docs/SKILL.md)). The repository-specific facts live in `.agents/skills/repo-docs/profile.json`.
 
 - `pnpm docs:check` validates the READMEs (H1, required sections and order, absolute links, translation parity, scripts/env tables).
 - `docs/internal/` holds specs (`BRD.md`, `SPEC.md`) and archived audits; reference pages (`stability.md`, `mcp.md`, `external-recipes.md`, `programmatic-api.md`, `release.md`) live in `docs/`.

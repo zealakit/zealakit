@@ -12,8 +12,6 @@
     "!dist/**/*.map",
     "LICENSE",
     "README.md",
-    "README_VI.md",
-    "README_CN.md",
     "templates",
     "recipes",
     "skills",

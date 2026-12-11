@@ -1,11 +1,7 @@
 ---
 name: system-design
 description: >-
-  Pragmatic system architecture router & quantitative 6-dimension readiness
-  rubric: enforce a Two-Phase Discovery Gate and Scale & Business-Context Gate
-  before scaffolding or upgrading from a Modular Monolith to caching, async
-  queues, or service extraction, with anti-overengineering and
-  anti-hallucination guardrails.
+  Pragmatic system architecture router & quantitative 6-dimension readiness rubric: enforce a Two-Phase Discovery Gate and Scale & Business-Context Gate before scaffolding or upgrading from a Modular Monolith to caching, async queues, or service extraction, with anti-overengineering and anti-hallucination guardrails.
 ---
 
 # System Design — Decision Router
@@ -85,15 +81,15 @@ Render this compact evaluation after `grill-me` finishes and before running `zea
 
 ### System Design Evaluation Rubric
 
-| #   | Dimension                           | Score (1–5) | Key Rationale / Evidence                                 | Risk / Follow-up |
-| --- | ----------------------------------- | :---------: | -------------------------------------------------------- | ---------------- |
-| 1   | Requirement & Domain Fit            |     X/5     | ...                                                      | ...              |
-| 2   | Data & State Modeling               |     X/5     | ...                                                      | ...              |
-| 3   | Scalability & Bottleneck Awareness  |     X/5     | ...                                                      | ...              |
-| 4   | Maintainability & Modularity        |     X/5     | ...                                                      | ...              |
-| 5   | Operational & Deployment Simplicity |     X/5     | ...                                                      | ...              |
-| 6   | Security & Reliability Baseline     |     X/5     | ...                                                      | ...              |
-|     | **Total**                           |  **XX/30**  | **Gate:** `Ready` / `Conditional Pass` / `Blocked (<=2)` |                  |
+| # | Dimension | Score (1–5) | Key Rationale / Evidence | Risk / Follow-up |
+| --- | --- | :-: | --- | --- |
+| 1 | Requirement & Domain Fit | X/5 | ... | ... |
+| 2 | Data & State Modeling | X/5 | ... | ... |
+| 3 | Scalability & Bottleneck Awareness | X/5 | ... | ... |
+| 4 | Maintainability & Modularity | X/5 | ... | ... |
+| 5 | Operational & Deployment Simplicity | X/5 | ... | ... |
+| 6 | Security & Reliability Baseline | X/5 | ... | ... |
+|  | **Total** | **XX/30** | **Gate:** `Ready` / `Conditional Pass` / `Blocked (<=2)` |  |
 ```
 
 ## 4. Anti-Overengineering & Anti-Hallucination Rules

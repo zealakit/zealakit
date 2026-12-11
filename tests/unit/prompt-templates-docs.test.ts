@@ -8,11 +8,22 @@ import { PACKAGE_ROOT } from "@zealakit/core/internal";
 
 const readRoot = (file: string) => fs.readFileSync(path.join(PACKAGE_ROOT, file), "utf-8");
 
-const PROMPT_DOCS = [
-  { readme: "README.md", promptDoc: "docs/prompt-templates/en.md" },
-  { readme: "README_VI.md", promptDoc: "docs/prompt-templates/vi.md" },
-  { readme: "README_CN.md", promptDoc: "docs/prompt-templates/cn.md" },
+const LOCALES = [
+  "en-US",
+  "vi-VN",
+  "zh-CN",
+  "ru-RU",
+  "es-ES",
+  "ja-JP",
+  "lo-LA",
+  "fr-FR",
+  "de-DE",
 ] as const;
+
+const PROMPT_DOCS = LOCALES.map((locale) => ({
+  overview: `docs/overview/overview.${locale}.md`,
+  promptDoc: `docs/prompt-templates/prompt-templates.${locale}.md`,
+}));
 
 const FORBIDDEN_PROMPT_JARGON = [
   "as const",
@@ -35,27 +46,20 @@ const FORBIDDEN_PROMPT_JARGON = [
 ] as const;
 
 describe("localized prompt template guides and two-tier rules", () => {
-  for (const { readme, promptDoc } of PROMPT_DOCS) {
-    it(`${promptDoc} exists, has cross-language & README links, Format + Example sections, and stays jargon-free`, () => {
+  for (const { overview, promptDoc } of PROMPT_DOCS) {
+    it(`${promptDoc} exists, has cross-language & overview links, Format + Example sections, and stays jargon-free`, () => {
       const docText = readRoot(promptDoc);
+      for (const locale of LOCALES) {
+        assert.ok(
+          docText.includes(
+            `https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.${locale}.md`,
+          ),
+          `${promptDoc} must link to ${locale}`,
+        );
+      }
       assert.ok(
-        docText.includes(
-          "https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/en.md",
-        ),
-      );
-      assert.ok(
-        docText.includes(
-          "https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/vi.md",
-        ),
-      );
-      assert.ok(
-        docText.includes(
-          "https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/cn.md",
-        ),
-      );
-      assert.ok(
-        docText.includes(`https://github.com/zealakit/zealakit/blob/main/${readme}`),
-        `${promptDoc} must link back to ${readme}`,
+        docText.includes(`https://github.com/zealakit/zealakit/blob/main/${overview}`),
+        `${promptDoc} must link back to ${overview}`,
       );
       assert.ok(docText.includes("Format"));
       assert.ok(docText.includes("Example"));
@@ -84,10 +88,10 @@ describe("localized prompt template guides and two-tier rules", () => {
         );
       }
 
-      const readmeText = readRoot(readme);
+      const overviewText = readRoot(overview);
       assert.ok(
-        readmeText.includes(`https://github.com/zealakit/zealakit/blob/main/${promptDoc}`),
-        `${readme} must link to ${promptDoc}`,
+        overviewText.includes(`https://github.com/zealakit/zealakit/blob/main/${promptDoc}`),
+        `${overview} must link to ${promptDoc}`,
       );
     });
   }
