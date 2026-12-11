@@ -14,31 +14,31 @@ export default defineRecipe({
   overlayPackages: {
     "vite-react": {
       "@zealakit/pdf-react": "^1.0.0-beta.2",
-      "@zealakit/ui-engine": "1.0.0-beta.2",
+      "@zealakit/ui-engine": "1.0.0-beta.3",
     },
     next: {
       "@zealakit/pdf-react": "^1.0.0-beta.2",
-      "@zealakit/ui-engine": "1.0.0-beta.2",
+      "@zealakit/ui-engine": "1.0.0-beta.3",
     },
     "astro-react-client": {
       "@zealakit/pdf-react": "^1.0.0-beta.2",
-      "@zealakit/ui-engine": "1.0.0-beta.2",
+      "@zealakit/ui-engine": "1.0.0-beta.3",
     },
     "astro-react-hybrid": {
       "@zealakit/pdf-react": "^1.0.0-beta.2",
-      "@zealakit/ui-engine": "1.0.0-beta.2",
+      "@zealakit/ui-engine": "1.0.0-beta.3",
     },
     "vite-vue": {
       "@zealakit/pdf-vue": "^1.0.0-beta.2",
-      "@zealakit/ui-engine": "1.0.0-beta.2",
+      "@zealakit/ui-engine": "1.0.0-beta.3",
     },
     nuxt: {
       "@zealakit/pdf-vue": "^1.0.0-beta.2",
-      "@zealakit/ui-engine": "1.0.0-beta.2",
+      "@zealakit/ui-engine": "1.0.0-beta.3",
     },
     "vite-svelte": {
       "@zealakit/pdf-svelte": "^1.0.0-beta.2",
-      "@zealakit/ui-engine": "1.0.0-beta.2",
+      "@zealakit/ui-engine": "1.0.0-beta.3",
     },
   },
 });

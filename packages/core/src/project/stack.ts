@@ -368,7 +368,7 @@ function writeRootFiles(plan: StackPlan, stageDir: string): void {
     const uiEngineVersion =
       (uiEngineManifest && "packages" in uiEngineManifest
         ? uiEngineManifest.packages?.["@zealakit/ui-engine"]
-        : undefined) ?? "1.0.0-beta.2";
+        : undefined) ?? "1.0.0-beta.3";
     const workspaceLines = [
       "packages:",
       "  - apps/*",

@@ -14,4 +14,4 @@ description: Use @zealakit/chrono and its framework adapter for headless date, t
 
 - **Popup Pickers included:** `@zealakit/chrono-picker-{react,vue,svelte}` is installed alongside `@zealakit/chrono-*` (uses `@zealakit/ui-engine/floating` and `/position` directly, with zero `@zealakit/overlay` dependency) providing `DatePicker`, `DateRangePicker`, `TimePicker`, `TimeRangePicker`, `DateTimePicker`, and `DateTimeRangePicker`.
 - **SSR & i18n:** Pass `timeZone`, `now`, and `locale` explicitly in SSR (`values/` never reads host timezone); supply `messages` for non-English labels.
-- **Upstream peer note:** `@zealakit/chrono@1.0.0-beta.4` declares `@zealakit/ui-engine: "1.0.0-beta.1"` in peerDependencies (adapters use `^1.0.0-beta.1`); keep an eye on peer resolution when combining with `1.0.0-beta.2`.
+- **Upstream peer note:** `@zealakit/chrono@1.0.0-beta.4` declares `@zealakit/ui-engine: "1.0.0-beta.1"` in peerDependencies (adapters use `^1.0.0-beta.1`); keep an eye on peer resolution when combining with `1.0.0-beta.3`.

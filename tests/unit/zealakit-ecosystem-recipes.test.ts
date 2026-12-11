@@ -165,7 +165,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     );
     assert.deepEqual(clientPdfPlan.blockers, []);
     assert.equal(clientPdfPlan.packages.dependencies["@zealakit/pdf-react"], "^1.0.0-beta.2");
-    assert.equal(clientPdfPlan.packages.dependencies["@zealakit/ui-engine"], "1.0.0-beta.2");
+    assert.equal(clientPdfPlan.packages.dependencies["@zealakit/ui-engine"], "1.0.0-beta.3");
 
     // Quill includes core + 7 baseline plugins + adapter + exact @zealakit/ui-engine
     const quillPlan = buildScaffoldPlan(
@@ -179,7 +179,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       quillPlan.packages.dependencies["@zealakit/quill-plugin-clipboard"],
       "^1.0.0-beta.1",
     );
-    assert.equal(quillPlan.packages.dependencies["@zealakit/ui-engine"], "1.0.0-beta.2");
+    assert.equal(quillPlan.packages.dependencies["@zealakit/ui-engine"], "1.0.0-beta.3");
 
     const omniselectSkill = fs.readFileSync(
       path.join(
@@ -228,7 +228,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       devDependencies: Record<string, string>;
       scripts: Record<string, string>;
     };
-    assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0-beta.2");
+    assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0-beta.3");
     assert.equal(pkg.dependencies["@zealakit/chrono-react"], "^1.0.0-beta.4");
     assert.equal(pkg.dependencies["@zealakit/chrono-picker-react"], "^1.0.0-beta.4");
     assert.equal(pkg.devDependencies["@zealakit/css-doctor-vite"], "^1.2.1");
@@ -449,13 +449,13 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     const pnpmWs = fs.readFileSync(path.join(appDir, "pnpm-workspace.yaml"), "utf-8");
     assert.match(pnpmWs, /allowBuilds:/);
     assert.match(pnpmWs, /esbuild: true/);
-    assert.match(pnpmWs, /"@zealakit\/ui-engine": "1\.0\.0-beta\.2"/);
+    assert.match(pnpmWs, /"@zealakit\/ui-engine": "1\.0\.0-beta\.3"/);
 
     const pkg = JSON.parse(fs.readFileSync(path.join(appDir, "package.json"), "utf-8")) as {
       dependencies: Record<string, string>;
       devDependencies: Record<string, string>;
     };
-    assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0-beta.2");
+    assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0-beta.3");
     assert.equal(pkg.dependencies["lucide-react"], "^1.66.0");
     assert.equal(pkg.dependencies.tailwindcss, undefined);
     assert.equal(pkg.dependencies["@tailwindcss/vite"], undefined);
