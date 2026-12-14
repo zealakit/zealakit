@@ -60,6 +60,8 @@ Options:
                              --stack
   --trust-external           Apply external (path or github:) recipes without
                              asking; required with -y or --json
+  --allow-unsafe-recipe      Allow unsafe external recipe files, manifest
+                             transforms, and install lifecycle scripts
   --docker                   Include multi-stage Dockerfile and .dockerignore
                              (plus compose.yaml when backing services exist)
   --json                     Machine-readable output: non-interactive (needs -y,

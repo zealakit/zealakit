@@ -10,8 +10,7 @@ Lean multi-language project scaffolding and architecture guardrails for AI agent
 
 Status: **`v1.0.0-beta.8`** · Node.js 22.12+ · Multi-ecosystem (Node, Go, Python, Rust)
 
-> **Note**
-> Pick a template, add only what you need, and get a standalone repository with dependencies, scripts, and clear agent guardrails — no extra workspace manifests and zero conflict with your existing AI tools.
+> **Note** Pick a template, add only what you need, and get a standalone repository with dependencies, scripts, and clear agent guardrails — no extra workspace manifests and zero conflict with your existing AI tools.
 
 ## Highlights
 

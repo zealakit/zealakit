@@ -138,7 +138,9 @@ export {
   validateGeneratedOutput,
 } from "./scaffold/index.js";
 export type { PostGenerateResult } from "./scaffold/manifest.js";
+export { resolveWindowsLaunchSpec } from "./process/run-process.js";
 export {
+  assertPathSegmentsSafe,
   assertStagingRealPath,
   assertStagingSymlinksSafe,
   getPackageRoot,

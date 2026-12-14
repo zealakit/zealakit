@@ -35,6 +35,8 @@ export type PostGenerateOptions = {
   packageManager: PackageManager;
   /** Install dependencies (npm install, go mod tidy, …). */
   install: boolean;
+  /** Disable package-manager lifecycle scripts during install (default for external recipes). */
+  ignoreScripts?: boolean;
 };
 
 export type PostGenerateResult = {

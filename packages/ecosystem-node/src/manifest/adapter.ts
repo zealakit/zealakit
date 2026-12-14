@@ -124,7 +124,8 @@ export const nodeManifestAdapter: ManifestAdapter = {
     if (!options.install) {
       return { install: "skipped" };
     }
-    const result = await runProcess(pm, ["install"], {
+    const installArgs = options.ignoreScripts ? ["install", "--ignore-scripts"] : ["install"];
+    const result = await runProcess(pm, installArgs, {
       cwd: targetDir,
       timeoutMs: 300_000,
       stdio: "inherit-stderr",

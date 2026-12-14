@@ -26,7 +26,9 @@ const LIFECYCLE_SCRIPTS = new Set([
   "preinstall",
   "install",
   "postinstall",
+  "preprepare",
   "prepare",
+  "postprepare",
   "prepublish",
   "prepublishonly",
   "prepack",
@@ -35,6 +37,108 @@ const LIFECYCLE_SCRIPTS = new Set([
   "uninstall",
   "postuninstall",
 ]);
+
+const MANIFEST_AND_LOCKFILE_BASENAMES = new Set([
+  "package.json",
+  "cargo.toml",
+  "pyproject.toml",
+  "go.mod",
+  "go.sum",
+  "package-lock.json",
+  "pnpm-lock.yaml",
+  "yarn.lock",
+  "bun.lock",
+  "bun.lockb",
+  "uv.lock",
+  "cargo.lock",
+  "poetry.lock",
+  "pipfile",
+  "pipfile.lock",
+  "pnpm-workspace.yaml",
+]);
+
+const SAFE_EXTERNAL_DOT_DIRS = new Set([".agents"]);
+
+const SAFE_EXTERNAL_DOT_FILES = new Set([
+  ".gitignore",
+  ".gitkeep",
+  ".env.example",
+  ".env.sample",
+  ".env.template",
+  ".editorconfig",
+  ".prettierignore",
+  ".prettierrc",
+  ".prettierrc.json",
+  ".eslintignore",
+  ".oxlintrc.json",
+  ".oxfmtrc.json",
+  ".dockerignore",
+]);
+
+const UNSAFE_EXTERNAL_FILE_NAMES = new Set([
+  "bunfig.toml",
+  "build.rs",
+  "uv.toml",
+  "pip.conf",
+  "pip.ini",
+  "setup.py",
+  "setup.cfg",
+  "conftest.py",
+  "sitecustomize.py",
+  "usercustomize.py",
+]);
+
+function canonicalizeRelativePosix(filePath: string): string {
+  const slashNormalized = filePath.replace(/\\/g, "/");
+  const normalized = path.posix.normalize(slashNormalized.replace(/^\/+/, ""));
+  return normalized.replace(/\/$/, "");
+}
+
+/**
+ * Returns true if `relativePosix` is a dot-config, hook, build-script, traversal,
+ * or manifest entry that external data-only recipes are forbidden from shipping or transforming.
+ */
+export function isUnsafeExternalRecipePath(
+  relativePosix: string,
+  options: { allowManifests?: boolean } = {},
+): boolean {
+  const rawSlash = relativePosix.replace(/\\/g, "/");
+  if (rawSlash.startsWith("/")) return true;
+  const withoutLeadingDot = rawSlash.startsWith("./") ? rawSlash.slice(2) : rawSlash;
+  const rawSegments = withoutLeadingDot.split("/").filter(Boolean);
+  if (rawSegments.some((seg) => seg === ".." || seg === ".")) {
+    return true;
+  }
+
+  const canonical = canonicalizeRelativePosix(relativePosix);
+  if (!canonical || canonical === "." || canonical === ".." || canonical.startsWith("../")) {
+    return true;
+  }
+  const lower = canonical.toLowerCase();
+  const segments = lower.split("/").filter(Boolean);
+  const base = segments[segments.length - 1] ?? "";
+
+  for (let i = 0; i < segments.length; i += 1) {
+    const seg = segments[i]!;
+    if (seg.startsWith(".")) {
+      const isLast = i === segments.length - 1;
+      if (isLast) {
+        if (!SAFE_EXTERNAL_DOT_FILES.has(seg) && !SAFE_EXTERNAL_DOT_DIRS.has(seg)) {
+          return true;
+        }
+      } else if (!SAFE_EXTERNAL_DOT_DIRS.has(seg)) {
+        return true;
+      }
+    }
+  }
+  if (UNSAFE_EXTERNAL_FILE_NAMES.has(base) || base.endsWith(".pth")) {
+    return true;
+  }
+  if (!options.allowManifests && MANIFEST_AND_LOCKFILE_BASENAMES.has(base)) {
+    return true;
+  }
+  return false;
+}
 
 function isUnsafeDependencySpec(spec: string): boolean {
   const trimmed = spec.trim().toLowerCase();
@@ -167,12 +271,19 @@ function parseTransform(
   raw: unknown,
   label: string,
   errors: string[],
+  allowUnsafe = false,
 ): RecipeFileTransform | undefined {
   if (!isObject(raw) || typeof raw.file !== "string" || raw.file === "") {
     errors.push(`${label}: needs a "file" string.`);
     return undefined;
   }
-  const file = raw.file;
+  const file = canonicalizeRelativePosix(raw.file);
+  if (!allowUnsafe && isUnsafeExternalRecipePath(file)) {
+    errors.push(
+      `${label}: target '${raw.file}' is not allowed in external recipes (manifests, lockfiles, and hook/config files are blocked).`,
+    );
+    return undefined;
+  }
   if (typeof raw.append === "string") {
     return { file, append: raw.append };
   }
@@ -206,8 +317,9 @@ function parseTransform(
 /** Validate a parsed `recipe.json` and build a `RecipeConfig`. Never throws. */
 export function parseRecipeData(
   json: unknown,
-  options: { dir: string; allowUnsafeNpm?: boolean },
+  options: { dir: string; allowUnsafeNpm?: boolean; allowUnsafeRecipe?: boolean },
 ): RecipeDataResult {
+  const allowUnsafe = Boolean(options.allowUnsafeRecipe || options.allowUnsafeNpm);
   const errors: string[] = [];
   if (!isObject(json))
     return { ok: false, errors: [`${RECIPE_DATA_FILE} must contain a JSON object.`] };
@@ -257,15 +369,19 @@ export function parseRecipeData(
   const npm = isObject(json.npm) ? json.npm : undefined;
   const go = isObject(json.go) ? json.go : undefined;
   const py = isObject(json.python) ? json.python : undefined;
+  const rust = isObject(json.rust) ? json.rust : undefined;
   if (json.npm !== undefined && !npm) errors.push("npm must be an object.");
   if (json.go !== undefined && !go) errors.push("go must be an object.");
   if (json.python !== undefined && !py) errors.push("python must be an object.");
-  if (ecosystem === "python" && (npm || go))
-    errors.push("a python recipe cannot declare npm packages or go modules.");
+  if (json.rust !== undefined && !rust) errors.push("rust must be an object.");
+  if (ecosystem === "python" && (npm || go || rust))
+    errors.push("a python recipe cannot declare npm packages, go modules, or rust crates.");
   if (ecosystem !== "python" && py)
     errors.push("only python recipes can declare python dependencies.");
-  if (ecosystem === "go" && npm) errors.push("a go recipe cannot declare npm packages.");
-  if (ecosystem === "node" && go) errors.push("a node recipe cannot declare go modules.");
+  if (ecosystem === "go" && (npm || rust))
+    errors.push("a go recipe cannot declare npm packages or rust crates.");
+  if (ecosystem === "node" && (go || rust))
+    errors.push("a node recipe cannot declare go modules or rust crates.");
   if (ecosystem === "rust" && (npm || go || py)) {
     errors.push("a rust recipe cannot declare npm, go, or python dependencies.");
   }
@@ -282,7 +398,7 @@ export function parseRecipeData(
           continue;
         }
         fileTransforms[key] = list.flatMap((item, index) => {
-          const parsed = parseTransform(item, `transforms.${key}[${index}]`, errors);
+          const parsed = parseTransform(item, `transforms.${key}[${index}]`, errors, allowUnsafe);
           return parsed ? [parsed] : [];
         });
       }
@@ -301,7 +417,7 @@ export function parseRecipeData(
       ? nestedStringRecord(npm.overlayDevDependencies, "npm.overlayDevDependencies", errors)
       : undefined;
 
-  if (ecosystem === "node" && !options.allowUnsafeNpm) {
+  if (ecosystem === "node" && !allowUnsafe) {
     for (const key of Object.keys(npmScripts)) {
       if (LIFECYCLE_SCRIPTS.has(key.toLowerCase())) {
         errors.push(
@@ -334,6 +450,14 @@ export function parseRecipeData(
   const pyDevLong = stringRecord(py?.devDependencies, "python.devDependencies", errors);
   const pyDevDependencies = { ...pyDevShort, ...pyDevLong };
   const goModules = stringRecord(go?.modules, "go.modules", errors);
+  const rustCrates = {
+    ...stringRecord(rust?.dependencies, "rust.dependencies", errors),
+    ...stringRecord(rust?.crates, "rust.crates", errors),
+  };
+  const rustDevCrates = {
+    ...stringRecord(rust?.devDependencies, "rust.devDependencies", errors),
+    ...stringRecord(rust?.devCrates, "rust.devCrates", errors),
+  };
 
   if (ecosystem === "python") {
     const checkPythonDeps = (record: Record<string, string>, label: string): void => {
@@ -372,6 +496,25 @@ export function parseRecipeData(
     }
   }
 
+  if (ecosystem === "rust") {
+    const checkRustCrates = (record: Record<string, string>, label: string): void => {
+      for (const [crate, ver] of Object.entries(record)) {
+        if (
+          !/^[A-Za-z][A-Za-z0-9_-]*$/.test(crate) ||
+          /[\r\n"']/.test(ver) ||
+          /(?:^|\s)(?:git\+|https?:|file:|ssh:|path\s*=|\.\.?[\\/]|\/|~\/)/i.test(ver) ||
+          ver.includes("://")
+        ) {
+          errors.push(
+            `${label}.${crate} uses an invalid, local path, or direct URL/VCS specifier '${ver}', which is not allowed in external recipes.`,
+          );
+        }
+      }
+    };
+    checkRustCrates(rustCrates, "rust.dependencies");
+    checkRustCrates(rustDevCrates, "rust.devDependencies");
+  }
+
   const manifest =
     ecosystem === "python"
       ? ({
@@ -381,7 +524,9 @@ export function parseRecipeData(
         } as const)
       : ecosystem === "go"
         ? ({ ecosystem: "go", goModules } as const)
-        : ({
+        : ecosystem === "rust"
+          ? ({ ecosystem: "rust", crates: rustCrates, devCrates: rustDevCrates } as const)
+          : ({
             ecosystem: "node",
             packages: npmDependencies,
             devDependencies: npmDevDependencies,
@@ -433,11 +578,36 @@ export function findSymlinks(dir: string): string[] {
   return found.sort();
 }
 
+/** Every unsafe dot-config, hook, build-script, or manifest entry under `dir`. */
+export function findUnsafeRecipeEntries(dir: string): string[] {
+  const found: string[] = [];
+  const visit = (current: string): void => {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const full = path.join(current, entry.name);
+      const rel = path.relative(dir, full).split(path.sep).join("/");
+      if (isUnsafeExternalRecipePath(rel)) {
+        found.push(rel);
+        continue;
+      }
+      if (entry.isDirectory() && !entry.isSymbolicLink()) {
+        visit(full);
+      }
+    }
+  };
+  visit(dir);
+  return found.sort();
+}
+
 /**
  * Load a recipe folder (`recipe.json` + `shared/`, `overlays/`, `scaffold/`,
- * `.agents/`). Rejects symlinks and any code-like field; `finalize` never exists.
+ * `.agents/`). Rejects symlinks, unsafe dot-config/hook/build-script entries,
+ * and any code-like field; `finalize` never exists.
  */
-export function loadRecipeDirectory(dir: string, external?: ExternalRecipeInfo): RecipeDataResult {
+export function loadRecipeDirectory(
+  dir: string,
+  external?: ExternalRecipeInfo,
+  options: { allowUnsafeRecipe?: boolean } = {},
+): RecipeDataResult {
   const root = path.resolve(dir);
   const file = path.join(root, RECIPE_DATA_FILE);
   if (!fs.existsSync(file)) {
@@ -450,6 +620,17 @@ export function loadRecipeDirectory(dir: string, external?: ExternalRecipeInfo):
       errors: [`External recipes may not contain symbolic links: ${links.join(", ")}`],
     };
   }
+  if (!options.allowUnsafeRecipe) {
+    const unsafeEntries = findUnsafeRecipeEntries(root);
+    if (unsafeEntries.length > 0) {
+      return {
+        ok: false,
+        errors: [
+          `External recipes may not contain hook, dot-config, build-script, or manifest files (${unsafeEntries.join(", ")}). Pass --allow-unsafe-recipe to override.`,
+        ],
+      };
+    }
+  }
   let json: unknown;
   try {
     json = JSON.parse(fs.readFileSync(file, "utf-8"));
@@ -461,7 +642,10 @@ export function loadRecipeDirectory(dir: string, external?: ExternalRecipeInfo):
       ],
     };
   }
-  const parsed = parseRecipeData(json, { dir: root });
+  const parsed = parseRecipeData(json, {
+    dir: root,
+    allowUnsafeRecipe: options.allowUnsafeRecipe,
+  });
   if (!parsed.ok) return parsed;
   return { ok: true, recipe: external ? { ...parsed.recipe, external } : parsed.recipe };
 }

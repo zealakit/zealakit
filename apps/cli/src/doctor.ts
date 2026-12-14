@@ -259,6 +259,12 @@ function formatDoctorHuman(report: DoctorReport): string {
     );
     lines.push(field("Interpreter:", report.python.python.message));
   }
+  if (report.rust) {
+    lines.push("");
+    lines.push(pc.bold("Rust (optional)"));
+    lines.push(field("Status:", statusLabel(report.rust.status)));
+    lines.push(field("Toolchain:", report.rust.message));
+  }
   if (report.project?.isZealakitProject) {
     lines.push("");
     lines.push(pc.bold("Project"));
@@ -421,6 +427,7 @@ export async function buildDoctorReport(options: DoctorOptions = {}): Promise<Do
     node,
     go,
     ...(python ? { python } : {}),
+    ...(rust ? { rust } : {}),
     ...(lighthouse ? { lighthouse } : {}),
     ...(project.isZealakitProject ? { project } : {}),
   };

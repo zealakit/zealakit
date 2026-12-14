@@ -71,6 +71,53 @@ function isRelativeEscape(rel: string): boolean {
   return rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel);
 }
 
+function assertDeepestAncestorInsideRealRoot(
+  realRoot: string,
+  logicalRoot: string,
+  targetPath: string,
+  relativeLabel: string,
+): void {
+  let current = path.resolve(targetPath);
+  for (let hops = 0; hops < 40; hops += 1) {
+    let probe = current;
+    let stat: fs.Stats | undefined;
+    while (true) {
+      try {
+        stat = fs.lstatSync(probe);
+        break;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          throw error;
+        }
+        const parent = path.dirname(probe);
+        if (parent === probe) break;
+        probe = parent;
+      }
+    }
+    if (!stat) return;
+    if (stat.isSymbolicLink()) {
+      const rawTarget = fs.readlinkSync(probe);
+      const realParent = fs.realpathSync(path.dirname(probe));
+      const nextTarget = path.isAbsolute(rawTarget)
+        ? rawTarget
+        : path.resolve(realParent, rawTarget);
+      const insideLogicalRoot =
+        path.isAbsolute(rawTarget) && !isRelativeEscape(path.relative(logicalRoot, nextTarget));
+      if (isRelativeEscape(path.relative(realRoot, nextTarget)) && !insideLogicalRoot) {
+        throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
+      }
+      current = nextTarget;
+      continue;
+    }
+    const realAncestor = fs.realpathSync(probe);
+    if (isRelativeEscape(path.relative(realRoot, realAncestor))) {
+      throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
+    }
+    return;
+  }
+  throw new ToolError(`'${relativeLabel}' contains a symbolic link loop.`);
+}
+
 /** Resolve `relative` inside `root`; reject anything that escapes (including via symlinks). */
 export function resolveInsideRoot(root: string, relative: string): string {
   if (path.isAbsolute(relative)) throw new ToolError("Paths must be relative to the MCP root.");
@@ -127,7 +174,10 @@ export function resolveInsideRoot(root: string, relative: string): string {
           try {
             nextStat = fs.lstatSync(resolvedLink);
           } catch (error) {
-            if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+            if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+              assertDeepestAncestorInsideRealRoot(realRoot, root, resolvedLink, relative);
+              break;
+            }
             throw error;
           }
           if (nextStat.isSymbolicLink()) {
@@ -158,7 +208,21 @@ export function createMcpServer(options: McpServerOptions) {
     recipeIds: asStringList(args.recipeIds, "recipeIds"),
   });
 
-  const stackInputFrom = (args: Json): StackCreateInput => {
+  const resolveTargetInsideBase = (baseDir: string, relative: string): string => {
+    if (path.isAbsolute(relative)) {
+      throw new ToolError("Paths must be relative to the target directory.");
+    }
+    const target = path.resolve(baseDir, relative);
+    if (isRelativeEscape(path.relative(baseDir, target))) {
+      throw new ToolError(`'${relative}' is outside the allowed root.`);
+    }
+    if (fs.existsSync(baseDir)) {
+      resolveInsideRoot(baseDir, relative);
+    }
+    return resolveInsideRoot(root, path.relative(root, target));
+  };
+
+  const stackInputFrom = (args: Json, baseDir: string): StackCreateInput => {
     const projectName = asString(args.projectName, "projectName");
     const mode =
       args.mode === undefined
@@ -183,10 +247,15 @@ export function createMcpServer(options: McpServerOptions) {
       };
     });
     if (mode === "monorepo") {
-      resolveInsideRoot(root, projectName);
+      resolveTargetInsideBase(baseDir, projectName);
+      for (const member of members) {
+        resolveTargetInsideBase(baseDir, member.name);
+        resolveTargetInsideBase(baseDir, path.join(projectName, member.name));
+      }
     } else {
       for (const member of members) {
-        resolveInsideRoot(root, `${projectName}-${member.name}`);
+        resolveTargetInsideBase(baseDir, member.name);
+        resolveTargetInsideBase(baseDir, `${projectName}-${member.name}`);
       }
     }
     return { projectName, mode, members, turbo: args.turbo === true };
@@ -261,7 +330,7 @@ export function createMcpServer(options: McpServerOptions) {
           typeof args.targetDir === "string" ? args.targetDir : ".",
         );
         const config = configFrom(args);
-        resolveInsideRoot(baseDir, config.projectName);
+        resolveTargetInsideBase(baseDir, config.projectName);
         return zealakit.scaffold.plan(config, {
           cwd: baseDir,
           inPlace: args.inPlace === true,
@@ -303,7 +372,7 @@ export function createMcpServer(options: McpServerOptions) {
           typeof args.targetDir === "string" ? args.targetDir : ".",
         );
         const config = configFrom(args);
-        resolveInsideRoot(baseDir, config.projectName);
+        resolveTargetInsideBase(baseDir, config.projectName);
         const result = await zealakit.scaffold.create(config, {
           cwd: baseDir,
           inPlace: args.inPlace === true,
@@ -351,7 +420,7 @@ export function createMcpServer(options: McpServerOptions) {
           root,
           typeof args.targetDir === "string" ? args.targetDir : ".",
         );
-        const input = stackInputFrom(args);
+        const input = stackInputFrom(args, baseDir);
         const plan = zealakit.scaffold.planStack(input, {
           cwd: baseDir,
           inPlace: args.inPlace === true,
@@ -422,7 +491,7 @@ export function createMcpServer(options: McpServerOptions) {
           root,
           typeof args.targetDir === "string" ? args.targetDir : ".",
         );
-        const input = stackInputFrom(args);
+        const input = stackInputFrom(args, baseDir);
         const result = await zealakit.scaffold.createStack(input, {
           cwd: baseDir,
           inPlace: args.inPlace === true,
@@ -599,7 +668,7 @@ export function createMcpServer(options: McpServerOptions) {
           offline: { type: "boolean" },
         },
       },
-      writes: false,
+      writes: true,
       handler: (args) => {
         const ttlDays = typeof args.ttlDays === "number" ? args.ttlDays : undefined;
         if (ttlDays !== undefined && (!Number.isInteger(ttlDays) || ttlDays < 1 || ttlDays > 365)) {
@@ -859,13 +928,37 @@ export async function serveMcp(
   let buffer = "";
   let bufferBytes = 0;
   let droppingOversized = false;
+  let pendingRequests = 0;
+  let inputPaused = false;
+  const HIGH_WATERMARK = 64;
+  const LOW_WATERMARK = 32;
   let queue: Promise<void> = Promise.resolve();
 
   const runQueued = (task: () => Promise<void> | void): void => {
+    pendingRequests += 1;
+    if (
+      !inputPaused &&
+      pendingRequests >= HIGH_WATERMARK &&
+      typeof options.input.pause === "function"
+    ) {
+      inputPaused = true;
+      options.input.pause();
+    }
     queue = queue
       .catch(() => {})
       .then(task)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        pendingRequests = Math.max(0, pendingRequests - 1);
+        if (
+          inputPaused &&
+          pendingRequests <= LOW_WATERMARK &&
+          typeof options.input.resume === "function"
+        ) {
+          inputPaused = false;
+          options.input.resume();
+        }
+      });
   };
 
   const writeResponse = (payload: Json): void => {

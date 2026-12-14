@@ -137,6 +137,59 @@ export function assertStagingRealPath(stagingRoot: string, absolutePath: string)
 const MAX_SYMLINK_HOPS = 40;
 
 /**
+ * Walk upward from `targetPath` to the deepest existing path (resolving any
+ * dangling symlinks along the way) and verify it stays inside `realRoot`.
+ */
+export function assertDeepestExistingAncestorInsideRoot(
+  realRoot: string,
+  logicalRoot: string,
+  targetPath: string,
+  label: string,
+): void {
+  let current = path.resolve(targetPath);
+  for (let hops = 0; hops < MAX_SYMLINK_HOPS; hops += 1) {
+    let probe = current;
+    let stat: fs.Stats | undefined;
+    while (true) {
+      try {
+        stat = fs.lstatSync(probe);
+        break;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          throw error;
+        }
+        const parent = path.dirname(probe);
+        if (parent === probe) break;
+        probe = parent;
+      }
+    }
+    if (!stat) return;
+    if (stat.isSymbolicLink()) {
+      const rawTarget = fs.readlinkSync(probe);
+      const realParent = fs.realpathSync(path.dirname(probe));
+      const nextTarget = path.isAbsolute(rawTarget)
+        ? rawTarget
+        : path.resolve(realParent, rawTarget);
+      const insideLogicalRoot =
+        path.isAbsolute(rawTarget) && isPathInsideRoot(logicalRoot, nextTarget);
+      if (!isPathInsideRoot(realRoot, nextTarget) && !insideLogicalRoot) {
+        throw new Error(
+          `Refusing to write through symbolic link '${label}' pointing outside '${realRoot}'.`,
+        );
+      }
+      current = nextTarget;
+      continue;
+    }
+    const realAncestor = fs.realpathSync(probe);
+    if (!isPathInsideRoot(realRoot, realAncestor)) {
+      throw new Error(`Refusing to resolve '${label}' outside '${realRoot}'.`);
+    }
+    return;
+  }
+  throw new Error(`Symbolic link loop detected while resolving '${label}'.`);
+}
+
+/**
  * Walk every existing path segment from `rootDir` down to `targetPath` and
  * follow chained symlinks (including dangling targets) to ensure nothing
  * escapes `rootDir`.
@@ -196,7 +249,10 @@ export function assertPathSegmentsSafe(
         try {
           nextStat = fs.lstatSync(nextPath);
         } catch (error) {
-          if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+          if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+            assertDeepestExistingAncestorInsideRoot(realRoot, resolvedRoot, nextPath, label);
+            break;
+          }
           throw error;
         }
         if (nextStat.isSymbolicLink()) {
@@ -219,7 +275,10 @@ export function assertPathSegmentsSafe(
  * (including dangling relative links) are allowed; absolute links inside are
  * accepted after resolution.
  */
-export function assertStagingSymlinksSafe(stagingRoot: string): void {
+export function assertStagingSymlinksSafe(
+  stagingRoot: string,
+  options: { skipDirs?: ReadonlySet<string> } = {},
+): void {
   const root = path.resolve(stagingRoot);
   const realRoot = fs.realpathSync(root);
 
@@ -239,6 +298,7 @@ export function assertStagingSymlinksSafe(stagingRoot: string): void {
             `Symbolic link '${fullPath}' points outside the staging directory '${root}'.`,
           );
         }
+        assertDeepestExistingAncestorInsideRoot(realRoot, root, resolvedTarget, fullPath);
         if (fs.existsSync(fullPath)) {
           const realTarget = fs.realpathSync(fullPath);
           if (!isPathInsideRoot(realRoot, realTarget)) {
@@ -250,6 +310,7 @@ export function assertStagingSymlinksSafe(stagingRoot: string): void {
         continue;
       }
       if (entry.isDirectory()) {
+        if (options.skipDirs?.has(entry.name)) continue;
         visit(fullPath);
       }
     }

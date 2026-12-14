@@ -452,7 +452,11 @@ async function main(): Promise<void> {
     step("Docs check", "pnpm", ["docs:check"]);
     step("Typecheck", "pnpm", ["typecheck"]);
     step("Build", "pnpm", ["build"]);
-    step("Unit tests", "pnpm", ["test:unit"]);
+    step("Tests", "pnpm", ["test"]);
+    step("Pack smoke tests", "pnpm", ["test:pack"]);
+    step("External consumer integration", "pnpm", ["test:integration"]);
+    step("Generated Go validation", "pnpm", ["test:go"]);
+    step("Generated Python validation", "pnpm", ["test:python"]);
   } else {
     step("Build", "pnpm", ["build"]);
   }

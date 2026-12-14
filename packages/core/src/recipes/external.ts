@@ -112,6 +112,8 @@ export type FetchLike = (
 
 export type ResolveExternalOptions = {
   cwd: string;
+  /** Allow unsafe external recipe entries/transforms/scripts (CLI `--allow-unsafe-recipe` only). */
+  allowUnsafeRecipe?: boolean;
   /** Where downloaded GitHub tarballs are cached (under the zealakit config dir). */
   cacheDir: string;
   fetch?: FetchLike;
@@ -155,9 +157,12 @@ export function unsafeArchiveEntries(names: string, verbose: string): string[] {
   }
   for (const line of verbose.split("\n").filter(Boolean)) {
     const kind = line[0];
-    if (kind === "l" || kind === "h") bad.push(`${line.trim()} (link)`);
-    else if (kind === "p" || kind === "b" || kind === "c" || kind === "s") {
+    if (kind === "l" || kind === "h") {
+      bad.push(`${line.trim()} (link)`);
+    } else if (kind === "p" || kind === "b" || kind === "c" || kind === "s") {
       bad.push(`${line.trim()} (special)`);
+    } else if (kind !== "-" && kind !== "d") {
+      bad.push(`${line.trim()} (unsupported entry type '${kind ?? ""}')`);
     }
   }
   return bad;
@@ -181,12 +186,8 @@ export function checkArchiveBudget(
     const match =
       line.match(/^\S+\s+\S+\/\S+\s+(\d+)\s+/) ?? line.match(/^\S+\s+\d+\s+\S+\s+\S+\s+(\d+)\s+/);
     if (!match) {
-      // Links (`l`/`h`) or special entries may format differently and are rejected by unsafeArchiveEntries.
-      // Fail closed for unparseable regular/directory lines rather than counting 0 bytes.
-      if (line[0] === "-" || line[0] === "d") {
-        return `Could not verify archive entry size in listing: ${line.trim()}`;
-      }
-      continue;
+      // Fail closed for any unparseable listing line so every entry is accounted for.
+      return `Could not verify archive entry size in listing: ${line.trim()}`;
     }
     totalBytes += Number(match[1]);
     if (totalBytes > maxExtractedBytes) {
@@ -315,7 +316,11 @@ async function downloadAndExtract(
     const archive = path.join(work, "recipe.tar.gz");
     fs.writeFileSync(archive, payload.buffer);
 
-    const tarOptions = { encoding: "utf-8" as const, maxBuffer: 64 * 1024 * 1024 };
+    const tarOptions = {
+      encoding: "utf-8" as const,
+      maxBuffer: 64 * 1024 * 1024,
+      timeout: limits.timeoutMs,
+    };
     let names: string;
     let verbose: string;
     try {
@@ -343,15 +348,19 @@ async function downloadAndExtract(
     const extracted = path.join(work, "extracted");
     fs.mkdirSync(extracted);
     try {
-      execFileSync("tar", [
-        "-xzf",
-        archive,
-        "-C",
-        extracted,
-        "--strip-components=1",
-        "--no-same-owner",
-        "--no-same-permissions",
-      ]);
+      execFileSync(
+        "tar",
+        [
+          "-xzf",
+          archive,
+          "-C",
+          extracted,
+          "--strip-components=1",
+          "--no-same-owner",
+          "--no-same-permissions",
+        ],
+        { timeout: limits.timeoutMs },
+      );
     } catch (error) {
       return [
         `Could not extract archive for ${owner}/${repo}@${sha}: ${error instanceof Error ? error.message : String(error)}`,
@@ -386,7 +395,11 @@ export async function resolveExternalRecipe(
   const { source } = parsed;
 
   if (source.kind === "path") {
-    const loaded = loadRecipeDirectory(source.dir, { source: source.dir });
+    const loaded = loadRecipeDirectory(
+      source.dir,
+      { source: source.dir },
+      { allowUnsafeRecipe: options.allowUnsafeRecipe },
+    );
     return loaded.ok ? { ok: true, recipe: loaded.recipe } : { ok: false, errors: loaded.errors };
   }
 
@@ -472,6 +485,10 @@ export async function resolveExternalRecipe(
   if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
     return { ok: false, errors: ["The recipe path escapes the repository."] };
   }
-  const loaded = loadRecipeDirectory(dir, { source: spec, ref: source.ref, sha });
+  const loaded = loadRecipeDirectory(
+    dir,
+    { source: spec, ref: source.ref, sha },
+    { allowUnsafeRecipe: options.allowUnsafeRecipe },
+  );
   return loaded.ok ? { ok: true, recipe: loaded.recipe } : { ok: false, errors: loaded.errors };
 }

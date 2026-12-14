@@ -9,6 +9,7 @@ import {
   ExitCode,
   executeStackPlan,
   getManifestAdapterForConfig,
+  getRecipe,
   isStackMode,
   type PackageManager,
   parseStackSpec,
@@ -314,9 +315,13 @@ export async function runStackCreate(
       const adapter = getManifestAdapterForConfig(member.plan.config);
       if (adapter.postGenerate) {
         try {
+          const hasExternal = member.plan.config.recipeIds.some(
+            (id) => getRecipe(id)?.external !== undefined,
+          );
           const res = await adapter.postGenerate(member.targetDir, member.plan.config, {
             packageManager,
             install: true,
+            ignoreScripts: hasExternal && options.allowUnsafeRecipe !== true,
           });
           memberInstall = res.install;
           if (res.install === "failed") {

@@ -41,6 +41,7 @@ export type AddOptions = {
   pm?: string;
   json?: boolean;
   trustExternal?: boolean;
+  allowUnsafeRecipe?: boolean;
   /** Stack member to add to (workspace projects). */
   app?: string;
 };
@@ -217,11 +218,15 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
   }
 
   // Recipes the project was generated with from outside the kit must be known to plan.
-  const restored = await loadProjectExternals(dir, { allowNetwork });
+  const restored = await loadProjectExternals(dir, {
+    allowNetwork,
+    allowUnsafeRecipe: options.allowUnsafeRecipe === true,
+  });
   if (restored.errors.length > 0) fail(ExitCode.VALIDATION, restored.errors);
 
   const loaded = await loadExternalSpecs(split.external, dir, {
     allowNetwork,
+    allowUnsafeRecipe: options.allowUnsafeRecipe === true,
     reservedIds: new Set(restored.recipes.map((recipe) => recipe.id)),
   });
   if (loaded.errors.length > 0) fail(ExitCode.VALIDATION, loaded.errors);
@@ -310,7 +315,13 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
       : false);
   if (wantsInstall && adapter.postGenerate) {
     try {
-      const post = await adapter.postGenerate(dir, plan.config, { packageManager, install: true });
+      const post = await adapter.postGenerate(dir, plan.config, {
+        packageManager,
+        install: true,
+        ignoreScripts:
+          (loaded.recipes.length > 0 || restored.recipes.length > 0) &&
+          options.allowUnsafeRecipe !== true,
+      });
       installState = post.install;
       if (post.install === "failed") {
         installWarning = `Install failed: ${post.message ?? "unknown error"}`;
@@ -376,6 +387,10 @@ export function registerAddCommand(program: Command): void {
     )
     .option("--app <name>", "Stack member to add to (workspace projects)")
     .option("--trust-external", "Apply external (path or github:) recipes without asking")
+    .option(
+      "--allow-unsafe-recipe",
+      "Allow unsafe external recipe files, manifest transforms, and install lifecycle scripts",
+    )
     .option("--json", "Machine-readable output (needs -y or --dry-run)")
     .action(async (recipes: string[], options: AddOptions) => {
       await runAdd(recipes, options);

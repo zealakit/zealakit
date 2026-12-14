@@ -328,7 +328,10 @@ async function runCreate(
       trustedByNetworkPrompt = true;
     }
 
-    const loaded = await loadExternalSpecs(split.external, process.cwd(), { allowNetwork });
+    const loaded = await loadExternalSpecs(split.external, process.cwd(), {
+      allowNetwork,
+      allowUnsafeRecipe: options.allowUnsafeRecipe === true,
+    });
     if (loaded.errors.length > 0) {
       if (!options.json) printValidationErrors(loaded.errors);
       return failed(ExitCode.VALIDATION, loaded.errors);
@@ -401,6 +404,7 @@ async function runCreate(
       installResult = await adapter.postGenerate(targetDir, plan.config, {
         packageManager,
         install,
+        ignoreScripts: externals.length > 0 && options.allowUnsafeRecipe !== true,
       });
     } catch (error) {
       installResult = {
@@ -588,6 +592,10 @@ export function attachCreateOptions(command: Command): Command {
     .option(
       "--trust-external",
       "Apply external (path or github:) recipes without asking; required with -y or --json",
+    )
+    .option(
+      "--allow-unsafe-recipe",
+      "Allow unsafe external recipe files, manifest transforms, and install lifecycle scripts",
     )
     .option(
       "--docker",
