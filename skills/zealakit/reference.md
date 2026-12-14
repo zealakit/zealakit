@@ -31,9 +31,9 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 | Complex / multi-module Node/TS BE (RBAC, workflows, scale) | Dedicated FE + structured modular BE (`nest` / NestJS) | `--stack` (`monorepo` / `polyrepo`) or standalone `nest` with clean module boundaries |
 | High-concurrency networking, gateways, or infra (Go) | Dedicated FE + Go BE (`gin-api`, `stdlib-api`, `stdlib-worker`) | `--stack --mode polyrepo` (`contracts/` + `postgres`/`mysql`/`sqlc`/`goose`) |
 | AI/ML pipelines, RAG, agents, or analytics (Python) | Python (`fastapi-api`, `python-worker`, `py-analytics`, `py-ai-*`, `py-ml-inference`) | `single` or `--mode polyrepo` (`sqlalchemy` + `alembic`) |
-| CPU-bound workloads, systems, or native desktop (Rust) | Rust (`rust-service`, `rust-cli-worker`, `rust-file-io`, `rust-wasm-core`, `rust-desktop`) | `single` or `--mode polyrepo` (`tauri-shell` for existing web apps) |
+| CPU-bound workloads, systems, or native desktop (Rust) | Rust (`rust-axum-api` [Axum default], `rust-actix-api` [Actix Web], `rust-cli-worker`, `rust-file-io`, `rust-wasm-core`, `rust-tauri-desktop`) | `single` or `--mode polyrepo` (`tauri-shell` for existing web apps) |
 
-- **Backend HTTP Lifecycle Contract (`nest`, `hono`, `gin-api`, `fastapi-api`):** All backend API templates ship populated HTTP lifecycle primitives (no empty `.gitkeep` stubs in HTTP middleware/filters/pipes): unified `{ success: true, data, meta? }` and `{ success: false, statusCode, code, message, details, timestamp, path }` envelopes, strict input validation, auth/role guards, request ID/logging, and production-safe error handling.
+- **Backend HTTP Lifecycle Contract (`nest`, `hono`, `gin-api`, `stdlib-api`, `fastapi-api`, `rust-axum-api`, `rust-actix-api`):** All backend API templates ship populated HTTP lifecycle primitives (no empty `.gitkeep` stubs in HTTP middleware/filters/pipes): unified `{ success: true, data, meta? }` and `{ success: false, statusCode, code, message, details, timestamp, path }` envelopes, strict input validation, auth/role guards, request ID/logging, and production-safe error handling.
 
 ## MCP Server (`zealakit mcp`)
 

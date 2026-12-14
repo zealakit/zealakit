@@ -28,9 +28,10 @@ Vollständiger Katalog der mitgelieferten Templates, Recipes, Stacks und Beispie
 | `py-ml-inference` | Server | Python tabular / batch inference (uv) | `uv run python -m app.main` |
 | `rust-file-io` | Infra | Rust bounded-memory file/stream I/O | `cargo test` |
 | `rust-cli-worker` | Infra | Rust CLI & local worker | `cargo run` |
-| `rust-service` | Server | Rust HTTP / realtime service | `cargo run` |
+| `rust-axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
+| `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
 | `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
-| `rust-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
 
 ---
 

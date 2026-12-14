@@ -43,9 +43,10 @@ const TEMPLATE_DIRS = [
   "templates/python/py-ml-inference",
   "templates/rust/rust-file-io",
   "templates/rust/rust-cli-worker",
-  "templates/rust/rust-service",
+  "templates/rust/rust-axum-api",
+  "templates/rust/rust-actix-api",
   "templates/rust/rust-wasm-core",
-  "templates/rust/rust-desktop",
+  "templates/rust/rust-tauri-desktop",
 ] as const;
 
 const BACKEND_AND_HYBRID_TEMPLATE_DIRS = TEMPLATE_DIRS.filter(

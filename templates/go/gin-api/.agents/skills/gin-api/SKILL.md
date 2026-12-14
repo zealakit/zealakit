@@ -35,7 +35,7 @@ Before writing code, inspect:
 
 1. **Keep Gin at the HTTP edge:** Confine Gin types, request binding, and middleware to `internal/presentation/http/`.
 2. **Grow cleanly into DDD layers:** When real business logic appears, add `internal/domain/<feature>/` (entities, errors, narrow consumer-defined ports) and `internal/application/<feature>/` (use-cases) inside the existing `internal/` tree—never pass Gin contexts inward and never duplicate `presentation/` or `infrastructure/`.
-3. **Thin handlers:** Bind/validate input → invoke application/domain logic → serialize response or map domain errors via `internal/presentation/http/response`.
+3. **Thin handlers & explicit lifecycle order:** Follow `RequestID -> Recovery -> Logging -> Auth / RequireRoles -> BindStrictJSON / ParseIDParam -> Handler -> ErrorHandler -> response.OK / Paginated`. Bind/validate input at the edge, invoke application/domain logic, and translate domain errors centrally via `internal/presentation/http/middleware/error_handler.go` + `response`.
 4. **Explicit middleware & lifecycle:** Use the project's custom recovery/logging middleware (avoid framework default engines that duplicate middleware) and honor server timeouts + graceful shutdown on termination signals.
 5. **Minimal dependencies & stdlib-first tests:** Justify any new Go module before adding it; write fast HTTP tests against the router using Go's `testing` + `net/http/httptest` packages.
 

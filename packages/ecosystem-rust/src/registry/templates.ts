@@ -25,14 +25,25 @@ export const templateList: TemplateConfig[] = [
     devCommand: "cargo run",
   },
   {
-    id: "rust-service",
-    name: "Rust Service",
-    label: "Rust Backend / Realtime Service",
+    id: "rust-axum-api",
+    name: "Rust Axum API",
+    label: "Rust Backend / REST & Realtime API (Axum)",
     scope: "server",
     ecosystem: "rust",
     description:
-      "Lean single-crate HTTP/realtime service with routes -> services -> repositories/clients separation",
-    path: "rust/rust-service",
+      "Default Rust HTTP/realtime API on Axum + Tower with layered boundaries, strict validation, auth/role guards, request tracing, and unified JSON envelopes",
+    path: "rust/rust-axum-api",
+    devCommand: "cargo run",
+  },
+  {
+    id: "rust-actix-api",
+    name: "Rust Actix API",
+    label: "Rust High-Throughput API (Actix Web)",
+    scope: "server",
+    ecosystem: "rust",
+    description:
+      "High-throughput Rust HTTP API on Actix Web with layered boundaries, strict extractors, auth/role guards, request tracing, and unified JSON envelopes",
+    path: "rust/rust-actix-api",
     devCommand: "cargo run",
   },
   {
@@ -46,14 +57,14 @@ export const templateList: TemplateConfig[] = [
     devCommand: "cargo test",
   },
   {
-    id: "rust-desktop",
+    id: "rust-tauri-desktop",
     name: "Rust Desktop (Tauri v2)",
     label: "Rust Desktop (Tauri v2 + React/Vite)",
     scope: "client",
     ecosystem: "rust",
     description:
       "Lean Tauri v2 desktop app with pure Rust core, thin IPC commands, OS trait adapters, and desktop-bridge",
-    path: "rust/rust-desktop",
+    path: "rust/rust-tauri-desktop",
     devCommand: "cargo test --manifest-path src-tauri/Cargo.toml",
   },
 ];

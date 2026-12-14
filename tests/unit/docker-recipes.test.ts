@@ -101,13 +101,13 @@ describe("docker-python", () => {
 });
 
 describe("docker-rust & cross-ecosystem add", () => {
-  it("generates multi-stage Cargo release Dockerfile for rust-service, rust-cli-worker, and rust-desktop", async () => {
-    const svcDir = await generate("rust-service", ["docker-rust"]);
+  it("generates multi-stage Cargo release Dockerfile for rust-axum-api, rust-cli-worker, and rust-tauri-desktop", async () => {
+    const svcDir = await generate("rust-axum-api", ["docker-rust"]);
     assert.match(read(svcDir, "Dockerfile"), /cargo build --release/);
     assert.match(read(svcDir, "Dockerfile"), /USER nonroot/);
     assert.equal(fs.existsSync(path.join(svcDir, "compose.yaml")), false);
 
-    const desktopDir = await generate("rust-desktop", ["docker-rust"]);
+    const desktopDir = await generate("rust-tauri-desktop", ["docker-rust"]);
     assert.match(read(desktopDir, "Dockerfile"), /src-tauri\/Cargo\.toml/);
   });
 
@@ -126,7 +126,7 @@ describe("docker-rust & cross-ecosystem add", () => {
     assert.deepEqual(goPlan.added, ["docker-go"]);
     assert.equal(goPlan.blockers.length, 0);
 
-    const rustDir = await generate("rust-service", []);
+    const rustDir = await generate("rust-axum-api", []);
     const rustPlan = planAddRecipes(rustDir, ["docker"]);
     assert.deepEqual(rustPlan.added, ["docker-rust"]);
     assert.equal(rustPlan.blockers.length, 0);
@@ -151,7 +151,7 @@ describe("docker-rust & cross-ecosystem add", () => {
       ["hono", "docker"],
       ["stdlib-api", "docker-go"],
       ["py-ai-rag", "docker-python"],
-      ["rust-service", "docker-rust"],
+      ["rust-axum-api", "docker-rust"],
     ] as const) {
       const res = runCreate(`cli-docker-${template}`, template);
       assert.equal(res.status, 0, res.stderr || res.stdout);

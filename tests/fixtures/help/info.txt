@@ -15,8 +15,9 @@ Options:
                                 fastapi-api, python-worker, py-analytics,
                                 py-ai-rag, py-ai-agent, py-ml-inference,
                                 stdlib-api, gin-api, stdlib-worker,
-                                rust-file-io, rust-cli-worker, rust-service,
-                                rust-wasm-core, rust-desktop
+                                rust-file-io, rust-cli-worker, rust-axum-api,
+                                rust-actix-api, rust-wasm-core,
+                                rust-tauri-desktop
   --recipe <recipeId>           Filter by recipe id: oxc, biome, eslint,
                                 zustand, pinia, nanostores,
                                 client-shared-pieces, lodash, hookform-zod,

@@ -78,7 +78,7 @@ Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm vi�
 
 ### Format
 
-> Dùng zealakit để tạo một dịch vụ backend API độc lập (và worker nền nếu cần) bằng <Hono/Go cho dịch vụ gọn nhẹ hiệu năng cao, hoặc NestJS cho hệ thống nhiều module, phân quyền phức tạp và quy mô doanh nghiệp> cho <nghiệp vụ, endpoints, webhooks, hàng đợi hoặc job định kỳ> với ranh giới trách nhiệm rõ ràng và cấu hình/database local sẵn sàng ngay. Tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy kiểm tra tĩnh, build, unit test và gửi tôi câu lệnh để tự chạy và kiểm tra health check.
+> Dùng zealakit để tạo một dịch vụ backend API độc lập (và worker nền nếu cần) bằng <Hono/Go cho dịch vụ gọn nhẹ hiệu năng cao, NestJS cho hệ thống nhiều module, phân quyền phức tạp và quy mô doanh nghiệp, hoặc Rust Axum (mặc định) / Actix Web cho dịch vụ hệ thống hiệu năng cao> cho <nghiệp vụ, endpoints, webhooks, hàng đợi hoặc job định kỳ> với ranh giới trách nhiệm rõ ràng và cấu hình/database local sẵn sàng ngay. Tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy kiểm tra tĩnh, build, unit test và gửi tôi câu lệnh để tự chạy và kiểm tra health check.
 
 ### Example
 

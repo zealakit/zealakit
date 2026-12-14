@@ -664,10 +664,10 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     );
   });
 
-  it("aligns rust-desktop TS UI with vite-react kebab-case layout (no App.tsx) and flags App.tsx in zealakit check", async () => {
+  it("aligns rust-tauri-desktop TS UI with vite-react kebab-case layout (no App.tsx) and flags App.tsx in zealakit check", async () => {
     const desktopDir = await executeScaffoldPlan(
       buildScaffoldPlan(
-        { projectName: "desktop-kebab", templateId: "rust-desktop", recipeIds: [] },
+        { projectName: "desktop-kebab", templateId: "rust-tauri-desktop", recipeIds: [] },
         tmp(),
       ),
     );

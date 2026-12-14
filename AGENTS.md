@@ -25,7 +25,7 @@ This repo builds and maintains **zealakit** — lean multi-language project scaf
 | Node ecosystem | `packages/ecosystem-node/` |
 | Go ecosystem | `packages/ecosystem-go/` |
 | Python ecosystem | `packages/ecosystem-python/` |
-| Rust ecosystem | `packages/ecosystem-rust/` (`rust-file-io`, `rust-cli-worker`, `rust-service`, `rust-wasm-core`, `rust-desktop` + `tauri-shell` recipe on Node web apps) |
+| Rust ecosystem | `packages/ecosystem-rust/` (`rust-file-io`, `rust-cli-worker`, `rust-axum-api`, `rust-actix-api`, `rust-wasm-core`, `rust-tauri-desktop` + `tauri-shell` recipe on Node web apps) |
 | Templates | `templates/node/` + `templates/go/` + `templates/python/` + `templates/rust/` |
 | Recipes | `recipes/node/` + `recipes/go/` (9 recipes incl. `goose`, `sqlc`, `redis`) + `recipes/python/` (6 recipes incl. `docs-python`) + `recipes/_shared/` (`repo-docs`, `solid`, `clean-architecture`, synced via `pnpm sync:skills` / `pnpm check:skills`) |
 | JSON Schemas | `schema/` (`zealakit`, `zealakit-stack`, `info`, `check`, `doctor`, `outdated`, `recipe`, `create-result`, `create-plan`, `add-result`, `stack-result`) |

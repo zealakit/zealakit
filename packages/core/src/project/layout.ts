@@ -210,11 +210,18 @@ export function analyzeLayout(
         "internal/presentation/http/request",
         "internal/presentation/http/response",
       ],
+      "stdlib-api": [
+        "internal/presentation/http/middleware",
+        "internal/presentation/http/request",
+        "internal/presentation/http/respond",
+      ],
       "fastapi-api": [
         "src/app/presentation/http/middleware",
         "src/app/presentation/http/errors",
         "src/app/presentation/http/dependencies",
       ],
+      "rust-axum-api": ["src/presentation/http"],
+      "rust-actix-api": ["src/presentation/http"],
     };
 
     const dirsToCheck = httpLifecycleDirs[template.id] ?? [];
@@ -241,7 +248,7 @@ export function analyzeLayout(
       (template.scope === "client" ||
         template.scope === "hybrid" ||
         template.scope === "server")) ||
-      template.id === "rust-desktop")
+      template.id === "rust-tauri-desktop")
   ) {
     const srcDir = template.srcDir ?? "src";
     const isServer = template.scope === "server";
@@ -339,7 +346,7 @@ export function analyzeLayout(
     if (
       template.scope === "client" ||
       template.scope === "hybrid" ||
-      template.id === "rust-desktop"
+      template.id === "rust-tauri-desktop"
     ) {
       const featureRoots =
         template.id === "nuxt"
@@ -386,7 +393,7 @@ export function analyzeLayout(
       if (
         (template.id === "vite-react" ||
           template.id === "vite-vue" ||
-          template.id === "rust-desktop") &&
+          template.id === "rust-tauri-desktop") &&
         lstatOrUndefined(path.join(root, `${srcDir}/features`))?.isDirectory()
       ) {
         diagnostics.push({
@@ -404,7 +411,7 @@ export function analyzeLayout(
       if (
         template.id === "vite-react" ||
         template.id === "vite-vue" ||
-        template.id === "rust-desktop"
+        template.id === "rust-tauri-desktop"
       ) {
         const forbiddenSrcDirs: ReadonlyArray<{ name: string; hint: string }> = [
           {
@@ -982,7 +989,7 @@ export function analyzeLayout(
         }
       }
 
-      if ((template.ecosystem ?? "node") === "node" || template.id === "rust-desktop") {
+      if ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-desktop") {
         const localhostUrlRe = /https?:\/\/(?:localhost|127\.0\.0\.1):\d+/;
         const scanLocalhostUrls = (dir: string): void => {
           let entries: fs.Dirent[];

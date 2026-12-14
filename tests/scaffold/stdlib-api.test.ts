@@ -25,6 +25,11 @@ describe("stdlib-api template", () => {
     assert.ok(app.exists("internal/bootstrap/app.go"));
     assert.ok(app.exists("internal/presentation/http/handler/health.go"));
     assert.ok(app.exists("internal/presentation/http/router.go"));
+    assert.ok(app.exists("internal/presentation/http/middleware/auth.go"));
+    assert.ok(app.exists("internal/presentation/http/middleware/error_handler.go"));
+    assert.ok(app.exists("internal/presentation/http/request/decode.go"));
+    assert.ok(app.exists("internal/presentation/http/respond/respond.go"));
+    assert.ok(app.exists("internal/presentation/http/lifecycle_test.go"));
     assert.ok(app.exists("AGENTS.md"));
     assert.ok(app.exists(".agents/skills/structure-ddd/SKILL.md"));
     assert.ok(app.exists(".agents/skills/go-stdlib/SKILL.md"));

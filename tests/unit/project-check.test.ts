@@ -273,5 +273,22 @@ describe("checkProjectStructure compliance engine", () => {
     fs.writeFileSync(path.join(fastapiDir, "src/app/presentation/http/middleware/.gitkeep"), "");
     const report = checkProjectStructure(fastapiDir);
     assert.ok(report.diagnostics.some((d) => d.rule === "no-empty-http-gitkeep"));
+
+    for (const rustTemplate of ["rust-axum-api", "rust-actix-api"] as const) {
+      const rustDir = await createCase(rustTemplate, "server");
+      assert.equal(checkProjectStructure(rustDir).summary.errors, 0);
+      fs.writeFileSync(path.join(rustDir, "src/presentation/http/.gitkeep"), "");
+      const rustReport = checkProjectStructure(rustDir);
+      assert.ok(
+        rustReport.diagnostics.some((d) => d.rule === "no-empty-http-gitkeep"),
+        `${rustTemplate} should flag .gitkeep in src/presentation/http/`,
+      );
+    }
+
+    const stdlibDir = await createCase("stdlib-api", "server");
+    assert.equal(checkProjectStructure(stdlibDir).summary.errors, 0);
+    fs.writeFileSync(path.join(stdlibDir, "internal/presentation/http/request/.gitkeep"), "");
+    const stdlibReport = checkProjectStructure(stdlibDir);
+    assert.ok(stdlibReport.diagnostics.some((d) => d.rule === "no-empty-http-gitkeep"));
   });
 });
