@@ -58,4 +58,15 @@ describe("gin-api template", () => {
     expectRejected("gin-api", ["biome"]);
     expectRejected("gin-api", ["type-orm"]);
   });
+
+  it("scaffolds go-auth on gin-api with DDD layers and JWT_SECRET hygiene", async () => {
+    const app = await scaffold("gin-api", ["go-auth"]);
+    assert.ok(app.exists("internal/domain/auth/types.go"));
+    assert.ok(app.exists("internal/application/auth/service.go"));
+    assert.ok(app.exists("internal/infrastructure/security/auth_security.go"));
+    assert.ok(app.exists("internal/presentation/http/handler/auth.go"));
+    assert.match(app.read("internal/presentation/http/router/router.go"), /\/api\/v1\/auth/);
+    assert.match(app.read(".env.example"), /^JWT_SECRET=$/m);
+    assert.doesNotMatch(app.read(".env.example"), /dev-local-jwt-secret/);
+  });
 });

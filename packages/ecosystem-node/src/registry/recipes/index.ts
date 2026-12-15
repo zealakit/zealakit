@@ -9,6 +9,7 @@ import docs from "./docs.js";
 import drizzleOrm from "./drizzle-orm.js";
 import eslint from "./eslint.js";
 import githubActions from "./github-actions.js";
+import honoAuth from "./hono-auth.js";
 import hookformZod from "./hookform-zod.js";
 import kyjs from "./kyjs.js";
 import lodash from "./lodash.js";
@@ -78,6 +79,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   docs,
   tauriShell,
   betterAuth,
+  honoAuth,
   nestAuth,
   githubActions,
   typeOrm,

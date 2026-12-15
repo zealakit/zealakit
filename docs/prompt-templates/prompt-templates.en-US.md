@@ -78,7 +78,7 @@ Copy and adapt these plain-language prompts when working with your AI coding ass
 
 ### Format
 
-> Use zealakit to create a standalone backend API service (and background worker if needed) using <Hono/Go for lightweight high-throughput services, NestJS for multi-module enterprise domains and complex RBAC, or Rust Axum (default) / Actix Web for high-throughput systems APIs> for <your domain, endpoints, webhooks, queues, or scheduled jobs> with clean separation of responsibilities and local config/database defaults ready out of the box. Follow project standards, verify structure, run static checks, build, and unit tests, and give me the exact command to start the service and verify its health endpoint.
+> Use zealakit to create a standalone backend API service (and background worker if needed) using <Hono/Go for lightweight high-throughput services, NestJS for multi-module enterprise domains and complex RBAC, or Rust Axum (default) / Actix Web with SQLx or SeaORM for high-throughput systems APIs> for <your domain, endpoints, webhooks, queues, or scheduled jobs> with clean separation of responsibilities and local config/database defaults ready out of the box. Follow project standards, verify structure, run static checks, build, and unit tests, and give me the exact command to start the service and verify its health endpoint.
 
 ### Example
 

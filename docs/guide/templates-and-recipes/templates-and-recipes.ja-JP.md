@@ -64,6 +64,9 @@
 | `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query provider + サンプルフック |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better Auth サーバー + クライアント + ルートハンドラー |
 | `nest-auth` | Auth | Nest | JWT ログインエンドポイント + bearer-token ガード |
+| `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
+| `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
+| `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
 | `github-actions*` | CI | Node / Go / Python | 選択したレシピに一致する CI ワークフロー |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | マルチステージ non-root `Dockerfile` + `.dockerignore`（DB/Redis がある場合のみ `compose.yaml`） |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Tauri v2 デスクトップシェル（`src-tauri/`、`@tauri-apps/cli`、`@tauri-apps/api`、`src/lib/desktop-bridge.ts`） |
@@ -71,6 +74,7 @@
 | `postgres` / `mysql` / `mongodb` | Database | Go テンプレート | pgx / MySQL / MongoDB v2 ドライバー |
 | `goose` / `sqlc` / `redis` | Go DB & Cache | Go テンプレート | 組み込み SQL マイグレーション、`sqlc.yaml`、または `go-redis` |
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python テンプレート | SQLAlchemy 2、Alembic マイグレーション、または `psycopg` |
+| `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS／スタイリング（`tailwindcss` は `@tailwindcss/vite` または `@tailwindcss/postcss` + `@import "tailwindcss";` を自動設定） |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | `utils/common.ts` 内のヘルパー（`utils/index.ts` から再エクスポート） |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`**（`zealakit-headless-kit`: 10 個のヘッドレスプリミティブ + `ui-engine` + Lucide アイコン）+ 15 個の個別 `-w`/`add` レシピ |

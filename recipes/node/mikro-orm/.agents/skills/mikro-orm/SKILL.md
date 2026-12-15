@@ -24,6 +24,7 @@ Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
 5. **Prefer migrations over schema sync in shared environments** — treat schema updates as reviewed artifacts.
 6. **Do not commit a default driver** — leave `DatabaseDriver` unset until the DB is chosen; boot throws until then.
 7. **ORM-agnostic adapter names** — `item.repository.adapter.ts`, not `mikro-item.repository.ts`.
+8. **Safe write & query hygiene** — scope queries/writes by owner in SQL `WHERE` clauses; avoid read-then-overwrite patterns that can resurrect concurrently deleted rows; rely on DB unique constraints (mapped to `409 Conflict`) instead of racy check-then-insert; keep transactions short (no external HTTP/queue calls inside); prefer cursor pagination over large `OFFSET`; store timestamps in UTC, watch `bigint`/`numeric` string coercion in PostgreSQL, and enable `PRAGMA foreign_keys = ON` on SQLite.
 
 ## Progressive disclosure
 

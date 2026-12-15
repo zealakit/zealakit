@@ -9,38 +9,10 @@ use crate::error::ServiceError;
 use crate::presentation::http::error_handler::AppError;
 use crate::presentation::http::AppState;
 
-pub trait TokenVerifier: Send + Sync {
-    fn verify(&self, token: &str) -> Option<AuthActor>;
-}
+pub struct CurrentUser(pub AuthActor);
+pub type AuthenticatedActor = CurrentUser;
 
-#[derive(Clone)]
-pub struct StaticTokenVerifier {
-    expected_token: String,
-}
-
-impl StaticTokenVerifier {
-    pub fn new(expected_token: impl Into<String>) -> Self {
-        Self {
-            expected_token: expected_token.into(),
-        }
-    }
-}
-
-impl TokenVerifier for StaticTokenVerifier {
-    fn verify(&self, token: &str) -> Option<AuthActor> {
-        if self.expected_token.is_empty() || token != self.expected_token {
-            return None;
-        }
-        Some(AuthActor {
-            id: "local-admin".to_owned(),
-            roles: vec!["admin".to_owned()],
-        })
-    }
-}
-
-pub struct AuthenticatedActor(pub AuthActor);
-
-impl FromRequest for AuthenticatedActor {
+impl FromRequest for CurrentUser {
     type Error = AppError;
     type Future = Ready<Result<Self, Self::Error>>;
 
@@ -93,6 +65,22 @@ pub fn require_role(
     is_development: bool,
 ) -> Result<(), AppError> {
     if !actor.has_any_role(allowed_roles) {
+        return Err(AppError::from_service(
+            ServiceError::Forbidden("Insufficient permissions".to_owned()),
+            path,
+            is_development,
+        ));
+    }
+    Ok(())
+}
+
+pub fn require_permission(
+    actor: &AuthActor,
+    required: &str,
+    path: &str,
+    is_development: bool,
+) -> Result<(), AppError> {
+    if !actor.has_permission(required) {
         return Err(AppError::from_service(
             ServiceError::Forbidden("Insufficient permissions".to_owned()),
             path,

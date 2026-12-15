@@ -8,14 +8,13 @@ use http_body_util::BodyExt;
 use serde_json::Value;
 use tower::ServiceExt;
 
-use rust_axum_api::application::HealthService;
-use rust_axum_api::config::DatabaseKind;
-use rust_axum_api::domain::AuthActor;
-use rust_axum_api::error::ServiceError;
-use rust_axum_api::infrastructure::MemoryHealthRepository;
-use rust_axum_api::presentation::http::auth::{StaticTokenVerifier, TokenVerifier};
-use rust_axum_api::presentation::http::error_handler::AppError;
-use rust_axum_api::presentation::http::{build_router, AppState};
+use service_core::application::HealthService;
+use service_core::config::DatabaseKind;
+use service_core::domain::{AuthActor, TokenVerifier};
+use service_core::error::ServiceError;
+use service_core::infrastructure::{MemoryHealthRepository, StaticTokenVerifier};
+use service_core::presentation::http::error_handler::AppError;
+use service_core::presentation::http::{build_router, AppState};
 
 struct ViewerTokenVerifier;
 
@@ -25,6 +24,7 @@ impl TokenVerifier for ViewerTokenVerifier {
             Some(AuthActor {
                 id: "viewer-1".to_owned(),
                 roles: vec!["viewer".to_owned()],
+                permissions: vec![],
             })
         } else {
             None

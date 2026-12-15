@@ -1,40 +1,33 @@
 use std::sync::Arc;
 
-use axum::extract::{Request, State};
+use axum::extract::{FromRequestParts, Request, State};
 use axum::http::header::AUTHORIZATION;
+use axum::http::request::Parts;
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 
-use crate::domain::AuthActor;
+use crate::domain::{AuthActor, TokenVerifier};
 use crate::error::ServiceError;
 use crate::presentation::http::error_handler::AppError;
 
-pub trait TokenVerifier: Send + Sync {
-    fn verify(&self, token: &str) -> Option<AuthActor>;
-}
+pub struct CurrentUser(pub AuthActor);
 
-#[derive(Clone)]
-pub struct StaticTokenVerifier {
-    expected_token: String,
-}
+impl<S> FromRequestParts<S> for CurrentUser
+where
+    S: Send + Sync,
+{
+    type Rejection = Response;
 
-impl StaticTokenVerifier {
-    pub fn new(expected_token: impl Into<String>) -> Self {
-        Self {
-            expected_token: expected_token.into(),
-        }
-    }
-}
-
-impl TokenVerifier for StaticTokenVerifier {
-    fn verify(&self, token: &str) -> Option<AuthActor> {
-        if self.expected_token.is_empty() || token != self.expected_token {
-            return None;
-        }
-        Some(AuthActor {
-            id: "local-admin".to_owned(),
-            roles: vec!["admin".to_owned()],
-        })
+    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
+        let Some(actor) = parts.extensions.get::<AuthActor>().cloned() else {
+            return Err(AppError::from_service(
+                ServiceError::Unauthorized("Authentication required".to_owned()),
+                parts.uri.path(),
+                false,
+            )
+            .into_response());
+        };
+        Ok(Self(actor))
     }
 }
 
@@ -94,6 +87,33 @@ pub async fn require_role(
     };
 
     if !actor.has_any_role(&allowed_roles) {
+        return AppError::from_service(
+            ServiceError::Forbidden("Insufficient permissions".to_owned()),
+            path,
+            false,
+        )
+        .into_response();
+    }
+
+    next.run(req).await
+}
+
+pub async fn require_permission(
+    State(required): State<&'static str>,
+    req: Request,
+    next: Next,
+) -> Response {
+    let path = req.uri().path().to_owned();
+    let Some(actor) = req.extensions().get::<AuthActor>() else {
+        return AppError::from_service(
+            ServiceError::Unauthorized("Authentication required".to_owned()),
+            path,
+            false,
+        )
+        .into_response();
+    };
+
+    if !actor.has_permission(required) {
         return AppError::from_service(
             ServiceError::Forbidden("Insufficient permissions".to_owned()),
             path,

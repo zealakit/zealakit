@@ -3,11 +3,10 @@ use std::sync::Arc;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 
-use rust_axum_api::application::HealthService;
-use rust_axum_api::config::AppConfig;
-use rust_axum_api::infrastructure::MemoryHealthRepository;
-use rust_axum_api::presentation::http::auth::StaticTokenVerifier;
-use rust_axum_api::presentation::http::{build_router, AppState};
+use service_core::application::HealthService;
+use service_core::config::AppConfig;
+use service_core::infrastructure::{MemoryHealthRepository, StaticTokenVerifier};
+use service_core::presentation::http::{build_router, AppState};
 
 #[tokio::main]
 async fn main() {

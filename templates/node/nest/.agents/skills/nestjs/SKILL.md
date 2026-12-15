@@ -25,7 +25,7 @@ Before writing code, inspect:
 1. **Business rules first** — model domain invariants, errors, and narrow ports in `domain/<feature>/` and use-cases in `application/<feature>/` before writing controllers or providers.
 2. **Feature Nest modules** — one `bootstrap/modules/<feature>.module.ts` per bounded context. Source files stay **layer-first** per [structure-ddd](../structure-ddd/SKILL.md).
 3. **No circular module imports** — extract shared modules or use domain events.
-4. **Constructor injection only** — no service locator calls in business code.
+4. **Constructor injection only** — no service locator calls in business code; never `import type` a class injected via constructor DI (it erases runtime decorator metadata), and run Nest via Nest CLI / `tsc` rather than loaders that strip decorator metadata (e.g. `tsx`).
 5. **Ports via injection tokens** — define port contracts in `domain/` (or `application/`), implement them in `infrastructure/`, and bind tokens only in `bootstrap/modules/<feature>.module.ts`.
 6. **Single-responsibility services** — split orchestration (application) from domain rules.
 7. **Controllers are thin adapters** — validate input at the edge, map HTTP ↔ application commands/DTOs, and translate domain errors to HTTP responses; no business logic or DB queries in controllers.
@@ -73,6 +73,7 @@ When **reviewing**:
 
 ## External docs
 
+- https://docs.nestjs.com/llms.txt (version-accurate NestJS docs index)
 - https://docs.nestjs.com
 - https://docs.nestjs.com/fundamentals/custom-providers
 - https://docs.nestjs.com/pipes

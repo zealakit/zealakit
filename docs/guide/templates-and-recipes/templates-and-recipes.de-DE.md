@@ -64,6 +64,9 @@ Nicht-exklusive Recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-sh
 | `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query-Provider + Beispiel-Hook |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better-Auth-Server + -Client + Route-Handler |
 | `nest-auth` | Auth | Nest | JWT-Login-Endpunkt + Bearer-Token-Guard |
+| `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
+| `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
+| `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
 | `github-actions*` | CI | Node / Go / Python | CI-Workflow passend zu den gewählten Recipes |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | Multi-Stage-Non-Root-`Dockerfile` + `.dockerignore` (`compose.yaml` nur bei vorhandener DB/Redis) |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Tauri-v2-Desktop-Shell (`src-tauri/`, `@tauri-apps/cli`, `@tauri-apps/api`, `src/lib/desktop-bridge.ts`) |
@@ -71,6 +74,7 @@ Nicht-exklusive Recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-sh
 | `postgres` / `mysql` / `mongodb` | Database | Go-Templates | pgx- / MySQL- / MongoDB-v2-Treiber |
 | `goose` / `sqlc` / `redis` | Go DB & Cache | Go-Templates | Eingebettete SQL-Migrationen, `sqlc.yaml` oder `go-redis` |
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python-Templates | SQLAlchemy 2, Alembic-Migrationen oder `psycopg` |
+| `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/Styling (`tailwindcss` bindet automatisch `@tailwindcss/vite` oder `@tailwindcss/postcss` + `@import "tailwindcss";` ein) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | Hilfsfunktionen in `utils/common.ts`, re-exportiert über `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 Headless-Primitives + `ui-engine` + Lucide-Icons) + 15 einzelne `-w`/`add`-Recipes |

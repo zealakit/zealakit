@@ -10,15 +10,15 @@ export default defineRecipe({
   default: false,
   dependsOn: ["zealakit-ui-engine"],
   packages: {
-    "@zealakit/overlay": "^1.2.1",
+    "@zealakit/overlay": "^1.2.3",
   },
   overlayPackages: {
-    "vite-react": { "@zealakit/overlay-react": "^1.2.1" },
-    next: { "@zealakit/overlay-react": "^1.2.1" },
-    "astro-react-client": { "@zealakit/overlay-react": "^1.2.1" },
-    "astro-react-hybrid": { "@zealakit/overlay-react": "^1.2.1" },
-    "vite-vue": { "@zealakit/overlay-vue": "^1.2.1" },
-    nuxt: { "@zealakit/overlay-vue": "^1.2.1" },
-    "vite-svelte": { "@zealakit/overlay-svelte": "^1.2.1" },
+    "vite-react": { "@zealakit/overlay-react": "^1.2.3" },
+    next: { "@zealakit/overlay-react": "^1.2.3" },
+    "astro-react-client": { "@zealakit/overlay-react": "^1.2.3" },
+    "astro-react-hybrid": { "@zealakit/overlay-react": "^1.2.3" },
+    "vite-vue": { "@zealakit/overlay-vue": "^1.2.3" },
+    nuxt: { "@zealakit/overlay-vue": "^1.2.3" },
+    "vite-svelte": { "@zealakit/overlay-svelte": "^1.2.3" },
   },
 });

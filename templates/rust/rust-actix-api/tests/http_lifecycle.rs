@@ -5,15 +5,14 @@ use actix_web::http::{header, StatusCode};
 use actix_web::{test, web, App, ResponseError};
 use serde_json::Value;
 
-use rust_actix_api::application::HealthService;
-use rust_actix_api::config::DatabaseKind;
-use rust_actix_api::domain::AuthActor;
-use rust_actix_api::error::ServiceError;
-use rust_actix_api::infrastructure::MemoryHealthRepository;
-use rust_actix_api::presentation::http::auth::{StaticTokenVerifier, TokenVerifier};
-use rust_actix_api::presentation::http::error_handler::AppError;
-use rust_actix_api::presentation::http::request_logging::RequestLogging;
-use rust_actix_api::presentation::http::{configure_routes, AppState};
+use service_core::application::HealthService;
+use service_core::config::DatabaseKind;
+use service_core::domain::{AuthActor, TokenVerifier};
+use service_core::error::ServiceError;
+use service_core::infrastructure::{MemoryHealthRepository, StaticTokenVerifier};
+use service_core::presentation::http::error_handler::AppError;
+use service_core::presentation::http::request_logging::RequestLogging;
+use service_core::presentation::http::{configure_routes, AppState};
 
 struct ViewerTokenVerifier;
 
@@ -23,6 +22,7 @@ impl TokenVerifier for ViewerTokenVerifier {
             Some(AuthActor {
                 id: "viewer-1".to_owned(),
                 roles: vec!["viewer".to_owned()],
+                permissions: vec![],
             })
         } else {
             None

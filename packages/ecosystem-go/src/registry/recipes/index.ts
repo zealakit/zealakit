@@ -2,6 +2,7 @@ import type { RecipeConfig } from "@zealakit/core/ecosystem";
 import dockerGo from "./docker-go.js";
 import docsGo from "./docs-go.js";
 import githubActionsGo from "./github-actions-go.js";
+import goAuth from "./go-auth.js";
 import goose from "./goose.js";
 import mongodb from "./mongodb.js";
 import mysql from "./mysql.js";
@@ -20,6 +21,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   goose,
   sqlc,
   redis,
+  goAuth,
 ];
 
 /** Local map for tooling that runs before ecosystem registration. */

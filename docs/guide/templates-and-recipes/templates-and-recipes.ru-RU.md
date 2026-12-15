@@ -64,6 +64,9 @@
 | `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query provider + пример хука |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Сервер + клиент + обработчик маршрутов Better Auth |
 | `nest-auth` | Auth | Nest | Эндпоинт входа с JWT + guard для bearer-токена |
+| `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
+| `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
+| `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
 | `github-actions*` | CI | Node / Go / Python | CI-воркфлоу, соответствующий выбранным рецептам |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | Многоэтапный non-root `Dockerfile` + `.dockerignore` (`compose.yaml` только при наличии БД/Redis) |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Оболочка Tauri v2 для десктопа (`src-tauri/`, `@tauri-apps/cli`, `@tauri-apps/api`, `src/lib/desktop-bridge.ts`) |
@@ -71,6 +74,7 @@
 | `postgres` / `mysql` / `mongodb` | Database | Go-шаблоны | Драйвер pgx / MySQL / MongoDB v2 |
 | `goose` / `sqlc` / `redis` | Go DB & Cache | Go-шаблоны | Встроенные SQL-миграции, `sqlc.yaml` или `go-redis` |
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python-шаблоны | SQLAlchemy 2, миграции Alembic или `psycopg` |
+| `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/стилизация (`tailwindcss` автоматически подключает `@tailwindcss/vite` или `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | Вспомогательные функции в `utils/common.ts`, реэкспортируемые через `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless-примитивов + `ui-engine` + иконки Lucide) + 15 отдельных рецептов `-w`/`add` |

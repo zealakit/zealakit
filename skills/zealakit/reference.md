@@ -27,11 +27,11 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 | --- | --- | --- |
 | UI prototype / demo only (no real persistence/auth/BE) | Client SPA (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`) | `single`; `oxc`, mocked/local state |
 | Small-scale full-stack app (real server + DB, 1 deploy) | All-in-one monolith (`next`, `astro-react-hybrid`, `nuxt`) | `single`; `oxc`, `drizzle-orm` / `prisma` / `better-auth` |
-| Lightweight Node/TS FE + API (BFF, fast-start, high I/O) | Dedicated FE + lightweight API (`hono`) | `--stack` (`monorepo` for Node-only `apps/*` + `packages/contracts`, or `polyrepo`) |
+| Lightweight Node/TS FE + API (BFF, fast-start, high I/O) | Dedicated FE + lightweight API (`hono`) | `--stack` (`monorepo` for Node-only `apps/*` + `packages/contracts`, or `polyrepo`; `hono-auth` / `better-auth`) |
 | Complex / multi-module Node/TS BE (RBAC, workflows, scale) | Dedicated FE + structured modular BE (`nest` / NestJS) | `--stack` (`monorepo` / `polyrepo`) or standalone `nest` with clean module boundaries |
-| High-concurrency networking, gateways, or infra (Go) | Dedicated FE + Go BE (`gin-api`, `stdlib-api`, `stdlib-worker`) | `--stack --mode polyrepo` (`contracts/` + `postgres`/`mysql`/`sqlc`/`goose`) |
+| High-concurrency networking, gateways, or infra (Go) | Dedicated FE + Go BE (`gin-api`, `stdlib-api`, `stdlib-worker`) | `--stack --mode polyrepo` (`contracts/` + `postgres`/`mysql`/`sqlc`/`goose`/`go-auth`) |
 | AI/ML pipelines, RAG, agents, or analytics (Python) | Python (`fastapi-api`, `python-worker`, `py-analytics`, `py-ai-*`, `py-ml-inference`) | `single` or `--mode polyrepo` (`sqlalchemy` + `alembic`) |
-| CPU-bound workloads, systems, or native desktop (Rust) | Rust (`rust-axum-api` [Axum default], `rust-actix-api` [Actix Web], `rust-cli-worker`, `rust-file-io`, `rust-wasm-core`, `rust-tauri-desktop`) | `single` or `--mode polyrepo` (`tauri-shell` for existing web apps) |
+| CPU-bound workloads, systems, or native desktop (Rust) | Rust (`rust-axum-api` [Axum default], `rust-actix-api` [Actix Web], `rust-cli-worker`, `rust-file-io`, `rust-wasm-core`, `rust-tauri-desktop`) | `single` or `--mode polyrepo` (`sqlx` / `sea-orm` for DB; `rust-auth` for Argon2+JWT; `tauri-shell` for existing web apps) |
 
 - **Backend HTTP Lifecycle Contract (`nest`, `hono`, `gin-api`, `stdlib-api`, `fastapi-api`, `rust-axum-api`, `rust-actix-api`):** All backend API templates ship populated HTTP lifecycle primitives (no empty `.gitkeep` stubs in HTTP middleware/filters/pipes): unified `{ success: true, data, meta? }` and `{ success: false, statusCode, code, message, details, timestamp, path }` envelopes, strict input validation, auth/role guards, request ID/logging, and production-safe error handling.
 

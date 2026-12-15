@@ -6,7 +6,7 @@ pub mod validation;
 
 use std::sync::Arc;
 
-use axum::extract::{Extension, State};
+use axum::extract::State;
 use axum::middleware;
 use axum::response::Response;
 use axum::routing::{get, post};
@@ -14,9 +14,9 @@ use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 
 use crate::application::HealthService;
-use crate::domain::{AuthActor, HealthReport};
+use crate::domain::{HealthReport, TokenVerifier};
 use crate::error::FieldValidationIssue;
-use crate::presentation::http::auth::{require_auth, require_role, TokenVerifier};
+use crate::presentation::http::auth::{require_auth, require_role, CurrentUser};
 use crate::presentation::http::envelope::{ok, raw_text, SuccessEnvelope};
 use crate::presentation::http::error_handler::{not_found_handler, AppError};
 use crate::presentation::http::request_logging::request_logging;
@@ -102,7 +102,7 @@ async fn echo_handler(ValidatedJson(payload): ValidatedJson<EchoRequest>) -> Jso
 }
 
 async fn admin_ping_handler(
-    Extension(actor): Extension<AuthActor>,
+    CurrentUser(actor): CurrentUser,
 ) -> Json<SuccessEnvelope<AdminPingResponse>> {
     ok(AdminPingResponse {
         actor_id: actor.id,

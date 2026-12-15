@@ -24,6 +24,7 @@ Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
 5. **Never ship `synchronize: true` to production** — use migrations for schema changes.
 6. **Do not commit a default driver** — add `pg` / `mysql2` / `better-sqlite3` in the app when the DB is decided.
 7. **ORM-agnostic adapter names** — `item.repository.adapter.ts`, not `typeorm-item.repository.ts`.
+8. **Safe write & query hygiene** — scope queries/writes by owner in SQL `WHERE` clauses; prefer targeted `UPDATE ... WHERE` (checking affected rows) over read-then-`save()` to avoid resurrecting concurrently deleted rows; rely on DB unique constraints (mapped to `409 Conflict`) instead of racy check-then-insert; keep transactions short (no external HTTP/queue calls inside); prefer cursor pagination over large `OFFSET`; store timestamps in UTC, watch `bigint`/`numeric` string coercion in PostgreSQL, and enable `PRAGMA foreign_keys = ON` on SQLite.
 
 ## Progressive disclosure
 

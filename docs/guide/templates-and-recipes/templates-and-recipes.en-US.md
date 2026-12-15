@@ -64,6 +64,9 @@ Non-exclusive recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shel
 | `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query provider + example hook |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better Auth server + client + route handler |
 | `nest-auth` | Auth | Nest | JWT login endpoint + bearer-token guard |
+| `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
+| `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
+| `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
 | `github-actions*` | CI | Node / Go / Python | CI workflow matching selected recipes |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | Multi-stage non-root `Dockerfile` + `.dockerignore` (`compose.yaml` only when DB/Redis exists) |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Tauri v2 desktop shell (`src-tauri/`, `@tauri-apps/cli`, `@tauri-apps/api`, `src/lib/desktop-bridge.ts`) |
@@ -71,6 +74,7 @@ Non-exclusive recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shel
 | `postgres` / `mysql` / `mongodb` | Database | Go templates | pgx / MySQL / MongoDB v2 driver |
 | `goose` / `sqlc` / `redis` | Go DB & Cache | Go templates | Embedded SQL migrations, `sqlc.yaml`, or `go-redis` |
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python templates | SQLAlchemy 2, Alembic migrations, or `psycopg` |
+| `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styling (`tailwindcss` auto-wires `@tailwindcss/vite` or `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | Helpers in `utils/common.ts`, re-exported via `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless primitives + `ui-engine` + Lucide icons) + 15 individual `-w`/`add` recipes |

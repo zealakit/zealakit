@@ -3,12 +3,11 @@ use std::sync::Arc;
 use actix_web::{web, App, HttpServer};
 use tracing_subscriber::EnvFilter;
 
-use rust_actix_api::application::HealthService;
-use rust_actix_api::config::AppConfig;
-use rust_actix_api::infrastructure::MemoryHealthRepository;
-use rust_actix_api::presentation::http::auth::StaticTokenVerifier;
-use rust_actix_api::presentation::http::request_logging::RequestLogging;
-use rust_actix_api::presentation::http::{configure_routes, AppState};
+use service_core::application::HealthService;
+use service_core::config::AppConfig;
+use service_core::infrastructure::{MemoryHealthRepository, StaticTokenVerifier};
+use service_core::presentation::http::request_logging::RequestLogging;
+use service_core::presentation::http::{configure_routes, AppState};
 
 #[actix_rt::main]
 async fn main() -> std::io::Result<()> {

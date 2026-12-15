@@ -64,6 +64,9 @@ recipe ທີ່ບໍ່ຈຳກັດການໃຊ້ຮ່ວມກັນ 
 | `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query provider + hook ຕົວຢ່າງ |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better Auth server + client + route handler |
 | `nest-auth` | Auth | Nest | Endpoint ເຂົ້າສູ່ລະບົບ JWT + bearer-token guard |
+| `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
+| `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
+| `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
 | `github-actions*` | CI | Node / Go / Python | CI workflow ທີ່ກົງກັບ recipe ທີ່ເລືອກ |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | `Dockerfile` multi-stage non-root + `.dockerignore` (`compose.yaml` ສະເພາະເມື່ອມີ DB/Redis) |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Tauri v2 desktop shell (`src-tauri/`, `@tauri-apps/cli`, `@tauri-apps/api`, `src/lib/desktop-bridge.ts`) |
@@ -71,6 +74,7 @@ recipe ທີ່ບໍ່ຈຳກັດການໃຊ້ຮ່ວມກັນ 
 | `postgres` / `mysql` / `mongodb` | Database | Go templates | ໄດຣເວີ pgx / MySQL / MongoDB v2 |
 | `goose` / `sqlc` / `redis` | Go DB & Cache | Go templates | SQL migrations ທີ່ຝັງມາ, `sqlc.yaml`, ຫຼື `go-redis` |
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python templates | SQLAlchemy 2, Alembic migrations, ຫຼື `psycopg` |
+| `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styling (`tailwindcss` ຕັ້ງຄ່າ `@tailwindcss/vite` ຫຼື `@tailwindcss/postcss` + `@import "tailwindcss";` ໂດຍອັດຕະໂນມັດ) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | ຟັງຊັນຊ່ວຍໃນ `utils/common.ts`, ຖືກ re-export ຜ່ານ `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless primitives + `ui-engine` + Lucide icons) + 15 recipe ແຍກສຳລັບ `-w`/`add` |

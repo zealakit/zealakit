@@ -1,0 +1,1 @@
+- **Go Auth:** [.agents/skills/go-auth/SKILL.md](.agents/skills/go-auth/SKILL.md) — PBKDF2 password hashing, HS256 JWT `JWTTokenService`, `CurrentUser`, and `/api/v1/auth/{register,login,me}`

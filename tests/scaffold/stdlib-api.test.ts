@@ -64,4 +64,15 @@ describe("stdlib-api template", () => {
     expectRejected("stdlib-api", ["biome"]);
     expectRejected("stdlib-api", ["type-orm"]);
   });
+
+  it("scaffolds go-auth on stdlib-api with DDD layers and JWT_SECRET hygiene", async () => {
+    const app = await scaffold("stdlib-api", ["go-auth"]);
+    assert.ok(app.exists("internal/domain/auth/types.go"));
+    assert.ok(app.exists("internal/application/auth/service.go"));
+    assert.ok(app.exists("internal/infrastructure/security/auth_security.go"));
+    assert.ok(app.exists("internal/presentation/http/handler/auth.go"));
+    assert.match(app.read("internal/presentation/http/router.go"), /\/api\/v1\/auth\/me/);
+    assert.match(app.read(".env.example"), /^JWT_SECRET=$/m);
+    assert.doesNotMatch(app.read(".env.example"), /dev-local-jwt-secret/);
+  });
 });

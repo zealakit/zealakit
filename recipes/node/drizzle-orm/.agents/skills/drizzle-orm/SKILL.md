@@ -25,6 +25,7 @@ Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
 6. **ORM-agnostic adapter names** — `item.repository.adapter.ts`, not `drizzle-item.repository.ts`.
 7. **Prefer explicit SQL/joins** — Drizzle does not lazy-load relations; N+1 is usually “loop of queries you wrote”.
 8. **Narrow `DB_DIALECT` via `as const` tuple** — validate `process.env.DB_DIALECT` against `DRIZZLE_DIALECTS` (`as const`) rather than passing a raw `string` or `as any` into `defineConfig({ dialect })`.
+9. **Safe write & query hygiene** — scope queries/writes by owner in SQL `WHERE` clauses; prefer targeted `UPDATE ... WHERE` (checking affected rows) over read-then-save to avoid resurrecting concurrently deleted rows; rely on DB unique constraints (mapped to `409 Conflict`) instead of racy check-then-insert; keep transactions short (no external HTTP/queue calls inside); prefer cursor pagination over large `OFFSET`; store timestamps in UTC, watch `bigint`/`numeric` string coercion in PostgreSQL, and enable `PRAGMA foreign_keys = ON` on SQLite.
 
 ## Progressive disclosure
 

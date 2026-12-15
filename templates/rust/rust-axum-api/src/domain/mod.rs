@@ -19,6 +19,7 @@ pub struct HealthReport {
 pub struct AuthActor {
     pub id: String,
     pub roles: Vec<String>,
+    pub permissions: Vec<String>,
 }
 
 impl AuthActor {
@@ -29,4 +30,12 @@ impl AuthActor {
                 .iter()
                 .any(|role| allowed.iter().any(|candidate| role == candidate))
     }
+
+    pub fn has_permission(&self, required: &str) -> bool {
+        self.permissions.iter().any(|p| p == required)
+    }
+}
+
+pub trait TokenVerifier: Send + Sync {
+    fn verify(&self, token: &str) -> Option<AuthActor>;
 }

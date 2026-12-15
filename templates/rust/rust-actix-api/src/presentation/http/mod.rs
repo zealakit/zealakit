@@ -10,8 +10,9 @@ use actix_web::{web, HttpRequest, HttpResponse};
 use serde::{Deserialize, Serialize};
 
 use crate::application::HealthService;
+use crate::domain::TokenVerifier;
 use crate::error::FieldValidationIssue;
-use crate::presentation::http::auth::{require_role, AuthenticatedActor, TokenVerifier};
+use crate::presentation::http::auth::{require_role, CurrentUser};
 use crate::presentation::http::envelope::{ok, raw_text};
 use crate::presentation::http::error_handler::{not_found_handler, AppError};
 use crate::presentation::http::validation::{Validate, ValidatedJson};
@@ -84,7 +85,7 @@ async fn echo_handler(ValidatedJson(payload): ValidatedJson<EchoRequest>) -> Htt
 async fn admin_ping_handler(
     state: web::Data<AppState>,
     req: HttpRequest,
-    AuthenticatedActor(actor): AuthenticatedActor,
+    CurrentUser(actor): CurrentUser,
 ) -> Result<HttpResponse, AppError> {
     require_role(&actor, &["admin"], req.path(), state.is_development)?;
     Ok(ok(AdminPingResponse {

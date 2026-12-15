@@ -34,7 +34,10 @@ impl AppConfig {
             .and_then(|v| v.parse::<u64>().ok())
             .unwrap_or(5_000);
         let log_level = env_or_default("LOG_LEVEL", "info");
-        let database_url = env_or_default("DATABASE_URL", "sqlite://data/app.db");
+        let database_url = env::var("DATABASE_URL")
+            .ok()
+            .map(|v| v.trim().to_owned())
+            .unwrap_or_default();
         let auth_token = env::var("AUTH_TOKEN").unwrap_or_default();
 
         Self {

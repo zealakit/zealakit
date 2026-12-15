@@ -21,7 +21,7 @@ src/
     envelope.rs                  # { success: true, data, meta? } + raw_text opt-out
     error_handler.rs             # Production-safe { success: false, statusCode, code, message, details, timestamp, path }
     validation.rs                # ValidatedJson extractor + parse_id rejecting unknown/invalid fields
-    auth.rs                      # Reusable Bearer auth & role guards decoupled from services
+    auth.rs                      # CurrentUser extractor, Bearer auth, role & permission guards decoupled from services
     request_logging.rs           # x-request-id propagation + tracing duration middleware
   lib.rs                         # Crate library exports for integration tests
   main.rs                        # Composition root, dotenvy, tracing, HttpServer

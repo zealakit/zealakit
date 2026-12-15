@@ -96,7 +96,12 @@ export function addCargoDependencies(
   const existing = readCargoDependencies(source, sectionName);
   const toInsert = entries
     .filter(([name]) => !Object.hasOwn(existing, name))
-    .map(([name, ver]) => `${formatTomlKey(name)} = ${formatTomlString(ver)}`);
+    .map(([name, ver]) => {
+      const trimmed = ver.trim();
+      return trimmed.startsWith("{")
+        ? `${formatTomlKey(name)} = ${trimmed}`
+        : `${formatTomlKey(name)} = ${formatTomlString(ver)}`;
+    });
   if (toInsert.length === 0) return source;
 
   const headerRe = new RegExp(`^\\s*\\[\\s*${sectionName}\\s*\\][^\\r\\n]*`, "m");

@@ -46,6 +46,7 @@ describe("Go recipe registration", () => {
       "goose",
       "sqlc",
       "redis",
+      "go-auth",
     ]);
   });
 

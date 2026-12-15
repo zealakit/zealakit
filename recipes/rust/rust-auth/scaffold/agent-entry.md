@@ -1,0 +1,1 @@
+- **Rust Auth:** [.agents/skills/rust-auth/SKILL.md](.agents/skills/rust-auth/SKILL.md) — Argon2 password hashing, JWT `TokenIssuer`/`TokenVerifier`, `CurrentUser` extractor, and `/api/v1/auth/{register,login,me}`

@@ -190,6 +190,78 @@ describe("Rust ecosystem", () => {
     }
   });
 
+  it("scaffolds sqlx and sea-orm on both rust-axum-api and rust-actix-api with DDD boundaries and passes zealakit check", async () => {
+    for (const templateId of ["rust-axum-api", "rust-actix-api"] as const) {
+      for (const recipeId of ["sqlx", "sea-orm"] as const) {
+        const dir = await scaffoldProject(
+          {
+            projectName: `db_${templateId}_${recipeId}`.replace(/-/g, "_"),
+            templateId,
+            recipeIds: [recipeId],
+          },
+          path.join(workRoot, `db-${templateId}-${recipeId}`),
+        );
+
+        const report = checkProjectStructure(dir);
+        assert.equal(
+          report.summary.errors,
+          0,
+          `${templateId}+${recipeId}: ${JSON.stringify(report.diagnostics)}`,
+        );
+        assert.ok(fs.existsSync(path.join(dir, "docker-compose.yml")));
+        assert.ok(fs.existsSync(path.join(dir, "migrations/0001_init.sql")));
+        assert.ok(fs.existsSync(path.join(dir, "src/infrastructure/database.rs")));
+
+        const compose = fs.readFileSync(path.join(dir, "docker-compose.yml"), "utf-8");
+        assert.match(compose, /postgres:17-alpine/);
+        assert.match(compose, /pg_isready/);
+
+        const cargoToml = fs.readFileSync(path.join(dir, "Cargo.toml"), "utf-8");
+        assert.match(cargoToml, new RegExp(`\\b${recipeId}\\b`));
+
+        const domainSrc = fs.readFileSync(path.join(dir, "src/domain/mod.rs"), "utf-8");
+        assert.equal(domainSrc.includes("sqlx"), false);
+        assert.equal(domainSrc.includes("sea_orm"), false);
+
+        const configSrc = fs.readFileSync(path.join(dir, "src/config.rs"), "utf-8");
+        assert.equal(configSrc.includes("data/app.db"), false);
+        assert.equal(configSrc.includes("localhost"), false);
+      }
+    }
+  });
+
+  it("scaffolds rust-auth on both rust-axum-api and rust-actix-api with DDD auth boundaries and passes zealakit check", async () => {
+    for (const templateId of ["rust-axum-api", "rust-actix-api"] as const) {
+      const dir = await scaffoldProject(
+        {
+          projectName: `auth_${templateId}`.replace(/-/g, "_"),
+          templateId,
+          recipeIds: ["rust-auth"],
+        },
+        path.join(workRoot, `auth-${templateId}`),
+      );
+
+      const report = checkProjectStructure(dir);
+      assert.equal(
+        report.summary.errors,
+        0,
+        `${templateId}+rust-auth: ${JSON.stringify(report.diagnostics)}`,
+      );
+      assert.ok(fs.existsSync(path.join(dir, "src/domain/auth.rs")));
+      assert.ok(fs.existsSync(path.join(dir, "src/application/auth_service.rs")));
+      assert.ok(fs.existsSync(path.join(dir, "src/infrastructure/auth_jwt.rs")));
+      assert.ok(fs.existsSync(path.join(dir, "src/presentation/http/auth_routes.rs")));
+
+      const domainAuth = fs.readFileSync(path.join(dir, "src/domain/auth.rs"), "utf-8");
+      assert.equal(domainAuth.includes("argon2"), false);
+      assert.equal(domainAuth.includes("jsonwebtoken"), false);
+
+      const envExample = fs.readFileSync(path.join(dir, ".env.example"), "utf-8");
+      assert.ok(envExample.includes("JWT_SECRET=\n"));
+      assert.equal(envExample.includes("dev-local-jwt-secret"), false);
+    }
+  });
+
   it("attaches tauri-shell to an existing web project without duplicating UI code", async () => {
     const webDir = await scaffoldProject(
       {

@@ -117,6 +117,23 @@ templateSuite("hono", {
         assert.doesNotMatch(app.read("prisma/schema.prisma"), /^\s*url\s*=/m);
       },
     },
+    {
+      name: "hono-auth",
+      recipes: ["hono-auth"],
+      exists: [
+        "src/domain/auth/auth.ports.ts",
+        "src/application/auth/auth.service.ts",
+        "src/infrastructure/security/jwt-token.service.ts",
+        "src/infrastructure/security/scrypt-password-hasher.ts",
+        "src/infrastructure/persistence/memory-user.repository.ts",
+        "src/presentation/http/api/v1/auth/auth.routes.ts",
+      ],
+      contains: {
+        "src/bootstrap/create-app.ts": ['app.route("/api/v1/auth", createAuthRoutes())'],
+        ".env.example": ["JWT_SECRET="],
+        "AGENTS.md": [".agents/skills/hono-auth/SKILL.md"],
+      },
+    },
   ],
   reject: [{ name: "kyjs (client)", recipes: ["kyjs"] }],
 });

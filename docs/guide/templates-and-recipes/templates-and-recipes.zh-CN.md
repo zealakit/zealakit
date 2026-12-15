@@ -64,6 +64,9 @@
 | `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query provider + 示例 hook |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better Auth 服务端 + 客户端 + 路由处理程序 |
 | `nest-auth` | Auth | Nest | JWT 登录接口 + bearer-token 守卫 |
+| `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
+| `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
+| `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
 | `github-actions*` | CI | Node / Go / Python | 匹配所选配方的 CI 工作流 |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | 多阶段非 root `Dockerfile` + `.dockerignore`（仅当存在 DB/Redis 时生成 `compose.yaml`） |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Tauri v2 桌面外壳（`src-tauri/`、`@tauri-apps/cli`、`@tauri-apps/api`、`src/lib/desktop-bridge.ts`） |
@@ -71,6 +74,7 @@
 | `postgres` / `mysql` / `mongodb` | Database | Go 模板 | pgx / MySQL / MongoDB v2 驱动 |
 | `goose` / `sqlc` / `redis` | Go DB & Cache | Go 模板 | 嵌入式 SQL 迁移、`sqlc.yaml` 或 `go-redis` |
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python 模板 | SQLAlchemy 2、Alembic 迁移或 `psycopg` |
+| `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/样式（`tailwindcss` 自动配置 `@tailwindcss/vite` 或 `@tailwindcss/postcss` + `@import "tailwindcss";`） |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | `utils/common.ts` 中的辅助函数，通过 `utils/index.ts` 重新导出 |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`**（`zealakit-headless-kit`：10 个无头原语 + `ui-engine` + Lucide 图标）+ 15 个独立的 `-w`/`add` 配方 |

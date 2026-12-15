@@ -10,15 +10,15 @@ export default defineRecipe({
   default: false,
   dependsOn: ["zealakit-ui-engine"],
   packages: {
-    "@zealakit/omniselect": "^1.0.0-beta.4",
+    "@zealakit/omniselect": "^1.0.0-beta.6",
   },
   overlayPackages: {
-    "vite-react": { "@zealakit/omniselect-react": "^1.0.0-beta.4" },
-    next: { "@zealakit/omniselect-react": "^1.0.0-beta.4" },
-    "astro-react-client": { "@zealakit/omniselect-react": "^1.0.0-beta.4" },
-    "astro-react-hybrid": { "@zealakit/omniselect-react": "^1.0.0-beta.4" },
-    "vite-vue": { "@zealakit/omniselect-vue": "^1.0.0-beta.4" },
-    nuxt: { "@zealakit/omniselect-vue": "^1.0.0-beta.4" },
-    "vite-svelte": { "@zealakit/omniselect-svelte": "^1.0.0-beta.4" },
+    "vite-react": { "@zealakit/omniselect-react": "^1.0.0-beta.6" },
+    next: { "@zealakit/omniselect-react": "^1.0.0-beta.6" },
+    "astro-react-client": { "@zealakit/omniselect-react": "^1.0.0-beta.6" },
+    "astro-react-hybrid": { "@zealakit/omniselect-react": "^1.0.0-beta.6" },
+    "vite-vue": { "@zealakit/omniselect-vue": "^1.0.0-beta.6" },
+    nuxt: { "@zealakit/omniselect-vue": "^1.0.0-beta.6" },
+    "vite-svelte": { "@zealakit/omniselect-svelte": "^1.0.0-beta.6" },
   },
 });

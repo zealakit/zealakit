@@ -57,8 +57,14 @@ function rewriteGoSources(targetDir: string, fromModule: string, toModule: strin
       if (!entry.isFile()) continue;
       if (!entry.name.endsWith(".go") && entry.name !== "go.mod") continue;
       const original = fs.readFileSync(full, "utf-8");
-      if (!original.includes(fromModule)) continue;
-      fs.writeFileSync(full, original.split(fromModule).join(toModule), "utf-8");
+      const GO_MODULE_PLACEHOLDER = "example.com/zealakit/GO_MODULE_PLACEHOLDER";
+      if (!original.includes(fromModule) && !original.includes(GO_MODULE_PLACEHOLDER)) continue;
+      const updated = original
+        .split(fromModule)
+        .join(toModule)
+        .split(GO_MODULE_PLACEHOLDER)
+        .join(toModule);
+      fs.writeFileSync(full, updated, "utf-8");
     }
   }
 }
