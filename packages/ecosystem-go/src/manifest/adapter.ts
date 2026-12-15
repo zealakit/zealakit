@@ -151,10 +151,19 @@ export const goManifestAdapter: ManifestAdapter = {
     if (!options.install) {
       return { install: "skipped" };
     }
+    if (options.trustTier === "untrusted" && !options.allowUnsafePostGenerate) {
+      return {
+        install: "skipped",
+        message:
+          "Skipped automatic `go mod tidy` while an external recipe is active. Review go.mod and run `go mod tidy` manually.",
+      };
+    }
     const result = await runProcess("go", ["mod", "tidy"], {
       cwd: targetDir,
       timeoutMs: 180_000,
       stdio: "inherit-stderr",
+      trustTier: options.trustTier,
+      allowExtraEnv: options.allowExtraEnv,
     });
     if (result.timedOut) {
       return {

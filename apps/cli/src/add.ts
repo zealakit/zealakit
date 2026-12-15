@@ -19,6 +19,7 @@ import type { Command } from "commander";
 import pc from "picocolors";
 
 import { gitWorktreeState, parsePackageManagerOption, unwrapPrompt } from "./cli-helpers.js";
+import { loadSecurityPolicy } from "./config.js";
 import {
   describeExternalNetworkSpecs,
   describeExternals,
@@ -315,12 +316,15 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
       : false);
   if (wantsInstall && adapter.postGenerate) {
     try {
+      const hasExternal = loaded.recipes.length > 0 || restored.recipes.length > 0;
+      const secPolicy = loadSecurityPolicy(dir);
       const post = await adapter.postGenerate(dir, plan.config, {
         packageManager,
         install: true,
-        ignoreScripts:
-          (loaded.recipes.length > 0 || restored.recipes.length > 0) &&
-          options.allowUnsafeRecipe !== true,
+        ignoreScripts: hasExternal && options.allowUnsafeRecipe !== true,
+        trustTier: hasExternal ? "untrusted" : "trusted",
+        allowUnsafePostGenerate: options.allowUnsafeRecipe === true,
+        allowExtraEnv: secPolicy.allowEnvForExternal,
       });
       installState = post.install;
       if (post.install === "failed") {

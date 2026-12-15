@@ -13,6 +13,7 @@ export {
   type ProjectClient,
   type ScaffoldClient,
   type ScaffoldExecutionResult,
+  type SecurityClient,
   type StackCreateInput,
   type StackExecutionResult,
   type Zealakit,
@@ -73,6 +74,18 @@ export type {
   ScaffoldPlan,
 } from "./scaffold/index.js";
 export type { PlanCheck, PlannedFile } from "./scaffold/plan.js";
+export type {
+  SecurityFinding,
+  SecurityPolicy,
+  SecurityScanBudget,
+  SecurityScanReport,
+  SecurityScanSummary,
+  SecuritySeverity,
+  SecurityTargetKind,
+  SecurityVerdict,
+  SecurityWaiver,
+  TreeHashResult,
+} from "./security/index.js";
 export type {
   EcosystemId,
   RecipeCategory,

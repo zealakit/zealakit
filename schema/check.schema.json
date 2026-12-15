@@ -87,7 +87,15 @@
         "code": { "type": "string" },
         "category": {
           "type": "string",
-          "enum": ["manifest", "layout", "agent-skills", "dependencies", "env", "toolchain"]
+          "enum": [
+            "manifest",
+            "layout",
+            "agent-skills",
+            "security",
+            "dependencies",
+            "env",
+            "toolchain"
+          ]
         },
         "severity": { "type": "string", "enum": ["error", "warn", "info"] },
         "rule": { "type": "string" },

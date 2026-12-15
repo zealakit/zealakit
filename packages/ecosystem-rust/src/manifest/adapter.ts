@@ -151,6 +151,13 @@ export const rustManifestAdapter: ManifestAdapter = {
     options: PostGenerateOptions,
   ): Promise<PostGenerateResult> {
     if (!options.install) return { install: "skipped" };
+    if (options.trustTier === "untrusted" && !options.allowUnsafePostGenerate) {
+      return {
+        install: "skipped",
+        message:
+          "Skipped automatic `cargo check` while an external recipe is active. Review Cargo.toml and run `cargo check` manually.",
+      };
+    }
     const manifestArgs = fs.existsSync(path.join(targetDir, "Cargo.toml"))
       ? ["check"]
       : ["check", "--manifest-path", "src-tauri/Cargo.toml"];
@@ -158,6 +165,8 @@ export const rustManifestAdapter: ManifestAdapter = {
       cwd: targetDir,
       timeoutMs: 180_000,
       stdio: "inherit-stderr",
+      trustTier: options.trustTier,
+      allowExtraEnv: options.allowExtraEnv,
     });
     if (result.timedOut) {
       return { install: "failed", message: "cargo check timed out after 180s." };

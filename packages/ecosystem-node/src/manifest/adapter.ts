@@ -94,6 +94,8 @@ export const nodeManifestAdapter: ManifestAdapter = {
       const versionResult = await runProcess(pm, ["--version"], {
         cwd: targetDir,
         timeoutMs: 15_000,
+        trustTier: options.trustTier,
+        allowExtraEnv: options.allowExtraEnv,
       });
       const versionText = versionResult.stdout.trim();
       const match =
@@ -124,11 +126,14 @@ export const nodeManifestAdapter: ManifestAdapter = {
     if (!options.install) {
       return { install: "skipped" };
     }
-    const installArgs = options.ignoreScripts ? ["install", "--ignore-scripts"] : ["install"];
+    const useIgnoreScripts = options.ignoreScripts === true || options.trustTier === "untrusted";
+    const installArgs = useIgnoreScripts ? ["install", "--ignore-scripts"] : ["install"];
     const result = await runProcess(pm, installArgs, {
       cwd: targetDir,
       timeoutMs: 300_000,
       stdio: "inherit-stderr",
+      trustTier: options.trustTier,
+      allowExtraEnv: options.allowExtraEnv,
     });
     if (pm === "pnpm") {
       fs.rmSync(path.join(targetDir, "package-lock.json"), { force: true });

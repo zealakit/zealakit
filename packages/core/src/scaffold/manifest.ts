@@ -4,6 +4,7 @@ import {
   getTemplate,
   registerManifestAdapter,
 } from "../registry/catalog.js";
+import type { ProcessTrustTier } from "../security/env-isolation.js";
 import type { EcosystemId, ScaffoldConfig, ValidationResult } from "../types.js";
 
 export type ManifestFieldConflict = {
@@ -37,6 +38,12 @@ export type PostGenerateOptions = {
   install: boolean;
   /** Disable package-manager lifecycle scripts during install (default for external recipes). */
   ignoreScripts?: boolean;
+  /** Trust tier controlling env isolation and non-Node post-generate execution. */
+  trustTier?: ProcessTrustTier;
+  /** Explicitly permit Rust/Python/Go post-generate commands when external recipes are active. */
+  allowUnsafePostGenerate?: boolean;
+  /** Explicit extra env var names to forward when `trustTier === "untrusted"`. */
+  allowExtraEnv?: readonly string[];
 };
 
 export type PostGenerateResult = {

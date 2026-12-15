@@ -234,7 +234,10 @@ describe("external recipes in projects", () => {
     assert.equal(pkg.scripts.banner, "echo hi");
     const manifest = readProjectManifest(project);
     assert.ok(manifest?.ok);
-    assert.deepEqual(manifest.manifest.externalRecipes, [{ id: "ext-apply", source: dir }]);
+    assert.equal(manifest.manifest.externalRecipes?.length, 1);
+    assert.equal(manifest.manifest.externalRecipes?.[0]?.id, "ext-apply");
+    assert.equal(manifest.manifest.externalRecipes?.[0]?.source, dir);
+    assert.match(manifest.manifest.externalRecipes?.[0]?.treeHash ?? "", /^sha256:[0-9a-f]{64}$/);
   });
 
   it("cannot replace a built-in recipe id", async () => {

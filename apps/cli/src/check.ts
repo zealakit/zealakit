@@ -15,6 +15,7 @@ import {
 import type { Command } from "commander";
 import pc from "picocolors";
 
+import { loadSecurityPolicy } from "./config.js";
 import { loadProjectExternals } from "./external.js";
 import { emitJson, emitJsonError } from "./json-output.js";
 import { failDiagnostic, printError, printInfo, printValidationErrors } from "./output.js";
@@ -42,6 +43,7 @@ const CATEGORY_ORDER: readonly CheckCategory[] = [
   "manifest",
   "layout",
   "agent-skills",
+  "security",
   "dependencies",
   "env",
   "toolchain",
@@ -244,7 +246,13 @@ export async function runCheck(
             continue;
           }
           const extLoad = await loadProjectExternals(memberDir, { allowNetwork });
-          let memberReport = checkProjectStructure(memberDir, { strict, fix, force });
+          const secPolicy = loadSecurityPolicy(memberDir).policy;
+          let memberReport = checkProjectStructure(memberDir, {
+            strict,
+            fix,
+            force,
+            securityPolicy: secPolicy,
+          });
           memberReport = appendExternalLoadErrors(memberReport, extLoad.errors, strict);
           stackReports[appName] = memberReport;
           allDiagnostics.push(...memberReport.diagnostics);
@@ -276,7 +284,13 @@ export async function runCheck(
         );
       }
       const extLoad = await loadProjectExternals(targetDir, { allowNetwork });
-      let report = checkProjectStructure(targetDir, { strict, fix, force });
+      const secPolicy = loadSecurityPolicy(targetDir).policy;
+      let report = checkProjectStructure(targetDir, {
+        strict,
+        fix,
+        force,
+        securityPolicy: secPolicy,
+      });
       report = appendExternalLoadErrors(report, extLoad.errors, strict);
       output = report;
     }

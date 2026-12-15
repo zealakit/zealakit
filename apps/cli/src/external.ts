@@ -12,7 +12,7 @@ import {
 } from "@zealakit/core/internal";
 import pc from "picocolors";
 
-import { userConfigDir } from "./config.js";
+import { loadSecurityPolicy, userConfigDir } from "./config.js";
 
 export type ExternalLoad = { recipes: RecipeConfig[]; errors: string[] };
 
@@ -81,10 +81,12 @@ export async function loadExternalSpecs(
   const recipes: RecipeConfig[] = [];
   const errors: string[] = [];
   const seenIds = new Set<string>(options.reservedIds);
+  const secPolicy = loadSecurityPolicy(cwd).policy;
   for (const spec of specs) {
     const resolved = await resolveExternalRecipe(spec, {
       cwd,
       cacheDir: externalCacheDir(),
+      securityPolicy: secPolicy,
       ...(options.allowNetwork !== undefined ? { allowNetwork: options.allowNetwork } : {}),
       ...(options.allowUnsafeRecipe !== undefined
         ? { allowUnsafeRecipe: options.allowUnsafeRecipe }

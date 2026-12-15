@@ -6,7 +6,12 @@ export {
   suggestAlternatives,
 } from "./compat.js";
 export { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "./constants.js";
-export { type ToolchainIssue, type ToolchainStatus } from "./process/run-process.js";
+export {
+  runProcess,
+  runProcessSync,
+  type ToolchainIssue,
+  type ToolchainStatus,
+} from "./process/run-process.js";
 export {
   type Diagnostic,
   ExitCode,
@@ -193,3 +198,14 @@ export {
   upgradeInstalledSkills,
   type UpgradePolicyMode,
 } from "./lighthouse/index.js";
+export {
+  auditGlobalSkills,
+  auditSkillDirectory,
+  auditWorkspaceSkills,
+  buildChildEnv,
+  computeCanonicalTreeHash,
+  type SecurityPolicy,
+  type SecurityScanReport,
+  type SecurityWaiver,
+  verifyExternalRecipeInTempWorkspace,
+} from "./security/index.js";

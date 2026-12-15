@@ -167,6 +167,7 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
         };
         if (typeof item.ref === "string") entry.ref = item.ref;
         if (typeof item.sha === "string") entry.sha = item.sha;
+        if (typeof item.treeHash === "string") entry.treeHash = item.treeHash;
         return entry;
       });
     }

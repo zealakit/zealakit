@@ -45,6 +45,14 @@ import {
 import { Registry, runWithRegistry } from "./registry/index.js";
 import { executeScaffoldPlan } from "./scaffold/index.js";
 import { buildScaffoldPlan, type ScaffoldPlan } from "./scaffold/plan.js";
+import {
+  auditSkillDirectory,
+  auditWorkspaceSkills,
+  computeCanonicalTreeHash,
+  type SecurityPolicy,
+  type SecurityScanReport,
+  type TreeHashResult,
+} from "./security/index.js";
 import type { EcosystemId, ScaffoldConfig } from "./types.js";
 import { computeOutdated, type OutdatedReport } from "./versions/outdated.js";
 
@@ -155,6 +163,12 @@ export type LighthouseClient = {
   recommend: (context: LighthouseRecommendationContext) => LighthouseRecommendation[];
 };
 
+export type SecurityClient = {
+  auditWorkspace: (projectDir: string, options?: { policy?: SecurityPolicy }) => SecurityScanReport;
+  auditDirectory: (skillDir: string, options?: { policy?: SecurityPolicy }) => SecurityScanReport;
+  computeTreeHash: (dir: string) => TreeHashResult;
+};
+
 export type Zealakit = {
   /** Ecosystems registered through this instance. */
   ecosystems: readonly EcosystemId[];
@@ -162,6 +176,7 @@ export type Zealakit = {
   scaffold: ScaffoldClient;
   project: ProjectClient;
   lighthouse: LighthouseClient;
+  security: SecurityClient;
 };
 
 function validateEcosystems(ecosystems: readonly EcosystemRegistration[]): EcosystemId[] {
@@ -231,6 +246,11 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
       upgradeSkills: (projectDir, upgradeOptions) =>
         upgradeInstalledSkills(projectDir, upgradeOptions),
       recommend: (context) => recommendLighthouse(context),
+    },
+    security: {
+      auditWorkspace: (projectDir, auditOptions) => auditWorkspaceSkills(projectDir, auditOptions),
+      auditDirectory: (skillDir, auditOptions) => auditSkillDirectory(skillDir, auditOptions),
+      computeTreeHash: (dir) => computeCanonicalTreeHash(dir),
     },
     scaffold: {
       plan(config, planOptions = {}) {

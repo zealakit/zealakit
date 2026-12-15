@@ -1,10 +1,11 @@
-import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 import { ScaffoldValidationError } from "../diagnostics.js";
+import { runProcessSync } from "../process/run-process.js";
 import { PROJECT_MANIFEST_FILE, readProjectManifest } from "../project-manifest.js";
 import { getRecipe, getTemplate } from "../registry/index.js";
 import { KIT_VERSION } from "../scaffold/paths.js";
+import { auditWorkspaceSkills } from "../security/index.js";
 import { analyzeAgentSkills } from "./agent-skills.js";
 import { applySafeFixes } from "./autofix.js";
 import {
@@ -64,12 +65,15 @@ function buildReport(
 }
 
 function isDirtyGitWorktree(root: string): boolean {
-  const result = spawnSync("git", ["status", "--porcelain"], {
-    cwd: root,
-    encoding: "utf-8",
-    windowsHide: true,
-  });
-  return result.status === 0 && result.stdout.trim().length > 0;
+  const result = runProcessSync(
+    "git",
+    ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "status", "--porcelain"],
+    {
+      cwd: root,
+      trustTier: "untrusted",
+    },
+  );
+  return !result.spawnError && result.exitCode === 0 && result.stdout.trim().length > 0;
 }
 
 function runReadOnlyAnalysis(
@@ -197,6 +201,25 @@ function runReadOnlyAnalysis(
 
   analyzeLayout(root, manifest.template, manifest.recipes, state.diagnostics);
   analyzeAgentSkills(state, manifest.template, manifest.recipes);
+
+  const securityReport = auditWorkspaceSkills(root, { policy: options.securityPolicy });
+  for (const finding of securityReport.findings) {
+    state.diagnostics.push({
+      code: finding.ruleId,
+      category: "security",
+      severity:
+        finding.severity === "block" ? "error" : finding.severity === "warn" ? "warn" : "info",
+      rule: finding.ruleId.toLowerCase().replace(/_/g, "-"),
+      path: finding.path,
+      message: `${finding.rationale} (excerpt: "${finding.excerpt}", hash: ${finding.contentHash.slice(0, 19)})`,
+      fixHint:
+        finding.severity === "block"
+          ? "Inspect or remove the flagged content, or pass an explicit user-level hash waiver (--acknowledge-finding)."
+          : "Review the flagged skill content.",
+      autoFixable: false,
+    });
+  }
+
   analyzeDependencies(
     root,
     manifest.ecosystem,

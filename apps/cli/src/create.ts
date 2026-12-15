@@ -27,7 +27,7 @@ import type { Command } from "commander";
 import pc from "picocolors";
 
 import { parsePackageManagerOption, parseRecipeList, unwrapPrompt } from "./cli-helpers.js";
-import { loadConfigDefaults } from "./config.js";
+import { loadConfigDefaults, loadSecurityPolicy } from "./config.js";
 import {
   describeExternalNetworkSpecs,
   describeExternals,
@@ -401,10 +401,14 @@ async function runCreate(
   const adapter = getManifestAdapterForConfig(plan.config);
   if (adapter.postGenerate) {
     try {
+      const secPolicy = loadSecurityPolicy(targetDir);
       installResult = await adapter.postGenerate(targetDir, plan.config, {
         packageManager,
         install,
         ignoreScripts: externals.length > 0 && options.allowUnsafeRecipe !== true,
+        trustTier: externals.length > 0 ? "untrusted" : "trusted",
+        allowUnsafePostGenerate: options.allowUnsafeRecipe === true,
+        allowExtraEnv: secPolicy.allowEnvForExternal,
       });
     } catch (error) {
       installResult = {

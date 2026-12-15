@@ -9,6 +9,8 @@ import {
   isValidTtlDays,
   type LighthousePolicy,
   type PackageManager,
+  type SecurityPolicy,
+  type SecurityWaiver,
 } from "@zealakit/core/internal";
 
 export const PROJECT_CONFIG_FILE = "zealakit.config.json";
@@ -224,6 +226,151 @@ export function loadLighthousePolicy(
       checkInDoctor:
         (merged.checkInDoctor as boolean | undefined) ?? DEFAULT_LIGHTHOUSE_POLICY.checkInDoctor,
     },
+    warnings,
+  };
+}
+
+export type LoadedSecurityPolicy = {
+  policy: SecurityPolicy;
+  allowEnvForExternal: string[];
+  warnings: string[];
+};
+
+const WAIVER_HASH_RE = /^(?:sha256:)?[0-9a-f]{12,64}$/i;
+
+function readSecuritySection(file: string, allowUnreadable = false): Record<string, unknown> {
+  let raw: string;
+  try {
+    raw = fs.readFileSync(file, "utf-8");
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || (allowUnreadable && (code === "EPERM" || code === "EACCES"))) {
+      return {};
+    }
+    throw new Error(
+      `Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch (error) {
+    throw new Error(
+      `${file} is not valid JSON: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
+  const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+  if (!isObject(json)) {
+    throw new Error(`${file}: root value must be a JSON object.`);
+  }
+  const root = json as { security?: unknown };
+  if (root.security !== undefined && !isObject(root.security)) {
+    throw new Error(`${file}: "security" must be an object.`);
+  }
+  return (root.security as Record<string, unknown> | undefined) ?? {};
+}
+
+/**
+ * Merged `security` policy from config layers.
+ * Security rule: project-local `./zealakit.config.json` can NEVER grant `waivers`
+ * or `allowEnvForExternal` (nor loosen `allowedSources`).
+ */
+export function loadSecurityPolicy(
+  cwd: string,
+  env: NodeJS.ProcessEnv = process.env,
+  explicitConfig?: string,
+): LoadedSecurityPolicy {
+  const cwdConfigFile = path.resolve(cwd, PROJECT_CONFIG_FILE);
+  const explicitFile = explicitConfig ? path.resolve(cwd, explicitConfig) : undefined;
+  const waivers: SecurityWaiver[] = [];
+  const allowEnvForExternal: string[] = [];
+  let allowedSources: string[] | undefined;
+  const warnings: string[] = [];
+
+  for (const file of configLayers(cwd, env, explicitConfig)) {
+    const isExplicit = file === explicitFile;
+    const raw = readSecuritySection(file, !isExplicit);
+    for (const key of Object.keys(raw)) {
+      if (FORBIDDEN_KEYS.has(key)) {
+        throw new Error(`${file}: forbidden key "${key}" in "security".`);
+      }
+    }
+    const isProjectLocal = file === cwdConfigFile && file !== explicitFile;
+
+    if (Object.hasOwn(raw, "waivers") && raw.waivers !== undefined) {
+      if (isProjectLocal) {
+        warnings.push(
+          `${PROJECT_CONFIG_FILE}: ignoring security.waivers in project-local config; declare waivers in user config or pass --acknowledge-finding.`,
+        );
+      } else if (!Array.isArray(raw.waivers)) {
+        throw new Error(`${file}: security.waivers must be an array.`);
+      } else {
+        for (const item of raw.waivers) {
+          if (typeof item !== "object" || item === null || Array.isArray(item)) {
+            throw new Error(`${file}: each security.waivers entry must be an object.`);
+          }
+          const rec = item as Record<string, unknown>;
+          if (typeof rec.hash !== "string" || !WAIVER_HASH_RE.test(rec.hash)) {
+            throw new Error(
+              `${file}: security.waivers[].hash must be 12-64 hex chars (optional 'sha256:' prefix).`,
+            );
+          }
+          if (typeof rec.reason !== "string" || rec.reason.trim() === "") {
+            throw new Error(`${file}: security.waivers[].reason must be a non-empty string.`);
+          }
+          if (rec.ruleId !== undefined && typeof rec.ruleId !== "string") {
+            throw new Error(`${file}: security.waivers[].ruleId must be a string.`);
+          }
+          waivers.push({
+            hash: rec.hash,
+            reason: rec.reason,
+            ...(typeof rec.ruleId === "string" ? { ruleId: rec.ruleId } : {}),
+          });
+        }
+      }
+    }
+
+    if (Object.hasOwn(raw, "allowedSources") && raw.allowedSources !== undefined) {
+      if (
+        !Array.isArray(raw.allowedSources) ||
+        raw.allowedSources.some((item) => typeof item !== "string")
+      ) {
+        throw new Error(`${file}: security.allowedSources must be an array of strings.`);
+      }
+      if (isProjectLocal && allowedSources !== undefined) {
+        warnings.push(
+          `${PROJECT_CONFIG_FILE}: ignoring security.allowedSources in project-local config because user/explicit config already set an allowlist.`,
+        );
+      } else {
+        allowedSources = [...(raw.allowedSources as string[])];
+      }
+    }
+
+    if (Object.hasOwn(raw, "allowEnvForExternal") && raw.allowEnvForExternal !== undefined) {
+      if (isProjectLocal) {
+        warnings.push(
+          `${PROJECT_CONFIG_FILE}: ignoring security.allowEnvForExternal in project-local config; configure it in user config or pass --allow-env.`,
+        );
+      } else if (
+        !Array.isArray(raw.allowEnvForExternal) ||
+        raw.allowEnvForExternal.some((item) => typeof item !== "string")
+      ) {
+        throw new Error(`${file}: security.allowEnvForExternal must be an array of strings.`);
+      } else {
+        allowEnvForExternal.push(...(raw.allowEnvForExternal as string[]));
+      }
+    }
+  }
+
+  return {
+    policy: {
+      ...(allowedSources ? { allowedSources } : {}),
+      ...(waivers.length > 0 ? { waivers } : {}),
+    },
+    allowEnvForExternal: [...new Set(allowEnvForExternal)],
     warnings,
   };
 }

@@ -2,6 +2,7 @@ import fs from "node:fs";
 
 import { getRecipe, getTemplate } from "../registry/index.js";
 import { getManifestAdapter } from "../scaffold/manifest.js";
+import type { SecurityPolicy } from "../security/index.js";
 import type { EcosystemId, StructureRuleSet } from "../types.js";
 
 export const DOCS_RECIPES = new Set(["docs", "docs-go", "docs-python"]);
@@ -12,6 +13,7 @@ export type CheckCategory =
   | "manifest"
   | "layout"
   | "agent-skills"
+  | "security"
   | "dependencies"
   | "env"
   | "toolchain";
@@ -63,6 +65,8 @@ export type CheckProjectOptions = {
   force?: boolean;
   /** Package manager used for suggested install commands. */
   installCommand?: string;
+  /** Security policy (user/explicit waivers & allowlists). */
+  securityPolicy?: SecurityPolicy;
 };
 
 export function compareKitVersions(a: string, b: string): number {

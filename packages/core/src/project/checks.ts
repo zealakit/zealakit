@@ -92,21 +92,23 @@ export function toLegacyProjectReport(
         },
   );
 
-  const agentIssues = report.diagnostics.filter((d) => d.category === "agent-skills");
-  if (agentIssues.some((d) => d.severity === "error")) {
-    const firstFix = agentIssues.find((d) => d.fixHint)?.fixHint ?? "ln -sfn .agents .cursor";
+  const agentAndSecurity = report.diagnostics.filter(
+    (d) => d.category === "agent-skills" || d.category === "security",
+  );
+  if (agentAndSecurity.some((d) => d.severity === "error")) {
+    const firstFix = agentAndSecurity.find((d) => d.fixHint)?.fixHint ?? "ln -sfn .agents .cursor";
     checks.push({
       id: "agent-docs",
       status: "fail",
-      message: agentIssues.map((d) => d.message).join(" "),
+      message: agentAndSecurity.map((d) => d.message).join(" "),
       fix: firstFix,
     });
-  } else if (agentIssues.length > 0) {
-    const firstFix = agentIssues.find((d) => d.fixHint)?.fixHint;
+  } else if (agentAndSecurity.some((d) => d.severity === "warn")) {
+    const firstFix = agentAndSecurity.find((d) => d.fixHint)?.fixHint;
     checks.push({
       id: "agent-docs",
       status: "warn",
-      message: agentIssues.map((d) => d.message).join(" "),
+      message: agentAndSecurity.map((d) => d.message).join(" "),
       ...(firstFix ? { fix: firstFix } : {}),
     });
   } else {

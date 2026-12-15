@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "../constants.js";
+import { scanExternalRecipeDirectory, type SecurityPolicy } from "../security/index.js";
 import type {
   EcosystemId,
   ExternalRecipeInfo,
@@ -606,7 +607,7 @@ export function findUnsafeRecipeEntries(dir: string): string[] {
 export function loadRecipeDirectory(
   dir: string,
   external?: ExternalRecipeInfo,
-  options: { allowUnsafeRecipe?: boolean } = {},
+  options: { allowUnsafeRecipe?: boolean; securityPolicy?: SecurityPolicy } = {},
 ): RecipeDataResult {
   const root = path.resolve(dir);
   const file = path.join(root, RECIPE_DATA_FILE);
@@ -647,5 +648,24 @@ export function loadRecipeDirectory(
     allowUnsafeRecipe: options.allowUnsafeRecipe,
   });
   if (!parsed.ok) return parsed;
-  return { ok: true, recipe: external ? { ...parsed.recipe, external } : parsed.recipe };
+
+  const scan = scanExternalRecipeDirectory(
+    root,
+    json as Record<string, unknown>,
+    options.securityPolicy,
+  );
+  if (scan.verdict === "block") {
+    const blocking = scan.findings.filter((f) => f.severity === "block");
+    return {
+      ok: false,
+      errors: blocking.map(
+        (f) =>
+          `[${f.ruleId}] ${f.path}${f.line ? `:${f.line}` : ""}: ${f.rationale} (excerpt: "${f.excerpt}", hash: ${f.contentHash.slice(0, 19)})`,
+      ),
+    };
+  }
+
+  const nextExternal =
+    external && scan.treeHash ? { ...external, treeHash: scan.treeHash.treeHash } : external;
+  return { ok: true, recipe: nextExternal ? { ...parsed.recipe, external: nextExternal } : parsed.recipe };
 }

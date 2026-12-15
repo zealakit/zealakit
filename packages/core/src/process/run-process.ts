@@ -1,6 +1,8 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+
+import { buildChildEnv, type ProcessTrustTier } from "../security/env-isolation.js";
 
 export type ToolchainStatus = "ready" | "missing" | "incompatible" | "error";
 
@@ -30,6 +32,10 @@ export type RunProcessOptions = {
   timeoutMs?: number;
   maxBufferBytes?: number;
   env?: NodeJS.ProcessEnv;
+  /** Trust tier controlling child-process environment allowlisting (default: `"trusted"`). */
+  trustTier?: ProcessTrustTier;
+  /** Explicit extra env var names to forward when `trustTier` is `"untrusted"`. */
+  allowExtraEnv?: readonly string[];
   /** `"inherit-stderr"` routes child stdout+stderr to fd 2 so stdout stays clean for `--json`. */
   stdio?: "pipe" | "inherit-stderr";
 };
@@ -247,7 +253,11 @@ export function runProcess(
 ): Promise<RunProcessResult> {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const maxBufferBytes = options.maxBufferBytes ?? DEFAULT_MAX_BUFFER_BYTES;
-  const env = options.env ?? process.env;
+  const env = buildChildEnv(
+    options.trustTier ?? "trusted",
+    options.env ?? process.env,
+    options.allowExtraEnv ? { allowExtraEnv: options.allowExtraEnv } : {},
+  );
   const isWindows = process.platform === "win32";
 
   const launch = isWindows
@@ -361,4 +371,58 @@ export function runProcess(
       });
     });
   });
+}
+
+/**
+ * Synchronous sibling of `runProcess` sharing the same trust-tiered env allowlist,
+ * Windows `.cmd` shim resolution, and `shell: false` execution.
+ */
+export function runProcessSync(
+  file: string,
+  args: readonly string[],
+  options: RunProcessOptions = {},
+): RunProcessResult {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const maxBufferBytes = options.maxBufferBytes ?? DEFAULT_MAX_BUFFER_BYTES;
+  const env = buildChildEnv(
+    options.trustTier ?? "trusted",
+    options.env ?? process.env,
+    options.allowExtraEnv ? { allowExtraEnv: options.allowExtraEnv } : {},
+  );
+  const isWindows = process.platform === "win32";
+
+  const launch = isWindows
+    ? resolveWindowsLaunchSpec(file, args, env)
+    : { command: file, argv: [...args], verbatim: false };
+
+  if ("error" in launch) {
+    return {
+      exitCode: 1,
+      stdout: "",
+      stderr: "",
+      spawnError: launch.error,
+      timedOut: false,
+    };
+  }
+
+  const res = spawnSync(launch.command, launch.argv, {
+    cwd: options.cwd,
+    encoding: "utf-8",
+    timeout: timeoutMs,
+    maxBuffer: maxBufferBytes,
+    stdio: options.stdio === "inherit-stderr" ? ["ignore", 2, 2] : ["ignore", "pipe", "pipe"],
+    env,
+    shell: false,
+    windowsHide: true,
+    ...(launch.verbatim ? { windowsVerbatimArguments: true } : {}),
+  });
+
+  const timedOut = (res.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT";
+  return {
+    exitCode: res.status ?? 1,
+    stdout: typeof res.stdout === "string" ? res.stdout : "",
+    stderr: typeof res.stderr === "string" ? res.stderr : "",
+    ...(res.error ? { spawnError: res.error as NodeJS.ErrnoException } : {}),
+    timedOut,
+  };
 }

@@ -762,6 +762,45 @@ export function createMcpServer(options: McpServerOptions) {
         return { ...result, dir: path.relative(root, result.dir) || "." };
       },
     },
+    {
+      name: "audit_skills",
+      description:
+        "Run offline static security audit on workspace-local skills/agent docs or a single skill directory inside the MCP root.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          dir: {
+            type: "string",
+            description: "Relative path inside the MCP root (defaults to workspace root).",
+          },
+          mode: {
+            type: "string",
+            enum: ["workspace", "directory"],
+            description:
+              "Audit mode: 'workspace' scans project-local skills and agent docs; 'directory' scans a standalone skill folder inside the MCP root.",
+          },
+        },
+        additionalProperties: false,
+      },
+      writes: false,
+      handler: (args) => {
+        if (Object.hasOwn(args, "global")) {
+          throw new ToolError(
+            "MCP 'audit_skills' is strictly workspace-confined and does not support 'global'.",
+          );
+        }
+        const target = resolveInsideRoot(root, typeof args.dir === "string" ? args.dir : ".");
+        const mode = args.mode === "directory" ? "directory" : "workspace";
+        const report =
+          mode === "directory"
+            ? zealakit.security.auditDirectory(target)
+            : zealakit.security.auditWorkspace(target);
+        return {
+          ...report,
+          targetPath: path.relative(root, report.targetPath) || ".",
+        };
+      },
+    },
   ];
 
   const byName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -789,6 +828,13 @@ export function createMcpServer(options: McpServerOptions) {
     }
     const sanitized: Json = {};
     const properties = (schema.properties ?? {}) as Record<string, Json>;
+    if (schema.additionalProperties === false) {
+      for (const key of Object.keys(record)) {
+        if (!Object.hasOwn(properties, key)) {
+          throw new ToolError(`Unknown argument '${key}'.`);
+        }
+      }
+    }
     for (const [key, propSchema] of Object.entries(properties)) {
       const value = record[key];
       if (value === undefined) continue;

@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -13,6 +12,7 @@ import {
   isStackMode,
   type PackageManager,
   parseStackSpec,
+  runProcess,
   ScaffoldValidationError,
   STACK_MODES,
   type StackMode,
@@ -21,6 +21,7 @@ import {
 import pc from "picocolors";
 
 import { parsePackageManagerOption, parseRecipeList } from "./cli-helpers.js";
+import { loadSecurityPolicy } from "./config.js";
 import { emitJson, emitJsonError, jsonErrorCodeForExit } from "./json-output.js";
 import type { CliOptions } from "./options.js";
 import {
@@ -240,16 +241,25 @@ export async function runStackCreate(
       if (packageManager === "pnpm") {
         fs.rmSync(path.join(target, "package-lock.json"), { force: true });
       }
-      const run = spawnSync(packageManager, ["install"], {
+      const anyExternal = plan.members.some((m) =>
+        m.plan.config.recipeIds.some((id) => getRecipe(id)?.external !== undefined),
+      );
+      const secPolicy = loadSecurityPolicy(target);
+      const installArgs =
+        anyExternal && options.allowUnsafeRecipe !== true
+          ? ["install", "--ignore-scripts"]
+          : ["install"];
+      const run = await runProcess(packageManager, installArgs, {
         cwd: target,
-        stdio: json ? ["ignore", "pipe", "pipe"] : ["ignore", 2, 2],
-        shell: process.platform === "win32",
-        windowsHide: true,
+        timeoutMs: 300_000,
+        stdio: json ? "pipe" : "inherit-stderr",
+        trustTier: anyExternal ? "untrusted" : "trusted",
+        allowExtraEnv: secPolicy.allowEnvForExternal,
       });
       if (packageManager === "pnpm") {
         fs.rmSync(path.join(target, "package-lock.json"), { force: true });
       }
-      install = run.status === 0 ? "ok" : "failed";
+      install = !run.spawnError && !run.timedOut && run.exitCode === 0 ? "ok" : "failed";
       if (install === "failed") {
         warnings.push(
           `Install failed; run \`${installCommand(packageManager)}\` in the workspace root.`,
@@ -318,10 +328,14 @@ export async function runStackCreate(
           const hasExternal = member.plan.config.recipeIds.some(
             (id) => getRecipe(id)?.external !== undefined,
           );
+          const secPolicy = loadSecurityPolicy(member.targetDir);
           const res = await adapter.postGenerate(member.targetDir, member.plan.config, {
             packageManager,
             install: true,
             ignoreScripts: hasExternal && options.allowUnsafeRecipe !== true,
+            trustTier: hasExternal ? "untrusted" : "trusted",
+            allowUnsafePostGenerate: options.allowUnsafeRecipe === true,
+            allowExtraEnv: secPolicy.allowEnvForExternal,
           });
           memberInstall = res.install;
           if (res.install === "failed") {

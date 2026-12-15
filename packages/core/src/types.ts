@@ -125,6 +125,8 @@ export type ExternalRecipeInfo = {
   ref?: string;
   /** Resolved commit SHA for GitHub sources. */
   sha?: string;
+  /** Canonical SHA-256 tree hash of the external recipe directory. */
+  treeHash?: string;
 };
 
 export type RecipeConfig = {

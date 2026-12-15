@@ -1,9 +1,20 @@
-import { spawnSync } from "node:child_process";
+import { runProcessSync } from "@zealakit/core/internal";
 
 export type GitResult = { git: "ok" | "skipped" | "failed"; message?: string };
 
+const GIT_AUTHOR_ENV = [
+  "GIT_AUTHOR_NAME",
+  "GIT_AUTHOR_EMAIL",
+  "GIT_COMMITTER_NAME",
+  "GIT_COMMITTER_EMAIL",
+] as const;
+
 function git(args: string[], cwd: string) {
-  return spawnSync("git", args, { cwd, encoding: "utf-8", windowsHide: true });
+  return runProcessSync("git", ["-c", "core.hooksPath=/dev/null", ...args], {
+    cwd,
+    trustTier: "trusted",
+    allowExtraEnv: GIT_AUTHOR_ENV,
+  });
 }
 
 /**
@@ -12,21 +23,23 @@ function git(args: string[], cwd: string) {
  */
 export function initGitRepository(targetDir: string): GitResult {
   const probe = git(["rev-parse", "--is-inside-work-tree"], targetDir);
-  if (probe.error) {
+  if (probe.spawnError) {
     return { git: "skipped", message: "git is not installed." };
   }
-  if (probe.status === 0 && probe.stdout.trim() === "true") {
+  if (probe.exitCode === 0 && probe.stdout.trim() === "true") {
     return { git: "skipped", message: "already inside a git work tree." };
   }
 
   const init = git(["init", "-q"], targetDir);
-  if (init.status !== 0) {
+  if (init.exitCode !== 0) {
     return { git: "failed", message: init.stderr.trim() || "git init failed." };
   }
   const add = git(["add", "-A"], targetDir);
   const commit =
-    add.status === 0 ? git(["commit", "-q", "-m", "Initial commit from zealakit"], targetDir) : add;
-  if (commit.status !== 0) {
+    add.exitCode === 0
+      ? git(["commit", "-q", "-m", "Initial commit from zealakit"], targetDir)
+      : add;
+  if (commit.exitCode !== 0) {
     return {
       git: "failed",
       message: `repository created, but the initial commit failed: ${commit.stderr.trim() || "unknown error"}`,
