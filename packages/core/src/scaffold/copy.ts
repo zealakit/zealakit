@@ -36,7 +36,11 @@ function isInsideRecipeMetaDir(recipeDir: string, srcPath: string): boolean {
 }
 
 /** npm strips these from published tarballs; `scripts/pack-dotfiles.ts` ships the packed names. */
-export const PACKED_DOTFILES: Record<string, string> = { ".gitignore": "_gitignore" };
+export const PACKED_DOTFILES: Record<string, string> = {
+  ".gitignore": "_gitignore",
+  ".env": "_env",
+  ".npmrc": "_npmrc",
+};
 
 function restorePackedDotfiles(dir: string): void {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

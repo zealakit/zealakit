@@ -123,7 +123,8 @@ templateSuite("astro-react-client", {
         "src/components/ui/button.tsx",
         "src/lib/utils/other.ts",
       ],
-      deps: ["shadcn", "@tailwindcss/vite", "tailwindcss"],
+      deps: ["shadcn"],
+      devDeps: ["@tailwindcss/vite", "tailwindcss"],
       contains: {
         "astro.config.mjs": [
           "@tailwindcss/vite",

@@ -47,9 +47,7 @@ class RequestLoggingMiddleware:
             if message["type"] == "http.response.start":
                 status_code = int(message.get("status", 200))
                 raw_headers = list(message.get("headers", []))
-                raw_headers = [
-                    (k, v) for k, v in raw_headers if k.lower() != b"x-request-id"
-                ]
+                raw_headers = [(k, v) for k, v in raw_headers if k.lower() != b"x-request-id"]
                 raw_headers.append((b"x-request-id", request_id.encode("ascii")))
                 message = {**message, "headers": raw_headers}
             await send(message)

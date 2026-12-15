@@ -12,6 +12,7 @@ import (
 	"errors"
 	"os"
 	"strings"
+	"testing"
 	"time"
 
 	domain "example.com/zealakit/GO_MODULE_PLACEHOLDER/internal/domain/auth"
@@ -87,7 +88,9 @@ type JWTTokenService struct {
 // NewJWTTokenServiceFromEnv loads JWT_SECRET from the environment (failing closed outside development/test).
 func NewJWTTokenServiceFromEnv() (*JWTTokenService, error) {
 	appEnv := strings.TrimSpace(os.Getenv("APP_ENV"))
-	isLocal := strings.EqualFold(appEnv, "development") || strings.EqualFold(appEnv, "test")
+	isLocal := strings.EqualFold(appEnv, "development") ||
+		strings.EqualFold(appEnv, "test") ||
+		(appEnv == "" && testing.Testing())
 	secret := strings.TrimSpace(os.Getenv("JWT_SECRET"))
 	if secret == "" {
 		if isLocal {

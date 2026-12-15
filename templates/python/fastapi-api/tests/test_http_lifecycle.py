@@ -1,6 +1,8 @@
+from typing import Annotated
+
+import pytest
 from fastapi import APIRouter, Depends
 from fastapi.testclient import TestClient
-import pytest
 
 from app.main import create_app
 from app.presentation.http.dependencies import Actor, require_actor, require_roles
@@ -32,7 +34,7 @@ def _build_test_client() -> TestClient:
     )
     def create_order(
         payload: _CreateOrderInput,
-        _actor: Actor = Depends(admin_dep),
+        _actor: Annotated[Actor, Depends(admin_dep)],
     ) -> ApiResponse[_CreateOrderInput]:
         return ApiResponse(data=payload)
 

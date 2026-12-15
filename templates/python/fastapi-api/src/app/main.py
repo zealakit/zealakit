@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.bootstrap.config import get_settings
@@ -6,6 +7,7 @@ from app.bootstrap.container import Container, build_container
 from app.presentation.http import health
 from app.presentation.http.errors import register_exception_handlers
 from app.presentation.http.middleware import RequestLoggingMiddleware
+
 # zealakit-protocol-imports
 
 

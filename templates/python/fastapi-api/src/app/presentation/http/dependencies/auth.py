@@ -1,6 +1,7 @@
 import inspect
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from typing import Annotated
 
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -24,7 +25,7 @@ def require_actor(verifier: TokenVerifier) -> Callable[..., Awaitable[Actor]]:
 
     async def _dependency(
         request: Request,
-        credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
+        credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
     ) -> Actor:
         if credentials is None or not credentials.credentials.strip():
             raise AppError(401, "UNAUTHORIZED", "Missing or invalid authorization token")
@@ -44,7 +45,7 @@ def require_roles(
 ) -> Callable[..., Actor]:
     """Create a FastAPI dependency that checks the authenticated Actor's roles."""
 
-    def _dependency(actor: Actor = Depends(actor_dep)) -> Actor:
+    def _dependency(actor: Annotated[Actor, Depends(actor_dep)]) -> Actor:
         if allowed_roles and not any(role in allowed_roles for role in actor.roles):
             raise AppError(403, "FORBIDDEN", "Insufficient permissions")
         return actor

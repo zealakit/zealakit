@@ -172,12 +172,21 @@ function mergePackageJson(
 /** Append the lines the recipe added that the project does not have yet. */
 function appendMerge(current: Buffer, before: Buffer, after: Buffer, relative: string): Buffer {
   const existing = current.toString("utf-8");
-  const had = new Set(before.toString("utf-8").split("\n"));
-  const present = new Set(existing.split("\n"));
-  const added = after
-    .toString("utf-8")
-    .split("\n")
-    .filter((line) => !had.has(line) && !present.has(line));
+  const beforeText = before.toString("utf-8");
+  const afterText = after.toString("utf-8");
+  const present = new Set(existing.split("\n").filter((line) => line !== ""));
+
+  let added: string[];
+  const beforeTrimmed = beforeText.trimEnd();
+  if (relative !== "go.sum" && beforeTrimmed.length > 0 && afterText.startsWith(beforeTrimmed)) {
+    const suffixLines = afterText.slice(beforeTrimmed.length).split("\n");
+    added = suffixLines
+      .filter((line) => line === "" || !present.has(line))
+      .filter((line, idx, arr) => !(line === "" && arr[idx - 1] === ""));
+  } else {
+    const had = new Set(beforeText.split("\n"));
+    added = afterText.split("\n").filter((line) => !had.has(line) && !present.has(line));
+  }
   while (added.length > 0 && added[0] === "") added.shift();
   while (added.length > 0 && added[added.length - 1] === "") added.pop();
   if (added.length === 0) return current;

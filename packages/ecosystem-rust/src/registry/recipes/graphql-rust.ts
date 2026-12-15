@@ -1,16 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
+import { appendEnvSection } from "@zealakit/core/ecosystem";
 
 import { defineRustRecipe } from "./define.js";
-
-function appendEnvLine(filePath: string, key: string, value: string): void {
-  if (!fs.existsSync(filePath)) return;
-  const content = fs.readFileSync(filePath, "utf-8");
-  if (new RegExp(`^\\s*${key}\\s*=`, "m").test(content)) return;
-  const eol = content.includes("\r\n") ? "\r\n" : "\n";
-  const suffix = content.endsWith("\n") ? "" : eol;
-  fs.writeFileSync(filePath, `${content}${suffix}${key}=${value}${eol}`, "utf-8");
-}
 
 export default defineRustRecipe({
   id: "graphql-rust",
@@ -38,7 +28,6 @@ export default defineRustRecipe({
     ],
   },
   finalize(targetDir) {
-    appendEnvLine(path.join(targetDir, ".env"), "GRAPHQL_PLAYGROUND", "false");
-    appendEnvLine(path.join(targetDir, ".env.example"), "GRAPHQL_PLAYGROUND", "");
+    appendEnvSection(targetDir, "GRAPHQL_PLAYGROUND", "GRAPHQL_PLAYGROUND=false");
   },
 });

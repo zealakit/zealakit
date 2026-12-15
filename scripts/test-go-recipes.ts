@@ -15,13 +15,27 @@ import { registerNodeEcosystem } from "@zealakit/ecosystem-node";
  */
 
 const templates = ["stdlib-api", "gin-api", "stdlib-worker"] as const;
-const recipeSets: ReadonlyArray<{ label: string; recipes: string[] }> = [
+type GoTemplate = (typeof templates)[number];
+const recipeSets: ReadonlyArray<{
+  label: string;
+  recipes: string[];
+  only?: readonly GoTemplate[];
+}> = [
   { label: "postgres", recipes: ["postgres"] },
   { label: "mysql", recipes: ["mysql"] },
   { label: "mongodb", recipes: ["mongodb"] },
   { label: "redis", recipes: ["redis"] },
   { label: "sqlc", recipes: ["postgres", "sqlc"] },
   { label: "goose", recipes: ["postgres", "goose"] },
+  { label: "go-auth", recipes: ["go-auth"], only: ["stdlib-api", "gin-api"] },
+  { label: "eventbus-go", recipes: ["eventbus-go"], only: ["gin-api", "stdlib-worker"] },
+  {
+    label: "eventbus-redis-go",
+    recipes: ["eventbus-redis-go"],
+    only: ["gin-api", "stdlib-worker"],
+  },
+  { label: "grpc-go", recipes: ["grpc-go"], only: ["gin-api"] },
+  { label: "realtime-go", recipes: ["realtime-go"], only: ["gin-api"] },
   { label: "docker-go", recipes: ["docker-go"] },
   { label: "docs-go", recipes: ["docs-go"] },
   { label: "github-actions-go", recipes: ["github-actions-go"] },
@@ -74,7 +88,8 @@ try {
   };
 
   for (const templateId of templates) {
-    for (const { label, recipes } of recipeSets) {
+    for (const { label, recipes, only } of recipeSets) {
+      if (only && !only.includes(templateId)) continue;
       const config = {
         projectName: `go-${templateId}-${label}`,
         templateId,

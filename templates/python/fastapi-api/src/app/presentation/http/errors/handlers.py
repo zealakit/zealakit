@@ -1,6 +1,6 @@
-from datetime import UTC, datetime
 import logging
 import os
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -58,7 +58,7 @@ def _build_error_payload(
 
 
 def register_exception_handlers(app: FastAPI) -> None:
-    """Register global handlers for AppError, Starlette/FastAPI HTTPException, validation, and 500s."""
+    """Register handlers for AppError, HTTPException, validation, and 500s."""
 
     @app.exception_handler(AppError)
     async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:

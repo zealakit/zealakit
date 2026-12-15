@@ -1,17 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
+import { appendEnvSection } from "@zealakit/core/ecosystem";
 
 import { defineRustRecipe } from "./define.js";
-
-function appendEnvLine(filePath: string, key: string, value: string): void {
-  if (!fs.existsSync(filePath)) return;
-  const content = fs.readFileSync(filePath, "utf-8");
-  const keyRe = new RegExp(`^\\s*${key}\\s*=`, "m");
-  if (keyRe.test(content)) return;
-  const eol = content.includes("\r\n") ? "\r\n" : "\n";
-  const suffix = content.endsWith("\n") ? "" : eol;
-  fs.writeFileSync(filePath, `${content}${suffix}${key}=${value}${eol}`, "utf-8");
-}
 
 const DOMAIN_MOD_APPEND = "\npub mod auth;\n";
 const APP_MOD_APPEND = "\npub mod auth_service;\n\npub use auth_service::AuthService;\n";
@@ -203,7 +192,6 @@ export default defineRustRecipe({
     ],
   },
   finalize(targetDir) {
-    appendEnvLine(path.join(targetDir, ".env"), "JWT_SECRET", "dev-local-jwt-secret-change-me");
-    appendEnvLine(path.join(targetDir, ".env.example"), "JWT_SECRET", "");
+    appendEnvSection(targetDir, "JWT_SECRET", "JWT_SECRET=dev-local-jwt-secret-change-me");
   },
 });
