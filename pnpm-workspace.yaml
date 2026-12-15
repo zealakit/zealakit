@@ -7,7 +7,9 @@ packages:
 allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
+  core-js: set this to true or false
   esbuild: true
+  unrs-resolver: set this to true or false
 
 minimumReleaseAgeExclude:
   - "@next/env@16.4.0"

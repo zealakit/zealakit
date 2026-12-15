@@ -1,7 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "../constants.js";
-import { scanExternalRecipeDirectory, type SecurityPolicy } from "../security/index.js";
+import {
+  scanExternalRecipeDirectory,
+  type SecurityPolicy,
+  type SecurityScanReport,
+} from "../security/index.js";
 import type {
   EcosystemId,
   ExternalRecipeInfo,
@@ -18,7 +22,9 @@ export const RECIPE_DATA_SCHEMA_VERSION = 1;
 
 type Json = Record<string, unknown>;
 
-export type RecipeDataResult = { ok: true; recipe: RecipeConfig } | { ok: false; errors: string[] };
+export type RecipeDataResult =
+  | { ok: true; recipe: RecipeConfig; securityReport?: SecurityScanReport }
+  | { ok: false; errors: string[]; securityReport?: SecurityScanReport };
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const MAX_PATTERN_LENGTH = 400;
@@ -679,6 +685,7 @@ export function loadRecipeDirectory(
     const blocking = scan.findings.filter((f) => f.severity === "block");
     return {
       ok: false,
+      securityReport: scan,
       errors: blocking.map(
         (f) =>
           `[${f.ruleId}] ${f.path}${f.line ? `:${f.line}` : ""}: ${f.rationale} (excerpt: "${f.excerpt}", hash: ${f.contentHash.slice(0, 19)})`,
@@ -688,5 +695,9 @@ export function loadRecipeDirectory(
 
   const nextExternal =
     external && scan.treeHash ? { ...external, treeHash: scan.treeHash.treeHash } : external;
-  return { ok: true, recipe: nextExternal ? { ...parsed.recipe, external: nextExternal } : parsed.recipe };
+  return {
+    ok: true,
+    recipe: nextExternal ? { ...parsed.recipe, external: nextExternal } : parsed.recipe,
+    securityReport: scan,
+  };
 }

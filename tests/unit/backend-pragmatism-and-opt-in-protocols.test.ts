@@ -73,7 +73,7 @@ describe("backend pragmatism and opt-in protocols", () => {
 
     for (const scope of ["client", "hybrid", "server", "infrastructure"] as const) {
       const hasProtocolsStep = STEPS_BY_SCOPE[scope].some(
-        (step) => step.kind === "multiselect" && step.promptGroup === "protocols",
+        (step) => step.kind === "multiselect" && (step.promptGroup as string) === "protocols",
       );
       assert.equal(hasProtocolsStep, false, `${scope} wizard must not prompt protocols by default`);
     }

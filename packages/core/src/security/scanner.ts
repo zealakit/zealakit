@@ -91,6 +91,7 @@ function classifyScanMode(
 
 export type ScanDirectoryOptions = {
   targetKind?: SecurityTargetKind;
+  trustTier?: "first-party" | "external";
   policy?: SecurityPolicy;
   budget?: Partial<SecurityScanBudget>;
   computeTreeHash?: boolean;

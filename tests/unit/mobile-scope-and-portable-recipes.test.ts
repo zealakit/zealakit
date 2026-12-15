@@ -44,6 +44,7 @@ describe("mobile scope and portable recipes foundation", () => {
         id: "mock-mobile",
         name: "Mock Mobile",
         label: "Mock Mobile",
+        description: "Mock mobile template",
         scope: "mobile",
         ecosystem: "node",
         uiFramework: "react-native",

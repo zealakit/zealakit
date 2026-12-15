@@ -82,7 +82,7 @@ export async function loadExternalSpecs(
   const recipes: RecipeConfig[] = [];
   const errors: string[] = [];
   const seenIds = new Set<string>(options.reservedIds);
-  const secPolicy = loadSecurityPolicy(cwd, options.explicitConfig).policy;
+  const secPolicy = loadSecurityPolicy(cwd, process.env, options.explicitConfig).policy;
   for (const spec of specs) {
     const resolved = await resolveExternalRecipe(spec, {
       cwd,
