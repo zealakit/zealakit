@@ -7,6 +7,7 @@ import { fse } from "../fs-extra.js";
 import type { PackageManager } from "../package-manager.js";
 import {
   buildProjectManifest,
+  type ContractStrategy,
   PROJECT_MANIFEST_FILE,
   projectManifestSchemaUrl,
   type ProjectTopology,
@@ -165,13 +166,39 @@ function rootFileList(pm: PackageManager, turbo: boolean): string[] {
 }
 
 function isContractProducerScope(scope: Scope | undefined): boolean {
-  return scope === "server" || scope === "hybrid";
+  return scope === "server" || scope === "hybrid" || scope === "infrastructure";
 }
 
-function polyrepoContractFiles(scope: Scope | undefined): string[] {
-  return isContractProducerScope(scope)
-    ? ["contracts/README.md", "contracts/openapi.yaml"]
-    : ["contracts/README.md"];
+export function deriveMemberContractStrategies(
+  scope: Scope | undefined,
+  recipeIds: readonly string[],
+): ContractStrategy[] {
+  const strategies = new Set<ContractStrategy>();
+  if (scope === "server" || scope === "hybrid") {
+    strategies.add("openapi-json-schema");
+  }
+  for (const id of recipeIds) {
+    if (id.startsWith("grpc-")) strategies.add("protobuf-grpc");
+    if (id.startsWith("eventbus-")) strategies.add("asyncapi-events");
+    if (id.startsWith("graphql-")) strategies.add("graphql-sdl");
+  }
+  if (strategies.size === 0 && isContractProducerScope(scope)) {
+    strategies.add("openapi-json-schema");
+  }
+  return [...strategies];
+}
+
+function polyrepoContractFiles(
+  scope: Scope | undefined,
+  recipeIds: readonly string[] = [],
+): string[] {
+  const strategies = deriveMemberContractStrategies(scope, recipeIds);
+  const files = ["contracts/README.md"];
+  if (strategies.includes("openapi-json-schema")) files.push("contracts/openapi.yaml");
+  if (strategies.includes("protobuf-grpc")) files.push("contracts/proto/health.proto");
+  if (strategies.includes("asyncapi-events")) files.push("contracts/asyncapi.yaml");
+  if (strategies.includes("graphql-sdl")) files.push("contracts/schema.graphql");
+  return files;
 }
 
 export function buildStackPlan(
@@ -548,11 +575,16 @@ components:
 }
 
 function buildMemberTopology(plan: StackPlan, member: StackMemberPlan): ProjectTopology {
+  const strategies = deriveMemberContractStrategies(
+    getTemplate(member.plan.config.templateId)?.scope,
+    member.plan.config.recipeIds,
+  );
   return {
     mode: "polyrepo",
     group: plan.projectName,
     member: member.spec.name,
-    contractStrategy: "openapi-json-schema",
+    contractStrategy: strategies[0] ?? "openapi-json-schema",
+    ...(strategies.length > 0 ? { contractStrategies: strategies } : {}),
     siblings: plan.members
       .filter((other) => other.spec.name !== member.spec.name)
       .map((other) => ({
@@ -576,10 +608,37 @@ function enrichStagedPolyrepoMember(
     buildPolyrepoContractsReadme(plan, member),
     "utf-8",
   );
-  if (isContractProducerScope(getTemplate(member.plan.config.templateId)?.scope)) {
+  const strategies = deriveMemberContractStrategies(
+    getTemplate(member.plan.config.templateId)?.scope,
+    member.plan.config.recipeIds,
+  );
+  if (strategies.includes("openapi-json-schema")) {
     fs.writeFileSync(
       path.join(contractsDir, "openapi.yaml"),
       buildPolyrepoOpenApiSpec(plan, member),
+      "utf-8",
+    );
+  }
+  if (strategies.includes("protobuf-grpc")) {
+    const protoDir = path.join(contractsDir, "proto");
+    fs.mkdirSync(protoDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(protoDir, "health.proto"),
+      `syntax = "proto3";\n\npackage health.v1;\n\nservice HealthService {\n  rpc Check (HealthCheckRequest) returns (HealthCheckResponse);\n}\n\nmessage HealthCheckRequest {\n  string service = 1;\n}\n\nmessage HealthCheckResponse {\n  string status = 1;\n}\n`,
+      "utf-8",
+    );
+  }
+  if (strategies.includes("asyncapi-events")) {
+    fs.writeFileSync(
+      path.join(contractsDir, "asyncapi.yaml"),
+      `asyncapi: 3.0.0\ninfo:\n  title: ${member.name} Events\n  version: 0.1.0\nchannels:\n  domain.events:\n    address: domain.events\n    messages:\n      domainEvent:\n        payload:\n          type: object\n          required: [id, name, occurredAt]\n`,
+      "utf-8",
+    );
+  }
+  if (strategies.includes("graphql-sdl")) {
+    fs.writeFileSync(
+      path.join(contractsDir, "schema.graphql"),
+      `type HealthStatus {\n  status: String!\n}\n\ntype Query {\n  health: HealthStatus!\n}\n`,
       "utf-8",
     );
   }

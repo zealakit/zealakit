@@ -23,7 +23,7 @@ import {
 } from "@zealakit/core/ecosystem";
 
 import {
-  addCargoDependencies,
+  mergeCargoCrateFeatures,
   readCargoDependencies,
   readCargoPackageName,
   setCargoPackageName,
@@ -117,8 +117,8 @@ export const rustManifestAdapter: ManifestAdapter = {
       );
     }
     let source = setCargoPackageName(fs.readFileSync(file, "utf-8"), config.projectName);
-    source = addCargoDependencies(source, "dependencies", crates);
-    source = addCargoDependencies(source, "dev-dependencies", devCrates);
+    source = mergeCargoCrateFeatures(source, "dependencies", crates);
+    source = mergeCargoCrateFeatures(source, "dev-dependencies", devCrates);
     fs.writeFileSync(file, source, "utf-8");
   },
 
@@ -203,13 +203,13 @@ export const rustManifestAdapter: ManifestAdapter = {
     const addedDeps: Crates = {};
     const addedDev: Crates = {};
     for (const [k, v] of Object.entries(nowDeps)) {
-      if (!Object.hasOwn(wasDeps, k)) addedDeps[k] = v;
+      if (!Object.hasOwn(wasDeps, k) || wasDeps[k] !== v) addedDeps[k] = v;
     }
     for (const [k, v] of Object.entries(nowDev)) {
-      if (!Object.hasOwn(wasDev, k)) addedDev[k] = v;
+      if (!Object.hasOwn(wasDev, k) || wasDev[k] !== v) addedDev[k] = v;
     }
-    let next = addCargoDependencies(current.toString("utf-8"), "dependencies", addedDeps);
-    next = addCargoDependencies(next, "dev-dependencies", addedDev);
+    let next = mergeCargoCrateFeatures(current.toString("utf-8"), "dependencies", addedDeps);
+    next = mergeCargoCrateFeatures(next, "dev-dependencies", addedDev);
     return {
       content: Buffer.from(next, "utf-8"),
       changed: {

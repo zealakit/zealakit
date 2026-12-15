@@ -7,6 +7,7 @@ use service_core::application::HealthService;
 use service_core::config::AppConfig;
 use service_core::infrastructure::{MemoryHealthRepository, StaticTokenVerifier};
 use service_core::presentation::http::{build_router, AppState};
+// zealakit-protocol-imports
 
 #[tokio::main]
 async fn main() {
@@ -44,6 +45,7 @@ async fn main() {
     };
 
     tracing::info!(%addr, service = %config.app_name, "axum server listening");
+    // zealakit-protocol-mounts
 
     if let Err(err) = axum::serve(listener, build_router(state))
         .with_graceful_shutdown(shutdown_signal())

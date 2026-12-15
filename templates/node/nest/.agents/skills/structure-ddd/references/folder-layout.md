@@ -71,4 +71,4 @@ src/
 
 ## Empty directories
 
-Keep `.gitkeep` in unused subfolders of a skeleton feature so the layout stays discoverable.
+Create optional folders (`infrastructure/messaging/`, `infrastructure/cache/`, `presentation/grpc/`, `presentation/graphql/`, `presentation/realtime/`) only when needed or installed via opt-in protocol recipes (never commit empty `.gitkeep` stub folders).

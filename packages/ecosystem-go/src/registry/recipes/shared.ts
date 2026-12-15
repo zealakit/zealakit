@@ -22,6 +22,12 @@ export function addGoRequires(
 
   let raw = fs.readFileSync(goModPath, "utf-8");
   for (const [modulePath, version] of Object.entries(modules)) {
+    const escaped = modulePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const indirectRe = new RegExp(`^([\\t ]*${escaped})\\s+([^\\s]+)\\s+//\\s*indirect\\s*$`, "m");
+    if (indirectRe.test(raw)) {
+      raw = raw.replace(indirectRe, `$1 ${version}`);
+      continue;
+    }
     if (raw.includes(modulePath)) {
       continue;
     }

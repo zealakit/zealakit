@@ -10,6 +10,7 @@ import {
   type ProjectReport,
   readDoctorLighthouseSummary,
   readStackManifest,
+  runProcessSync,
   stackMemberDir,
   type StructureDiagnostic,
   toLegacyProjectReport,
@@ -310,11 +311,57 @@ function formatDoctorHuman(report: DoctorReport): string {
   return lines.join("\n");
 }
 
+const GRPC_RECIPE_IDS = new Set(["grpc-node", "grpc-go", "grpc-python", "grpc-rust"]);
+
+function probeGrpcCodegenTools(): { available: boolean; message: string } {
+  const protoc = runProcessSync("protoc", ["--version"], { trustTier: "trusted" });
+  const buf = runProcessSync("buf", ["--version"], { trustTier: "trusted" });
+  const found: string[] = [];
+  if (!protoc.spawnError && protoc.exitCode === 0 && protoc.stdout.trim()) {
+    found.push(protoc.stdout.trim());
+  }
+  if (!buf.spawnError && buf.exitCode === 0 && buf.stdout.trim()) {
+    found.push(`buf ${buf.stdout.trim()}`);
+  }
+  if (found.length > 0) {
+    return { available: true, message: `gRPC codegen tools available (${found.join(", ")}).` };
+  }
+  return {
+    available: false,
+    message:
+      "Optional gRPC codegen tools (protoc / buf) not found; existing generated stubs still build offline.",
+  };
+}
+
 function inspectDoctorProject(dir: string, extErrors: readonly string[]): DoctorProjectSection {
   const checked = checkProjectStructure(dir);
   const legacy = toLegacyProjectReport(checked);
+  const diagnostics = [...checked.diagnostics];
+  const checks = [...legacy.checks];
+
+  if (legacy.isZealakitProject && checked.manifest?.recipes.some((id) => GRPC_RECIPE_IDS.has(id))) {
+    const probe = probeGrpcCodegenTools();
+    checks.push({
+      id: "grpc-codegen",
+      status: probe.available ? "ok" : "info",
+      message: probe.message,
+      ...(probe.available ? {} : { fix: "Install protoc or buf to regenerate .proto contracts." }),
+    });
+    if (!probe.available) {
+      diagnostics.push({
+        code: "GRPC_CODEGEN_TOOLS_MISSING",
+        category: "toolchain",
+        severity: "info",
+        rule: "grpc-codegen-optional-tools",
+        message: probe.message,
+        fixHint: "Install protoc or buf if you modify .proto contracts.",
+        autoFixable: false,
+      });
+    }
+  }
+
   if (!legacy.isZealakitProject || extErrors.length === 0) {
-    return { ...legacy, diagnostics: checked.diagnostics };
+    return { ...legacy, checks, diagnostics };
   }
   const extraDiagnostics: StructureDiagnostic[] = extErrors.map((message) => ({
     code: "MANIFEST_EXTERNAL_LOAD_ERROR",

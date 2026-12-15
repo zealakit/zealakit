@@ -22,7 +22,14 @@ export {
 export type ProjectCheckStatus = "ok" | "warn" | "fail" | "info";
 
 export type ProjectCheck = {
-  id: "manifest" | "kit-version" | "agent-docs" | "recipe-files" | "env" | "dependencies";
+  id:
+    | "manifest"
+    | "kit-version"
+    | "agent-docs"
+    | "recipe-files"
+    | "env"
+    | "dependencies"
+    | "grpc-codegen";
   status: ProjectCheckStatus;
   message: string;
   /** Command or action that resolves the finding. */
@@ -116,7 +123,10 @@ export function toLegacyProjectReport(
   }
 
   const layoutOrUnknown = report.diagnostics.filter(
-    (d) => d.category === "layout" || d.code === "MANIFEST_TEMPLATE_UNKNOWN",
+    (d) =>
+      d.category === "layout" ||
+      d.category === "architecture" ||
+      d.code === "MANIFEST_TEMPLATE_UNKNOWN",
   );
   if (layoutOrUnknown.length > 0) {
     const hasError = layoutOrUnknown.some((d) => d.severity === "error");

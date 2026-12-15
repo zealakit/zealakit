@@ -15,11 +15,20 @@ export type ProjectTopologySibling = {
   ecosystem: EcosystemId;
 };
 
+export const CONTRACT_STRATEGIES = [
+  "openapi-json-schema",
+  "protobuf-grpc",
+  "asyncapi-events",
+  "graphql-sdl",
+] as const;
+export type ContractStrategy = (typeof CONTRACT_STRATEGIES)[number];
+
 export type ProjectTopology = {
   mode: "polyrepo";
   group: string;
   member: string;
-  contractStrategy: "openapi-json-schema";
+  contractStrategy: ContractStrategy;
+  contractStrategies?: ContractStrategy[];
   siblings: ProjectTopologySibling[];
 };
 
@@ -177,6 +186,18 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
     const raw = data.topology;
     const isRecord = (v: unknown): v is Record<string, unknown> =>
       typeof v === "object" && v !== null && !Array.isArray(v);
+    const validStrategy =
+      isRecord(raw) &&
+      typeof raw.contractStrategy === "string" &&
+      (CONTRACT_STRATEGIES as readonly string[]).includes(raw.contractStrategy);
+    const validStrategies =
+      !isRecord(raw) ||
+      raw.contractStrategies === undefined ||
+      (Array.isArray(raw.contractStrategies) &&
+        raw.contractStrategies.every(
+          (item) =>
+            typeof item === "string" && (CONTRACT_STRATEGIES as readonly string[]).includes(item),
+        ));
     const valid =
       isRecord(raw) &&
       raw.mode === "polyrepo" &&
@@ -184,7 +205,8 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
       raw.group.length > 0 &&
       typeof raw.member === "string" &&
       raw.member.length > 0 &&
-      raw.contractStrategy === "openapi-json-schema" &&
+      validStrategy &&
+      validStrategies &&
       Array.isArray(raw.siblings) &&
       raw.siblings.every(
         (s) =>
@@ -199,7 +221,7 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
       );
     if (!valid) {
       errors.push(
-        `${PROJECT_MANIFEST_FILE} field 'topology' must be { mode: "polyrepo", group, member, contractStrategy: "openapi-json-schema", siblings[] }.`,
+        `${PROJECT_MANIFEST_FILE} field 'topology' must be { mode: "polyrepo", group, member, contractStrategy, contractStrategies?, siblings[] }.`,
       );
     } else {
       const top = raw as Record<string, unknown>;
@@ -207,7 +229,10 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
         mode: "polyrepo",
         group: top.group as string,
         member: top.member as string,
-        contractStrategy: "openapi-json-schema",
+        contractStrategy: top.contractStrategy as ContractStrategy,
+        ...(Array.isArray(top.contractStrategies)
+          ? { contractStrategies: top.contractStrategies as ContractStrategy[] }
+          : {}),
         siblings: (top.siblings as Array<Record<string, unknown>>).map((s) => ({
           name: s.name as string,
           repo: s.repo as string,

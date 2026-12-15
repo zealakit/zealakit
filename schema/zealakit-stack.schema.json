@@ -22,6 +22,12 @@
     "stack": {
       "type": "object"
     },
+    "contractStrategies": {
+      "type": "array",
+      "items": {
+        "enum": ["openapi-json-schema", "protobuf-grpc", "asyncapi-events", "graphql-sdl"]
+      }
+    },
     "root": {
       "type": "object",
       "required": ["recipes"],

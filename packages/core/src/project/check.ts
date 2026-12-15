@@ -8,6 +8,7 @@ import { KIT_VERSION } from "../scaffold/paths.js";
 import { auditWorkspaceSkills } from "../security/index.js";
 import { analyzeAgentSkills } from "./agent-skills.js";
 import { applySafeFixes } from "./autofix.js";
+import { analyzeBoundaries } from "./boundaries.js";
 import {
   type AnalysisState,
   type CheckProjectOptions,
@@ -201,6 +202,7 @@ function runReadOnlyAnalysis(
 
   analyzeLayout(root, manifest.template, manifest.recipes, state.diagnostics);
   analyzeAgentSkills(state, manifest.template, manifest.recipes);
+  analyzeBoundaries(root, manifest.ecosystem, manifest.template, state.diagnostics);
 
   const securityReport = auditWorkspaceSkills(root, { policy: options.securityPolicy });
   for (const finding of securityReport.findings) {

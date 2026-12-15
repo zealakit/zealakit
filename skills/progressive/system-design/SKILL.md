@@ -77,7 +77,7 @@ Render this compact evaluation after `grill-me` finishes and before running `zea
 - **Topology & Stack:** `<single | monorepo | polyrepo>` — `<template(s)>` + `<key recipes>`
 - **Why It Fits:** <1–2 concise bullets tied to Phase A/B answers>
 - **Rejected Alternatives:** <what was ruled out & why>
-- **Microservices Readiness:** <module/contract boundary note; Zealakit scaffolds modular monoliths, not full microservices>
+- **Microservices Readiness:** <module/contract boundary note; Zealakit scaffolds modular monoliths with opt-in `protocol` recipes (`eventbus`, `eventbus-redis`, `grpc`, `realtime`, `graphql`) and `contracts/` (`openapi-json-schema`, `protobuf-grpc`, `asyncapi-events`, `graphql-sdl`), not full microservices>
 
 ### System Design Evaluation Rubric
 

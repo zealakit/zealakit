@@ -121,7 +121,12 @@ export {
   registerRecipe,
   withDefaultRecipes,
 } from "./registry/index.js";
-export { formatRecipeResolveError, resolveRecipeDependencies } from "./resolve-recipes.js";
+export {
+  formatRecipeResolveError,
+  normalizeEcosystemRecipeAliases,
+  resolveEcosystemRecipeAlias,
+  resolveRecipeDependencies,
+} from "./resolve-recipes.js";
 export {
   applyAgentEntry,
   ensureCursorAgentsSymlink,

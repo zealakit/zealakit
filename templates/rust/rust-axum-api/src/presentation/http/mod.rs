@@ -3,6 +3,7 @@ pub mod envelope;
 pub mod error_handler;
 pub mod request_logging;
 pub mod validation;
+// zealakit-protocol-mods
 
 use std::sync::Arc;
 
@@ -73,6 +74,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/health", get(health_handler))
         .route("/raw/ping", get(raw_ping_handler))
         .route("/api/v1/echo", post(echo_handler))
+        // zealakit-protocol-routes
         .merge(admin_routes)
         .fallback(not_found_handler)
         .layer(middleware::from_fn(request_logging))

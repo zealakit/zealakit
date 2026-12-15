@@ -60,6 +60,9 @@ export class TransformResponseInterceptor<T>
     context: ExecutionContext,
     next: CallHandler<T>,
   ): Observable<SuccessResponseEnvelope<T> | T> {
+    if (context.getType() !== "http") {
+      return next.handle();
+    }
     const skip = this.reflector.getAllAndOverride<boolean>(SKIP_TRANSFORM_KEY, [
       context.getHandler(),
       context.getClass(),

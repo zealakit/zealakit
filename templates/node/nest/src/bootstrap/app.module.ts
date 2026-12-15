@@ -6,9 +6,12 @@ import { RequestLoggingInterceptor } from "../presentation/http/interceptors/req
 import { TransformResponseInterceptor } from "../presentation/http/interceptors/transform-response.interceptor.js";
 import { AppValidationPipe } from "../presentation/http/pipes/app-validation.pipe.js";
 import { TrimStringsPipe } from "../presentation/http/pipes/trim-strings.pipe.js";
+// zealakit-protocol-imports
 
 @Module({
-  imports: [],
+  imports: [
+    // zealakit-protocol-modules
+  ],
   controllers: [HealthController],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
@@ -16,6 +19,7 @@ import { TrimStringsPipe } from "../presentation/http/pipes/trim-strings.pipe.js
     { provide: APP_INTERCEPTOR, useClass: TransformResponseInterceptor },
     { provide: APP_PIPE, useClass: TrimStringsPipe },
     { provide: APP_PIPE, useClass: AppValidationPipe },
+    // zealakit-protocol-providers
   ],
 })
 export class AppModule {}

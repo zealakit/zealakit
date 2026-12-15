@@ -13,11 +13,13 @@ import {
   getTemplate,
   HYBRID_ORM_WARNING,
   hybridOrmSelections,
+  normalizeEcosystemRecipeAliases,
   PACKAGE_MANAGERS,
   type PackageManager,
   type PostGenerateResult,
   planIsReady,
   type RecipeConfig,
+  resolveEcosystemRecipeAlias,
   type ScaffoldConfig,
   type ScaffoldPlan,
   ScaffoldValidationError,
@@ -56,28 +58,16 @@ type ResolvedCreateConfig = {
   interactive: boolean;
 };
 
-function resolveDockerRecipeForTemplate(templateId: string): string {
-  const ecosystem = getTemplate(templateId)?.ecosystem ?? "node";
-  switch (ecosystem) {
-    case "go":
-      return "docker-go";
-    case "python":
-      return "docker-python";
-    case "rust":
-      return "docker-rust";
-    default:
-      return "docker";
-  }
-}
-
 function appendDockerRecipeIfRequested(
   templateId: string,
   recipeIds: string[],
   dockerFlag: boolean | undefined,
 ): string[] {
-  if (!dockerFlag) return recipeIds;
-  const dockerRecipe = resolveDockerRecipeForTemplate(templateId);
-  return recipeIds.includes(dockerRecipe) ? recipeIds : [...recipeIds, dockerRecipe];
+  const ecosystem = getTemplate(templateId)?.ecosystem ?? "node";
+  const normalized = normalizeEcosystemRecipeAliases(recipeIds, ecosystem);
+  if (!dockerFlag) return normalized;
+  const dockerRecipe = resolveEcosystemRecipeAlias("docker", ecosystem);
+  return normalized.includes(dockerRecipe) ? normalized : [...normalized, dockerRecipe];
 }
 
 /**

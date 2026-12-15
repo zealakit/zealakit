@@ -111,3 +111,77 @@ export function addCargoDependencies(
   const trimmed = source.trimEnd();
   return `${trimmed}${eol}${eol}[${sectionName}]${eol}${toInsert.join(eol)}${eol}`;
 }
+
+function extractInlineFeatures(spec: string): { version?: string; features: string[] } {
+  const trimmed = spec.trim();
+  if (!trimmed.startsWith("{")) {
+    const ver = /^["']([^"']+)["']$/.exec(trimmed)?.[1] ?? trimmed;
+    return { version: ver, features: [] };
+  }
+  const verMatch = /version\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(trimmed);
+  const featMatch = /features\s*=\s*\[([^\]]*)\]/.exec(trimmed);
+  const features = featMatch?.[1]
+    ? featMatch[1]
+        .split(",")
+        .map((s) => s.trim().replace(/^["']|["']$/g, ""))
+        .filter(Boolean)
+    : [];
+  return {
+    version: verMatch?.[1] ?? verMatch?.[2],
+    features,
+  };
+}
+
+function mergeSingleCrateSpec(existingSpec: string, requestedSpec: string): string | undefined {
+  const req = extractInlineFeatures(requestedSpec);
+  if (req.features.length === 0) return undefined;
+  const cur = extractInlineFeatures(existingSpec);
+  const merged = [...new Set([...cur.features, ...req.features])];
+  if (merged.length === cur.features.length && merged.every((f, i) => f === cur.features[i])) {
+    return undefined;
+  }
+  const ver = cur.version ?? req.version ?? "*";
+  const featLiteral = merged.map((f) => formatTomlString(f)).join(", ");
+  return `{ version = ${formatTomlString(ver)}, features = [${featLiteral}] }`;
+}
+
+/**
+ * Add missing crates AND merge requested `features` into already-declared crates
+ * in `[dependencies]` or `[dev-dependencies]`.
+ */
+export function mergeCargoCrateFeatures(
+  source: string,
+  sectionName: "dependencies" | "dev-dependencies",
+  crates: Record<string, string>,
+): string {
+  let next = addCargoDependencies(source, sectionName, crates);
+  const entries = Object.entries(crates);
+  if (entries.length === 0) return next;
+
+  const headerRe = new RegExp(`^\\s*\\[\\s*${sectionName}\\s*\\][^\\r\\n]*\\r?\\n`, "m");
+  const headerMatch = headerRe.exec(next);
+  if (!headerMatch) return next;
+  const bodyStart = headerMatch.index + headerMatch[0].length;
+  const nextSectionMatch = /^\s*\[/m.exec(next.slice(bodyStart));
+  const bodyEnd = nextSectionMatch ? bodyStart + nextSectionMatch.index : next.length;
+
+  let body = next.slice(bodyStart, bodyEnd);
+  let changed = false;
+
+  for (const [name, requestedSpec] of entries) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const lineRe = new RegExp(
+      `^(\\s*(?:["']${escaped}["']|${escaped})\\s*=\\s*)([^\\r\\n]+)$`,
+      "m",
+    );
+    const lineMatch = lineRe.exec(body);
+    if (!lineMatch) continue;
+    const updatedSpec = mergeSingleCrateSpec(lineMatch[2] ?? "", requestedSpec);
+    if (!updatedSpec) continue;
+    body = body.replace(lineRe, `${lineMatch[1]}${updatedSpec}`);
+    changed = true;
+  }
+
+  if (!changed) return next;
+  return next.slice(0, bodyStart) + body + next.slice(bodyEnd);
+}

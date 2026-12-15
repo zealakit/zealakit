@@ -84,7 +84,15 @@
         "mode": { "const": "polyrepo" },
         "group": { "type": "string" },
         "member": { "type": "string" },
-        "contractStrategy": { "const": "openapi-json-schema" },
+        "contractStrategy": {
+          "enum": ["openapi-json-schema", "protobuf-grpc", "asyncapi-events", "graphql-sdl"]
+        },
+        "contractStrategies": {
+          "type": "array",
+          "items": {
+            "enum": ["openapi-json-schema", "protobuf-grpc", "asyncapi-events", "graphql-sdl"]
+          }
+        },
         "siblings": {
           "type": "array",
           "items": {

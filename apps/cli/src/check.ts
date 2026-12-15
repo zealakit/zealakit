@@ -44,6 +44,7 @@ const CATEGORY_ORDER: readonly CheckCategory[] = [
   "layout",
   "agent-skills",
   "security",
+  "architecture",
   "dependencies",
   "env",
   "toolchain",

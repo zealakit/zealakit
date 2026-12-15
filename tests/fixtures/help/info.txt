@@ -25,7 +25,9 @@ Options:
                                 antd, mui, shadcn-ui, nuxt-ui, shadcn-vue,
                                 tailwindcss, unocss, sass, storybook, vitest,
                                 docker, docs, tauri-shell, better-auth,
-                                hono-auth, nest-auth, github-actions, type-orm,
+                                hono-auth, nest-auth, eventbus-node,
+                                eventbus-redis-node, grpc-node, realtime-node,
+                                graphql-node, github-actions, type-orm,
                                 mikro-orm, drizzle-orm, prisma,
                                 zealakit-headless-kit, zealakit-ui-engine,
                                 zealakit-overlay, zealakit-notice,
@@ -35,12 +37,18 @@ Options:
                                 zealakit-chrono, zealakit-datagrid,
                                 zealakit-css-doctor, zealakit-media,
                                 zealakit-pdf, zealakit-quill, sqlalchemy,
-                                alembic, postgres-python, docker-python,
+                                alembic, postgres-python, eventbus-python,
+                                eventbus-redis-python, grpc-python,
+                                realtime-python, graphql-python, docker-python,
                                 docs-python, github-actions-python, postgres,
                                 mysql, mongodb, docker-go, docs-go,
-                                github-actions-go, goose, sqlc, redis, go-auth,
-                                sqlx, sea-orm, rust-auth, docker-rust
+                                github-actions-go, goose, sqlc, redis,
+                                eventbus-go, eventbus-redis-go, grpc-go,
+                                realtime-go, go-auth, sqlx, sea-orm, rust-auth,
+                                eventbus-rust, eventbus-redis-rust, grpc-rust,
+                                realtime-rust, graphql-rust, docker-rust
   --category <category>         Filter by recipe category: linter, state, ui,
-                                css, form, fetcher, orm, infrastructure, utils,
-                                testing, documentation, auth, ci, zealakit
+                                css, form, fetcher, orm, protocol,
+                                infrastructure, utils, testing, documentation,
+                                auth, ci, zealakit
   -h, --help                    display help for command

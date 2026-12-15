@@ -14,6 +14,7 @@ export type CheckCategory =
   | "layout"
   | "agent-skills"
   | "security"
+  | "architecture"
   | "dependencies"
   | "env"
   | "toolchain";

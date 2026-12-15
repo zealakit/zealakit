@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { registerErrorHandlers } from "../presentation/http/errors/error-handler.js";
 import { requestLogging } from "../presentation/http/middleware/request-logging.js";
 import { createContainer } from "./container.js";
+// zealakit-protocol-imports
 
 export function createApp(): Hono {
   createContainer();
@@ -12,6 +13,7 @@ export function createApp(): Hono {
   registerErrorHandlers(app);
 
   app.get("/health", (c) => c.json({ status: "ok" }));
+  // zealakit-protocol-mounts
 
   return app;
 }

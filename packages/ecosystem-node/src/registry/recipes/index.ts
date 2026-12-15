@@ -8,7 +8,11 @@ import docker from "./docker.js";
 import docs from "./docs.js";
 import drizzleOrm from "./drizzle-orm.js";
 import eslint from "./eslint.js";
+import eventbusNode from "./eventbus-node.js";
+import eventbusRedisNode from "./eventbus-redis-node.js";
 import githubActions from "./github-actions.js";
+import graphqlNode from "./graphql-node.js";
+import grpcNode from "./grpc-node.js";
 import honoAuth from "./hono-auth.js";
 import hookformZod from "./hookform-zod.js";
 import kyjs from "./kyjs.js";
@@ -21,6 +25,7 @@ import nuxtUi from "./nuxt-ui.js";
 import oxc from "./oxc.js";
 import pinia from "./pinia.js";
 import prisma from "./prisma.js";
+import realtimeNode from "./realtime-node.js";
 import sass from "./sass.js";
 import shadcnUi from "./shadcn-ui.js";
 import shadcnVue from "./shadcn-vue.js";
@@ -81,6 +86,11 @@ export const RECIPE_LIST: RecipeConfig[] = [
   betterAuth,
   honoAuth,
   nestAuth,
+  eventbusNode,
+  eventbusRedisNode,
+  grpcNode,
+  realtimeNode,
+  graphqlNode,
   githubActions,
   typeOrm,
   mikroOrm,

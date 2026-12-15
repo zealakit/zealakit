@@ -93,6 +93,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
   constructor(@Optional() private readonly httpAdapterHost?: HttpAdapterHost) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
+    if (host.getType() !== "http") {
+      throw exception;
+    }
     const ctx = host.switchToHttp();
     const request = ctx.getRequest<HttpRequestLike>();
     const response = ctx.getResponse<HttpResponseLike>();
