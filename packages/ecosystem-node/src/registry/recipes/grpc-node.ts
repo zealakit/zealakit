@@ -9,7 +9,6 @@ export default defineRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   packages: {
     "@nestjs/microservices": "^12.3.3",
     "@grpc/grpc-js": "^1.12.0",

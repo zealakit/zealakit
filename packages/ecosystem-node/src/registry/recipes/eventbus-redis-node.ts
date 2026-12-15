@@ -9,7 +9,6 @@ export default defineRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   dependsOn: ["eventbus-node"],
   packages: {
     ioredis: "^5.6.0",

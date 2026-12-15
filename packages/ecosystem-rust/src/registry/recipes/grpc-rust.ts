@@ -19,7 +19,6 @@ export default defineRustRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   crates: {
     tonic: "0.12",
     prost: "0.13",

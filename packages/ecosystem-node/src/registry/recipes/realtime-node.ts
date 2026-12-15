@@ -9,7 +9,6 @@ export default defineRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   overlayPackages: {
     nest: {
       "@nestjs/websockets": "^12.3.3",

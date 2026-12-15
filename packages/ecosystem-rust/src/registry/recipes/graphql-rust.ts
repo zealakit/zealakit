@@ -19,7 +19,6 @@ export default defineRustRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   crates: {
     "async-graphql": "7",
     "async-graphql-axum": "7",

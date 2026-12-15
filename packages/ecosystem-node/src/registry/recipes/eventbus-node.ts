@@ -7,7 +7,6 @@ export default defineRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   fileTransforms: {
     nest: [
       {

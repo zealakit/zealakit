@@ -8,7 +8,6 @@ export default defineRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   dependencies: {
     grpcio: ">=1.68.0",
     protobuf: ">=5.29.0",

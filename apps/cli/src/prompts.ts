@@ -112,6 +112,13 @@ async function promptRecipes(template: TemplateConfig): Promise<string[] | null>
     }
     recipeIds.push(...pickedIds);
   }
+  if (template.scope === "server" || template.scope === "infrastructure") {
+    console.log(
+      pc.dim(
+        "  Opt-in protocols (eventbus, grpc, realtime, graphql): pass -w <protocol> or run `zealakit add <protocol>`.",
+      ),
+    );
+  }
   return recipeIds;
 }
 

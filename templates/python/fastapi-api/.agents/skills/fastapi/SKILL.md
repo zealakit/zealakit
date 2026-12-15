@@ -8,7 +8,7 @@ description: >-
 
 # FastAPI (Business- & Pattern-First)
 
-FastAPI is the **transport adapter** at the edge of this DDD service. Keep business rules in `src/app/domain/` and use-cases in `src/app/application/` per [structure-ddd](../structure-ddd/SKILL.md).
+FastAPI is the **transport adapter** at the edge of this DDD service. Keep the base app lean, and create `src/app/domain/` and `src/app/application/` packages (with `__init__.py`) on demand when adding domain features per [structure-ddd](../structure-ddd/SKILL.md).
 
 ## Inspect first
 

@@ -19,7 +19,6 @@ export default defineRustRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   crates: {
     axum: '{ version = "0.8", features = ["ws"] }',
     tokio: '{ version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }',

@@ -7,5 +7,4 @@ export default defineGoRecipe({
   category: "protocol",
   supportedScopes: ["server", "infrastructure"],
   exclusive: false,
-  promptGroup: "protocols",
 });

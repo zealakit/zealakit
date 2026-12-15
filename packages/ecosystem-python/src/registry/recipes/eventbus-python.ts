@@ -7,5 +7,4 @@ export default defineRecipe({
   category: "protocol",
   supportedScopes: ["server", "infrastructure"],
   exclusive: false,
-  promptGroup: "protocols",
 });

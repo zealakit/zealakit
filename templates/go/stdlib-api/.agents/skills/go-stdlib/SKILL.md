@@ -8,13 +8,13 @@ description: >-
 
 # Go Standard Library HTTP (Business- & Pattern-First)
 
-`net/http` is the **transport adapter** at the edge of this DDD service. Keep business rules in `internal/domain/` and use-cases in `internal/application/` per [structure-ddd](../structure-ddd/SKILL.md).
+`net/http` is a lean **HTTP transport layer**. Keep small endpoints simple with thin handlers + focused services, and promote business rules into `internal/domain/` and use-cases into `internal/application/` per [structure-ddd](../structure-ddd/SKILL.md) as complexity grows.
 
 ## Inspect first
 
 Before writing code, inspect:
 - `go.mod`, `Makefile`, and `.env.example` for the active Go version and build/test commands.
-- `internal/bootstrap/`, `internal/presentation/http/router.go`, `internal/presentation/http/server.go`, and `internal/presentation/http/api/v1/` to match the project's live routing and response conventions.
+- `internal/bootstrap/`, `internal/presentation/http/router.go`, and `internal/presentation/http/server.go` to match the project's live routing and response conventions.
 
 ## Core principles
 

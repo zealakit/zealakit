@@ -4,13 +4,14 @@
 
 ກັບຄືນ: [ພາບລວມ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md)
 
-ກັອບປີ້ ແລະ ປັບແຕ່ງ prompt ພາສາທຳມະຊາດເຫຼົ່ານີ້ເມື່ອເຮັດວຽກກັບ AI coding assistant ຂອງທ່ານ. Zealakit ຈະຈັດການໂຄງສ້າງໂປຣເຈັກ, ກົດລະບຽບ ແລະ ການກວດສອບຢູ່ເບື້ອງຫຼັງໂດຍປະຕິບັດຕາມ 5 ຫຼັກການ:
+ກັອບປີ້ ແລະ ປັບແຕ່ງ prompt ພາສາທຳມະຊາດເຫຼົ່ານີ້ເມື່ອເຮັດວຽກກັບ AI coding assistant ຂອງທ່ານ. Zealakit ຈະຈັດການໂຄງສ້າງໂປຣເຈັກ, ກົດລະບຽບ ແລະ ການກວດສອບຢູ່ເບື້ອງຫຼັງໂດຍປະຕິບັດຕາມ 6 ຫຼັກການ:
 
 1. **ບໍ່ຖາມເລື່ອງເລັກນ້ອຍ:** ເມື່ອເປົ້າໝາຍ ແລະ ແພລດຟອມກົງກັນ, agent ຈະເລືອກຄ່າເລີ່ມຕົ້ນທີ່ກະທັດຮັດ (ເຊັ່ນ UI primitives ທີ່ມາພ້ອມ Zealakit ຫາກບໍ່ໄດ້ລະບຸ UI library ອື່ນ) ແລະ ເລີ່ມສ້າງທັນທີ.
 2. **ຢືນຢັນຄັ້ງດຽວເມື່ອມີຂໍ້ຂັດແຍ່ງຈິງ:** ຖ້າຄວາມຕ້ອງການຂັດກັບແພລດຟອມທີ່ເລືອກ (ເຊັ່ນ ຕ້ອງການເຂົ້າເຖິງໄຟລ໌ໃນເຄື່ອງໂດຍກົງໃນ web app ບົນ browser), agent ຈະຢຸດຖາມ 1 ຄັ້ງດ້ວຍ **Option A** (ປັບຟີເຈີໃຫ້ເຂົ້າກັນ) ຫຼື **Option B** (ປ່ຽນຫຼືເພີ່ມສະພາບແວດລ້ອມທີ່ເໝາະສົມ).
 3. **ອະນຸມັດແບບຫຍໍ້ກ່ອນສ້າງ:** ກ່ອນສ້າງໂປຣເຈັກໃໝ່, agent ຈະສະແດງຕາຕະລາງ System Design & Tech Stack ສັ້ນໆເພື່ອໃຫ້ທ່ານອະນຸມັດໃນຂັ້ນຕອນດຽວ.
 4. **ພ້ອມແລ່ນໄດ້ທັນທີ:** ແອັບ ແລະ workspace ໃໝ່ຈະຖືກສ້າງໃນໂຟນເດີ `<project-name>/` ສະເພາະພ້ອມໜ້າຈໍເລີ່ມຕົ້ນ ແລະ ຄ່າ local ທີ່ພ້ອມໃຊ້ງານ.
 5. **ກວດສອບໂຄງສ້າງ & static checks ກ່ອນຈົບ (ທ່ານເປີດແອັບເອງ):** ກ່ອນລາຍງານວ່າສຳເລັດ, agent ຈະກວດສອບໂຄງສ້າງ, ກົດລະບຽບ, ຜ່ານ static checks, build ແລະ unit tests, ແລ້ວສົ່ງຄຳສັ່ງທີ່ຖືກຕ້ອງໃຫ້ທ່ານເປີດ ແລະ ທົດສອບເອງ.
+6. **ຄ່າເລີ່ມຕົ້ນເປັນ Modular Monolith ຜ່ານ HTTP (ໂປຣໂຕຄໍເພີ່ມ & microservices ເປັນ opt-in):** ລະບົບຂະໜາດນ້ອຍຫາກາງໃຊ້ modular monolith ອັນດຽວຜ່ານ HTTP ໂດຍບໍ່ເພີ່ມ message broker ຫຼື ແຍກ microservices ກ່ອນເວລາອັນຄວນ. ໂປຣໂຕຄໍເພີ່ມເຕີມ (EventBus/Redis Streams, gRPC, WebSocket/SSE, GraphQL) ຫຼື ການແຍກ service ໃຊ້ສະເພາະເມື່ອທ່ານ ຫຼື Solution Architect (SA) ຮ້ອງຂໍຢ່າງຊັດເຈນ ຫຼື ເພື່ອການຮຽນຮູ້, ຄົ້ນຄວ້າ ແລະ ທົດລອງເທົ່ານັ້ນ.
 
 ---
 
@@ -54,7 +55,7 @@
 
 ### Format
 
-> Use zealakit to create a full-stack workspace for <your product, user roles, and core workflows> combining a web frontend, a backend API (<choose lightweight Hono/Go for fast-start APIs, or NestJS for multi-module domains, complex RBAC/workflows, and long-term scaling>), and a local database in a dedicated project folder. Keep the workspace setup lean by default (only adding extra build caching if requested), confirm once only on real conflicts, wire a working starter screen and local database out of the box, follow project standards, and verify structure, run static checks, build, and unit tests, and give me the exact commands to start both web and backend.
+> Use zealakit to create a full-stack workspace for <your product, user roles, and core workflows> combining a web frontend, a single modular-monolith backend API over HTTP (<choose lightweight Hono/Go for fast-start APIs, or NestJS for multi-module domains, complex RBAC/workflows, and long-term scaling>), and a local database in a dedicated project folder. Keep the workspace setup lean by default (only adding build caching, extra protocols, or split services if explicitly requested by me/an SA or for learning/experimentation), confirm once only on real conflicts, wire a working starter screen and local database out of the box, follow project standards, and verify structure, run static checks, build, and unit tests, and give me the exact commands to start both web and backend.
 
 ### Example
 
@@ -78,7 +79,7 @@
 
 ### Format
 
-> Use zealakit to create a standalone backend API service (and background worker if needed) using <Hono/Go for lightweight high-throughput services, or NestJS for multi-module enterprise domains and complex RBAC> for <your domain, endpoints, webhooks, queues, or scheduled jobs> with clean separation of responsibilities and local config/database defaults ready out of the box. Follow project standards, verify structure, run static checks, build, and unit tests, and give me the exact command to start the service and verify its health endpoint.
+> Use zealakit to create a standalone modular-monolith backend API service over HTTP (and background worker if needed) using <Hono/Go for lightweight high-throughput services, or NestJS for multi-module enterprise domains and complex RBAC> for <your domain, endpoints, or scheduled jobs> with clean separation of responsibilities and local config/database defaults ready out of the box. Do not add message brokers, gRPC, GraphQL, WebSocket/SSE, or split microservices unless I or an SA explicitly request them (or I specify this is for learning/experimentation). Follow project standards, verify structure, run static checks, build, and unit tests, and give me the exact command to start the service and verify its health endpoint.
 
 ### Example
 
@@ -126,7 +127,7 @@
 
 ### Format
 
-> Inspect this project's existing setup and guidelines first, then extend it with <e.g., container packaging, a desktop shell, or optional infrastructure> cleanly without duplicating existing screens or over-complicating small setups. Run structural checks and a quick startup verification before finishing.
+> Inspect this project's existing setup and guidelines first, then extend it with <e.g., container packaging, a desktop shell, or opt-in infrastructure/protocols requested by the SA or for learning> cleanly without duplicating existing screens or over-complicating small setups. Run structural checks and a quick startup verification before finishing.
 
 ### Example
 

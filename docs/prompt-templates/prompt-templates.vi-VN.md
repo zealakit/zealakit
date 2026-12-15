@@ -4,13 +4,14 @@
 
 Quay lại: [Tổng quan](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md)
 
-Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm việc với trợ lý AI. Zealakit sẽ tự lo phần cấu trúc kỹ thuật, quy ước và kiểm tra phía sau theo 5 nguyên tắc:
+Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm việc với trợ lý AI. Zealakit sẽ tự lo phần cấu trúc kỹ thuật, quy ước và kiểm tra phía sau theo 6 nguyên tắc:
 
 1. **Không hỏi lặt vặt:** Khi mục tiêu và nền tảng khớp nhau, AI tự chọn mặc định gọn nhẹ (như bộ thành phần giao diện mặc định của Zealakit nếu bạn chưa chọn thư viện UI khác) và bắt tay vào làm ngay thay vì hỏi những câu vụn vặt.
 2. **Chỉ xác nhận 1 lần khi có xung đột thật sự:** Nếu yêu cầu mâu thuẫn với nền tảng đã chọn (ví dụ: cần đọc ghi file máy tính trực tiếp trên web thuần trình duyệt), AI dừng 1 lần đưa **Phương án A** (điều chỉnh tính năng cho khớp) và **Phương án B** (đổi hoặc gắn thêm nền tảng phù hợp).
 3. **Duyệt nhanh thiết kế & công nghệ trước khi tạo:** Trước khi khởi tạo dự án mới, agent sẽ hiển thị bảng tóm tắt ngắn gọn về Thiết kế hệ thống & Tech Stack để bạn duyệt nhanh một lần (hoặc góp ý/hỏi thêm) trước khi sinh code.
 4. **Chạy được ngay từ đầu:** App và workspace mới luôn được tạo trong thư mục riêng `<project-name>/` với màn hình khởi động và cấu hình/dữ liệu local mặc định sẵn sàng — không bị trắng trang hay lỗi thiếu cấu hình.
 5. **Kiểm tra cấu trúc & kiểm tra tĩnh trước khi báo xong (bạn tự chạy app):** Trước khi báo hoàn thành, agent rà soát cấu trúc, quy ước và chạy các kiểm tra tĩnh, build cùng unit test, rồi gửi bạn câu lệnh chính xác để tự khởi động và kiểm thử.
+6. **Mặc định modular monolith qua HTTP (giao thức phụ & microservices là opt-in):** Hệ thống nhỏ đến vừa mặc định dùng một modular monolith qua HTTP, không tự ý thêm message broker hay tách microservices. Chỉ thêm giao thức phụ (EventBus/Redis Streams, gRPC, WebSocket/SSE, GraphQL) hoặc tách dịch vụ khi bạn hoặc Solution Architect (SA) yêu cầu rõ ràng, hoặc khi bạn ghi rõ dùng cho học tập, nghiên cứu, thử nghiệm.
 
 ---
 
@@ -54,7 +55,7 @@ Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm vi�
 
 ### Format
 
-> Dùng zealakit để tạo một không gian làm việc full-stack trong thư mục dự án riêng cho <sản phẩm, vai trò người dùng và luồng nghiệp vụ chính> gồm web frontend, backend API (<chọn Hono/Go cho API gọn nhẹ hoặc NestJS cho hệ thống nhiều module, phân quyền RBAC phức tạp và mở rộng dài hạn>) và database local. Giữ cấu hình workspace gọn nhẹ theo mặc định (chỉ thêm bộ nhớ đệm build khi được yêu cầu), chỉ dừng xác nhận 1 lần nếu có xung đột thật sự, nối sẵn màn hình khởi động và database local chạy được ngay, tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy kiểm tra tĩnh/build/test và gửi tôi câu lệnh để tự khởi động cả web lẫn backend.
+> Dùng zealakit để tạo một không gian làm việc full-stack trong thư mục dự án riêng cho <sản phẩm, vai trò người dùng và luồng nghiệp vụ chính> gồm web frontend, một backend API modular monolith qua HTTP (<chọn Hono/Go cho API gọn nhẹ hoặc NestJS cho hệ thống nhiều module, phân quyền RBAC phức tạp và mở rộng dài hạn>) và database local. Giữ cấu hình workspace gọn nhẹ theo mặc định (chỉ thêm bộ nhớ đệm build, giao thức phụ hay tách service nếu tôi/SA yêu cầu rõ hoặc dùng để học tập/thử nghiệm), chỉ dừng xác nhận 1 lần nếu có xung đột thật sự, nối sẵn màn hình khởi động và database local chạy được ngay, tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy kiểm tra tĩnh/build/test và gửi tôi câu lệnh để tự khởi động cả web lẫn backend.
 
 ### Example
 
@@ -78,7 +79,7 @@ Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm vi�
 
 ### Format
 
-> Dùng zealakit để tạo một dịch vụ backend API độc lập (và worker nền nếu cần) bằng <Hono/Go cho dịch vụ gọn nhẹ hiệu năng cao, NestJS cho hệ thống nhiều module, phân quyền phức tạp và quy mô doanh nghiệp, hoặc Rust Axum (mặc định) / Actix Web cùng SQLx hoặc SeaORM cho dịch vụ hệ thống hiệu năng cao> cho <nghiệp vụ, endpoints, webhooks, hàng đợi hoặc job định kỳ> với ranh giới trách nhiệm rõ ràng và cấu hình/database local sẵn sàng ngay. Tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy kiểm tra tĩnh, build, unit test và gửi tôi câu lệnh để tự chạy và kiểm tra health check.
+> Dùng zealakit để tạo một dịch vụ backend API modular monolith độc lập qua HTTP (và worker nền nếu cần) bằng <Hono/Go cho dịch vụ gọn nhẹ hiệu năng cao, NestJS cho hệ thống nhiều module, phân quyền phức tạp và quy mô doanh nghiệp, hoặc Rust Axum (mặc định) / Actix Web cùng SQLx hoặc SeaORM cho dịch vụ hệ thống hiệu năng cao> cho <nghiệp vụ, endpoints hoặc job định kỳ> với ranh giới trách nhiệm rõ ràng và cấu hình/database local sẵn sàng ngay. Không tự ý thêm message broker, gRPC, GraphQL, WebSocket/SSE hay tách microservices trừ khi tôi hoặc SA yêu cầu rõ (hoặc tôi ghi rõ để học tập/thử nghiệm). Tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy kiểm tra tĩnh, build, unit test và gửi tôi câu lệnh để tự chạy và kiểm tra health check.
 
 ### Example
 
@@ -126,7 +127,7 @@ Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm vi�
 
 ### Format
 
-> Kiểm tra thiết lập và hướng dẫn sẵn có của dự án trước, sau đó mở rộng thêm <ví dụ: đóng gói container, giao diện desktop, hoặc hạ tầng tùy chọn> một cách gọn gàng, không lặp lại màn hình sẵn có hay làm phức tạp hóa các phần nhỏ. Chạy kiểm tra cấu trúc và xác minh khởi chạy ổn trước khi báo xong.
+> Kiểm tra thiết lập và hướng dẫn sẵn có của dự án trước, sau đó mở rộng thêm <ví dụ: đóng gói container, giao diện desktop, hoặc hạ tầng/giao thức opt-in do SA yêu cầu hoặc để học tập> một cách gọn gàng, không lặp lại màn hình sẵn có hay làm phức tạp hóa các phần nhỏ. Chạy kiểm tra cấu trúc và xác minh khởi chạy ổn trước khi báo xong.
 
 ### Example
 

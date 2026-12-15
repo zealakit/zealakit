@@ -9,7 +9,6 @@ export default defineRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   packages: {
     "graphql-yoga": "^5.13.0",
     graphql: "^16.10.0",

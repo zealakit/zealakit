@@ -8,7 +8,7 @@ description: >-
 
 # Hono (Business- & Pattern-First)
 
-Hono is the **HTTP transport layer** at the edge of this DDD backend. Keep business rules in `src/domain/` and use-cases in `src/application/` per [structure-ddd](../structure-ddd/SKILL.md).
+Hono is a lean **HTTP transport layer**. Keep small-to-medium endpoints simple with thin route handlers delegating to focused services, and promote business rules into `src/domain/` and `src/application/` per [structure-ddd](../structure-ddd/SKILL.md) as complexity grows.
 
 ## Inspect first
 

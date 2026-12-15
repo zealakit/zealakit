@@ -4,13 +4,14 @@
 
 Back to: [Overview](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md)
 
-Copy and adapt these plain-language prompts when working with your AI coding assistant. Zealakit handles project structure, conventions, and verification behind the scenes while following five guardrails:
+Copy and adapt these plain-language prompts when working with your AI coding assistant. Zealakit handles project structure, conventions, and verification behind the scenes while following six guardrails:
 
 1. **No minor grilling:** When your goal and platform match, the agent picks sensible lightweight defaults (such as Zealakit's built-in accessible UI primitives when no other UI library is specified) and starts building instead of stalling on trivial questions.
 2. **Confirm once only on real conflicts:** If a request clashes with the chosen platform (for example, needing offline desktop file access on a browser-only web app), the agent pauses once with **Option A** (adjust the feature to fit) vs. **Option B** (switch or add the right setup).
 3. **Quick blueprint approval before creating:** Before creating a new project, the agent shows a brief System Design & Tech Stack summary table for your one-step approval (or changes/questions) before generating files.
 4. **Runnable out of the box:** New apps and workspaces are always created in their own dedicated `<project-name>/` folder with a working starter screen and local defaults/data ready to run—never a blank page or missing-config crash.
 5. **Structure & static checks before finishing (you run the app):** Before reporting done, the agent audits structure and convention compliance and passes static checks, builds, and unit tests, then gives you the exact command(s) to start and test the app yourself.
+6. **Modular monolith over HTTP by default (opt-in protocols/microservices):** Small-to-medium systems default to a single modular monolith over HTTP without premature message brokers or split microservices. Extra protocols (EventBus/Redis Streams, gRPC, WebSocket/SSE, GraphQL) or multi-service splits are strictly opt-in—only when explicitly requested by you or a Solution Architect (SA), or explicitly for learning, research, and experimentation.
 
 ---
 
@@ -54,7 +55,7 @@ Copy and adapt these plain-language prompts when working with your AI coding ass
 
 ### Format
 
-> Use zealakit to create a full-stack workspace for <your product, user roles, and core workflows> combining a web frontend, a backend API (<choose lightweight Hono/Go for fast-start APIs, or NestJS for multi-module domains, complex RBAC/workflows, and long-term scaling>), and a local database in a dedicated project folder. Keep the workspace setup lean by default (only adding extra build caching if requested), confirm once only on real conflicts, wire a working starter screen and local database out of the box, follow project standards, and verify structure, run static checks, build, and unit tests, and give me the exact commands to start both web and backend.
+> Use zealakit to create a full-stack workspace for <your product, user roles, and core workflows> combining a web frontend, a single modular-monolith backend API over HTTP (<choose lightweight Hono/Go for fast-start APIs, or NestJS for multi-module domains, complex RBAC/workflows, and long-term scaling>), and a local database in a dedicated project folder. Keep the workspace setup lean by default (only adding build caching, extra protocols, or split services if explicitly requested by me/an SA or for learning/experimentation), confirm once only on real conflicts, wire a working starter screen and local database out of the box, follow project standards, and verify structure, run static checks, build, and unit tests, and give me the exact commands to start both web and backend.
 
 ### Example
 
@@ -78,7 +79,7 @@ Copy and adapt these plain-language prompts when working with your AI coding ass
 
 ### Format
 
-> Use zealakit to create a standalone backend API service (and background worker if needed) using <Hono/Go for lightweight high-throughput services, NestJS for multi-module enterprise domains and complex RBAC, or Rust Axum (default) / Actix Web with SQLx or SeaORM for high-throughput systems APIs> for <your domain, endpoints, webhooks, queues, or scheduled jobs> with clean separation of responsibilities and local config/database defaults ready out of the box. Follow project standards, verify structure, run static checks, build, and unit tests, and give me the exact command to start the service and verify its health endpoint.
+> Use zealakit to create a standalone modular-monolith backend API service over HTTP (and background worker if needed) using <Hono/Go for lightweight high-throughput services, NestJS for multi-module enterprise domains and complex RBAC, or Rust Axum (default) / Actix Web with SQLx or SeaORM for high-throughput systems APIs> for <your domain, endpoints, or scheduled jobs> with clean separation of responsibilities and local config/database defaults ready out of the box. Do not add message brokers, gRPC, GraphQL, WebSocket/SSE, or split microservices unless I or an SA explicitly request them (or I specify this is for learning/experimentation). Follow project standards, verify structure, run static checks, build, and unit tests, and give me the exact command to start the service and verify its health endpoint.
 
 ### Example
 
@@ -126,7 +127,7 @@ Copy and adapt these plain-language prompts when working with your AI coding ass
 
 ### Format
 
-> Inspect this project's existing setup and guidelines first, then extend it with <e.g., container packaging, a desktop shell, or optional infrastructure> cleanly without duplicating existing screens or over-complicating small setups. Run structural checks and a quick startup verification before finishing.
+> Inspect this project's existing setup and guidelines first, then extend it with <e.g., container packaging, a desktop shell, or opt-in infrastructure/protocols requested by the SA or for learning> cleanly without duplicating existing screens or over-complicating small setups. Run structural checks and a quick startup verification before finishing.
 
 ### Example
 

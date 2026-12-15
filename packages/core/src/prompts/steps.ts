@@ -163,16 +163,9 @@ const HYBRID_STEPS: PromptStep[] = [
   CI_STEP,
 ];
 
-const PROTOCOLS_STEP: MultiselectStep = {
-  kind: "multiselect",
-  promptGroup: "protocols",
-  message: "Protocols & messaging (optional):",
-};
-
 const SERVER_STEPS: PromptStep[] = [
   ORM_STEP_SERVER,
   AUTH_STEP,
-  PROTOCOLS_STEP,
   LINTER_STEP,
   ...DOCS_STEPS,
   CI_STEP,
@@ -183,7 +176,7 @@ export const STEPS_BY_SCOPE: Record<Scope, PromptStep[]> = {
   client: CLIENT_STEPS,
   hybrid: HYBRID_STEPS,
   server: SERVER_STEPS,
-  infrastructure: [PROTOCOLS_STEP, ...DOCS_STEPS, CI_STEP],
+  infrastructure: [...DOCS_STEPS, CI_STEP],
 };
 
 /** Recipes the step offers on `template`; an empty list means the step is skipped. */

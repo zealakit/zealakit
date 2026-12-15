@@ -19,7 +19,6 @@ export default defineRustRecipe({
   category: "protocol",
   supportedScopes: ["server", "infrastructure"],
   exclusive: false,
-  promptGroup: "protocols",
   dependsOn: ["eventbus-rust"],
   crates: {
     redis: '{ version = "0.29", features = ["tokio-comp"] }',

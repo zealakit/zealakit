@@ -10,6 +10,5 @@ import (
 func NewRouter() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", handler.Health)
-	mux.HandleFunc("GET /api/v1/hello", handler.Hello)
 	return mux
 }

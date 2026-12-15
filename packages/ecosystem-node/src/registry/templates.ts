@@ -80,7 +80,7 @@ export const templateList: TemplateConfig[] = [
     name: "Hono",
     label: "Hono + TypeScript",
     scope: "server",
-    description: "Lightweight Hono + TypeScript hexagonal / DDD starter",
+    description: "Lean Hono + TypeScript HTTP API starter with grow-on-demand layering",
     path: "node/hono",
   },
 ];

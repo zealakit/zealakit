@@ -8,7 +8,6 @@ export default defineGoRecipe({
   category: "protocol",
   supportedScopes: ["server", "infrastructure"],
   exclusive: false,
-  promptGroup: "protocols",
   dependsOn: ["eventbus-go", "redis"],
   finalize(targetDir) {
     appendEnvSection(

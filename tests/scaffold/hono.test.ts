@@ -31,6 +31,12 @@ templateSuite("hono", {
       ],
       absent: [
         "src/presentation/http/middleware/.gitkeep",
+        "src/application/.gitkeep",
+        "src/bootstrap/modules/.gitkeep",
+        "src/domain/.gitkeep",
+        "src/infrastructure/persistence/.gitkeep",
+        "src/infrastructure/security/crypto/.gitkeep",
+        "src/presentation/http/api/v1/.gitkeep",
         "src/lib/apis/example.ts",
         "src/bootstrap/modules/feature-a.ts",
         "src/bootstrap/modules/feature-b.ts",

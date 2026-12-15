@@ -8,7 +8,6 @@ export default defineRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   dependencies: {
     "strawberry-graphql": ">=0.262.0",
   },

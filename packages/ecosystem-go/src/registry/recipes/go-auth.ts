@@ -84,7 +84,7 @@ const STDLIB_ROUTER_IMPORTS = `import (
 	"example.com/zealakit/GO_MODULE_PLACEHOLDER/internal/infrastructure/security"
 	"example.com/zealakit/GO_MODULE_PLACEHOLDER/internal/presentation/http/middleware"`;
 
-const STDLIB_ROUTER_ROUTES = `	mux.HandleFunc("GET /api/v1/hello", handler.Hello)
+const STDLIB_ROUTER_ROUTES = `	mux.HandleFunc("GET /health", handler.Health)
 
 	jwtSvc, err := security.NewJWTTokenServiceFromEnv()
 	if err != nil {
@@ -139,7 +139,7 @@ export default defineGoRecipe({
       },
       {
         file: "internal/presentation/http/router.go",
-        pattern: /\tmux\.HandleFunc\("GET \/api\/v1\/hello", handler\.Hello\)/,
+        pattern: /\tmux\.HandleFunc\("GET \/health", handler\.Health\)/,
         replacement: STDLIB_ROUTER_ROUTES,
       },
     ],

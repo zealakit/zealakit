@@ -12,7 +12,6 @@ export default defineGoRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   goModules: { ...GO_MODULES },
   fileTransforms: {
     "gin-api": [

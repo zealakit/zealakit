@@ -30,23 +30,6 @@ func TestHealthEndpoint(t *testing.T) {
 	}
 }
 
-func TestHelloEndpoint(t *testing.T) {
-	req := httptest.NewRequest(http.MethodGet, "/api/v1/hello", nil)
-	rec := httptest.NewRecorder()
-	testRouter().ServeHTTP(rec, req)
-
-	if rec.Code != http.StatusOK {
-		t.Fatalf("status = %d", rec.Code)
-	}
-	var body map[string]string
-	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
-		t.Fatalf("decode: %v", err)
-	}
-	if body["message"] != "Hello from Zealakit Go API" {
-		t.Fatalf("body = %#v", body)
-	}
-}
-
 func TestMethodNotAllowed(t *testing.T) {
 	req := httptest.NewRequest(http.MethodPost, "/health", nil)
 	rec := httptest.NewRecorder()

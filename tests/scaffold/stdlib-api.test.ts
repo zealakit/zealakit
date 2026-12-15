@@ -36,6 +36,9 @@ describe("stdlib-api template", () => {
     assert.ok(!app.exists("package.json"));
 
     for (const removed of [
+      "pkg/.gitkeep",
+      "tests/.gitkeep",
+      "internal/presentation/http/handler/hello.go",
       "internal/bootstrap/featurea.go",
       "internal/domain/featurea",
       "internal/application/featurea",

@@ -21,7 +21,7 @@ Aligns with [nestjs](../nestjs/SKILL.md) for Nest wiring, [typescript](../typesc
 2. **Dependency direction** — `presentation → application → domain ← infrastructure`. Domain has **zero** Nest/ORM/HTTP imports.
 3. **Features do not import each other** — cross-feature work goes through application ports or domain events, never direct adapter/handler imports.
 4. **kebab-case files & folders** — e.g. `create-order.command.ts`, `order.repository.adapter.ts`, `orders.module.ts`.
-5. **Ports vs adapters** — repository **ports** live in `domain/.../repositories/` (+ application `ports/output/` re-export). **Adapters** live only in `infrastructure/`.
+5. **Ports vs adapters** — repository **ports** live in `domain/.../repositories/`. **Adapters** live only in `infrastructure/` (duplicate `application/.../ports/output/` re-exports are optional).
 6. **ORM-agnostic adapter names** — prefer `*.repository.adapter.ts` / `ItemRepositoryAdapter`, not `typeorm-*` / `mikro-*`.
 7. **DI tokens in application** — `application/<feature>/tokens/<feature>.tokens.ts` with `Symbol.for(...)`. Bind in `bootstrap/modules/<feature>.module.ts`.
 8. **Composition root only in bootstrap** — Nest `@Module` feature modules and `main.ts` / `app.module.ts` live under `bootstrap/`.
@@ -72,16 +72,14 @@ Feature scaffold:
 - [ ] No imports from other features' infrastructure or handlers
 ```
 
-Minimal create-flow files for a new domain `<feature>`:
+Minimal create-flow files for a simple CRUD `<feature>` (add CQRS commands/queries, VOs, events, or `ports/output/` only when complexity warrants them):
 
-1. VO + Aggregate (+ optional domain event)
-2. `repositories/<thing>.repository.ts` (port)
-3. `ports/output/<thing>.repository.port.ts` (re-export)
-4. `tokens/<feature>.tokens.ts`
-5. Command + Handler
-6. HTTP request DTO + Controller
-7. Persistence entity + mapper + `*.repository.adapter.ts`
-8. Feature Nest module with `{ provide: TOKEN, useClass: Adapter }`
+1. Entity + `repositories/<thing>.repository.ts` (port)
+2. `tokens/<feature>.tokens.ts` (or inject directly in simple single-adapter modules)
+3. Service / handler (`<feature>.service.ts` or command + handler)
+4. HTTP request DTO + Controller
+5. Persistence entity + mapper + `*.repository.adapter.ts`
+6. Feature Nest module with `{ provide: TOKEN, useClass: Adapter }`
 
 ## Naming cheatsheet
 

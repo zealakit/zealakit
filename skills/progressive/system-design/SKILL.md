@@ -19,7 +19,7 @@ Never jump straight to distributed architecture. Before proposing Tier B infrast
 3. **Operational Budget, Team Size & Refactor ROI:**
    - Extra infra (brokers, cache invalidation, distributed tracing, cross-service deploys) carries ongoing cost.
 
-> **Concrete Rejection Rule:** Even if distributed caching, event buses, or microservices scale to extreme traffic, **explicitly reject them** for a niche B2B app with low concurrency where a clean Modular Monolith, Tier A `design-patterns` defaults (`Singleton` connection pools/clients, `Repository`, `Strategy`, `Adapter`), and indexed SQL solve the problem cleanly.
+> **Concrete Rejection & Opt-In Rule:** Even if distributed caching, event buses, or microservices scale to extreme traffic, **explicitly reject them** for small-to-medium apps where a clean Modular Monolith, Tier A `design-patterns` defaults (`Singleton` connection pools/clients, `Repository`, `Strategy`, `Adapter`), and indexed SQL solve the problem cleanly. Multi-service splits and extra protocols (`eventbus`, `eventbus-redis`, `grpc`, `realtime`, `graphql`) are **strictly opt-in**—only adopt them when explicitly requested by the user or a Solution Architect (SA) for verified needs, **or** when explicitly requested for **learning, research, or experimentation** (honor learning requests directly while labeling scope as experimental/learning).
 
 ### Two-Phase Discovery Gate ("Grill-Me" Clarification)
 
@@ -77,7 +77,7 @@ Render this compact evaluation after `grill-me` finishes and before running `zea
 - **Topology & Stack:** `<single | monorepo | polyrepo>` — `<template(s)>` + `<key recipes>`
 - **Why It Fits:** <1–2 concise bullets tied to Phase A/B answers>
 - **Rejected Alternatives:** <what was ruled out & why>
-- **Microservices Readiness:** <module/contract boundary note; Zealakit scaffolds modular monoliths with opt-in `protocol` recipes (`eventbus`, `eventbus-redis`, `grpc`, `realtime`, `graphql`) and `contracts/` (`openapi-json-schema`, `protobuf-grpc`, `asyncapi-events`, `graphql-sdl`), not full microservices>
+- **Microservices Readiness:** <module/contract boundary note; Zealakit defaults to a single modular monolith over HTTP and keeps `protocol` recipes (`eventbus`, `eventbus-redis`, `grpc`, `realtime`, `graphql`) and `contracts/` (`openapi-json-schema`, `protobuf-grpc`, `asyncapi-events`, `graphql-sdl`) strictly opt-in for explicit SA/user requests or learning/experimentation>
 
 ### System Design Evaluation Rubric
 

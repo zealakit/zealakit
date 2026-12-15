@@ -68,4 +68,4 @@ src/
 
 ## Empty directories
 
-Create optional folders (`infrastructure/messaging/`, `infrastructure/cache/`, `presentation/realtime/`) only when needed or installed via opt-in protocol recipes (never commit empty `.gitkeep` stub folders).
+Do not pre-create empty `.gitkeep` folders (`domain/`, `application/`, `infrastructure/`, `presentation/http/api/v1/`, `bootstrap/modules/`). Create layer folders on demand when adding your first feature or installing an ORM/protocol recipe.

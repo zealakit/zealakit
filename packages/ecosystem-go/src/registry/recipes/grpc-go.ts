@@ -13,7 +13,6 @@ export default defineGoRecipe({
   category: "protocol",
   supportedScopes: ["server"],
   exclusive: false,
-  promptGroup: "protocols",
   goModules: { ...GO_MODULES },
   finalize(targetDir) {
     addGoRequires(targetDir, GO_MODULES, "gRPC");
