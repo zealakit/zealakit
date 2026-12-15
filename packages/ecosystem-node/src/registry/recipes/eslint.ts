@@ -5,7 +5,7 @@ export default defineRecipe({
   name: "ESLint",
   hint: "Flat Config",
   category: "linter",
-  supportedScopes: ["client", "server", "hybrid"],
+  supportedScopes: ["client", "server", "hybrid", "mobile"],
   exclusive: true,
   packages: {},
   devDependencies: {
@@ -40,6 +40,12 @@ export default defineRecipe({
     },
     nuxt: {
       "eslint-plugin-vue": "^10.12.0",
+    },
+    "react-native": {
+      "eslint-plugin-react-hooks": "^7.1.1",
+    },
+    lynx: {
+      "eslint-plugin-react-hooks": "^7.1.1",
     },
   },
   scripts: {

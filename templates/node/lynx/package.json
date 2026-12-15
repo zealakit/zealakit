@@ -1,0 +1,25 @@
+{
+  "name": "lynx",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "rspeedy dev",
+    "build": "tsc --noEmit && rspeedy build",
+    "preview": "rspeedy preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --import tsx \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@lynx-js/react": "^0.111.0"
+  },
+  "devDependencies": {
+    "@lynx-js/qrcode-rsbuild-plugin": "^0.3.2",
+    "@lynx-js/react-rsbuild-plugin": "^0.10.2",
+    "@lynx-js/rspeedy": "^0.9.5",
+    "@lynx-js/types": "^3.2.0",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.3"
+  }
+}

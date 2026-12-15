@@ -55,7 +55,7 @@ Kopiere und passe diese natürlichsprachlichen Prompts für die Arbeit mit deine
 
 ### Format
 
-> Use zealakit to create a full-stack workspace for <your product, user roles, and core workflows> combining a web frontend, a single modular-monolith backend API over HTTP (<choose lightweight Hono/Go for fast-start APIs, or NestJS for multi-module domains, complex RBAC/workflows, and long-term scaling>), and a local database in a dedicated project folder. Keep the workspace setup lean by default (only adding build caching, extra protocols, or split services if explicitly requested by me/an SA or for learning/experimentation), confirm once only on real conflicts, wire a working starter screen and local database out of the box, follow project standards, and verify structure, run static checks, build, and unit tests, and give me the exact commands to start both web and backend.
+> Use zealakit to create a full-stack workspace for <your product, user roles, and core workflows> combining a web or mobile frontend, a single modular-monolith backend API over HTTP (<choose lightweight Hono/Go for fast-start APIs, or NestJS for multi-module domains, complex RBAC/workflows, and long-term scaling>), and a local database in a dedicated project folder. Keep the workspace setup lean by default (only adding build caching, extra protocols, or split services if explicitly requested by me/an SA or for learning/experimentation), confirm once only on real conflicts, wire a working starter screen and local database out of the box, follow project standards, and verify structure, run static checks, build, and unit tests, and give me the exact commands to start both web and backend.
 
 ### Example
 
@@ -63,11 +63,11 @@ Kopiere und passe diese natürlichsprachlichen Prompts für die Arbeit mit deine
 
 ---
 
-## 5. Desktop Applications
+## 5. Desktop & Mobile Applications
 
 ### Format
 
-> Use zealakit to build a desktop application for <your goal and local file or OS workflows>. Keep the interface cleanly separated from local system and file handling, create it in its own project folder, pick sensible defaults without minor questions, follow project standards, and verify structure, build, and a live launch test before finishing.
+> Use zealakit to build a <desktop (Tauri) or mobile (React Native / Lynx)> application for <your goal and local file, OS, or mobile workflows>. For mobile apps without explicit runtime constraints, ask 3–4 short grilling questions first (native SDK depth without Expo Config Plugins, binary size/startup footprint or native host-app embedding, local Xcode/Android Studio vs. Expo CNG build tooling, and OTA update needs) before picking Expo CNG (`react-native`), Bare React Native (with strict rules never to touch `ios/`/`android/` unless scoped and verified), or `lynx`. Keep the interface cleanly separated from local system, native, or background-thread handling, create it in its own project folder, follow project standards, and verify structure, static checks, build, and unit tests before handing off the run command.
 
 ### Example
 

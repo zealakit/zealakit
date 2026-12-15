@@ -171,12 +171,37 @@ const SERVER_STEPS: PromptStep[] = [
   CI_STEP,
 ];
 
+const MOBILE_STEPS: PromptStep[] = [
+  {
+    kind: "select",
+    category: "state",
+    message: "Select state management:",
+    noneLabel: "No state management",
+  },
+  {
+    kind: "select",
+    category: "form",
+    message: "Select form + validation:",
+    noneLabel: "No form library",
+  },
+  {
+    kind: "select",
+    category: "fetcher",
+    message: "Select HTTP fetcher:",
+    noneLabel: "No HTTP client",
+  },
+  LINTER_STEP,
+  ...DOCS_STEPS,
+  CI_STEP,
+];
+
 /** Interactive flow per template scope (also exported by `zealakit info`). */
 export const STEPS_BY_SCOPE: Record<Scope, PromptStep[]> = {
   client: CLIENT_STEPS,
   hybrid: HYBRID_STEPS,
   server: SERVER_STEPS,
   infrastructure: [...DOCS_STEPS, CI_STEP],
+  mobile: MOBILE_STEPS,
 };
 
 /** Recipes the step offers on `template`; an empty list means the step is skipped. */

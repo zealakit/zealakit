@@ -5,7 +5,7 @@ export default defineRecipe({
   name: "Zealakit Media",
   hint: "Optional Rust/Wasm image, video, and audio processing SDKs with AI agent tools and workers",
   category: "zealakit",
-  supportedScopes: "all",
+  supportedScopes: ["client", "hybrid", "server", "infrastructure"],
   exclusive: false,
   default: false,
   packages: {

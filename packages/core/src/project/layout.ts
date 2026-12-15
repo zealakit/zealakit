@@ -60,6 +60,8 @@ export function analyzeLayout(
     "build",
     ".next",
     ".svelte-kit",
+    ".expo",
+    ".rspeedy",
     ".turbo",
     ".vite",
     "coverage",
@@ -247,6 +249,7 @@ export function analyzeLayout(
     (((template.ecosystem ?? "node") === "node" &&
       (template.scope === "client" ||
         template.scope === "hybrid" ||
+        template.scope === "mobile" ||
         template.scope === "server")) ||
       template.id === "rust-tauri-desktop")
   ) {
@@ -389,24 +392,27 @@ export function analyzeLayout(
       }
     }
 
-    if (
+    const isWebDomTemplate =
       template.scope === "client" ||
       template.scope === "hybrid" ||
-      template.id === "rust-tauri-desktop"
-    ) {
+      template.id === "rust-tauri-desktop";
+    if (isWebDomTemplate || template.scope === "mobile") {
       const featureRoots =
         template.id === "nuxt"
           ? [`${srcDir}/pages`, `${srcDir}/features`]
           : [`${srcDir}/app/features`, `${srcDir}/features`];
-      const layoutHint = `${srcDir}/layouts/`;
+      const layoutHint =
+        template.scope === "mobile" ? `${srcDir}/components/` : `${srcDir}/layouts/`;
       const routerHint =
-        template.id === "vite-svelte"
-          ? "src/routes/"
-          : template.id === "nuxt"
-            ? "app/pages/"
-            : template.id === "next"
-              ? "src/app/"
-              : `${srcDir}/app/router/`;
+        template.scope === "mobile"
+          ? `${srcDir}/app/navigation/`
+          : template.id === "vite-svelte"
+            ? "src/routes/"
+            : template.id === "nuxt"
+              ? "app/pages/"
+              : template.id === "next"
+                ? "src/app/"
+                : `${srcDir}/app/router/`;
       const layoutShellFileRe =
         /^(?:app-layout|main-layout|root-layout|shell-layout|workspace-shell|nav-bar|navbar|sidebar|top-bar|topbar|app-header|app-sidebar|side-nav|sidenav)\./i;
       const viewDumpFileRe = /-(?:view|workspace|page|screen)\.[^/]+$/i;
@@ -439,7 +445,8 @@ export function analyzeLayout(
       if (
         (template.id === "vite-react" ||
           template.id === "vite-vue" ||
-          template.id === "rust-tauri-desktop") &&
+          template.id === "rust-tauri-desktop" ||
+          template.scope === "mobile") &&
         lstatOrUndefined(path.join(root, `${srcDir}/features`))?.isDirectory()
       ) {
         diagnostics.push({
@@ -449,7 +456,7 @@ export function analyzeLayout(
           rule: "no-duplicate-src-features",
           path: `${srcDir}/features`,
           message: `Duplicate '${srcDir}/features/' directory is not allowed alongside '${srcDir}/app/features/'.`,
-          fixHint: `Move feature modules from '${srcDir}/features/' into '${srcDir}/app/features/<feature>/', update routes in '${srcDir}/app/router/', and remove '${srcDir}/features/'.`,
+          fixHint: `Move feature modules from '${srcDir}/features/' into '${srcDir}/app/features/<feature>/', update routes in '${routerHint}', and remove '${srcDir}/features/'.`,
           autoFixable: false,
         });
       }
@@ -457,7 +464,8 @@ export function analyzeLayout(
       if (
         template.id === "vite-react" ||
         template.id === "vite-vue" ||
-        template.id === "rust-tauri-desktop"
+        template.id === "rust-tauri-desktop" ||
+        template.scope === "mobile"
       ) {
         const forbiddenSrcDirs: ReadonlyArray<{ name: string; hint: string }> = [
           {
@@ -470,7 +478,7 @@ export function analyzeLayout(
           },
           {
             name: "pages",
-            hint: `Move screens into '${srcDir}/app/features/<feature>/' and compose routes in '${srcDir}/app/router/', then remove '${srcDir}/pages/'.`,
+            hint: `Move screens into '${srcDir}/app/features/<feature>/' and compose routes in '${routerHint}', then remove '${srcDir}/pages/'.`,
           },
           {
             name: "utils",
@@ -587,123 +595,125 @@ export function analyzeLayout(
           }
         }
 
-        const layoutsDirAbs = path.join(root, srcDir, "layouts");
-        if (lstatOrUndefined(layoutsDirAbs)?.isDirectory()) {
-          let layoutEntries: fs.Dirent[];
-          try {
-            layoutEntries = fs.readdirSync(layoutsDirAbs, { withFileTypes: true });
-          } catch {
-            layoutEntries = [];
-          }
-          for (const entry of layoutEntries) {
-            if (entry.name.startsWith(".")) continue;
-            if (entry.isFile()) {
-              const rel = `${srcDir}/layouts/${entry.name}`;
-              diagnostics.push({
-                code: "LAYOUT_RULE_VIOLATION",
-                category: "layout",
-                severity: "error",
-                rule: "layout-folder-structure",
-                path: rel,
-                message: `Layout file '${rel}' must live inside a '<name>-layout/' folder.`,
-                fixHint: `Move '${rel}' into '${srcDir}/layouts/<name>-layout/index.${template.id === "vite-vue" ? "vue" : "tsx"}'.`,
-                autoFixable: false,
-              });
-              continue;
-            }
-            if (!entry.isDirectory()) continue;
-            const layoutSubdir = path.join(layoutsDirAbs, entry.name);
-            let subEntries: fs.Dirent[];
+        if (isWebDomTemplate) {
+          const layoutsDirAbs = path.join(root, srcDir, "layouts");
+          if (lstatOrUndefined(layoutsDirAbs)?.isDirectory()) {
+            let layoutEntries: fs.Dirent[];
             try {
-              subEntries = fs.readdirSync(layoutSubdir, { withFileTypes: true });
+              layoutEntries = fs.readdirSync(layoutsDirAbs, { withFileTypes: true });
             } catch {
-              subEntries = [];
+              layoutEntries = [];
             }
-            const layoutExtMsg = template.id === "vite-vue" ? "vue" : "tsx";
-            for (const sub of subEntries) {
-              if (!sub.isFile() || sub.name.startsWith(".")) continue;
-              const rel = `${srcDir}/layouts/${entry.name}/${sub.name}`;
-              if (sub.name === "index.ts") {
+            for (const entry of layoutEntries) {
+              if (entry.name.startsWith(".")) continue;
+              if (entry.isFile()) {
+                const rel = `${srcDir}/layouts/${entry.name}`;
                 diagnostics.push({
                   code: "LAYOUT_RULE_VIOLATION",
                   category: "layout",
                   severity: "error",
-                  rule: "layout-component-extension",
+                  rule: "layout-folder-structure",
                   path: rel,
-                  message: `Layout file '${rel}' must use '.${layoutExtMsg}' instead of '.ts'.`,
-                  fixHint: `Rename '${rel}' to '${rel.replace(/\.ts$/, `.${layoutExtMsg}`)}'.`,
+                  message: `Layout file '${rel}' must live inside a '<name>-layout/' folder.`,
+                  fixHint: `Move '${rel}' into '${srcDir}/layouts/<name>-layout/index.${template.id === "vite-vue" ? "vue" : "tsx"}'.`,
                   autoFixable: false,
                 });
+                continue;
               }
-              if (/\.(?:ts|tsx|vue)$/.test(sub.name)) {
-                const content = readStrippedSource(path.join(layoutSubdir, sub.name));
-                if (
-                  content !== undefined &&
-                  (/from\s+["'][^"']*\/lib\/apis(?:\/[^"']*)?["']/.test(content) ||
-                    /\bfetch\s*\(/.test(content))
-                ) {
+              if (!entry.isDirectory()) continue;
+              const layoutSubdir = path.join(layoutsDirAbs, entry.name);
+              let subEntries: fs.Dirent[];
+              try {
+                subEntries = fs.readdirSync(layoutSubdir, { withFileTypes: true });
+              } catch {
+                subEntries = [];
+              }
+              const layoutExtMsg = template.id === "vite-vue" ? "vue" : "tsx";
+              for (const sub of subEntries) {
+                if (!sub.isFile() || sub.name.startsWith(".")) continue;
+                const rel = `${srcDir}/layouts/${entry.name}/${sub.name}`;
+                if (sub.name === "index.ts") {
                   diagnostics.push({
                     code: "LAYOUT_RULE_VIOLATION",
                     category: "layout",
-                    severity: "warn",
-                    rule: "no-api-calls-in-layout",
+                    severity: "error",
+                    rule: "layout-component-extension",
                     path: rel,
-                    message: `Layout '${rel}' should not contain API calls or business logic.`,
-                    fixHint:
-                      "Keep layout shells focused on chrome/navigation (<Outlet />) and move data fetching or business logic into src/app/features/<feature>/ and src/lib/apis/.",
+                    message: `Layout file '${rel}' must use '.${layoutExtMsg}' instead of '.ts'.`,
+                    fixHint: `Rename '${rel}' to '${rel.replace(/\.ts$/, `.${layoutExtMsg}`)}'.`,
                     autoFixable: false,
                   });
+                }
+                if (/\.(?:ts|tsx|vue)$/.test(sub.name)) {
+                  const content = readStrippedSource(path.join(layoutSubdir, sub.name));
+                  if (
+                    content !== undefined &&
+                    (/from\s+["'][^"']*\/lib\/apis(?:\/[^"']*)?["']/.test(content) ||
+                      /\bfetch\s*\(/.test(content))
+                  ) {
+                    diagnostics.push({
+                      code: "LAYOUT_RULE_VIOLATION",
+                      category: "layout",
+                      severity: "warn",
+                      rule: "no-api-calls-in-layout",
+                      path: rel,
+                      message: `Layout '${rel}' should not contain API calls or business logic.`,
+                      fixHint:
+                        "Keep layout shells focused on chrome/navigation (<Outlet />) and move data fetching or business logic into src/app/features/<feature>/ and src/lib/apis/.",
+                      autoFixable: false,
+                    });
+                  }
                 }
               }
             }
           }
-        }
 
-        const shellChromeRe = /<(?:aside|header|footer)\b/i;
-        const layoutImportRe = /from\s+["'][^"']*layouts\/[^"']+["']/;
-        const layoutExt = template.id === "vite-vue" ? "vue" : "tsx";
-        const scanShellChrome = (dirOrFile: string): void => {
-          const stat = lstatOrUndefined(dirOrFile);
-          if (!stat) return;
-          if (stat.isDirectory()) {
-            let entries: fs.Dirent[];
-            try {
-              entries = fs.readdirSync(dirOrFile, { withFileTypes: true });
-            } catch {
+          const shellChromeRe = /<(?:aside|header|footer)\b/i;
+          const layoutImportRe = /from\s+["'][^"']*layouts\/[^"']+["']/;
+          const layoutExt = template.id === "vite-vue" ? "vue" : "tsx";
+          const scanShellChrome = (dirOrFile: string): void => {
+            const stat = lstatOrUndefined(dirOrFile);
+            if (!stat) return;
+            if (stat.isDirectory()) {
+              let entries: fs.Dirent[];
+              try {
+                entries = fs.readdirSync(dirOrFile, { withFileTypes: true });
+              } catch {
+                return;
+              }
+              for (const entry of entries) {
+                if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+                scanShellChrome(path.join(dirOrFile, entry.name));
+              }
               return;
             }
-            for (const entry of entries) {
-              if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
-              scanShellChrome(path.join(dirOrFile, entry.name));
+            if (!stat.isFile() || !/\.(?:tsx|jsx|vue)$/.test(dirOrFile)) return;
+            const rel = path.relative(root, dirOrFile).split(path.sep).join("/");
+            const content = readStrippedSource(dirOrFile);
+            if (
+              content !== undefined &&
+              shellChromeRe.test(content) &&
+              !layoutImportRe.test(content)
+            ) {
+              diagnostics.push({
+                code: "LAYOUT_RULE_VIOLATION",
+                category: "layout",
+                severity: "error",
+                rule: "layout-shell-separation",
+                path: rel,
+                message: `Shared shell chrome (<header>, <aside>, <footer>) in '${rel}' must live in '${srcDir}/layouts/<name>-layout/index.${layoutExt}' rather than feature screens or router files.`,
+                fixHint: `Move shared sidebar/header/footer chrome into '${srcDir}/layouts/<name>-layout/index.${layoutExt}' and wrap routes with it in '${srcDir}/app/router/'.`,
+                autoFixable: false,
+              });
             }
-            return;
+          };
+          for (const targetRel of [
+            `${srcDir}/app/features`,
+            `${srcDir}/app/router`,
+            `${srcDir}/app/index.tsx`,
+          ] as const) {
+            scanShellChrome(path.join(root, targetRel));
           }
-          if (!stat.isFile() || !/\.(?:tsx|jsx|vue)$/.test(dirOrFile)) return;
-          const rel = path.relative(root, dirOrFile).split(path.sep).join("/");
-          const content = readStrippedSource(dirOrFile);
-          if (
-            content !== undefined &&
-            shellChromeRe.test(content) &&
-            !layoutImportRe.test(content)
-          ) {
-            diagnostics.push({
-              code: "LAYOUT_RULE_VIOLATION",
-              category: "layout",
-              severity: "error",
-              rule: "layout-shell-separation",
-              path: rel,
-              message: `Shared shell chrome (<header>, <aside>, <footer>) in '${rel}' must live in '${srcDir}/layouts/<name>-layout/index.${layoutExt}' rather than feature screens or router files.`,
-              fixHint: `Move shared sidebar/header/footer chrome into '${srcDir}/layouts/<name>-layout/index.${layoutExt}' and wrap routes with it in '${srcDir}/app/router/'.`,
-              autoFixable: false,
-            });
-          }
-        };
-        for (const targetRel of [
-          `${srcDir}/app/features`,
-          `${srcDir}/app/router`,
-          `${srcDir}/app/index.tsx`,
-        ] as const) {
-          scanShellChrome(path.join(root, targetRel));
         }
 
         const localesAssetsAbs = path.join(root, srcDir, "assets/locales");
@@ -836,24 +846,30 @@ export function analyzeLayout(
               }
             }
           };
-          for (const uiRoot of [
-            `${srcDir}/layouts`,
-            `${srcDir}/app/features`,
-            `${srcDir}/app/router`,
-            `${srcDir}/stores`,
-          ] as const) {
+          const i18nUiRoots = isWebDomTemplate
+            ? ([
+                `${srcDir}/layouts`,
+                `${srcDir}/app/features`,
+                `${srcDir}/app/router`,
+                `${srcDir}/stores`,
+              ] as const)
+            : ([`${srcDir}/app/features`, `${srcDir}/app/navigation`, `${srcDir}/stores`] as const);
+          for (const uiRoot of i18nUiRoots) {
             const abs = path.join(root, uiRoot);
             if (lstatOrUndefined(abs)?.isDirectory()) scanI18nUsage(abs);
           }
           if (hasUiFiles && !usesI18n) {
+            const uiScopeLabel = isWebDomTemplate
+              ? `'${srcDir}/layouts/' and '${srcDir}/app/features/'`
+              : `'${srcDir}/app/features/'`;
             diagnostics.push({
               code: "LAYOUT_RULE_VIOLATION",
               category: "layout",
               severity: "error",
               rule: "i18n-locale-unused",
               path: `${srcDir}/lib/constants/locales`,
-              message: `Localization setup in '${srcDir}/lib/constants/locales/' is unused across '${srcDir}/layouts/' and '${srcDir}/app/features/'.`,
-              fixHint: `Render UI copy through useTranslation() / $t() and CONSTANTS.LOCALES in '${srcDir}/layouts/' and '${srcDir}/app/features/' instead of hardcoding JSX text.`,
+              message: `Localization setup in '${srcDir}/lib/constants/locales/' is unused across ${uiScopeLabel}.`,
+              fixHint: `Render UI copy through useTranslation() / $t() and CONSTANTS.LOCALES in ${uiScopeLabel} instead of hardcoding JSX text.`,
               autoFixable: false,
             });
           }
@@ -915,76 +931,78 @@ export function analyzeLayout(
           }
         }
 
-        const routeLiteralRe = /\bpath\s*:\s*["']([^"']+)["']/g;
-        const navLiteralRe =
-          /(?:\bnavigate\(\s*["']\/[^"']+["']|<Link\b[^>]*\bto\s*=\s*["']\/[^"']+["']|\bto\s*:\s*["']\/[^"']+["'])/;
-        const routeFixHint = `Define route paths with 'as const' in '${srcDir}/lib/constants/routes/<area>.ts', export via '${srcDir}/lib/constants/routes/index.ts', and reference 'CONSTANTS.ROUTES...' instead of hardcoded route strings.`;
+        if (isWebDomTemplate) {
+          const routeLiteralRe = /\bpath\s*:\s*["']([^"']+)["']/g;
+          const navLiteralRe =
+            /(?:\bnavigate\(\s*["']\/[^"']+["']|<Link\b[^>]*\bto\s*=\s*["']\/[^"']+["']|\bto\s*:\s*["']\/[^"']+["'])/;
+          const routeFixHint = `Define route paths with 'as const' in '${srcDir}/lib/constants/routes/<area>.ts', export via '${srcDir}/lib/constants/routes/index.ts', and reference 'CONSTANTS.ROUTES...' instead of hardcoded route strings.`;
 
-        const routerDirAbs = path.join(root, srcDir, "app/router");
-        if (lstatOrUndefined(routerDirAbs)?.isDirectory()) {
-          let routerFiles: fs.Dirent[];
-          try {
-            routerFiles = fs.readdirSync(routerDirAbs, { withFileTypes: true });
-          } catch {
-            routerFiles = [];
-          }
-          for (const entry of routerFiles) {
-            if (!entry.isFile() || !/\.(?:ts|tsx)$/.test(entry.name)) continue;
-            const rel = `${srcDir}/app/router/${entry.name}`;
-            const content = readStrippedSource(path.join(routerDirAbs, entry.name));
-            if (content === undefined) continue;
-            for (const match of content.matchAll(routeLiteralRe)) {
-              const literal = match[1] ?? "";
-              if (literal === "/" || literal === "*" || /^:[^/]+$/.test(literal)) continue;
-              diagnostics.push({
-                code: "LAYOUT_RULE_VIOLATION",
-                category: "layout",
-                severity: "error",
-                rule: "no-hardcoded-route-strings",
-                path: rel,
-                message: `Hardcoded route path '${literal}' in '${rel}'; use CONSTANTS.ROUTES instead.`,
-                fixHint: routeFixHint,
-                autoFixable: false,
-              });
-              break;
+          const routerDirAbs = path.join(root, srcDir, "app/router");
+          if (lstatOrUndefined(routerDirAbs)?.isDirectory()) {
+            let routerFiles: fs.Dirent[];
+            try {
+              routerFiles = fs.readdirSync(routerDirAbs, { withFileTypes: true });
+            } catch {
+              routerFiles = [];
+            }
+            for (const entry of routerFiles) {
+              if (!entry.isFile() || !/\.(?:ts|tsx)$/.test(entry.name)) continue;
+              const rel = `${srcDir}/app/router/${entry.name}`;
+              const content = readStrippedSource(path.join(routerDirAbs, entry.name));
+              if (content === undefined) continue;
+              for (const match of content.matchAll(routeLiteralRe)) {
+                const literal = match[1] ?? "";
+                if (literal === "/" || literal === "*" || /^:[^/]+$/.test(literal)) continue;
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "error",
+                  rule: "no-hardcoded-route-strings",
+                  path: rel,
+                  message: `Hardcoded route path '${literal}' in '${rel}'; use CONSTANTS.ROUTES instead.`,
+                  fixHint: routeFixHint,
+                  autoFixable: false,
+                });
+                break;
+              }
             }
           }
-        }
 
-        const scanNavFiles = (dir: string): void => {
-          let entries: fs.Dirent[];
-          try {
-            entries = fs.readdirSync(dir, { withFileTypes: true });
-          } catch {
-            return;
-          }
-          for (const entry of entries) {
-            if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
-            const full = path.join(dir, entry.name);
-            if (entry.isDirectory()) {
-              scanNavFiles(full);
-              continue;
+          const scanNavFiles = (dir: string): void => {
+            let entries: fs.Dirent[];
+            try {
+              entries = fs.readdirSync(dir, { withFileTypes: true });
+            } catch {
+              return;
             }
-            if (!entry.isFile() || !/\.(?:ts|tsx|vue)$/.test(entry.name)) continue;
-            const rel = path.relative(root, full).split(path.sep).join("/");
-            const content = readStrippedSource(full);
-            if (content !== undefined && navLiteralRe.test(content)) {
-              diagnostics.push({
-                code: "LAYOUT_RULE_VIOLATION",
-                category: "layout",
-                severity: "error",
-                rule: "no-hardcoded-route-strings",
-                path: rel,
-                message: `Hardcoded navigation route string in '${rel}'; use CONSTANTS.ROUTES instead.`,
-                fixHint: routeFixHint,
-                autoFixable: false,
-              });
+            for (const entry of entries) {
+              if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                scanNavFiles(full);
+                continue;
+              }
+              if (!entry.isFile() || !/\.(?:ts|tsx|vue)$/.test(entry.name)) continue;
+              const rel = path.relative(root, full).split(path.sep).join("/");
+              const content = readStrippedSource(full);
+              if (content !== undefined && navLiteralRe.test(content)) {
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "error",
+                  rule: "no-hardcoded-route-strings",
+                  path: rel,
+                  message: `Hardcoded navigation route string in '${rel}'; use CONSTANTS.ROUTES instead.`,
+                  fixHint: routeFixHint,
+                  autoFixable: false,
+                });
+              }
             }
+          };
+          for (const sub of ["app", "layouts"] as const) {
+            const dirAbs = path.join(root, srcDir, sub);
+            if (lstatOrUndefined(dirAbs)?.isDirectory()) scanNavFiles(dirAbs);
           }
-        };
-        for (const sub of ["app", "layouts"] as const) {
-          const dirAbs = path.join(root, srcDir, sub);
-          if (lstatOrUndefined(dirAbs)?.isDirectory()) scanNavFiles(dirAbs);
         }
 
         const featureApiFileRe = /^(?:apis?|.*\.api)\.(?:ts|tsx|js|jsx)$/i;
@@ -1305,7 +1323,7 @@ export function analyzeLayout(
               }
               if (!entry.isFile()) continue;
               const rel = path.relative(root, full).split(path.sep).join("/");
-              if (layoutShellFileRe.test(entry.name)) {
+              if (isWebDomTemplate && layoutShellFileRe.test(entry.name)) {
                 diagnostics.push({
                   code: "LAYOUT_RULE_VIOLATION",
                   category: "layout",
@@ -1382,7 +1400,7 @@ export function analyzeLayout(
               path: rel,
               message: `Hardcoded localhost URL in '${rel}'; read base URLs and ports from environment config instead.`,
               fixHint:
-                "Define active localhost values in '.env' (for example 'VITE_PUBLIC_API_URL=http://localhost:3000' or 'PORT=3000') and read via 'import.meta.env.VITE_*' or centralized env config.",
+                "Define active localhost values in '.env' (for example 'VITE_PUBLIC_API_URL=http://localhost:3000', 'EXPO_PUBLIC_API_URL=http://localhost:3000', 'PUBLIC_API_URL=http://localhost:3000', or 'PORT=3000') and read via centralized env config.",
               autoFixable: false,
             });
           }

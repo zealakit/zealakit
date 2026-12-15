@@ -26,6 +26,7 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 | Need / Requirement | Recommended Choice | Topology & Typical Recipes |
 | --- | --- | --- |
 | UI prototype / demo only (no real persistence/auth/BE) | Client SPA (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`) | `single`; `oxc`, mocked/local state |
+| Mobile / cross-platform app (`scope: "mobile"`) | Run 4-question Mobile Gate → `react-native` (Expo CNG default), Bare RN (`expo prebuild` w/ native guardrails), or `lynx` (host-embedded / dual-thread) | `single` or `--stack` (`oxc`, `zustand`, `tanstack-query`, `axios`, `hookform-zod`, `lodash`) |
 | Small-scale full-stack app (real server + DB, 1 deploy) | All-in-one monolith (`next`, `astro-react-hybrid`, `nuxt`) | `single`; `oxc`, `drizzle-orm` / `prisma` / `better-auth` |
 | Lightweight Node/TS FE + API (BFF, fast-start, high I/O) | Dedicated FE + lightweight API (`hono`) | `--stack` (`monorepo` for Node-only `apps/*` + `packages/contracts`, or `polyrepo`; `hono-auth` / `better-auth`) |
 | Complex / multi-module Node/TS BE (RBAC, workflows, scale) | Dedicated FE + structured modular BE (`nest` / NestJS) | `--stack` (`monorepo` / `polyrepo`) or standalone `nest` with clean module boundaries |
@@ -57,6 +58,7 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `list_skills` | `false` | `projectDir?` | List progressive skills and install status |
 | `add_skill` | `true` (unless dryRun) | `id`, `projectDir?`, `dryRun?`, `force?` | Preview (`dryRun: true`) or install a progressive skill |
 | `upgrade_skills` | `true` (unless dryRun) | `id?`, `projectDir?`, `policy?`, `dryRun?`, `force?` | Preview or upgrade Zealakit-managed progressive skills |
+| `audit_skills` | `false` | `target?`, `dir?` | Static security audit of workspace-confined skill folders (`PASS`/`WARN`/`BLOCK`) |
 
 ## CLI `--json` Commands
 
@@ -73,6 +75,7 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `zealakit skill list --json` | `--dir` | List progressive skills (`grill-me`, `design-patterns`, `system-design`) and active companion plugins |
 | `zealakit skill add <id> --json` | `--dir`, `--force` | Install a progressive skill into `.agents/skills/<id>/` without touching foreign harness skills |
 | `zealakit skill upgrade [id] --json` | `--dir`, `--policy`, `--force` | Check or upgrade Zealakit-managed progressive skills (skips user-modified files unless `--force`) |
+| `zealakit skill audit [target] [--global] --json` | `--dir`, `--global` | Static security audit of project, target, or global skill directories |
 | `zealakit tools list --json` | `--category` | List curated Lighthouse external tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`) |
 | `zealakit tools guide <id> --json` |  | Print setup steps, repository URL, and harness notes for a curated external tool |
 | `zealakit tools upgrade [id] --json` | `--ttl`, `--policy`, `--force`, `--offline` | Check upstream releases with local TTL cache (`3`/`7`/`30`d, default `7`) and offline fallback |

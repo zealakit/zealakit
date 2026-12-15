@@ -55,7 +55,7 @@ Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm vi�
 
 ### Format
 
-> Dùng zealakit để tạo một không gian làm việc full-stack trong thư mục dự án riêng cho <sản phẩm, vai trò người dùng và luồng nghiệp vụ chính> gồm web frontend, một backend API modular monolith qua HTTP (<chọn Hono/Go cho API gọn nhẹ hoặc NestJS cho hệ thống nhiều module, phân quyền RBAC phức tạp và mở rộng dài hạn>) và database local. Giữ cấu hình workspace gọn nhẹ theo mặc định (chỉ thêm bộ nhớ đệm build, giao thức phụ hay tách service nếu tôi/SA yêu cầu rõ hoặc dùng để học tập/thử nghiệm), chỉ dừng xác nhận 1 lần nếu có xung đột thật sự, nối sẵn màn hình khởi động và database local chạy được ngay, tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy kiểm tra tĩnh/build/test và gửi tôi câu lệnh để tự khởi động cả web lẫn backend.
+> Dùng zealakit để tạo một không gian làm việc full-stack trong thư mục dự án riêng cho <sản phẩm, vai trò người dùng và luồng nghiệp vụ chính> gồm web hoặc mobile frontend, một backend API modular monolith qua HTTP (<chọn Hono/Go cho API gọn nhẹ hoặc NestJS cho hệ thống nhiều module, phân quyền RBAC phức tạp và mở rộng dài hạn>) và database local. Giữ cấu hình workspace gọn nhẹ theo mặc định (chỉ thêm bộ nhớ đệm build, giao thức phụ hay tách service nếu tôi/SA yêu cầu rõ hoặc dùng để học tập/thử nghiệm), chỉ dừng xác nhận 1 lần nếu có xung đột thật sự, nối sẵn màn hình khởi động và database local chạy được ngay, tuân thủ chuẩn dự án, kiểm tra cấu trúc, chạy kiểm tra tĩnh/build/test và gửi tôi câu lệnh để tự khởi động cả web lẫn backend.
 
 ### Example
 
@@ -63,11 +63,11 @@ Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm vi�
 
 ---
 
-## 5. Ứng Dụng Desktop
+## 5. Ứng Dụng Desktop & Mobile
 
 ### Format
 
-> Dùng zealakit để tạo ứng dụng desktop cho <mục tiêu và các thao tác file hoặc hệ điều hành trên máy>. Tách bạch gọn gàng phần giao diện khỏi phần xử lý file và hệ thống, tạo vào thư mục dự án riêng, tự chọn mặc định hợp lý không hỏi lặt vặt, tuân thủ chuẩn dự án, kiểm tra cấu trúc, kiểm tra tĩnh, build và gửi tôi câu lệnh để tự mở ứng dụng.
+> Dùng zealakit để tạo ứng dụng <desktop (Tauri) hoặc mobile (React Native / Lynx)> cho <mục tiêu và các thao tác file, hệ điều hành hoặc luồng di động>. Với ứng dụng mobile chưa nêu rõ ràng buộc runtime, hãy hỏi trước 3–4 câu ngắn (mức độ SDK native không có Expo Config Plugin, giới hạn dung lượng/khởi động hoặc nhúng vào host app native, công cụ build Xcode/Android Studio cục bộ so với Expo CNG, và nhu cầu cập nhật OTA) trước khi chọn Expo CNG (`react-native`), Bare React Native (kèm nguyên tắc không tự sửa `ios/`/`android/` khi chưa được phạm vi hóa và kiểm chứng), hoặc `lynx`. Tách bạch gọn gàng phần giao diện khỏi phần xử lý hệ thống/native/background, tạo vào thư mục dự án riêng, tuân thủ chuẩn dự án, kiểm tra cấu trúc, kiểm tra tĩnh, build, unit test và gửi tôi câu lệnh để tự chạy ứng dụng.
 
 ### Example
 

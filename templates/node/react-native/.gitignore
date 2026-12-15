@@ -1,0 +1,30 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Dependencies & build
+node_modules
+.expo
+dist
+web-build
+coverage
+*.tsbuildinfo
+
+# Native folders generated via Expo CNG
+ios
+android
+
+# env
+.env
+.env.*
+!.env.example
+
+# Editor & OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store

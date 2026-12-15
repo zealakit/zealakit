@@ -91,6 +91,8 @@ const NEVER_PACKED_SEGMENTS = new Set([
   "coverage",
   ".turbo",
   ".vite",
+  ".expo",
+  ".rspeedy",
 ]);
 const NEVER_PACKED_FILES = new Set([
   "pnpm-lock.yaml",

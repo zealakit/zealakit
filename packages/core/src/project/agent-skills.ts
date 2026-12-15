@@ -163,7 +163,7 @@ export function analyzeAgentSkills(
   const templateMeta = getTemplate(templateId);
   if (
     agentsDirValid &&
-    templateMeta?.scope === "client" &&
+    (templateMeta?.scope === "client" || templateMeta?.scope === "mobile") &&
     (templateMeta.ecosystem ?? "node") === "node" &&
     lstatOrUndefined(path.join(root, ".agents/skills/clean-architecture"))
   ) {
@@ -174,7 +174,7 @@ export function analyzeAgentSkills(
       rule: "no-backend-clean-architecture-in-client",
       path: ".agents/skills/clean-architecture",
       message:
-        "Backend-oriented 'clean-architecture' skill should not be placed in frontend client scaffolds.",
+        "Backend-oriented 'clean-architecture' skill should not be placed in frontend client or mobile scaffolds.",
       fixHint:
         "Remove '.agents/skills/clean-architecture' and rely on '.agents/skills/project-structure/SKILL.md'.",
       autoFixable: false,

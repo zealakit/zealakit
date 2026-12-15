@@ -27,7 +27,7 @@ describe("lodash recipe (opt-in common.ts wrapper + utils/index.ts barrel enforc
     assert.equal(recipe.category, "utils");
     assert.equal(recipe.default, false);
     assert.equal(recipe.exclusive, false);
-    assert.deepEqual(recipe.supportedScopes, ["client", "hybrid", "server"]);
+    assert.deepEqual(recipe.supportedScopes, ["client", "hybrid", "server", "mobile"]);
 
     for (const templateId of ["vite-react", "next", "nuxt", "vite-svelte", "hono", "nest"]) {
       const plan = buildScaffoldPlan(

@@ -1,0 +1,8 @@
+---
+description: Expo managed/CNG and React Native runtime rules
+alwaysApply: true
+---
+
+Follow `.agents/skills/react-native/SKILL.md`:
+- No DOM APIs (`window`, `document`, `localStorage`) or `ios/`/`android/` native stubs.
+- Use `StyleSheet.create` + `@/theme` tokens, `SafeAreaView`, and static `process.env.EXPO_PUBLIC_*` in `src/configs/env.ts`.

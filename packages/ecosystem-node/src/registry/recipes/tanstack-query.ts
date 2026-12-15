@@ -11,11 +11,13 @@ export default defineRecipe({
   name: "TanStack Query",
   hint: "Server-state fetching and caching (works beside Ky/Axios)",
   category: "fetcher",
-  supportedScopes: ["client", "hybrid"],
+  supportedScopes: ["client", "hybrid", "mobile"],
   exclusive: false,
   overlayPackages: {
     "vite-react": { "@tanstack/react-query": "^5.108.0" },
     next: { "@tanstack/react-query": "^5.108.0" },
+    "react-native": { "@tanstack/react-query": "^5.108.0" },
+    lynx: { "@tanstack/react-query": "^5.108.0" },
     "vite-vue": { "@tanstack/vue-query": "^5.108.0" },
     nuxt: { "@tanstack/vue-query": "^5.108.0" },
     "vite-svelte": { "@tanstack/svelte-query": "^6.4.3" },
@@ -67,6 +69,32 @@ export default defineRecipe({
         pattern: /\{@render children\(\)\}/,
         replacement:
           "<QueryClientProvider client={queryClient}>\n  {@render children()}\n</QueryClientProvider>",
+      },
+    ],
+    "react-native": [
+      {
+        file: "src/app/index.tsx",
+        pattern: /import \{ RootNavigator \} from "\.\/navigation";/,
+        replacement:
+          'import { QueryProvider } from "./query-provider";\nimport { RootNavigator } from "./navigation";',
+      },
+      {
+        file: "src/app/index.tsx",
+        pattern: /<RootNavigator \/>/,
+        replacement: "<QueryProvider>\n          <RootNavigator />\n        </QueryProvider>",
+      },
+    ],
+    lynx: [
+      {
+        file: "src/app/index.tsx",
+        pattern: /import \{ AppNavigator \} from "\.\/navigation";/,
+        replacement:
+          'import { AppNavigator } from "./navigation";\nimport { QueryProvider } from "./query-provider";',
+      },
+      {
+        file: "src/app/index.tsx",
+        pattern: /<AppNavigator \/>/,
+        replacement: "<QueryProvider>\n          <AppNavigator />\n        </QueryProvider>",
       },
     ],
   },

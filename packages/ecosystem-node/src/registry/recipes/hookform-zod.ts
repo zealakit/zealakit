@@ -5,8 +5,8 @@ export default defineRecipe({
   name: "React Hook Form + Zod",
   hint: "Recommended",
   category: "form",
-  supportedScopes: ["client", "hybrid"],
-  uiFrameworks: ["react"],
+  supportedScopes: ["client", "hybrid", "mobile"],
+  uiFrameworks: ["react", "react-native", "lynx"],
   exclusive: true,
   packages: {
     "react-hook-form": "^7.91.0",

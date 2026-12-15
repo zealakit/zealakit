@@ -5,7 +5,7 @@ export default defineRecipe({
   name: "Lodash",
   hint: "Optional utility helpers (FE lib/utils/common, BE shared/utils/common — re-exported via utils/index.ts)",
   category: "utils",
-  supportedScopes: ["client", "hybrid", "server"],
+  supportedScopes: ["client", "hybrid", "server", "mobile"],
   exclusive: false,
   default: false,
   packages: {
@@ -24,5 +24,7 @@ export default defineRecipe({
     "astro-react-hybrid": [appendExport("src/lib/utils/index.ts", "./common")],
     hono: [appendExport("src/shared/utils/index.ts", "./common.js")],
     nest: [appendExport("src/shared/utils/index.ts", "./common.js")],
+    "react-native": [appendExport("src/lib/utils/index.ts", "./common")],
+    lynx: [appendExport("src/lib/utils/index.ts", "./common")],
   },
 });

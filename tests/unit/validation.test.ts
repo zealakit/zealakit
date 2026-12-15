@@ -73,7 +73,7 @@ describe("compatibility", () => {
   it("checks the template UI framework", () => {
     assert.match(
       incompatibility("zustand", "nuxt") ?? "",
-      /targets react; template 'nuxt' uses vue/,
+      /targets react \/ react-native \/ lynx; template 'nuxt' uses vue/,
     );
     assert.equal(incompatibility("nanostores", "nuxt"), undefined);
     assert.equal(incompatibility("zustand", "next"), undefined);

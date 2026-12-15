@@ -125,6 +125,8 @@ export function FeatureACreate() {
 }
 ```
 
+> **Mobile (`react-native` / `lynx`):** Do not render HTML `<form>` or `<input>` DOM tags; bind fields with React Hook Form `<Controller>` around `TextInput` (`react-native`) or `<input>` (`lynx`) and trigger `handleSubmit` from `onPress` / `bindtap`.
+
 ## Form copy namespaces
 
 | Concern | Namespace | Example |

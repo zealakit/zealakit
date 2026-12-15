@@ -30,7 +30,7 @@ type OxcFormatConfig = {
   ignorePatterns: string[];
 };
 
-const EXPECTED: Record<string, { plugins: string[]; browser: boolean }> = {
+const EXPECTED: Record<string, { plugins: string[]; browser: boolean; node?: boolean }> = {
   "vite-react": { plugins: ["react", "jsx-a11y", "react-perf"], browser: true },
   "astro-react-client": { plugins: ["react", "jsx-a11y", "react-perf"], browser: true },
   "astro-react-hybrid": { plugins: ["react", "jsx-a11y"], browser: true },
@@ -40,6 +40,8 @@ const EXPECTED: Record<string, { plugins: string[]; browser: boolean }> = {
   "vite-svelte": { plugins: [], browser: true },
   nest: { plugins: ["node", "vitest"], browser: false },
   hono: { plugins: ["node", "vitest"], browser: false },
+  "react-native": { plugins: ["react", "react-perf"], browser: false, node: false },
+  lynx: { plugins: ["react"], browser: false, node: false },
 };
 
 describe("oxc recipe", () => {
@@ -48,7 +50,7 @@ describe("oxc recipe", () => {
     assert.ok(recipe);
     assert.deepEqual(getRecipeCategories(recipe), ["linter"]);
     assert.equal(recipe.exclusive, true);
-    assert.deepEqual(recipe.supportedScopes, ["client", "server", "hybrid"]);
+    assert.deepEqual(recipe.supportedScopes, ["client", "server", "hybrid", "mobile"]);
     const npm = getNpmManifest(recipe);
     assert.ok(npm);
     assert.deepEqual(npm.devDependencies, {
@@ -95,7 +97,8 @@ describe("oxc recipe", () => {
         assert.ok(lint.plugins.includes(plugin), `${templateId}: plugin ${plugin}`);
       }
       assert.equal(lint.env.browser, expected.browser || undefined, templateId);
-      assert.equal(lint.env.node, expected.browser ? undefined : true, templateId);
+      const expectedNode = expected.node ?? !expected.browser;
+      assert.equal(lint.env.node, expectedNode ? true : undefined, templateId);
       assert.ok(lint.ignorePatterns.includes("node_modules"));
       assert.equal(lint.rules?.["unicorn/no-empty-file"], "off");
 

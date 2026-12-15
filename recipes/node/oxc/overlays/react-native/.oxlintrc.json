@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "react", "react-perf"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "dist",
+    "build",
+    ".expo",
+    "ios",
+    "android",
+    "coverage",
+    "node_modules",
+    ".agents",
+    "zealakit.json",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lockb"
+  ],
+  "rules": {
+    "import/no-unassigned-import": "off",
+    "unicorn/no-empty-file": "off",
+    "unicorn/require-module-specifiers": "off",
+    "react/react-in-jsx-scope": "off",
+    "react/preserve-manual-memoization": "off"
+  }
+}

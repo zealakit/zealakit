@@ -7,16 +7,17 @@ Options:
                                 contains nothing else)
   --ecosystem <ecosystem>       Filter by ecosystem: node, go, python, rust
   --scope <scope>               Filter by template scope: client, server,
-                                hybrid, infrastructure
-  --ui-framework <uiFramework>  Filter by UI framework: react, vue, svelte
+                                hybrid, infrastructure, mobile
+  --ui-framework <uiFramework>  Filter by UI framework: react, vue, svelte,
+                                react-native, lynx
   --template <templateId>       Filter by template id: vite-react, vite-vue,
                                 vite-svelte, astro-react-client,
                                 astro-react-hybrid, next, nuxt, nest, hono,
-                                fastapi-api, python-worker, py-analytics,
-                                py-ai-rag, py-ai-agent, py-ml-inference,
-                                stdlib-api, gin-api, stdlib-worker,
-                                rust-file-io, rust-cli-worker, rust-axum-api,
-                                rust-actix-api, rust-wasm-core,
+                                react-native, lynx, fastapi-api, python-worker,
+                                py-analytics, py-ai-rag, py-ai-agent,
+                                py-ml-inference, stdlib-api, gin-api,
+                                stdlib-worker, rust-file-io, rust-cli-worker,
+                                rust-axum-api, rust-actix-api, rust-wasm-core,
                                 rust-tauri-desktop
   --recipe <recipeId>           Filter by recipe id: oxc, biome, eslint,
                                 zustand, pinia, nanostores,

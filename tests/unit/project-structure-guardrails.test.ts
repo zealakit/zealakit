@@ -30,7 +30,7 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     assert.match(consumerSkill, /Mandatory Structure & Static Verification/);
     assert.match(consumerSkill, /Hand Off Runtime Execution to the User/);
     assert.match(consumerSkill, /Multi-Repo Session Isolation/);
-    assert.match(consumerSkill, /UI Kit Selection \(Frontend \/ Hybrid Apps\)/);
+    assert.match(consumerSkill, /UI Kit Selection \(Web Frontend \/ Hybrid Apps Only\)/);
     assert.match(consumerSkill, /Zealakit Headless \(`@zealakit\/\*` primitives\)/);
 
     const rootAgentsMd = fs.readFileSync(path.join(PACKAGE_ROOT, "AGENTS.md"), "utf-8");

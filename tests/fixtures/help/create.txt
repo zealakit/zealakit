@@ -10,11 +10,12 @@ Options:
                              vite-react). Available: vite-react, vite-vue,
                              vite-svelte, astro-react-client,
                              astro-react-hybrid, next, nuxt, nest, hono,
-                             fastapi-api, python-worker, py-analytics,
-                             py-ai-rag, py-ai-agent, py-ml-inference,
-                             stdlib-api, gin-api, stdlib-worker, rust-file-io,
-                             rust-cli-worker, rust-axum-api, rust-actix-api,
-                             rust-wasm-core, rust-tauri-desktop
+                             react-native, lynx, fastapi-api, python-worker,
+                             py-analytics, py-ai-rag, py-ai-agent,
+                             py-ml-inference, stdlib-api, gin-api,
+                             stdlib-worker, rust-file-io, rust-cli-worker,
+                             rust-axum-api, rust-actix-api, rust-wasm-core,
+                             rust-tauri-desktop
   -w, --with <recipes>       Recipes to apply, comma-separated (e.g. oxc).
                              Available: oxc, biome, eslint, zustand, pinia,
                              nanostores, client-shared-pieces, lodash,

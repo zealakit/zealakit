@@ -5,7 +5,7 @@ export default defineRecipe({
   name: "Zealakit PDF",
   hint: "Optional Rust/Wasm PDF toolkit (core processing + strictly view-only UI adapters)",
   category: "zealakit",
-  supportedScopes: "all",
+  supportedScopes: ["client", "hybrid", "server", "infrastructure"],
   exclusive: false,
   default: false,
   packages: {

@@ -42,6 +42,8 @@ export const TEMPLATE_SKIP_NAMES = new Set([
   ".turbo",
   ".vite",
   ".svelte-kit",
+  ".expo",
+  ".rspeedy",
   "build",
   "storybook-static",
   "vendor",

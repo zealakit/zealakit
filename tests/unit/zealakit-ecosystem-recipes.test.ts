@@ -317,7 +317,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       "zealakit-css-doctor",
     ];
 
-    for (const scope of ["client", "hybrid", "server", "infrastructure"] as const) {
+    for (const scope of ["client", "hybrid", "server", "infrastructure", "mobile"] as const) {
       assert.equal(
         STEPS_BY_SCOPE[scope].some(
           (step) => step.kind === "confirm" && step.recipeId === "zealakit-headless-kit",
