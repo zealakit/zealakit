@@ -107,7 +107,38 @@ function findModifiedSkillFiles(
       modified.push(`${relSkillDir}/${relFile}`);
     }
   }
-  return modified;
+
+  // Detect unexpected extra files, nested subdirectories, or symlinks dropped into the managed skill folder.
+  const declared = new Set(Object.keys(marker.fileHashes));
+  const visitUnexpected = (current: string): void => {
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (current === skillDir && entry.name === MARKER_FILE) continue;
+      const fullPath = path.join(current, entry.name);
+      const relPosix = path.relative(skillDir, fullPath).split(path.sep).join("/");
+      let stat: fs.Stats;
+      try {
+        stat = fs.lstatSync(fullPath);
+      } catch {
+        continue;
+      }
+      if (stat.isSymbolicLink()) {
+        modified.push(`${relSkillDir}/${relPosix}`);
+      } else if (stat.isDirectory()) {
+        visitUnexpected(fullPath);
+      } else if (stat.isFile() && !declared.has(relPosix)) {
+        modified.push(`${relSkillDir}/${relPosix}`);
+      }
+    }
+  };
+  visitUnexpected(skillDir);
+
+  return [...new Set(modified)];
 }
 
 function isSkillModifiedByUser(

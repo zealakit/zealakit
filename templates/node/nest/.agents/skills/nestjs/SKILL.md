@@ -25,13 +25,14 @@ Before writing code, inspect:
 1. **Business rules first** — model domain invariants, errors, and narrow ports in `domain/<feature>/` and use-cases in `application/<feature>/` before writing controllers or providers.
 2. **Feature Nest modules** — one `bootstrap/modules/<feature>.module.ts` per bounded context. Source files stay **layer-first** per [structure-ddd](../structure-ddd/SKILL.md).
 3. **No circular module imports** — extract shared modules or use domain events.
-4. **Constructor injection only** — no service locator calls in business code.
+4. **Constructor injection only** — no service locator calls in business code; never `import type` a class injected via constructor DI (it erases runtime decorator metadata), and run Nest via Nest CLI / `tsc` rather than loaders that strip decorator metadata (e.g. `tsx`).
 5. **Ports via injection tokens** — define port contracts in `domain/` (or `application/`), implement them in `infrastructure/`, and bind tokens only in `bootstrap/modules/<feature>.module.ts`.
 6. **Single-responsibility services** — split orchestration (application) from domain rules.
 7. **Controllers are thin adapters** — validate input at the edge, map HTTP ↔ application commands/DTOs, and translate domain errors to HTTP responses; no business logic or DB queries in controllers.
 8. **Repository ports in domain/application** — implementations live in `infrastructure/`.
 9. **Behavior-focused tests** — unit-test domain/use-cases with fake ports; test HTTP wiring through Nest's testing module without mocking framework internals.
 10. **Centralized config** — read env through the app config module; no scattered `process.env` in domain/application code.
+11. **HTTP lifecycle via DI (`APP_*`)** — register global exception filters (`AllExceptionsFilter`), guards (`RolesGuard` + `@Roles()`), interceptors (`RequestLoggingInterceptor`, `TransformResponseInterceptor` + `@SkipTransform()`), and pipes (`TrimStringsPipe`, `AppValidationPipe`, `ParseIdPipe`) via `APP_FILTER`, `APP_INTERCEPTOR`, and `APP_PIPE` in `bootstrap/app.module.ts` so Nest injects dependencies cleanly. Execution order: `Middleware -> Guards -> Interceptors (pre) -> Pipes -> Controller -> Interceptors (post) -> Exception Filters`.
 
 ## Persistence
 
@@ -72,6 +73,7 @@ When **reviewing**:
 
 ## External docs
 
+- https://docs.nestjs.com/llms.txt (version-accurate NestJS docs index)
 - https://docs.nestjs.com
 - https://docs.nestjs.com/fundamentals/custom-providers
 - https://docs.nestjs.com/pipes

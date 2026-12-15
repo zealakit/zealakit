@@ -14,6 +14,6 @@ Hard rules:
 - Domain has **zero** Nest / ORM / HTTP imports
 - Features do not import each other’s adapters or handlers
 - kebab-case **files and folders**; Nest modules live in `bootstrap/modules/`
-- Repository **ports** in domain (+ application `ports/output/`); **adapters** only in infrastructure
+- Repository **ports** in domain; **adapters** only in infrastructure
 - Prefer `type` over `interface` except for Nest/DI contracts that need declaration merging
 - Cross-layer imports use `@/*` → `src/*` with `.js` extensions (`@/application/...`); keep short relatives inside the same feature folder

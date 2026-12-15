@@ -46,6 +46,11 @@ describe("Go recipe registration", () => {
       "goose",
       "sqlc",
       "redis",
+      "eventbus-go",
+      "eventbus-redis-go",
+      "grpc-go",
+      "realtime-go",
+      "go-auth",
     ]);
   });
 

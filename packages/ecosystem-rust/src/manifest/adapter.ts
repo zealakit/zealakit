@@ -23,8 +23,10 @@ import {
 } from "@zealakit/core/ecosystem";
 
 import {
-  addCargoDependencies,
+  mergeCargoCrateFeatures,
+  mergeCargoCrateSpecPair,
   readCargoDependencies,
+  readCargoDependencySpecs,
   readCargoPackageName,
   setCargoPackageName,
 } from "../cargo-toml.js";
@@ -53,13 +55,17 @@ function recipeCrates(config: ScaffoldConfig): {
         const key = `${field}:${name}`;
         const prev = owners.get(key);
         if (prev) {
-          if (prev.version !== version) {
+          const merged = mergeCargoCrateSpecPair(prev.version, version);
+          if (!merged.ok) {
             conflicts.push({
               field,
               key: name,
               left: { recipeId: prev.recipeId, value: prev.version },
               right: { recipeId, value: version },
             });
+          } else {
+            owners.set(key, { recipeId: prev.recipeId, version: merged.value });
+            target[name] = merged.value;
           }
           continue;
         }
@@ -117,8 +123,8 @@ export const rustManifestAdapter: ManifestAdapter = {
       );
     }
     let source = setCargoPackageName(fs.readFileSync(file, "utf-8"), config.projectName);
-    source = addCargoDependencies(source, "dependencies", crates);
-    source = addCargoDependencies(source, "dev-dependencies", devCrates);
+    source = mergeCargoCrateFeatures(source, "dependencies", crates);
+    source = mergeCargoCrateFeatures(source, "dev-dependencies", devCrates);
     fs.writeFileSync(file, source, "utf-8");
   },
 
@@ -151,6 +157,13 @@ export const rustManifestAdapter: ManifestAdapter = {
     options: PostGenerateOptions,
   ): Promise<PostGenerateResult> {
     if (!options.install) return { install: "skipped" };
+    if (options.trustTier === "untrusted" && !options.allowUnsafePostGenerate) {
+      return {
+        install: "skipped",
+        message:
+          "Skipped automatic `cargo check` while an external recipe is active. Review Cargo.toml and run `cargo check` manually.",
+      };
+    }
     const manifestArgs = fs.existsSync(path.join(targetDir, "Cargo.toml"))
       ? ["check"]
       : ["check", "--manifest-path", "src-tauri/Cargo.toml"];
@@ -158,6 +171,8 @@ export const rustManifestAdapter: ManifestAdapter = {
       cwd: targetDir,
       timeoutMs: 180_000,
       stdio: "inherit-stderr",
+      trustTier: options.trustTier,
+      allowExtraEnv: options.allowExtraEnv,
     });
     if (result.timedOut) {
       return { install: "failed", message: "cargo check timed out after 180s." };
@@ -187,20 +202,20 @@ export const rustManifestAdapter: ManifestAdapter = {
 
   mergeProjectFile(relativePath, { current, before, after }): ProjectFileMerge | undefined {
     if (relativePath !== "Cargo.toml" && relativePath !== "src-tauri/Cargo.toml") return undefined;
-    const wasDeps = readCargoDependencies(before.toString("utf-8"), "dependencies");
-    const nowDeps = readCargoDependencies(after.toString("utf-8"), "dependencies");
-    const wasDev = readCargoDependencies(before.toString("utf-8"), "dev-dependencies");
-    const nowDev = readCargoDependencies(after.toString("utf-8"), "dev-dependencies");
+    const wasDeps = readCargoDependencySpecs(before.toString("utf-8"), "dependencies");
+    const nowDeps = readCargoDependencySpecs(after.toString("utf-8"), "dependencies");
+    const wasDev = readCargoDependencySpecs(before.toString("utf-8"), "dev-dependencies");
+    const nowDev = readCargoDependencySpecs(after.toString("utf-8"), "dev-dependencies");
     const addedDeps: Crates = {};
     const addedDev: Crates = {};
     for (const [k, v] of Object.entries(nowDeps)) {
-      if (!Object.hasOwn(wasDeps, k)) addedDeps[k] = v;
+      if (!Object.hasOwn(wasDeps, k) || wasDeps[k] !== v) addedDeps[k] = v;
     }
     for (const [k, v] of Object.entries(nowDev)) {
-      if (!Object.hasOwn(wasDev, k)) addedDev[k] = v;
+      if (!Object.hasOwn(wasDev, k) || wasDev[k] !== v) addedDev[k] = v;
     }
-    let next = addCargoDependencies(current.toString("utf-8"), "dependencies", addedDeps);
-    next = addCargoDependencies(next, "dev-dependencies", addedDev);
+    let next = mergeCargoCrateFeatures(current.toString("utf-8"), "dependencies", addedDeps);
+    next = mergeCargoCrateFeatures(next, "dev-dependencies", addedDev);
     return {
       content: Buffer.from(next, "utf-8"),
       changed: {

@@ -17,6 +17,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const CLIENT_TEMPLATE_DIRS = new Set([
   "templates/node/astro-react-client",
+  "templates/node/lynx",
+  "templates/node/react-native",
   "templates/node/vite-react",
   "templates/node/vite-svelte",
   "templates/node/vite-vue",
@@ -29,9 +31,11 @@ const TEMPLATE_DIRS = [
   "templates/node/astro-react-client",
   "templates/node/astro-react-hybrid",
   "templates/node/hono",
+  "templates/node/lynx",
   "templates/node/nest",
   "templates/node/next",
   "templates/node/nuxt",
+  "templates/node/react-native",
   "templates/node/vite-react",
   "templates/node/vite-svelte",
   "templates/node/vite-vue",
@@ -43,9 +47,10 @@ const TEMPLATE_DIRS = [
   "templates/python/py-ml-inference",
   "templates/rust/rust-file-io",
   "templates/rust/rust-cli-worker",
-  "templates/rust/rust-service",
+  "templates/rust/rust-axum-api",
+  "templates/rust/rust-actix-api",
   "templates/rust/rust-wasm-core",
-  "templates/rust/rust-desktop",
+  "templates/rust/rust-tauri-desktop",
 ] as const;
 
 const BACKEND_AND_HYBRID_TEMPLATE_DIRS = TEMPLATE_DIRS.filter(

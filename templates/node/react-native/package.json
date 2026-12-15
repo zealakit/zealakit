@@ -1,0 +1,32 @@
+{
+  "name": "react-native",
+  "private": true,
+  "version": "0.0.0",
+  "main": "index.ts",
+  "scripts": {
+    "dev": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --import tsx \"src/**/*.test.ts\"",
+    "build": "tsc --noEmit && node scripts/check-config.mjs"
+  },
+  "dependencies": {
+    "@react-navigation/native": "^7.1.6",
+    "@react-navigation/native-stack": "^7.3.10",
+    "expo": "~53.0.9",
+    "expo-status-bar": "~2.2.3",
+    "i18next": "^26.7.1",
+    "react": "19.0.0",
+    "react-i18next": "^17.1.11",
+    "react-native": "0.79.2",
+    "react-native-safe-area-context": "5.4.0",
+    "react-native-screens": "~4.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "~19.0.10",
+    "tsx": "^4.21.0",
+    "typescript": "^5.8.3"
+  }
+}

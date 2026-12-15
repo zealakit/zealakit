@@ -2,7 +2,7 @@
 name: clean-architecture
 description: >-
   DDD-preserving Clean Architecture boundaries and Dependency Rule for
-  TypeScript/Node, Go, and Python projects. Use when creating modules, wiring
+  TypeScript/Node, Go, Python, and Rust projects. Use when creating modules, wiring
   dependencies, separating domain rules from HTTP/UI/ORM/SDK layers, or
   reviewing cross-layer imports.
 ---
@@ -50,8 +50,8 @@ Adapt boundary depth to match the project's existing template and complexity:
 
 | Project Layout | How to Apply Clean Architecture |
 |---|---|
-| **Full 4-Layer DDD Services** (`hono`, `nest`, `stdlib-api`, `fastapi-api`) | Enforce all 4 layers strictly inside existing `domain/`, `application/`, `infrastructure/`, `presentation/`, and `bootstrap/` folders. |
-| **Lightweight APIs & Workers** (`gin-api`, `stdlib-worker`, `python-worker`) | Keep `presentation/http` or worker loops thin and composition in `bootstrap/`; add `domain/` and `application/` inside the existing `internal/` or `src/app/` tree only when business rules outgrow simple handlers. |
+| **Lean HTTP Starters** (`hono`, `stdlib-api`) | Start with clean HTTP edge + config/logging + simple handler/service separation; promote into `domain/`, `application/`, and `infrastructure/persistence/` inside the existing tree only when business rules or persistence outgrow simple handlers. |
+| **Structured Layered Services & Workers** (`nest`, `gin-api`, `fastapi-api`, `rust-axum-api`, `rust-actix-api`, `stdlib-worker`, `python-worker`, `rust-cli-worker`) | Enforce inward Dependency Rule on business logic inside existing layer trees (`domain/` / `application/` / `infrastructure/` / `presentation/` / `bootstrap/`) without over-abstracting trivial routes (such as `/health`) unless a live persistence or readiness seam requires a port. |
 | **Hybrid Full-Stack Apps (Server Lane Only)** (`next`, `nuxt`, `astro-react-hybrid`) | Scope `clean-architecture` strictly to the server/backend lane (`app/api/*/route.ts`, Server Actions, Nitro `server/api/*`, `src/pages/api/*`, `src/actions/*`, and server/DB modules under `src/lib/` or `server/utils/`); frontend UI screens follow `project-structure` without inventing artificial `domain/` folders. |
 | **CLIs & Utility Libraries** (including `zealakit` kit packages) | Keep pure core logic/engine packages free of CLI prompting, terminal formatting, process exits, and ecosystem/transport adapters. |
 

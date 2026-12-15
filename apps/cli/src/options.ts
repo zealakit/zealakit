@@ -24,6 +24,8 @@ export type CliOptions = {
   mode?: string;
   /** Allow external (path / github:) recipes without an interactive confirmation. */
   trustExternal?: boolean;
+  /** Opt-in escape hatch to allow unsafe external recipe entries, transforms, or install scripts. */
+  allowUnsafeRecipe?: boolean;
   /** Include ecosystem-appropriate Docker packaging (`Dockerfile`, `.dockerignore`, conditional `compose.yaml`). */
   docker?: boolean;
   /** Scaffold directly into the current directory instead of creating `<project-name>/`. */

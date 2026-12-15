@@ -35,12 +35,15 @@ function makeSource(kind: FileSourceKind, origin: string, absolutePath: string):
 }
 
 export const TEMPLATE_SKIP_NAMES = new Set([
+  ".git",
   "node_modules",
   "dist",
   "coverage",
   ".turbo",
   ".vite",
   ".svelte-kit",
+  ".expo",
+  ".rspeedy",
   "build",
   "storybook-static",
   "vendor",

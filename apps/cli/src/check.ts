@@ -8,6 +8,7 @@ import {
   ExitCode,
   type ProjectCheckReport,
   readStackManifest,
+  runProcessSync,
   ScaffoldValidationError,
   stackMemberDir,
   type StructureDiagnostic,
@@ -15,6 +16,7 @@ import {
 import type { Command } from "commander";
 import pc from "picocolors";
 
+import { loadSecurityPolicy } from "./config.js";
 import { loadProjectExternals } from "./external.js";
 import { emitJson, emitJsonError } from "./json-output.js";
 import { failDiagnostic, printError, printInfo, printValidationErrors } from "./output.js";
@@ -42,6 +44,8 @@ const CATEGORY_ORDER: readonly CheckCategory[] = [
   "manifest",
   "layout",
   "agent-skills",
+  "security",
+  "architecture",
   "dependencies",
   "env",
   "toolchain",
@@ -214,6 +218,17 @@ export async function runCheck(
           exitUsage(`Unknown app '${options.app}'.`, `Choose one of: ${available}`, json);
         }
         const memberNames = options.app ? [options.app] : Object.keys(stack.manifest.stack);
+        if (fix && !force) {
+          const probe = runProcessSync("git", ["-C", targetDir, "status", "--porcelain"], {
+            cwd: targetDir,
+          });
+          if (!probe.spawnError && probe.exitCode === 0 && probe.stdout.trim().length > 0) {
+            throw new ScaffoldValidationError(
+              "Refusing `zealakit check --fix`: git working tree has uncommitted changes.",
+              ["Refusing `zealakit check --fix`: pass --force or commit changes first."],
+            );
+          }
+        }
         const stackReports: Record<string, ProjectCheckReport> = {};
         const allDiagnostics: StructureDiagnostic[] = [];
         const allFixes: AppliedStructureFix[] = [];
@@ -244,7 +259,13 @@ export async function runCheck(
             continue;
           }
           const extLoad = await loadProjectExternals(memberDir, { allowNetwork });
-          let memberReport = checkProjectStructure(memberDir, { strict, fix, force });
+          const secPolicy = loadSecurityPolicy(memberDir).policy;
+          let memberReport = checkProjectStructure(memberDir, {
+            strict,
+            fix,
+            force: fix ? true : force,
+            securityPolicy: secPolicy,
+          });
           memberReport = appendExternalLoadErrors(memberReport, extLoad.errors, strict);
           stackReports[appName] = memberReport;
           allDiagnostics.push(...memberReport.diagnostics);
@@ -276,7 +297,13 @@ export async function runCheck(
         );
       }
       const extLoad = await loadProjectExternals(targetDir, { allowNetwork });
-      let report = checkProjectStructure(targetDir, { strict, fix, force });
+      const secPolicy = loadSecurityPolicy(targetDir).policy;
+      let report = checkProjectStructure(targetDir, {
+        strict,
+        fix,
+        force,
+        securityPolicy: secPolicy,
+      });
       report = appendExternalLoadErrors(report, extLoad.errors, strict);
       output = report;
     }

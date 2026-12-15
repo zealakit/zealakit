@@ -68,6 +68,7 @@ describe("MCP protocol", () => {
       "list_skills",
       "add_skill",
       "upgrade_skills",
+      "audit_skills",
     ]);
     assert.equal(
       list.result.tools.find((tool) => tool.name === "plan")?.annotations.readOnlyHint,
@@ -463,6 +464,6 @@ describe("zealakit mcp over stdio", () => {
     assert.equal(messages.length, 3);
     assert.equal(messages.find((m) => m.id === 1)?.result.serverInfo.name, "zealakit");
     assert.equal(messages.find((m) => m.id === null)?.error.code, -32700);
-    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 16);
+    assert.equal(messages.find((m) => m.id === 2)?.result.tools.length, 17);
   });
 });

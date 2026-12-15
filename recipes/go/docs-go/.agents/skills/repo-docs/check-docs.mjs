@@ -406,11 +406,13 @@ function checkReadme(options) {
         .map((table) => table.shape)
         .join(","),
     };
+    const baseName = path.basename(relative);
+    const bcp47Match = baseName.match(/^(.+)\.([a-z]{2,3}-[A-Z]{2})\.md$/);
     for (const language of languages.slice(1)) {
-      const translatedRelative = path.join(
-        path.dirname(relative),
-        `README_${language.toUpperCase()}.md`,
-      );
+      const translatedName = bcp47Match
+        ? `${bcp47Match[1]}.${language}.md`
+        : `README_${language.toUpperCase()}.md`;
+      const translatedRelative = path.join(path.dirname(relative), translatedName);
       const translatedFile = path.join(ROOT, translatedRelative);
       if (!fs.existsSync(translatedFile)) {
         errors.push(`${relative}: missing translation ${translatedRelative}.`);

@@ -13,7 +13,9 @@ description: >-
 
 Aligns with [go-stdlib](../go-stdlib/SKILL.md) for HTTP and tooling.
 
-**Clean blank start:** This scaffold starts without dummy `feature-a`/`featurea` modules; `GET /health` is wired in `internal/presentation/http/router.go` and verified in `router_test.go`. Place real domains under `internal/domain/<feature>/`, `internal/application/<feature>/`, `internal/infrastructure/persistence/<feature>/`, `internal/presentation/http/api/v1/<feature>/`, and `internal/bootstrap/<feature>.go`.
+**Clean blank start:** This scaffold starts lean without dummy `feature-a`/`featurea` modules, `hello.go` sample noise, or empty `.gitkeep` folders; `GET /health` is wired in `internal/presentation/http/router.go` and verified in `router_test.go`.
+
+Keep small endpoints simple with thin handlers + focused services, and promote into `internal/domain/<feature>/`, `internal/application/<feature>/`, `internal/infrastructure/persistence/<feature>/`, `internal/presentation/http/api/v1/<feature>/`, and `internal/bootstrap/<feature>.go` when domain rules or persistence grow.
 
 ## Critical rules
 
@@ -24,7 +26,7 @@ Aligns with [go-stdlib](../go-stdlib/SKILL.md) for HTTP and tooling.
 5. **Handlers stay thin** — decode HTTP → call application use case → encode HTTP; no business rules in presentation.
 6. **Interfaces near consumers** — define ports where they are used (often application or domain); implement them in infrastructure.
 7. **Avoid empty abstractions** — do not add repository interfaces until there is real persistence.
-8. **`pkg/` is public API only** — prefer `internal/` for app code.
+8. **Avoid empty stubs** — keep app code in `internal/`; do not pre-create empty `pkg/` or `tests/` `.gitkeep` folders.
 9. **Inspect manifest & existing code before adding files** — check `go.mod`, `Makefile`, and existing packages; reuse handlers, middleware, and utilities instead of duplicating.
 10. **No third-party web frameworks** — stay on `net/http` unless the user explicitly requests otherwise.
 
@@ -38,7 +40,6 @@ Aligns with [go-stdlib](../go-stdlib/SKILL.md) for HTTP and tooling.
 | `internal/presentation/http/` | Handlers, middleware, router, JSON helpers |
 | `internal/infrastructure/` | Config, logging, future adapters |
 | `internal/bootstrap/` | Wire dependencies; build `App` |
-| `pkg/` | Optional reusable public packages |
 
 Entry: `cmd/api/main.go`.
 

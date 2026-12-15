@@ -21,6 +21,7 @@ import {
   type ValidationResult,
 } from "@zealakit/core/ecosystem";
 
+import { mergeGoModRequires, readGoModRequires } from "../registry/recipes/shared.js";
 import { validateGoOutput } from "../validation/output.js";
 import { isValidGoProjectName } from "../validation/project-name.js";
 
@@ -41,8 +42,6 @@ export function readGoModulePath(goMod: string): string | undefined {
 }
 
 function rewriteGoSources(targetDir: string, fromModule: string, toModule: string): void {
-  if (fromModule === toModule) return;
-
   const stack = [targetDir];
   while (stack.length > 0) {
     const dir = stack.pop();
@@ -55,10 +54,22 @@ function rewriteGoSources(targetDir: string, fromModule: string, toModule: strin
         continue;
       }
       if (!entry.isFile()) continue;
-      if (!entry.name.endsWith(".go") && entry.name !== "go.mod") continue;
+      if (
+        !entry.name.endsWith(".go") &&
+        !entry.name.endsWith(".proto") &&
+        entry.name !== "go.mod"
+      ) {
+        continue;
+      }
       const original = fs.readFileSync(full, "utf-8");
-      if (!original.includes(fromModule)) continue;
-      fs.writeFileSync(full, original.split(fromModule).join(toModule), "utf-8");
+      const GO_MODULE_PLACEHOLDER = "example.com/zealakit/GO_MODULE_PLACEHOLDER";
+      const hasOld = fromModule !== toModule && original.includes(fromModule);
+      const hasPlaceholder = original.includes(GO_MODULE_PLACEHOLDER);
+      if (!hasOld && !hasPlaceholder) continue;
+      const updated = (hasOld ? original.split(fromModule).join(toModule) : original)
+        .split(GO_MODULE_PLACEHOLDER)
+        .join(toModule);
+      fs.writeFileSync(full, updated, "utf-8");
     }
   }
 }
@@ -145,10 +156,19 @@ export const goManifestAdapter: ManifestAdapter = {
     if (!options.install) {
       return { install: "skipped" };
     }
+    if (options.trustTier === "untrusted" && !options.allowUnsafePostGenerate) {
+      return {
+        install: "skipped",
+        message:
+          "Skipped automatic `go mod tidy` while an external recipe is active. Review go.mod and run `go mod tidy` manually.",
+      };
+    }
     const result = await runProcess("go", ["mod", "tidy"], {
       cwd: targetDir,
       timeoutMs: 180_000,
       stdio: "inherit-stderr",
+      trustTier: options.trustTier,
+      allowExtraEnv: options.allowExtraEnv,
     });
     if (result.timedOut) {
       return {
@@ -176,6 +196,28 @@ export const goManifestAdapter: ManifestAdapter = {
     return {
       commands: options.installed ? [devCommand] : ["go mod tidy", devCommand],
       tip: "Run `zealakit doctor` if the Go toolchain is missing.",
+    };
+  },
+  mergeProjectFile(relativePath, { current, before, after }) {
+    if (relativePath !== "go.mod") return undefined;
+    const wasReqs = readGoModRequires(before.toString("utf-8"));
+    const nowReqs = readGoModRequires(after.toString("utf-8"));
+    const added: Record<string, string> = Object.create(null) as Record<string, string>;
+    for (const [mod, info] of Object.entries(nowReqs)) {
+      if (info.indirect) continue;
+      const prev = wasReqs[mod];
+      if (!prev || prev.indirect || prev.version !== info.version) {
+        added[mod] = info.version;
+      }
+    }
+    const merged = mergeGoModRequires(current.toString("utf-8"), added);
+    return {
+      content: Buffer.from(merged, "utf-8"),
+      changed: {
+        dependencies: Object.keys(added),
+        devDependencies: [],
+        scripts: [],
+      },
     };
   },
   readDependencies(projectDir: string): ProjectDependency[] {

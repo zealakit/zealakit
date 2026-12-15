@@ -71,6 +71,115 @@ function isRelativeEscape(rel: string): boolean {
   return rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel);
 }
 
+function assertSymlinkSegmentInsideRoot(
+  realRoot: string,
+  logicalRoot: string,
+  linkPath: string,
+  relativeLabel: string,
+): void {
+  try {
+    const resolvedReal = fs.realpathSync(linkPath);
+    if (isRelativeEscape(path.relative(realRoot, resolvedReal))) {
+      throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
+    }
+    return;
+  } catch (error) {
+    if (error instanceof ToolError) throw error;
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ELOOP") {
+      throw new ToolError(`'${relativeLabel}' contains a symbolic link loop.`);
+    }
+    if (code !== "ENOENT") {
+      throw error;
+    }
+  }
+
+  let hops = 0;
+  const resolveRawTarget = (currentLink: string): string => {
+    hops += 1;
+    if (hops > 40) {
+      throw new ToolError(`'${relativeLabel}' contains a symbolic link loop.`);
+    }
+    const rawTarget = fs.readlinkSync(currentLink);
+    let base: string;
+    let remaining: string[];
+    if (path.isAbsolute(rawTarget)) {
+      const parsed = path.parse(rawTarget);
+      base = parsed.root;
+      remaining = rawTarget
+        .slice(parsed.root.length)
+        .split(/[\\/]+/)
+        .filter(Boolean);
+    } else {
+      base = fs.realpathSync(path.dirname(currentLink));
+      remaining = rawTarget.split(/[\\/]+/).filter(Boolean);
+    }
+
+    let cur = base;
+    for (const seg of remaining) {
+      if (seg === ".") continue;
+      if (seg === "..") {
+        cur = path.dirname(cur);
+        continue;
+      }
+      cur = path.join(cur, seg);
+      try {
+        const st = fs.lstatSync(cur);
+        if (st.isSymbolicLink()) {
+          cur = resolveRawTarget(cur);
+        } else {
+          cur = fs.realpathSync(cur);
+        }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      }
+    }
+    return cur;
+  };
+
+  const rawTarget = fs.readlinkSync(linkPath);
+  const finalTarget = resolveRawTarget(linkPath);
+  const insideLogicalRoot =
+    path.isAbsolute(rawTarget) && !isRelativeEscape(path.relative(logicalRoot, finalTarget));
+  if (isRelativeEscape(path.relative(realRoot, finalTarget)) && !insideLogicalRoot) {
+    throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
+  }
+  assertDeepestAncestorInsideRealRoot(realRoot, logicalRoot, finalTarget, relativeLabel);
+}
+
+function assertDeepestAncestorInsideRealRoot(
+  realRoot: string,
+  logicalRoot: string,
+  targetPath: string,
+  relativeLabel: string,
+): void {
+  const current = path.resolve(targetPath);
+  let probe = current;
+  let stat: fs.Stats | undefined;
+  while (true) {
+    try {
+      stat = fs.lstatSync(probe);
+      break;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+        throw error;
+      }
+      const parent = path.dirname(probe);
+      if (parent === probe) break;
+      probe = parent;
+    }
+  }
+  if (!stat) return;
+  if (stat.isSymbolicLink()) {
+    assertSymlinkSegmentInsideRoot(realRoot, logicalRoot, probe, relativeLabel);
+    return;
+  }
+  const realAncestor = fs.realpathSync(probe);
+  if (isRelativeEscape(path.relative(realRoot, realAncestor))) {
+    throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
+  }
+}
+
 /** Resolve `relative` inside `root`; reject anything that escapes (including via symlinks). */
 export function resolveInsideRoot(root: string, relative: string): string {
   if (path.isAbsolute(relative)) throw new ToolError("Paths must be relative to the MCP root.");
@@ -106,39 +215,12 @@ export function resolveInsideRoot(root: string, relative: string): string {
         throw error;
       }
       if (stat.isSymbolicLink()) {
-        let linkCur = cur;
-        let hops = 0;
-        while (true) {
-          hops += 1;
-          if (hops > 40) {
-            throw new ToolError(`'${relative}' contains a symbolic link loop.`);
-          }
-          const rawLinkTarget = fs.readlinkSync(linkCur);
-          const realParent = fs.realpathSync(path.dirname(linkCur));
-          const resolvedLink = path.isAbsolute(rawLinkTarget)
-            ? rawLinkTarget
-            : path.resolve(realParent, rawLinkTarget);
-          const insideLogicalRoot =
-            path.isAbsolute(rawLinkTarget) && !isRelativeEscape(path.relative(root, resolvedLink));
-          if (isRelativeEscape(path.relative(realRoot, resolvedLink)) && !insideLogicalRoot) {
-            throw new ToolError(`'${relative}' resolves outside the allowed root.`);
-          }
-          let nextStat: fs.Stats;
-          try {
-            nextStat = fs.lstatSync(resolvedLink);
-          } catch (error) {
-            if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
-            throw error;
-          }
-          if (nextStat.isSymbolicLink()) {
-            linkCur = resolvedLink;
-            continue;
-          }
-          const realTarget = fs.realpathSync(resolvedLink);
-          if (isRelativeEscape(path.relative(realRoot, realTarget))) {
-            throw new ToolError(`'${relative}' resolves outside the allowed root.`);
-          }
-          break;
+        assertSymlinkSegmentInsideRoot(realRoot, root, cur, relative);
+        try {
+          cur = fs.realpathSync(cur);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+          throw error;
         }
       }
     }
@@ -158,7 +240,21 @@ export function createMcpServer(options: McpServerOptions) {
     recipeIds: asStringList(args.recipeIds, "recipeIds"),
   });
 
-  const stackInputFrom = (args: Json): StackCreateInput => {
+  const resolveTargetInsideBase = (baseDir: string, relative: string): string => {
+    if (path.isAbsolute(relative)) {
+      throw new ToolError("Paths must be relative to the target directory.");
+    }
+    const target = path.resolve(baseDir, relative);
+    if (isRelativeEscape(path.relative(baseDir, target))) {
+      throw new ToolError(`'${relative}' is outside the allowed root.`);
+    }
+    if (fs.existsSync(baseDir)) {
+      resolveInsideRoot(baseDir, relative);
+    }
+    return resolveInsideRoot(root, path.relative(root, target));
+  };
+
+  const stackInputFrom = (args: Json, baseDir: string): StackCreateInput => {
     const projectName = asString(args.projectName, "projectName");
     const mode =
       args.mode === undefined
@@ -183,10 +279,15 @@ export function createMcpServer(options: McpServerOptions) {
       };
     });
     if (mode === "monorepo") {
-      resolveInsideRoot(root, projectName);
+      resolveTargetInsideBase(baseDir, projectName);
+      for (const member of members) {
+        resolveTargetInsideBase(baseDir, member.name);
+        resolveTargetInsideBase(baseDir, path.join(projectName, member.name));
+      }
     } else {
       for (const member of members) {
-        resolveInsideRoot(root, `${projectName}-${member.name}`);
+        resolveTargetInsideBase(baseDir, member.name);
+        resolveTargetInsideBase(baseDir, `${projectName}-${member.name}`);
       }
     }
     return { projectName, mode, members, turbo: args.turbo === true };
@@ -261,7 +362,7 @@ export function createMcpServer(options: McpServerOptions) {
           typeof args.targetDir === "string" ? args.targetDir : ".",
         );
         const config = configFrom(args);
-        resolveInsideRoot(baseDir, config.projectName);
+        resolveTargetInsideBase(baseDir, config.projectName);
         return zealakit.scaffold.plan(config, {
           cwd: baseDir,
           inPlace: args.inPlace === true,
@@ -303,7 +404,7 @@ export function createMcpServer(options: McpServerOptions) {
           typeof args.targetDir === "string" ? args.targetDir : ".",
         );
         const config = configFrom(args);
-        resolveInsideRoot(baseDir, config.projectName);
+        resolveTargetInsideBase(baseDir, config.projectName);
         const result = await zealakit.scaffold.create(config, {
           cwd: baseDir,
           inPlace: args.inPlace === true,
@@ -351,7 +452,7 @@ export function createMcpServer(options: McpServerOptions) {
           root,
           typeof args.targetDir === "string" ? args.targetDir : ".",
         );
-        const input = stackInputFrom(args);
+        const input = stackInputFrom(args, baseDir);
         const plan = zealakit.scaffold.planStack(input, {
           cwd: baseDir,
           inPlace: args.inPlace === true,
@@ -422,7 +523,7 @@ export function createMcpServer(options: McpServerOptions) {
           root,
           typeof args.targetDir === "string" ? args.targetDir : ".",
         );
-        const input = stackInputFrom(args);
+        const input = stackInputFrom(args, baseDir);
         const result = await zealakit.scaffold.createStack(input, {
           cwd: baseDir,
           inPlace: args.inPlace === true,
@@ -599,7 +700,7 @@ export function createMcpServer(options: McpServerOptions) {
           offline: { type: "boolean" },
         },
       },
-      writes: false,
+      writes: true,
       handler: (args) => {
         const ttlDays = typeof args.ttlDays === "number" ? args.ttlDays : undefined;
         if (ttlDays !== undefined && (!Number.isInteger(ttlDays) || ttlDays < 1 || ttlDays > 365)) {
@@ -693,6 +794,51 @@ export function createMcpServer(options: McpServerOptions) {
         return { ...result, dir: path.relative(root, result.dir) || "." };
       },
     },
+    {
+      name: "audit_skills",
+      description:
+        "Run offline static security audit on workspace-local skills/agent docs or a single skill directory inside the MCP root.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          dir: {
+            type: "string",
+            description: "Relative path inside the MCP root (defaults to workspace root).",
+          },
+          mode: {
+            type: "string",
+            enum: ["workspace", "directory"],
+            description:
+              "Audit mode: 'workspace' scans project-local skills and agent docs; 'directory' scans a standalone skill folder inside the MCP root.",
+          },
+        },
+        additionalProperties: false,
+      },
+      writes: false,
+      handler: (args) => {
+        if (Object.hasOwn(args, "global")) {
+          throw new ToolError(
+            "MCP 'audit_skills' is strictly workspace-confined and does not support 'global'.",
+          );
+        }
+        const target = resolveInsideRoot(root, typeof args.dir === "string" ? args.dir : ".");
+        const mode = args.mode === "directory" ? "directory" : "workspace";
+        const report =
+          mode === "directory"
+            ? zealakit.security.auditDirectory(target)
+            : zealakit.security.auditWorkspace(target);
+        let displayTargetPath: string;
+        try {
+          displayTargetPath = path.relative(fs.realpathSync(root), report.targetPath) || ".";
+        } catch {
+          displayTargetPath = path.relative(root, report.targetPath) || ".";
+        }
+        return {
+          ...report,
+          targetPath: displayTargetPath,
+        };
+      },
+    },
   ];
 
   const byName = new Map(tools.map((tool) => [tool.name, tool]));
@@ -720,6 +866,13 @@ export function createMcpServer(options: McpServerOptions) {
     }
     const sanitized: Json = {};
     const properties = (schema.properties ?? {}) as Record<string, Json>;
+    if (schema.additionalProperties === false) {
+      for (const key of Object.keys(record)) {
+        if (!Object.hasOwn(properties, key)) {
+          throw new ToolError(`Unknown argument '${key}'.`);
+        }
+      }
+    }
     for (const [key, propSchema] of Object.entries(properties)) {
       const value = record[key];
       if (value === undefined) continue;
@@ -859,13 +1012,37 @@ export async function serveMcp(
   let buffer = "";
   let bufferBytes = 0;
   let droppingOversized = false;
+  let pendingRequests = 0;
+  let inputPaused = false;
+  const HIGH_WATERMARK = 64;
+  const LOW_WATERMARK = 32;
   let queue: Promise<void> = Promise.resolve();
 
   const runQueued = (task: () => Promise<void> | void): void => {
+    pendingRequests += 1;
+    if (
+      !inputPaused &&
+      pendingRequests >= HIGH_WATERMARK &&
+      typeof options.input.pause === "function"
+    ) {
+      inputPaused = true;
+      options.input.pause();
+    }
     queue = queue
       .catch(() => {})
       .then(task)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        pendingRequests = Math.max(0, pendingRequests - 1);
+        if (
+          inputPaused &&
+          pendingRequests <= LOW_WATERMARK &&
+          typeof options.input.resume === "function"
+        ) {
+          inputPaused = false;
+          options.input.resume();
+        }
+      });
   };
 
   const writeResponse = (payload: Json): void => {

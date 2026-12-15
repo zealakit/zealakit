@@ -204,10 +204,19 @@ export const pythonManifestAdapter: ManifestAdapter = {
     options: PostGenerateOptions,
   ): Promise<PostGenerateResult> {
     if (!options.install) return { install: "skipped" };
+    if (options.trustTier === "untrusted" && !options.allowUnsafePostGenerate) {
+      return {
+        install: "skipped",
+        message:
+          "Skipped automatic `uv sync` while an external recipe is active. Review pyproject.toml and run `uv sync` manually.",
+      };
+    }
     const result = await runProcess("uv", ["sync"], {
       cwd: targetDir,
       timeoutMs: 180_000,
       stdio: "inherit-stderr",
+      trustTier: options.trustTier,
+      allowExtraEnv: options.allowExtraEnv,
     });
     if (result.timedOut) {
       return {

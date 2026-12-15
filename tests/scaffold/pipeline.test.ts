@@ -214,7 +214,8 @@ describe("end-to-end generation for every registered template", () => {
         assert.match(readFile(dir, "pyproject.toml"), new RegExp(`name = "${config.projectName}"`));
         assert.equal(fs.existsSync(path.join(dir, "package.json")), false);
       } else if ((template.ecosystem ?? "node") === "rust") {
-        const cargoPath = templateId === "rust-desktop" ? "src-tauri/Cargo.toml" : "Cargo.toml";
+        const cargoPath =
+          templateId === "rust-tauri-desktop" ? "src-tauri/Cargo.toml" : "Cargo.toml";
         assert.match(readFile(dir, cargoPath), new RegExp(`name = "${config.projectName}"`));
       } else {
         const pkg = JSON.parse(readFile(dir, "package.json")) as {

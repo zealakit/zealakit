@@ -10,6 +10,7 @@ import {
   serializeProjectManifest,
 } from "../project-manifest.js";
 import { getRecipe } from "../registry/index.js";
+import { normalizeEcosystemRecipeAliases } from "../resolve-recipes.js";
 import { getRecipeAgentEntry, insertAgentEntry } from "../scaffold/agent-docs.js";
 import { stagePlan } from "../scaffold/index.js";
 import { walkFiles } from "../scaffold/inventory.js";
@@ -53,7 +54,7 @@ export type AddPlan = {
 
 const AGENT_FILES = new Set(["AGENTS.md", "CLAUDE.md"]);
 /** Files users edit constantly; only lines the recipe added are appended. */
-const APPEND_MERGE_FILES = new Set([".env", ".env.example", "go.mod", "go.sum"]);
+const APPEND_MERGE_FILES = new Set([".env", ".env.example", "go.sum"]);
 
 /** The name the project was generated with (so staged output matches module paths). */
 export function inferProjectName(projectDir: string, ecosystem: EcosystemId): string {
@@ -186,34 +187,6 @@ function appendMerge(current: Buffer, before: Buffer, after: Buffer, relative: s
   return Buffer.from(`${prefix ? `${prefix}${separator}` : ""}${added.join("\n")}\n`, "utf-8");
 }
 
-function normalizeDockerRecipesForEcosystem(
-  recipeIds: readonly string[],
-  ecosystem: EcosystemId,
-): string[] {
-  const mapped = recipeIds.map((id) => {
-    if (id !== "docker") return id;
-    switch (ecosystem) {
-      case "go":
-        return "docker-go";
-      case "python":
-        return "docker-python";
-      case "rust":
-        return "docker-rust";
-      default:
-        return "docker";
-    }
-  });
-  return [...new Set(mapped)];
-}
-
-/**
- * Plan adding recipes to an existing project.
- *
- * Replay strategy: generate the project twice with the current kit — with and
- * without the new recipes — and apply only the difference to the real project.
- * A pristine project therefore ends up identical to `create -w <all recipes>`,
- * while files the user edited are reported as conflicts instead of overwritten.
- */
 export function planAddRecipes(
   projectDir: string,
   requestedRecipeIds: string[],
@@ -246,7 +219,7 @@ export function planAddRecipes(
   if (!loaded.ok) return empty(loaded.errors);
   const { manifest } = loaded;
 
-  const normalizedRequested = normalizeDockerRecipesForEcosystem(
+  const normalizedRequested = normalizeEcosystemRecipeAliases(
     requestedRecipeIds,
     manifest.ecosystem,
   );

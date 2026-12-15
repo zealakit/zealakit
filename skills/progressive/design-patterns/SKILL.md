@@ -1,10 +1,7 @@
 ---
 name: design-patterns
 description: >-
-  Two-tier software design pattern router: apply Tier A foundational defaults
-  (Singleton, Adapter/Facade, Repository/Mapper, Strategy/Factory) by default,
-  and gate Tier B heavy/situational patterns behind scale, business-context,
-  anti-overengineering, and anti-hallucination checks.
+  Two-tier software design pattern router: apply Tier A foundational defaults (Singleton, Adapter/Facade, Repository/Mapper, Strategy/Factory) by default, and gate Tier B heavy/situational patterns behind scale, business-context, anti-overengineering, and anti-hallucination checks.
 ---
 
 # Design Patterns — Decision Router
@@ -63,15 +60,15 @@ When business scope, expected load, or technical constraints are unclear from th
 
 ## 4. Symptom-to-Pattern Quick Mapping
 
-| Layer        | Observed Symptom in Repo                                                                | Recommended Pattern                                              |  Tier  |
-| :----------- | :-------------------------------------------------------------------------------------- | :--------------------------------------------------------------- | :----: |
-| **Frontend** | Direct external UI/util/HTTP imports in pages/features                                  | **Adapter / Facade** (`components/ui`, `utils`, `fetcher`)       | Tier A |
-| **Frontend** | Growing `switch(type)` rendering or formatting variants                                 | **Strategy** (`Record<Kind, Component/Fn>`)                      | Tier A |
-| **Frontend** | Multi-step form/wizard with tangled boolean flags (`isLoading`, `isEditing`, `isError`) | **State** (discriminated union transition table)                 | Tier B |
-| **Backend**  | New DB/Redis/HTTP client instantiated inside every route/handler                        | **Singleton** (module-scoped or DI container)                    | Tier A |
-| **Backend**  | ORM/SQL queries mixed inside controllers/routes/use-cases                               | **Repository / Mapper**                                          | Tier A |
-| **Backend**  | Webhook/retry/payment endpoints risking duplicate side effects                          | **Idempotency Key**                                              | Tier B |
-| **Backend**  | Need guaranteed event publish alongside DB commit across services                       | **Transactional Outbox** (only when broker/multi-service exists) | Tier B |
+| Layer | Observed Symptom in Repo | Recommended Pattern | Tier |
+| :-- | :-- | :-- | :-: |
+| **Frontend** | Direct external UI/util/HTTP imports in pages/features | **Adapter / Facade** (`components/ui`, `utils`, `fetcher`) | Tier A |
+| **Frontend** | Growing `switch(type)` rendering or formatting variants | **Strategy** (`Record<Kind, Component/Fn>`) | Tier A |
+| **Frontend** | Multi-step form/wizard with tangled boolean flags (`isLoading`, `isEditing`, `isError`) | **State** (discriminated union transition table) | Tier B |
+| **Backend** | New DB/Redis/HTTP client instantiated inside every route/handler | **Singleton** (module-scoped or DI container) | Tier A |
+| **Backend** | ORM/SQL queries mixed inside controllers/routes/use-cases | **Repository / Mapper** | Tier A |
+| **Backend** | Webhook/retry/payment endpoints risking duplicate side effects | **Idempotency Key** | Tier B |
+| **Backend** | Need guaranteed event publish alongside DB commit across services | **Transactional Outbox** (only when broker/multi-service exists) | Tier B |
 
 ## 5. Repo Guardrails & Terse Post-Task Reporting
 

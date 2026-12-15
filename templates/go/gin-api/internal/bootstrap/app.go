@@ -9,6 +9,7 @@ import (
 	"example.com/zealakit/gin-api/internal/infrastructure/logging"
 	httpapi "example.com/zealakit/gin-api/internal/presentation/http"
 	"example.com/zealakit/gin-api/internal/presentation/http/router"
+	// zealakit-protocol-imports
 )
 
 // App is the composition root for the HTTP API process.
@@ -32,6 +33,7 @@ func New() (*App, error) {
 
 	engine := router.New(logger)
 	server := httpapi.NewServer(cfg, logger, engine)
+	// zealakit-protocol-mounts
 
 	return &App{
 		Config: cfg,

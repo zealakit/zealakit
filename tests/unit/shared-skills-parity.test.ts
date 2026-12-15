@@ -39,9 +39,10 @@ const TEMPLATE_TARGETS = [
   "templates/python/py-ml-inference",
   "templates/rust/rust-file-io",
   "templates/rust/rust-cli-worker",
-  "templates/rust/rust-service",
+  "templates/rust/rust-axum-api",
+  "templates/rust/rust-actix-api",
   "templates/rust/rust-wasm-core",
-  "templates/rust/rust-desktop",
+  "templates/rust/rust-tauri-desktop",
 ];
 
 const REPO_DOCS_SHARED = path.join(PACKAGE_ROOT, "recipes/_shared/repo-docs");

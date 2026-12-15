@@ -13,7 +13,9 @@ description: >-
 
 Aligns with [hono](../hono/SKILL.md) for HTTP wiring, [typescript](../typescript/SKILL.md) / [javascript](../javascript/SKILL.md) for language rules.
 
-**Clean blank start:** This scaffold starts without dummy `feature-a` or `feature-b` modules; `GET /health` is wired in `src/bootstrap/create-app.ts` and verified in `test/app.e2e-spec.ts`. Create each real domain under `domain/<feature>/`, `application/<feature>/`, `infrastructure/persistence/<feature>/`, `presentation/http/api/v1/<feature>/`, and `bootstrap/modules/<feature>.ts`.
+**Clean blank start:** This scaffold starts lean without dummy `feature-a` or `feature-b` modules or empty layer directories; `GET /health` is wired in `src/bootstrap/create-app.ts` and verified in `test/app.e2e-spec.ts`.
+
+Start small-to-medium endpoints with clean HTTP routing + a focused service under `src/presentation/http/` + `src/application/` (or `src/services/`), and promote into `domain/<feature>/`, `application/<feature>/`, `infrastructure/persistence/<feature>/`, `presentation/http/api/v1/<feature>/`, and `bootstrap/modules/<feature>.ts` only when domain invariants or persistence complexity warrant it.
 
 ## Critical rules
 
@@ -21,9 +23,9 @@ Aligns with [hono](../hono/SKILL.md) for HTTP wiring, [typescript](../typescript
 2. **Dependency direction** — `presentation → application → domain ← infrastructure`. Domain has **zero** Hono/ORM/HTTP imports.
 3. **Features do not import each other** — cross-feature work goes through application ports or domain events, never direct adapter/handler imports.
 4. **kebab-case files & folders** — e.g. `create-order.command.ts`, `order.repository.adapter.ts`, `orders.ts`.
-5. **Ports vs adapters** — repository **ports** live in `domain/.../repositories/` (+ application `ports/output/` re-export). **Adapters** live only in `infrastructure/`.
+5. **Ports vs adapters** — when a feature uses persistence or external gateways, define repository **ports** in `domain/.../repositories/` and **adapters** in `infrastructure/` (no duplicate `ports/output/` re-exports or `Symbol.for` token boilerplate required unless explicitly needed).
 6. **ORM-agnostic adapter names** — prefer `*.repository.adapter.ts` / `ItemRepositoryAdapter`, not `typeorm-*` / `mikro-*`.
-7. **Port tokens in application** — `application/<feature>/tokens/<feature>.tokens.ts` with `Symbol.for(...)` for documentation; wire concrete adapters in `bootstrap/modules/<feature>.ts`.
+7. **Simple factories over DI tokens** — Hono has no DI container; pass adapters directly via constructor/factory functions in `bootstrap/modules/<feature>.ts` or `bootstrap/container.ts`.
 8. **Composition root only in bootstrap** — `main.ts`, `create-app.ts`, `container.ts`, and per-feature factories live under `bootstrap/`.
 9. **Routes stay thin** — map HTTP body → command/query → handler; no domain rules in presentation.
 10. **`shared/` is non-business** — constants, pure types, utils only. No use-cases, no entities, no framework providers that encode policy.
@@ -59,12 +61,14 @@ infrastructure ─────────────────────�
 
 ## Scaffold a new feature (checklist)
 
+For small endpoints, start with `presentation/http/api/v1/<feature>/` + a service/handler and promote to full layered folders when domain rules or persistence grow:
+
 ```text
-Feature scaffold:
-- [ ] domain/<feature>/{aggregates,value-objects,events,repositories,entities}
-- [ ] application/<feature>/{commands,queries,handlers,dtos,mappers,tokens,ports/{input,output}}
-- [ ] presentation/http/api/v1/<feature>/{dto,docs} + <feature>.routes.ts
-- [ ] infrastructure/persistence/<feature>/{entities,mappers} + <entity>.repository.adapter.ts
+Feature scaffold (when domain + persistence warrant full layers):
+- [ ] domain/<feature>/{entities,repositories} (add aggregates/value-objects/events only when needed)
+- [ ] application/<feature>/{handlers,dtos} (add commands/queries/mappers only when needed)
+- [ ] presentation/http/api/v1/<feature>/ + <feature>.routes.ts
+- [ ] infrastructure/persistence/<feature>/ + <entity>.repository.adapter.ts
 - [ ] bootstrap/modules/<feature>.ts — construct adapters + handlers; export route factory
 - [ ] Mount routes in bootstrap/create-app.ts; register deps in container.ts
 - [ ] No imports from other features' infrastructure or handlers
@@ -72,14 +76,11 @@ Feature scaffold:
 
 Minimal create-flow files for a new domain `<feature>`:
 
-1. VO + Aggregate (+ optional domain event)
-2. `repositories/<thing>.repository.ts` (port)
-3. `ports/output/<thing>.repository.port.ts` (re-export)
-4. `tokens/<feature>.tokens.ts`
-5. Command + Handler
-6. HTTP routes + response DTO
-7. Persistence entity + mapper + `*.repository.adapter.ts`
-8. Feature factory: `new Adapter()` → `new Handler(adapter)` → routes
+1. Entity / invariant + `repositories/<thing>.repository.ts` (port)
+2. Handler / service (`<action>.handler.ts`)
+3. HTTP routes + response DTO
+4. `*.repository.adapter.ts` + mapper
+5. Feature factory: `new Adapter()` → `new Handler(adapter)` → routes
 
 ## Naming cheatsheet
 

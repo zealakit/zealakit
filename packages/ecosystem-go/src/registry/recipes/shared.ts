@@ -8,6 +8,84 @@ import {
 
 export { appendEnvSection, writeStagedFile };
 
+function compareGoSemver(a: string, b: string): number {
+  const parse = (v: string): [number, number, number, string] | undefined => {
+    const m = /^v(\d+)\.(\d+)\.(\d+)(.*)$/.exec(v.trim());
+    if (!m) return undefined;
+    return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ?? ""];
+  };
+  const pa = parse(a);
+  const pb = parse(b);
+  if (!pa || !pb) return 0;
+  for (let i = 0; i < 3; i += 1) {
+    if (pa[i]! !== pb[i]!) return (pa[i]! as number) - (pb[i]! as number);
+  }
+  if (pa[3] === pb[3]) return 0;
+  if (pa[3] === "") return 1;
+  if (pb[3] === "") return -1;
+  return pa[3] < pb[3] ? -1 : 1;
+}
+
+/** Read declared `require` modules from go.mod (`modulePath -> { version, indirect }`). */
+export function readGoModRequires(
+  raw: string,
+): Record<string, { version: string; indirect: boolean }> {
+  const result: Record<string, { version: string; indirect: boolean }> = Object.create(
+    null,
+  ) as Record<string, { version: string; indirect: boolean }>;
+  let inBlock = false;
+  for (const rawLine of raw.split(/\r?\n/)) {
+    const isIndirect = /\/\/\s*indirect\b/.test(rawLine);
+    const line = rawLine.replace(/\/\/.*$/, "").trim();
+    if (/^require\s*\($/.test(line)) {
+      inBlock = true;
+      continue;
+    }
+    if (inBlock && line === ")") {
+      inBlock = false;
+      continue;
+    }
+    const single = /^require\s+(?:"([^"]+)"|(\S+))\s+(v\S+)$/.exec(line);
+    const block = inBlock ? /^(?:"([^"]+)"|(\S+))\s+(v\S+)$/.exec(line) : null;
+    const match = single ?? block;
+    const mod = match?.[1] ?? match?.[2];
+    const ver = match?.[3];
+    if (mod && ver && mod !== "__proto__" && mod !== "constructor" && mod !== "prototype") {
+      result[mod] = { version: ver, indirect: isIndirect };
+    }
+  }
+  return result;
+}
+
+/** Merge `require` entries into `go.mod` contents (promoting indirect entries without downgrading). */
+export function mergeGoModRequires(rawInput: string, modules: Record<string, string>): string {
+  let raw = rawInput;
+  for (const [modulePath, requestedVersion] of Object.entries(modules)) {
+    const escaped = modulePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const indirectRe = new RegExp(
+      `^([\\t ]*(?:require[\\t ]+)?${escaped})[\\t ]+(v[^\\s]+)[\\t ]*\\/\\/[\\t ]*indirect\\s*$`,
+      "m",
+    );
+    const indirectMatch = indirectRe.exec(raw);
+    if (indirectMatch) {
+      const existingVer = indirectMatch[2] ?? requestedVersion;
+      const targetVer =
+        compareGoSemver(existingVer, requestedVersion) > 0 ? existingVer : requestedVersion;
+      raw = raw.replace(indirectRe, `$1 ${targetVer}`);
+      continue;
+    }
+    const directRe = new RegExp(
+      `^(?:[\\t ]+|require[\\t ]+)${escaped}[\\t ]+v[^\\s]+(?:[\\t ]|$)`,
+      "m",
+    );
+    if (directRe.test(raw)) {
+      continue;
+    }
+    raw = `${raw.trimEnd()}\n\nrequire ${modulePath} ${requestedVersion}\n`;
+  }
+  return raw;
+}
+
 /** Append missing `require` lines to the generated go.mod. */
 export function addGoRequires(
   targetDir: string,
@@ -20,13 +98,7 @@ export function addGoRequires(
   }
   assertStagingRealPath(targetDir, goModPath);
 
-  let raw = fs.readFileSync(goModPath, "utf-8");
-  for (const [modulePath, version] of Object.entries(modules)) {
-    if (raw.includes(modulePath)) {
-      continue;
-    }
-    raw = `${raw.trimEnd()}\n\nrequire ${modulePath} ${version}\n`;
-  }
+  const raw = mergeGoModRequires(fs.readFileSync(goModPath, "utf-8"), modules);
   writeStagedFile(targetDir, "go.mod", raw);
 }
 

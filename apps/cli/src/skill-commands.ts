@@ -4,12 +4,17 @@ import path from "node:path";
 import {
   addProgressiveSkill,
   assertStagingRealPath,
+  auditGlobalSkills,
+  auditSkillDirectory,
+  auditWorkspaceSkills,
   ensureCursorAgentsSymlink,
   ExitCode,
   getPackageRoot,
   inspectCompanionHarness,
   inspectInstalledSkills,
   isUpgradePolicyMode,
+  type SecurityScanReport,
+  type SecurityWaiver,
   upgradeInstalledSkills,
   type UpgradePolicyMode,
   writeStagedFile,
@@ -17,7 +22,7 @@ import {
 import type { Command } from "commander";
 import pc from "picocolors";
 
-import { loadLighthousePolicy } from "./config.js";
+import { loadLighthousePolicy, loadSecurityPolicy } from "./config.js";
 import { emitJson, emitJsonError, jsonErrorCodeForExit } from "./json-output.js";
 import { printError, printInfo, printValidationErrors } from "./output.js";
 
@@ -280,4 +285,132 @@ export function registerSkillCommands(program: Command): void {
         runSkillUpgrade(id, options);
       },
     );
+
+  skill
+    .command("audit [target]")
+    .description(
+      "Offline static security audit for workspace skills, standalone skill dirs, or --global",
+    )
+    .option("--dir <dir>", "Project directory when auditing workspace (default: current directory)")
+    .option("--global", "Audit user-global skill directories (~/.agents, ~/.cursor, ~/.claude)")
+    .option("--strict", "Treat WARN verdicts as failures (exit 3)")
+    .option("--json", "Machine-readable output")
+    .option("--config <path>", "Explicit config file for security policy/waivers")
+    .option(
+      "--acknowledge-finding <hash>",
+      "Hash-bound waiver (>=12 hex chars of content/tree hash)",
+      (value: string, prev: string[]) => [...prev, value],
+      [] as string[],
+    )
+    .action((target: string | undefined, options: SkillAuditOptions) => {
+      runSkillAudit(target, options);
+    });
+}
+
+export type SkillAuditOptions = {
+  dir?: string;
+  global?: boolean;
+  strict?: boolean;
+  json?: boolean;
+  config?: string;
+  acknowledgeFinding?: string[];
+};
+
+export function runSkillAudit(target: string | undefined, options: SkillAuditOptions = {}): void {
+  const json = options.json === true;
+  const strict = options.strict === true;
+  const isGlobal = options.global === true;
+
+  if (target && isGlobal) {
+    const msg = "Cannot combine a positional [target] directory with --global.";
+    if (json) emitJsonError("usage", [msg]);
+    else printValidationErrors([msg]);
+    process.exit(ExitCode.USAGE);
+  }
+
+  const cwd = path.resolve(options.dir ?? process.cwd());
+  try {
+    const loaded = loadSecurityPolicy(cwd, process.env, options.config);
+    const cliWaivers: SecurityWaiver[] = [];
+    for (const hash of options.acknowledgeFinding ?? []) {
+      if (!/^(?:sha256:)?[0-9a-f]{12,64}$/i.test(hash)) {
+        const msg = `Invalid --acknowledge-finding hash '${hash}'. Expected 12-64 hex chars.`;
+        if (json) emitJsonError("usage", [msg]);
+        else printValidationErrors([msg]);
+        process.exit(ExitCode.USAGE);
+      }
+      cliWaivers.push({ hash, reason: "CLI --acknowledge-finding" });
+    }
+    const policy = {
+      ...loaded.policy,
+      waivers: [...(loaded.policy.waivers ?? []), ...cliWaivers],
+    };
+
+    let report: SecurityScanReport;
+    if (isGlobal) {
+      report = auditGlobalSkills({ policy });
+    } else if (target) {
+      const resolvedTarget = path.resolve(cwd, target);
+      if (!fs.existsSync(resolvedTarget)) {
+        const msg = `Audit target '${target}' does not exist.`;
+        if (json) {
+          emitJson({ ok: false, error: msg });
+        } else {
+          printInfo(pc.red(msg));
+        }
+        process.exit(ExitCode.VALIDATION);
+      }
+      report = auditSkillDirectory(resolvedTarget, { policy });
+    } else {
+      report = auditWorkspaceSkills(cwd, { policy });
+    }
+
+    const ok = report.verdict === "pass" || (!strict && report.verdict === "warn");
+
+    if (json) {
+      emitJson({
+        ...report,
+        ok,
+        strict,
+        ...(loaded.warnings.length > 0 ? { warnings: loaded.warnings } : {}),
+      });
+    } else {
+      for (const warning of loaded.warnings) {
+        printInfo(pc.yellow(`⚠ ${warning}`));
+      }
+      const badge =
+        report.verdict === "block"
+          ? pc.red("BLOCK")
+          : report.verdict === "warn"
+            ? pc.yellow("WARN")
+            : pc.green("PASS");
+      printInfo(`${pc.bold("Skill Security Audit")} [${badge}] — ${report.targetPath}`);
+      if (report.treeHash) {
+        printInfo(`  Tree Hash: ${pc.dim(report.treeHash.treeHash)}`);
+      }
+      printInfo(
+        `  Files: ${report.summary.filesScanned} · Blocked: ${report.summary.blocked} · Warnings: ${report.summary.warnings} · Waived: ${report.summary.waived}`,
+      );
+      for (const f of report.findings) {
+        const tag =
+          f.severity === "block"
+            ? pc.red("[BLOCK]")
+            : f.severity === "warn"
+              ? pc.yellow("[WARN]")
+              : pc.cyan("[INFO]");
+        const loc = f.line ? `:${f.line}` : "";
+        printInfo(`  ${tag} ${f.ruleId} (${f.path}${loc}): ${f.rationale}`);
+        printInfo(
+          `         ${pc.dim(`excerpt: "${f.excerpt}" | hash: ${f.contentHash.slice(0, 19)}`)}`,
+        );
+      }
+    }
+
+    process.exit(ok ? ExitCode.OK : ExitCode.VALIDATION);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (json) emitJsonError("internal", [message]);
+    else printError(message);
+    process.exit(ExitCode.INTERNAL);
+  }
 }

@@ -15,13 +15,12 @@ internal/
     logging/
     persistence/<feature>/   # repository adapters
   presentation/http/
-    handler/                 # health, hello (non-domain endpoints)
-    api/v1/<feature>/        # feature HTTP handlers
+    handler/                 # health (non-domain endpoints)
+    api/v1/<feature>/        # feature HTTP handlers (when added)
     middleware/
     respond/
     router.go
     server.go
-pkg/                         # public libs only if needed
 ```
 
 ## Where does X go?
@@ -34,4 +33,4 @@ pkg/                         # public libs only if needed
 | DB / external API client | `infrastructure/…` adapter |
 | Wire constructors | `internal/bootstrap` (`<feature>.go` + `app.go`) |
 | Process entry / signals | `cmd/api/main.go` |
-| Shared pure helper | small package under `internal/` (not `pkg/` unless public) |
+| Shared pure helper | small package under `internal/` |

@@ -12,7 +12,7 @@ import {
 } from "@zealakit/core/internal";
 import pc from "picocolors";
 
-import { userConfigDir } from "./config.js";
+import { loadSecurityPolicy, userConfigDir } from "./config.js";
 
 export type ExternalLoad = { recipes: RecipeConfig[]; errors: string[] };
 
@@ -72,16 +72,26 @@ export function describeExternalNetworkSpecs(specs: InspectedExternalSpec[]): st
 export async function loadExternalSpecs(
   specs: string[],
   cwd: string,
-  options: { allowNetwork?: boolean; reservedIds?: ReadonlySet<string> } = {},
+  options: {
+    allowNetwork?: boolean;
+    allowUnsafeRecipe?: boolean;
+    reservedIds?: ReadonlySet<string>;
+    explicitConfig?: string;
+  } = {},
 ): Promise<ExternalLoad> {
   const recipes: RecipeConfig[] = [];
   const errors: string[] = [];
   const seenIds = new Set<string>(options.reservedIds);
+  const secPolicy = loadSecurityPolicy(cwd, options.explicitConfig).policy;
   for (const spec of specs) {
     const resolved = await resolveExternalRecipe(spec, {
       cwd,
       cacheDir: externalCacheDir(),
+      securityPolicy: secPolicy,
       ...(options.allowNetwork !== undefined ? { allowNetwork: options.allowNetwork } : {}),
+      ...(options.allowUnsafeRecipe !== undefined
+        ? { allowUnsafeRecipe: options.allowUnsafeRecipe }
+        : {}),
     });
     if (!resolved.ok) {
       errors.push(...resolved.errors.map((message) => `${spec}: ${message}`));
@@ -100,7 +110,7 @@ export async function loadExternalSpecs(
  */
 export async function loadProjectExternals(
   projectDir: string,
-  options: { allowNetwork?: boolean } = {},
+  options: { allowNetwork?: boolean; allowUnsafeRecipe?: boolean } = {},
 ): Promise<ExternalLoad> {
   const loaded = readProjectManifest(projectDir);
   if (!loaded?.ok || !loaded.manifest.externalRecipes) return { recipes: [], errors: [] };

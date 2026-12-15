@@ -1,0 +1,1 @@
+- **Hono Auth:** [.agents/skills/hono-auth/SKILL.md](.agents/skills/hono-auth/SKILL.md) — `scrypt` password hashing, HS256 JWT `TokenService`, `currentUser(c)`, and `/api/v1/auth/{register,login,me}`

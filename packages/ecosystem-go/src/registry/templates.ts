@@ -8,7 +8,7 @@ export const templateList: TemplateConfig[] = [
     scope: "server",
     ecosystem: "go",
     description:
-      "Minimal Go HTTP API using only the Standard Library (net/http, slog, graceful shutdown) with DDD-inspired layers",
+      "Minimal Go HTTP API using only the Standard Library (net/http, slog, graceful shutdown) with grow-on-demand layering",
     path: "go/stdlib-api",
     devCommand: "make run",
   },

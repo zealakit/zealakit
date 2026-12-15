@@ -7,16 +7,18 @@ Options:
                                 contains nothing else)
   --ecosystem <ecosystem>       Filter by ecosystem: node, go, python, rust
   --scope <scope>               Filter by template scope: client, server,
-                                hybrid, infrastructure
-  --ui-framework <uiFramework>  Filter by UI framework: react, vue, svelte
+                                hybrid, infrastructure, mobile
+  --ui-framework <uiFramework>  Filter by UI framework: react, vue, svelte,
+                                react-native, lynx
   --template <templateId>       Filter by template id: vite-react, vite-vue,
                                 vite-svelte, astro-react-client,
                                 astro-react-hybrid, next, nuxt, nest, hono,
-                                fastapi-api, python-worker, py-analytics,
-                                py-ai-rag, py-ai-agent, py-ml-inference,
-                                stdlib-api, gin-api, stdlib-worker,
-                                rust-file-io, rust-cli-worker, rust-service,
-                                rust-wasm-core, rust-desktop
+                                react-native, lynx, fastapi-api, python-worker,
+                                py-analytics, py-ai-rag, py-ai-agent,
+                                py-ml-inference, stdlib-api, gin-api,
+                                stdlib-worker, rust-file-io, rust-cli-worker,
+                                rust-axum-api, rust-actix-api, rust-wasm-core,
+                                rust-tauri-desktop
   --recipe <recipeId>           Filter by recipe id: oxc, biome, eslint,
                                 zustand, pinia, nanostores,
                                 client-shared-pieces, lodash, hookform-zod,
@@ -24,21 +26,30 @@ Options:
                                 antd, mui, shadcn-ui, nuxt-ui, shadcn-vue,
                                 tailwindcss, unocss, sass, storybook, vitest,
                                 docker, docs, tauri-shell, better-auth,
-                                nest-auth, github-actions, type-orm, mikro-orm,
-                                drizzle-orm, prisma, zealakit-headless-kit,
-                                zealakit-ui-engine, zealakit-overlay,
-                                zealakit-notice, zealakit-omniselect,
-                                zealakit-disclosure, zealakit-toggle,
-                                zealakit-progress, zealakit-treeview,
-                                zealakit-pattern-input, zealakit-chrono,
-                                zealakit-datagrid, zealakit-css-doctor,
-                                zealakit-media, zealakit-pdf, zealakit-quill,
-                                sqlalchemy, alembic, postgres-python,
-                                docker-python, docs-python,
-                                github-actions-python, postgres, mysql, mongodb,
-                                docker-go, docs-go, github-actions-go, goose,
-                                sqlc, redis, docker-rust
+                                hono-auth, nest-auth, eventbus-node,
+                                eventbus-redis-node, grpc-node, realtime-node,
+                                graphql-node, github-actions, type-orm,
+                                mikro-orm, drizzle-orm, prisma,
+                                zealakit-headless-kit, zealakit-ui-engine,
+                                zealakit-overlay, zealakit-notice,
+                                zealakit-omniselect, zealakit-disclosure,
+                                zealakit-toggle, zealakit-progress,
+                                zealakit-treeview, zealakit-pattern-input,
+                                zealakit-chrono, zealakit-datagrid,
+                                zealakit-css-doctor, zealakit-media,
+                                zealakit-pdf, zealakit-quill, sqlalchemy,
+                                alembic, postgres-python, eventbus-python,
+                                eventbus-redis-python, grpc-python,
+                                realtime-python, graphql-python, docker-python,
+                                docs-python, github-actions-python, postgres,
+                                mysql, mongodb, docker-go, docs-go,
+                                github-actions-go, goose, sqlc, redis,
+                                eventbus-go, eventbus-redis-go, grpc-go,
+                                realtime-go, go-auth, sqlx, sea-orm, rust-auth,
+                                eventbus-rust, eventbus-redis-rust, grpc-rust,
+                                realtime-rust, graphql-rust, docker-rust
   --category <category>         Filter by recipe category: linter, state, ui,
-                                css, form, fetcher, orm, infrastructure, utils,
-                                testing, documentation, auth, ci, zealakit
+                                css, form, fetcher, orm, protocol,
+                                infrastructure, utils, testing, documentation,
+                                auth, ci, zealakit
   -h, --help                    display help for command

@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"net/http"
+	"regexp"
 )
 
 type contextKey string
@@ -14,11 +15,13 @@ const requestIDKey contextKey = "request_id"
 // RequestIDHeader is the response/request header used for correlation.
 const RequestIDHeader = "X-Request-ID"
 
-// RequestID ensures every request has a correlation id.
+var safeRequestIDPattern = regexp.MustCompile(`^[a-zA-Z0-9._-]{1,128}$`)
+
+// RequestID ensures every request has a sanitized correlation id.
 func RequestID(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id := r.Header.Get(RequestIDHeader)
-		if id == "" {
+		if !safeRequestIDPattern.MatchString(id) {
 			id = newRequestID()
 		}
 		w.Header().Set(RequestIDHeader, id)

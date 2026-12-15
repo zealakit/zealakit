@@ -71,4 +71,4 @@ src/
 
 ## Empty directories
 
-Keep `.gitkeep` in unused subfolders of a skeleton feature so the layout stays discoverable.
+Do not pre-create empty `.gitkeep` folders (`domain/`, `application/`, `infrastructure/`, `presentation/http/api/v1/`, `bootstrap/modules/`). Create layer folders on demand when adding your first feature or installing an ORM/protocol recipe.

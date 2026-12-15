@@ -9,6 +9,6 @@ export default defineRecipe({
   exclusive: false,
   default: false,
   packages: {
-    "@zealakit/ui-engine": "1.0.0-beta.2",
+    "@zealakit/ui-engine": "1.0.0-beta.4",
   },
 });

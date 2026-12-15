@@ -38,7 +38,20 @@ const PNPM_ALLOW_BUILDS = [
   "sharp: true",
 ];
 
+function hasAncestorPnpmWorkspace(dir: string): boolean {
+  let current = path.dirname(path.resolve(dir));
+  while (true) {
+    if (fs.existsSync(path.join(current, "pnpm-workspace.yaml"))) {
+      return true;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) return false;
+    current = parent;
+  }
+}
+
 function ensurePnpmWorkspaceConfig(targetDir: string, config: ScaffoldConfig): void {
+  if (hasAncestorPnpmWorkspace(targetDir)) return;
   const file = path.join(targetDir, "pnpm-workspace.yaml");
   try {
     fs.lstatSync(file);
@@ -52,7 +65,7 @@ function ensurePnpmWorkspaceConfig(targetDir: string, config: ScaffoldConfig): v
     const uiEngineVersion =
       (uiEngineManifest && "packages" in uiEngineManifest
         ? uiEngineManifest.packages?.["@zealakit/ui-engine"]
-        : undefined) ?? "1.0.0-beta.2";
+        : undefined) ?? "1.0.0-beta.3";
     lines.push(
       "",
       "peerDependencyRules:",
@@ -94,6 +107,8 @@ export const nodeManifestAdapter: ManifestAdapter = {
       const versionResult = await runProcess(pm, ["--version"], {
         cwd: targetDir,
         timeoutMs: 15_000,
+        trustTier: options.trustTier,
+        allowExtraEnv: options.allowExtraEnv,
       });
       const versionText = versionResult.stdout.trim();
       const match =
@@ -124,10 +139,16 @@ export const nodeManifestAdapter: ManifestAdapter = {
     if (!options.install) {
       return { install: "skipped" };
     }
-    const result = await runProcess(pm, ["install"], {
+    const useIgnoreScripts =
+      options.ignoreScripts ??
+      (options.trustTier === "untrusted" && !options.allowUnsafePostGenerate);
+    const installArgs = useIgnoreScripts ? ["install", "--ignore-scripts"] : ["install"];
+    const result = await runProcess(pm, installArgs, {
       cwd: targetDir,
       timeoutMs: 300_000,
       stdio: "inherit-stderr",
+      trustTier: options.trustTier,
+      allowExtraEnv: options.allowExtraEnv,
     });
     if (pm === "pnpm") {
       fs.rmSync(path.join(targetDir, "package-lock.json"), { force: true });

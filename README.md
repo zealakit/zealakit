@@ -4,116 +4,121 @@
   <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit cover" />
 </p>
 
-**Lean multi-language project scaffolding and architecture guardrails for AI agents and developers.**
+[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
-Pick a template, add only what you need, and get a standalone repository with dependencies, scripts, and clear agent guardrails — no background daemons, no extra workspace manifests, and zero conflict with your existing AI tools.
+Lean multi-language project scaffolding and architecture guardrails for AI agents and developers — supporting Node.js, Go, Python, and Rust with zero background daemons.
 
-[English](https://github.com/zealakit/zealakit/blob/main/README.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/README_VI.md) · [中文](https://github.com/zealakit/zealakit/blob/main/README_CN.md)
+Status: **`v1.0.0-beta.9`** · Node.js 22.12+ · Multi-ecosystem (Node, Go, Python, Rust)
 
----
+> **Note** Pick a template, add only what you need, and get a standalone repository with dependencies, scripts, and clear agent guardrails — no extra workspace manifests and zero conflict with your existing AI tools.
 
-## Install
+> **Important** Zealakit is an assistive scaffolding and guardrail tool — AI-driven output still depends heavily on the underlying AI model and thinking effort. Human review and verification remain essential before trusting or shipping generated code, architecture decisions, or dependencies, and teams should evaluate whether Zealakit's opinionated folder structure and conventions fit their existing codebase and engineering standards before adopting it.
+
+## Highlights
+
+- **Multi-ecosystem scaffolding**: Create single repos or `--stack` (`monorepo` / `polyrepo`) across Node.js, Go, Python, and Rust, and merge recipes later with `zealakit add`.
+- **Agent workflow guardrails**: Built-in `grill-me` discovery, `system-design` blueprint approval, per-workspace `.agents/skills/*`, and `zealakit check` / `doctor` audits.
+- **CLI & MCP ready**: Interactive or `--json` / `--dry-run` automation via the `zealakit` CLI or `zealakit mcp --root .`.
+
+## Quick Install
 
 ```bash
 npm install --global zealakit@beta
-```
-
-Or run on demand without installing globally:
-
-```bash
+# or run on demand without installing globally
 npx zealakit@beta create
 ```
 
-Requires **Node.js 22.12+** (see [`docs/cli-reference.md`](https://github.com/zealakit/zealakit/blob/main/docs/cli-reference.md) for Go, Python, and Rust toolchains).
+## Usage Examples
 
----
+### With an AI Agent (Recommended)
 
-## Quick start
+Attach the Zealakit skill (`zealakit skill install`) in Cursor, Claude Code, Codex, Zed, or Antigravity, or connect the workspace-confined MCP server (`zealakit mcp --root .`). Then give your agent a high-level product goal so it runs `grill-me` discovery, proposes a `system-design` blueprint for your approval, scaffolds the repository, and verifies structure statically:
 
-### With your AI coding assistant
-
-1. Install globally (`npm install --global zealakit@beta`) or connect MCP (`zealakit mcp --root .`).
-2. Describe what you want in plain language:
-
-> _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_
-
-See [`docs/prompt-templates/en.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/en.md) for copy-pasteable prompts across SPAs, full-stack apps, monorepos, desktop (Tauri v2), backend APIs, Python AI/data, and Rust CLIs.
-
-### With the CLI
-
-```bash
-zealakit create                              # interactive setup
-zealakit create my-app -t vite-react -w oxc,zealakit-headless-kit,tailwindcss -y
-zealakit add zustand vitest --dry-run        # preview recipes before applying
-zealakit check                               # verify layout, skills, i18n, and env rules
+```text
+Use zealakit to build a team issue tracker with user authentication,
+project boards, and PostgreSQL persistence. Ask clarifying questions
+first if anything is underspecified, present the system design table
+for approval before scaffolding, and run static checks when done.
 ```
 
-After scaffolding, start your app yourself inside `<project-name>/`:
+See [Prompt Templates](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) for more copy-pasteable prompts across web apps, full-stack monorepos, mobile, desktop, backend APIs, Python AI/data, and Rust services.
+
+### Manual CLI Workflow
+
+Run deterministic, non-interactive commands directly with `-t` / `--template`, `-w` / `--with`, and `-y` / `--yes`:
 
 ```bash
-cd my-app
-pnpm install && pnpm dev
+# 1. Scaffold a Go Gin API with PostgreSQL (pgx), Auth, and Docker
+zealakit create billing-api -t gin-api -w postgres,go-auth,docker-go -y
+
+# 2. Preview and merge GitHub Actions CI later without overwriting custom code
+cd billing-api
+zealakit add github-actions-go --dry-run
+zealakit add github-actions-go -y
+
+# 3. Audit structure, agent skills, env hygiene, and local toolchains offline
+zealakit check
+zealakit doctor
 ```
 
----
+The same workflow applies across Node, Python, and Rust templates (for example, `zealakit create web-app -t vite-react -w oxc,tailwindcss -y` or adding `--docker` to `zealakit create`).
 
-## Core workflow
+## Guides, Templates & Specs
 
-1. **Clarify (`grill-me`):** When a prompt is underspecified, the agent asks 3–4 short multiple-choice questions (including UI kit selection, defaulting to **Zealakit Headless `@zealakit/*`**) instead of guessing silently.
-2. **Blueprint approval (`system-design`):** Before creating files, the agent presents a compact **System Design & Tech Stack** summary table and waits for your one-step approval.
-3. **Scaffold cleanly:** Projects are created in their own dedicated `<project-name>/` directory (with `pnpm`, active `.env` defaults, key-only `.env.example`, wired i18n/layouts, and per-workspace `.agents/skills/*`). Unrelated projects in the same chat stay isolated.
-4. **Verify statically:** Before finishing, the agent runs `zealakit check`, audits `.agents/skills/*`, and runs `oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, and `build` — leaving starting and testing the live app to you.
-
----
-
-## Commands
-
-Core CLI entrypoints (full flags, stacks, Lighthouse `skill`/`tools` commands, and examples live in [`docs/cli-reference.md`](https://github.com/zealakit/zealakit/blob/main/docs/cli-reference.md) and [`docs/templates-and-recipes.md`](https://github.com/zealakit/zealakit/blob/main/docs/templates-and-recipes.md)):
-
-- `zealakit create [name]` — scaffold single repos or `--stack` (`monorepo` / `polyrepo`), with `--dry-run` and `--json`
-- `zealakit add <recipes...>` — safely merge new recipes into an existing project
-- `zealakit check` / `doctor` / `outdated` — audit structure, skills, `.env`, dependencies, and toolchains
-- `zealakit skill` / `tools` / `info` — manage bundled/progressive skills, Lighthouse external tools, and registry metadata
-
----
-
-## Configuration
-
-Every generated project records `kitVersion`, `template`, `recipes`, and `createdAt` in `zealakit.json` (with `$schema` pointing to `./node_modules/zealakit/schema/zealakit.schema.json` when installed locally, or the `kitVersion`-pinned URL). Global/local CLI defaults (`pm`, `git`, `install`) load from `~/.config/zealakit/config.json`, `./zealakit.config.json`, or `--config <file>` — see [`docs/cli-reference.md`](https://github.com/zealakit/zealakit/blob/main/docs/cli-reference.md) and [`docs/mcp.md`](https://github.com/zealakit/zealakit/blob/main/docs/mcp.md) / [`docs/programmatic-api.md`](https://github.com/zealakit/zealakit/blob/main/docs/programmatic-api.md).
-
----
-
-## Exit codes
-
-`0` = success / cancelled prompt · `1` = internal error · `2` = invalid usage · `3` = validation or `zealakit check` failure. See [`docs/stability.md`](https://github.com/zealakit/zealakit/blob/main/docs/stability.md) and [`docs/external-recipes.md`](https://github.com/zealakit/zealakit/blob/main/docs/external-recipes.md).
-
----
-
-## Limitations & sizing guidance
-
-- **Not a one-shot autonomous app builder:** Zealakit provides clean structure, starter wiring, and guardrails, but output quality depends heavily on the business context you supply—and AI agent responses can vary or drift depending on the model and thinking/reasoning effort used.
-- **Describe your real domain and scale:** Share your actual business workflows along with current and anticipated future scale (prototype/internal tool vs. high-concurrency multi-user system). Clear context prevents both **over-engineering** (paying extra complexity and infra cost you do not need) and **under-sizing** (shipping a shortcut that cannot scale cleanly later).
-
----
+- [Prompt Templates](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) — Copy-pasteable prompts across SPAs, full-stack apps, monorepos, desktop, backend APIs, Python AI/data, and Rust CLIs.
+- [User Guides](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) — CLI reference, templates & recipes, MCP server, programmatic API, and stability guarantees.
+- [Specifications](https://github.com/zealakit/zealakit/blob/main/docs/specs/README.md) — BRD and technical specifications.
 
 ## FAQs
 
-**Does Zealakit install dependencies or auto-start the app?**  
-In interactive mode it asks before installing; with `-y` or `--json` it skips install unless `--install` is passed. Agents run static/structure/build checks and hand off the exact run command (`pnpm dev`, etc.) so you start the app yourself.
+<details>
+<summary><strong>Does Zealakit create vendor lock-in?</strong></summary>
 
-**Does Zealakit lock me into its runtime or overwrite my editor rules?**  
-No. Generated projects have zero runtime dependency on Zealakit, and Zealakit never hijacks `.claude/`, `.cursor/rules/`, or other agent harness configs.
+No. Generated repositories are standalone projects built on standard ecosystem tooling (`pnpm`, `go`, `uv`, `cargo`) with zero runtime dependency on Zealakit. You can delete `zealakit.json` at any time without breaking builds, tests, or deployments.
 
-**Can I pick multiple linters, state libraries, or UI kits?**  
-Exclusive categories allow one choice (`oxc`, `biome`, `eslint`; UI kits; state libraries). Non-exclusive recipes (`vitest`, `tanstack-query`, `storybook`, `docker`, `tauri-shell`, `lodash`, `zealakit-*`) combine freely.
+</details>
 
-**Does Zealakit support monorepos and multi-language stacks?**  
-Yes — use `--stack web=next,api=hono` (`monorepo` default using `pnpm` workspaces, with opt-in `--turbo`, or `--mode polyrepo` for Node/Go/Python/Rust sibling repos).
+<details>
+<summary><strong>How does Zealakit integrate with AI coding agents?</strong></summary>
+
+Each scaffold includes workspace-scoped `.agents/skills/` (symlinked to `.cursor/`), `AGENTS.md`, and `CLAUDE.md` without overwriting your global IDE or harness settings. For tool-driven workflows, run `zealakit mcp --root .` to expose a root-confined MCP server over stdio.
+
+</details>
+
+<details>
+<summary><strong>Can I rely on AI-generated output without manual review, and does Zealakit fit every team?</strong></summary>
+
+No. Zealakit is an assistive scaffolding and guardrail tool whose results vary with the underlying AI model and thinking effort. Human review and verification remain essential before shipping generated code, architecture decisions, or dependencies. Teams should also evaluate whether Zealakit's opinionated folder structure and conventions align with their existing codebase and engineering standards before adopting it.
+
+</details>
+
+<details>
+<summary><strong>Can I add recipes after scaffolding a project?</strong></summary>
+
+Yes. Run `zealakit add <recipe> --dry-run` to preview planned file and manifest changes, then apply them with `zealakit add <recipe>`. Existing user-edited files are preserved rather than silently overwritten.
+
+</details>
+
+<details>
+<summary><strong>Does Zealakit force microservices or heavy architecture on small projects?</strong></summary>
+
+No. Zealakit defaults to lean single apps or modular monoliths for small-to-medium systems. Multi-service `--stack` topologies and distributed protocol recipes (gRPC, event buses, GraphQL, WebSocket/SSE) are strictly opt-in.
+
+</details>
+
+<details>
+<summary><strong>Do <code>zealakit check</code> and <code>zealakit doctor</code> require background daemons or internet access?</strong></summary>
+
+No. Both `zealakit check` and `zealakit doctor` run locally and offline with zero background daemons, inspecting project layout, agent skills, environment hygiene, and installed toolchains on demand.
+
+</details>
+
+---
+
+### 👉 [Read full documentation](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md)
 
 ---
 
 ## License
 
-[MIT](https://github.com/zealakit/zealakit/blob/main/LICENSE)
-
-Source: [github.com/zealakit/zealakit](https://github.com/zealakit/zealakit) · [Issues](https://github.com/zealakit/zealakit/issues)
+MIT. See [LICENSE](https://github.com/zealakit/zealakit/blob/main/LICENSE).

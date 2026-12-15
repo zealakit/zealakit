@@ -1,0 +1,9 @@
+---
+description: Lynx dual-thread, primitive tags, and Rspeedy rules
+alwaysApply: true
+---
+
+Follow `.agents/skills/lynx/SKILL.md`:
+- Use `<view>`, `<text>`, `<scroll-view>` primitives (never HTML `<div>`/`<span>` or `window`/`document`/`localStorage`).
+- Separate `'main thread'` UI handlers from `'background only'` API/data logic (`src/lib/apis/`).
+- Use Lynx-compatible CSS in `src/styles/` and `import.meta.env.PUBLIC_*` in `src/configs/env.ts`.

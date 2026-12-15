@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 
@@ -19,7 +20,7 @@ func Recovery(logger *slog.Logger) func(http.Handler) http.Handler {
 						"path", r.URL.Path,
 						"request_id", RequestIDFromContext(r.Context()),
 					)
-					respond.ErrorJSON(w, http.StatusInternalServerError, "internal server error")
+					respond.WriteError(w, r, errors.New("internal server error"))
 				}
 			}()
 			next.ServeHTTP(w, r)

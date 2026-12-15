@@ -1,9 +1,14 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
+import { runProcessSync } from "../process/run-process.js";
+import {
+  isExternalSourceAllowed,
+  scanExternalRecipeDirectory,
+  type SecurityPolicy,
+} from "../security/index.js";
 import type { RecipeConfig } from "../types.js";
-import { loadRecipeDirectory } from "./data.js";
+import { loadRecipeDirectory, RECIPE_DATA_FILE } from "./data.js";
 
 export type ExternalSource =
   | { kind: "path"; dir: string }
@@ -112,6 +117,10 @@ export type FetchLike = (
 
 export type ResolveExternalOptions = {
   cwd: string;
+  /** Allow unsafe external recipe entries/transforms/scripts (CLI `--allow-unsafe-recipe` only). */
+  allowUnsafeRecipe?: boolean;
+  /** Security policy for source allowlisting and hash-bound waivers. */
+  securityPolicy?: SecurityPolicy;
   /** Where downloaded GitHub tarballs are cached (under the zealakit config dir). */
   cacheDir: string;
   fetch?: FetchLike;
@@ -141,8 +150,9 @@ const DEFAULT_MAX_ENTRIES = 2000;
  * `names` comes from `tar -tzf`, `verbose` from `tar -tvzf` (first column = entry type).
  */
 export function unsafeArchiveEntries(names: string, verbose: string): string[] {
+  const lineSplit = process.platform === "win32" ? /\r?\n/ : "\n";
   const bad: string[] = [];
-  for (const name of names.split("\n").filter(Boolean)) {
+  for (const name of names.split(lineSplit).filter(Boolean)) {
     if (
       name.includes("\r") ||
       name.startsWith("/") ||
@@ -153,11 +163,14 @@ export function unsafeArchiveEntries(names: string, verbose: string): string[] {
       bad.push(name);
     }
   }
-  for (const line of verbose.split("\n").filter(Boolean)) {
+  for (const line of verbose.split(lineSplit).filter(Boolean)) {
     const kind = line[0];
-    if (kind === "l" || kind === "h") bad.push(`${line.trim()} (link)`);
-    else if (kind === "p" || kind === "b" || kind === "c" || kind === "s") {
+    if (kind === "l" || kind === "h") {
+      bad.push(`${line.trim()} (link)`);
+    } else if (kind === "p" || kind === "b" || kind === "c" || kind === "s") {
       bad.push(`${line.trim()} (special)`);
+    } else if (kind !== "-" && kind !== "d") {
+      bad.push(`${line.trim()} (unsupported entry type '${kind ?? ""}')`);
     }
   }
   return bad;
@@ -181,12 +194,8 @@ export function checkArchiveBudget(
     const match =
       line.match(/^\S+\s+\S+\/\S+\s+(\d+)\s+/) ?? line.match(/^\S+\s+\d+\s+\S+\s+\S+\s+(\d+)\s+/);
     if (!match) {
-      // Links (`l`/`h`) or special entries may format differently and are rejected by unsafeArchiveEntries.
-      // Fail closed for unparseable regular/directory lines rather than counting 0 bytes.
-      if (line[0] === "-" || line[0] === "d") {
-        return `Could not verify archive entry size in listing: ${line.trim()}`;
-      }
-      continue;
+      // Fail closed for any unparseable listing line so every entry is accounted for.
+      return `Could not verify archive entry size in listing: ${line.trim()}`;
     }
     totalBytes += Number(match[1]);
     if (totalBytes > maxExtractedBytes) {
@@ -283,6 +292,7 @@ async function downloadAndExtract(
   owner: string,
   repo: string,
   sha: string,
+  subPath: string,
   destination: string,
   fetchImpl: FetchLike,
   limits: {
@@ -291,6 +301,7 @@ async function downloadAndExtract(
     maxExtractedBytes: number;
     maxEntries: number;
   },
+  securityPolicy?: SecurityPolicy,
 ): Promise<string[]> {
   let response: Awaited<ReturnType<FetchLike>>;
   try {
@@ -315,17 +326,25 @@ async function downloadAndExtract(
     const archive = path.join(work, "recipe.tar.gz");
     fs.writeFileSync(archive, payload.buffer);
 
-    const tarOptions = { encoding: "utf-8" as const, maxBuffer: 64 * 1024 * 1024 };
-    let names: string;
-    let verbose: string;
-    try {
-      names = execFileSync("tar", ["-tzf", archive], tarOptions);
-      verbose = execFileSync("tar", ["-tvzf", archive], tarOptions);
-    } catch (error) {
+    const tarOptions = {
+      maxBufferBytes: 64 * 1024 * 1024,
+      timeoutMs: limits.timeoutMs,
+      trustTier: "untrusted" as const,
+    };
+    const namesRes = runProcessSync("tar", ["-tzf", archive], tarOptions);
+    if (namesRes.spawnError || namesRes.exitCode !== 0) {
       return [
-        `Could not inspect archive for ${owner}/${repo}@${sha}: ${error instanceof Error ? error.message : String(error)}`,
+        `Could not inspect archive for ${owner}/${repo}@${sha}: ${namesRes.spawnError?.message ?? (namesRes.stderr.trim() || `exit ${namesRes.exitCode}`)}`,
       ];
     }
+    const verboseRes = runProcessSync("tar", ["-tvzf", archive], tarOptions);
+    if (verboseRes.spawnError || verboseRes.exitCode !== 0) {
+      return [
+        `Could not inspect archive for ${owner}/${repo}@${sha}: ${verboseRes.spawnError?.message ?? (verboseRes.stderr.trim() || `exit ${verboseRes.exitCode}`)}`,
+      ];
+    }
+    const names = namesRes.stdout;
+    const verbose = verboseRes.stdout;
     const unsafe = unsafeArchiveEntries(names, verbose);
     if (unsafe.length > 0) {
       return [`Refusing archive with links or unsafe paths: ${unsafe.slice(0, 5).join(", ")}`];
@@ -342,8 +361,9 @@ async function downloadAndExtract(
 
     const extracted = path.join(work, "extracted");
     fs.mkdirSync(extracted);
-    try {
-      execFileSync("tar", [
+    const extractRes = runProcessSync(
+      "tar",
+      [
         "-xzf",
         archive,
         "-C",
@@ -351,16 +371,47 @@ async function downloadAndExtract(
         "--strip-components=1",
         "--no-same-owner",
         "--no-same-permissions",
-      ]);
-    } catch (error) {
+      ],
+      { timeoutMs: limits.timeoutMs, trustTier: "untrusted" },
+    );
+    if (extractRes.spawnError || extractRes.exitCode !== 0) {
       return [
-        `Could not extract archive for ${owner}/${repo}@${sha}: ${error instanceof Error ? error.message : String(error)}`,
+        `Could not extract archive for ${owner}/${repo}@${sha}: ${extractRes.spawnError?.message ?? (extractRes.stderr.trim() || `exit ${extractRes.exitCode}`)}`,
       ];
     }
 
     const treeError = measureExtractedTree(extracted, limits.maxEntries, limits.maxExtractedBytes);
     if (treeError) {
       return [treeError];
+    }
+
+    // Scan extracted recipe subpath BEFORE committing into persistent cache.
+    const recipeTarget = path.join(extracted, subPath);
+    const relSub = path.relative(extracted, recipeTarget);
+    if (relSub === ".." || relSub.startsWith(`..${path.sep}`) || path.isAbsolute(relSub)) {
+      return ["The recipe path escapes the repository."];
+    }
+    const recipeFile = path.join(recipeTarget, RECIPE_DATA_FILE);
+    if (!fs.existsSync(recipeTarget) || !fs.existsSync(recipeFile)) {
+      return [`The downloaded repository does not contain '${RECIPE_DATA_FILE}' at '${subPath || "."}'.`];
+    }
+    let recipeJson: Record<string, unknown> = {};
+    try {
+      const parsed: unknown = JSON.parse(fs.readFileSync(recipeFile, "utf-8"));
+      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+        recipeJson = parsed as Record<string, unknown>;
+      }
+    } catch {
+      // Invalid JSON is reported cleanly by loadRecipeDirectory.
+    }
+    const scan = scanExternalRecipeDirectory(recipeTarget, recipeJson, securityPolicy);
+    if (scan.verdict === "block") {
+      return scan.findings
+        .filter((f) => f.severity === "block")
+        .map(
+          (f) =>
+            `[${f.ruleId}] ${f.path}${f.line ? `:${f.line}` : ""}: ${f.rationale} (excerpt: "${f.excerpt}", hash: ${f.contentHash.slice(0, 19)})`,
+        );
     }
 
     if (!fs.existsSync(destination)) {
@@ -381,12 +432,22 @@ export async function resolveExternalRecipe(
   spec: string,
   options: ResolveExternalOptions,
 ): Promise<ResolveExternalResult> {
+  if (!isExternalSourceAllowed(spec, options.securityPolicy?.allowedSources)) {
+    return {
+      ok: false,
+      errors: [`External recipe source '${spec}' is not in the configured security allowlist.`],
+    };
+  }
   const parsed = parseExternalSpec(spec, options.cwd);
   if (!parsed.ok) return { ok: false, errors: [parsed.error] };
   const { source } = parsed;
 
   if (source.kind === "path") {
-    const loaded = loadRecipeDirectory(source.dir, { source: source.dir });
+    const loaded = loadRecipeDirectory(
+      source.dir,
+      { source: source.dir },
+      { allowUnsafeRecipe: options.allowUnsafeRecipe, securityPolicy: options.securityPolicy },
+    );
     return loaded.ok ? { ok: true, recipe: loaded.recipe } : { ok: false, errors: loaded.errors };
   }
 
@@ -457,12 +518,21 @@ export async function resolveExternalRecipe(
 
     cached = path.join(options.cacheDir, "github", source.owner, source.repo, sha);
     if (!fs.existsSync(cached)) {
-      const errors = await downloadAndExtract(source.owner, source.repo, sha, cached, fetchImpl, {
-        timeoutMs,
-        maxArchiveBytes,
-        maxExtractedBytes,
-        maxEntries,
-      });
+      const errors = await downloadAndExtract(
+        source.owner,
+        source.repo,
+        sha,
+        source.subPath,
+        cached,
+        fetchImpl,
+        {
+          timeoutMs,
+          maxArchiveBytes,
+          maxExtractedBytes,
+          maxEntries,
+        },
+        options.securityPolicy,
+      );
       if (errors.length > 0) return { ok: false, errors };
     }
   }
@@ -472,6 +542,10 @@ export async function resolveExternalRecipe(
   if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
     return { ok: false, errors: ["The recipe path escapes the repository."] };
   }
-  const loaded = loadRecipeDirectory(dir, { source: spec, ref: source.ref, sha });
+  const loaded = loadRecipeDirectory(
+    dir,
+    { source: spec, ref: source.ref, sha },
+    { allowUnsafeRecipe: options.allowUnsafeRecipe, securityPolicy: options.securityPolicy },
+  );
   return loaded.ok ? { ok: true, recipe: loaded.recipe } : { ok: false, errors: loaded.errors };
 }

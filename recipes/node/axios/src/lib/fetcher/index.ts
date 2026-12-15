@@ -1,6 +1,47 @@
 import axios from "axios";
 
-const API_BASE_URL = "https://api.example.com";
+export type TokenStorage = {
+  getItem: (key: string) => string | null | Promise<string | null>;
+  setItem: (key: string, value: string) => void | Promise<void>;
+  removeItem?: (key: string) => void | Promise<void>;
+};
+
+const memoryTokens = new Map<string, string>();
+
+const defaultTokenStorage: TokenStorage = {
+  getItem: (key) => {
+    if (typeof globalThis.localStorage !== "undefined") {
+      return globalThis.localStorage.getItem(key);
+    }
+    return memoryTokens.get(key) ?? null;
+  },
+  setItem: (key, value) => {
+    if (typeof globalThis.localStorage !== "undefined") {
+      globalThis.localStorage.setItem(key, value);
+      return;
+    }
+    memoryTokens.set(key, value);
+  },
+  removeItem: (key) => {
+    if (typeof globalThis.localStorage !== "undefined") {
+      globalThis.localStorage.removeItem(key);
+      return;
+    }
+    memoryTokens.delete(key);
+  },
+};
+
+let apiBaseUrl = "https://api.example.com";
+let tokenStorage: TokenStorage = defaultTokenStorage;
+
+export function configureApiBaseUrl(url: string): void {
+  apiBaseUrl = url;
+  apiClient.defaults.baseURL = url;
+}
+
+export function configureTokenStorage(storage: TokenStorage): void {
+  tokenStorage = storage;
+}
 
 type QueuedRequest = {
   resolve: (token: string | null) => void;
@@ -9,13 +50,13 @@ type QueuedRequest = {
 
 type RetryableRequest = {
   _retry?: boolean;
-  headers: {
+  headers?: {
     Authorization?: string;
   };
 };
 
 const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: apiBaseUrl,
   headers: {
     "Content-Type": "application/json",
   },
@@ -36,9 +77,9 @@ const processQueue = (error: unknown, token: string | null = null) => {
 };
 
 apiClient.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("accessToken");
-    if (token) {
+  async (config) => {
+    const token = await tokenStorage.getItem("accessToken");
+    if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -60,7 +101,10 @@ apiClient.interceptors.response.use(
         failedQueue.push({ resolve, reject });
       })
         .then((token) => {
-          originalRequest.headers.Authorization = `Bearer ${token}`;
+          if (token) {
+            originalRequest.headers ??= {};
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+          }
           return apiClient(originalRequest);
         })
         .catch((err) => Promise.reject(err));
@@ -69,16 +113,17 @@ apiClient.interceptors.response.use(
     originalRequest._retry = true;
     isRefreshing = true;
 
-    const refreshToken = localStorage.getItem("refreshToken");
-
-    if (!refreshToken) {
-      isRefreshing = false;
-      // TODO: handle unauthorized (clear session, redirect to login, etc.)
-      return Promise.reject(error);
-    }
-
     try {
-      const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+      const refreshToken = await tokenStorage.getItem("refreshToken");
+
+      if (!refreshToken) {
+        processQueue(error, null);
+        // TODO: handle unauthorized (clear session, redirect to login, etc.)
+        return Promise.reject(error);
+      }
+
+      const base = apiClient.defaults.baseURL ?? apiBaseUrl;
+      const response = await axios.post(`${base}/auth/refresh`, {
         refreshToken,
       });
       const { accessToken, newRefreshToken } = response.data as {
@@ -86,13 +131,14 @@ apiClient.interceptors.response.use(
         newRefreshToken?: string;
       };
 
-      localStorage.setItem("accessToken", accessToken);
+      await tokenStorage.setItem("accessToken", accessToken);
       if (newRefreshToken) {
-        localStorage.setItem("refreshToken", newRefreshToken);
+        await tokenStorage.setItem("refreshToken", newRefreshToken);
       }
 
       processQueue(null, accessToken);
 
+      originalRequest.headers ??= {};
       originalRequest.headers.Authorization = `Bearer ${accessToken}`;
       return apiClient(originalRequest);
     } catch (refreshError) {

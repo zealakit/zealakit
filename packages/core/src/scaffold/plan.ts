@@ -1,12 +1,21 @@
 import { HYBRID_ORM_WARNING, hybridOrmSelections } from "../orm-warnings.js";
 import { PROJECT_MANIFEST_FILE } from "../project-manifest.js";
 import { getRecipe, getTemplate, withDefaultRecipes } from "../registry/index.js";
-import { formatRecipeResolveError, resolveRecipeDependencies } from "../resolve-recipes.js";
+import {
+  formatRecipeResolveError,
+  normalizeEcosystemRecipeAliases,
+  resolveRecipeDependencies,
+} from "../resolve-recipes.js";
 import type { ScaffoldConfig, ValidationResult } from "../types.js";
 import { validateRecipeIds, validateScaffoldConfig } from "../validation/index.js";
 import { directoryHasFiles, resolveScaffoldTargetDir } from "../validation/target-dir.js";
 import { listRecipeFiles, listTemplateFiles, type PlannedFileSource } from "./inventory.js";
-import { emptyPackagePlan, getManifestAdapterForConfig, type PackagePlan } from "./manifest.js";
+import {
+  emptyPackagePlan,
+  getManifestAdapterForConfig,
+  type PackagePlan,
+  resolveTemplateEcosystem,
+} from "./manifest.js";
 import { getRecipeTransforms } from "./transforms.js";
 
 export type FileAction = "create" | "replace" | "transform" | "append";
@@ -65,20 +74,29 @@ export type BuildPlanOptions = {
  * when two different recipes would write different bytes to the same path.
  */
 export function buildScaffoldPlan(
-  config: ScaffoldConfig,
+  rawConfig: ScaffoldConfig,
   cwd: string = process.cwd(),
   options: BuildPlanOptions = {},
 ): ScaffoldPlan {
   const checks: PlanCheck[] = [];
   const blockers: string[] = [];
   const warnings: string[] = [];
+  const template = getTemplate(rawConfig.templateId);
+  const config: ScaffoldConfig = template
+    ? {
+        ...rawConfig,
+        recipeIds: normalizeEcosystemRecipeAliases(
+          rawConfig.recipeIds,
+          resolveTemplateEcosystem(template.id),
+        ),
+      }
+    : rawConfig;
   const targetDir = resolveScaffoldTargetDir(config.projectName, cwd, {
     inPlace: options.inPlace,
   });
   const manifest = options.manifest ?? true;
   const destinationExists = directoryHasFiles(targetDir);
 
-  const template = getTemplate(config.templateId);
   const selectedRecipeIds = template
     ? withDefaultRecipes(template.scope, config.recipeIds, template.ecosystem)
     : config.recipeIds;
@@ -124,7 +142,14 @@ export function buildScaffoldPlan(
     };
   }
 
-  const requested = new Set(options.requestedRecipeIds ?? resolved.selectedIds);
+  const normalizedRequested =
+    options.requestedRecipeIds && template
+      ? normalizeEcosystemRecipeAliases(
+          options.requestedRecipeIds,
+          resolveTemplateEcosystem(template.id),
+        )
+      : options.requestedRecipeIds;
+  const requested = new Set(normalizedRequested ?? resolved.selectedIds);
   const selectedIds = resolved.recipeIds.filter((id) => requested.has(id));
   const autoInjected = resolved.recipeIds.filter((id) => !requested.has(id));
 

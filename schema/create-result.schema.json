@@ -53,7 +53,7 @@
           "properties": {
             "packageManager": {
               "type": ["string", "null"],
-              "enum": ["npm", "pnpm", "yarn", "bun", "go", "uv", null]
+              "enum": ["npm", "pnpm", "yarn", "bun", "go", "uv", "cargo", null]
             },
             "install": {
               "enum": ["skipped", "ok", "failed"]

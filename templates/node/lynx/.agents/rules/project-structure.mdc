@@ -1,0 +1,9 @@
+---
+description: Lynx project structure and naming rules
+alwaysApply: true
+---
+
+Follow `.agents/skills/project-structure/SKILL.md`:
+- Single feature root `src/app/features/<feature>/`; no `src/features/`, `src/api/`, `src/types/`, or `src/layouts/`.
+- Routes in `src/app/navigation/` via `CONSTANTS.ROUTES` (`as const`); `kebab-case` filenames; `type` over `interface`.
+- Keep `.env` active and `.env.example` key-only; never hardcode `localhost` URLs in `src/`.

@@ -7,6 +7,7 @@ import { after, describe, it } from "node:test";
 
 import {
   applyAddPlan,
+  checkProjectStructure,
   ECOSYSTEMS,
   planAddRecipes,
   scaffoldProject,
@@ -26,9 +27,9 @@ let counter = 0;
 
 async function generateRust(templateId: string): Promise<string> {
   const scope =
-    templateId === "rust-service"
+    templateId === "rust-axum-api" || templateId === "rust-actix-api"
       ? "server"
-      : templateId === "rust-desktop"
+      : templateId === "rust-tauri-desktop"
         ? "client"
         : "infrastructure";
   return scaffoldProject(
@@ -42,17 +43,24 @@ async function generateRust(templateId: string): Promise<string> {
 }
 
 describe("Rust ecosystem", () => {
-  it("registers rust in ECOSYSTEMS and exposes all 5 templates", () => {
+  it("registers rust in ECOSYSTEMS and exposes all 6 templates", () => {
     assert.ok(ECOSYSTEMS.includes("rust"));
     assert.deepEqual(
       templateList.map((t) => t.id),
-      ["rust-file-io", "rust-cli-worker", "rust-service", "rust-wasm-core", "rust-desktop"],
+      [
+        "rust-file-io",
+        "rust-cli-worker",
+        "rust-axum-api",
+        "rust-actix-api",
+        "rust-wasm-core",
+        "rust-tauri-desktop",
+      ],
     );
     assert.equal(isValidRustProjectName("rust-file-io"), true);
     assert.equal(isValidRustProjectName("123bad"), false);
   });
 
-  it("scaffolds all 5 lean Rust templates with native snake_case files and non-DDD structure skills", async () => {
+  it("scaffolds all 6 lean Rust templates with native snake_case files and non-DDD structure skills", async () => {
     const cases: Array<[string, string[], string]> = [
       [
         "rust-file-io",
@@ -65,14 +73,44 @@ describe("Rust ecosystem", () => {
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-service",
+        "rust-axum-api",
         [
           "Cargo.toml",
+          "src/lib.rs",
           "src/main.rs",
+          "src/config.rs",
           "src/error.rs",
-          "src/routes.rs",
-          "src/services.rs",
-          "src/repositories.rs",
+          "src/domain/mod.rs",
+          "src/application/health_service.rs",
+          "src/infrastructure/health_repository.rs",
+          "src/presentation/http/mod.rs",
+          "src/presentation/http/envelope.rs",
+          "src/presentation/http/error_handler.rs",
+          "src/presentation/http/validation.rs",
+          "src/presentation/http/auth.rs",
+          "src/presentation/http/request_logging.rs",
+          "tests/http_lifecycle.rs",
+        ],
+        ".agents/skills/structure/SKILL.md",
+      ],
+      [
+        "rust-actix-api",
+        [
+          "Cargo.toml",
+          "src/lib.rs",
+          "src/main.rs",
+          "src/config.rs",
+          "src/error.rs",
+          "src/domain/mod.rs",
+          "src/application/health_service.rs",
+          "src/infrastructure/health_repository.rs",
+          "src/presentation/http/mod.rs",
+          "src/presentation/http/envelope.rs",
+          "src/presentation/http/error_handler.rs",
+          "src/presentation/http/validation.rs",
+          "src/presentation/http/auth.rs",
+          "src/presentation/http/request_logging.rs",
+          "tests/http_lifecycle.rs",
         ],
         ".agents/skills/structure/SKILL.md",
       ],
@@ -82,7 +120,7 @@ describe("Rust ecosystem", () => {
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-desktop",
+        "rust-tauri-desktop",
         [
           "src-tauri/Cargo.toml",
           "src-tauri/tauri.conf.json",
@@ -125,6 +163,102 @@ describe("Rust ecosystem", () => {
         }),
         [],
       );
+    }
+  });
+
+  it("passes zealakit check and ships populated HTTP lifecycle primitives on both Axum and Actix Web", async () => {
+    for (const templateId of ["rust-axum-api", "rust-actix-api"] as const) {
+      const dir = await generateRust(templateId);
+      const report = checkProjectStructure(dir);
+      assert.equal(
+        report.summary.errors,
+        0,
+        `${templateId}: ${JSON.stringify(report.diagnostics)}`,
+      );
+      assert.equal(fs.existsSync(path.join(dir, "src/presentation/http/.gitkeep")), false);
+      const cargoToml = fs.readFileSync(path.join(dir, "Cargo.toml"), "utf-8");
+      if (templateId === "rust-axum-api") {
+        assert.match(cargoToml, /\baxum\b/);
+        assert.match(cargoToml, /\btower-http\b/);
+      } else {
+        assert.match(cargoToml, /\bactix-web\b/);
+        assert.match(cargoToml, /\bactix-rt\b/);
+      }
+      const envExample = fs.readFileSync(path.join(dir, ".env.example"), "utf-8");
+      assert.ok(envExample.includes("DATABASE_URL=\n"));
+      assert.equal(envExample.includes("dev-local-token"), false);
+    }
+  });
+
+  it("scaffolds sqlx and sea-orm on both rust-axum-api and rust-actix-api with DDD boundaries and passes zealakit check", async () => {
+    for (const templateId of ["rust-axum-api", "rust-actix-api"] as const) {
+      for (const recipeId of ["sqlx", "sea-orm"] as const) {
+        const dir = await scaffoldProject(
+          {
+            projectName: `db_${templateId}_${recipeId}`.replace(/-/g, "_"),
+            templateId,
+            recipeIds: [recipeId],
+          },
+          path.join(workRoot, `db-${templateId}-${recipeId}`),
+        );
+
+        const report = checkProjectStructure(dir);
+        assert.equal(
+          report.summary.errors,
+          0,
+          `${templateId}+${recipeId}: ${JSON.stringify(report.diagnostics)}`,
+        );
+        assert.ok(fs.existsSync(path.join(dir, "docker-compose.yml")));
+        assert.ok(fs.existsSync(path.join(dir, "migrations/0001_init.sql")));
+        assert.ok(fs.existsSync(path.join(dir, "src/infrastructure/database.rs")));
+
+        const compose = fs.readFileSync(path.join(dir, "docker-compose.yml"), "utf-8");
+        assert.match(compose, /postgres:17-alpine/);
+        assert.match(compose, /pg_isready/);
+
+        const cargoToml = fs.readFileSync(path.join(dir, "Cargo.toml"), "utf-8");
+        assert.match(cargoToml, new RegExp(`\\b${recipeId}\\b`));
+
+        const domainSrc = fs.readFileSync(path.join(dir, "src/domain/mod.rs"), "utf-8");
+        assert.equal(domainSrc.includes("sqlx"), false);
+        assert.equal(domainSrc.includes("sea_orm"), false);
+
+        const configSrc = fs.readFileSync(path.join(dir, "src/config.rs"), "utf-8");
+        assert.equal(configSrc.includes("data/app.db"), false);
+        assert.equal(configSrc.includes("localhost"), false);
+      }
+    }
+  });
+
+  it("scaffolds rust-auth on both rust-axum-api and rust-actix-api with DDD auth boundaries and passes zealakit check", async () => {
+    for (const templateId of ["rust-axum-api", "rust-actix-api"] as const) {
+      const dir = await scaffoldProject(
+        {
+          projectName: `auth_${templateId}`.replace(/-/g, "_"),
+          templateId,
+          recipeIds: ["rust-auth"],
+        },
+        path.join(workRoot, `auth-${templateId}`),
+      );
+
+      const report = checkProjectStructure(dir);
+      assert.equal(
+        report.summary.errors,
+        0,
+        `${templateId}+rust-auth: ${JSON.stringify(report.diagnostics)}`,
+      );
+      assert.ok(fs.existsSync(path.join(dir, "src/domain/auth.rs")));
+      assert.ok(fs.existsSync(path.join(dir, "src/application/auth_service.rs")));
+      assert.ok(fs.existsSync(path.join(dir, "src/infrastructure/auth_jwt.rs")));
+      assert.ok(fs.existsSync(path.join(dir, "src/presentation/http/auth_routes.rs")));
+
+      const domainAuth = fs.readFileSync(path.join(dir, "src/domain/auth.rs"), "utf-8");
+      assert.equal(domainAuth.includes("argon2"), false);
+      assert.equal(domainAuth.includes("jsonwebtoken"), false);
+
+      const envExample = fs.readFileSync(path.join(dir, ".env.example"), "utf-8");
+      assert.ok(envExample.includes("JWT_SECRET=\n"));
+      assert.equal(envExample.includes("dev-local-jwt-secret"), false);
     }
   });
 

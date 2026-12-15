@@ -4,7 +4,7 @@ export default defineRecipe({
   id: "axios",
   name: "Axios",
   category: "fetcher",
-  supportedScopes: ["client", "hybrid"],
+  supportedScopes: ["client", "hybrid", "mobile"],
   exclusive: true,
   packages: {
     axios: "^1.21.0",

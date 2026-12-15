@@ -88,7 +88,7 @@ function validateSymlinkSafety(targetDir: string, errors: string[]): void {
 
 function validateCommonLayout(targetDir: string, templateId: string, errors: string[]): void {
   const template = getTemplate(templateId);
-  for (const leaked of ["overlays", "shared", "scaffold", "pnpm-workspace.yaml"]) {
+  for (const leaked of ["overlays", "shared", "scaffold", "pnpm-workspace.yaml", ".git"]) {
     if (fs.existsSync(path.join(targetDir, leaked))) {
       errors.push(`Generated project must not contain '${leaked}'.`);
     }

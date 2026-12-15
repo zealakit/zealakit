@@ -8,9 +8,11 @@ import {
   detectPackageManager,
   ExitCode,
   getManifestAdapterForConfig,
+  normalizeEcosystemRecipeAliases,
   PACKAGE_MANAGERS,
   type PackageManager,
   planAddRecipes,
+  readProjectManifest,
   readStackManifest,
   stackMemberDir,
   validateRecipeIds,
@@ -19,6 +21,7 @@ import type { Command } from "commander";
 import pc from "picocolors";
 
 import { gitWorktreeState, parsePackageManagerOption, unwrapPrompt } from "./cli-helpers.js";
+import { loadSecurityPolicy } from "./config.js";
 import {
   describeExternalNetworkSpecs,
   describeExternals,
@@ -41,6 +44,7 @@ export type AddOptions = {
   pm?: string;
   json?: boolean;
   trustExternal?: boolean;
+  allowUnsafeRecipe?: boolean;
   /** Stack member to add to (workspace projects). */
   app?: string;
 };
@@ -217,17 +221,28 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
   }
 
   // Recipes the project was generated with from outside the kit must be known to plan.
-  const restored = await loadProjectExternals(dir, { allowNetwork });
+  const restored = await loadProjectExternals(dir, {
+    allowNetwork,
+    allowUnsafeRecipe: options.allowUnsafeRecipe === true,
+  });
   if (restored.errors.length > 0) fail(ExitCode.VALIDATION, restored.errors);
 
   const loaded = await loadExternalSpecs(split.external, dir, {
     allowNetwork,
+    allowUnsafeRecipe: options.allowUnsafeRecipe === true,
     reservedIds: new Set(restored.recipes.map((recipe) => recipe.id)),
   });
   if (loaded.errors.length > 0) fail(ExitCode.VALIDATION, loaded.errors);
-  const unique = [...split.builtin, ...loaded.recipes.map((recipe) => recipe.id)];
-  const idsCheck = validateRecipeIds(unique);
-  if (!idsCheck.valid) fail(ExitCode.VALIDATION, idsCheck.errors);
+  const loadedManifest = readProjectManifest(dir);
+  const ecosystem = loadedManifest?.ok ? loadedManifest.manifest.ecosystem : undefined;
+  const normalizedBuiltin = ecosystem
+    ? normalizeEcosystemRecipeAliases(split.builtin, ecosystem)
+    : split.builtin;
+  const unique = [...normalizedBuiltin, ...loaded.recipes.map((recipe) => recipe.id)];
+  if (loadedManifest?.ok) {
+    const idsCheck = validateRecipeIds(unique);
+    if (!idsCheck.valid) fail(ExitCode.VALIDATION, idsCheck.errors);
+  }
 
   if (!options.dryRun && !options.yes && !process.stdin.isTTY) {
     fail(ExitCode.USAGE, [
@@ -310,7 +325,16 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
       : false);
   if (wantsInstall && adapter.postGenerate) {
     try {
-      const post = await adapter.postGenerate(dir, plan.config, { packageManager, install: true });
+      const hasExternal = loaded.recipes.length > 0 || restored.recipes.length > 0;
+      const secPolicy = loadSecurityPolicy(dir);
+      const post = await adapter.postGenerate(dir, plan.config, {
+        packageManager,
+        install: true,
+        ignoreScripts: hasExternal && options.allowUnsafeRecipe !== true,
+        trustTier: hasExternal ? "untrusted" : "trusted",
+        allowUnsafePostGenerate: options.allowUnsafeRecipe === true,
+        allowExtraEnv: secPolicy.allowEnvForExternal,
+      });
       installState = post.install;
       if (post.install === "failed") {
         installWarning = `Install failed: ${post.message ?? "unknown error"}`;
@@ -376,6 +400,10 @@ export function registerAddCommand(program: Command): void {
     )
     .option("--app <name>", "Stack member to add to (workspace projects)")
     .option("--trust-external", "Apply external (path or github:) recipes without asking")
+    .option(
+      "--allow-unsafe-recipe",
+      "Allow unsafe external recipe files, manifest transforms, and install lifecycle scripts",
+    )
     .option("--json", "Machine-readable output (needs -y or --dry-run)")
     .action(async (recipes: string[], options: AddOptions) => {
       await runAdd(recipes, options);

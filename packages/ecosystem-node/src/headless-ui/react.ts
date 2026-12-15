@@ -1,13 +1,9 @@
-import {
-  getHeadlessClasses,
-  type HeadlessCssMode,
-  renderCnHelper,
-  stylesheetFilename,
-} from "./styles.js";
+import { getHeadlessClasses, type HeadlessCssMode, stylesheetFilename } from "./styles.js";
 
 export function renderReactHeadlessFiles(
   mode: HeadlessCssMode,
   useClient: boolean,
+  cnImportPath = "@/lib/utils",
 ): Record<string, string> {
   const c = getHeadlessClasses(mode);
   const sheet = stylesheetFilename(mode);
@@ -15,11 +11,9 @@ export function renderReactHeadlessFiles(
   const styleImport = sheet ? `import "./${sheet}";\n` : "";
 
   return {
-    "cn.ts": renderCnHelper(mode),
-
     "button.tsx":
       mode === "sass"
-        ? `${clientDirective}${styleImport}import { cn } from "./cn";
+        ? `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import type { ButtonHTMLAttributes } from "react";
 
 export type ButtonVariant = "default" | "outline" | "ghost" | "destructive";
@@ -48,7 +42,7 @@ export function Button({
 `
         : `${clientDirective}${styleImport}import { cva, type VariantProps } from "class-variance-authority";
 import type { ButtonHTMLAttributes } from "react";
-import { cn } from "./cn";
+import { cn } from "${cnImportPath}";
 
 export const buttonVariants = cva("${c.buttonBase}", {
   variants: {
@@ -87,7 +81,7 @@ export function Button({
 }
 `,
 
-    "input.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "input.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import type { InputHTMLAttributes } from "react";
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement>;
@@ -97,7 +91,7 @@ export function Input({ className, ...props }: InputProps) {
 }
 `,
 
-    "checkbox.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "checkbox.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import type { InputHTMLAttributes, ReactNode } from "react";
 
 export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
@@ -114,7 +108,7 @@ export function Checkbox({ label, className, ...props }: CheckboxProps) {
 }
 `,
 
-    "radio-group.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "radio-group.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   createContext,
   useContext,
@@ -209,7 +203,7 @@ export function RadioGroupItem({
 }
 `,
 
-    "overlay.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "overlay.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   ContextMenu,
   ContextMenuContent as PrimitiveContextMenuContent,
@@ -315,7 +309,7 @@ export {
 };
 `,
 
-    "notice.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "notice.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   AlertClose as PrimitiveAlertClose,
   type AlertCloseProps,
@@ -411,7 +405,7 @@ export function ToastClose({ className, children, ...props }: ToastCloseProps) {
 export { toast, useToasts };
 `,
 
-    "native-select.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "native-select.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import { NativeSelect, type NativeSelectRootProps } from "@zealakit/omniselect-react/native";
 import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
@@ -444,7 +438,7 @@ export const NativeSelectOptionGroup = NativeSelect.OptionGroup;
 export const NativeSelectLabel = NativeSelect.Label;
 `,
 
-    "select.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "select.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import { Select, type SelectRootProps } from "@zealakit/omniselect-react/select";
 import { Check, ChevronDown } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
@@ -508,7 +502,7 @@ export const SelectGroup = Select.Group;
 export const SelectGroupLabel = Select.GroupLabel;
 `,
 
-    "disclosure.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "disclosure.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   Accordion as PrimitiveAccordion,
   AccordionContent as PrimitiveAccordionContent,
@@ -579,7 +573,7 @@ export function CollapsibleContent({ className, ...props }: CollapsibleContentPr
 export { Collapsible };
 `,
 
-    "treeview.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "treeview.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   Tree as PrimitiveTree,
   TreeEmpty as PrimitiveTreeEmpty,
@@ -654,7 +648,7 @@ export function TreeEmpty({
 export { TreeItems, useTree };
 `,
 
-    "pattern-input.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "pattern-input.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   InputOTP,
   InputOTPGroup as PrimitiveInputOTPGroup,
@@ -692,7 +686,7 @@ export function InputOTPSlot({
 export { InputOTP, InputOTPSeparator };
 `,
 
-    "calendar.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "calendar.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   Calendar as PrimitiveCalendar,
   CalendarCell as PrimitiveCalendarCell,
@@ -827,7 +821,7 @@ export {
 };
 `,
 
-    "date-picker.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "date-picker.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   DatePicker,
   DatePickerContent as PrimitiveDatePickerContent,
@@ -900,7 +894,7 @@ export const DateRangePickerPanel = DateRangePicker.Panel;
 export { DatePicker, DateRangePicker };
 `,
 
-    "time-picker.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "time-picker.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   type PickerContentProps,
   type PickerTriggerProps,
@@ -973,7 +967,7 @@ export const TimeRangePickerPanel = TimeRangePicker.Panel;
 export { TimePicker, TimeRangePicker };
 `,
 
-    "datetime-picker.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "datetime-picker.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   DateTimePicker,
   DateTimePickerContent as PrimitiveDateTimePickerContent,
@@ -1056,7 +1050,7 @@ export const DateTimeRangePickerPanel = DateTimeRangePicker.Panel;
 export { DateTimePicker, DateTimeRangePicker };
 `,
 
-    "datagrid.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "datagrid.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import { createDataGrid, DataGrid as PrimitiveDataGrid } from "@zealakit/datagrid-react";
 import type { ComponentPropsWithoutRef } from "react";
 
@@ -1074,7 +1068,7 @@ export function DataGrid({
 export { createDataGrid };
 `,
 
-    "switch.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "switch.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   Switch as PrimitiveSwitch,
   type SwitchProps,
@@ -1098,7 +1092,7 @@ export function SwitchThumb({ className, ...props }: SwitchThumbProps) {
 export { useSwitch };
 `,
 
-    "toggle-button.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "toggle-button.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   ToggleButton as PrimitiveToggleButton,
   type ToggleButtonProps,
@@ -1125,7 +1119,7 @@ export function ToggleGroupItem({ className, ...props }: ToggleGroupItemProps) {
 export { useToggleButton, useToggleGroup };
 `,
 
-    "progress-bar.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "progress-bar.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   ProgressBar as PrimitiveProgressBar,
   ProgressBarIndicator as PrimitiveProgressBarIndicator,
@@ -1158,7 +1152,7 @@ export function ProgressBarIndicator({ className, ...props }: ProgressBarIndicat
 export { ProgressBarLabel, ProgressBarValueText, useProgressBar };
 `,
 
-    "progress-circle.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "progress-circle.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   ProgressCircle as PrimitiveProgressCircle,
   ProgressCircleIndicator as PrimitiveProgressCircleIndicator,
@@ -1201,7 +1195,7 @@ export function ProgressCircleLabel({ className, ...props }: ProgressCircleLabel
 export { ProgressCircleRing, ProgressCircleValueText, useProgressCircle };
 `,
 
-    "stepper.tsx": `${clientDirective}${styleImport}import { cn } from "./cn";
+    "stepper.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import {
   Stepper as PrimitiveStepper,
   StepperContent as PrimitiveStepperContent,
@@ -1311,7 +1305,6 @@ export {
   DateTimeRangePickerTrigger,
 } from "./datetime-picker";
 export { Checkbox, type CheckboxProps } from "./checkbox";
-export { cn } from "./cn";
 export { createDataGrid, DataGrid } from "./datagrid";
 export {
   Accordion,

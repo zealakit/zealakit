@@ -33,7 +33,7 @@ export default defineRecipe({
       targetDir,
       "JWT_SECRET",
       `# Auth (JWT)
-JWT_SECRET=
+JWT_SECRET=dev-local-jwt-secret-change-me
 DEMO_USER_EMAIL=demo@example.com
 DEMO_USER_PASSWORD=change-me`,
     );

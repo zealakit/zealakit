@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "zealakit skill audit --json",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "targetKind", "targetPath", "verdict", "summary", "findings"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "ok": { "type": "boolean" },
+        "strict": { "type": "boolean" },
+        "targetKind": {
+          "type": "string",
+          "enum": ["external-recipe", "skill-dir", "workspace-skills", "global-skills", "agent-doc"]
+        },
+        "targetPath": { "type": "string" },
+        "verdict": { "type": "string", "enum": ["pass", "warn", "block"] },
+        "treeHash": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["algorithm", "normalization", "treeHash", "fileCount"],
+          "properties": {
+            "algorithm": { "const": "sha256" },
+            "normalization": { "const": "utf8-lf-text-raw-binary" },
+            "treeHash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+            "fileCount": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["blocked", "warnings", "info", "waived", "filesScanned", "skippedOversized"],
+          "properties": {
+            "blocked": { "type": "integer", "minimum": 0 },
+            "warnings": { "type": "integer", "minimum": 0 },
+            "info": { "type": "integer", "minimum": 0 },
+            "waived": { "type": "integer", "minimum": 0 },
+            "filesScanned": { "type": "integer", "minimum": 0 },
+            "skippedOversized": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ruleId", "severity", "path", "rationale", "excerpt", "contentHash"],
+            "properties": {
+              "ruleId": { "type": "string" },
+              "severity": { "type": "string", "enum": ["block", "warn", "info"] },
+              "waivedFrom": { "type": "string", "enum": ["block", "warn", "info"] },
+              "path": { "type": "string" },
+              "line": { "type": "integer", "minimum": 1 },
+              "column": { "type": "integer", "minimum": 1 },
+              "rationale": { "type": "string" },
+              "excerpt": { "type": "string" },
+              "contentHash": { "type": "string" }
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ok", "error"],
+      "properties": {
+        "ok": { "const": false },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "messages"],
+          "properties": {
+            "code": { "type": "string", "enum": ["usage", "validation", "internal"] },
+            "messages": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -13,11 +13,13 @@ import {
   getTemplate,
   HYBRID_ORM_WARNING,
   hybridOrmSelections,
+  normalizeEcosystemRecipeAliases,
   PACKAGE_MANAGERS,
   type PackageManager,
   type PostGenerateResult,
   planIsReady,
   type RecipeConfig,
+  resolveEcosystemRecipeAlias,
   type ScaffoldConfig,
   type ScaffoldPlan,
   ScaffoldValidationError,
@@ -27,7 +29,7 @@ import type { Command } from "commander";
 import pc from "picocolors";
 
 import { parsePackageManagerOption, parseRecipeList, unwrapPrompt } from "./cli-helpers.js";
-import { loadConfigDefaults } from "./config.js";
+import { loadConfigDefaults, loadSecurityPolicy } from "./config.js";
 import {
   describeExternalNetworkSpecs,
   describeExternals,
@@ -56,28 +58,16 @@ type ResolvedCreateConfig = {
   interactive: boolean;
 };
 
-function resolveDockerRecipeForTemplate(templateId: string): string {
-  const ecosystem = getTemplate(templateId)?.ecosystem ?? "node";
-  switch (ecosystem) {
-    case "go":
-      return "docker-go";
-    case "python":
-      return "docker-python";
-    case "rust":
-      return "docker-rust";
-    default:
-      return "docker";
-  }
-}
-
 function appendDockerRecipeIfRequested(
   templateId: string,
   recipeIds: string[],
   dockerFlag: boolean | undefined,
 ): string[] {
-  if (!dockerFlag) return recipeIds;
-  const dockerRecipe = resolveDockerRecipeForTemplate(templateId);
-  return recipeIds.includes(dockerRecipe) ? recipeIds : [...recipeIds, dockerRecipe];
+  const ecosystem = getTemplate(templateId)?.ecosystem ?? "node";
+  const normalized = normalizeEcosystemRecipeAliases(recipeIds, ecosystem);
+  if (!dockerFlag) return normalized;
+  const dockerRecipe = resolveEcosystemRecipeAlias("docker", ecosystem);
+  return normalized.includes(dockerRecipe) ? normalized : [...normalized, dockerRecipe];
 }
 
 /**
@@ -217,7 +207,13 @@ function usageError(reason: string, resolution: string, json = false): never {
 function assertJsonUsage(projectName: string | undefined, options: CliOptions): void {
   if (
     !projectName ||
-    !(options.yes || options.with || options.dryRun || options.stack !== undefined)
+    !(
+      options.yes ||
+      options.with ||
+      options.dryRun ||
+      options.docker ||
+      options.stack !== undefined
+    )
   ) {
     usageError(
       "Flag --json is non-interactive: it needs a project name plus -y, -w, --dry-run, or --stack.",
@@ -328,7 +324,11 @@ async function runCreate(
       trustedByNetworkPrompt = true;
     }
 
-    const loaded = await loadExternalSpecs(split.external, process.cwd(), { allowNetwork });
+    const loaded = await loadExternalSpecs(split.external, process.cwd(), {
+      allowNetwork,
+      allowUnsafeRecipe: options.allowUnsafeRecipe === true,
+      explicitConfig: options.config,
+    });
     if (loaded.errors.length > 0) {
       if (!options.json) printValidationErrors(loaded.errors);
       return failed(ExitCode.VALIDATION, loaded.errors);
@@ -398,9 +398,14 @@ async function runCreate(
   const adapter = getManifestAdapterForConfig(plan.config);
   if (adapter.postGenerate) {
     try {
+      const secPolicy = loadSecurityPolicy(targetDir);
       installResult = await adapter.postGenerate(targetDir, plan.config, {
         packageManager,
         install,
+        ignoreScripts: externals.length > 0 && options.allowUnsafeRecipe !== true,
+        trustTier: externals.length > 0 ? "untrusted" : "trusted",
+        allowUnsafePostGenerate: options.allowUnsafeRecipe === true,
+        allowExtraEnv: secPolicy.allowEnvForExternal,
       });
     } catch (error) {
       installResult = {
@@ -588,6 +593,10 @@ export function attachCreateOptions(command: Command): Command {
     .option(
       "--trust-external",
       "Apply external (path or github:) recipes without asking; required with -y or --json",
+    )
+    .option(
+      "--allow-unsafe-recipe",
+      "Allow unsafe external recipe files, manifest transforms, and install lifecycle scripts",
     )
     .option(
       "--docker",

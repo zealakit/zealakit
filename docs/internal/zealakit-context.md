@@ -2,10 +2,7 @@
 
 # Zealakit — Source Context (dùng để dán vào ChatGPT)
 
-> **Snapshot:** repo `zealakit` v1.0.0-beta.4 · pnpm monorepo · Node.js >= 22.12 · TypeScript ESM strict.
-> Tài liệu này mô tả **source code thực tế** trong `apps/`, `packages/`, `templates/`, `recipes/`.
-> Lưu ý: repo **không có thư mục `src/` ở root**. Source nằm trong `apps/cli/src`, `packages/*/src`.
-> `dist/` là output build của `tsup` — không sửa tay.
+> **Snapshot:** repo `zealakit` v1.0.0-beta.4 · pnpm monorepo · Node.js >= 22.12 · TypeScript ESM strict. Tài liệu này mô tả **source code thực tế** trong `apps/`, `packages/`, `templates/`, `recipes/`. Lưu ý: repo **không có thư mục `src/` ở root**. Source nằm trong `apps/cli/src`, `packages/*/src`. `dist/` là output build của `tsup` — không sửa tay.
 
 ---
 
@@ -39,11 +36,11 @@ chọn template → chọn recipe → copy files
 
 ### 2.1 Ba trục dữ liệu
 
-| Trục             | Ý nghĩa                                                                                                               | Nơi định nghĩa                          |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `Scope`          | Hình thái app được sinh ra: `client`, `server`, `hybrid`, `infrastructure`                                            | `packages/core/src/constants/scopes.ts` |
-| `ProjectType`    | Ý định sản phẩm trong Discovery: `ui`, `server-api`, `background-worker`, `complete-product`                          | `constants/project-types.ts`            |
-| `RecipeCategory` | Nhóm recipe: `linter`, `state`, `ui`, `form`, `fetcher`, `orm`, `infrastructure`, `utils`, `testing`, `documentation` | `constants/recipe-categories.ts`        |
+| Trục | Ý nghĩa | Nơi định nghĩa |
+| --- | --- | --- |
+| `Scope` | Hình thái app được sinh ra: `client`, `server`, `hybrid`, `infrastructure` | `packages/core/src/constants/scopes.ts` |
+| `ProjectType` | Ý định sản phẩm trong Discovery: `ui`, `server-api`, `background-worker`, `complete-product` | `constants/project-types.ts` |
+| `RecipeCategory` | Nhóm recipe: `linter`, `state`, `ui`, `form`, `fetcher`, `orm`, `infrastructure`, `utils`, `testing`, `documentation` | `constants/recipe-categories.ts` |
 
 `Scope` và `ProjectType` **khác nhau**:
 
@@ -87,40 +84,40 @@ answers (questionnaire)
 
 ## 3. Repository map
 
-| Path                                   | Vai trò                                                                                     |
-| -------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `apps/cli/src/index.ts`                | Entry Commander; đăng ký Node + Go ecosystem; mount `create`, `info`, `doctor`, `discovery` |
-| `apps/cli/src/create.ts`               | Resolve config, dry-run, validate, gọi scaffold, in kết quả, exit code                      |
-| `apps/cli/src/prompts.ts`              | Interactive create (mode picker, template, recipe steps)                                    |
-| `apps/cli/src/prompt-labels.ts`        | Label/hint cho prompt từ registry metadata                                                  |
-| `apps/cli/src/preview.ts`              | Format `ScaffoldPlan` cho `--dry-run`                                                       |
-| `apps/cli/src/info.ts`                 | Format human/JSON cho `zealakit info`                                                       |
-| `apps/cli/src/doctor.ts`               | Check Node + Go toolchain                                                                   |
-| `apps/cli/src/discovery/`              | UI Discovery: `flow.ts`, `questionnaire.ts`, `present.ts`, `commands.ts`, `query.ts`        |
-| `packages/core/src/constants/`         | Toàn bộ enum + type domain                                                                  |
-| `packages/core/src/types.ts`           | `TemplateConfig`, `RecipeConfig`, `ScaffoldConfig`, `CliOptions`                            |
-| `packages/core/src/registry/`          | Catalog mutable: `registerTemplate`, `registerRecipe`, lookup, defaults                     |
-| `packages/core/src/compat.ts`          | Recipe × template compatibility + exclusive conflicts                                       |
-| `packages/core/src/resolve-recipes.ts` | Expand `dependsOn`, phát hiện cycle/missing, thứ tự áp dụng                                 |
-| `packages/core/src/scaffold/`          | `plan` → `copy` → `transforms` → `validate-output` → `commit`                               |
-| `packages/core/src/profiles/`          | Discovery profiles cho template/recipe + resolve/validate                                   |
-| `packages/core/src/discovery/`         | Questionnaire, requirements, matching/scoring/ranking, JSON API, feedback                   |
-| `packages/core/src/info/`              | Metadata query layer (`getInfo`, filters, schema v4)                                        |
-| `packages/core/src/prompts/steps.ts`   | Metadata của interactive create flow theo scope                                             |
-| `packages/core/src/validation/`        | Validate project name, template, recipe ids, conflicts, target dir                          |
-| `packages/core/src/diagnostics.ts`     | Diagnostic format + `ExitCode` + `ScaffoldValidationError`                                  |
-| `packages/core/src/client.ts`          | `createZealakit()` programmatic API                                                         |
-| `packages/ecosystem-node/`             | Registry 9 template Node + 20 recipe + npm manifest adapter                                 |
-| `packages/ecosystem-go/`               | Registry 3 template Go + `go.mod` adapter + toolchain detection                             |
-| `templates/node/<id>/`                 | Template Node thực tế                                                                       |
-| `templates/go/<id>/`                   | Template Go thực tế                                                                         |
-| `recipes/node/<id>/`                   | Recipe Node thực tế                                                                         |
-| `recipes/go/`                          | Recipe Go (`postgres`, `mysql`, `mongodb`)                                                  |
-| `tests/unit/`                          | Unit test cho info, discovery, plan, commit, transforms, API…                               |
-| `tests/scaffold/`                      | Scaffold từng template + matrix + dependency                                                |
-| `scripts/`                             | Test runner, pack smoke test, publish, xử lý dotfiles khi pack                              |
-| `monitor/`                             | Dashboard nội bộ xem dependency (`pnpm monitor`)                                            |
-| `docs/`                                | Contract maintainer: metadata layer, Discovery JSON API, programmatic API                   |
+| Path | Vai trò |
+| --- | --- |
+| `apps/cli/src/index.ts` | Entry Commander; đăng ký Node + Go ecosystem; mount `create`, `info`, `doctor`, `discovery` |
+| `apps/cli/src/create.ts` | Resolve config, dry-run, validate, gọi scaffold, in kết quả, exit code |
+| `apps/cli/src/prompts.ts` | Interactive create (mode picker, template, recipe steps) |
+| `apps/cli/src/prompt-labels.ts` | Label/hint cho prompt từ registry metadata |
+| `apps/cli/src/preview.ts` | Format `ScaffoldPlan` cho `--dry-run` |
+| `apps/cli/src/info.ts` | Format human/JSON cho `zealakit info` |
+| `apps/cli/src/doctor.ts` | Check Node + Go toolchain |
+| `apps/cli/src/discovery/` | UI Discovery: `flow.ts`, `questionnaire.ts`, `present.ts`, `commands.ts`, `query.ts` |
+| `packages/core/src/constants/` | Toàn bộ enum + type domain |
+| `packages/core/src/types.ts` | `TemplateConfig`, `RecipeConfig`, `ScaffoldConfig`, `CliOptions` |
+| `packages/core/src/registry/` | Catalog mutable: `registerTemplate`, `registerRecipe`, lookup, defaults |
+| `packages/core/src/compat.ts` | Recipe × template compatibility + exclusive conflicts |
+| `packages/core/src/resolve-recipes.ts` | Expand `dependsOn`, phát hiện cycle/missing, thứ tự áp dụng |
+| `packages/core/src/scaffold/` | `plan` → `copy` → `transforms` → `validate-output` → `commit` |
+| `packages/core/src/profiles/` | Discovery profiles cho template/recipe + resolve/validate |
+| `packages/core/src/discovery/` | Questionnaire, requirements, matching/scoring/ranking, JSON API, feedback |
+| `packages/core/src/info/` | Metadata query layer (`getInfo`, filters, schema v4) |
+| `packages/core/src/prompts/steps.ts` | Metadata của interactive create flow theo scope |
+| `packages/core/src/validation/` | Validate project name, template, recipe ids, conflicts, target dir |
+| `packages/core/src/diagnostics.ts` | Diagnostic format + `ExitCode` + `ScaffoldValidationError` |
+| `packages/core/src/client.ts` | `createZealakit()` programmatic API |
+| `packages/ecosystem-node/` | Registry 9 template Node + 20 recipe + npm manifest adapter |
+| `packages/ecosystem-go/` | Registry 3 template Go + `go.mod` adapter + toolchain detection |
+| `templates/node/<id>/` | Template Node thực tế |
+| `templates/go/<id>/` | Template Go thực tế |
+| `recipes/node/<id>/` | Recipe Node thực tế |
+| `recipes/go/` | Recipe Go (`postgres`, `mysql`, `mongodb`) |
+| `tests/unit/` | Unit test cho info, discovery, plan, commit, transforms, API… |
+| `tests/scaffold/` | Scaffold từng template + matrix + dependency |
+| `scripts/` | Test runner, pack smoke test, publish, xử lý dotfiles khi pack |
+| `monitor/` | Dashboard nội bộ xem dependency (`pnpm monitor`) |
+| `docs/` | Contract maintainer: metadata layer, Discovery JSON API, programmatic API |
 
 ### 3.1 Dependency direction
 
@@ -251,35 +248,33 @@ type RecipeProfile = {
 };
 ```
 
-Khi resolve, core merge với registry thành `ResolvedTemplateProfile` / `ResolvedRecipeProfile`
-(thêm `scope`, `scopes`, `uiFramework`, `ecosystem`, `categories`, `dependsOn`, `conflicts`, `exclusive`).
+Khi resolve, core merge với registry thành `ResolvedTemplateProfile` / `ResolvedRecipeProfile` (thêm `scope`, `scopes`, `uiFramework`, `ecosystem`, `categories`, `dependsOn`, `conflicts`, `exclusive`).
 
-> Quy ước: field optional bỏ trống = "không áp dụng/không claim", **không phải** "unknown" hay "unrestricted".
-> Không dùng array rỗng để biểu diễn "mọi thứ".
+> Quy ước: field optional bỏ trống = "không áp dụng/không claim", **không phải** "unknown" hay "unrestricted". Không dùng array rỗng để biểu diễn "mọi thứ".
 
 ### 4.5 Domain enums
 
-| Enum                       | Giá trị                                                                                                                                 |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `SCOPES`                   | `client`, `server`, `hybrid`, `infrastructure`                                                                                          |
-| `ECOSYSTEMS`               | `node`, `go`                                                                                                                            |
-| `PROJECT_TYPES`            | `ui`, `server-api`, `background-worker`, `complete-product`                                                                             |
-| `SUPPORTED_PROJECT_TYPES`  | `ui`, `server-api`, `background-worker`                                                                                                 |
-| `CAPABILITIES`             | `http-api`, `web-ui`, `database`, `external-api`, `background-processing`                                                               |
-| `UI_FRAMEWORKS`            | `react`, `vue`, `svelte`                                                                                                                |
-| `FRONTEND_MODES`           | `spa`, `ssg`, `ssr`, `islands`, `static`, `hybrid`                                                                                      |
-| `FRONTEND_DELIVERIES`      | `vite`, `astro`, `next`, `nuxt`                                                                                                         |
-| `BACKEND_RUNTIMES`         | `node`, `go`                                                                                                                            |
-| `BACKEND_FRAMEWORKS`       | `hono`, `nest`, `gin`, `stdlib`                                                                                                         |
-| `DATABASE_TYPES`           | `postgresql`, `mysql`, `sqlite`                                                                                                         |
-| `DEPLOYMENT_TARGETS`       | `vps`, `container`, `serverless`, `static-hosting`                                                                                      |
-| `ARCHITECTURE_LEVELS`      | `minimal`, `balanced`, `structured`                                                                                                     |
-| `PROCESSING_MODELS`        | `scheduled`, `queue`, `continuous`, `manual`                                                                                            |
-| `PROJECT_PURPOSES`         | `saas`, `business`, `internal-tool`, `developer-tool`, `api-service`, `ecommerce`, `content-platform`, `prototype`, `learning`, `other` |
-| `SERVICE_TYPES`            | `rest`, `graphql`, `rpc`, `webhook` — chỉ `rest` được hỗ trợ                                                                            |
-| `RECIPE_CATEGORIES`        | `linter`, `state`, `ui`, `form`, `fetcher`, `orm`, `infrastructure`, `utils`, `testing`, `documentation`                                |
-| `RECIPE_INTERESTS`         | `state`, `form`, `ui`, `fetcher`, `orm`, `documentation`, `testing`                                                                     |
-| `API_TRAFFIC_EXPECTATIONS` | `low`, `medium`, `high`, `very-high`                                                                                                    |
+| Enum | Giá trị |
+| --- | --- |
+| `SCOPES` | `client`, `server`, `hybrid`, `infrastructure` |
+| `ECOSYSTEMS` | `node`, `go` |
+| `PROJECT_TYPES` | `ui`, `server-api`, `background-worker`, `complete-product` |
+| `SUPPORTED_PROJECT_TYPES` | `ui`, `server-api`, `background-worker` |
+| `CAPABILITIES` | `http-api`, `web-ui`, `database`, `external-api`, `background-processing` |
+| `UI_FRAMEWORKS` | `react`, `vue`, `svelte` |
+| `FRONTEND_MODES` | `spa`, `ssg`, `ssr`, `islands`, `static`, `hybrid` |
+| `FRONTEND_DELIVERIES` | `vite`, `astro`, `next`, `nuxt` |
+| `BACKEND_RUNTIMES` | `node`, `go` |
+| `BACKEND_FRAMEWORKS` | `hono`, `nest`, `gin`, `stdlib` |
+| `DATABASE_TYPES` | `postgresql`, `mysql`, `sqlite` |
+| `DEPLOYMENT_TARGETS` | `vps`, `container`, `serverless`, `static-hosting` |
+| `ARCHITECTURE_LEVELS` | `minimal`, `balanced`, `structured` |
+| `PROCESSING_MODELS` | `scheduled`, `queue`, `continuous`, `manual` |
+| `PROJECT_PURPOSES` | `saas`, `business`, `internal-tool`, `developer-tool`, `api-service`, `ecommerce`, `content-platform`, `prototype`, `learning`, `other` |
+| `SERVICE_TYPES` | `rest`, `graphql`, `rpc`, `webhook` — chỉ `rest` được hỗ trợ |
+| `RECIPE_CATEGORIES` | `linter`, `state`, `ui`, `form`, `fetcher`, `orm`, `infrastructure`, `utils`, `testing`, `documentation` |
+| `RECIPE_INTERESTS` | `state`, `form`, `ui`, `fetcher`, `orm`, `documentation`, `testing` |
+| `API_TRAFFIC_EXPECTATIONS` | `low`, `medium`, `high`, `very-high` |
 
 ---
 
@@ -444,19 +439,19 @@ Lỗi → `ScaffoldValidationError`.
 
 ### 8.1 Commands
 
-| Command                                                      | Mô tả                                            |
-| ------------------------------------------------------------ | ------------------------------------------------ |
-| `zealakit create [project-name]`                             | Interactive (mode picker: manual hoặc Discovery) |
-| `zealakit create <name> -t <template> -w <recipes> -y`       | Non-interactive                                  |
-| `zealakit create <name> ... --dry-run`                       | In plan, không ghi file                          |
-| `zealakit create --discover`                                 | Discovery tương tác                              |
-| `zealakit create --discover --json`                          | Đọc 1 JSON request từ stdin, in 1 JSON response  |
-| `zealakit create <name> --info --json`                       | Legacy alias của `info`                          |
-| `zealakit info [--json] [filters]`                           | Metadata (schema v4)                             |
-| `zealakit doctor [--json] [--min-go-version]`                | Check Node + Go                                  |
-| `zealakit discovery query [--input file]`                    | Stateless JSON API (cùng contract)               |
-| `zealakit discovery stats`                                   | Thống kê feedback local                          |
-| `zealakit discovery feedback status\|enable\|disable\|clear` | Quản lý feedback local                           |
+| Command | Mô tả |
+| --- | --- |
+| `zealakit create [project-name]` | Interactive (mode picker: manual hoặc Discovery) |
+| `zealakit create <name> -t <template> -w <recipes> -y` | Non-interactive |
+| `zealakit create <name> ... --dry-run` | In plan, không ghi file |
+| `zealakit create --discover` | Discovery tương tác |
+| `zealakit create --discover --json` | Đọc 1 JSON request từ stdin, in 1 JSON response |
+| `zealakit create <name> --info --json` | Legacy alias của `info` |
+| `zealakit info [--json] [filters]` | Metadata (schema v4) |
+| `zealakit doctor [--json] [--min-go-version]` | Check Node + Go |
+| `zealakit discovery query [--input file]` | Stateless JSON API (cùng contract) |
+| `zealakit discovery stats` | Thống kê feedback local |
+| `zealakit discovery feedback status\|enable\|disable\|clear` | Quản lý feedback local |
 
 Flags của `create`:
 
@@ -489,15 +484,14 @@ Ràng buộc:
 
 ### 8.3 Exit codes (`diagnostics.ts`)
 
-| Code           | Ý nghĩa                                                                                        |
-| -------------- | ---------------------------------------------------------------------------------------------- |
-| `0 OK`         | Thành công hoặc user cancel                                                                    |
-| `1 INTERNAL`   | Lỗi filesystem/không mong đợi, commit fail                                                     |
-| `2 USAGE`      | Flag sai, thiếu argument, request JSON sai                                                     |
+| Code | Ý nghĩa |
+| --- | --- |
+| `0 OK` | Thành công hoặc user cancel |
+| `1 INTERNAL` | Lỗi filesystem/không mong đợi, commit fail |
+| `2 USAGE` | Flag sai, thiếu argument, request JSON sai |
 | `3 VALIDATION` | Template/recipe không hợp lệ, conflict, incompatible, dry-run bị block, output validation fail |
 
-`ScaffoldValidationError` → `3`; mọi lỗi khác → `1`.
-Discovery API map lỗi theo `docs/discovery-json-api.md` (invalid answers/selection → `3`).
+`ScaffoldValidationError` → `3`; mọi lỗi khác → `1`. Discovery API map lỗi theo `docs/discovery-json-api.md` (invalid answers/selection → `3`).
 
 ---
 
@@ -514,12 +508,12 @@ Discovery API map lỗi theo `docs/discovery-json-api.md` (invalid answers/selec
 
 Các nhóm câu hỏi:
 
-| Nhóm       | IDs                                                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Root       | `projectType`                                                                                                                                           |
-| UI         | `websiteKind`, `visitorActions`, `userAccounts`, `uiDataNeed`, `uiBackendApproach`, `contentChangeFrequency`, `uiTechPreference`                        |
+| Nhóm | IDs |
+| --- | --- |
+| Root | `projectType` |
+| UI | `websiteKind`, `visitorActions`, `userAccounts`, `uiDataNeed`, `uiBackendApproach`, `contentChangeFrequency`, `uiTechPreference` |
 | Server/API | `serviceGoals`, `serviceConsumers`, `apiStorageNeed`, `apiAuthNeed`, `apiBackgroundNeed`, `apiTrafficExpectation`, `backendRuntime`, `backendFramework` |
-| Worker     | `workerTasks`, `workerSchedule`, `workerVolume`, `workerDataNeed`, `workerQueueNeed`                                                                    |
+| Worker | `workerTasks`, `workerSchedule`, `workerVolume`, `workerDataNeed`, `workerQueueNeed` |
 
 `complete-product` hiện bị chặn với thông báo "Coming soon".
 
@@ -630,12 +624,12 @@ zealakit discovery query --input request.json
 
 Operations:
 
-| Operation         | Input                                                             | Output                                                    |
-| ----------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
-| `questions`       | `answers?`                                                        | câu hỏi kế tiếp + progress                                |
-| `recommendations` | `answers` đầy đủ                                                  | requirements + ranked templates/recipes                   |
-| `validate`        | `answers?`, `selection`                                           | `{ valid, errors, warnings, resolvedRecipeIds }`          |
-| `scaffold`        | `answers?`, `selection`, `project`, `confirmation.confirmed=true` | `{ projectName, templateId, recipeIds, outputDirectory }` |
+| Operation | Input | Output |
+| --- | --- | --- |
+| `questions` | `answers?` | câu hỏi kế tiếp + progress |
+| `recommendations` | `answers` đầy đủ | requirements + ranked templates/recipes |
+| `validate` | `answers?`, `selection` | `{ valid, errors, warnings, resolvedRecipeIds }` |
+| `scaffold` | `answers?`, `selection`, `project`, `confirmation.confirmed=true` | `{ projectName, templateId, recipeIds, outputDirectory }` |
 
 Đặc điểm:
 
@@ -841,43 +835,43 @@ pnpm test <filter...>   # lọc theo test name
 
 ## 17. “Sửa gì thì vào đâu?”
 
-| Muốn thay đổi                | File/khu vực                                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Thêm template                | `packages/ecosystem-<eco>/src/registry/templates.ts` + `templates/<eco>/<id>/`                          |
-| Thêm recipe                  | `packages/ecosystem-node/src/registry/recipes/<id>.ts` + export trong `index.ts` + `recipes/node/<id>/` |
-| Thêm overlay cho recipe      | `recipes/node/<id>/overlays/<overlayId>/`                                                               |
-| Thêm Discovery profile       | trường `discovery` trên định nghĩa template/recipe (trong package ecosystem)                            |
-| Thêm enum/domain value       | `packages/core/src/constants/<name>.ts` + export ở `constants/index.ts`                                 |
-| Đổi scoring/ranking          | `packages/core/src/discovery/matching/` (weights, scoring, constraints, ranking)                        |
-| Thêm câu hỏi Discovery       | `packages/core/src/discovery/questionnaire/questions.ts` + types + resolve                              |
-| Đổi interactive prompt       | `packages/core/src/prompts/steps.ts` (metadata) + `apps/cli/src/prompts.ts` (render)                    |
-| Đổi scaffold copy/transform  | `packages/core/src/scaffold/`                                                                           |
-| Đổi manifest merge           | `packages/ecosystem-<eco>/src/manifest/`                                                                |
-| Thêm filter/field cho `info` | `packages/core/src/info/` + `apps/cli/src/info.ts`                                                      |
-| Đổi JSON API                 | `packages/core/src/discovery/api/` + `docs/discovery-json-api.md`                                       |
-| Đổi CLI flags/exit code      | `apps/cli/src/` + `packages/core/src/diagnostics.ts`                                                    |
-| Thêm ngôn ngữ/tài liệu       | `README.md`, `README_VI.md`, `README_CN.md`, `docs/`                                                    |
+| Muốn thay đổi | File/khu vực |
+| --- | --- |
+| Thêm template | `packages/ecosystem-<eco>/src/registry/templates.ts` + `templates/<eco>/<id>/` |
+| Thêm recipe | `packages/ecosystem-node/src/registry/recipes/<id>.ts` + export trong `index.ts` + `recipes/node/<id>/` |
+| Thêm overlay cho recipe | `recipes/node/<id>/overlays/<overlayId>/` |
+| Thêm Discovery profile | trường `discovery` trên định nghĩa template/recipe (trong package ecosystem) |
+| Thêm enum/domain value | `packages/core/src/constants/<name>.ts` + export ở `constants/index.ts` |
+| Đổi scoring/ranking | `packages/core/src/discovery/matching/` (weights, scoring, constraints, ranking) |
+| Thêm câu hỏi Discovery | `packages/core/src/discovery/questionnaire/questions.ts` + types + resolve |
+| Đổi interactive prompt | `packages/core/src/prompts/steps.ts` (metadata) + `apps/cli/src/prompts.ts` (render) |
+| Đổi scaffold copy/transform | `packages/core/src/scaffold/` |
+| Đổi manifest merge | `packages/ecosystem-<eco>/src/manifest/` |
+| Thêm filter/field cho `info` | `packages/core/src/info/` + `apps/cli/src/info.ts` |
+| Đổi JSON API | `packages/core/src/discovery/api/` + `docs/discovery-json-api.md` |
+| Đổi CLI flags/exit code | `apps/cli/src/` + `packages/core/src/diagnostics.ts` |
+| Thêm ngôn ngữ/tài liệu | `README.md`, `README_VI.md`, `README_CN.md`, `docs/` |
 
 ---
 
 ## 18. Glossary
 
-| Thuật ngữ        | Nghĩa trong repo                                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------- |
-| Template         | App nền được copy đầu tiên                                                                           |
-| Recipe           | Lớp tuỳ chọn áp lên template                                                                         |
-| Overlay          | Biến thể file của recipe cho một template family                                                     |
-| Scope            | Hình thái template (`client`/`server`/`hybrid`/`infrastructure`)                                     |
-| Project type     | Nhánh ý định Discovery (`ui`/`server-api`/`background-worker`)                                       |
-| Capability       | Năng lực hệ thống cần có (`web-ui`, `http-api`, `database`, `external-api`, `background-processing`) |
-| Profile          | Metadata advisory cho Discovery, tách khỏi registry config                                           |
-| Manifest adapter | Lớp merge `package.json` (Node) hoặc `go.mod` (Go)                                                   |
-| Staging          | Thư mục tạm nơi project được sinh ra trước khi commit                                                |
-| Plan             | Mô tả read-only những gì sẽ được tạo/merge/transform                                                 |
-| Blocker          | Lỗi khiến plan không thể thực thi                                                                    |
-| Discovery        | Questionnaire + matching để gợi ý setup                                                              |
-| `info`           | Metadata query layer + CLI command                                                                   |
-| Feedback         | Session local (IDs only) phục vụ thống kê Discovery                                                  |
+| Thuật ngữ | Nghĩa trong repo |
+| --- | --- |
+| Template | App nền được copy đầu tiên |
+| Recipe | Lớp tuỳ chọn áp lên template |
+| Overlay | Biến thể file của recipe cho một template family |
+| Scope | Hình thái template (`client`/`server`/`hybrid`/`infrastructure`) |
+| Project type | Nhánh ý định Discovery (`ui`/`server-api`/`background-worker`) |
+| Capability | Năng lực hệ thống cần có (`web-ui`, `http-api`, `database`, `external-api`, `background-processing`) |
+| Profile | Metadata advisory cho Discovery, tách khỏi registry config |
+| Manifest adapter | Lớp merge `package.json` (Node) hoặc `go.mod` (Go) |
+| Staging | Thư mục tạm nơi project được sinh ra trước khi commit |
+| Plan | Mô tả read-only những gì sẽ được tạo/merge/transform |
+| Blocker | Lỗi khiến plan không thể thực thi |
+| Discovery | Questionnaire + matching để gợi ý setup |
+| `info` | Metadata query layer + CLI command |
+| Feedback | Session local (IDs only) phục vụ thống kê Discovery |
 
 ---
 
@@ -911,9 +905,7 @@ pnpm test <filter...>   # lọc theo test name
 
 ## 20. Prompt gợi ý để dán kèm vào ChatGPT
 
-> Đây là source context của repo **zealakit** — một CLI scaffolding dựa trên recipe, không phải app frontend.
-> Hãy đọc kỹ các invariant ở mục 16 trước khi đề xuất code.
-> Khi trả lời:
+> Đây là source context của repo **zealakit** — một CLI scaffolding dựa trên recipe, không phải app frontend. Hãy đọc kỹ các invariant ở mục 16 trước khi đề xuất code. Khi trả lời:
 >
 > - Chỉ rõ file cần sửa và lý do.
 > - Không hardcode template/recipe id; dùng registry, `compat.ts`, profile.

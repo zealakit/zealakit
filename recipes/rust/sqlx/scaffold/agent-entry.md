@@ -1,0 +1,1 @@
+- **SQLx:** [.agents/skills/sqlx/SKILL.md](.agents/skills/sqlx/SKILL.md) — `DatabasePool`, `migrations/`, and DDD repository adapters in `src/infrastructure/`

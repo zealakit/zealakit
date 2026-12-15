@@ -185,7 +185,7 @@ describe("Progressive skills & harness non-interference", () => {
     assert.ok(coreSkill.includes("All-in-One Monolith"));
     assert.ok(coreSkill.includes("monorepo"));
     assert.ok(coreSkill.includes("polyrepo"));
-    assert.ok(coreSkill.includes("does not currently scaffold full microservices topologies"));
+    assert.ok(coreSkill.includes("does not scaffold full microservices topologies by default"));
     assert.ok(coreSkill.includes("System Design Evaluation Rubric"));
     assert.ok(coreSkill.includes("Terse Reporting Discipline"));
     assert.ok(coreSkill.includes("Changed:"));

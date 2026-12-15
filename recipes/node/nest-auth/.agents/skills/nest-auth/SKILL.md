@@ -14,7 +14,9 @@ description: Authenticate Nest routes with JWT bearer tokens. Use when protectin
 ## Conventions
 
 - Protect a route with `@UseGuards(JwtAuthGuard)` (import `AuthModule` in the module that owns the controller). Extract `request.user` (`sub`, `email`) in the controller and pass an explicit actor DTO into application handlers rather than passing HTTP `request` objects inward.
-- Set `JWT_SECRET` in every non-local environment. The built-in fallback is for development only.
+- Set `JWT_SECRET` in every non-local environment (at least 32 random bytes for HS256; never silently hash or pad a short secret). The built-in fallback is for development only.
 - `AuthService` keeps a demo in-memory user (`DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD`). Replace `users` with a repository port; as auth grows past the demo stub, place password hashing (`bcryptjs`) and token signing behind domain/application ports implemented in `infrastructure/`.
-- Keep tokens short-lived (`expiresIn`); add refresh tokens as a separate endpoint if needed.
+- Keep sign-in timing-safe: always run password verification (against a dummy hash when the user is absent) so unknown emails do not respond faster than wrong passwords, and return `200` (not `201`) from non-creating `POST` login/auth endpoints.
+- Keep tokens short-lived (`expiresIn`); rotate refresh tokens and revoke the token family on reuse. Load current user/roles from the store when authorization depends on mutable state rather than trusting stale token claims alone.
+- Distinguish `401` (unauthenticated) from `403` (forbidden), and revoke or close open SSE/WebSocket streams when credentials are revoked.
 - This recipe uses `@nestjs/jwt` directly rather than Passport: the template runs on Nest's native Node adapter, so the guard reads the `Authorization` header itself.

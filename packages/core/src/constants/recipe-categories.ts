@@ -7,6 +7,7 @@ export const RECIPE_CATEGORIES = [
   "form",
   "fetcher",
   "orm",
+  "protocol",
   "infrastructure",
   "utils",
   "testing",

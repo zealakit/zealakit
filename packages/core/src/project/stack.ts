@@ -7,6 +7,7 @@ import { fse } from "../fs-extra.js";
 import type { PackageManager } from "../package-manager.js";
 import {
   buildProjectManifest,
+  type ContractStrategy,
   PROJECT_MANIFEST_FILE,
   projectManifestSchemaUrl,
   type ProjectTopology,
@@ -165,13 +166,39 @@ function rootFileList(pm: PackageManager, turbo: boolean): string[] {
 }
 
 function isContractProducerScope(scope: Scope | undefined): boolean {
-  return scope === "server" || scope === "hybrid";
+  return scope === "server" || scope === "hybrid" || scope === "infrastructure";
 }
 
-function polyrepoContractFiles(scope: Scope | undefined): string[] {
-  return isContractProducerScope(scope)
-    ? ["contracts/README.md", "contracts/openapi.yaml"]
-    : ["contracts/README.md"];
+export function deriveMemberContractStrategies(
+  scope: Scope | undefined,
+  recipeIds: readonly string[],
+): ContractStrategy[] {
+  const strategies = new Set<ContractStrategy>();
+  if (scope === "server" || scope === "hybrid") {
+    strategies.add("openapi-json-schema");
+  }
+  for (const id of recipeIds) {
+    if (id.startsWith("grpc-")) strategies.add("protobuf-grpc");
+    if (id.startsWith("eventbus-")) strategies.add("asyncapi-events");
+    if (id.startsWith("graphql-")) strategies.add("graphql-sdl");
+  }
+  if (strategies.size === 0 && isContractProducerScope(scope)) {
+    strategies.add("openapi-json-schema");
+  }
+  return [...strategies];
+}
+
+function polyrepoContractFiles(
+  scope: Scope | undefined,
+  recipeIds: readonly string[] = [],
+): string[] {
+  const strategies = deriveMemberContractStrategies(scope, recipeIds);
+  const files = ["contracts/README.md"];
+  if (strategies.includes("openapi-json-schema")) files.push("contracts/openapi.yaml");
+  if (strategies.includes("protobuf-grpc")) files.push("contracts/proto/health.proto");
+  if (strategies.includes("asyncapi-events")) files.push("contracts/asyncapi.yaml");
+  if (strategies.includes("graphql-sdl")) files.push("contracts/schema.graphql");
+  return files;
 }
 
 export function buildStackPlan(
@@ -264,7 +291,8 @@ export function buildStackPlan(
       dir,
       targetDir: memberTargetDir,
       ecosystem,
-      contractFiles: mode === "polyrepo" ? polyrepoContractFiles(template.scope) : [],
+      contractFiles:
+        mode === "polyrepo" ? polyrepoContractFiles(template.scope, plan.config.recipeIds) : [],
       plan,
     });
   }
@@ -368,7 +396,7 @@ function writeRootFiles(plan: StackPlan, stageDir: string): void {
     const uiEngineVersion =
       (uiEngineManifest && "packages" in uiEngineManifest
         ? uiEngineManifest.packages?.["@zealakit/ui-engine"]
-        : undefined) ?? "1.0.0-beta.2";
+        : undefined) ?? "1.0.0-beta.3";
     const workspaceLines = [
       "packages:",
       "  - apps/*",
@@ -393,6 +421,10 @@ function writeRootFiles(plan: StackPlan, stageDir: string): void {
     }
     workspaceLines.push("");
     write("pnpm-workspace.yaml", workspaceLines.join("\n"));
+    const hasReactNative = plan.members.some((member) => member.spec.templateId === "react-native");
+    if (hasReactNative) {
+      write(".npmrc", "node-linker=hoisted\n");
+    }
   }
   const apps = plan.members
     .map((member) => `- \`${member.dir}\` — ${member.spec.templateId}`)
@@ -403,7 +435,7 @@ function writeRootFiles(plan: StackPlan, stageDir: string): void {
   );
   write(
     "AGENTS.md",
-    `# Agent instructions\n\nThis is a workspace with one project per app.\n\n## Nearest-Scope \`.agent\` / \`.agents\` Priority (Per-Workspace Skill Discovery)\n\n- Before writing or editing code in ANY workspace (\`apps/web\`, \`apps/api\`, \`packages/*\`), you **must** read that specific workspace's own \`AGENTS.md\` and \`.agents/skills/*\` first — never rely only on root instructions or a sibling workspace's skills.\n- **Split boundary:** backend lanes (\`apps/api\`) follow backend/\`clean-architecture\` skills, while frontend lanes (\`apps/web\`) follow frontend \`project-structure\` skills (never apply \`clean-architecture\` to frontend \`src/\`).\n- **Package manager:** always use \`pnpm\` (\`pnpm install\`, \`pnpm dev\`, \`pnpm exec ...\`); never run \`npm install\` or keep \`package-lock.json\`.\n- **Env & URLs:** never hardcode \`http://localhost:...\`, \`http://127.0.0.1:...\`, or ports inside \`src/\`; keep active localhost defaults in each app's \`.env\` (\`VITE_PUBLIC_API_URL=http://localhost:3000\`, \`PORT=3000\`, \`CORS_ORIGIN=http://localhost:5173\`) and read via env config.\n- **Static & structure audit:** before finishing, re-open each app's \`project-structure\` / \`structure-ddd\` skill, audit \`src/\`, pass \`zealakit check --json\` + lint/typecheck/build/unit tests, and give the user the exact run command (\`pnpm dev\`) to start the app.\n- **Multi-repo isolation:** keep this workspace independent from unrelated sibling repos outside \`${plan.projectName}/\`; only link external repos via explicit \`.env\` URLs and \`contracts/\` when requested.
+    `# Agent instructions\n\nThis is a workspace with one project per app.\n\n## Nearest-Scope \`.agent\` / \`.agents\` Priority (Per-Workspace Skill Discovery)\n\n- Before writing or editing code in ANY workspace (\`apps/web\`, \`apps/mobile\`, \`apps/api\`, \`packages/*\`), you **must** read that specific workspace's own \`AGENTS.md\` and \`.agents/skills/*\` first — never rely only on root instructions or a sibling workspace's skills.\n- **Split boundary:** backend lanes (\`apps/api\`) follow backend/\`clean-architecture\` skills, while frontend/mobile lanes (\`apps/web\`, \`apps/mobile\`) follow \`project-structure\` skills (never apply \`clean-architecture\` to frontend/mobile \`src/\`).\n- **Package manager:** always use \`pnpm\` (\`pnpm install\`, \`pnpm dev\`, \`pnpm exec ...\`); never run \`npm install\` or keep \`package-lock.json\`.\n- **Env & URLs:** never hardcode \`http://localhost:...\`, \`http://127.0.0.1:...\`, or ports inside \`src/\`; keep active localhost defaults in each app's \`.env\` (\`VITE_PUBLIC_API_URL=http://localhost:3000\`, \`EXPO_PUBLIC_API_URL=http://localhost:3000\`, \`PUBLIC_API_URL=http://localhost:3000\`, \`PORT=3000\`, \`CORS_ORIGIN=http://localhost:5173\`) and read via env config.\n- **Static & structure audit:** before finishing, re-open each app's \`project-structure\` / \`structure-ddd\` skill, audit \`src/\`, pass \`zealakit check --json\` + lint/typecheck/build/unit tests, and give the user the exact run command (\`pnpm dev\`) to start the app.\n- **Multi-repo isolation:** keep this workspace independent from unrelated sibling repos outside \`${plan.projectName}/\`; only link external repos via explicit \`.env\` URLs and \`contracts/\` when requested.
 - **Pre-scaffold approval gate:** before creating any new repository, present a compact System Design + Tech Stack summary table and pause once for user approval.\n\n${plan.members.map((member) => `- [${member.dir}/AGENTS.md](${member.dir}/AGENTS.md)`).join("\n")}\n- Shared types live in \`packages/contracts\`; import them from apps instead of duplicating shapes.\n`,
   );
   write("CLAUDE.md", "@AGENTS.md\n");
@@ -548,11 +580,16 @@ components:
 }
 
 function buildMemberTopology(plan: StackPlan, member: StackMemberPlan): ProjectTopology {
+  const strategies = deriveMemberContractStrategies(
+    getTemplate(member.plan.config.templateId)?.scope,
+    member.plan.config.recipeIds,
+  );
   return {
     mode: "polyrepo",
     group: plan.projectName,
     member: member.spec.name,
-    contractStrategy: "openapi-json-schema",
+    contractStrategy: strategies[0] ?? "openapi-json-schema",
+    ...(strategies.length > 0 ? { contractStrategies: strategies } : {}),
     siblings: plan.members
       .filter((other) => other.spec.name !== member.spec.name)
       .map((other) => ({
@@ -576,10 +613,37 @@ function enrichStagedPolyrepoMember(
     buildPolyrepoContractsReadme(plan, member),
     "utf-8",
   );
-  if (isContractProducerScope(getTemplate(member.plan.config.templateId)?.scope)) {
+  const strategies = deriveMemberContractStrategies(
+    getTemplate(member.plan.config.templateId)?.scope,
+    member.plan.config.recipeIds,
+  );
+  if (strategies.includes("openapi-json-schema")) {
     fs.writeFileSync(
       path.join(contractsDir, "openapi.yaml"),
       buildPolyrepoOpenApiSpec(plan, member),
+      "utf-8",
+    );
+  }
+  if (strategies.includes("protobuf-grpc")) {
+    const protoDir = path.join(contractsDir, "proto");
+    fs.mkdirSync(protoDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(protoDir, "health.proto"),
+      `syntax = "proto3";\n\npackage health.v1;\n\nservice HealthService {\n  rpc Check (HealthCheckRequest) returns (HealthCheckResponse);\n}\n\nmessage HealthCheckRequest {\n  string service = 1;\n}\n\nmessage HealthCheckResponse {\n  string status = 1;\n}\n`,
+      "utf-8",
+    );
+  }
+  if (strategies.includes("asyncapi-events")) {
+    fs.writeFileSync(
+      path.join(contractsDir, "asyncapi.yaml"),
+      `asyncapi: 3.0.0\ninfo:\n  title: ${plan.projectName} ${member.spec.name} Events\n  version: 0.1.0\nchannels:\n  domain.events:\n    address: domain.events\n    messages:\n      domainEvent:\n        payload:\n          type: object\n          required: [id, name, occurredAt]\n`,
+      "utf-8",
+    );
+  }
+  if (strategies.includes("graphql-sdl")) {
+    fs.writeFileSync(
+      path.join(contractsDir, "schema.graphql"),
+      `type HealthStatus {\n  status: String!\n}\n\ntype Query {\n  health: HealthStatus!\n}\n`,
       "utf-8",
     );
   }

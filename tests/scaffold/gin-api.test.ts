@@ -25,7 +25,11 @@ describe("gin-api template", () => {
     assert.ok(app.exists("cmd/api/main.go"));
     assert.ok(app.exists("internal/bootstrap/app.go"));
     assert.ok(app.exists("internal/presentation/http/router/router.go"));
+    assert.ok(app.exists("internal/presentation/http/router/lifecycle_test.go"));
     assert.ok(app.exists("internal/presentation/http/handler/health.go"));
+    assert.ok(app.exists("internal/presentation/http/middleware/auth.go"));
+    assert.ok(app.exists("internal/presentation/http/middleware/error_handler.go"));
+    assert.ok(app.exists("internal/presentation/http/request/bind.go"));
     assert.ok(app.exists("AGENTS.md"));
     assert.ok(app.exists(".agents/skills/gin-api/SKILL.md"));
     assert.ok(app.exists(".env.example"));
@@ -53,5 +57,16 @@ describe("gin-api template", () => {
   it("rejects TypeScript recipes that lack a gin-api overlay", () => {
     expectRejected("gin-api", ["biome"]);
     expectRejected("gin-api", ["type-orm"]);
+  });
+
+  it("scaffolds go-auth on gin-api with DDD layers and JWT_SECRET hygiene", async () => {
+    const app = await scaffold("gin-api", ["go-auth"]);
+    assert.ok(app.exists("internal/domain/auth/types.go"));
+    assert.ok(app.exists("internal/application/auth/service.go"));
+    assert.ok(app.exists("internal/infrastructure/security/auth_security.go"));
+    assert.ok(app.exists("internal/presentation/http/handler/auth.go"));
+    assert.match(app.read("internal/presentation/http/router/router.go"), /\/api\/v1\/auth/);
+    assert.match(app.read(".env.example"), /^JWT_SECRET=$/m);
+    assert.doesNotMatch(app.read(".env.example"), /dev-local-jwt-secret/);
   });
 });

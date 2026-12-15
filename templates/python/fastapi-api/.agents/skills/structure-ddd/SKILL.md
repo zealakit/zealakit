@@ -10,7 +10,7 @@ description: >-
 
 **Layer first, feature second**: `src/app/<layer>/<feature>/`.
 
-**Clean blank start:** This scaffold starts without dummy `feature_a` or `feature-a` modules; `GET /health` is wired in `src/app/presentation/http/health.py` and verified in `tests/test_http.py`.
+**Clean blank start:** This scaffold starts without dummy `feature_a` or `feature-a` modules or pre-created empty layer packages; `GET /health` is wired in `src/app/presentation/http/health.py` and verified in `tests/test_http.py`. Create `domain/`, `application/`, `infrastructure/persistence/`, and `presentation/http/api/v1/` (including `__init__.py` in each package) on demand when adding your first feature or installing a DB/protocol recipe.
 
 ## Rules
 

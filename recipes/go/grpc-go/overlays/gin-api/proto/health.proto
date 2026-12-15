@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package health.v1;
+
+option go_package = "example.com/zealakit/GO_MODULE_PLACEHOLDER/internal/presentation/grpc/gen/healthv1;healthv1";
+
+service HealthService {
+  rpc Check(HealthCheckRequest) returns (HealthCheckResponse);
+}
+
+message HealthCheckRequest {
+  string service = 1;
+}
+
+message HealthCheckResponse {
+  string status = 1;
+}

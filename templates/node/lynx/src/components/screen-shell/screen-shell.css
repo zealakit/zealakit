@@ -1,0 +1,13 @@
+.screen-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-bg);
+}
+
+.screen-shell__content {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-lg);
+}

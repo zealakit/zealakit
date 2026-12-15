@@ -4,7 +4,53 @@ import {
   missingDependencyDiagnostic,
 } from "./diagnostics.js";
 import { getRecipe } from "./registry/index.js";
-import type { RecipeConfig } from "./types.js";
+import type { EcosystemId, RecipeConfig } from "./types.js";
+
+export const ECOSYSTEM_RECIPE_ALIASES: Readonly<
+  Record<string, Partial<Record<EcosystemId, string>>>
+> = {
+  docker: { node: "docker", go: "docker-go", python: "docker-python", rust: "docker-rust" },
+  eventbus: {
+    node: "eventbus-node",
+    go: "eventbus-go",
+    python: "eventbus-python",
+    rust: "eventbus-rust",
+  },
+  "eventbus-redis": {
+    node: "eventbus-redis-node",
+    go: "eventbus-redis-go",
+    python: "eventbus-redis-python",
+    rust: "eventbus-redis-rust",
+  },
+  grpc: { node: "grpc-node", go: "grpc-go", python: "grpc-python", rust: "grpc-rust" },
+  graphql: { node: "graphql-node", python: "graphql-python", rust: "graphql-rust" },
+  realtime: {
+    node: "realtime-node",
+    go: "realtime-go",
+    python: "realtime-python",
+    rust: "realtime-rust",
+  },
+};
+
+export function resolveEcosystemRecipeAlias(
+  id: string,
+  ecosystem: EcosystemId,
+  lookup: Lookup = getRecipe,
+): string {
+  const mapped = ECOSYSTEM_RECIPE_ALIASES[id]?.[ecosystem];
+  if (mapped && lookup(mapped)) {
+    return mapped;
+  }
+  return id;
+}
+
+export function normalizeEcosystemRecipeAliases(
+  ids: readonly string[],
+  ecosystem: EcosystemId,
+  lookup: Lookup = getRecipe,
+): string[] {
+  return [...new Set(ids.map((id) => resolveEcosystemRecipeAlias(id, ecosystem, lookup)))];
+}
 
 export type RecipeResolveError =
   | { code: "missing"; recipeId: string; requiredBy: string }

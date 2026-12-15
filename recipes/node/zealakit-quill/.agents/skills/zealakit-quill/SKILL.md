@@ -20,5 +20,5 @@ description: Use @zealakit/quill and its framework adapter with direct opt-in pl
 
 ## Version & Styling Constraint
 
-- All `@zealakit/quill-{react,vue,svelte,vanilla}` adapters require `@zealakit/ui-engine` pinned to exact `"1.0.0-beta.2"` (`@zealakit/ui-engine/internal`).
+- All `@zealakit/quill-{react,vue,svelte,vanilla}` adapters require `@zealakit/ui-engine` pinned to exact `"1.0.0-beta.4"` (`@zealakit/ui-engine/internal`).
 - Ships zero CSS—style semantic HTML elements (`p`, `h1`–`h6`, `blockquote`, `pre`, `table`) and `[contenteditable]` / `[data-quill-id]` / `[data-empty]`.

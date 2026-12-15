@@ -96,7 +96,9 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
       ? { go: { modules: {} } }
       : ecosystem === "python"
         ? { python: { dependencies: {}, devDependencies: {} } }
-        : { npm: { dependencies: {}, devDependencies: {}, scripts: {} } };
+        : ecosystem === "rust"
+          ? { rust: { dependencies: {}, devDependencies: {} } }
+          : { npm: { dependencies: {}, devDependencies: {}, scripts: {} } };
 
   const recipe = {
     $schema: "https://unpkg.com/zealakit/schema/recipe.schema.json",
@@ -202,7 +204,7 @@ export function registerRecipeCommands(program: Command): void {
     .command("init <name>")
     .description("Create a recipe folder with recipe.json, shared/, scaffold/ and an agent skill")
     .option("--dir <dir>", "Target directory (default: ./<name>)")
-    .option("--ecosystem <ecosystem>", "node (default), go, or python")
+    .option("--ecosystem <ecosystem>", "node (default), go, python, or rust")
     .action((name: string, options: { dir?: string; ecosystem?: string }) =>
       initRecipe(name, options),
     );

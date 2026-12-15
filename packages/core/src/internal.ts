@@ -6,7 +6,12 @@ export {
   suggestAlternatives,
 } from "./compat.js";
 export { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "./constants.js";
-export { type ToolchainIssue, type ToolchainStatus } from "./process/run-process.js";
+export {
+  runProcess,
+  runProcessSync,
+  type ToolchainIssue,
+  type ToolchainStatus,
+} from "./process/run-process.js";
 export {
   type Diagnostic,
   ExitCode,
@@ -116,7 +121,12 @@ export {
   registerRecipe,
   withDefaultRecipes,
 } from "./registry/index.js";
-export { formatRecipeResolveError, resolveRecipeDependencies } from "./resolve-recipes.js";
+export {
+  formatRecipeResolveError,
+  normalizeEcosystemRecipeAliases,
+  resolveEcosystemRecipeAlias,
+  resolveRecipeDependencies,
+} from "./resolve-recipes.js";
 export {
   applyAgentEntry,
   ensureCursorAgentsSymlink,
@@ -138,7 +148,9 @@ export {
   validateGeneratedOutput,
 } from "./scaffold/index.js";
 export type { PostGenerateResult } from "./scaffold/manifest.js";
+export { resolveWindowsLaunchSpec } from "./process/run-process.js";
 export {
+  assertPathSegmentsSafe,
   assertStagingRealPath,
   assertStagingSymlinksSafe,
   getPackageRoot,
@@ -191,3 +203,14 @@ export {
   upgradeInstalledSkills,
   type UpgradePolicyMode,
 } from "./lighthouse/index.js";
+export {
+  auditGlobalSkills,
+  auditSkillDirectory,
+  auditWorkspaceSkills,
+  buildChildEnv,
+  computeCanonicalTreeHash,
+  type SecurityPolicy,
+  type SecurityScanReport,
+  type SecurityWaiver,
+  verifyExternalRecipeInTempWorkspace,
+} from "./security/index.js";

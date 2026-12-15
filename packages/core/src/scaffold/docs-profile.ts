@@ -83,6 +83,7 @@ export function docsLayoutForTemplate(template: TemplateConfig): DocsLayout {
   switch (template.scope) {
     case "client":
     case "hybrid":
+    case "mobile":
       return "app";
     case "server":
       return "service";

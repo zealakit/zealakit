@@ -1,22 +1,18 @@
-import {
-  getHeadlessClasses,
-  type HeadlessCssMode,
-  renderCnHelper,
-  stylesheetFilename,
-} from "./styles.js";
+import { getHeadlessClasses, type HeadlessCssMode, stylesheetFilename } from "./styles.js";
 
-export function renderVueHeadlessFiles(mode: HeadlessCssMode): Record<string, string> {
+export function renderVueHeadlessFiles(
+  mode: HeadlessCssMode,
+  cnImportPath = "@/lib/utils",
+): Record<string, string> {
   const c = getHeadlessClasses(mode);
   const sheet = stylesheetFilename(mode);
   const styleImport = sheet ? `import "./${sheet}";\n` : "";
 
   return {
-    "cn.ts": renderCnHelper(mode),
-
     "button.vue":
       mode === "sass"
         ? `<script setup lang="ts">
-${styleImport}import { cn } from "./cn";
+${styleImport}import { cn } from "${cnImportPath}";
 
 export type ButtonVariant = "default" | "outline" | "ghost" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -48,7 +44,7 @@ const props = withDefaults(
         : `<script setup lang="ts">
 ${styleImport}import { computed } from "vue";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "./cn";
+import { cn } from "${cnImportPath}";
 
 const buttonVariants = cva("${c.buttonBase}", {
   variants: {
@@ -558,7 +554,6 @@ ${styleImport}import { Stepper } from "@zealakit/progress-vue";
     "index.ts": `export { default as Button } from "./button.vue";
 export { default as CalendarView } from "./calendar.vue";
 export { default as Checkbox } from "./checkbox.vue";
-export { cn } from "./cn";
 export { default as DataGridView } from "./datagrid.vue";
 export { default as DatePickerField } from "./date-picker.vue";
 export { default as DateTimePickerField } from "./datetime-picker.vue";

@@ -25,12 +25,20 @@ describe("stdlib-api template", () => {
     assert.ok(app.exists("internal/bootstrap/app.go"));
     assert.ok(app.exists("internal/presentation/http/handler/health.go"));
     assert.ok(app.exists("internal/presentation/http/router.go"));
+    assert.ok(app.exists("internal/presentation/http/middleware/auth.go"));
+    assert.ok(app.exists("internal/presentation/http/middleware/error_handler.go"));
+    assert.ok(app.exists("internal/presentation/http/request/decode.go"));
+    assert.ok(app.exists("internal/presentation/http/respond/respond.go"));
+    assert.ok(app.exists("internal/presentation/http/lifecycle_test.go"));
     assert.ok(app.exists("AGENTS.md"));
     assert.ok(app.exists(".agents/skills/structure-ddd/SKILL.md"));
     assert.ok(app.exists(".agents/skills/go-stdlib/SKILL.md"));
     assert.ok(!app.exists("package.json"));
 
     for (const removed of [
+      "pkg/.gitkeep",
+      "tests/.gitkeep",
+      "internal/presentation/http/handler/hello.go",
       "internal/bootstrap/featurea.go",
       "internal/domain/featurea",
       "internal/application/featurea",
@@ -58,5 +66,16 @@ describe("stdlib-api template", () => {
   it("rejects TypeScript recipes that lack a stdlib-api overlay", () => {
     expectRejected("stdlib-api", ["biome"]);
     expectRejected("stdlib-api", ["type-orm"]);
+  });
+
+  it("scaffolds go-auth on stdlib-api with DDD layers and JWT_SECRET hygiene", async () => {
+    const app = await scaffold("stdlib-api", ["go-auth"]);
+    assert.ok(app.exists("internal/domain/auth/types.go"));
+    assert.ok(app.exists("internal/application/auth/service.go"));
+    assert.ok(app.exists("internal/infrastructure/security/auth_security.go"));
+    assert.ok(app.exists("internal/presentation/http/handler/auth.go"));
+    assert.match(app.read("internal/presentation/http/router.go"), /\/api\/v1\/auth\/me/);
+    assert.match(app.read(".env.example"), /^JWT_SECRET=$/m);
+    assert.doesNotMatch(app.read(".env.example"), /dev-local-jwt-secret/);
   });
 });

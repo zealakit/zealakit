@@ -4,12 +4,27 @@ import { AuthService } from "@/application/auth/auth.service.js";
 import { AuthController } from "@/presentation/http/api/v1/auth/auth.controller.js";
 import { JwtAuthGuard } from "@/presentation/http/guards/jwt-auth.guard.js";
 
+function resolveJwtSecret(): string {
+  const configured = (process.env.JWT_SECRET ?? "").trim();
+  const isLocal = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
+  if (configured && (isLocal || configured !== "dev-local-jwt-secret-change-me")) {
+    if (!isLocal && Buffer.byteLength(configured, "utf8") < 32) {
+      throw new Error("JWT_SECRET must be at least 32 bytes outside development/test.");
+    }
+    return configured;
+  }
+  if (isLocal) {
+    return "dev-local-jwt-secret-change-me";
+  }
+  throw new Error("JWT_SECRET must be configured outside development/test.");
+}
+
 @Module({
   imports: [
     JwtModule.register({
-      // Set JWT_SECRET in production; the fallback only exists for local development.
-      secret: process.env.JWT_SECRET ?? "dev-only-secret-change-me",
-      signOptions: { expiresIn: "1h" },
+      secret: resolveJwtSecret(),
+      signOptions: { expiresIn: "1h", algorithm: "HS256" },
+      verifyOptions: { algorithms: ["HS256"] },
     }),
   ],
   controllers: [AuthController],

@@ -30,7 +30,7 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     assert.match(consumerSkill, /Mandatory Structure & Static Verification/);
     assert.match(consumerSkill, /Hand Off Runtime Execution to the User/);
     assert.match(consumerSkill, /Multi-Repo Session Isolation/);
-    assert.match(consumerSkill, /UI Kit Selection \(Frontend \/ Hybrid Apps\)/);
+    assert.match(consumerSkill, /UI Kit Selection \(Web Frontend \/ Hybrid Apps Only\)/);
     assert.match(consumerSkill, /Zealakit Headless \(`@zealakit\/\*` primitives\)/);
 
     const rootAgentsMd = fs.readFileSync(path.join(PACKAGE_ROOT, "AGENTS.md"), "utf-8");
@@ -664,10 +664,10 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     );
   });
 
-  it("aligns rust-desktop TS UI with vite-react kebab-case layout (no App.tsx) and flags App.tsx in zealakit check", async () => {
+  it("aligns rust-tauri-desktop TS UI with vite-react kebab-case layout (no App.tsx) and flags App.tsx in zealakit check", async () => {
     const desktopDir = await executeScaffoldPlan(
       buildScaffoldPlan(
-        { projectName: "desktop-kebab", templateId: "rust-desktop", recipeIds: [] },
+        { projectName: "desktop-kebab", templateId: "rust-tauri-desktop", recipeIds: [] },
         tmp(),
       ),
     );

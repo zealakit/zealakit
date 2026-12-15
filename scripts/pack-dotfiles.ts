@@ -14,7 +14,8 @@ if (mode !== "add" && mode !== "remove") {
   process.exit(1);
 }
 
-const templatesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../templates");
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const templatesDir = path.join(rootDir, "templates");
 
 function eachTemplateDir(callback: (templateDir: string) => void): void {
   for (const ecosystem of fs.readdirSync(templatesDir, { withFileTypes: true })) {

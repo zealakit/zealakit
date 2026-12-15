@@ -1,10 +1,7 @@
 ---
 name: grill-me
 description: >-
-  Focused pre-scaffold discovery gate for underspecified prompts: ask 3–4 short
-  multiple-choice questions with recommended defaults (including UI kit choice
-  defaulting to Zealakit Headless @zealakit/*) before System Design approval
-  and zealakit create.
+  Focused pre-scaffold discovery gate for underspecified prompts: ask 3–4 short multiple-choice questions with recommended defaults (including UI kit choice defaulting to Zealakit Headless @zealakit/*) before System Design approval and zealakit create.
 ---
 
 # Grill-Me — Pre-Scaffold Discovery Gate
@@ -20,10 +17,10 @@ Trigger this skill whenever a request lacks platform, core feature scope, or per
 
 Ask **3–4 short multiple-choice questions** in plain language with a **(Recommended)** default on each so the user can reply in one message (or say _"use defaults"_):
 
-1. **Platform & Topology:** e.g., Web App SPA (Recommended for UI/local), Full-Stack Web + DB, Desktop (Tauri), or Standalone API/CLI.
+1. **Platform & Topology:** e.g., Web App SPA (Recommended for UI/local), Full-Stack Web + DB, Desktop (Tauri), or Standalone API/CLI (for Rust backends, default to **Axum** (`rust-axum-api`) for REST/JSON APIs & Tower, or **Actix Web** (`rust-actix-api`) for high-throughput services).
 2. **Core Workflows & Scope:** Main user flows/screens and whether this is a local single-user app or multi-user with auth.
 3. **Data & Storage:** Local browser storage / SQLite (`data/app.db`, Recommended for local-first) vs. PostgreSQL / external API.
-4. **UI Kit** _(when UI applies)_: **Zealakit Headless (`@zealakit/*` + Tailwind CSS)** (Recommended default), Zealestial UI, or another kit (`shadcn-ui`, `mui`, `antd`).
+4. **UI Kit** _(when UI applies)_: **Zealakit Headless (`@zealakit/*` + Tailwind CSS)** (Recommended default), or another kit (`shadcn-ui`, `mui`, `antd`).
 
 ## 3. Handoff to `system-design` Approval Gate
 

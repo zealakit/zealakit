@@ -1,0 +1,1 @@
+- **SeaORM:** [.agents/skills/sea-orm/SKILL.md](.agents/skills/sea-orm/SKILL.md) — `DatabaseConnection`, `entity.rs`, `migrations/`, and DDD repository adapters in `src/infrastructure/`
