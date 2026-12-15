@@ -71,51 +71,113 @@ function isRelativeEscape(rel: string): boolean {
   return rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel);
 }
 
+function assertSymlinkSegmentInsideRoot(
+  realRoot: string,
+  logicalRoot: string,
+  linkPath: string,
+  relativeLabel: string,
+): void {
+  try {
+    const resolvedReal = fs.realpathSync(linkPath);
+    if (isRelativeEscape(path.relative(realRoot, resolvedReal))) {
+      throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
+    }
+    return;
+  } catch (error) {
+    if (error instanceof ToolError) throw error;
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ELOOP") {
+      throw new ToolError(`'${relativeLabel}' contains a symbolic link loop.`);
+    }
+    if (code !== "ENOENT") {
+      throw error;
+    }
+  }
+
+  let hops = 0;
+  const resolveRawTarget = (currentLink: string): string => {
+    hops += 1;
+    if (hops > 40) {
+      throw new ToolError(`'${relativeLabel}' contains a symbolic link loop.`);
+    }
+    const rawTarget = fs.readlinkSync(currentLink);
+    let base: string;
+    let remaining: string[];
+    if (path.isAbsolute(rawTarget)) {
+      const parsed = path.parse(rawTarget);
+      base = parsed.root;
+      remaining = rawTarget
+        .slice(parsed.root.length)
+        .split(/[\\/]+/)
+        .filter(Boolean);
+    } else {
+      base = fs.realpathSync(path.dirname(currentLink));
+      remaining = rawTarget.split(/[\\/]+/).filter(Boolean);
+    }
+
+    let cur = base;
+    for (const seg of remaining) {
+      if (seg === ".") continue;
+      if (seg === "..") {
+        cur = path.dirname(cur);
+        continue;
+      }
+      cur = path.join(cur, seg);
+      try {
+        const st = fs.lstatSync(cur);
+        if (st.isSymbolicLink()) {
+          cur = resolveRawTarget(cur);
+        } else {
+          cur = fs.realpathSync(cur);
+        }
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      }
+    }
+    return cur;
+  };
+
+  const rawTarget = fs.readlinkSync(linkPath);
+  const finalTarget = resolveRawTarget(linkPath);
+  const insideLogicalRoot =
+    path.isAbsolute(rawTarget) && !isRelativeEscape(path.relative(logicalRoot, finalTarget));
+  if (isRelativeEscape(path.relative(realRoot, finalTarget)) && !insideLogicalRoot) {
+    throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
+  }
+  assertDeepestAncestorInsideRealRoot(realRoot, logicalRoot, finalTarget, relativeLabel);
+}
+
 function assertDeepestAncestorInsideRealRoot(
   realRoot: string,
   logicalRoot: string,
   targetPath: string,
   relativeLabel: string,
 ): void {
-  let current = path.resolve(targetPath);
-  for (let hops = 0; hops < 40; hops += 1) {
-    let probe = current;
-    let stat: fs.Stats | undefined;
-    while (true) {
-      try {
-        stat = fs.lstatSync(probe);
-        break;
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-          throw error;
-        }
-        const parent = path.dirname(probe);
-        if (parent === probe) break;
-        probe = parent;
+  const current = path.resolve(targetPath);
+  let probe = current;
+  let stat: fs.Stats | undefined;
+  while (true) {
+    try {
+      stat = fs.lstatSync(probe);
+      break;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+        throw error;
       }
+      const parent = path.dirname(probe);
+      if (parent === probe) break;
+      probe = parent;
     }
-    if (!stat) return;
-    if (stat.isSymbolicLink()) {
-      const rawTarget = fs.readlinkSync(probe);
-      const realParent = fs.realpathSync(path.dirname(probe));
-      const nextTarget = path.isAbsolute(rawTarget)
-        ? rawTarget
-        : path.resolve(realParent, rawTarget);
-      const insideLogicalRoot =
-        path.isAbsolute(rawTarget) && !isRelativeEscape(path.relative(logicalRoot, nextTarget));
-      if (isRelativeEscape(path.relative(realRoot, nextTarget)) && !insideLogicalRoot) {
-        throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
-      }
-      current = nextTarget;
-      continue;
-    }
-    const realAncestor = fs.realpathSync(probe);
-    if (isRelativeEscape(path.relative(realRoot, realAncestor))) {
-      throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
-    }
+  }
+  if (!stat) return;
+  if (stat.isSymbolicLink()) {
+    assertSymlinkSegmentInsideRoot(realRoot, logicalRoot, probe, relativeLabel);
     return;
   }
-  throw new ToolError(`'${relativeLabel}' contains a symbolic link loop.`);
+  const realAncestor = fs.realpathSync(probe);
+  if (isRelativeEscape(path.relative(realRoot, realAncestor))) {
+    throw new ToolError(`'${relativeLabel}' resolves outside the allowed root.`);
+  }
 }
 
 /** Resolve `relative` inside `root`; reject anything that escapes (including via symlinks). */
@@ -153,42 +215,12 @@ export function resolveInsideRoot(root: string, relative: string): string {
         throw error;
       }
       if (stat.isSymbolicLink()) {
-        let linkCur = cur;
-        let hops = 0;
-        while (true) {
-          hops += 1;
-          if (hops > 40) {
-            throw new ToolError(`'${relative}' contains a symbolic link loop.`);
-          }
-          const rawLinkTarget = fs.readlinkSync(linkCur);
-          const realParent = fs.realpathSync(path.dirname(linkCur));
-          const resolvedLink = path.isAbsolute(rawLinkTarget)
-            ? rawLinkTarget
-            : path.resolve(realParent, rawLinkTarget);
-          const insideLogicalRoot =
-            path.isAbsolute(rawLinkTarget) && !isRelativeEscape(path.relative(root, resolvedLink));
-          if (isRelativeEscape(path.relative(realRoot, resolvedLink)) && !insideLogicalRoot) {
-            throw new ToolError(`'${relative}' resolves outside the allowed root.`);
-          }
-          let nextStat: fs.Stats;
-          try {
-            nextStat = fs.lstatSync(resolvedLink);
-          } catch (error) {
-            if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-              assertDeepestAncestorInsideRealRoot(realRoot, root, resolvedLink, relative);
-              break;
-            }
-            throw error;
-          }
-          if (nextStat.isSymbolicLink()) {
-            linkCur = resolvedLink;
-            continue;
-          }
-          const realTarget = fs.realpathSync(resolvedLink);
-          if (isRelativeEscape(path.relative(realRoot, realTarget))) {
-            throw new ToolError(`'${relative}' resolves outside the allowed root.`);
-          }
-          break;
+        assertSymlinkSegmentInsideRoot(realRoot, root, cur, relative);
+        try {
+          cur = fs.realpathSync(cur);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === "ENOENT") break;
+          throw error;
         }
       }
     }
@@ -795,9 +827,15 @@ export function createMcpServer(options: McpServerOptions) {
           mode === "directory"
             ? zealakit.security.auditDirectory(target)
             : zealakit.security.auditWorkspace(target);
+        let displayTargetPath: string;
+        try {
+          displayTargetPath = path.relative(fs.realpathSync(root), report.targetPath) || ".";
+        } catch {
+          displayTargetPath = path.relative(root, report.targetPath) || ".";
+        }
         return {
           ...report,
-          targetPath: path.relative(root, report.targetPath) || ".",
+          targetPath: displayTargetPath,
         };
       },
     },

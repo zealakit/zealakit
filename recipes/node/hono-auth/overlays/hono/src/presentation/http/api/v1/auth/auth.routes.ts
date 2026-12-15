@@ -24,10 +24,10 @@ const credentialsSchema: BodySchema<CredentialsBody> = {
     if (!email.includes("@") || email.length < 5) {
       issues.push({ field: "email", constraints: ["email must be a valid email address"] });
     }
-    if (password.length < 8) {
+    if (password.length < 8 || password.length > 128) {
       issues.push({
         field: "password",
-        constraints: ["password must be at least 8 characters"],
+        constraints: ["password must be between 8 and 128 characters"],
       });
     }
 

@@ -13,6 +13,10 @@ export type AuthService = {
   login: (email: string, password: string) => Promise<AuthTokens>;
 };
 
+const MAX_PASSWORD_LENGTH = 128;
+const DUMMY_SALT = "00112233445566778899aabbccddeeff";
+const DUMMY_HASH = `${DUMMY_SALT}:${"00".repeat(64)}`;
+
 export function createAuthService(deps: {
   users: UserRepository;
   hasher: PasswordHasher;
@@ -20,6 +24,9 @@ export function createAuthService(deps: {
 }): AuthService {
   return {
     async register(email, password) {
+      if (password.length > MAX_PASSWORD_LENGTH) {
+        throw new AuthDomainError("INVALID_CREDENTIALS", "Password exceeds maximum length");
+      }
       const normalizedEmail = email.trim().toLowerCase();
       const existing = await deps.users.findByEmail(normalizedEmail);
       if (existing) {
@@ -38,14 +45,13 @@ export function createAuthService(deps: {
     },
 
     async login(email, password) {
-      const normalizedEmail = email.trim().toLowerCase();
-      const user = await deps.users.findByEmail(normalizedEmail);
-      if (!user) {
+      if (password.length > MAX_PASSWORD_LENGTH) {
         throw new AuthDomainError("INVALID_CREDENTIALS", "Invalid email or password");
       }
-
-      const valid = await deps.hasher.verify(password, user.passwordHash);
-      if (!valid) {
+      const normalizedEmail = email.trim().toLowerCase();
+      const user = await deps.users.findByEmail(normalizedEmail);
+      const valid = await deps.hasher.verify(password, user?.passwordHash ?? DUMMY_HASH);
+      if (!user || !valid) {
         throw new AuthDomainError("INVALID_CREDENTIALS", "Invalid email or password");
       }
 

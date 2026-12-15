@@ -50,6 +50,7 @@ function createMockExecutionContext(
     setHeader: options.setHeader ?? (() => {}),
   };
   return {
+    getType: () => "http",
     getClass: () => DummyController,
     getHandler: () => handler,
     switchToHttp: () => ({
@@ -67,6 +68,7 @@ describe("HTTP lifecycle primitives", () => {
       let sentBody: Record<string, unknown> | undefined;
 
       const host = {
+        getType: () => "http",
         switchToHttp: () => ({
           getRequest: () => ({ originalUrl: "/api/v1/orders?apiKey=secret" }),
           getResponse: () => ({
@@ -114,6 +116,7 @@ describe("HTTP lifecycle primitives", () => {
         let sentBody: Record<string, unknown> | undefined;
 
         const host = {
+          getType: () => "http",
           switchToHttp: () => ({
             getRequest: () => ({ url: "/api/boom?secret=1" }),
             getResponse: () => ({

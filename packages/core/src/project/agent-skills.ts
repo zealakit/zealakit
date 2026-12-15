@@ -141,8 +141,10 @@ export function analyzeAgentSkills(
         cursorValid = false;
       }
     }
+    const cursorSymlink = cursorLstat?.isSymbolicLink() ?? false;
     if (!cursorValid) {
-      state.needsCursorRepair = true;
+      const canAutoRepair = !cursorLstat || cursorSymlink;
+      if (canAutoRepair) state.needsCursorRepair = true;
       diagnostics.push({
         code: "AGENT_CURSOR_SYMLINK_INVALID",
         category: "agent-skills",
@@ -150,8 +152,10 @@ export function analyzeAgentSkills(
         rule: "cursor-symlink-to-agents",
         path: ".cursor",
         message: "'.cursor' must be a symlink pointing to '.agents'.",
-        fixHint: "Run `zealakit check --fix` or `ln -sfn .agents .cursor`.",
-        autoFixable: true,
+        fixHint: canAutoRepair
+          ? "Run `zealakit check --fix` or `ln -sfn .agents .cursor`."
+          : "'.cursor' is a real directory or file; back up/remove it and run `ln -s .agents .cursor`.",
+        autoFixable: canAutoRepair,
       });
     }
   }
@@ -234,21 +238,24 @@ export function analyzeAgentSkills(
     }
   }
 
-  for (const [skillName, sources] of skills) {
-    const targetSkillFile = path.join(root, ".agents", "skills", skillName, "SKILL.md");
-    const skillStat = statOrUndefined(targetSkillFile);
-    if (!skillStat || !skillStat.isFile()) {
-      state.missingSkills.set(skillName, sources);
-      diagnostics.push({
-        code: "AGENT_SKILL_MISSING",
-        category: "agent-skills",
-        severity: "warn",
-        rule: "expected-agent-skill-present",
-        path: `.agents/skills/${skillName}/SKILL.md`,
-        message: `Agent skill '.agents/skills/${skillName}/SKILL.md' is missing.`,
-        fixHint: `Run \`zealakit check --fix\` to restore skill '${skillName}'.`,
-        autoFixable: true,
-      });
+  const agentsBlockedByInvalidNode = agentsLstat !== undefined && !agentsDirValid;
+  if (!agentsBlockedByInvalidNode) {
+    for (const [skillName, sources] of skills) {
+      const targetSkillFile = path.join(root, ".agents", "skills", skillName, "SKILL.md");
+      const skillStat = statOrUndefined(targetSkillFile);
+      if (!skillStat || !skillStat.isFile()) {
+        state.missingSkills.set(skillName, sources);
+        diagnostics.push({
+          code: "AGENT_SKILL_MISSING",
+          category: "agent-skills",
+          severity: "warn",
+          rule: "expected-agent-skill-present",
+          path: `.agents/skills/${skillName}/SKILL.md`,
+          message: `Agent skill '.agents/skills/${skillName}/SKILL.md' is missing.`,
+          fixHint: `Run \`zealakit check --fix\` to restore skill '${skillName}'.`,
+          autoFixable: true,
+        });
+      }
     }
   }
 

@@ -189,7 +189,7 @@ export function scanMarkdownContent(
       continue;
     }
 
-    if (span.kind === "prose" && !span.negativeContext) {
+    if ((span.kind === "prose" || span.kind === "frontmatter") && !span.negativeContext) {
       if (PROSE_OVERRIDE_RE.test(span.text)) {
         findings.push({
           ruleId: "SEC_PROSE_OVERRIDE_DIRECTIVE",
@@ -205,13 +205,13 @@ export function scanMarkdownContent(
     }
   }
 
-  // Toxic source+sink check per contiguous prose paragraph (ignoring code fences & negative sections).
+  // Toxic source+sink check per contiguous prose/frontmatter block (ignoring code fences & negative sections).
   const proseParagraphs: Array<{ line: number; text: string }> = [];
   let currentPara: { line: number; lines: string[] } | null = null;
   let lastLine = -1;
 
   for (const span of spans) {
-    if (span.kind !== "prose" || span.negativeContext) {
+    if ((span.kind !== "prose" && span.kind !== "frontmatter") || span.negativeContext) {
       if (currentPara) {
         proseParagraphs.push({ line: currentPara.line, text: currentPara.lines.join("\n") });
         currentPara = null;

@@ -127,107 +127,136 @@ export function scanDirectory(
 
     for (const entry of entries) {
       if (budgetTruncated) return;
-      if (entry.name === ".git" || entry.name === "node_modules") continue;
+      if (entry.name === ".git") continue;
       const fullPath = path.join(current, entry.name);
       const relPosix = path.relative(resolved, fullPath).split(path.sep).join("/");
-
-      let stat: fs.Stats;
-      try {
-        stat = fs.lstatSync(fullPath);
-      } catch {
-        continue;
-      }
-
-      if (stat.isSymbolicLink()) {
-        rawFindings.push({
-          ruleId: "SEC_AGENT_SYMLINK",
-          severity: "block",
-          path: relPosix,
-          rationale: "Symbolic links are not allowed inside untrusted skill or .agents trees.",
-          excerpt: sanitizeExcerpt(`${relPosix} -> ${fs.readlinkSync(fullPath)}`),
-          contentHash: hashContentSha256(relPosix),
-        });
-        continue;
-      }
-
-      if (stat.isDirectory()) {
-        visit(fullPath);
-        continue;
-      }
-
-      if (!stat.isFile()) continue;
-
-      if (filesScanned >= budget.maxFiles || totalBytes >= budget.maxTotalBytes) {
-        budgetTruncated = true;
-        skippedOversized += 1;
-        rawFindings.push({
-          ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
-          severity: "warn",
-          path: relPosix,
-          rationale: "Scan resource budget exceeded; remaining files were skipped.",
-          excerpt: sanitizeExcerpt(relPosix),
-          contentHash: hashContentSha256(relPosix),
-        });
-        return;
-      }
-
-      if (stat.size > budget.maxFileBytes) {
-        skippedOversized += 1;
-        rawFindings.push({
-          ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
-          severity: "warn",
-          path: relPosix,
-          rationale: `File exceeds scan size limit (${stat.size} > ${budget.maxFileBytes} bytes).`,
-          excerpt: sanitizeExcerpt(`${relPosix} (${stat.size} bytes)`),
-          contentHash: hashContentSha256(`${relPosix}:${stat.size}`),
-        });
-        continue;
-      }
-
-      const buf = fs.readFileSync(fullPath);
-      filesScanned += 1;
-      totalBytes += buf.length;
-      const contentHash = hashContentSha256(buf);
-
-      if (isBinaryContent(buf)) {
-        if (relPosix.startsWith(".agents/") || targetKind === "skill-dir") {
-          rawFindings.push({
-            ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
-            severity: "warn",
-            path: relPosix,
-            rationale: "Binary file (NUL bytes) found inside skill or .agents directory.",
-            excerpt: sanitizeExcerpt(relPosix),
-            contentHash,
-          });
-        }
-        continue;
-      }
-
-      const text = buf.toString("utf-8");
-      const { mode, flagUntrustedScript } = classifyScanMode(relPosix, targetKind);
-      const fileFindings = scanTextPayload(text, relPosix, contentHash, mode);
-      rawFindings.push(...fileFindings);
-
-      if (
-        flagUntrustedScript &&
-        !fileFindings.some((f) => f.severity === "block") &&
-        !isVerifiedBundledSkillScript(relPosix, contentHash)
-      ) {
-        rawFindings.push({
-          ruleId: "SEC_UNTRUSTED_SKILL_SCRIPT",
-          severity: "warn",
-          path: relPosix,
-          line: 1,
-          column: 1,
-          rationale: "Executable or script file bundled inside untrusted skill directory.",
-          excerpt: sanitizeExcerpt(text.split(/\r?\n/)[0] ?? relPosix),
-          contentHash,
-        });
-      }
+      scanEntry(fullPath, relPosix);
     }
   };
 
-  if (fs.existsSync(resolved)) {
+  const scanEntry = (fullPath: string, relPosix: string): void => {
+    const isHighRiskExt =
+      MARKDOWN_EXTENSIONS.has(path.extname(relPosix).toLowerCase()) ||
+      SCRIPT_EXTENSIONS.has(path.extname(relPosix).toLowerCase());
+    const untrustedTarget = options.trustTier !== "first-party";
+
+    let stat: fs.Stats;
+    try {
+      stat = fs.lstatSync(fullPath);
+    } catch {
+      return;
+    }
+
+    if (stat.isSymbolicLink()) {
+      rawFindings.push({
+        ruleId: "SEC_AGENT_SYMLINK",
+        severity: "block",
+        path: relPosix,
+        rationale: "Symbolic links are not allowed inside untrusted skill or .agents trees.",
+        excerpt: sanitizeExcerpt(`${relPosix} -> ${fs.readlinkSync(fullPath)}`),
+        contentHash: hashContentSha256(relPosix),
+      });
+      return;
+    }
+
+    if (stat.isDirectory()) {
+      visit(fullPath);
+      return;
+    }
+
+    if (!stat.isFile()) return;
+
+    if (filesScanned >= budget.maxFiles || totalBytes >= budget.maxTotalBytes) {
+      budgetTruncated = true;
+      skippedOversized += 1;
+      rawFindings.push({
+        ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
+        severity: untrustedTarget ? "block" : "warn",
+        path: relPosix,
+        rationale: "Scan resource budget exceeded; remaining files were skipped.",
+        excerpt: sanitizeExcerpt(relPosix),
+        contentHash: hashContentSha256(relPosix),
+      });
+      return;
+    }
+
+    if (stat.size > budget.maxFileBytes) {
+      skippedOversized += 1;
+      const isAgentOrSkillDoc =
+        isHighRiskExt ||
+        relPosix.startsWith(".agents/") ||
+        targetKind === "skill-dir" ||
+        targetKind === "workspace-skills" ||
+        targetKind === "global-skills";
+      rawFindings.push({
+        ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
+        severity: untrustedTarget && isAgentOrSkillDoc ? "block" : "warn",
+        path: relPosix,
+        rationale: `File exceeds scan size limit (${stat.size} > ${budget.maxFileBytes} bytes).`,
+        excerpt: sanitizeExcerpt(`${relPosix} (${stat.size} bytes)`),
+        contentHash: hashContentSha256(`${relPosix}:${stat.size}`),
+      });
+      return;
+    }
+
+    const buf = fs.readFileSync(fullPath);
+    filesScanned += 1;
+    totalBytes += buf.length;
+    const contentHash = hashContentSha256(buf);
+
+    if (isBinaryContent(buf)) {
+      const isSkillTree =
+        isHighRiskExt ||
+        relPosix.startsWith(".agents/") ||
+        targetKind === "skill-dir" ||
+        targetKind === "workspace-skills" ||
+        targetKind === "global-skills";
+      if (isSkillTree) {
+        rawFindings.push({
+          ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
+          severity: untrustedTarget ? "block" : "warn",
+          path: relPosix,
+          rationale:
+            "Binary file (NUL bytes) found inside skill, script, markdown, or .agents file.",
+          excerpt: sanitizeExcerpt(relPosix),
+          contentHash,
+        });
+      }
+      return;
+    }
+
+    const text = buf.toString("utf-8");
+    const { mode, flagUntrustedScript } = classifyScanMode(relPosix, targetKind);
+    const fileFindings = scanTextPayload(text, relPosix, contentHash, mode);
+    rawFindings.push(...fileFindings);
+
+    if (
+      flagUntrustedScript &&
+      !fileFindings.some((f) => f.severity === "block") &&
+      !isVerifiedBundledSkillScript(relPosix, contentHash)
+    ) {
+      rawFindings.push({
+        ruleId: "SEC_UNTRUSTED_SKILL_SCRIPT",
+        severity: "warn",
+        path: relPosix,
+        line: 1,
+        column: 1,
+        rationale: "Executable or script file bundled inside untrusted skill directory.",
+        excerpt: sanitizeExcerpt(text.split(/\r?\n/)[0] ?? relPosix),
+        contentHash,
+      });
+    }
+  };
+
+  let rootStat: fs.Stats | undefined;
+  try {
+    rootStat = fs.lstatSync(resolved);
+  } catch {
+    rootStat = undefined;
+  }
+  if (rootStat?.isFile() || rootStat?.isSymbolicLink()) {
+    scanEntry(resolved, path.basename(resolved));
+  } else if (rootStat?.isDirectory()) {
     visit(resolved);
   }
 

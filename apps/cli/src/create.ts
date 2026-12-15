@@ -207,7 +207,13 @@ function usageError(reason: string, resolution: string, json = false): never {
 function assertJsonUsage(projectName: string | undefined, options: CliOptions): void {
   if (
     !projectName ||
-    !(options.yes || options.with || options.dryRun || options.stack !== undefined)
+    !(
+      options.yes ||
+      options.with ||
+      options.dryRun ||
+      options.docker ||
+      options.stack !== undefined
+    )
   ) {
     usageError(
       "Flag --json is non-interactive: it needs a project name plus -y, -w, --dry-run, or --stack.",
@@ -321,6 +327,7 @@ async function runCreate(
     const loaded = await loadExternalSpecs(split.external, process.cwd(), {
       allowNetwork,
       allowUnsafeRecipe: options.allowUnsafeRecipe === true,
+      explicitConfig: options.config,
     });
     if (loaded.errors.length > 0) {
       if (!options.json) printValidationErrors(loaded.errors);

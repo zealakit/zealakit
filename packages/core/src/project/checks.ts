@@ -145,6 +145,7 @@ export function toLegacyProjectReport(
   const envIssues = report.diagnostics.filter((d) => d.category === "env");
   const missingEnvFile = envIssues.find((d) => d.code === "ENV_FILE_MISSING");
   const missingEnvKeys = envIssues.filter((d) => d.code === "ENV_KEY_MISSING");
+  const leakedEnvExample = envIssues.filter((d) => d.code === "ENV_VALUE_IN_EXAMPLE");
   if (missingEnvFile) {
     checks.push({
       id: "env",
@@ -152,33 +153,47 @@ export function toLegacyProjectReport(
       message: missingEnvFile.message,
       fix: "cp .env.example .env",
     });
-  } else if (missingEnvKeys.length > 0) {
-    const keyNames = missingEnvKeys.map((d) => {
-      const m = /'([^']+)'/.exec(d.message);
-      return m?.[1] ?? d.message;
-    });
+  } else if (leakedEnvExample.length > 0) {
     checks.push({
       id: "env",
       status: "warn",
-      message: `.env is missing: ${keyNames.join(", ")}.`,
-      fix: "Add the missing keys from .env.example.",
+      message: leakedEnvExample.map((d) => d.message).join(" "),
+      fix: "Keep values out of .env.example (KEY= only).",
+    });
+  } else if (missingEnvKeys.length > 0) {
+    const envKeys = missingEnvKeys
+      .filter((d) => d.path === ".env")
+      .map((d) => /'([^']+)'/.exec(d.message)?.[1] ?? d.message);
+    const exampleKeys = missingEnvKeys
+      .filter((d) => d.path === ".env.example")
+      .map((d) => /'([^']+)'/.exec(d.message)?.[1] ?? d.message);
+    const parts: string[] = [];
+    if (envKeys.length > 0) parts.push(`.env is missing: ${envKeys.join(", ")}.`);
+    if (exampleKeys.length > 0) parts.push(`.env.example is missing: ${exampleKeys.join(", ")}.`);
+    checks.push({
+      id: "env",
+      status: "warn",
+      message: parts.join(" ") || missingEnvKeys.map((d) => d.message).join(" "),
+      fix: "Sync keys between .env and .env.example.",
     });
   } else if (fs.existsSync(path.join(report.dir, ".env.example"))) {
     checks.push({ id: "env", status: "ok", message: ".env has every key from .env.example." });
   }
 
   const depIssues = report.diagnostics.filter((d) => d.category === "dependencies");
-  const manifestMissing = depIssues.find((d) => d.code === "DEP_MANIFEST_MISSING");
+  const manifestFatal = depIssues.find(
+    (d) => d.code === "DEP_MANIFEST_MISSING" || d.code === "DEP_MANIFEST_INVALID",
+  );
   const depWarn = depIssues.filter(
     (d) => d.code === "DEP_PACKAGE_MISSING" || d.code === "DEP_SCRIPT_MISSING",
   );
   const installMissing = depIssues.find((d) => d.code === "DEP_INSTALL_MISSING");
-  if (manifestMissing) {
+  if (manifestFatal) {
     checks.push({
       id: "dependencies",
       status: "fail",
-      message: manifestMissing.message,
-      ...(manifestMissing.fixHint ? { fix: manifestMissing.fixHint } : {}),
+      message: manifestFatal.message,
+      ...(manifestFatal.fixHint ? { fix: manifestFatal.fixHint } : {}),
     });
   } else if (depWarn.length > 0) {
     checks.push({

@@ -28,8 +28,12 @@ impl HealthService {
         }
     }
 
-    pub fn check(&self) -> Result<HealthReport, ServiceError> {
-        if !self.repo.ping(self.timeout)? {
+    pub async fn check(&self) -> Result<HealthReport, ServiceError> {
+        let ping_ok = match tokio::time::timeout(self.timeout, self.repo.ping(self.timeout)).await {
+            Ok(res) => res?,
+            Err(_) => return Err(ServiceError::Timeout),
+        };
+        if !ping_ok {
             return Err(ServiceError::NotFound("health".to_owned()));
         }
 

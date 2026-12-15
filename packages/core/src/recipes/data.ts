@@ -103,11 +103,12 @@ export function isUnsafeExternalRecipePath(
   relativePosix: string,
   options: { allowManifests?: boolean } = {},
 ): boolean {
+  if (relativePosix.includes("\0")) return true;
   const rawSlash = relativePosix.replace(/\\/g, "/");
-  if (rawSlash.startsWith("/")) return true;
+  if (rawSlash.startsWith("/") || /^[A-Za-z]:/.test(rawSlash)) return true;
   const withoutLeadingDot = rawSlash.startsWith("./") ? rawSlash.slice(2) : rawSlash;
   const rawSegments = withoutLeadingDot.split("/").filter(Boolean);
-  if (rawSegments.some((seg) => seg === ".." || seg === ".")) {
+  if (rawSegments.some((seg) => seg === ".." || seg === "." || seg.toLowerCase() === "node_modules")) {
     return true;
   }
 
@@ -156,19 +157,19 @@ function isUnsafeDependencySpec(spec: string): boolean {
   return trimmed.includes("/");
 }
 
-/** Reject nested quantifiers / quantified alternations that can cause ReDoS. */
 function hasUnsafeRegexQuantifier(pattern: string): boolean {
   const stack: Array<{ hasQuantifier: boolean; hasAlternation: boolean }> = [
     { hasQuantifier: false, hasAlternation: false },
   ];
   let inClass = false;
   let lastClosedGroup: { hasQuantifier: boolean; hasAlternation: boolean } | null = null;
+  let unboundedCount = 0;
 
   for (let i = 0; i < pattern.length; i += 1) {
     const ch = pattern[i]!;
     if (ch === "\\") {
       const next = pattern[i + 1];
-      if (!inClass && next !== undefined && next >= "1" && next <= "9") {
+      if (!inClass && next !== undefined && ((next >= "1" && next <= "9") || next === "k")) {
         return true;
       }
       i += 1;
@@ -194,6 +195,7 @@ function hasUnsafeRegexQuantifier(pattern: string): boolean {
         lastClosedGroup = stack.pop()!;
         const parent = stack[stack.length - 1]!;
         if (lastClosedGroup.hasQuantifier) parent.hasQuantifier = true;
+        if (lastClosedGroup.hasAlternation) parent.hasAlternation = true;
       } else {
         lastClosedGroup = null;
       }
@@ -204,13 +206,21 @@ function hasUnsafeRegexQuantifier(pattern: string): boolean {
       lastClosedGroup = null;
       continue;
     }
-    const isQuantifier =
+    const braceMatch = ch === "{" ? /^\{\d+(,\d*)?\}/.exec(pattern.slice(i)) : null;
+    const isUnbounded =
       ch === "+" ||
       ch === "*" ||
-      (ch === "{" && /^\{\d+(?:,\d*)?\}/.test(pattern.slice(i)));
+      (braceMatch !== null && (braceMatch[1] === "," || braceMatch[1] === undefined ? braceMatch[0].includes(",") : false));
+    const isQuantifier = ch === "+" || ch === "*" || braceMatch !== null;
     if (isQuantifier) {
       if (lastClosedGroup && (lastClosedGroup.hasQuantifier || lastClosedGroup.hasAlternation)) {
         return true;
+      }
+      if (isUnbounded) {
+        unboundedCount += 1;
+        if (unboundedCount > 3) {
+          return true;
+        }
       }
       stack[stack.length - 1]!.hasQuantifier = true;
       lastClosedGroup = null;
@@ -276,6 +286,17 @@ function parseTransform(
 ): RecipeFileTransform | undefined {
   if (!isObject(raw) || typeof raw.file !== "string" || raw.file === "") {
     errors.push(`${label}: needs a "file" string.`);
+    return undefined;
+  }
+  const rawSlash = raw.file.replace(/\\/g, "/");
+  const rawSegments = rawSlash.split("/").filter(Boolean);
+  if (
+    raw.file.includes("\0") ||
+    rawSlash.startsWith("/") ||
+    /^[A-Za-z]:/.test(rawSlash) ||
+    rawSegments.includes("..")
+  ) {
+    errors.push(`${label}: target '${raw.file}' traverses outside project bounds.`);
     return undefined;
   }
   const file = canonicalizeRelativePosix(raw.file);

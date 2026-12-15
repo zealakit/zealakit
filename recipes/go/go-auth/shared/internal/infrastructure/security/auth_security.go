@@ -84,16 +84,19 @@ type JWTTokenService struct {
 	ttlSecs int64
 }
 
-// NewJWTTokenServiceFromEnv loads JWT_SECRET from the environment (failing closed outside development).
+// NewJWTTokenServiceFromEnv loads JWT_SECRET from the environment (failing closed outside development/test).
 func NewJWTTokenServiceFromEnv() (*JWTTokenService, error) {
+	appEnv := strings.TrimSpace(os.Getenv("APP_ENV"))
+	isLocal := strings.EqualFold(appEnv, "development") || strings.EqualFold(appEnv, "test")
 	secret := strings.TrimSpace(os.Getenv("JWT_SECRET"))
 	if secret == "" {
-		appEnv := strings.TrimSpace(os.Getenv("APP_ENV"))
-		if appEnv == "" || strings.EqualFold(appEnv, "development") || strings.EqualFold(appEnv, "test") {
+		if isLocal {
 			secret = "dev-only-jwt-secret-override-via-env"
 		} else {
-			return nil, errors.New("JWT_SECRET must be set outside development")
+			return nil, errors.New("JWT_SECRET must be set outside development/test")
 		}
+	} else if !isLocal && (secret == "dev-local-jwt-secret-change-me" || secret == "dev-only-jwt-secret-override-via-env" || len(secret) < 32) {
+		return nil, errors.New("JWT_SECRET must be a strong secret (>= 32 bytes) outside development/test")
 	}
 	return &JWTTokenService{secret: []byte(secret), ttlSecs: 3600}, nil
 }
@@ -132,6 +135,16 @@ func (s *JWTTokenService) Issue(actor domain.Actor) (domain.AuthTokens, error) {
 func (s *JWTTokenService) Verify(token string) (domain.Actor, bool) {
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
+		return domain.Actor{}, false
+	}
+	rawHeader, err := base64.RawURLEncoding.DecodeString(parts[0])
+	if err != nil {
+		return domain.Actor{}, false
+	}
+	var hdr struct {
+		Alg string `json:"alg"`
+	}
+	if err := json.Unmarshal(rawHeader, &hdr); err != nil || hdr.Alg != "HS256" {
 		return domain.Actor{}, false
 	}
 	signingInput := parts[0] + "." + parts[1]

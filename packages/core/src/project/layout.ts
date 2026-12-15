@@ -251,6 +251,57 @@ export function analyzeLayout(
       template.id === "rust-tauri-desktop")
   ) {
     const srcDir = template.srcDir ?? "src";
+    const strippedSourceCache = new Map<string, string>();
+    const stripJsComments = (source: string): string => {
+      let out = "";
+      let quote: '"' | "'" | "`" | null = null;
+      for (let i = 0; i < source.length; i += 1) {
+        const ch = source[i]!;
+        const next = source[i + 1];
+        if (quote !== null) {
+          out += ch;
+          if (ch === "\\" && next !== undefined) {
+            out += next;
+            i += 1;
+            continue;
+          }
+          if (ch === quote) quote = null;
+          continue;
+        }
+        if (ch === '"' || ch === "'" || ch === "`") {
+          quote = ch;
+          out += ch;
+          continue;
+        }
+        if (ch === "/" && next === "/") {
+          while (i < source.length && source[i] !== "\n") i += 1;
+          out += "\n";
+          continue;
+        }
+        if (ch === "/" && next === "*") {
+          i += 2;
+          while (i < source.length && !(source[i] === "*" && source[i + 1] === "/")) {
+            if (source[i] === "\n") out += "\n";
+            i += 1;
+          }
+          i += 1;
+          continue;
+        }
+        out += ch;
+      }
+      return out;
+    };
+    const readStrippedSource = (absPath: string): string | undefined => {
+      const cached = strippedSourceCache.get(absPath);
+      if (cached !== undefined) return cached;
+      try {
+        const stripped = stripJsComments(fs.readFileSync(absPath, "utf-8"));
+        strippedSourceCache.set(absPath, stripped);
+        return stripped;
+      } catch {
+        return undefined;
+      }
+    };
     const isServer = template.scope === "server";
     const utilsDirRel = isServer ? "src/shared/utils" : `${srcDir}/lib/utils`;
     const wrapperRel = `${utilsDirRel}/common.ts`;
@@ -299,13 +350,8 @@ export function analyzeLayout(
           if (!entry.isFile()) continue;
           if (!/\.(?:[mc]?[jt]sx?|vue|svelte|astro)$/.test(entry.name)) continue;
           const rel = path.relative(root, full).split(path.sep).join("/");
-          let raw: string;
-          try {
-            raw = fs.readFileSync(full, "utf-8");
-          } catch {
-            continue;
-          }
-          const content = raw.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+          const content = readStrippedSource(full);
+          if (content === undefined) continue;
           if (checkLodash && rel !== wrapperRel && directLodashRe.test(content)) {
             diagnostics.push({
               code: "LAYOUT_RULE_VIOLATION",
@@ -493,23 +539,19 @@ export function analyzeLayout(
               });
             }
             if (!isDts && /\.(?:ts|tsx|vue)$/.test(entry.name)) {
-              try {
-                const content = fs.readFileSync(full, "utf-8");
-                if (interfaceDeclRe.test(content)) {
-                  diagnostics.push({
-                    code: "LAYOUT_RULE_VIOLATION",
-                    category: "layout",
-                    severity: "error",
-                    rule: "no-interface-in-frontend-src",
-                    path: rel,
-                    message: `'interface' declaration found in '${rel}'; prefer 'type' aliases.`,
-                    fixHint:
-                      "Replace 'interface' with 'type Foo = { ... }' (reserve 'interface' only for ambient '.d.ts' declaration merging).",
-                    autoFixable: false,
-                  });
-                }
-              } catch {
-                // Ignore unreadable files; other checks surface filesystem errors.
+              const content = readStrippedSource(full);
+              if (content !== undefined && interfaceDeclRe.test(content)) {
+                diagnostics.push({
+                  code: "LAYOUT_RULE_VIOLATION",
+                  category: "layout",
+                  severity: "error",
+                  rule: "no-interface-in-frontend-src",
+                  path: rel,
+                  message: `'interface' declaration found in '${rel}'; prefer 'type' aliases.`,
+                  fixHint:
+                    "Replace 'interface' with 'type Foo = { ... }' (reserve 'interface' only for ambient '.d.ts' declaration merging).",
+                  autoFixable: false,
+                });
               }
             }
           }
@@ -577,6 +619,7 @@ export function analyzeLayout(
             } catch {
               subEntries = [];
             }
+            const layoutExtMsg = template.id === "vite-vue" ? "vue" : "tsx";
             for (const sub of subEntries) {
               if (!sub.isFile() || sub.name.startsWith(".")) continue;
               const rel = `${srcDir}/layouts/${entry.name}/${sub.name}`;
@@ -587,32 +630,29 @@ export function analyzeLayout(
                   severity: "error",
                   rule: "layout-component-extension",
                   path: rel,
-                  message: `Layout file '${rel}' must use '.tsx' instead of '.ts'.`,
-                  fixHint: `Rename '${rel}' to '${rel.replace(/\.ts$/, ".tsx")}'.`,
+                  message: `Layout file '${rel}' must use '.${layoutExtMsg}' instead of '.ts'.`,
+                  fixHint: `Rename '${rel}' to '${rel.replace(/\.ts$/, `.${layoutExtMsg}`)}'.`,
                   autoFixable: false,
                 });
               }
               if (/\.(?:ts|tsx|vue)$/.test(sub.name)) {
-                try {
-                  const content = fs.readFileSync(path.join(layoutSubdir, sub.name), "utf-8");
-                  if (
-                    /from\s+["'][^"']*\/lib\/apis(?:\/[^"']*)?["']/.test(content) ||
-                    /\bfetch\s*\(/.test(content)
-                  ) {
-                    diagnostics.push({
-                      code: "LAYOUT_RULE_VIOLATION",
-                      category: "layout",
-                      severity: "warn",
-                      rule: "no-api-calls-in-layout",
-                      path: rel,
-                      message: `Layout '${rel}' should not contain API calls or business logic.`,
-                      fixHint:
-                        "Keep layout shells focused on chrome/navigation (<Outlet />) and move data fetching or business logic into src/app/features/<feature>/ and src/lib/apis/.",
-                      autoFixable: false,
-                    });
-                  }
-                } catch {
-                  // Ignore unreadable layout file.
+                const content = readStrippedSource(path.join(layoutSubdir, sub.name));
+                if (
+                  content !== undefined &&
+                  (/from\s+["'][^"']*\/lib\/apis(?:\/[^"']*)?["']/.test(content) ||
+                    /\bfetch\s*\(/.test(content))
+                ) {
+                  diagnostics.push({
+                    code: "LAYOUT_RULE_VIOLATION",
+                    category: "layout",
+                    severity: "warn",
+                    rule: "no-api-calls-in-layout",
+                    path: rel,
+                    message: `Layout '${rel}' should not contain API calls or business logic.`,
+                    fixHint:
+                      "Keep layout shells focused on chrome/navigation (<Outlet />) and move data fetching or business logic into src/app/features/<feature>/ and src/lib/apis/.",
+                    autoFixable: false,
+                  });
                 }
               }
             }
@@ -640,22 +680,22 @@ export function analyzeLayout(
           }
           if (!stat.isFile() || !/\.(?:tsx|jsx|vue)$/.test(dirOrFile)) return;
           const rel = path.relative(root, dirOrFile).split(path.sep).join("/");
-          try {
-            const content = fs.readFileSync(dirOrFile, "utf-8");
-            if (shellChromeRe.test(content) && !layoutImportRe.test(content)) {
-              diagnostics.push({
-                code: "LAYOUT_RULE_VIOLATION",
-                category: "layout",
-                severity: "error",
-                rule: "layout-shell-separation",
-                path: rel,
-                message: `Shared shell chrome (<header>, <aside>, <footer>) in '${rel}' must live in '${srcDir}/layouts/<name>-layout/index.${layoutExt}' rather than feature screens or router files.`,
-                fixHint: `Move shared sidebar/header/footer chrome into '${srcDir}/layouts/<name>-layout/index.${layoutExt}' and wrap routes with it in '${srcDir}/app/router/'.`,
-                autoFixable: false,
-              });
-            }
-          } catch {
-            // Ignore unreadable file.
+          const content = readStrippedSource(dirOrFile);
+          if (
+            content !== undefined &&
+            shellChromeRe.test(content) &&
+            !layoutImportRe.test(content)
+          ) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "layout-shell-separation",
+              path: rel,
+              message: `Shared shell chrome (<header>, <aside>, <footer>) in '${rel}' must live in '${srcDir}/layouts/<name>-layout/index.${layoutExt}' rather than feature screens or router files.`,
+              fixHint: `Move shared sidebar/header/footer chrome into '${srcDir}/layouts/<name>-layout/index.${layoutExt}' and wrap routes with it in '${srcDir}/app/router/'.`,
+              autoFixable: false,
+            });
           }
         };
         for (const targetRel of [
@@ -891,25 +931,22 @@ export function analyzeLayout(
           for (const entry of routerFiles) {
             if (!entry.isFile() || !/\.(?:ts|tsx)$/.test(entry.name)) continue;
             const rel = `${srcDir}/app/router/${entry.name}`;
-            try {
-              const content = fs.readFileSync(path.join(routerDirAbs, entry.name), "utf-8");
-              for (const match of content.matchAll(routeLiteralRe)) {
-                const literal = match[1] ?? "";
-                if (literal === "/" || literal === "*" || /^:[^/]+$/.test(literal)) continue;
-                diagnostics.push({
-                  code: "LAYOUT_RULE_VIOLATION",
-                  category: "layout",
-                  severity: "error",
-                  rule: "no-hardcoded-route-strings",
-                  path: rel,
-                  message: `Hardcoded route path '${literal}' in '${rel}'; use CONSTANTS.ROUTES instead.`,
-                  fixHint: routeFixHint,
-                  autoFixable: false,
-                });
-                break;
-              }
-            } catch {
-              // Ignore unreadable router file.
+            const content = readStrippedSource(path.join(routerDirAbs, entry.name));
+            if (content === undefined) continue;
+            for (const match of content.matchAll(routeLiteralRe)) {
+              const literal = match[1] ?? "";
+              if (literal === "/" || literal === "*" || /^:[^/]+$/.test(literal)) continue;
+              diagnostics.push({
+                code: "LAYOUT_RULE_VIOLATION",
+                category: "layout",
+                severity: "error",
+                rule: "no-hardcoded-route-strings",
+                path: rel,
+                message: `Hardcoded route path '${literal}' in '${rel}'; use CONSTANTS.ROUTES instead.`,
+                fixHint: routeFixHint,
+                autoFixable: false,
+              });
+              break;
             }
           }
         }
@@ -930,22 +967,18 @@ export function analyzeLayout(
             }
             if (!entry.isFile() || !/\.(?:ts|tsx|vue)$/.test(entry.name)) continue;
             const rel = path.relative(root, full).split(path.sep).join("/");
-            try {
-              const content = fs.readFileSync(full, "utf-8");
-              if (navLiteralRe.test(content)) {
-                diagnostics.push({
-                  code: "LAYOUT_RULE_VIOLATION",
-                  category: "layout",
-                  severity: "error",
-                  rule: "no-hardcoded-route-strings",
-                  path: rel,
-                  message: `Hardcoded navigation route string in '${rel}'; use CONSTANTS.ROUTES instead.`,
-                  fixHint: routeFixHint,
-                  autoFixable: false,
-                });
-              }
-            } catch {
-              // Ignore unreadable file.
+            const content = readStrippedSource(full);
+            if (content !== undefined && navLiteralRe.test(content)) {
+              diagnostics.push({
+                code: "LAYOUT_RULE_VIOLATION",
+                category: "layout",
+                severity: "error",
+                rule: "no-hardcoded-route-strings",
+                path: rel,
+                message: `Hardcoded navigation route string in '${rel}'; use CONSTANTS.ROUTES instead.`,
+                fixHint: routeFixHint,
+                autoFixable: false,
+              });
             }
           }
         };
@@ -987,79 +1020,6 @@ export function analyzeLayout(
           const featAbs = path.join(root, featRoot);
           if (lstatOrUndefined(featAbs)?.isDirectory()) scanFeatureApiFiles(featAbs);
         }
-      }
-
-      if ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-desktop") {
-        const localhostUrlRe = /https?:\/\/(?:localhost|127\.0\.0\.1):\d+/;
-        const scanLocalhostUrls = (dir: string): void => {
-          let entries: fs.Dirent[];
-          try {
-            entries = fs.readdirSync(dir, { withFileTypes: true });
-          } catch {
-            return;
-          }
-          for (const entry of entries) {
-            if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
-            const full = path.join(dir, entry.name);
-            const rel = path.relative(root, full).split(path.sep).join("/");
-            if (entry.isDirectory()) {
-              if (
-                rel === `${srcDir}/configs` ||
-                rel === `${srcDir}/test` ||
-                rel === `${srcDir}/tests`
-              ) {
-                continue;
-              }
-              scanLocalhostUrls(full);
-              continue;
-            }
-            if (
-              !entry.isFile() ||
-              entry.name.endsWith(".d.ts") ||
-              /\.(?:test|spec)\.[^/]+$/.test(entry.name) ||
-              !/\.(?:ts|tsx|js|jsx|vue|svelte)$/.test(entry.name)
-            ) {
-              continue;
-            }
-            try {
-              const content = fs.readFileSync(full, "utf-8");
-              if (localhostUrlRe.test(content)) {
-                diagnostics.push({
-                  code: "LAYOUT_RULE_VIOLATION",
-                  category: "layout",
-                  severity: "error",
-                  rule: "no-hardcoded-localhost-url",
-                  path: rel,
-                  message: `Hardcoded localhost URL in '${rel}'; read base URLs and ports from environment config instead.`,
-                  fixHint:
-                    "Define active localhost values in '.env' (for example 'VITE_PUBLIC_API_URL=http://localhost:3000' or 'PORT=3000') and read via 'import.meta.env.VITE_*' or centralized env config.",
-                  autoFixable: false,
-                });
-              }
-            } catch {
-              // Ignore unreadable file.
-            }
-          }
-        };
-        const srcAbs = path.join(root, srcDir);
-        if (lstatOrUndefined(srcAbs)?.isDirectory()) scanLocalhostUrls(srcAbs);
-      }
-
-      if (
-        lstatOrUndefined(path.join(root, "package-lock.json"))?.isFile() &&
-        (lstatOrUndefined(path.join(root, "pnpm-workspace.yaml"))?.isFile() ||
-          lstatOrUndefined(path.join(root, "../../pnpm-workspace.yaml"))?.isFile())
-      ) {
-        diagnostics.push({
-          code: "LAYOUT_RULE_VIOLATION",
-          category: "layout",
-          severity: "warn",
-          rule: "no-npm-lockfile-in-pnpm-monorepo",
-          path: "package-lock.json",
-          message: "Stray 'package-lock.json' found inside a pnpm workspace/monorepo.",
-          fixHint: "Remove 'package-lock.json' and use 'pnpm install' at the monorepo root.",
-          autoFixable: false,
-        });
       }
 
       const viteConfigRel = [
@@ -1378,6 +1338,75 @@ export function analyzeLayout(
           }
         }
       }
+    }
+
+    if ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-desktop") {
+      const localhostUrlRe = /https?:\/\/(?:localhost|127\.0\.0\.1):\d+/;
+      const scanLocalhostUrls = (dir: string): void => {
+        let entries: fs.Dirent[];
+        try {
+          entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+          return;
+        }
+        for (const entry of entries) {
+          if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+          const full = path.join(dir, entry.name);
+          const rel = path.relative(root, full).split(path.sep).join("/");
+          if (entry.isDirectory()) {
+            if (
+              rel === `${srcDir}/configs` ||
+              rel === `${srcDir}/test` ||
+              rel === `${srcDir}/tests`
+            ) {
+              continue;
+            }
+            scanLocalhostUrls(full);
+            continue;
+          }
+          if (
+            !entry.isFile() ||
+            entry.name.endsWith(".d.ts") ||
+            /\.(?:test|spec)\.[^/]+$/.test(entry.name) ||
+            !/\.(?:ts|tsx|js|jsx|vue|svelte)$/.test(entry.name)
+          ) {
+            continue;
+          }
+          const content = readStrippedSource(full);
+          if (content !== undefined && localhostUrlRe.test(content)) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "no-hardcoded-localhost-url",
+              path: rel,
+              message: `Hardcoded localhost URL in '${rel}'; read base URLs and ports from environment config instead.`,
+              fixHint:
+                "Define active localhost values in '.env' (for example 'VITE_PUBLIC_API_URL=http://localhost:3000' or 'PORT=3000') and read via 'import.meta.env.VITE_*' or centralized env config.",
+              autoFixable: false,
+            });
+          }
+        }
+      };
+      const srcAbs = path.join(root, srcDir);
+      if (lstatOrUndefined(srcAbs)?.isDirectory()) scanLocalhostUrls(srcAbs);
+    }
+
+    if (
+      lstatOrUndefined(path.join(root, "package-lock.json"))?.isFile() &&
+      (lstatOrUndefined(path.join(root, "pnpm-workspace.yaml"))?.isFile() ||
+        lstatOrUndefined(path.join(root, "../../pnpm-workspace.yaml"))?.isFile())
+    ) {
+      diagnostics.push({
+        code: "LAYOUT_RULE_VIOLATION",
+        category: "layout",
+        severity: "warn",
+        rule: "no-npm-lockfile-in-pnpm-monorepo",
+        path: "package-lock.json",
+        message: "Stray 'package-lock.json' found inside a pnpm workspace/monorepo.",
+        fixHint: "Remove 'package-lock.json' and use 'pnpm install' at the monorepo root.",
+        autoFixable: false,
+      });
     }
   }
 }

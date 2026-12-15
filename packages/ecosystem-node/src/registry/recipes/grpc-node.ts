@@ -11,7 +11,7 @@ export default defineRecipe({
   exclusive: false,
   promptGroup: "protocols",
   packages: {
-    "@nestjs/microservices": "^11.1.0",
+    "@nestjs/microservices": "^12.3.3",
     "@grpc/grpc-js": "^1.12.0",
     "@grpc/proto-loader": "^0.7.15",
   },
@@ -24,8 +24,11 @@ export default defineRecipe({
       },
       {
         file: "src/bootstrap/app.module.ts",
-        marker: "controllers: [HealthController],",
-        insert: "  // GrpcHealthController registered via gRPC microservice transport",
+        pattern: /controllers:\s*\[([^\]]+)\]/,
+        replacement: (_match, inner: string) =>
+          inner.includes("GrpcHealthController")
+            ? `controllers: [${inner}]`
+            : `controllers: [${inner.trim()}, GrpcHealthController]`,
       },
       {
         file: "src/bootstrap/main.ts",

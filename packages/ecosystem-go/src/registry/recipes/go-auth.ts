@@ -47,7 +47,9 @@ function appendEnvExampleKey(targetDir: string, key: string): void {
   fs.writeFileSync(filePath, `${content}${suffix}${key}=${eol}`, "utf-8");
 }
 
-const GIN_ROUTER_IMPORTS = `"log/slog"
+const GIN_ROUTER_IMPORTS = `"context"
+	"errors"
+	"log/slog"
 
 	appauth "example.com/zealakit/GO_MODULE_PLACEHOLDER/internal/application/auth"
 	"example.com/zealakit/GO_MODULE_PLACEHOLDER/internal/infrastructure/persistence"
@@ -57,24 +59,24 @@ const GIN_ROUTER_ROUTES = `	engine.GET("/health", handler.Health)
 
 	jwtSvc, err := security.NewJWTTokenServiceFromEnv()
 	if err != nil {
-		logger.Error("invalid JWT configuration", "error", err)
-	} else {
-		authSvc := appauth.NewService(persistence.NewMemoryUserRepository(), security.PBKDF2Hasher{}, jwtSvc)
-		authHandler := handler.NewAuthHandler(authSvc)
-		authGroup := engine.Group("/api/v1/auth")
-		authGroup.POST("/register", authHandler.Register)
-		authGroup.POST("/login", authHandler.Login)
-		authGroup.GET("/me", middleware.Auth(func(token string) (*middleware.Actor, error) {
-			actor, ok := jwtSvc.Verify(token)
-			if !ok {
-				return nil, nil
-			}
-			return &middleware.Actor{ID: actor.ID, Roles: actor.Roles}, nil
-		}), authHandler.Me)
-	}`;
+		panic(err)
+	}
+	authSvc := appauth.NewService(persistence.NewMemoryUserRepository(), security.PBKDF2Hasher{}, jwtSvc)
+	authHandler := handler.NewAuthHandler(authSvc)
+	authGroup := engine.Group("/api/v1/auth")
+	authGroup.POST("/register", authHandler.Register)
+	authGroup.POST("/login", authHandler.Login)
+	authGroup.GET("/me", middleware.Auth(middleware.TokenVerifierFunc(func(_ context.Context, token string) (middleware.Actor, error) {
+		actor, ok := jwtSvc.Verify(token)
+		if !ok {
+			return middleware.Actor{}, errors.New("invalid token")
+		}
+		return middleware.Actor{ID: actor.ID, Roles: actor.Roles}, nil
+	})), authHandler.Me)`;
 
 const STDLIB_ROUTER_IMPORTS = `import (
 	"context"
+	"errors"
 	"net/http"
 
 	appauth "example.com/zealakit/GO_MODULE_PLACEHOLDER/internal/application/auth"
@@ -84,19 +86,21 @@ const STDLIB_ROUTER_IMPORTS = `import (
 
 const STDLIB_ROUTER_ROUTES = `	mux.HandleFunc("GET /api/v1/hello", handler.Hello)
 
-	if jwtSvc, err := security.NewJWTTokenServiceFromEnv(); err == nil {
-		authSvc := appauth.NewService(persistence.NewMemoryUserRepository(), security.PBKDF2Hasher{}, jwtSvc)
-		authHandler := handler.NewAuthHandler(authSvc)
-		mux.Handle("POST /api/v1/auth/register", middleware.AppHandler(authHandler.Register))
-		mux.Handle("POST /api/v1/auth/login", middleware.AppHandler(authHandler.Login))
-		mux.Handle("GET /api/v1/auth/me", middleware.RequireAuth(func(_ context.Context, token string) (*middleware.Actor, error) {
-			actor, ok := jwtSvc.Verify(token)
-			if !ok {
-				return nil, nil
-			}
-			return &middleware.Actor{ID: actor.ID, Roles: actor.Roles}, nil
-		})(middleware.AppHandler(authHandler.Me)))
-	}`;
+	jwtSvc, err := security.NewJWTTokenServiceFromEnv()
+	if err != nil {
+		panic(err)
+	}
+	authSvc := appauth.NewService(persistence.NewMemoryUserRepository(), security.PBKDF2Hasher{}, jwtSvc)
+	authHandler := handler.NewAuthHandler(authSvc)
+	mux.Handle("POST /api/v1/auth/register", middleware.AppHandler(authHandler.Register))
+	mux.Handle("POST /api/v1/auth/login", middleware.AppHandler(authHandler.Login))
+	mux.Handle("GET /api/v1/auth/me", middleware.RequireAuth(func(_ context.Context, token string) (*middleware.Actor, error) {
+		actor, ok := jwtSvc.Verify(token)
+		if !ok {
+			return nil, errors.New("invalid token")
+		}
+		return &middleware.Actor{ID: actor.ID, Roles: actor.Roles}, nil
+	})(middleware.AppHandler(authHandler.Me)))`;
 
 export default defineGoRecipe({
   id: "go-auth",

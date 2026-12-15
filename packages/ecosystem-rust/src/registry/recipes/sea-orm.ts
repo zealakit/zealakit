@@ -1,6 +1,6 @@
 import { defineRustRecipe } from "./define.js";
 
-const MAIN_IMPORT = /use service_core::infrastructure::\{MemoryHealthRepository, StaticTokenVerifier\};/;
+const MAIN_IMPORT = /use service_core::infrastructure::\{/;
 const REPO_INIT_PATTERN = /Arc::new\(MemoryHealthRepository\),/;
 
 const DB_BOOTSTRAP = `let health_repo = if config.database_url.is_empty() {
@@ -39,10 +39,18 @@ export default defineRustRecipe({
   fileTransforms: {
     "rust-axum-api": [
       {
+        file: "src/infrastructure/mod.rs",
+        append: "\npub mod database;\npub mod entity;\npub use database::connect_and_migrate;\n",
+      },
+      {
+        file: "src/infrastructure/mod.rs",
+        pattern: /pub use health_repository::MemoryHealthRepository;/,
+        replacement: "pub use health_repository::{MemoryHealthRepository, SeaOrmHealthRepository};",
+      },
+      {
         file: "src/main.rs",
         pattern: MAIN_IMPORT,
-        replacement:
-          "use service_core::infrastructure::{connect_and_migrate, MemoryHealthRepository, SeaOrmHealthRepository, StaticTokenVerifier};",
+        replacement: "use service_core::infrastructure::{connect_and_migrate, SeaOrmHealthRepository, ",
       },
       {
         file: "src/main.rs",
@@ -57,10 +65,18 @@ export default defineRustRecipe({
     ],
     "rust-actix-api": [
       {
+        file: "src/infrastructure/mod.rs",
+        append: "\npub mod database;\npub mod entity;\npub use database::connect_and_migrate;\n",
+      },
+      {
+        file: "src/infrastructure/mod.rs",
+        pattern: /pub use health_repository::MemoryHealthRepository;/,
+        replacement: "pub use health_repository::{MemoryHealthRepository, SeaOrmHealthRepository};",
+      },
+      {
         file: "src/main.rs",
         pattern: MAIN_IMPORT,
-        replacement:
-          "use service_core::infrastructure::{connect_and_migrate, MemoryHealthRepository, SeaOrmHealthRepository, StaticTokenVerifier};",
+        replacement: "use service_core::infrastructure::{connect_and_migrate, SeaOrmHealthRepository, ",
       },
       {
         file: "src/main.rs",

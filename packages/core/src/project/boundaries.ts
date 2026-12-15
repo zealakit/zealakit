@@ -15,34 +15,29 @@ type LayerLayout = {
 
 const SHARED_KERNELS = new Set(["shared", "common", "events", "kernel", "auth"]);
 
-const BANNED_FRAMEWORK_SDKS = [
-  "@nestjs/platform-",
-  "@nestjs/microservices",
-  "hono",
-  "typeorm",
-  "@mikro-orm",
-  "drizzle-orm",
-  "@prisma/client",
-  "@grpc/grpc-js",
-  "graphql-yoga",
-  "ioredis",
-  "github.com/gin-gonic/",
-  "gorm.io/",
-  "google.golang.org/grpc",
-  "github.com/redis/go-redis",
-  "github.com/coder/websocket",
-  "fastapi",
-  "sqlalchemy",
-  "grpc",
-  "strawberry",
-  "redis",
-  "axum",
-  "actix_web",
-  "tonic",
-  "sqlx",
-  "sea_orm",
-  "async_graphql",
-] as const;
+const BANNED_FRAMEWORK_SDKS: Readonly<Record<EcosystemId, readonly string[]>> = {
+  node: [
+    "@nestjs/platform-",
+    "@nestjs/microservices",
+    "hono",
+    "typeorm",
+    "@mikro-orm",
+    "drizzle-orm",
+    "@prisma/client",
+    "@grpc/grpc-js",
+    "graphql-yoga",
+    "ioredis",
+  ],
+  go: [
+    "github.com/gin-gonic/",
+    "gorm.io/",
+    "google.golang.org/grpc",
+    "github.com/redis/go-redis",
+    "github.com/coder/websocket",
+  ],
+  python: ["fastapi", "sqlalchemy", "grpc", "strawberry", "redis"],
+  rust: ["axum", "actix_web", "tonic", "sqlx", "sea_orm", "async_graphql"],
+};
 
 function layoutForProject(ecosystem: EcosystemId, templateId: string): LayerLayout | null {
   if (ecosystem === "node") {
@@ -98,7 +93,17 @@ function stripComments(source: string, ecosystem: EcosystemId): string {
       })
       .join("\n");
   }
-  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\r\n]*/g, "");
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\r\n]/g, " "))
+    .replace(/\/\/[^\r\n]*/g, "");
+}
+
+function lineAtOffset(source: string, offset: number): number {
+  let line = 1;
+  for (let i = 0; i < offset && i < source.length; i += 1) {
+    if (source.charCodeAt(i) === 10) line += 1;
+  }
+  return line;
 }
 
 function extractImports(
@@ -106,32 +111,65 @@ function extractImports(
   ecosystem: EcosystemId,
 ): Array<{ spec: string; line: number }> {
   const cleaned = stripComments(source, ecosystem);
-  const lines = cleaned.split(/\r?\n/);
   const imports: Array<{ spec: string; line: number }> = [];
 
+  if (ecosystem === "node") {
+    for (const m of cleaned.matchAll(
+      /\b(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\bfrom\s+)?["']([^"']+)["']/g,
+    )) {
+      if (m[1]) imports.push({ spec: m[1], line: lineAtOffset(cleaned, m.index ?? 0) });
+    }
+    for (const m of cleaned.matchAll(/\brequire\s*\(\s*["']([^"']+)["']\s*\)/g)) {
+      if (m[1]) imports.push({ spec: m[1], line: lineAtOffset(cleaned, m.index ?? 0) });
+    }
+    return imports;
+  }
+
+  if (ecosystem === "rust") {
+    for (const m of cleaned.matchAll(/(?:^|\n)\s*(?:pub(?:\([^)]*\))?\s+)?use\s+([\s\S]*?);/g)) {
+      if (m[1]) {
+        const normalized = m[1].replace(/\s+/g, " ").trim();
+        imports.push({ spec: normalized, line: lineAtOffset(cleaned, m.index ?? 0) });
+      }
+    }
+    return imports;
+  }
+
+  const lines = cleaned.split(/\r?\n/);
+  let inGoImportBlock = false;
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? "";
     const lineNum = i + 1;
 
-    if (ecosystem === "node") {
-      for (const m of line.matchAll(/\bimport\s+[^"']*from\s+["']([^"']+)["']/g)) {
-        if (m[1]) imports.push({ spec: m[1], line: lineNum });
+    if (ecosystem === "go") {
+      const trimmed = line.trim();
+      if (/^import\s*\($/.test(trimmed)) {
+        inGoImportBlock = true;
+        continue;
       }
-      for (const m of line.matchAll(/\brequire\s*\(\s*["']([^"']+)["']\s*\)/g)) {
-        if (m[1]) imports.push({ spec: m[1], line: lineNum });
+      if (inGoImportBlock) {
+        if (trimmed === ")") {
+          inGoImportBlock = false;
+          continue;
+        }
+        const entry = /^(?:[A-Za-z_][A-Za-z0-9_]*|\.)?\s*["']([^"']+)["']/.exec(trimmed);
+        if (entry?.[1]) imports.push({ spec: entry[1], line: lineNum });
+        continue;
       }
-    } else if (ecosystem === "go") {
-      for (const m of line.matchAll(/^\s*(?:[A-Za-z_][A-Za-z0-9_]*\s+)?["']([^"']+)["']/g)) {
-        if (m[1]) imports.push({ spec: m[1], line: lineNum });
-      }
+      const single = /^import\s+(?:(?:[A-Za-z_][A-Za-z0-9_]*|\.)\s+)?["']([^"']+)["']/.exec(
+        trimmed,
+      );
+      if (single?.[1]) imports.push({ spec: single[1], line: lineNum });
     } else if (ecosystem === "python") {
-      const fromMatch = /^\s*from\s+([A-Za-z0-9_.]+)\s+import\b/.exec(line);
+      const fromMatch = /^\s*from\s+(\.{0,3}[A-Za-z0-9_.]*)\s+import\b/.exec(line);
       if (fromMatch?.[1]) imports.push({ spec: fromMatch[1], line: lineNum });
-      const impMatch = /^\s*import\s+([A-Za-z0-9_.]+)/.exec(line);
-      if (impMatch?.[1]) imports.push({ spec: impMatch[1], line: lineNum });
-    } else if (ecosystem === "rust") {
-      const useMatch = /^\s*(?:pub\s+)?use\s+([A-Za-z0-9_:{}*,\s]+);/.exec(line);
-      if (useMatch?.[1]) imports.push({ spec: useMatch[1].trim(), line: lineNum });
+      const impMatch = /^\s*import\s+(.+)$/.exec(line);
+      if (impMatch?.[1]) {
+        for (const item of impMatch[1].split(",")) {
+          const mod = /^\s*([A-Za-z0-9_.]+)/.exec(item)?.[1];
+          if (mod) imports.push({ spec: mod, line: lineNum });
+        }
+      }
     }
   }
 
@@ -169,16 +207,45 @@ function targetLayerOfImport(
   ecosystem: EcosystemId,
 ): DddLayer | null {
   const normalized = spec.replace(/\\/g, "/");
-  if (ecosystem === "node" && normalized.startsWith(".")) {
-    const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(relFile), normalized));
-    if (resolved.includes("/domain/") || resolved.endsWith("/domain")) return "domain";
-    if (resolved.includes("/application/") || resolved.endsWith("/application"))
+  if (ecosystem === "node" && (normalized.startsWith(".") || normalized.startsWith("@/"))) {
+    const resolved = normalized.startsWith("@/")
+      ? `src/${normalized.slice(2)}`
+      : path.posix.normalize(path.posix.join(path.posix.dirname(relFile), normalized));
+    if (
+      resolved.includes("/domain/") ||
+      resolved.endsWith("/domain") ||
+      resolved.startsWith("src/domain")
+    ) {
+      return "domain";
+    }
+    if (
+      resolved.includes("/application/") ||
+      resolved.endsWith("/application") ||
+      resolved.startsWith("src/application")
+    ) {
       return "application";
-    if (resolved.includes("/infrastructure/") || resolved.endsWith("/infrastructure"))
+    }
+    if (
+      resolved.includes("/infrastructure/") ||
+      resolved.endsWith("/infrastructure") ||
+      resolved.startsWith("src/infrastructure")
+    ) {
       return "infrastructure";
-    if (resolved.includes("/presentation/") || resolved.endsWith("/presentation"))
+    }
+    if (
+      resolved.includes("/presentation/") ||
+      resolved.endsWith("/presentation") ||
+      resolved.startsWith("src/presentation")
+    ) {
       return "presentation";
-    if (resolved.includes("/bootstrap/") || resolved.endsWith("/bootstrap")) return "bootstrap";
+    }
+    if (
+      resolved.includes("/bootstrap/") ||
+      resolved.endsWith("/bootstrap") ||
+      resolved.startsWith("src/bootstrap")
+    ) {
+      return "bootstrap";
+    }
     return null;
   }
   if (ecosystem === "go") {
@@ -190,11 +257,24 @@ function targetLayerOfImport(
     return null;
   }
   if (ecosystem === "python") {
-    if (normalized.startsWith("app.domain")) return "domain";
-    if (normalized.startsWith("app.application")) return "application";
-    if (normalized.startsWith("app.infrastructure")) return "infrastructure";
-    if (normalized.startsWith("app.presentation")) return "presentation";
-    if (normalized.startsWith("app.bootstrap")) return "bootstrap";
+    let pyMod = normalized;
+    if (pyMod.startsWith(".")) {
+      const dots = /^(\.+)(.*)$/.exec(pyMod);
+      if (dots) {
+        const upLevels = Math.max(0, dots[1]!.length - 1);
+        const relDir = path.posix.dirname(relFile);
+        const parts = relDir.split("/");
+        const baseParts = parts.slice(0, Math.max(0, parts.length - upLevels));
+        const tail = dots[2] ? dots[2].split(".").filter(Boolean) : [];
+        const joined = [...baseParts, ...tail].join(".");
+        pyMod = joined.startsWith("src.") ? joined.slice(4) : joined;
+      }
+    }
+    if (pyMod.startsWith("app.domain")) return "domain";
+    if (pyMod.startsWith("app.application")) return "application";
+    if (pyMod.startsWith("app.infrastructure")) return "infrastructure";
+    if (pyMod.startsWith("app.presentation")) return "presentation";
+    if (pyMod.startsWith("app.bootstrap")) return "bootstrap";
     return null;
   }
   if (ecosystem === "rust") {
@@ -209,14 +289,28 @@ function targetLayerOfImport(
   return null;
 }
 
-function isBannedSdk(spec: string, layer: DddLayer, templateId: string): boolean {
+function isBannedSdk(
+  spec: string,
+  layer: DddLayer,
+  templateId: string,
+  ecosystem: EcosystemId,
+): boolean {
   if (spec === "@nestjs/common" || spec.startsWith("@nestjs/common/")) {
     // NestJS DI permits @Injectable/@Inject in application/, never in domain/.
     return !(templateId === "nest" && layer === "application");
   }
-  return BANNED_FRAMEWORK_SDKS.some(
-    (prefix) => spec === prefix || spec.startsWith(prefix) || spec.startsWith(`${prefix}::`),
-  );
+  const bannedList = BANNED_FRAMEWORK_SDKS[ecosystem] ?? [];
+  return bannedList.some((prefix) => {
+    if (prefix.endsWith("/") || prefix.endsWith("-")) {
+      return spec === prefix || spec.startsWith(prefix);
+    }
+    return (
+      spec === prefix ||
+      spec.startsWith(`${prefix}/`) ||
+      spec.startsWith(`${prefix}.`) ||
+      spec.startsWith(`${prefix}::`)
+    );
+  });
 }
 
 /**
@@ -261,12 +355,17 @@ export function analyzeBoundaries(
       const layer = classifyFileLayer(relPosix, layout);
       if (!layer) continue;
 
-      const source = fs.readFileSync(fullPath, "utf-8");
+      let source: string;
+      try {
+        source = fs.readFileSync(fullPath, "utf-8");
+      } catch {
+        continue;
+      }
       const imports = extractImports(source, ecosystem);
       const sourceContext = extractContextFromRelPath(relPosix);
 
       for (const imp of imports) {
-        if (isBannedSdk(imp.spec, layer, templateId)) {
+        if (isBannedSdk(imp.spec, layer, templateId, ecosystem)) {
           diagnostics.push({
             code: "ARCH_CORE_IMPORTS_FRAMEWORK_SDK",
             category: "architecture",
@@ -320,7 +419,7 @@ export function analyzeBoundaries(
         }
 
         if (sourceContext && (targetLayer === "infrastructure" || targetLayer === "presentation")) {
-          const match = /(?:infrastructure|presentation)[/.]([^/.]+)/.exec(imp.spec);
+          const match = /(?:infrastructure|presentation)(?:[/.]|::)([^/.:]+)/.exec(imp.spec);
           const targetCtx = match?.[1];
           if (targetCtx && targetCtx !== sourceContext && !SHARED_KERNELS.has(targetCtx)) {
             diagnostics.push({

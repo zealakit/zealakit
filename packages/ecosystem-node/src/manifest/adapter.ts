@@ -38,7 +38,20 @@ const PNPM_ALLOW_BUILDS = [
   "sharp: true",
 ];
 
+function hasAncestorPnpmWorkspace(dir: string): boolean {
+  let current = path.dirname(path.resolve(dir));
+  while (true) {
+    if (fs.existsSync(path.join(current, "pnpm-workspace.yaml"))) {
+      return true;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) return false;
+    current = parent;
+  }
+}
+
 function ensurePnpmWorkspaceConfig(targetDir: string, config: ScaffoldConfig): void {
+  if (hasAncestorPnpmWorkspace(targetDir)) return;
   const file = path.join(targetDir, "pnpm-workspace.yaml");
   try {
     fs.lstatSync(file);
@@ -126,7 +139,9 @@ export const nodeManifestAdapter: ManifestAdapter = {
     if (!options.install) {
       return { install: "skipped" };
     }
-    const useIgnoreScripts = options.ignoreScripts === true || options.trustTier === "untrusted";
+    const useIgnoreScripts =
+      options.ignoreScripts ??
+      (options.trustTier === "untrusted" && !options.allowUnsafePostGenerate);
     const installArgs = useIgnoreScripts ? ["install", "--ignore-scripts"] : ["install"];
     const result = await runProcess(pm, installArgs, {
       cwd: targetDir,

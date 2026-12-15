@@ -6,7 +6,7 @@ use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 
 use crate::domain::auth::AuthTokens;
-use crate::error::FieldValidationIssue;
+use crate::error::{FieldValidationIssue, ServiceError};
 use crate::presentation::http::auth::{require_auth, CurrentUser};
 use crate::presentation::http::envelope::{created, ok, SuccessEnvelope};
 use crate::presentation::http::error_handler::AppError;
@@ -68,9 +68,16 @@ async fn register_handler(
     uri: Uri,
     ValidatedJson(payload): ValidatedJson<AuthCredentialsRequest>,
 ) -> Result<(StatusCode, Json<SuccessEnvelope<AuthTokens>>), AppError> {
-    let tokens = state
-        .auth_service
-        .register(&payload.email, &payload.password)
+    let auth_service = state.auth_service.clone();
+    let tokens = tokio::task::spawn_blocking(move || auth_service.register(&payload.email, &payload.password))
+        .await
+        .map_err(|err| {
+            AppError::from_service(
+                ServiceError::Internal(format!("auth worker failed: {err}")),
+                uri.path(),
+                state.is_development,
+            )
+        })?
         .map_err(|err| AppError::from_service(err, uri.path(), state.is_development))?;
     Ok(created(tokens))
 }
@@ -80,9 +87,16 @@ async fn login_handler(
     uri: Uri,
     ValidatedJson(payload): ValidatedJson<AuthCredentialsRequest>,
 ) -> Result<Json<SuccessEnvelope<AuthTokens>>, AppError> {
-    let tokens = state
-        .auth_service
-        .login(&payload.email, &payload.password)
+    let auth_service = state.auth_service.clone();
+    let tokens = tokio::task::spawn_blocking(move || auth_service.login(&payload.email, &payload.password))
+        .await
+        .map_err(|err| {
+            AppError::from_service(
+                ServiceError::Internal(format!("auth worker failed: {err}")),
+                uri.path(),
+                state.is_development,
+            )
+        })?
         .map_err(|err| AppError::from_service(err, uri.path(), state.is_development))?;
     Ok(ok(tokens).1)
 }

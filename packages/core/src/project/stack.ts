@@ -291,7 +291,8 @@ export function buildStackPlan(
       dir,
       targetDir: memberTargetDir,
       ecosystem,
-      contractFiles: mode === "polyrepo" ? polyrepoContractFiles(template.scope) : [],
+      contractFiles:
+        mode === "polyrepo" ? polyrepoContractFiles(template.scope, plan.config.recipeIds) : [],
       plan,
     });
   }
@@ -631,7 +632,7 @@ function enrichStagedPolyrepoMember(
   if (strategies.includes("asyncapi-events")) {
     fs.writeFileSync(
       path.join(contractsDir, "asyncapi.yaml"),
-      `asyncapi: 3.0.0\ninfo:\n  title: ${member.name} Events\n  version: 0.1.0\nchannels:\n  domain.events:\n    address: domain.events\n    messages:\n      domainEvent:\n        payload:\n          type: object\n          required: [id, name, occurredAt]\n`,
+      `asyncapi: 3.0.0\ninfo:\n  title: ${plan.projectName} ${member.spec.name} Events\n  version: 0.1.0\nchannels:\n  domain.events:\n    address: domain.events\n    messages:\n      domainEvent:\n        payload:\n          type: object\n          required: [id, name, occurredAt]\n`,
       "utf-8",
     );
   }

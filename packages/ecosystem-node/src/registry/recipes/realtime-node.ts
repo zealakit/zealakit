@@ -12,15 +12,12 @@ export default defineRecipe({
   promptGroup: "protocols",
   overlayPackages: {
     nest: {
-      "@nestjs/websockets": "^11.1.0",
-      "@nestjs/platform-ws": "^11.1.0",
+      "@nestjs/websockets": "^12.3.3",
+      "@nestjs/platform-ws": "^12.3.3",
       ws: "^8.18.0",
     },
-    hono: {
-      "@hono/node-ws": "^1.3.0",
-    },
   },
-  overlayDevPackages: {
+  overlayDevDependencies: {
     nest: {
       "@types/ws": "^8.5.14",
     },

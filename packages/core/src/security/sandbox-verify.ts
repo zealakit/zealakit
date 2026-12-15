@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { checkProjectStructure, type ProjectCheckReport } from "../project/check.js";
-import { loadRecipeDirectory, RECIPE_DATA_FILE } from "../recipes/data.js";
+import { loadRecipeDirectory } from "../recipes/data.js";
 import { scanExternalRecipeDirectory } from "./scanner.js";
 import type { SecurityPolicy, SecurityScanReport } from "./types.js";
 
@@ -23,35 +23,14 @@ export function verifyExternalRecipeInTempWorkspace(
   options: { policy?: SecurityPolicy } = {},
 ): TempVerifyResult {
   const resolved = path.resolve(recipeDir);
-  const recipeFile = path.join(resolved, RECIPE_DATA_FILE);
-  let recipeJson: Record<string, unknown> = {};
-  if (fs.existsSync(recipeFile)) {
-    try {
-      const parsed: unknown = JSON.parse(fs.readFileSync(recipeFile, "utf-8"));
-      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
-        recipeJson = parsed as Record<string, unknown>;
-      }
-    } catch {
-      // Malformed JSON is reported by loadRecipeDirectory.
-    }
-  }
-
-  const scanReport = scanExternalRecipeDirectory(resolved, recipeJson, options.policy);
-  if (scanReport.verdict === "block") {
-    return {
-      ok: false,
-      scanReport,
-      errors: scanReport.findings
-        .filter((f) => f.severity === "block")
-        .map((f) => `[${f.ruleId}] ${f.path}: ${f.rationale}`),
-    };
-  }
-
   const loaded = loadRecipeDirectory(
     resolved,
     { source: resolved },
     { securityPolicy: options.policy },
   );
+  const scanReport =
+    loaded.securityReport ?? scanExternalRecipeDirectory(resolved, {}, options.policy);
+
   if (!loaded.ok) {
     return {
       ok: false,
@@ -64,16 +43,26 @@ export function verifyExternalRecipeInTempWorkspace(
   try {
     const workspaceDir = path.join(tempRoot, "workspace");
     fs.mkdirSync(workspaceDir, { recursive: true });
-    // Stage a minimal synthetic check target to exercise checkProjectStructure cleanly without installs.
+    // Stage `.agents/` skills & minimal manifest when present so checkProjectStructure exercises real recipe artifacts.
+    const srcAgents = path.join(resolved, ".agents");
+    if (fs.existsSync(srcAgents) && fs.lstatSync(srcAgents).isDirectory()) {
+      fs.cpSync(srcAgents, path.join(workspaceDir, ".agents"), {
+        recursive: true,
+        dereference: false,
+      });
+    }
     const checkReport = checkProjectStructure(workspaceDir, {
       strict: true,
       securityPolicy: options.policy,
     });
+    const securityErrors = checkReport.diagnostics
+      .filter((d) => d.category === "security" && d.severity === "error")
+      .map((d) => `[${d.code}] ${d.path}: ${d.message}`);
     return {
-      ok: true,
+      ok: securityErrors.length === 0,
       scanReport,
       checkReport,
-      errors: [],
+      errors: securityErrors,
     };
   } finally {
     fs.rmSync(tempRoot, { recursive: true, force: true });

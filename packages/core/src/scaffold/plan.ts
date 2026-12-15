@@ -142,7 +142,14 @@ export function buildScaffoldPlan(
     };
   }
 
-  const requested = new Set(options.requestedRecipeIds ?? resolved.selectedIds);
+  const normalizedRequested =
+    options.requestedRecipeIds && template
+      ? normalizeEcosystemRecipeAliases(
+          options.requestedRecipeIds,
+          resolveTemplateEcosystem(template.id),
+        )
+      : options.requestedRecipeIds;
+  const requested = new Set(normalizedRequested ?? resolved.selectedIds);
   const selectedIds = resolved.recipeIds.filter((id) => requested.has(id));
   const autoInjected = resolved.recipeIds.filter((id) => !requested.has(id));
 

@@ -17,7 +17,12 @@ const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 function findForbiddenKeys(value: unknown, prefix = "", depth = 0): FieldValidationIssue[] {
   if (depth >= MAX_VALIDATION_DEPTH) {
-    return [];
+    return [
+      {
+        field: prefix || "body",
+        constraints: [`Object nesting exceeds maximum depth of ${MAX_VALIDATION_DEPTH}`],
+      },
+    ];
   }
   if (Array.isArray(value)) {
     const issues: FieldValidationIssue[] = [];
@@ -53,9 +58,28 @@ export function validateJson<T>(schema: BodySchema<T>): MiddlewareHandler {
       throw new HttpError(413, "PAYLOAD_TOO_LARGE", `Payload exceeds ${maxBytes} bytes limit`);
     }
 
-    const rawText = await c.req.text();
-    if (Buffer.byteLength(rawText, "utf8") > maxBytes) {
-      throw new HttpError(413, "PAYLOAD_TOO_LARGE", `Payload exceeds ${maxBytes} bytes limit`);
+    let rawText: string;
+    const rawBody = c.req.raw.body;
+    if (rawBody) {
+      const reader = rawBody.getReader();
+      const chunks: Uint8Array[] = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        received += value.byteLength;
+        if (received > maxBytes) {
+          await reader.cancel().catch(() => {});
+          throw new HttpError(413, "PAYLOAD_TOO_LARGE", `Payload exceeds ${maxBytes} bytes limit`);
+        }
+        chunks.push(value);
+      }
+      rawText = Buffer.concat(chunks, received).toString("utf8");
+    } else {
+      rawText = await c.req.text();
+      if (Buffer.byteLength(rawText, "utf8") > maxBytes) {
+        throw new HttpError(413, "PAYLOAD_TOO_LARGE", `Payload exceeds ${maxBytes} bytes limit`);
+      }
     }
 
     let raw: unknown;

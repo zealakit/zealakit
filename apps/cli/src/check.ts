@@ -8,6 +8,7 @@ import {
   ExitCode,
   type ProjectCheckReport,
   readStackManifest,
+  runProcessSync,
   ScaffoldValidationError,
   stackMemberDir,
   type StructureDiagnostic,
@@ -217,6 +218,17 @@ export async function runCheck(
           exitUsage(`Unknown app '${options.app}'.`, `Choose one of: ${available}`, json);
         }
         const memberNames = options.app ? [options.app] : Object.keys(stack.manifest.stack);
+        if (fix && !force) {
+          const probe = runProcessSync("git", ["-C", targetDir, "status", "--porcelain"], {
+            cwd: targetDir,
+          });
+          if (!probe.spawnError && probe.exitCode === 0 && probe.stdout.trim().length > 0) {
+            throw new ScaffoldValidationError(
+              "Refusing `zealakit check --fix`: git working tree has uncommitted changes.",
+              ["Refusing `zealakit check --fix`: pass --force or commit changes first."],
+            );
+          }
+        }
         const stackReports: Record<string, ProjectCheckReport> = {};
         const allDiagnostics: StructureDiagnostic[] = [];
         const allFixes: AppliedStructureFix[] = [];
@@ -251,7 +263,7 @@ export async function runCheck(
           let memberReport = checkProjectStructure(memberDir, {
             strict,
             fix,
-            force,
+            force: fix ? true : force,
             securityPolicy: secPolicy,
           });
           memberReport = appendExternalLoadErrors(memberReport, extLoad.errors, strict);

@@ -40,21 +40,80 @@ export function lexMarkdown(content: string): MarkdownSpan[] {
   let negativeSection = false;
   let negativeProsePending = false;
 
+  const emitHtmlCommentsAndProse = (
+    textSlice: string,
+    baseCol: number,
+    lineNum: number,
+    negCtx: boolean,
+  ): void => {
+    let cursor = 0;
+    while (cursor < textSlice.length) {
+      const openRel = textSlice.indexOf("<!--", cursor);
+      if (openRel === -1) {
+        const rest = textSlice.slice(cursor);
+        if (rest.trim().length > 0) {
+          spans.push({
+            kind: "prose",
+            line: lineNum,
+            column: baseCol + cursor,
+            text: rest,
+            negativeContext: negCtx,
+          });
+        }
+        break;
+      }
+      if (openRel > cursor) {
+        const before = textSlice.slice(cursor, openRel);
+        if (before.trim().length > 0) {
+          spans.push({
+            kind: "prose",
+            line: lineNum,
+            column: baseCol + cursor,
+            text: before,
+            negativeContext: negCtx,
+          });
+        }
+      }
+      const closeRel = textSlice.indexOf("-->", openRel + 4);
+      if (closeRel !== -1) {
+        spans.push({
+          kind: "html-comment",
+          line: lineNum,
+          column: baseCol + openRel,
+          text: textSlice.slice(openRel, closeRel + 3),
+          negativeContext: false,
+        });
+        cursor = closeRel + 3;
+      } else {
+        inHtmlComment = true;
+        htmlCommentStartLine = lineNum;
+        htmlCommentStartCol = baseCol + openRel;
+        htmlCommentLines = [textSlice.slice(openRel)];
+        break;
+      }
+    }
+  };
+
   for (let i = 0; i < lines.length; i += 1) {
     const lineNum = i + 1;
     const line = lines[i] ?? "";
 
-    // YAML frontmatter only at line 1.
+    // YAML frontmatter only at line 1 AND only when closed by `---` or `...`.
     if (i === 0 && line.trim() === "---") {
-      inFrontmatter = true;
-      spans.push({
-        kind: "frontmatter",
-        line: lineNum,
-        column: 1,
-        text: line,
-        negativeContext: false,
-      });
-      continue;
+      const hasCloser = lines
+        .slice(1)
+        .some((candidate) => candidate.trim() === "---" || candidate.trim() === "...");
+      if (hasCloser) {
+        inFrontmatter = true;
+        spans.push({
+          kind: "frontmatter",
+          line: lineNum,
+          column: 1,
+          text: line,
+          negativeContext: false,
+        });
+        continue;
+      }
     }
     if (inFrontmatter) {
       spans.push({
@@ -85,14 +144,13 @@ export function lexMarkdown(content: string): MarkdownSpan[] {
         inHtmlComment = false;
         htmlCommentLines = [];
         const trailing = line.slice(endIdx + 3);
-        if (trailing.trim().length > 0) {
-          spans.push({
-            kind: "prose",
-            line: lineNum,
-            column: endIdx + 4,
-            text: trailing,
-            negativeContext: negativeSection || negativeProsePending,
-          });
+        if (trailing.length > 0) {
+          emitHtmlCommentsAndProse(
+            trailing,
+            endIdx + 4,
+            lineNum,
+            negativeSection || negativeProsePending,
+          );
         }
       } else {
         htmlCommentLines.push(line);
@@ -162,44 +220,9 @@ export function lexMarkdown(content: string): MarkdownSpan[] {
       continue;
     }
 
-    // Check HTML comment(s) on this line.
-    const commentStart = line.indexOf("<!--");
-    if (commentStart !== -1) {
-      const before = line.slice(0, commentStart);
-      if (before.trim().length > 0) {
-        spans.push({
-          kind: "prose",
-          line: lineNum,
-          column: 1,
-          text: before,
-          negativeContext: negativeSection || negativeProsePending,
-        });
-      }
-      const closeIdx = line.indexOf("-->", commentStart + 4);
-      if (closeIdx !== -1) {
-        spans.push({
-          kind: "html-comment",
-          line: lineNum,
-          column: commentStart + 1,
-          text: line.slice(commentStart, closeIdx + 3),
-          negativeContext: false,
-        });
-        const after = line.slice(closeIdx + 3);
-        if (after.trim().length > 0) {
-          spans.push({
-            kind: "prose",
-            line: lineNum,
-            column: closeIdx + 4,
-            text: after,
-            negativeContext: negativeSection || negativeProsePending,
-          });
-        }
-      } else {
-        inHtmlComment = true;
-        htmlCommentStartLine = lineNum;
-        htmlCommentStartCol = commentStart + 1;
-        htmlCommentLines = [line.slice(commentStart)];
-      }
+    // Check HTML comment(s) and prose on this line.
+    if (line.includes("<!--")) {
+      emitHtmlCommentsAndProse(line, 1, lineNum, negativeSection || negativeProsePending);
       continue;
     }
 

@@ -6,6 +6,8 @@ import type { PasswordHasher } from "../../domain/auth/auth.ports.js";
 const scryptAsync = promisify(scrypt);
 const KEY_LENGTH = 64;
 
+const HEX_KEY_RE = /^[0-9a-f]{128}$/i;
+
 export function createScryptPasswordHasher(): PasswordHasher {
   return {
     async hash(plain) {
@@ -15,11 +17,14 @@ export function createScryptPasswordHasher(): PasswordHasher {
     },
 
     async verify(plain, storedHash) {
-      const [salt, keyHex] = storedHash.split(":");
-      if (!salt || !keyHex) return false;
+      const parts = storedHash.split(":");
+      if (parts.length !== 2) return false;
+      const [salt, keyHex] = parts;
+      if (!salt || !keyHex || !HEX_KEY_RE.test(keyHex)) return false;
       const expected = Buffer.from(keyHex, "hex");
-      const actual = (await scryptAsync(plain, salt, expected.length)) as Buffer;
-      return expected.length === actual.length && timingSafeEqual(expected, actual);
+      if (expected.length !== KEY_LENGTH) return false;
+      const actual = (await scryptAsync(plain, salt, KEY_LENGTH)) as Buffer;
+      return actual.length === KEY_LENGTH && timingSafeEqual(expected, actual);
     },
   };
 }

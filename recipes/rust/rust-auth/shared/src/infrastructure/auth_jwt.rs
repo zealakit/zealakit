@@ -50,20 +50,31 @@ pub struct JwtTokenService {
 
 impl JwtTokenService {
     pub fn from_env(is_development: bool) -> Result<Self, ServiceError> {
-        let secret = std::env::var("JWT_SECRET")
+        let configured = std::env::var("JWT_SECRET")
             .ok()
             .map(|v| v.trim().to_owned())
-            .filter(|v| !v.is_empty())
-            .or_else(|| {
-                if is_development {
-                    Some("dev-only-jwt-secret-override-via-env".to_owned())
-                } else {
-                    None
+            .filter(|v| !v.is_empty());
+        let secret = match configured {
+            Some(val) => {
+                if !is_development
+                    && (val == "dev-local-jwt-secret-change-me"
+                        || val == "dev-only-jwt-secret-override-via-env"
+                        || val.len() < 32)
+                {
+                    return Err(ServiceError::Internal(
+                        "JWT_SECRET must be a strong secret (>= 32 bytes) outside development"
+                            .to_owned(),
+                    ));
                 }
-            })
-            .ok_or_else(|| {
-                ServiceError::Internal("JWT_SECRET must be set outside development".to_owned())
-            })?;
+                val
+            }
+            None if is_development => "dev-only-jwt-secret-override-via-env".to_owned(),
+            None => {
+                return Err(ServiceError::Internal(
+                    "JWT_SECRET must be set outside development".to_owned(),
+                ))
+            }
+        };
         Ok(Self {
             secret,
             ttl_secs: 3_600,

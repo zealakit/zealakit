@@ -1,11 +1,15 @@
+use std::future::Future;
+use std::pin::Pin;
 use std::time::Duration;
 
 use serde::Serialize;
 
 use crate::error::ServiceError;
 
+pub type PingFuture<'a> = Pin<Box<dyn Future<Output = Result<bool, ServiceError>> + Send + 'a>>;
+
 pub trait HealthRepository: Send + Sync {
-    fn ping(&self, timeout: Duration) -> Result<bool, ServiceError>;
+    fn ping(&self, timeout: Duration) -> PingFuture<'_>;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

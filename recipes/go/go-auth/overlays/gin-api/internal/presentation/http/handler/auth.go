@@ -35,8 +35,8 @@ func CurrentUser(c *gin.Context) (middleware.Actor, bool) {
 
 // Register handles POST /api/v1/auth/register.
 func (h *AuthHandler) Register(c *gin.Context) {
-	var in credentialsInput
-	if !request.BindStrictJSON(c, &in) {
+	in, ok := request.BindStrictJSON[credentialsInput](c)
+	if !ok {
 		return
 	}
 	tokens, err := h.service.Register(in.Email, in.Password)
@@ -44,13 +44,13 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		writeAuthError(c, err)
 		return
 	}
-	response.Created(c, tokens)
+	response.OK(c, http.StatusCreated, tokens)
 }
 
 // Login handles POST /api/v1/auth/login.
 func (h *AuthHandler) Login(c *gin.Context) {
-	var in credentialsInput
-	if !request.BindStrictJSON(c, &in) {
+	in, ok := request.BindStrictJSON[credentialsInput](c)
+	if !ok {
 		return
 	}
 	tokens, err := h.service.Login(in.Email, in.Password)
@@ -58,7 +58,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		writeAuthError(c, err)
 		return
 	}
-	response.OK(c, tokens)
+	response.OK(c, http.StatusOK, tokens)
 }
 
 // Me handles GET /api/v1/auth/me.
@@ -68,7 +68,7 @@ func (h *AuthHandler) Me(c *gin.Context) {
 		response.Error(c, http.StatusUnauthorized, "UNAUTHORIZED", "Authentication required", nil)
 		return
 	}
-	response.OK(c, actor)
+	response.OK(c, http.StatusOK, actor)
 }
 
 func writeAuthError(c *gin.Context, err error) {

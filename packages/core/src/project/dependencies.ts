@@ -124,7 +124,8 @@ export function analyzeDependencies(
       } else if (ecosystem === "rust") {
         const cargoSource = fs.readFileSync(manifestPath, "utf-8");
         const hasPackageOrWorkspace = /^\s*\[\s*(?:package|workspace)\s*\]/m.test(cargoSource);
-        const hasUnclosedHeader = /^\s*\[[^\]]*$/m.test(cargoSource);
+        const withoutTripleQuoted = cargoSource.replace(/"""[\s\S]*?"""|'''[\s\S]*?'''/g, "");
+        const hasUnclosedHeader = /^\s*\[(?![^\]]*\]).*$/m.test(withoutTripleQuoted);
         if (!hasPackageOrWorkspace || hasUnclosedHeader) {
           diagnostics.push({
             code: "DEP_MANIFEST_INVALID",
@@ -282,7 +283,7 @@ export function analyzeDependencies(
           : ecosystem === "python"
             ? ".venv"
             : ecosystem === "rust"
-              ? "Cargo.lock"
+              ? effectiveRel.replace(/Cargo\.toml$/, "Cargo.lock")
               : "node_modules",
       message: status.message,
       fixHint: installCommand ?? status.fix,
@@ -328,7 +329,8 @@ export function analyzeEnv(
         const trimmed = line.trim();
         if (!trimmed || trimmed.startsWith("#")) continue;
         const match = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(trimmed);
-        if (match?.[1] && (match[2] ?? "").trim().length > 0) {
+        const rawVal = (match?.[2] ?? "").replace(/#.*$/, "").trim();
+        if (match?.[1] && rawVal.length > 0) {
           diagnostics.push({
             code: "ENV_VALUE_IN_EXAMPLE",
             category: "env",
@@ -365,10 +367,10 @@ export function analyzeEnv(
   }
 
   for (const key of exampleKeys) requiredKeys.add(key);
-  const envKeys = hasEnv ? readEnvKeys(envPath) : [];
+  const envKeys = hasEnv ? [...new Set(readEnvKeys(envPath))] : [];
   if (hasExample && hasEnv) {
     for (const key of envKeys) {
-      if (!haveExample.has(key)) {
+      if (!haveExample.has(key) && !requiredKeys.has(key)) {
         diagnostics.push({
           code: "ENV_KEY_MISSING",
           category: "env",

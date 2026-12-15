@@ -63,18 +63,26 @@ export class RequestLoggingInterceptor implements NestInterceptor {
     }
     response?.setHeader?.(REQUEST_ID_HEADER, requestId);
 
+    let logged = false;
     return next.handle().pipe(
       tap({
-        next: () => {
+        complete: () => {
+          if (logged) return;
+          logged = true;
           const status = response?.statusCode ?? 200;
           const durationMs = Math.round(performance.now() - startedAt);
           this.logger.log(`${method} ${path} ${status} (${durationMs}ms) [${requestId}]`);
         },
         error: (error: unknown) => {
+          if (logged) return;
+          logged = true;
+          const resStatus = response?.statusCode;
           const status =
             error instanceof HttpException
               ? error.getStatus()
-              : (response?.statusCode ?? 500);
+              : resStatus && resStatus >= 400
+                ? resStatus
+                : 500;
           const durationMs = Math.round(performance.now() - startedAt);
           this.logger.warn(`${method} ${path} ${status} (${durationMs}ms) [${requestId}]`);
         },

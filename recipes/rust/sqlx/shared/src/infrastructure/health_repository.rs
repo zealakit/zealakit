@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::domain::HealthRepository;
+use crate::domain::{HealthRepository, PingFuture};
 use crate::error::ServiceError;
 use crate::infrastructure::database::DatabasePool;
 
@@ -8,11 +8,13 @@ use crate::infrastructure::database::DatabasePool;
 pub struct MemoryHealthRepository;
 
 impl HealthRepository for MemoryHealthRepository {
-    fn ping(&self, timeout: Duration) -> Result<bool, ServiceError> {
-        if timeout.is_zero() {
-            return Err(ServiceError::Timeout);
-        }
-        Ok(true)
+    fn ping(&self, timeout: Duration) -> PingFuture<'_> {
+        Box::pin(async move {
+            if timeout.is_zero() {
+                return Err(ServiceError::Timeout);
+            }
+            Ok(true)
+        })
     }
 }
 
@@ -28,17 +30,12 @@ impl SqlxHealthRepository {
 }
 
 impl HealthRepository for SqlxHealthRepository {
-    fn ping(&self, timeout: Duration) -> Result<bool, ServiceError> {
-        if timeout.is_zero() {
-            return Err(ServiceError::Timeout);
-        }
-        let pool = self.pool.clone();
-        if let Ok(handle) = tokio::runtime::Handle::try_current() {
-            tokio::task::block_in_place(|| handle.block_on(pool.ping()))
-        } else {
-            let rt = tokio::runtime::Runtime::new()
-                .map_err(|err| ServiceError::Internal(format!("runtime error: {err}")))?;
-            rt.block_on(pool.ping())
-        }
+    fn ping(&self, timeout: Duration) -> PingFuture<'_> {
+        Box::pin(async move {
+            if timeout.is_zero() {
+                return Err(ServiceError::Timeout);
+            }
+            self.pool.ping().await
+        })
     }
 }

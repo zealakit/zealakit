@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { applySecurityWaivers, summarizeFindings } from "./policy.js";
@@ -21,8 +22,9 @@ export function auditGlobalSkills(
     budget?: Partial<SecurityScanBudget>;
   } = {},
 ): SecurityScanReport {
+  const fallbackHome = os.homedir();
   const homeDir = path.resolve(
-    options.homeDir ?? process.env.HOME ?? process.env.USERPROFILE ?? "",
+    options.homeDir ?? process.env.HOME ?? process.env.USERPROFILE ?? fallbackHome,
   );
   const bases = [
     { rel: ".agents/skills", abs: path.join(homeDir, ".agents/skills") },
@@ -33,9 +35,18 @@ export function auditGlobalSkills(
   const rawFindings: SecurityFinding[] = [];
   let filesScanned = 0;
   let skippedOversized = 0;
+  const seenRealPaths = new Set<string>();
 
   for (const base of bases) {
     if (!fs.existsSync(base.abs)) continue;
+    let realBase: string;
+    try {
+      realBase = fs.realpathSync(base.abs);
+    } catch {
+      continue;
+    }
+    if (seenRealPaths.has(realBase)) continue;
+    seenRealPaths.add(realBase);
     const report = scanDirectory(base.abs, {
       targetKind: "global-skills",
       budget: options.budget,

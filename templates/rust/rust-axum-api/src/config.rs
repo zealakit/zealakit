@@ -23,7 +23,7 @@ pub struct AppConfig {
 impl AppConfig {
     pub fn from_env() -> Self {
         let app_name = env_or_default("APP_NAME", "rust-axum-api");
-        let app_env = env_or_default("APP_ENV", "development");
+        let app_env = env_or_default("APP_ENV", "production");
         let host = env_or_default("HOST", "127.0.0.1");
         let port = env::var("PORT")
             .ok()

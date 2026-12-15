@@ -17,8 +17,8 @@ import { TrimStringsPipe } from "../presentation/http/pipes/trim-strings.pipe.js
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_INTERCEPTOR, useClass: RequestLoggingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TransformResponseInterceptor },
-    { provide: APP_PIPE, useClass: TrimStringsPipe },
     { provide: APP_PIPE, useClass: AppValidationPipe },
+    { provide: APP_PIPE, useClass: TrimStringsPipe },
     // zealakit-protocol-providers
   ],
 })

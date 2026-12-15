@@ -24,7 +24,9 @@ import {
 
 import {
   mergeCargoCrateFeatures,
+  mergeCargoCrateSpecPair,
   readCargoDependencies,
+  readCargoDependencySpecs,
   readCargoPackageName,
   setCargoPackageName,
 } from "../cargo-toml.js";
@@ -53,13 +55,17 @@ function recipeCrates(config: ScaffoldConfig): {
         const key = `${field}:${name}`;
         const prev = owners.get(key);
         if (prev) {
-          if (prev.version !== version) {
+          const merged = mergeCargoCrateSpecPair(prev.version, version);
+          if (!merged.ok) {
             conflicts.push({
               field,
               key: name,
               left: { recipeId: prev.recipeId, value: prev.version },
               right: { recipeId, value: version },
             });
+          } else {
+            owners.set(key, { recipeId: prev.recipeId, version: merged.value });
+            target[name] = merged.value;
           }
           continue;
         }
@@ -196,10 +202,10 @@ export const rustManifestAdapter: ManifestAdapter = {
 
   mergeProjectFile(relativePath, { current, before, after }): ProjectFileMerge | undefined {
     if (relativePath !== "Cargo.toml" && relativePath !== "src-tauri/Cargo.toml") return undefined;
-    const wasDeps = readCargoDependencies(before.toString("utf-8"), "dependencies");
-    const nowDeps = readCargoDependencies(after.toString("utf-8"), "dependencies");
-    const wasDev = readCargoDependencies(before.toString("utf-8"), "dev-dependencies");
-    const nowDev = readCargoDependencies(after.toString("utf-8"), "dev-dependencies");
+    const wasDeps = readCargoDependencySpecs(before.toString("utf-8"), "dependencies");
+    const nowDeps = readCargoDependencySpecs(after.toString("utf-8"), "dependencies");
+    const wasDev = readCargoDependencySpecs(before.toString("utf-8"), "dev-dependencies");
+    const nowDev = readCargoDependencySpecs(after.toString("utf-8"), "dev-dependencies");
     const addedDeps: Crates = {};
     const addedDev: Crates = {};
     for (const [k, v] of Object.entries(nowDeps)) {

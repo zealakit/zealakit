@@ -10,11 +10,15 @@ const GIT_AUTHOR_ENV = [
 ] as const;
 
 function git(args: string[], cwd: string) {
-  return runProcessSync("git", ["-c", "core.hooksPath=/dev/null", ...args], {
-    cwd,
-    trustTier: "trusted",
-    allowExtraEnv: GIT_AUTHOR_ENV,
-  });
+  return runProcessSync(
+    "git",
+    ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", ...args],
+    {
+      cwd,
+      trustTier: "untrusted",
+      allowExtraEnv: GIT_AUTHOR_ENV,
+    },
+  );
 }
 
 /**

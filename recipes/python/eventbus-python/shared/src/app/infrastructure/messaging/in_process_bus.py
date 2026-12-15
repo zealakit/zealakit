@@ -1,5 +1,5 @@
 from collections import defaultdict
-from typing import Awaitable, Callable
+from collections.abc import Awaitable, Callable
 
 from app.domain.events import DomainEvent, EventHandler
 

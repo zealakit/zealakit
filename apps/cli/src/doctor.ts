@@ -376,7 +376,7 @@ function inspectDoctorProject(dir: string, extErrors: readonly string[]): Doctor
   return {
     ...legacy,
     checks: [
-      ...legacy.checks,
+      ...checks,
       ...extErrors.map((message) => ({
         id: "manifest" as const,
         status: "warn" as const,
@@ -384,7 +384,7 @@ function inspectDoctorProject(dir: string, extErrors: readonly string[]): Doctor
         fix: "Pass --trust-external if external network fetch is needed.",
       })),
     ],
-    diagnostics: [...checked.diagnostics, ...extraDiagnostics],
+    diagnostics: [...diagnostics, ...extraDiagnostics],
   };
 }
 

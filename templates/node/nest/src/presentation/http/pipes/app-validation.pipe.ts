@@ -2,6 +2,7 @@ import {
   type ArgumentMetadata,
   BadRequestException,
   Injectable,
+  Optional,
   type PipeTransform,
 } from "@nestjs/common";
 
@@ -39,7 +40,12 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 function findForbiddenKeys(value: unknown, prefix = "", depth = 0): FieldValidationIssue[] {
   if (depth >= MAX_VALIDATION_DEPTH) {
-    return [];
+    return [
+      {
+        field: prefix || "body",
+        constraints: [`object nesting exceeds maximum depth of ${MAX_VALIDATION_DEPTH}`],
+      },
+    ];
   }
   if (Array.isArray(value)) {
     const issues: FieldValidationIssue[] = [];
@@ -69,7 +75,7 @@ export class AppValidationPipe implements PipeTransform {
   private readonly forbidNonWhitelisted: boolean;
   private readonly allowedKeys: ReadonlySet<string> | undefined;
 
-  constructor(options: AppValidationPipeOptions = {}) {
+  constructor(@Optional() options: AppValidationPipeOptions = {}) {
     this.whitelist = options.whitelist ?? true;
     this.forbidNonWhitelisted = options.forbidNonWhitelisted ?? true;
     this.allowedKeys = options.allowedKeys ? new Set(options.allowedKeys) : undefined;

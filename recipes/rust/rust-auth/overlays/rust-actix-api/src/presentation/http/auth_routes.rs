@@ -1,7 +1,7 @@
 use actix_web::{web, HttpRequest, HttpResponse};
 use serde::{Deserialize, Serialize};
 
-use crate::error::FieldValidationIssue;
+use crate::error::{FieldValidationIssue, ServiceError};
 use crate::presentation::http::auth::CurrentUser;
 use crate::presentation::http::envelope::{created, ok};
 use crate::presentation::http::error_handler::AppError;
@@ -55,9 +55,16 @@ async fn register_handler(
     req: HttpRequest,
     ValidatedJson(payload): ValidatedJson<AuthCredentialsRequest>,
 ) -> Result<HttpResponse, AppError> {
-    let tokens = state
-        .auth_service
-        .register(&payload.email, &payload.password)
+    let auth_service = state.auth_service.clone();
+    let tokens = web::block(move || auth_service.register(&payload.email, &payload.password))
+        .await
+        .map_err(|err| {
+            AppError::from_service(
+                ServiceError::Internal(format!("auth worker failed: {err}")),
+                req.path(),
+                state.is_development,
+            )
+        })?
         .map_err(|err| AppError::from_service(err, req.path(), state.is_development))?;
     Ok(created(tokens))
 }
@@ -67,9 +74,16 @@ async fn login_handler(
     req: HttpRequest,
     ValidatedJson(payload): ValidatedJson<AuthCredentialsRequest>,
 ) -> Result<HttpResponse, AppError> {
-    let tokens = state
-        .auth_service
-        .login(&payload.email, &payload.password)
+    let auth_service = state.auth_service.clone();
+    let tokens = web::block(move || auth_service.login(&payload.email, &payload.password))
+        .await
+        .map_err(|err| {
+            AppError::from_service(
+                ServiceError::Internal(format!("auth worker failed: {err}")),
+                req.path(),
+                state.is_development,
+            )
+        })?
         .map_err(|err| AppError::from_service(err, req.path(), state.is_development))?;
     Ok(ok(tokens))
 }

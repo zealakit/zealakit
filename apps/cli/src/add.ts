@@ -8,9 +8,11 @@ import {
   detectPackageManager,
   ExitCode,
   getManifestAdapterForConfig,
+  normalizeEcosystemRecipeAliases,
   PACKAGE_MANAGERS,
   type PackageManager,
   planAddRecipes,
+  readProjectManifest,
   readStackManifest,
   stackMemberDir,
   validateRecipeIds,
@@ -231,9 +233,16 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
     reservedIds: new Set(restored.recipes.map((recipe) => recipe.id)),
   });
   if (loaded.errors.length > 0) fail(ExitCode.VALIDATION, loaded.errors);
-  const unique = [...split.builtin, ...loaded.recipes.map((recipe) => recipe.id)];
-  const idsCheck = validateRecipeIds(unique);
-  if (!idsCheck.valid) fail(ExitCode.VALIDATION, idsCheck.errors);
+  const loadedManifest = readProjectManifest(dir);
+  const ecosystem = loadedManifest?.ok ? loadedManifest.manifest.ecosystem : undefined;
+  const normalizedBuiltin = ecosystem
+    ? normalizeEcosystemRecipeAliases(split.builtin, ecosystem)
+    : split.builtin;
+  const unique = [...normalizedBuiltin, ...loaded.recipes.map((recipe) => recipe.id)];
+  if (loadedManifest?.ok) {
+    const idsCheck = validateRecipeIds(unique);
+    if (!idsCheck.valid) fail(ExitCode.VALIDATION, idsCheck.errors);
+  }
 
   if (!options.dryRun && !options.yes && !process.stdin.isTTY) {
     fail(ExitCode.USAGE, [

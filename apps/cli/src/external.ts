@@ -76,12 +76,13 @@ export async function loadExternalSpecs(
     allowNetwork?: boolean;
     allowUnsafeRecipe?: boolean;
     reservedIds?: ReadonlySet<string>;
+    explicitConfig?: string;
   } = {},
 ): Promise<ExternalLoad> {
   const recipes: RecipeConfig[] = [];
   const errors: string[] = [];
   const seenIds = new Set<string>(options.reservedIds);
-  const secPolicy = loadSecurityPolicy(cwd).policy;
+  const secPolicy = loadSecurityPolicy(cwd, options.explicitConfig).policy;
   for (const spec of specs) {
     const resolved = await resolveExternalRecipe(spec, {
       cwd,

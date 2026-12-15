@@ -130,8 +130,8 @@ export function auditWorkspaceSkills(
         excerpt: sanitizeExcerpt(`.agents -> ${fs.readlinkSync(agentsDir)}`),
         contentHash: hashContentSha256(".agents"),
       });
-    } else if (agentsStat.isDirectory()) {
-      const agentsReport = scanDirectory(agentsDir, {
+    } else if (agentsReal && (agentsStat.isDirectory() || lstatSafe(agentsReal)?.isDirectory())) {
+      const agentsReport = scanDirectory(agentsReal, {
         targetKind: "workspace-skills",
         budget,
       });
@@ -140,6 +140,28 @@ export function auditWorkspaceSkills(
       skippedOversized += agentsReport.summary.skippedOversized;
     }
   }
+
+  const scanSubSkillsDir = (skillsPath: string, relPrefix: string): void => {
+    const st = lstatSafe(skillsPath);
+    if (!st) return;
+    if (st.isSymbolicLink()) {
+      rawFindings.push({
+        ruleId: "SEC_AGENT_SYMLINK",
+        severity: "block",
+        path: relPrefix,
+        rationale: `'${relPrefix}' must not be a symbolic link.`,
+        excerpt: sanitizeExcerpt(`${relPrefix} -> ${fs.readlinkSync(skillsPath)}`),
+        contentHash: hashContentSha256(relPrefix),
+      });
+      return;
+    }
+    if (st.isDirectory()) {
+      const r = scanDirectory(skillsPath, { targetKind: "workspace-skills", budget });
+      rawFindings.push(...prefixFindings(r.findings, relPrefix));
+      filesScanned += r.summary.filesScanned;
+      skippedOversized += r.summary.skippedOversized;
+    }
+  };
 
   // 2. Audit `.cursor/skills/` ONLY if `.cursor` is not a valid symlink to `.agents`.
   const cursorDir = path.join(realRoot, ".cursor");
@@ -159,22 +181,10 @@ export function auditWorkspaceSkills(
       } else if (agentsReal && cursorReal === agentsReal) {
         // Canonical `.cursor -> .agents`: already audited above; skip to prevent duplicate findings.
       } else {
-        const cursorSkills = path.join(cursorReal, "skills");
-        if (lstatSafe(cursorSkills)?.isDirectory()) {
-          const r = scanDirectory(cursorSkills, { targetKind: "workspace-skills", budget });
-          rawFindings.push(...prefixFindings(r.findings, ".cursor/skills"));
-          filesScanned += r.summary.filesScanned;
-          skippedOversized += r.summary.skippedOversized;
-        }
+        scanSubSkillsDir(path.join(cursorReal, "skills"), ".cursor/skills");
       }
     } else if (cursorStat.isDirectory()) {
-      const cursorSkills = path.join(cursorDir, "skills");
-      if (lstatSafe(cursorSkills)?.isDirectory()) {
-        const r = scanDirectory(cursorSkills, { targetKind: "workspace-skills", budget });
-        rawFindings.push(...prefixFindings(r.findings, ".cursor/skills"));
-        filesScanned += r.summary.filesScanned;
-        skippedOversized += r.summary.skippedOversized;
-      }
+      scanSubSkillsDir(path.join(cursorDir, "skills"), ".cursor/skills");
     }
   }
 
@@ -193,15 +203,11 @@ export function auditWorkspaceSkills(
           excerpt: sanitizeExcerpt(`.claude -> ${fs.readlinkSync(claudeDir)}`),
           contentHash: hashContentSha256(".claude"),
         });
+      } else {
+        scanSubSkillsDir(path.join(claudeReal, "skills"), ".claude/skills");
       }
     } else if (claudeStat.isDirectory()) {
-      const claudeSkills = path.join(claudeDir, "skills");
-      if (lstatSafe(claudeSkills)?.isDirectory()) {
-        const r = scanDirectory(claudeSkills, { targetKind: "workspace-skills", budget });
-        rawFindings.push(...prefixFindings(r.findings, ".claude/skills"));
-        filesScanned += r.summary.filesScanned;
-        skippedOversized += r.summary.skippedOversized;
-      }
+      scanSubSkillsDir(path.join(claudeDir, "skills"), ".claude/skills");
     }
   }
 
@@ -219,8 +225,33 @@ export function auditWorkspaceSkills(
     for (const ext of loadedManifest.manifest.externalRecipes ?? []) {
       if (!ext.treeHash || ext.source.startsWith("github:")) continue;
       const localExtDir = path.resolve(realRoot, ext.source);
-      if (!fs.existsSync(localExtDir)) continue;
-      const actual = computeCanonicalTreeHash(localExtDir);
+      if (!isPathInsideRoot(realRoot, localExtDir)) {
+        rawFindings.push({
+          ruleId: "SEC_PROVENANCE_DRIFT",
+          severity: "warn",
+          path: "zealakit.json",
+          rationale: `External recipe '${ext.id}' source '${ext.source}' resolves outside workspace root; skipping host hash check.`,
+          excerpt: sanitizeExcerpt(`${ext.id}: ${ext.source}`),
+          contentHash: hashContentSha256(`${ext.id}:${ext.source}`),
+        });
+        continue;
+      }
+      const realExtDir = realpathSafe(localExtDir);
+      if (!realExtDir || !isPathInsideRoot(realRoot, realExtDir)) {
+        if (lstatSafe(localExtDir)) {
+          rawFindings.push({
+            ruleId: "SEC_PROVENANCE_DRIFT",
+            severity: "warn",
+            path: "zealakit.json",
+            rationale: `External recipe '${ext.id}' source '${ext.source}' resolves outside workspace root.`,
+            excerpt: sanitizeExcerpt(`${ext.id}: ${ext.source}`),
+            contentHash: hashContentSha256(`${ext.id}:${ext.source}`),
+          });
+        }
+        continue;
+      }
+      if (!lstatSafe(realExtDir)?.isDirectory()) continue;
+      const actual = computeCanonicalTreeHash(realExtDir);
       if (actual.treeHash !== ext.treeHash) {
         rawFindings.push({
           ruleId: "SEC_PROVENANCE_DRIFT",

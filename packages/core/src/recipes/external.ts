@@ -150,8 +150,9 @@ const DEFAULT_MAX_ENTRIES = 2000;
  * `names` comes from `tar -tzf`, `verbose` from `tar -tvzf` (first column = entry type).
  */
 export function unsafeArchiveEntries(names: string, verbose: string): string[] {
+  const lineSplit = process.platform === "win32" ? /\r?\n/ : "\n";
   const bad: string[] = [];
-  for (const name of names.split("\n").filter(Boolean)) {
+  for (const name of names.split(lineSplit).filter(Boolean)) {
     if (
       name.includes("\r") ||
       name.startsWith("/") ||
@@ -162,7 +163,7 @@ export function unsafeArchiveEntries(names: string, verbose: string): string[] {
       bad.push(name);
     }
   }
-  for (const line of verbose.split("\n").filter(Boolean)) {
+  for (const line of verbose.split(lineSplit).filter(Boolean)) {
     const kind = line[0];
     if (kind === "l" || kind === "h") {
       bad.push(`${line.trim()} (link)`);
@@ -390,28 +391,27 @@ async function downloadAndExtract(
     if (relSub === ".." || relSub.startsWith(`..${path.sep}`) || path.isAbsolute(relSub)) {
       return ["The recipe path escapes the repository."];
     }
-    if (fs.existsSync(recipeTarget)) {
-      let recipeJson: Record<string, unknown> = {};
-      const recipeFile = path.join(recipeTarget, RECIPE_DATA_FILE);
-      if (fs.existsSync(recipeFile)) {
-        try {
-          const parsed: unknown = JSON.parse(fs.readFileSync(recipeFile, "utf-8"));
-          if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
-            recipeJson = parsed as Record<string, unknown>;
-          }
-        } catch {
-          // Invalid JSON is reported cleanly by loadRecipeDirectory.
-        }
+    const recipeFile = path.join(recipeTarget, RECIPE_DATA_FILE);
+    if (!fs.existsSync(recipeTarget) || !fs.existsSync(recipeFile)) {
+      return [`The downloaded repository does not contain '${RECIPE_DATA_FILE}' at '${subPath || "."}'.`];
+    }
+    let recipeJson: Record<string, unknown> = {};
+    try {
+      const parsed: unknown = JSON.parse(fs.readFileSync(recipeFile, "utf-8"));
+      if (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)) {
+        recipeJson = parsed as Record<string, unknown>;
       }
-      const scan = scanExternalRecipeDirectory(recipeTarget, recipeJson, securityPolicy);
-      if (scan.verdict === "block") {
-        return scan.findings
-          .filter((f) => f.severity === "block")
-          .map(
-            (f) =>
-              `[${f.ruleId}] ${f.path}${f.line ? `:${f.line}` : ""}: ${f.rationale} (excerpt: "${f.excerpt}", hash: ${f.contentHash.slice(0, 19)})`,
-          );
-      }
+    } catch {
+      // Invalid JSON is reported cleanly by loadRecipeDirectory.
+    }
+    const scan = scanExternalRecipeDirectory(recipeTarget, recipeJson, securityPolicy);
+    if (scan.verdict === "block") {
+      return scan.findings
+        .filter((f) => f.severity === "block")
+        .map(
+          (f) =>
+            `[${f.ruleId}] ${f.path}${f.line ? `:${f.line}` : ""}: ${f.rationale} (excerpt: "${f.excerpt}", hash: ${f.contentHash.slice(0, 19)})`,
+        );
     }
 
     if (!fs.existsSync(destination)) {

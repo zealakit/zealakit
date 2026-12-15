@@ -104,7 +104,8 @@ export function buildChildEnv(
 
     const inTrustedToolchain =
       tier === "trusted" &&
-      (TRUSTED_TOOLCHAIN_KEYS_UPPER.has(upper) || upper.startsWith("NPM_CONFIG_"));
+      (TRUSTED_TOOLCHAIN_KEYS_UPPER.has(upper) ||
+        (upper.startsWith("NPM_CONFIG_") && !/(AUTH|TOKEN|PASSWORD|SECRET|KEY)/i.test(upper)));
 
     const inExtra = isWindows ? extraSet.has(upper) : extraSet.has(key);
 
@@ -115,6 +116,14 @@ export function buildChildEnv(
 
   if (options.overrides) {
     for (const [key, value] of Object.entries(options.overrides)) {
+      if (isWindows) {
+        const upperKey = key.toUpperCase();
+        for (const existingKey of Object.keys(result)) {
+          if (existingKey.toUpperCase() === upperKey && existingKey !== key) {
+            delete result[existingKey];
+          }
+        }
+      }
       result[key] = value;
     }
   }

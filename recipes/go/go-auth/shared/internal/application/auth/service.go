@@ -54,6 +54,8 @@ func (s *Service) Register(email, password string) (domain.AuthTokens, error) {
 	return s.issuer.Issue(domain.Actor{ID: saved.ID, Roles: saved.Roles})
 }
 
+const dummyPBKDF2Hash = "pbkdf2_sha256$100000$00112233445566778899aabbccddeeff$00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+
 // Login authenticates an existing user and returns signed tokens.
 func (s *Service) Login(email, password string) (domain.AuthTokens, error) {
 	normalized := strings.ToLower(strings.TrimSpace(email))
@@ -65,7 +67,12 @@ func (s *Service) Login(email, password string) (domain.AuthTokens, error) {
 	if err != nil {
 		return domain.AuthTokens{}, err
 	}
-	if !exists || !s.hasher.Verify(password, user.PasswordHash) {
+	hashToVerify := dummyPBKDF2Hash
+	if exists {
+		hashToVerify = user.PasswordHash
+	}
+	verified := s.hasher.Verify(password, hashToVerify)
+	if !exists || !verified {
 		return domain.AuthTokens{}, domain.ErrInvalidCredentials
 	}
 

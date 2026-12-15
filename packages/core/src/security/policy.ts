@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import type {
   SecurityFinding,
   SecurityPolicy,
@@ -83,18 +85,27 @@ export function isExternalSourceAllowed(
   spec: string,
   allowedSources: readonly string[] | undefined,
 ): boolean {
-  if (!allowedSources || allowedSources.length === 0) return true;
+  if (allowedSources === undefined) return true;
+  if (allowedSources.length === 0) return false;
   for (const pattern of allowedSources) {
     if (pattern === spec) return true;
     if (pattern.endsWith("/*")) {
       const prefix = pattern.slice(0, -1);
-      if (spec.startsWith(prefix)) return true;
+      if (pattern.startsWith("github:")) {
+        if (spec.startsWith(prefix)) return true;
+      } else if (!spec.startsWith("github:")) {
+        const base = path.resolve(prefix.replace(/\/$/, "") || ".");
+        const resolvedSpec = path.resolve(spec);
+        if (resolvedSpec === base || resolvedSpec.startsWith(`${base}${path.sep}`)) {
+          return true;
+        }
+      }
     }
-    if (
-      /^[0-9a-f]{40}$/i.test(pattern) &&
-      spec.toLowerCase().includes(`#${pattern.toLowerCase()}`)
-    ) {
-      return true;
+    if (/^[0-9a-f]{40}$/i.test(pattern) && spec.startsWith("github:")) {
+      const hashParts = spec.split("#");
+      if (hashParts.length === 2 && hashParts[1]?.toLowerCase() === pattern.toLowerCase()) {
+        return true;
+      }
     }
   }
   return false;

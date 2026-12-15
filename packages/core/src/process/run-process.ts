@@ -161,8 +161,12 @@ function resolveNodeScriptFromCmd(cmdPath: string): string | undefined {
       const rel = match[1].replace(/\\/g, path.sep);
       if (rel.includes("%")) continue;
       const candidate = path.resolve(path.dirname(cmdPath), rel);
-      if (fs.statSync(candidate).isFile()) {
-        return candidate;
+      try {
+        if (fs.statSync(candidate).isFile()) {
+          return candidate;
+        }
+      } catch {
+        continue;
       }
     }
   } catch {

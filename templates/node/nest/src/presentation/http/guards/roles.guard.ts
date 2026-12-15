@@ -41,7 +41,8 @@ export class RolesGuard implements CanActivate {
       });
     }
 
-    const hasRole = actor.roles.some((role) => requiredRoles.includes(role));
+    const hasRole =
+      Array.isArray(actor.roles) && actor.roles.some((role) => requiredRoles.includes(role));
     if (!hasRole) {
       throw new ForbiddenException({
         code: "FORBIDDEN",

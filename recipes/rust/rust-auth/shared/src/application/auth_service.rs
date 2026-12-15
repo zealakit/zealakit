@@ -1,11 +1,12 @@
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use crate::domain::auth::{AuthTokens, PasswordHasher, TokenIssuer, UserAccount, UserRepository};
 use crate::domain::AuthActor;
 use crate::error::{FieldValidationIssue, ServiceError};
 
 static USER_SEQ: AtomicU64 = AtomicU64::new(1);
+static DUMMY_HASH_CACHE: OnceLock<String> = OnceLock::new();
 
 #[derive(Clone)]
 pub struct AuthService {
@@ -58,6 +59,14 @@ impl AuthService {
         validate_credentials(&normalized_email, password)?;
 
         let Some(user) = self.users.find_by_email(&normalized_email)? else {
+            let dummy_hash = DUMMY_HASH_CACHE.get_or_init(|| {
+                self.hasher
+                    .hash_password("dummy-timing-equalization-placeholder")
+                    .unwrap_or_default()
+            });
+            if !dummy_hash.is_empty() {
+                let _ = self.hasher.verify_password(password, dummy_hash);
+            }
             return Err(ServiceError::Unauthorized("Invalid email or password".to_owned()));
         };
 

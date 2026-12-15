@@ -29,10 +29,20 @@ func DecodeStrictJSON(r *http.Request, dst any) error {
 		)
 	}
 
-	dec := json.NewDecoder(io.LimitReader(r.Body, 1<<20))
+	const maxBodyBytes int64 = 1 << 20
+	dec := json.NewDecoder(http.MaxBytesReader(nil, r.Body, maxBodyBytes))
 	dec.DisallowUnknownFields()
 
 	if err := dec.Decode(dst); err != nil {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			return respond.NewAppError(
+				http.StatusRequestEntityTooLarge,
+				"PAYLOAD_TOO_LARGE",
+				"Request body exceeds 1048576 bytes limit",
+				nil,
+			)
+		}
 		return respond.NewAppError(
 			http.StatusBadRequest,
 			"VALIDATION_ERROR",
@@ -88,6 +98,6 @@ func extractDecodeIssue(err error) respond.FieldValidationIssue {
 	}
 	return respond.FieldValidationIssue{
 		Field:       "body",
-		Constraints: []string{msg},
+		Constraints: []string{"invalid JSON payload"},
 	}
 }

@@ -68,6 +68,7 @@ async fn health_handler(
     let report = state
         .health_service
         .check()
+        .await
         .map_err(|err| AppError::from_service(err, req.path(), state.is_development))?;
     Ok(ok(report))
 }

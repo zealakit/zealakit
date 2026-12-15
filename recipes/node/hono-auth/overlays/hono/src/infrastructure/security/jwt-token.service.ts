@@ -56,9 +56,21 @@ export function createJwtTokenService(options?: {
       }
 
       try {
-        const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as JwtPayload;
+        const parsedHeader = JSON.parse(Buffer.from(header, "base64url").toString("utf8")) as {
+          alg?: unknown;
+        };
+        if (parsedHeader.alg !== "HS256") {
+          return null;
+        }
+        const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Partial<JwtPayload>;
         const now = Math.floor(Date.now() / 1000);
-        if (!parsed.sub || !Array.isArray(parsed.roles) || typeof parsed.exp !== "number") {
+        if (
+          typeof parsed.sub !== "string" ||
+          parsed.sub.length === 0 ||
+          !Array.isArray(parsed.roles) ||
+          !parsed.roles.every((r): r is string => typeof r === "string") ||
+          typeof parsed.exp !== "number"
+        ) {
           return null;
         }
         if (parsed.exp <= now) return null;

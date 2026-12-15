@@ -1,9 +1,9 @@
 import asyncio
+from collections.abc import Awaitable, Callable
 import contextlib
+from datetime import datetime
 import json
 import os
-from datetime import datetime
-from typing import Awaitable, Callable
 
 from redis.asyncio import Redis
 from redis.exceptions import ResponseError
@@ -24,6 +24,8 @@ class RedisStreamsEventBus:
         )
         self._group = group or os.getenv("EVENT_BUS_GROUP", "app-consumers")
         self._consumer = consumer or f"consumer-{os.getpid()}"
+        self._tasks: set[asyncio.Task[None]] = set()
+        self._closed = False
 
     async def publish(self, event: DomainEvent) -> None:
         encoded = json.dumps(
@@ -49,31 +51,47 @@ class RedisStreamsEventBus:
         stop_event = asyncio.Event()
 
         async def _consume() -> None:
-            while not stop_event.is_set():
-                entries = await self._client.xreadgroup(
-                    self._group,
-                    self._consumer,
-                    {topic: ">"},
-                    count=10,
-                    block=1000,
-                )
+            while not stop_event.is_set() and not self._closed:
+                try:
+                    entries = await self._client.xreadgroup(
+                        self._group,
+                        self._consumer,
+                        {topic: ">"},
+                        count=10,
+                        block=1000,
+                    )
+                except asyncio.CancelledError:
+                    raise
+                except Exception:
+                    await asyncio.sleep(1.0)
+                    continue
+                if not entries:
+                    continue
                 for _, messages in entries:
                     for msg_id, fields in messages:
                         raw = fields.get("payload")
                         if not raw:
+                            await self._client.xack(topic, self._group, msg_id)
                             continue
-                        data = json.loads(raw)
-                        event = DomainEvent(
-                            id=data["id"],
-                            topic=data["topic"],
-                            payload=data["payload"],
-                            occurred_at=datetime.fromisoformat(data["occurred_at"]),
-                            correlation_id=data.get("correlation_id"),
-                        )
-                        await handler(event)
-                        await self._client.xack(topic, self._group, msg_id)
+                        try:
+                            data = json.loads(raw)
+                            event = DomainEvent(
+                                id=data["id"],
+                                topic=data["topic"],
+                                payload=data["payload"],
+                                occurred_at=datetime.fromisoformat(data["occurred_at"]),
+                                correlation_id=data.get("correlation_id"),
+                            )
+                            await handler(event)
+                            await self._client.xack(topic, self._group, msg_id)
+                        except asyncio.CancelledError:
+                            raise
+                        except Exception:
+                            continue
 
         task = asyncio.create_task(_consume())
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
 
         async def unsubscribe() -> None:
             stop_event.set()
@@ -84,4 +102,9 @@ class RedisStreamsEventBus:
         return unsubscribe
 
     async def close(self) -> None:
+        self._closed = True
+        for task in list(self._tasks):
+            task.cancel()
+        if self._tasks:
+            await asyncio.gather(*self._tasks, return_exceptions=True)
         await self._client.aclose()

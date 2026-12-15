@@ -60,8 +60,16 @@ func (b *RedisStreamsEventBus) Subscribe(
 				Block:    time.Second,
 			}).Result()
 			if err != nil {
-				if errors.Is(err, context.Canceled) || errors.Is(err, redis.Nil) {
+				if errors.Is(err, context.Canceled) {
+					return
+				}
+				if errors.Is(err, redis.Nil) {
 					continue
+				}
+				select {
+				case <-subCtx.Done():
+					return
+				case <-time.After(time.Second):
 				}
 				continue
 			}
@@ -69,14 +77,22 @@ func (b *RedisStreamsEventBus) Subscribe(
 				for _, msg := range stream.Messages {
 					raw, ok := msg.Values["payload"].(string)
 					if !ok {
+						ackCtx, ackCancel := context.WithTimeout(context.Background(), 5*time.Second)
+						_ = b.client.XAck(ackCtx, topic, b.group, msg.ID).Err()
+						ackCancel()
 						continue
 					}
 					var ev events.DomainEvent
 					if err := json.Unmarshal([]byte(raw), &ev); err != nil {
+						ackCtx, ackCancel := context.WithTimeout(context.Background(), 5*time.Second)
+						_ = b.client.XAck(ackCtx, topic, b.group, msg.ID).Err()
+						ackCancel()
 						continue
 					}
 					if err := handler(subCtx, ev); err == nil {
-						_ = b.client.XAck(subCtx, topic, b.group, msg.ID).Err()
+						ackCtx, ackCancel := context.WithTimeout(context.Background(), 5*time.Second)
+						_ = b.client.XAck(ackCtx, topic, b.group, msg.ID).Err()
+						ackCancel()
 					}
 				}
 			}

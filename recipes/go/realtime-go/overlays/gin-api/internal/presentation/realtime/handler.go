@@ -42,7 +42,10 @@ func WebSocket(c *gin.Context) {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
-				if err := conn.Ping(ctx); err != nil {
+				pingCtx, pingCancel := context.WithTimeout(ctx, 10*time.Second)
+				err := conn.Ping(pingCtx)
+				pingCancel()
+				if err != nil {
 					cancel()
 					return
 				}
@@ -73,8 +76,12 @@ func SSE(c *gin.Context) {
 	if !ok {
 		return
 	}
+	rc := http.NewResponseController(c.Writer)
+	_ = rc.SetWriteDeadline(time.Time{})
 
-	_, _ = fmt.Fprint(c.Writer, "event: ready\ndata: connected\n\n")
+	if _, err := fmt.Fprint(c.Writer, "event: ready\ndata: connected\n\n"); err != nil {
+		return
+	}
 	flusher.Flush()
 
 	ticker := time.NewTicker(heartbeatDuration())
@@ -85,7 +92,9 @@ func SSE(c *gin.Context) {
 		case <-c.Request.Context().Done():
 			return
 		case <-ticker.C:
-			_, _ = fmt.Fprint(c.Writer, "event: heartbeat\ndata: ok\n\n")
+			if _, err := fmt.Fprint(c.Writer, "event: heartbeat\ndata: ok\n\n"); err != nil {
+				return
+			}
 			flusher.Flush()
 		}
 	}

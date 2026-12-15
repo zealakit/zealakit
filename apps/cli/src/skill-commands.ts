@@ -350,7 +350,17 @@ export function runSkillAudit(target: string | undefined, options: SkillAuditOpt
     if (isGlobal) {
       report = auditGlobalSkills({ policy });
     } else if (target) {
-      report = auditSkillDirectory(path.resolve(cwd, target), { policy });
+      const resolvedTarget = path.resolve(cwd, target);
+      if (!fs.existsSync(resolvedTarget)) {
+        const msg = `Audit target '${target}' does not exist.`;
+        if (json) {
+          emitJson({ ok: false, error: msg });
+        } else {
+          printInfo(pc.red(msg));
+        }
+        process.exit(ExitCode.VALIDATION);
+      }
+      report = auditSkillDirectory(resolvedTarget, { policy });
     } else {
       report = auditWorkspaceSkills(cwd, { policy });
     }
