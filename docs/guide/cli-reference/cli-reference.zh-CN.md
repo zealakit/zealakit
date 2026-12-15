@@ -144,4 +144,4 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 | `2`    | 无效用法（未知参数、错误的值、recipe 冲突） |
 | `3`    | 验证、兼容性或项目检查失败                  |
 
-退出码属于稳定性契约的一部分 — 请参阅 [stability.zh-CN.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md)。
+退出码属于稳定性契约的一部分 — 请参阅 [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md)。

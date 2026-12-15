@@ -3,7 +3,7 @@
 [English](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.en-US.md) | [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.vi-VN.md) | [中文](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.zh-CN.md) | [Русский](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.ru-RU.md) | [Español](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.es-ES.md) | [日本語](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.ja-JP.md) | [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.lo-LA.md) | [Français](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.fr-FR.md) | [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.de-DE.md)
 
 **ドキュメントステータス:** 実装済み / 履歴（`feat/ai-agent-compliance-pivot` 上の `1.0.0-beta.6`）  
-**関連 BRD:** [brd.ja-JP.md](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.ja-JP.md)  
+**関連 BRD:** [Business Requirements Document (BRD)](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.ja-JP.md)  
 **リポジトリ:** `zealakit`（ルートワークスペース）  
 **ベースラインコミット:** `10087ce`（`chore/manual-ci-review-and-docs`）  
 **規約:** ESM `.js` インポート、TypeScript `type` エイリアス（`interface` は使用禁止）、kebab-case ファイル名、Node `>=22.12.0`、Oxlint（`--deny-warnings`）+ Oxfmt。  

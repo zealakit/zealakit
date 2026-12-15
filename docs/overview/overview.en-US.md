@@ -10,6 +10,8 @@ Pick a template, add only what you need, and get a standalone repository with de
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
+> **Important** Zealakit is an assistive scaffolding and guardrail tool — AI-driven results still depend heavily on the underlying AI model and thinking effort. Human review and verification remain essential before trusting or shipping generated code, architecture decisions, or dependencies, and teams should evaluate whether Zealakit's opinionated folder structure and conventions fit their existing codebase and engineering standards before adopting it.
+
 ---
 
 ## Install
@@ -24,7 +26,7 @@ Or run on demand without installing globally:
 npx zealakit@beta create
 ```
 
-Requires **Node.js 22.12+** (see [`docs/guide/cli-reference/cli-reference.en-US.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) for Go, Python, and Rust toolchains).
+Requires **Node.js 22.12+** (see [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) for Go, Python, and Rust toolchains).
 
 ---
 
@@ -37,7 +39,7 @@ Requires **Node.js 22.12+** (see [`docs/guide/cli-reference/cli-reference.en-US.
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_
 
-See [`docs/prompt-templates/prompt-templates.en-US.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) for copy-pasteable prompts across SPAs, full-stack apps, monorepos, desktop (Tauri v2), backend APIs, Python AI/data, and Rust CLIs.
+See [Prompt Templates](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) for copy-pasteable prompts across SPAs, full-stack apps, monorepos, desktop (Tauri v2), backend APIs, Python AI/data, and Rust CLIs.
 
 ### With the CLI
 
@@ -68,7 +70,7 @@ pnpm install && pnpm dev
 
 ## Commands
 
-Core CLI entrypoints (full flags, stacks, Lighthouse `skill`/`tools` commands, and examples live in [`docs/guide/cli-reference/cli-reference.en-US.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) and [`docs/guide/templates-and-recipes/templates-and-recipes.en-US.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.en-US.md)):
+Core CLI entrypoints (full flags, stacks, Lighthouse `skill`/`tools` commands, and examples live in [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) and [Templates & Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.en-US.md)):
 
 - `zealakit create [name]` — scaffold single repos or `--stack` (`monorepo` / `polyrepo`), with `--dry-run` and `--json`
 - `zealakit add <recipes...>` — safely merge new recipes into an existing project
@@ -79,13 +81,13 @@ Core CLI entrypoints (full flags, stacks, Lighthouse `skill`/`tools` commands, a
 
 ## Configuration
 
-Every generated project records `kitVersion`, `template`, `recipes`, and `createdAt` in `zealakit.json` (with `$schema` pointing to `./node_modules/zealakit/schema/zealakit.schema.json` when installed locally, or the `kitVersion`-pinned URL). Global/local CLI defaults (`pm`, `git`, `install`) load from `~/.config/zealakit/config.json`, `./zealakit.config.json`, or `--config <file>` — see [`docs/guide/cli-reference/cli-reference.en-US.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) and [`docs/guide/mcp/mcp.en-US.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.en-US.md) / [`docs/guide/programmatic-api/programmatic-api.en-US.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.en-US.md).
+Every generated project records `kitVersion`, `template`, `recipes`, and `createdAt` in `zealakit.json` (with `$schema` pointing to `./node_modules/zealakit/schema/zealakit.schema.json` when installed locally, or the `kitVersion`-pinned URL). Global/local CLI defaults (`pm`, `git`, `install`) load from `~/.config/zealakit/config.json`, `./zealakit.config.json`, or `--config <file>` — see [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) and [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.en-US.md) / [Programmatic API](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.en-US.md).
 
 ---
 
 ## Exit codes
 
-`0` = success / cancelled prompt · `1` = internal error · `2` = invalid usage · `3` = validation or `zealakit check` failure. See [`docs/guide/stability/stability.en-US.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md) and [`docs/guide/external-recipes/external-recipes.en-US.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.en-US.md).
+`0` = success / cancelled prompt · `1` = internal error · `2` = invalid usage · `3` = validation or `zealakit check` failure. See [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md) and [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.en-US.md).
 
 ---
 

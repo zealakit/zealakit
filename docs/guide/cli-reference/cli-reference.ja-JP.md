@@ -144,4 +144,4 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 | `2`    | 無効な使用法（不明なフラグ、不正な値、recipe の競合） |
 | `3`    | 検証、互換性、またはプロジェクトチェックの失敗        |
 
-終了コードは安定性契約の一部です — [stability.ja-JP.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) を参照してください。
+終了コードは安定性契約の一部です — [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) を参照してください。

@@ -129,4 +129,4 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## Stability
 
-`zealakit/api` tuân theo [stability.vi-VN.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md): danh sách export lúc runtime được khóa bởi `tests/unit/api-public-exports.test.ts`, và gói tarball sau khi đóng gói được cài đặt, thực thi và kiểm tra kiểu bằng `pnpm test:pack`.
+`zealakit/api` tuân theo [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md): danh sách export lúc runtime được khóa bởi `tests/unit/api-public-exports.test.ts`, và gói tarball sau khi đóng gói được cài đặt, thực thi và kiểm tra kiểu bằng `pnpm test:pack`.

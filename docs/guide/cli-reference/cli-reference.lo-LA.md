@@ -144,4 +144,4 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 | `2`  | ການໃຊ້ງານບໍ່ຖືກຕ້ອງ (flag ທີ່ບໍ່ຮູ້ຈັກ, ຄ່າບໍ່ຖືກຕ້ອງ, recipes ຂັດແຍ່ງກັນ) |
 | `3`  | ການກວດສອບຄວາມຖືກຕ້ອງ, ຄວາມເຂົ້າກັນໄດ້ ຫຼື ການກວດສອບໂປຣເຈັກລົ້ມເຫຼວ |
 
-ລະຫັດອອກເປັນສ່ວນໜຶ່ງຂອງສັນຍາຄວາມໝັ້ນຄົງ — ເບິ່ງ [stability.lo-LA.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md).
+ລະຫັດອອກເປັນສ່ວນໜຶ່ງຂອງສັນຍາຄວາມໝັ້ນຄົງ — ເບິ່ງ [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md).

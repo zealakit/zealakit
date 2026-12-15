@@ -3,7 +3,7 @@
 [English](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.en-US.md) | [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.vi-VN.md) | [中文](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.zh-CN.md) | [Русский](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.ru-RU.md) | [Español](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.es-ES.md) | [日本語](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.ja-JP.md) | [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.lo-LA.md) | [Français](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.fr-FR.md) | [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.de-DE.md)
 
 **文档状态：** 已实现 / 历史版本（`1.0.0-beta.6`，位于 `feat/ai-agent-compliance-pivot`）  
-**配套 BRD：** [brd.zh-CN.md](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.zh-CN.md)  
+**配套 BRD：** [Business Requirements Document (BRD)](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.zh-CN.md)  
 **仓库：** `zealakit`（根工作区）  
 **基线提交：** `10087ce`（`chore/manual-ci-review-and-docs`）  
 **约定：** ESM `.js` 导入、TypeScript `type` 别名（绝不使用 `interface`）、kebab-case 文件名、Node `>=22.12.0`、Oxlint（`--deny-warnings`）+ Oxfmt。  

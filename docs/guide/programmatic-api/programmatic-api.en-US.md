@@ -129,4 +129,4 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## Stability
 
-`zealakit/api` follows [stability.en-US.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md): the runtime export list is locked by `tests/unit/api-public-exports.test.ts`, and the packed tarball is installed, executed and type-checked by `pnpm test:pack`.
+`zealakit/api` follows [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md): the runtime export list is locked by `tests/unit/api-public-exports.test.ts`, and the packed tarball is installed, executed and type-checked by `pnpm test:pack`.

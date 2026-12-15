@@ -3,7 +3,7 @@
 [English](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.en-US.md) | [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.vi-VN.md) | [中文](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.zh-CN.md) | [Русский](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.ru-RU.md) | [Español](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.es-ES.md) | [日本語](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.ja-JP.md) | [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.lo-LA.md) | [Français](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.fr-FR.md) | [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.de-DE.md)
 
 **Статус документа:** Реализовано / Исторический (`1.0.0-beta.6` в ветке `feat/ai-agent-compliance-pivot`)  
-**Сопутствующий BRD:** [brd.ru-RU.md](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.ru-RU.md)  
+**Сопутствующий BRD:** [Business Requirements Document (BRD)](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.ru-RU.md)  
 **Репозиторий:** `zealakit` (корневое рабочее пространство)  
 **Базовый коммит:** `10087ce` (`chore/manual-ci-review-and-docs`)  
 **Соглашения:** ESM-импорты `.js`, TypeScript `type`-алиасы (никогда `interface`), имена файлов в kebab-case, Node `>=22.12.0`, Oxlint (`--deny-warnings`) + Oxfmt.  

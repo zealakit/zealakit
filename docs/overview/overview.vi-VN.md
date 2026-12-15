@@ -10,6 +10,8 @@ Chọn một template, chỉ thêm những gì bạn cần, và nhận ngay mộ
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
+> **Lưu ý quan trọng** Zealakit là công cụ hỗ trợ khởi tạo và áp dụng quy chuẩn — chất lượng đầu ra do AI tạo ra vẫn phụ thuộc nhiều vào mô hình AI và mức độ suy luận được sử dụng. Việc kiểm tra và xác minh thủ công bởi con người vẫn là bắt buộc trước khi tin dùng hoặc triển khai mã nguồn, quyết định kiến trúc hay dependencies; các đội nhóm cũng nên đánh giá xem cấu trúc thư mục và quy ước của Zealakit có phù hợp với codebase và tiêu chuẩn kỹ thuật hiện có trước khi áp dụng.
+
 ---
 
 ## Install
@@ -24,7 +26,7 @@ Hoặc chạy trực tiếp không cần cài global:
 npx zealakit@beta create
 ```
 
-Yêu cầu **Node.js 22.12+** (xem [`docs/guide/cli-reference/cli-reference.vi-VN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) cho Go, Python và Rust).
+Yêu cầu **Node.js 22.12+** (xem [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) cho Go, Python và Rust).
 
 ---
 
@@ -37,7 +39,7 @@ Yêu cầu **Node.js 22.12+** (xem [`docs/guide/cli-reference/cli-reference.vi-V
 
 > _"Dùng zealakit để tạo web app quản lý công việc cho phép thêm, sửa, lọc và lưu dữ liệu cục bộ."_
 
-Xem [`docs/prompt-templates/prompt-templates.vi-VN.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.vi-VN.md) để lấy prompt mẫu cho SPA, full-stack, monorepo, desktop (Tauri v2), backend API, Python AI/dữ liệu và Rust CLI.
+Xem [Mẫu Prompt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.vi-VN.md) để lấy prompt mẫu cho SPA, full-stack, monorepo, desktop (Tauri v2), backend API, Python AI/dữ liệu và Rust CLI.
 
 ### With the CLI
 
@@ -68,7 +70,7 @@ pnpm install && pnpm dev
 
 ## Commands
 
-Các lệnh CLI chính (xem đầy đủ cờ, stack, Lighthouse `skill`/`tools` và ví dụ tại [`docs/guide/cli-reference/cli-reference.vi-VN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) và [`docs/guide/templates-and-recipes/templates-and-recipes.vi-VN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.vi-VN.md)):
+Các lệnh CLI chính (xem đầy đủ cờ, stack, Lighthouse `skill`/`tools` và ví dụ tại [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) và [Templates & Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.vi-VN.md)):
 
 - `zealakit create [name]` — tạo repo đơn hoặc `--stack` (`monorepo` / `polyrepo`), hỗ trợ `--dry-run` và `--json`
 - `zealakit add <recipes...>` — gộp thêm recipe an toàn vào dự án hiện có
@@ -79,13 +81,13 @@ Các lệnh CLI chính (xem đầy đủ cờ, stack, Lighthouse `skill`/`tools`
 
 ## Configuration
 
-Mỗi dự án ghi nhận `kitVersion`, `template`, `recipes` và `createdAt` trong `zealakit.json` (với `$schema` trỏ tới `./node_modules/zealakit/schema/zealakit.schema.json` khi cài cục bộ, hoặc URL gắn theo `kitVersion`). Cấu hình mặc định (`pm`, `git`, `install`) đọc từ `~/.config/zealakit/config.json`, `./zealakit.config.json` hoặc `--config <file>` — xem [`docs/guide/cli-reference/cli-reference.vi-VN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) và [`docs/guide/mcp/mcp.vi-VN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.vi-VN.md) / [`docs/guide/programmatic-api/programmatic-api.vi-VN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.vi-VN.md).
+Mỗi dự án ghi nhận `kitVersion`, `template`, `recipes` và `createdAt` trong `zealakit.json` (với `$schema` trỏ tới `./node_modules/zealakit/schema/zealakit.schema.json` khi cài cục bộ, hoặc URL gắn theo `kitVersion`). Cấu hình mặc định (`pm`, `git`, `install`) đọc từ `~/.config/zealakit/config.json`, `./zealakit.config.json` hoặc `--config <file>` — xem [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) và [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.vi-VN.md) / [Programmatic API](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.vi-VN.md).
 
 ---
 
 ## Exit codes
 
-`0` = thành công / huỷ prompt · `1` = lỗi nội bộ · `2` = sai cú pháp · `3` = lỗi kiểm tra cấu trúc hoặc `zealakit check`. Xem [`docs/guide/stability/stability.vi-VN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md) và [`docs/guide/external-recipes/external-recipes.vi-VN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.vi-VN.md).
+`0` = thành công / huỷ prompt · `1` = lỗi nội bộ · `2` = sai cú pháp · `3` = lỗi kiểm tra cấu trúc hoặc `zealakit check`. Xem [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md) và [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.vi-VN.md).
 
 ---
 

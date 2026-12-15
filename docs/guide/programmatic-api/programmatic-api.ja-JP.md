@@ -129,4 +129,4 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## Stability
 
-`zealakit/api` は [stability.ja-JP.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) に準拠しています。ランタイムのエクスポート一覧は `tests/unit/api-public-exports.test.ts` によってロックされており、パックされた tarball は `pnpm test:pack` によってインストール、実行、型チェックされます。
+`zealakit/api` は [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) に準拠しています。ランタイムのエクスポート一覧は `tests/unit/api-public-exports.test.ts` によってロックされており、パックされた tarball は `pnpm test:pack` によってインストール、実行、型チェックされます。

@@ -10,6 +10,8 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
+> **ຂໍ້ຄວນລະວັງສຳຄັນ** Zealakit ເປັນເຄື່ອງມືຊ່ວຍສ້າງໂຄງຮ່າງ ແລະ ຂອບເຂດສະຖາປັດຕະຍະກຳ ເຊິ່ງຜົນລັບທີ່ AI ສ້າງຂຶ້ນຍັງຂຶ້ນກັບໂມເດວ AI ແລະ ລະດັບການຄິດວິເຄາະທີ່ໃຊ້ເປັນຫຼັກ. ການກວດສອບ ແລະ ຢືນຢັນໂດຍມະນຸດຍັງຄົງຈຳເປັນກ່ອນທີ່ຈະນຳໃຊ້ ຫຼື ປ່ອຍໂຄດ, ການຕັດສິນໃຈດ້ານສະຖາປັດຕະຍະກຳ ຫຼື dependencies; ທິມຄວນປະເມີນກ່ອນວ່າໂຄງສ້າງໂຟນເດີ ແລະ ຂໍ້ກຳນົດຂອງ Zealakit ເໝາະສົມກັບ codebase ແລະ ມາດຕະຖານວິສະວະກຳທີ່ມີຢູ່ແລ້ວຫຼືບໍ່.
+
 ---
 
 ## Install
@@ -24,7 +26,7 @@ npm install --global zealakit@beta
 npx zealakit@beta create
 ```
 
-ຕ້ອງການ **Node.js 22.12+** (ເບິ່ງ [`docs/guide/cli-reference/cli-reference.lo-LA.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) ສຳລັບເຄື່ອງມື Go, Python ແລະ Rust).
+ຕ້ອງການ **Node.js 22.12+** (ເບິ່ງ [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) ສຳລັບເຄື່ອງມື Go, Python ແລະ Rust).
 
 ---
 
@@ -37,7 +39,7 @@ npx zealakit@beta create
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_
 
-ເບິ່ງ [`docs/prompt-templates/prompt-templates.lo-LA.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.lo-LA.md) ສຳລັບ prompt ແບບກັອບປີ້ໃຊ້ໄດ້ທັນທີສຳລັບ SPA, full-stack, monorepo, desktop (Tauri v2), backend API, Python AI/ຂໍ້ມູນ ແລະ Rust CLI.
+ເບິ່ງ [ຕົວຢ່າງ Prompt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.lo-LA.md) ສຳລັບ prompt ແບບກັອບປີ້ໃຊ້ໄດ້ທັນທີສຳລັບ SPA, full-stack, monorepo, desktop (Tauri v2), backend API, Python AI/ຂໍ້ມູນ ແລະ Rust CLI.
 
 ### With the CLI
 
@@ -68,7 +70,7 @@ pnpm install && pnpm dev
 
 ## Commands
 
-ຄຳສັ່ງ CLI ຫຼັກ (ເບິ່ງ flags ເຕັມ, stacks, ຄຳສັ່ງ Lighthouse `skill`/`tools` ແລະ ຕົວຢ່າງໄດ້ທີ່ [`docs/guide/cli-reference/cli-reference.lo-LA.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) ແລະ [`docs/guide/templates-and-recipes/templates-and-recipes.lo-LA.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.lo-LA.md)):
+ຄຳສັ່ງ CLI ຫຼັກ (ເບິ່ງ flags ເຕັມ, stacks, ຄຳສັ່ງ Lighthouse `skill`/`tools` ແລະ ຕົວຢ່າງໄດ້ທີ່ [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) ແລະ [Templates & Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.lo-LA.md)):
 
 - `zealakit create [name]` — ສ້າງ repo ດ່ຽວ ຫຼື `--stack` (`monorepo` / `polyrepo`), ຮອງຮັບ `--dry-run` ແລະ `--json`
 - `zealakit add <recipes...>` — ເພີ່ມ recipes ໃໝ່ເຂົ້າໃນໂປຣເຈັກທີ່ມີຢູ່ຢ່າງປອດໄພ
@@ -79,13 +81,13 @@ pnpm install && pnpm dev
 
 ## Configuration
 
-ທຸກໆໂປຣເຈັກທີ່ສ້າງຂຶ້ນຈະບັນທຶກ `kitVersion`, `template`, `recipes` ແລະ `createdAt` ໄວ້ໃນ `zealakit.json` (ໂດຍ `$schema` ຊີ້ໄປທີ່ `./node_modules/zealakit/schema/zealakit.schema.json` ເມື່ອຕິດຕັ້ງໃນເຄື່ອງ, ຫຼື URL ຕາມ `kitVersion`). ຄ່າເລີ່ມຕົ້ນ (`pm`, `git`, `install`) ໂຫຼດຈາກ `~/.config/zealakit/config.json`, `./zealakit.config.json` ຫຼື `--config <file>` — ເບິ່ງ [`docs/guide/cli-reference/cli-reference.lo-LA.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md), [`docs/guide/mcp/mcp.lo-LA.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.lo-LA.md) ແລະ [`docs/guide/programmatic-api/programmatic-api.lo-LA.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.lo-LA.md).
+ທຸກໆໂປຣເຈັກທີ່ສ້າງຂຶ້ນຈະບັນທຶກ `kitVersion`, `template`, `recipes` ແລະ `createdAt` ໄວ້ໃນ `zealakit.json` (ໂດຍ `$schema` ຊີ້ໄປທີ່ `./node_modules/zealakit/schema/zealakit.schema.json` ເມື່ອຕິດຕັ້ງໃນເຄື່ອງ, ຫຼື URL ຕາມ `kitVersion`). ຄ່າເລີ່ມຕົ້ນ (`pm`, `git`, `install`) ໂຫຼດຈາກ `~/.config/zealakit/config.json`, `./zealakit.config.json` ຫຼື `--config <file>` — ເບິ່ງ [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md), [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.lo-LA.md) ແລະ [Programmatic API](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.lo-LA.md).
 
 ---
 
 ## Exit codes
 
-`0` = ສຳເລັດ / ຍົກເລີກ · `1` = ຂໍ້ຜິດພາດພາຍໃນ · `2` = ການນຳໃຊ້ບໍ່ຖືກຕ້ອງ · `3` = ການກວດສອບຫຼື `zealakit check` ບໍ່ຜ່ານ. ເບິ່ງ [`docs/guide/stability/stability.lo-LA.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md) ແລະ [`docs/guide/external-recipes/external-recipes.lo-LA.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.lo-LA.md).
+`0` = ສຳເລັດ / ຍົກເລີກ · `1` = ຂໍ້ຜິດພາດພາຍໃນ · `2` = ການນຳໃຊ້ບໍ່ຖືກຕ້ອງ · `3` = ການກວດສອບຫຼື `zealakit check` ບໍ່ຜ່ານ. ເບິ່ງ [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md) ແລະ [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.lo-LA.md).
 
 ---
 

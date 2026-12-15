@@ -144,4 +144,4 @@ Los valores por defecto se cargan desde `~/.config/zealakit/config.json` (`$ZEAL
 | `2`    | Uso inválido (flag desconocido, valor incorrecto, recipes en conflicto) |
 | `3`    | Error de validación, compatibilidad o comprobación del proyecto         |
 
-Los códigos de salida forman parte del contrato de estabilidad — consulta [stability.es-ES.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.es-ES.md).
+Los códigos de salida forman parte del contrato de estabilidad — consulta [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.es-ES.md).

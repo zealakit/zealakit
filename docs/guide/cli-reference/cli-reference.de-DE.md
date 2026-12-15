@@ -144,4 +144,4 @@ Standardwerte werden aus `~/.config/zealakit/config.json` (`$ZEALAKIT_CONFIG_DIR
 | `2`  | Ungültige Verwendung (unbekanntes Flag, falscher Wert, widersprüchliche Recipes) |
 | `3`  | Validierungs-, Kompatibilitäts- oder Projektprüfungsfehler                       |
 
-Exit-Codes sind Teil des Stabilitätsvertrags — siehe [stability.de-DE.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md).
+Exit-Codes sind Teil des Stabilitätsvertrags — siehe [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md).

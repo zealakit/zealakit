@@ -129,4 +129,4 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## Stability
 
-`zealakit/api` sigue [stability.es-ES.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.es-ES.md): la lista de exportaciones en tiempo de ejecución está bloqueada por `tests/unit/api-public-exports.test.ts`, y el tarball empaquetado se instala, ejecuta y comprueba con tipos mediante `pnpm test:pack`.
+`zealakit/api` sigue [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.es-ES.md): la lista de exportaciones en tiempo de ejecución está bloqueada por `tests/unit/api-public-exports.test.ts`, y el tarball empaquetado se instala, ejecuta y comprueba con tipos mediante `pnpm test:pack`.

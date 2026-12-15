@@ -129,4 +129,4 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## Stability
 
-`zealakit/api` следует [stability.ru-RU.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md): список экспортов времени выполнения зафиксирован в `tests/unit/api-public-exports.test.ts`, а собранный tarball устанавливается, выполняется и проверяется по типам с помощью `pnpm test:pack`.
+`zealakit/api` следует [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md): список экспортов времени выполнения зафиксирован в `tests/unit/api-public-exports.test.ts`, а собранный tarball устанавливается, выполняется и проверяется по типам с помощью `pnpm test:pack`.

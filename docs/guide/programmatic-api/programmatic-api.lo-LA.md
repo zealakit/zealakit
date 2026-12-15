@@ -129,4 +129,4 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## Stability
 
-`zealakit/api` ປະຕິບັດຕາມ [stability.lo-LA.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md): ລາຍການ export ຕອນ runtime ຖືກລັອກໄວ້ໂດຍ `tests/unit/api-public-exports.test.ts`, ແລະ tarball ທີ່ແພັກແລ້ວຈະຖືກຕິດຕັ້ງ, ແລ່ນ ແລະ ກວດສອບ type ໂດຍ `pnpm test:pack`.
+`zealakit/api` ປະຕິບັດຕາມ [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md): ລາຍການ export ຕອນ runtime ຖືກລັອກໄວ້ໂດຍ `tests/unit/api-public-exports.test.ts`, ແລະ tarball ທີ່ແພັກແລ້ວຈະຖືກຕິດຕັ້ງ, ແລ່ນ ແລະ ກວດສອບ type ໂດຍ `pnpm test:pack`.

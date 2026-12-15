@@ -129,4 +129,4 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## Stability
 
-`zealakit/api` 遵循 [stability.zh-CN.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md)：运行时导出列表由 `tests/unit/api-public-exports.test.ts` 锁定，打包后的 tarball 会通过 `pnpm test:pack` 进行安装、执行和类型检查。
+`zealakit/api` 遵循 [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md)：运行时导出列表由 `tests/unit/api-public-exports.test.ts` 锁定，打包后的 tarball 会通过 `pnpm test:pack` 进行安装、执行和类型检查。

@@ -144,4 +144,4 @@ Les valeurs par défaut sont chargées depuis `~/.config/zealakit/config.json` (
 | `2`  | Utilisation invalide (option inconnue, valeur incorrecte, recipes en conflit) |
 | `3`  | Échec de validation, de compatibilité ou de vérification du projet            |
 
-Les codes de sortie font partie du contrat de stabilité — voir [stability.fr-FR.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md).
+Les codes de sortie font partie du contrat de stabilité — voir [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md).

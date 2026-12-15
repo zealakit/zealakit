@@ -129,4 +129,4 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## Stability
 
-`zealakit/api` suit [stability.fr-FR.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md) : la liste des exports à l'exécution est verrouillée par `tests/unit/api-public-exports.test.ts`, et l'archive tarball empaquetée est installée, exécutée et vérifiée par typage via `pnpm test:pack`.
+`zealakit/api` suit [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md) : la liste des exports à l'exécution est verrouillée par `tests/unit/api-public-exports.test.ts`, et l'archive tarball empaquetée est installée, exécutée et vérifiée par typage via `pnpm test:pack`.

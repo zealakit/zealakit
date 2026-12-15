@@ -3,7 +3,7 @@
 [English](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.en-US.md) | [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.vi-VN.md) | [中文](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.zh-CN.md) | [Русский](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.ru-RU.md) | [Español](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.es-ES.md) | [日本語](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.ja-JP.md) | [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.lo-LA.md) | [Français](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.fr-FR.md) | [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.de-DE.md)
 
 **ສະຖານະເອກະສານ:** ຈັດຕັ້ງປະຕິບັດແລ້ວ / ປະຫວັດ (`1.0.0-beta.6` ໃນ `feat/ai-agent-compliance-pivot`)  
-**BRD ຄູ່ກັນ:** [brd.lo-LA.md](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.lo-LA.md)  
+**BRD ຄູ່ກັນ:** [Business Requirements Document (BRD)](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.lo-LA.md)  
 **Repository:** `zealakit` (root workspace)  
 **Baseline commit:** `10087ce` (`chore/manual-ci-review-and-docs`)  
 **ຂໍ້ກຳນົດ:** ການນຳເຂົ້າ ESM `.js`, TypeScript `type` aliases (ບໍ່ໃຊ້ `interface` ເດັດຂາດ), ຊື່ໄຟລ໌ kebab-case, Node `>=22.12.0`, Oxlint (`--deny-warnings`) + Oxfmt.  

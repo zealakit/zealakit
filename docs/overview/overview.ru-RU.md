@@ -10,6 +10,8 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
+> **Важно** Zealakit — вспомогательный инструмент генерации и архитектурных правил, и качество результатов, создаваемых ИИ, по-прежнему сильно зависит от выбранной модели и глубины рассуждений. Ручная проверка человеком остаётся обязательной перед использованием или выпуском сгенерированного кода, архитектурных решений и зависимостей; перед внедрением командам также стоит оценить, соответствует ли структура каталогов и соглашения Zealakit их текущей кодовой базе и инженерным стандартам.
+
 ---
 
 ## Install
@@ -24,7 +26,7 @@ npm install --global zealakit@beta
 npx zealakit@beta create
 ```
 
-Требуется **Node.js 22.12+** (требования к инструментам Go, Python и Rust см. в [`docs/guide/cli-reference/cli-reference.ru-RU.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md)).
+Требуется **Node.js 22.12+** (требования к инструментам Go, Python и Rust см. в [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md)).
 
 ---
 
@@ -37,7 +39,7 @@ npx zealakit@beta create
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_
 
-См. [`docs/prompt-templates/prompt-templates.ru-RU.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ru-RU.md) с готовыми шаблонами промптов для SPA, full-stack приложений, monorepo, desktop (Tauri v2), backend API, Python AI/данных и Rust CLI.
+См. [Шаблоны промптов](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ru-RU.md) с готовыми шаблонами промптов для SPA, full-stack приложений, monorepo, desktop (Tauri v2), backend API, Python AI/данных и Rust CLI.
 
 ### With the CLI
 
@@ -68,7 +70,7 @@ pnpm install && pnpm dev
 
 ## Commands
 
-Основные команды CLI (полный список флагов, стеков, команд Lighthouse `skill`/`tools` и примеров см. в [`docs/guide/cli-reference/cli-reference.ru-RU.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md) и [`docs/guide/templates-and-recipes/templates-and-recipes.ru-RU.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ru-RU.md)):
+Основные команды CLI (полный список флагов, стеков, команд Lighthouse `skill`/`tools` и примеров см. в [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md) и [Templates & Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ru-RU.md)):
 
 - `zealakit create [name]` — генерация одиночных репозиториев или `--stack` (`monorepo` / `polyrepo`) с поддержкой `--dry-run` и `--json`
 - `zealakit add <recipes...>` — безопасное добавление новых рецептов в существующий проект
@@ -79,13 +81,13 @@ pnpm install && pnpm dev
 
 ## Configuration
 
-Каждый сгенерированный проект сохраняет `kitVersion`, `template`, `recipes` и `createdAt` в `zealakit.json` (где `$schema` указывает на `./node_modules/zealakit/schema/zealakit.schema.json` при локальной установке или URL для конкретной `kitVersion`). Глобальные и локальные настройки CLI (`pm`, `git`, `install`) загружаются из `~/.config/zealakit/config.json`, `./zealakit.config.json` или `--config <file>` — см. [`docs/guide/cli-reference/cli-reference.ru-RU.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md), [`docs/guide/mcp/mcp.ru-RU.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ru-RU.md) и [`docs/guide/programmatic-api/programmatic-api.ru-RU.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ru-RU.md).
+Каждый сгенерированный проект сохраняет `kitVersion`, `template`, `recipes` и `createdAt` в `zealakit.json` (где `$schema` указывает на `./node_modules/zealakit/schema/zealakit.schema.json` при локальной установке или URL для конкретной `kitVersion`). Глобальные и локальные настройки CLI (`pm`, `git`, `install`) загружаются из `~/.config/zealakit/config.json`, `./zealakit.config.json` или `--config <file>` — см. [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md), [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ru-RU.md) и [Programmatic API](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ru-RU.md).
 
 ---
 
 ## Exit codes
 
-`0` = успех / отмена · `1` = внутренняя ошибка · `2` = неверные аргументы · `3` = ошибка валидации или `zealakit check`. См. [`docs/guide/stability/stability.ru-RU.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md) и [`docs/guide/external-recipes/external-recipes.ru-RU.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ru-RU.md).
+`0` = успех / отмена · `1` = внутренняя ошибка · `2` = неверные аргументы · `3` = ошибка валидации или `zealakit check`. См. [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md) и [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ru-RU.md).
 
 ---
 

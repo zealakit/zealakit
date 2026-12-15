@@ -144,4 +144,4 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 | `2` | Неверное использование (неизвестный флаг, неверное значение, конфликтующие recipe) |
 | `3` | Ошибка валидации, совместимости или проверки проекта                               |
 
-Коды возврата являются частью контракта стабильности — см. [stability.ru-RU.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md).
+Коды возврата являются частью контракта стабильности — см. [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md).

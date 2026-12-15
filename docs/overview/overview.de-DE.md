@@ -10,6 +10,8 @@ Wähle ein Template, füge nur das hinzu, was du brauchst, und erhalte ein eigen
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
+> **Wichtig** Zealakit ist ein unterstützendes Scaffolding- und Leitplanken-Werkzeug — KI-generierte Ergebnisse hängen weiterhin stark vom verwendeten Modell und der Denktiefe ab. Menschliche Prüfung und Verifizierung bleiben unerlässlich, bevor generierter Code, Architekturentscheidungen oder Abhängigkeiten übernommen oder ausgeliefert werden; Teams sollten zudem vor der Einführung prüfen, ob die vorgegebene Ordnerstruktur und Konventionen von Zealakit zu ihrer bestehenden Codebasis und ihren Engineering-Standards passen.
+
 ---
 
 ## Install
@@ -24,7 +26,7 @@ Oder bei Bedarf ohne globale Installation ausführen:
 npx zealakit@beta create
 ```
 
-Erfordert **Node.js 22.12+** (siehe [`docs/guide/cli-reference/cli-reference.de-DE.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md) für Go-, Python- und Rust-Toolchains).
+Erfordert **Node.js 22.12+** (siehe [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md) für Go-, Python- und Rust-Toolchains).
 
 ---
 
@@ -37,7 +39,7 @@ Erfordert **Node.js 22.12+** (siehe [`docs/guide/cli-reference/cli-reference.de-
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_
 
-Siehe [`docs/prompt-templates/prompt-templates.de-DE.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.de-DE.md) für kopierfertige Prompts für SPAs, Full-Stack-Apps, Monorepos, Desktop (Tauri v2), Backend-APIs, Python KI/Daten und Rust-CLIs.
+Siehe [Prompt-Vorlagen](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.de-DE.md) für kopierfertige Prompts für SPAs, Full-Stack-Apps, Monorepos, Desktop (Tauri v2), Backend-APIs, Python KI/Daten und Rust-CLIs.
 
 ### With the CLI
 
@@ -68,7 +70,7 @@ pnpm install && pnpm dev
 
 ## Commands
 
-Zentrale CLI-Einstiegspunkte (alle Flags, Stacks, Lighthouse-`skill`/`tools`-Befehle und Beispiele stehen in [`docs/guide/cli-reference/cli-reference.de-DE.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md) und [`docs/guide/templates-and-recipes/templates-and-recipes.de-DE.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.de-DE.md)):
+Zentrale CLI-Einstiegspunkte (alle Flags, Stacks, Lighthouse-`skill`/`tools`-Befehle und Beispiele stehen in [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md) und [Templates & Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.de-DE.md)):
 
 - `zealakit create [name]` — Einzel-Repos oder `--stack` (`monorepo` / `polyrepo`) erstellen, mit `--dry-run` und `--json`
 - `zealakit add <recipes...>` — neue Rezepte sicher in ein bestehendes Projekt integrieren
@@ -79,13 +81,13 @@ Zentrale CLI-Einstiegspunkte (alle Flags, Stacks, Lighthouse-`skill`/`tools`-Bef
 
 ## Configuration
 
-Jedes generierte Projekt speichert `kitVersion`, `template`, `recipes` und `createdAt` in `zealakit.json` (mit `$schema` auf `./node_modules/zealakit/schema/zealakit.schema.json` bei lokaler Installation oder der `kitVersion`-gepinnten URL). Globale/lokale CLI-Defaults (`pm`, `git`, `install`) werden aus `~/.config/zealakit/config.json`, `./zealakit.config.json` oder `--config <file>` geladen — siehe [`docs/guide/cli-reference/cli-reference.de-DE.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md) sowie [`docs/guide/mcp/mcp.de-DE.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.de-DE.md) / [`docs/guide/programmatic-api/programmatic-api.de-DE.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.de-DE.md).
+Jedes generierte Projekt speichert `kitVersion`, `template`, `recipes` und `createdAt` in `zealakit.json` (mit `$schema` auf `./node_modules/zealakit/schema/zealakit.schema.json` bei lokaler Installation oder der `kitVersion`-gepinnten URL). Globale/lokale CLI-Defaults (`pm`, `git`, `install`) werden aus `~/.config/zealakit/config.json`, `./zealakit.config.json` oder `--config <file>` geladen — siehe [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md) sowie [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.de-DE.md) / [Programmatic API](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.de-DE.md).
 
 ---
 
 ## Exit codes
 
-`0` = Erfolg / abgebrochen · `1` = interner Fehler · `2` = ungültige Verwendung · `3` = Validierungs- oder `zealakit check`-Fehler. Siehe [`docs/guide/stability/stability.de-DE.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md) und [`docs/guide/external-recipes/external-recipes.de-DE.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.de-DE.md).
+`0` = Erfolg / abgebrochen · `1` = interner Fehler · `2` = ungültige Verwendung · `3` = Validierungs- oder `zealakit check`-Fehler. Siehe [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md) und [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.de-DE.md).
 
 ---
 

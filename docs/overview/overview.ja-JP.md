@@ -10,6 +10,8 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
+> **重要** Zealakit はスキャフォールディングとガードレールを補助するツールであり、AI による出力品質は使用するモデルや推論の深さに大きく左右されます。生成されたコード、アーキテクチャ上の判断、依存関係を信頼・公開する前には必ず人間によるレビューと検証を行ってください。また、導入前に Zealakit のフォルダ構成や規約がチームの既存コードベースや開発標準に適合するか評価してください。
+
 ---
 
 ## Install
@@ -24,7 +26,7 @@ npm install --global zealakit@beta
 npx zealakit@beta create
 ```
 
-**Node.js 22.12+** が必要です（Go、Python、Rust ツールチェーンの要件は [`docs/guide/cli-reference/cli-reference.ja-JP.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md) を参照してください）。
+**Node.js 22.12+** が必要です（Go、Python、Rust ツールチェーンの要件は [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md) を参照してください）。
 
 ---
 
@@ -37,7 +39,7 @@ npx zealakit@beta create
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_
 
-SPA、フルスタックアプリ、モノレポ、デスクトップ（Tauri v2）、バックエンド API、Python AI/データ、Rust CLI 向けのプロンプトテンプレートは [`docs/prompt-templates/prompt-templates.ja-JP.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ja-JP.md) を参照してください。
+SPA、フルスタックアプリ、モノレポ、デスクトップ（Tauri v2）、バックエンド API、Python AI/データ、Rust CLI 向けのプロンプトテンプレートは [プロンプトテンプレート集](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ja-JP.md) を参照してください。
 
 ### With the CLI
 
@@ -68,7 +70,7 @@ pnpm install && pnpm dev
 
 ## Commands
 
-主要な CLI エントリポイント（全フラグ、スタック、Lighthouse の `skill`/`tools` コマンド、例は [`docs/guide/cli-reference/cli-reference.ja-JP.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md) および [`docs/guide/templates-and-recipes/templates-and-recipes.ja-JP.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ja-JP.md) を参照）：
+主要な CLI エントリポイント（全フラグ、スタック、Lighthouse の `skill`/`tools` コマンド、例は [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md) および [Templates & Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ja-JP.md) を参照）：
 
 - `zealakit create [name]` — 単一リポジトリまたは `--stack`（`monorepo` / `polyrepo`）を生成（`--dry-run` および `--json` 対応）
 - `zealakit add <recipes...>` — 既存プロジェクトへ安全に新しいレシピをマージ
@@ -79,13 +81,13 @@ pnpm install && pnpm dev
 
 ## Configuration
 
-生成されたすべてのプロジェクトは `zealakit.json` に `kitVersion`、`template`、`recipes`、`createdAt` を記録します（ローカルインストール時は `$schema` が `./node_modules/zealakit/schema/zealakit.schema.json`、それ以外は `kitVersion` 固定 URL を参照）。グローバル/ローカルの CLI デフォルト（`pm`、`git`、`install`）は `~/.config/zealakit/config.json`、`./zealakit.config.json`、または `--config <file>` から読み込まれます — [`docs/guide/cli-reference/cli-reference.ja-JP.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md)、[`docs/guide/mcp/mcp.ja-JP.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ja-JP.md)、[`docs/guide/programmatic-api/programmatic-api.ja-JP.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ja-JP.md) を参照してください。
+生成されたすべてのプロジェクトは `zealakit.json` に `kitVersion`、`template`、`recipes`、`createdAt` を記録します（ローカルインストール時は `$schema` が `./node_modules/zealakit/schema/zealakit.schema.json`、それ以外は `kitVersion` 固定 URL を参照）。グローバル/ローカルの CLI デフォルト（`pm`、`git`、`install`）は `~/.config/zealakit/config.json`、`./zealakit.config.json`、または `--config <file>` から読み込まれます — [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md)、[MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ja-JP.md)、[Programmatic API](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ja-JP.md) を参照してください。
 
 ---
 
 ## Exit codes
 
-`0` = 成功 / プロンプトキャンセル · `1` = 内部エラー · `2` = 無効な使用法 · `3` = バリデーションまたは `zealakit check` 失敗。[`docs/guide/stability/stability.ja-JP.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) および [`docs/guide/external-recipes/external-recipes.ja-JP.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ja-JP.md) を参照してください。
+`0` = 成功 / プロンプトキャンセル · `1` = 内部エラー · `2` = 無効な使用法 · `3` = バリデーションまたは `zealakit check` 失敗。[Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) および [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ja-JP.md) を参照してください。
 
 ---
 

@@ -144,4 +144,4 @@ Defaults load from `~/.config/zealakit/config.json` (`$ZEALAKIT_CONFIG_DIR`), `.
 | `2`  | Invalid usage (unknown flag, bad value, conflicting recipes) |
 | `3`  | Validation, compatibility or project-check failure           |
 
-Exit codes are part of the stability contract — see [stability.en-US.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md).
+Exit codes are part of the stability contract — see [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md).

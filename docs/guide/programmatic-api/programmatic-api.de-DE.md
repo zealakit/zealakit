@@ -129,4 +129,4 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## Stability
 
-`zealakit/api` folgt [stability.de-DE.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md): Die Laufzeit-Exportliste wird durch `tests/unit/api-public-exports.test.ts` gesichert, und der gepackte Tarball wird mit `pnpm test:pack` installiert, ausgeführt und typgeprüft.
+`zealakit/api` folgt [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md): Die Laufzeit-Exportliste wird durch `tests/unit/api-public-exports.test.ts` gesichert, und der gepackte Tarball wird mit `pnpm test:pack` installiert, ausgeführt und typgeprüft.

@@ -10,6 +10,8 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
+> **重要提示** Zealakit 是一款辅助性的脚手架与架构约束工具，AI 驱动的生成结果仍高度依赖底层模型能力与推理深度。在信任或发布生成的代码、架构决策及依赖前，人工审查与验证依然必不可少；团队在采用前也应评估 Zealakit 的目录结构与约定是否契合现有代码库和工程规范。
+
 ---
 
 ## Install
@@ -24,7 +26,7 @@ npm install --global zealakit@beta
 npx zealakit@beta create
 ```
 
-需要 **Node.js 22.12+**（Go、Python 与 Rust 工具链要求见 [`docs/guide/cli-reference/cli-reference.zh-CN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md)）。
+需要 **Node.js 22.12+**（Go、Python 与 Rust 工具链要求见 [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md)）。
 
 ---
 
@@ -37,7 +39,7 @@ npx zealakit@beta create
 
 > _"使用 zealakit 创建一个任务管理 Web 应用，支持添加、编辑、筛选任务并在本地保存数据。"_
 
-查看 [`docs/prompt-templates/prompt-templates.zh-CN.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.zh-CN.md)，获取适用于 SPA、全栈单体、Monorepo、桌面端（Tauri v2）、后端 API、Python AI/数据与 Rust CLI 的提示词模板。
+查看 [提示词模板](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.zh-CN.md)，获取适用于 SPA、全栈单体、Monorepo、桌面端（Tauri v2）、后端 API、Python AI/数据与 Rust CLI 的提示词模板。
 
 ### With the CLI
 
@@ -68,7 +70,7 @@ pnpm install && pnpm dev
 
 ## Commands
 
-核心 CLI 入口（完整参数、多应用 `--stack`、Lighthouse `skill`/`tools` 命令与示例见 [`docs/guide/cli-reference/cli-reference.zh-CN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md) 与 [`docs/guide/templates-and-recipes/templates-and-recipes.zh-CN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.zh-CN.md)）：
+核心 CLI 入口（完整参数、多应用 `--stack`、Lighthouse `skill`/`tools` 命令与示例见 [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md) 与 [Templates & Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.zh-CN.md)）：
 
 - `zealakit create [name]` — 生成单仓库或 `--stack`（`monorepo` / `polyrepo`），支持 `--dry-run` 与 `--json`
 - `zealakit add <recipes...>` — 安全地向现有项目增量添加功能模块
@@ -79,13 +81,13 @@ pnpm install && pnpm dev
 
 ## Configuration
 
-每个生成的项目都会在 `zealakit.json` 中记录 `kitVersion`、`template`、`recipes` 与 `createdAt`（本地安装时 `$schema` 指向 `./node_modules/zealakit/schema/zealakit.schema.json`，否则回退到对应 `kitVersion` 链接）。默认配置（`pm`、`git`、`install`）按顺序读取 `~/.config/zealakit/config.json`、`./zealakit.config.json` 与 `--config <file>`——详见 [`docs/guide/cli-reference/cli-reference.zh-CN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md)、[`docs/guide/mcp/mcp.zh-CN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.zh-CN.md) 与 [`docs/guide/programmatic-api/programmatic-api.zh-CN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.zh-CN.md)。
+每个生成的项目都会在 `zealakit.json` 中记录 `kitVersion`、`template`、`recipes` 与 `createdAt`（本地安装时 `$schema` 指向 `./node_modules/zealakit/schema/zealakit.schema.json`，否则回退到对应 `kitVersion` 链接）。默认配置（`pm`、`git`、`install`）按顺序读取 `~/.config/zealakit/config.json`、`./zealakit.config.json` 与 `--config <file>`——详见 [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md)、[MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.zh-CN.md) 与 [Programmatic API](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.zh-CN.md)。
 
 ---
 
 ## Exit codes
 
-`0` = 成功或用户取消 · `1` = 内部错误 · `2` = 参数或用法错误 · `3` = 校验或 `zealakit check` 未通过。详见 [`docs/guide/stability/stability.zh-CN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md) 与 [`docs/guide/external-recipes/external-recipes.zh-CN.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.zh-CN.md)。
+`0` = 成功或用户取消 · `1` = 内部错误 · `2` = 参数或用法错误 · `3` = 校验或 `zealakit check` 未通过。详见 [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md) 与 [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.zh-CN.md)。
 
 ---
 

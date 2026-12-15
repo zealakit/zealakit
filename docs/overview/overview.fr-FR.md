@@ -10,6 +10,8 @@ Choisissez un modèle, ajoutez uniquement ce dont vous avez besoin et obtenez un
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
+> **Important** Zealakit est un outil d'assistance à l'échafaudage et aux garde-fous d'architecture — les résultats générés par l'IA dépendent encore fortement du modèle sous-jacent et de l'effort de raisonnement. Une revue et une vérification humaines restent indispensables avant d'adopter ou de livrer du code généré, des décisions d'architecture ou des dépendances, et chaque équipe doit évaluer si l'arborescence et les conventions de Zealakit conviennent à sa base de code et à ses standards d'ingénierie avant de l'adopter.
+
 ---
 
 ## Install
@@ -24,7 +26,7 @@ Ou exécutez-le à la demande sans installation globale :
 npx zealakit@beta create
 ```
 
-Nécessite **Node.js 22.12+** (voir [`docs/guide/cli-reference/cli-reference.fr-FR.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) pour les chaînes d'outils Go, Python et Rust).
+Nécessite **Node.js 22.12+** (voir [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) pour les chaînes d'outils Go, Python et Rust).
 
 ---
 
@@ -37,7 +39,7 @@ Nécessite **Node.js 22.12+** (voir [`docs/guide/cli-reference/cli-reference.fr-
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_
 
-Consultez [`docs/prompt-templates/prompt-templates.fr-FR.md`](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.fr-FR.md) pour des modèles de prompts prêts à copier pour SPA, applications full-stack, monorepos, desktop (Tauri v2), APIs backend, Python IA/données et CLI Rust.
+Consultez [Modèles de Prompts](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.fr-FR.md) pour des modèles de prompts prêts à copier pour SPA, applications full-stack, monorepos, desktop (Tauri v2), APIs backend, Python IA/données et CLI Rust.
 
 ### With the CLI
 
@@ -68,7 +70,7 @@ pnpm install && pnpm dev
 
 ## Commands
 
-Points d'entrée principaux du CLI (options complètes, stacks, commandes `skill`/`tools` de Lighthouse et exemples dans [`docs/guide/cli-reference/cli-reference.fr-FR.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) et [`docs/guide/templates-and-recipes/templates-and-recipes.fr-FR.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.fr-FR.md)) :
+Points d'entrée principaux du CLI (options complètes, stacks, commandes `skill`/`tools` de Lighthouse et exemples dans [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) et [Templates & Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.fr-FR.md)) :
 
 - `zealakit create [name]` — génère des dépôts simples ou `--stack` (`monorepo` / `polyrepo`), avec `--dry-run` et `--json`
 - `zealakit add <recipes...>` — fusionne de nouvelles recettes en toute sécurité dans un projet existant
@@ -79,13 +81,13 @@ Points d'entrée principaux du CLI (options complètes, stacks, commandes `skill
 
 ## Configuration
 
-Chaque projet généré enregistre `kitVersion`, `template`, `recipes` et `createdAt` dans `zealakit.json` (avec `$schema` pointant vers `./node_modules/zealakit/schema/zealakit.schema.json` en local, ou l'URL figée par `kitVersion`). Les valeurs par défaut globales/locales du CLI (`pm`, `git`, `install`) se chargent depuis `~/.config/zealakit/config.json`, `./zealakit.config.json` ou `--config <file>` — voir [`docs/guide/cli-reference/cli-reference.fr-FR.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) et [`docs/guide/mcp/mcp.fr-FR.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.fr-FR.md) / [`docs/guide/programmatic-api/programmatic-api.fr-FR.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.fr-FR.md).
+Chaque projet généré enregistre `kitVersion`, `template`, `recipes` et `createdAt` dans `zealakit.json` (avec `$schema` pointant vers `./node_modules/zealakit/schema/zealakit.schema.json` en local, ou l'URL figée par `kitVersion`). Les valeurs par défaut globales/locales du CLI (`pm`, `git`, `install`) se chargent depuis `~/.config/zealakit/config.json`, `./zealakit.config.json` ou `--config <file>` — voir [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) et [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.fr-FR.md) / [Programmatic API](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.fr-FR.md).
 
 ---
 
 ## Exit codes
 
-`0` = succès / prompt annulé · `1` = erreur interne · `2` = usage invalide · `3` = échec de validation ou de `zealakit check`. Voir [`docs/guide/stability/stability.fr-FR.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md) et [`docs/guide/external-recipes/external-recipes.fr-FR.md`](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.fr-FR.md).
+`0` = succès / prompt annulé · `1` = erreur interne · `2` = usage invalide · `3` = échec de validation ou de `zealakit check`. Voir [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md) et [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.fr-FR.md).
 
 ---
 

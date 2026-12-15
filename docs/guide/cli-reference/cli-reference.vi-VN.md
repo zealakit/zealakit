@@ -144,4 +144,4 @@ Các giá trị mặc định được nạp từ `~/.config/zealakit/config.jso
 | `2` | Cách dùng không hợp lệ (cờ không xác định, giá trị sai, recipe xung đột) |
 | `3` | Lỗi kiểm tra hợp lệ, tương thích hoặc kiểm tra dự án                     |
 
-Mã thoát là một phần của cam kết ổn định — xem [stability.vi-VN.md](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md).
+Mã thoát là một phần của cam kết ổn định — xem [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md).
