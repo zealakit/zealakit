@@ -20,11 +20,13 @@ import lodash from "./lodash.js";
 import mikroOrm from "./mikro-orm.js";
 import mui from "./mui.js";
 import nanostores from "./nanostores.js";
+import nativewind from "./nativewind.js";
 import nestAuth from "./nest-auth.js";
 import nuxtUi from "./nuxt-ui.js";
 import oxc from "./oxc.js";
 import pinia from "./pinia.js";
 import prisma from "./prisma.js";
+import reactNativeReusables from "./react-native-reusables.js";
 import realtimeNode from "./realtime-node.js";
 import sass from "./sass.js";
 import shadcnUi from "./shadcn-ui.js";
@@ -118,6 +120,8 @@ export const RECIPE_LIST: RecipeConfig[] = [
   xyflow,
   tanstackCharts,
   unovis,
+  nativewind,
+  reactNativeReusables,
 ];
 
 /** Local map for monitor / tooling before (or alongside) core registration. */

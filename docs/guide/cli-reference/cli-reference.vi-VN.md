@@ -31,6 +31,8 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | --- | --- |
 | `-t, --template <id>` | Tự chọn base template (mặc định: `vite-react`) |
 | `-w, --with <recipes>` | Danh sách recipe ID phân tách bằng dấu phẩy (ví dụ: `oxc,zustand`) |
+| `--ui <recipe>` | Recipe ID thư viện UI (hoặc `none`; ví dụ `react-native-reusables` tự động bao gồm `nativewind`) |
+| `--styling <recipe>` | Recipe ID hệ thống styling (hoặc `none`; ví dụ `nativewind`) |
 | `-y, --yes` | Chế độ không tương tác; từ chối thư mục đích không trống (cần tên dự án) |
 | `--force` | Ghi đè thư mục đích không trống mà không hỏi |
 | `--pm <manager>` | `npm`, `pnpm`, `yarn` hoặc `bun` cho bước cài đặt và các bước tiếp theo (mặc định: tự phát hiện; monorepo mặc định là `pnpm`) |
@@ -43,7 +45,7 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | `--turbo` | Bật Turborepo (`turbo.json`) cho các bản khởi tạo monorepo |
 | `--in-place` / `--here` | Khởi tạo trực tiếp vào thư mục hiện tại thay vì tạo `<project-name>/` |
 | `--trust-external` | Tin cậy và tải các recipe ngoài qua path/`github:` ở chế độ không tương tác |
-| `--json` | Chỉ dùng ở chế độ không tương tác (cần `-y`, `-w`, `--dry-run`, hoặc `--stack`): một kết quả JSON hoặc gói `{ ok: false, error }` trên stdout, stderr trống |
+| `--json` | Chỉ dùng ở chế độ không tương tác (cần `-y`, `-w`, `--ui`, `--styling`, `--dry-run`, hoặc `--stack`): một kết quả JSON hoặc gói `{ ok: false, error }` trên stdout, stderr trống |
 | `--dry-run` | Xem trước kế hoạch mà không ghi tệp |
 | `-h, --help` | Hiển thị trợ giúp |
 | `-V, --version` | Hiển thị phiên bản |

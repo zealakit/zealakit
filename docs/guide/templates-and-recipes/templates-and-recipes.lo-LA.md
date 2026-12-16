@@ -32,6 +32,7 @@
 | `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
 | `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
 | `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
 
@@ -46,22 +47,23 @@ recipe ທີ່ບໍ່ຈຳກັດການໃຊ້ຮ່ວມກັນ 
 | `oxc` | Linter | ທຸກ Node templates | Oxlint + Oxfmt (Node linter ເລີ່ມຕົ້ນ / ແນະນຳ) |
 | `biome` | Linter | ທຸກ Node templates | ສະຄຣິບ lint + format |
 | `eslint` | Linter | ທຸກ Node templates | ການຕັ້ງຄ່າ ESLint flat |
-| `zustand` | State | Vite React, Astro, Next | ຕົວຢ່າງ Zustand store |
+| `zustand` | State | Vite React, Astro, Next, React Native | ຕົວຢ່າງ Zustand store |
 | `pinia` | State | Vite Vue, Nuxt | ຕົວຢ່າງ Pinia store |
 | `nanostores` | State | Vite, Astro, Next, Nuxt | ຕົວຢ່າງ Nanostores |
-| `hookform-zod` | Forms | Vite React, Astro, Next | React Hook Form + Zod |
+| `hookform-zod` | Forms | Vite React, Astro, Next, React Native | React Hook Form + Zod |
 | `vee-validate-zod` | Forms | Vite Vue, Nuxt | VeeValidate + Zod |
-| `kyjs` | HTTP | Vite, Astro, Next, Nuxt | Ky client |
-| `axios` | HTTP | Vite, Astro, Next, Nuxt | Axios client |
+| `kyjs` | HTTP | Vite, Astro, Next, Nuxt, React Native | Ky client |
+| `axios` | HTTP | Vite, Astro, Next, Nuxt, React Native | Axios client |
 | `antd` | UI | Vite React, Astro, Next | ການຕັ້ງຄ່າ Ant Design |
 | `mui` | UI | Vite React, Astro, Next | ການຕັ້ງຄ່າ MUI |
 | `shadcn-ui` | UI | Vite React, Astro, Next | Tailwind + shadcn/ui |
 | `shadcn-vue` | UI | Vite Vue, Nuxt | Tailwind + shadcn-vue |
 | `nuxt-ui` | UI | Vite Vue, Nuxt | Tailwind + Nuxt UI |
+| `react-native-reusables` | UI | `react-native` | Accessible RN primitives + semantic tokens (auto-includes `nativewind`) |
 | `storybook` | Docs / testing | Vite, Astro, Next, Nuxt | ການຕັ້ງຄ່າ + ສະຄຣິບ Storybook |
 | `docs` / `docs-go` / `docs-python` | Documentation | Node / Go / Python | ຂະບວນການ README ທີ່ພ້ອມສຳລັບ agent (ສະກິວ `repo-docs`) |
 | `vitest` | Testing | Vite, Astro, Next, Nuxt | Vitest + Testing Library, ການທົດສອບຕົວຢ່າງ |
-| `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query provider + hook ຕົວຢ່າງ |
+| `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt, React Native | Query provider + hook ຕົວຢ່າງ |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better Auth server + client + route handler |
 | `nest-auth` | Auth | Nest | Endpoint ເຂົ້າສູ່ລະບົບ JWT + bearer-token guard |
 | `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
@@ -76,7 +78,8 @@ recipe ທີ່ບໍ່ຈຳກັດການໃຊ້ຮ່ວມກັນ 
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python templates | SQLAlchemy 2, Alembic migrations, ຫຼື `psycopg` |
 | `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styling (`tailwindcss` ຕັ້ງຄ່າ `@tailwindcss/vite` ຫຼື `@tailwindcss/postcss` + `@import "tailwindcss";` ໂດຍອັດຕະໂນມັດ) |
-| `lodash` | Utils (opt-in) | Node client, hybrid, server | ຟັງຊັນຊ່ວຍໃນ `utils/common.ts`, ຖືກ re-export ຜ່ານ `utils/index.ts` |
+| `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
+| `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | ຟັງຊັນຊ່ວຍໃນ `utils/common.ts`, ຖືກ re-export ຜ່ານ `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless primitives + `ui-engine` + Lucide icons) + 15 recipe ແຍກສຳລັບ `-w`/`add` |
 | `xyflow` / `tanstack-charts` / `unovis` | Visualization (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Wrapper ທີ່ຫໍ່ໄວ້ໃນ `components/diagrams/` & `components/charts/`, ຂອບເຂດ SSR/client ແລະ guardrails (ຕາຕະລາງຍັງໃຊ້ `@zealakit/datagrid`) |
 
@@ -104,4 +107,7 @@ zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y
 
 # Python FastAPI: SQLAlchemy + Alembic
 zealakit create api-py -t fastapi-api -w sqlalchemy,alembic -y
+
+# React Native (Expo CNG): React Native Reusables (auto-includes NativeWind) + Ky
+zealakit create mobile -t react-native --ui react-native-reusables -w oxc,ky -y
 ```

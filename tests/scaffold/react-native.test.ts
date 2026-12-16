@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import {
+  buildScaffoldPlan,
   buildStackPlan,
   checkProjectStructure,
   executeStackPlan,
@@ -45,10 +46,12 @@ describe("react-native template", () => {
       "src/app/navigation/index.tsx",
       "src/app/features/home/index.tsx",
       "src/app/query-provider.tsx",
+      "src/layouts/main-layout.tsx",
+      "src/layouts/index.ts",
       "src/stores/something.store.ts",
-      "src/lib/fetcher/index.ts",
-      "src/lib/schemas/example.schema.ts",
-      "src/lib/utils/common.ts",
+      "src/libs/fetcher/index.ts",
+      "src/libs/schemas/example.schema.ts",
+      "src/utils/common.ts",
       "src/configs/env.ts",
       "src/configs/i18n.ts",
       ".oxlintrc.json",
@@ -65,7 +68,8 @@ describe("react-native template", () => {
       "ios",
       "android",
       "index.html",
-      "src/layouts",
+      "src/lib",
+      "src/components/screen-container.tsx",
       "src/features",
       "src/api",
       "src/types",
@@ -83,7 +87,100 @@ describe("react-native template", () => {
     assert.match(app.read(".env"), /^EXPO_PUBLIC_API_URL=http:\/\/localhost:3000$/m);
     assert.match(app.read(".env.example"), /^EXPO_PUBLIC_API_URL=$/m);
     assert.match(app.read("src/app/index.tsx"), /<QueryProvider>/);
-    assert.match(app.read("src/lib/utils/index.ts"), /\.\/common/);
+    assert.match(app.read("src/app/features/home/index.tsx"), /from "@\/layouts"/);
+    assert.match(app.read("src/layouts/main-layout.tsx"), /StyleSheet\.create/);
+    assert.doesNotMatch(app.read("src/layouts/main-layout.tsx"), /cssInterop|className/);
+    assert.match(app.read("src/utils/index.ts"), /\.\/common/);
+
+    const check = checkProjectStructure(app.dir, { strict: true });
+    assert.equal(check.ok, true, JSON.stringify(check.diagnostics, null, 2));
+
+    // Guardrail: creating src/lib alongside src/libs must be flagged by zealakit check.
+    fs.mkdirSync(path.join(app.dir, "src/lib"), { recursive: true });
+    const dupCheck = checkProjectStructure(app.dir, { strict: true });
+    assert.equal(dupCheck.ok, false);
+    assert.ok(dupCheck.diagnostics.some((d) => d.rule === "no-duplicate-lib-libs"));
+    fs.rmSync(path.join(app.dir, "src/lib"), { recursive: true, force: true });
+
+    // Feature-local ./utils/* and third-party */utils/* must NOT trigger no-direct-utils-child-import,
+    // while @/utils/api MUST trigger it.
+    const featureHelperDir = path.join(app.dir, "src/app/features/home/utils");
+    fs.mkdirSync(featureHelperDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(featureHelperDir, "format.ts"),
+      "export const fmt = (s: string) => s;\n",
+    );
+    const homeScreenPath = path.join(app.dir, "src/app/features/home/index.tsx");
+    const originalHome = fs.readFileSync(homeScreenPath, "utf8");
+    fs.writeFileSync(homeScreenPath, `import { fmt } from "./utils/format";\n${originalHome}`);
+    const localUtilsCheck = checkProjectStructure(app.dir, { strict: true });
+    assert.equal(
+      localUtilsCheck.diagnostics.some((d) => d.rule === "no-direct-utils-child-import"),
+      false,
+      "feature-local ./utils/* import must not trigger no-direct-utils-child-import",
+    );
+
+    fs.writeFileSync(homeScreenPath, `import { buildApiUrl } from "@/utils/api";\n${originalHome}`);
+    const directUtilsCheck = checkProjectStructure(app.dir, { strict: true });
+    assert.ok(
+      directUtilsCheck.diagnostics.some((d) => d.rule === "no-direct-utils-child-import"),
+      "direct @/utils/api import must trigger no-direct-utils-child-import",
+    );
+    fs.writeFileSync(homeScreenPath, originalHome);
+
+    // Mobile i18n check must be active via src/libs/constants/locales, and api-model-naming under src/libs/apis/models/.
+    const unlocalizedDir = path.join(app.dir, "src/app/features/orders");
+    fs.mkdirSync(unlocalizedDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(unlocalizedDir, "index.tsx"),
+      'import { Text } from "react-native";\nexport function OrdersScreen() { return <Text>Recent Orders</Text>; }\n',
+    );
+    fs.writeFileSync(
+      path.join(unlocalizedDir, "api.ts"),
+      "export async function listOrders() { return []; }\n",
+    );
+    fs.writeFileSync(
+      path.join(app.dir, "src/libs/apis/models/order.ts"),
+      "export type Order = { id: string };\n",
+    );
+    const mobileRulesCheck = checkProjectStructure(app.dir, { strict: true });
+    assert.ok(
+      mobileRulesCheck.diagnostics.some((d) => d.rule === "i18n-feature-unlocalized"),
+      "mobile i18n checks must remain active under src/libs/constants/locales",
+    );
+    assert.ok(
+      mobileRulesCheck.diagnostics.some((d) => d.rule === "api-model-naming"),
+      "api-model-naming must check src/libs/apis/models/",
+    );
+    const featureApiDiag = mobileRulesCheck.diagnostics.find(
+      (d) => d.rule === "no-feature-local-api-file",
+    );
+    assert.ok(featureApiDiag);
+    assert.match(featureApiDiag.fixHint ?? "", /src\/libs\/apis\//);
+  });
+
+  it("scaffolds ky http-client wrapper in src/libs/http-client.ts via ky alias or kyjs", async () => {
+    const kyAliasPlan = buildScaffoldPlan({
+      projectName: "rn-ky-alias",
+      templateId: "react-native",
+      recipeIds: ["ky"],
+    });
+    assert.equal(kyAliasPlan.blockers.length, 0);
+    assert.ok(kyAliasPlan.config.recipeIds.includes("kyjs"));
+
+    const app = await scaffold("react-native", ["kyjs"]);
+    assert.ok(app.exists("src/libs/http-client.ts"), "src/libs/http-client.ts must exist");
+    assert.ok(!app.exists("src/lib/fetcher/index.ts"), "web fetcher must not be emitted on mobile");
+    const pkg = app.json<{ dependencies?: Record<string, string> }>("package.json");
+    assert.ok(pkg.dependencies?.ky, "ky dependency must be installed");
+
+    const clientSource = app.read("src/libs/http-client.ts");
+    assert.match(clientSource, /prefix:/);
+    assert.match(clientSource, /timeout:/);
+    assert.match(clientSource, /retry:/);
+    assert.match(clientSource, /beforeRequest:/);
+    assert.match(clientSource, /afterResponse:/);
+    assert.doesNotMatch(clientSource, /(?<!globalThis\.)\blocalStorage\.(?:getItem|setItem)/);
 
     const check = checkProjectStructure(app.dir, { strict: true });
     assert.equal(check.ok, true, JSON.stringify(check.diagnostics, null, 2));
@@ -94,7 +191,6 @@ describe("react-native template", () => {
       "shadcn-ui",
       "tailwindcss",
       "tauri-shell",
-      "kyjs",
       "vitest",
       "zealakit-headless-kit",
       "zealakit-media",
@@ -102,6 +198,7 @@ describe("react-native template", () => {
     ]) {
       expectRejected("react-native", [rejected]);
     }
+    expectRejected("react-native", ["kyjs", "axios"]);
   });
 
   it("emits root .npmrc with node-linker=hoisted in monorepo stacks including react-native", async () => {

@@ -31,6 +31,8 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | --- | --- |
 | `-t, --template <id>` | ベーステンプレートを自分で選択（デフォルト: `vite-react`） |
 | `-w, --with <recipes>` | カンマ区切りの recipe ID（例: `oxc,zustand`） |
+| `--ui <recipe>` | UI ライブラリの recipe ID（または `none`。例: `react-native-reusables` は `nativewind` を自動追加） |
+| `--styling <recipe>` | スタイリングシステムの recipe ID（または `none`。例: `nativewind`） |
 | `-y, --yes` | 非対話モード。空でないターゲットを拒否します（プロジェクト名が必要） |
 | `--force` | 確認せずに空でないターゲットディレクトリを上書き |
 | `--pm <manager>` | インストールおよび次のステップ用の `npm`、`pnpm`、`yarn`、または `bun`（デフォルト: 自動検出。monorepo のデフォルトは `pnpm`） |

@@ -49,7 +49,7 @@ attachCreateOptions(
 )
   .option(
     "--json",
-    "Machine-readable output: non-interactive (needs -y, -w, or --dry-run) and print one JSON result on stdout",
+    "Machine-readable output: non-interactive (needs -y, -w, --ui, --styling, or --dry-run) and print one JSON result on stdout",
   )
   .action(async (projectName: string | undefined, options: CliOptions) => {
     await runCreateAction(projectName, options);

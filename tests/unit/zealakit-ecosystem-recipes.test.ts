@@ -420,6 +420,9 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
         );
         assert.deepEqual(devToolsStep.initialValues, []);
         assert.deepEqual(devToolsStep.options, ["storybook", "zealakit-css-doctor"]);
+      } else if (tpl.id === "react-native") {
+        assert.deepEqual(uiStep?.options, ["react-native-reusables"]);
+        assert.equal(devToolsStep, undefined, `${tpl.id} must not expose dev-tools step`);
       } else {
         assert.equal(uiStep, undefined, `${tpl.id} must not expose ui select step`);
         assert.equal(devToolsStep, undefined, `${tpl.id} must not expose dev-tools step`);

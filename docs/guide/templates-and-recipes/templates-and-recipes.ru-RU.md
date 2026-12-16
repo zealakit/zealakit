@@ -32,6 +32,7 @@
 | `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
 | `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
 | `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
 
@@ -46,22 +47,23 @@
 | `oxc` | Linter | Все Node-шаблоны | Oxlint + Oxfmt (линтер по умолчанию / рекомендуемый для Node) |
 | `biome` | Linter | Все Node-шаблоны | Скрипты lint + format |
 | `eslint` | Linter | Все Node-шаблоны | Плоская конфигурация ESLint |
-| `zustand` | State | Vite React, Astro, Next | Пример хранилища Zustand |
+| `zustand` | State | Vite React, Astro, Next, React Native | Пример хранилища Zustand |
 | `pinia` | State | Vite Vue, Nuxt | Пример хранилища Pinia |
 | `nanostores` | State | Vite, Astro, Next, Nuxt | Пример Nanostores |
-| `hookform-zod` | Forms | Vite React, Astro, Next | React Hook Form + Zod |
+| `hookform-zod` | Forms | Vite React, Astro, Next, React Native | React Hook Form + Zod |
 | `vee-validate-zod` | Forms | Vite Vue, Nuxt | VeeValidate + Zod |
-| `kyjs` | HTTP | Vite, Astro, Next, Nuxt | Клиент Ky |
-| `axios` | HTTP | Vite, Astro, Next, Nuxt | Клиент Axios |
+| `kyjs` | HTTP | Vite, Astro, Next, Nuxt, React Native | Клиент Ky |
+| `axios` | HTTP | Vite, Astro, Next, Nuxt, React Native | Клиент Axios |
 | `antd` | UI | Vite React, Astro, Next | Настройка Ant Design |
 | `mui` | UI | Vite React, Astro, Next | Настройка MUI |
 | `shadcn-ui` | UI | Vite React, Astro, Next | Tailwind + shadcn/ui |
 | `shadcn-vue` | UI | Vite Vue, Nuxt | Tailwind + shadcn-vue |
 | `nuxt-ui` | UI | Vite Vue, Nuxt | Tailwind + Nuxt UI |
+| `react-native-reusables` | UI | `react-native` | Доступные RN-примитивы + семантические токены (автоматически включает `nativewind`) |
 | `storybook` | Docs / testing | Vite, Astro, Next, Nuxt | Конфигурация + скрипты Storybook |
 | `docs` / `docs-go` / `docs-python` | Documentation | Node / Go / Python | Рабочий процесс README для агентов (навык `repo-docs`) |
 | `vitest` | Testing | Vite, Astro, Next, Nuxt | Vitest + Testing Library, пример теста |
-| `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query provider + пример хука |
+| `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt, React Native | Query provider + пример хука |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Сервер + клиент + обработчик маршрутов Better Auth |
 | `nest-auth` | Auth | Nest | Эндпоинт входа с JWT + guard для bearer-токена |
 | `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
@@ -76,7 +78,8 @@
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python-шаблоны | SQLAlchemy 2, миграции Alembic или `psycopg` |
 | `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/стилизация (`tailwindcss` автоматически подключает `@tailwindcss/vite` или `@tailwindcss/postcss` + `@import "tailwindcss";`) |
-| `lodash` | Utils (opt-in) | Node client, hybrid, server | Вспомогательные функции в `utils/common.ts`, реэкспортируемые через `utils/index.ts` |
+| `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
+| `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Вспомогательные функции в `utils/common.ts`, реэкспортируемые через `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless-примитивов + `ui-engine` + иконки Lucide) + 15 отдельных рецептов `-w`/`add` |
 | `xyflow` / `tanstack-charts` / `unovis` | Визуализация (опционально) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Инкапсулированные обёртки в `components/diagrams/` и `components/charts/`, SSR/client-границы и гайдлайны (таблицы остаются на `@zealakit/datagrid`) |
 
@@ -104,4 +107,7 @@ zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y
 
 # Python FastAPI: SQLAlchemy + Alembic
 zealakit create api-py -t fastapi-api -w sqlalchemy,alembic -y
+
+# React Native (Expo CNG): React Native Reusables (auto-includes NativeWind) + Ky
+zealakit create mobile -t react-native --ui react-native-reusables -w oxc,ky -y
 ```

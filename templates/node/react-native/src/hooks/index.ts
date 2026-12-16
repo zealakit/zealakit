@@ -1,1 +1,1 @@
-export { useI18n } from "./use-i18n";
+export { useTranslation } from "./use-i18n";

@@ -1,0 +1,1 @@
+- **React Native Reusables:** [.agents/skills/react-native-reusables/SKILL.md](.agents/skills/react-native-reusables/SKILL.md) — import UI wrappers from `src/components/ui/` (`text`, `button`, `input`, `card`, `badge`); never import `@rn-primitives/*` directly in screens/features

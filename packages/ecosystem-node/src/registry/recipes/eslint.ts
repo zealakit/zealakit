@@ -44,9 +44,6 @@ export default defineRecipe({
     "react-native": {
       "eslint-plugin-react-hooks": "^7.1.1",
     },
-    lynx: {
-      "eslint-plugin-react-hooks": "^7.1.1",
-    },
   },
   scripts: {
     lint: "eslint .",

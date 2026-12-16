@@ -41,7 +41,6 @@ const EXPECTED: Record<string, { plugins: string[]; browser: boolean; node?: boo
   nest: { plugins: ["node", "vitest"], browser: false },
   hono: { plugins: ["node", "vitest"], browser: false },
   "react-native": { plugins: ["react", "react-perf"], browser: false, node: false },
-  lynx: { plugins: ["react"], browser: false, node: false },
 };
 
 describe("oxc recipe", () => {

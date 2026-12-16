@@ -67,7 +67,7 @@ Copy và chỉnh lại các mẫu prompt tự nhiên dưới đây khi làm vi�
 
 ### Format
 
-> Dùng zealakit để tạo ứng dụng <desktop (Tauri) hoặc mobile (React Native / Lynx)> cho <mục tiêu và các thao tác file, hệ điều hành hoặc luồng di động>. Với ứng dụng mobile chưa nêu rõ ràng buộc runtime, hãy hỏi trước 3–4 câu ngắn (mức độ SDK native không có Expo Config Plugin, giới hạn dung lượng/khởi động hoặc nhúng vào host app native, công cụ build Xcode/Android Studio cục bộ so với Expo CNG, và nhu cầu cập nhật OTA) trước khi chọn Expo CNG (`react-native`), Bare React Native (kèm nguyên tắc không tự sửa `ios/`/`android/` khi chưa được phạm vi hóa và kiểm chứng), hoặc `lynx`. Tách bạch gọn gàng phần giao diện khỏi phần xử lý hệ thống/native/background, tạo vào thư mục dự án riêng, tuân thủ chuẩn dự án, kiểm tra cấu trúc, kiểm tra tĩnh, build, unit test và gửi tôi câu lệnh để tự chạy ứng dụng.
+> Dùng zealakit để tạo ứng dụng <desktop (Tauri) hoặc mobile (React Native)> cho <mục tiêu và các thao tác file, hệ điều hành hoặc luồng di động>. Với ứng dụng mobile chưa nêu rõ ràng buộc runtime, hãy hỏi trước 3–4 câu ngắn (mức độ SDK native không có Expo Config Plugin, giới hạn dung lượng/khởi động, công cụ build Xcode/Android Studio cục bộ so với Expo CNG, và nhu cầu cập nhật OTA) trước khi chọn Expo CNG (`react-native`) hoặc Bare React Native (kèm nguyên tắc không tự sửa `ios/`/`android/` khi chưa được phạm vi hóa và kiểm chứng). Tách bạch gọn gàng phần giao diện khỏi phần xử lý hệ thống/native/background, tạo vào thư mục dự án riêng, tuân thủ chuẩn dự án, kiểm tra cấu trúc, kiểm tra tĩnh, build, unit test và gửi tôi câu lệnh để tự chạy ứng dụng.
 
 ### Example
 

@@ -159,6 +159,8 @@ describe("buildInfoResponse", () => {
         "default-recipes",
         "recipe-dependencies",
         "chart-ui-kit-overlap",
+        "rn-primitives-encapsulation",
+        "no-duplicate-lib-libs",
       ],
     );
 

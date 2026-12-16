@@ -32,6 +32,7 @@
 | `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
 | `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
 | `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
 
@@ -46,22 +47,23 @@
 | `oxc` | Linter | すべての Node テンプレート | Oxlint + Oxfmt（デフォルト／推奨の Node リンター） |
 | `biome` | Linter | すべての Node テンプレート | lint + format スクリプト |
 | `eslint` | Linter | すべての Node テンプレート | ESLint フラット設定 |
-| `zustand` | State | Vite React, Astro, Next | Zustand ストアの例 |
+| `zustand` | State | Vite React, Astro, Next, React Native | Zustand ストアの例 |
 | `pinia` | State | Vite Vue, Nuxt | Pinia ストアの例 |
 | `nanostores` | State | Vite, Astro, Next, Nuxt | Nanostores の例 |
-| `hookform-zod` | Forms | Vite React, Astro, Next | React Hook Form + Zod |
+| `hookform-zod` | Forms | Vite React, Astro, Next, React Native | React Hook Form + Zod |
 | `vee-validate-zod` | Forms | Vite Vue, Nuxt | VeeValidate + Zod |
-| `kyjs` | HTTP | Vite, Astro, Next, Nuxt | Ky クライアント |
-| `axios` | HTTP | Vite, Astro, Next, Nuxt | Axios クライアント |
+| `kyjs` | HTTP | Vite, Astro, Next, Nuxt, React Native | Ky クライアント |
+| `axios` | HTTP | Vite, Astro, Next, Nuxt, React Native | Axios クライアント |
 | `antd` | UI | Vite React, Astro, Next | Ant Design セットアップ |
 | `mui` | UI | Vite React, Astro, Next | MUI セットアップ |
 | `shadcn-ui` | UI | Vite React, Astro, Next | Tailwind + shadcn/ui |
 | `shadcn-vue` | UI | Vite Vue, Nuxt | Tailwind + shadcn-vue |
 | `nuxt-ui` | UI | Vite Vue, Nuxt | Tailwind + Nuxt UI |
+| `react-native-reusables` | UI | `react-native` | アクセシブルな RN プリミティブ + セマンティックトークン（`nativewind` を自動追加） |
 | `storybook` | Docs / testing | Vite, Astro, Next, Nuxt | Storybook 設定 + スクリプト |
 | `docs` / `docs-go` / `docs-python` | Documentation | Node / Go / Python | エージェント向け README ワークフロー（`repo-docs` スキル） |
 | `vitest` | Testing | Vite, Astro, Next, Nuxt | Vitest + Testing Library、サンプルテスト |
-| `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query provider + サンプルフック |
+| `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt, React Native | Query provider + サンプルフック |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better Auth サーバー + クライアント + ルートハンドラー |
 | `nest-auth` | Auth | Nest | JWT ログインエンドポイント + bearer-token ガード |
 | `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
@@ -76,7 +78,8 @@
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python テンプレート | SQLAlchemy 2、Alembic マイグレーション、または `psycopg` |
 | `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS／スタイリング（`tailwindcss` は `@tailwindcss/vite` または `@tailwindcss/postcss` + `@import "tailwindcss";` を自動設定） |
-| `lodash` | Utils (opt-in) | Node client, hybrid, server | `utils/common.ts` 内のヘルパー（`utils/index.ts` から再エクスポート） |
+| `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
+| `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | `utils/common.ts` 内のヘルパー（`utils/index.ts` から再エクスポート） |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`**（`zealakit-headless-kit`: 10 個のヘッドレスプリミティブ + `ui-engine` + Lucide アイコン）+ 15 個の個別 `-w`/`add` レシピ |
 | `xyflow` / `tanstack-charts` / `unovis` | 可視化 (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | `components/diagrams/` と `components/charts/` のカプセル化ラッパー、SSR/クライアント境界とガードレール（表は `@zealakit/datagrid` を継続使用） |
 
@@ -104,4 +107,7 @@ zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y
 
 # Python FastAPI: SQLAlchemy + Alembic
 zealakit create api-py -t fastapi-api -w sqlalchemy,alembic -y
+
+# React Native (Expo CNG): React Native Reusables (auto-includes NativeWind) + Ky
+zealakit create mobile -t react-native --ui react-native-reusables -w oxc,ky -y
 ```

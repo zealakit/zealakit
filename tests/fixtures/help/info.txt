@@ -9,11 +9,11 @@ Options:
   --scope <scope>               Filter by template scope: client, server,
                                 hybrid, infrastructure, mobile
   --ui-framework <uiFramework>  Filter by UI framework: react, vue, svelte,
-                                react-native, lynx
+                                react-native
   --template <templateId>       Filter by template id: vite-react, vite-vue,
                                 vite-svelte, astro-react-client,
                                 astro-react-hybrid, next, nuxt, nest, hono,
-                                react-native, lynx, fastapi-api, python-worker,
+                                react-native, fastapi-api, python-worker,
                                 py-analytics, py-ai-rag, py-ai-agent,
                                 py-ml-inference, stdlib-api, gin-api,
                                 stdlib-worker, rust-file-io, rust-cli-worker,
@@ -38,7 +38,8 @@ Options:
                                 zealakit-chrono, zealakit-datagrid,
                                 zealakit-css-doctor, zealakit-media,
                                 zealakit-pdf, zealakit-quill, xyflow,
-                                tanstack-charts, unovis, sqlalchemy, alembic,
+                                tanstack-charts, unovis, nativewind,
+                                react-native-reusables, sqlalchemy, alembic,
                                 postgres-python, eventbus-python,
                                 eventbus-redis-python, grpc-python,
                                 realtime-python, graphql-python, docker-python,

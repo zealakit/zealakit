@@ -32,6 +32,7 @@
 | `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
 | `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
 | `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
 
@@ -46,22 +47,23 @@
 | `oxc` | Linter | 所有 Node 模板 | Oxlint + Oxfmt（默认/推荐的 Node linter） |
 | `biome` | Linter | 所有 Node 模板 | Lint + format 脚本 |
 | `eslint` | Linter | 所有 Node 模板 | ESLint 扁平配置 |
-| `zustand` | State | Vite React, Astro, Next | Zustand store 示例 |
+| `zustand` | State | Vite React, Astro, Next, React Native | Zustand store 示例 |
 | `pinia` | State | Vite Vue, Nuxt | Pinia store 示例 |
 | `nanostores` | State | Vite, Astro, Next, Nuxt | Nanostores 示例 |
-| `hookform-zod` | Forms | Vite React, Astro, Next | React Hook Form + Zod |
+| `hookform-zod` | Forms | Vite React, Astro, Next, React Native | React Hook Form + Zod |
 | `vee-validate-zod` | Forms | Vite Vue, Nuxt | VeeValidate + Zod |
-| `kyjs` | HTTP | Vite, Astro, Next, Nuxt | Ky 客户端 |
-| `axios` | HTTP | Vite, Astro, Next, Nuxt | Axios 客户端 |
+| `kyjs` | HTTP | Vite, Astro, Next, Nuxt, React Native | Ky 客户端 |
+| `axios` | HTTP | Vite, Astro, Next, Nuxt, React Native | Axios 客户端 |
 | `antd` | UI | Vite React, Astro, Next | Ant Design 配置 |
 | `mui` | UI | Vite React, Astro, Next | MUI 配置 |
 | `shadcn-ui` | UI | Vite React, Astro, Next | Tailwind + shadcn/ui |
 | `shadcn-vue` | UI | Vite Vue, Nuxt | Tailwind + shadcn-vue |
 | `nuxt-ui` | UI | Vite Vue, Nuxt | Tailwind + Nuxt UI |
+| `react-native-reusables` | UI | `react-native` | 无障碍 RN 原语 + 语义令牌（自动包含 `nativewind`） |
 | `storybook` | Docs / testing | Vite, Astro, Next, Nuxt | Storybook 配置 + 脚本 |
 | `docs` / `docs-go` / `docs-python` | Documentation | Node / Go / Python | 面向 Agent 的 README 工作流（`repo-docs` 技能） |
 | `vitest` | Testing | Vite, Astro, Next, Nuxt | Vitest + Testing Library，示例测试 |
-| `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt | Query provider + 示例 hook |
+| `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt, React Native | Query provider + 示例 hook |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better Auth 服务端 + 客户端 + 路由处理程序 |
 | `nest-auth` | Auth | Nest | JWT 登录接口 + bearer-token 守卫 |
 | `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
@@ -76,7 +78,8 @@
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python 模板 | SQLAlchemy 2、Alembic 迁移或 `psycopg` |
 | `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/样式（`tailwindcss` 自动配置 `@tailwindcss/vite` 或 `@tailwindcss/postcss` + `@import "tailwindcss";`） |
-| `lodash` | Utils (opt-in) | Node client, hybrid, server | `utils/common.ts` 中的辅助函数，通过 `utils/index.ts` 重新导出 |
+| `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
+| `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | `utils/common.ts` 中的辅助函数，通过 `utils/index.ts` 重新导出 |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`**（`zealakit-headless-kit`：10 个无头原语 + `ui-engine` + Lucide 图标）+ 15 个独立的 `-w`/`add` 配方 |
 | `xyflow` / `tanstack-charts` / `unovis` | 可视化（可选） | Web（`vite-*`、`next`、`nuxt`、`astro-*`） | 封装于 `components/diagrams/` 与 `components/charts/` 的包装组件、SSR/客户端边界与规范（数据表仍统一使用 `@zealakit/datagrid`） |
 
@@ -104,4 +107,7 @@ zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y
 
 # Python FastAPI: SQLAlchemy + Alembic
 zealakit create api-py -t fastapi-api -w sqlalchemy,alembic -y
+
+# React Native (Expo CNG): React Native Reusables (auto-includes NativeWind) + Ky
+zealakit create mobile -t react-native --ui react-native-reusables -w oxc,ky -y
 ```

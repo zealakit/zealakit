@@ -67,7 +67,7 @@
 
 ### Format
 
-> 使用 zealakit 构建一个 <桌面（Tauri）或移动端（React Native / Lynx）> 应用，实现 <你的目标与本地文件、系统或移动端工作流>。若移动应用未明确运行时约束，请先提出 3–4 个简短澄清问题（是否需要无 Expo Config Plugin 的原生 SDK、包体大小/首帧启动或嵌入既有原生宿主 App、本地 Xcode/Android Studio 与 Expo CNG 构建条件，以及 OTA 热更新需求），再决定采用 Expo CNG（`react-native`）、Bare React Native（严格要求未经明确授权和验证不得修改 `ios/`/`android/`）或 `lynx`。保持界面层与系统/原生/后台线程逻辑清晰分离，生成到独立项目文件夹中，遵循项目规范，完成结构检查、静态检查、构建与单元测试后附上启动命令由我自行运行。
+> 使用 zealakit 构建一个 <桌面（Tauri）或移动端（React Native）> 应用，实现 <你的目标与本地文件、系统或移动端工作流>。若移动应用未明确运行时约束，请先提出 3–4 个简短澄清问题（是否需要无 Expo Config Plugin 的原生 SDK、包体大小/首帧启动、本地 Xcode/Android Studio 与 Expo CNG 构建条件，以及 OTA 热更新需求），再决定采用 Expo CNG（`react-native`）或 Bare React Native（严格要求未经明确授权和验证不得修改 `ios/`/`android/`）。保持界面层与系统/原生/后台线程逻辑清晰分离，生成到独立项目文件夹中，遵循项目规范，完成结构检查、静态检查、构建与单元测试后附上启动命令由我自行运行。
 
 ### Example
 

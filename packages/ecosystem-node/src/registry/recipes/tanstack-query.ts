@@ -17,7 +17,6 @@ export default defineRecipe({
     "vite-react": { "@tanstack/react-query": "^5.108.7" },
     next: { "@tanstack/react-query": "^5.108.7" },
     "react-native": { "@tanstack/react-query": "^5.108.7" },
-    lynx: { "@tanstack/react-query": "^5.108.7" },
     "vite-vue": { "@tanstack/vue-query": "^5.108.7" },
     nuxt: { "@tanstack/vue-query": "^5.108.7" },
     "vite-svelte": { "@tanstack/svelte-query": "^6.4.10" },
@@ -82,19 +81,6 @@ export default defineRecipe({
         file: "src/app/index.tsx",
         pattern: /<RootNavigator \/>/,
         replacement: "<QueryProvider>\n          <RootNavigator />\n        </QueryProvider>",
-      },
-    ],
-    lynx: [
-      {
-        file: "src/app/index.tsx",
-        pattern: /import \{ AppNavigator \} from "\.\/navigation";/,
-        replacement:
-          'import { AppNavigator } from "./navigation";\nimport { QueryProvider } from "./query-provider";',
-      },
-      {
-        file: "src/app/index.tsx",
-        pattern: /<AppNavigator \/>/,
-        replacement: "<QueryProvider>\n          <AppNavigator />\n        </QueryProvider>",
       },
     ],
   },

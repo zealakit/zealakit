@@ -79,7 +79,6 @@ describe("visualization recipes registry & visibility", () => {
       "nest",
       "hono",
       "react-native",
-      "lynx",
       "gin-api",
       "fastapi-api",
       "rust-axum-api",

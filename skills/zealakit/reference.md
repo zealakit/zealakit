@@ -27,7 +27,7 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 | Need / Requirement | Recommended Choice | Topology & Typical Recipes |
 | --- | --- | --- |
 | UI prototype / demo only (no real persistence/auth/BE) | Client SPA (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`) | `single`; `oxc`, mocked/local state |
-| Mobile / cross-platform app (`scope: "mobile"`) | Run 4-question Mobile Gate → `react-native` (Expo CNG default), Bare RN (`expo prebuild` w/ native guardrails), or `lynx` (host-embedded / dual-thread) | `single` or `--stack` (`oxc`, `zustand`, `tanstack-query`, `axios`, `hookform-zod`, `lodash`) |
+| Mobile / cross-platform app (`scope: "mobile"`) | Run 4-question Mobile Gate → `react-native` (Expo CNG default) or Bare RN (`expo prebuild` w/ native guardrails) | `single` or `--stack` (`oxc`, `zustand`, `tanstack-query`, `axios`, `kyjs`, `hookform-zod`, `lodash`, `nativewind`, `react-native-reusables`) |
 | Small-scale full-stack app (real server + DB, 1 deploy) | All-in-one monolith (`next`, `astro-react-hybrid`, `nuxt`) | `single`; `oxc`, `drizzle-orm` / `prisma` / `better-auth` |
 | Lightweight Node/TS FE + API (BFF, fast-start, high I/O) | Dedicated FE + lightweight API (`hono`) | `--stack` (`monorepo` for Node-only `apps/*` + `packages/contracts`, or `polyrepo`; `hono-auth` / `better-auth`) |
 | Complex / multi-module Node/TS BE (RBAC, workflows, scale) | Dedicated FE + structured modular BE (`nest` / NestJS) | `--stack` (`monorepo` / `polyrepo`) or standalone `nest` with clean module boundaries |
@@ -66,7 +66,7 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | Command | Typical Flags | Purpose |
 | --- | --- | --- |
 | `zealakit info --json` | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category` | Full template/recipe metadata snapshot (`--category zealakit` for optional `@zealakit/*` packages; `--category visualization` for `xyflow`, `tanstack-charts`, `unovis`) |
-| `zealakit create <name> --json` | `-t`, `-w`, `-y`, `--docker`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--in-place`, `--here`, `--turbo`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`) |
+| `zealakit create <name> --json` | `-t`, `-w`, `--ui`, `--styling`, `-y`, `--docker`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--in-place`, `--here`, `--turbo`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`) |
 | `zealakit add <recipes...> --json` | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external` | Plan or apply recipes to an existing project |
 | `zealakit check [dir] --json` | `--strict`, `--fix`, `--force`, `--app`, `--trust-external` | Offline compliance audit with `StructureDiagnostic[]` |
 | `zealakit doctor --json` | `--cwd`, `--min-go-version`, `--trust-external` | Node/Go/Python toolchain + project checks |

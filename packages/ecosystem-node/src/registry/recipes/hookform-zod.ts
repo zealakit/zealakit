@@ -6,7 +6,7 @@ export default defineRecipe({
   hint: "Recommended",
   category: "form",
   supportedScopes: ["client", "hybrid", "mobile"],
-  uiFrameworks: ["react", "react-native", "lynx"],
+  uiFrameworks: ["react", "react-native"],
   exclusive: true,
   packages: {
     "react-hook-form": "^7.93.0",

@@ -1,0 +1,1 @@
+- **NativeWind:** [.agents/skills/nativewind/SKILL.md](.agents/skills/nativewind/SKILL.md) — use `className` via NativeWind v4 (`global.css`, `babel.config.js`, `metro.config.js`) and merge classes with `cn()` from `@/utils` (`src/utils/cn.ts`)

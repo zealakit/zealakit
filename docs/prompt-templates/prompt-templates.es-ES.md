@@ -67,7 +67,7 @@ Copia y adapta estos prompts en lenguaje natural al trabajar con tu asistente de
 
 ### Format
 
-> Use zealakit to build a <desktop (Tauri) or mobile (React Native / Lynx)> application for <your goal and local file, OS, or mobile workflows>. For mobile apps without explicit runtime constraints, ask 3–4 short grilling questions first (native SDK depth without Expo Config Plugins, binary size/startup footprint or native host-app embedding, local Xcode/Android Studio vs. Expo CNG build tooling, and OTA update needs) before picking Expo CNG (`react-native`), Bare React Native (with strict rules never to touch `ios/`/`android/` unless scoped and verified), or `lynx`. Keep the interface cleanly separated from local system, native, or background-thread handling, create it in its own project folder, follow project standards, and verify structure, static checks, build, and unit tests before handing off the run command.
+> Use zealakit to build a <desktop (Tauri) or mobile (React Native)> application for <your goal and local file, OS, or mobile workflows>. For mobile apps without explicit runtime constraints, ask 3–4 short grilling questions first (native SDK depth without Expo Config Plugins, binary size/startup footprint, local Xcode/Android Studio vs. Expo CNG build tooling, and OTA update needs) before picking Expo CNG (`react-native`) or Bare React Native (with strict rules never to touch `ios/`/`android/` unless scoped and verified). Keep the interface cleanly separated from local system, native, or background-thread handling, create it in its own project folder, follow project standards, and verify structure, static checks, build, and unit tests before handing off the run command.
 
 ### Example
 

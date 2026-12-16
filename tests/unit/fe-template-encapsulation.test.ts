@@ -26,7 +26,6 @@ const FE_TEMPLATES = [
   "templates/node/astro-react-client",
   "templates/node/astro-react-hybrid",
   "templates/node/react-native",
-  "templates/node/lynx",
   "templates/rust/rust-tauri-desktop",
 ] as const;
 

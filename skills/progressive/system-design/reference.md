@@ -80,7 +80,7 @@ Use these anchors when scoring each of the 6 dimensions (`1–5`). Any dimension
 
 ### 1. Requirement & Domain Fit
 
-- **1–2 (Blocked / Red Flag):** Over-engineered distributed infra (Kafka, Redis cluster, microservices) for a low-concurrency production app or UI demo without explicit SA/user justification or an explicit learning/experimentation goal; blindly defaulting to Expo CNG when custom native SDKs (without config plugins), strict binary-size limits, or native host-app embedding require Bare RN or `lynx`; or frontend-only SPA chosen for multi-user/server-authoritative workflows.
+- **1–2 (Blocked / Red Flag):** Over-engineered distributed infra (Kafka, Redis cluster, microservices) for a low-concurrency production app or UI demo without explicit SA/user justification or an explicit learning/experimentation goal; blindly defaulting to Expo CNG when custom native SDKs (without config plugins), strict binary-size limits, or native host-app embedding require Bare RN; or frontend-only SPA chosen for multi-user/server-authoritative workflows.
 - **3 (Conditional):** Core workflows fit the chosen template, with 1–2 minor scope assumptions tagged `[Unverified — confirm with user]`.
 - **4–5 (Strong):** Stack directly matches verified business workflows, delivery target (prototype vs. production), and YAGNI principles.
 - _Remediation:_ Re-run Phase A `grill-me` questions; downgrade to `vite-react`/`next` or modular monolith if infra is premature.

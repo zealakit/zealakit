@@ -31,6 +31,8 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | --- | --- |
 | `-t, --template <id>` | Basis-Template selbst auswählen (Standard: `vite-react`) |
 | `-w, --with <recipes>` | Kommagetrennte Recipe-IDs (z. B. `oxc,zustand`) |
+| `--ui <recipe>` | Recipe-ID der UI-Bibliothek (oder `none`; z. B. fügt `react-native-reusables` `nativewind` automatisch hinzu) |
+| `--styling <recipe>` | Recipe-ID des Styling-Systems (oder `none`; z. B. `nativewind`) |
 | `-y, --yes` | Nicht-interaktiv; lehnt ein nicht-leeres Ziel ab (erfordert einen Projektnamen) |
 | `--force` | Ein nicht-leeres Zielverzeichnis ohne Rückfrage überschreiben |
 | `--pm <manager>` | `npm`, `pnpm`, `yarn` oder `bun` für Installation und nächste Schritte (Standard: erkannt; Monorepos verwenden standardmäßig `pnpm`) |
@@ -43,7 +45,7 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | `--turbo` | Turborepo (`turbo.json`) für Monorepo-Scaffolds aktivieren |
 | `--in-place` / `--here` | Im aktuellen Verzeichnis generieren, statt `<project-name>/` zu erstellen |
 | `--trust-external` | Externen Pfad-/`github:`-Recipes nicht-interaktiv vertrauen und sie abrufen |
-| `--json` | Nur nicht-interaktiv (erfordert `-y`, `-w`, `--dry-run` oder `--stack`): ein JSON-Ergebnis oder `{ ok: false, error }`-Envelope auf stdout, leeres stderr |
+| `--json` | Nur nicht-interaktiv (erfordert `-y`, `-w`, `--ui`, `--styling`, `--dry-run` oder `--stack`): ein JSON-Ergebnis oder `{ ok: false, error }`-Envelope auf stdout, leeres stderr |
 | `--dry-run` | Den Plan ohne Schreiben von Dateien anzeigen |
 | `-h, --help` | Hilfe anzeigen |
 | `-V, --version` | Version anzeigen |
