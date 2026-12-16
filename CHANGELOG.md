@@ -2,7 +2,7 @@
 
 All notable changes. During the beta, contract-affecting changes are listed under **Breaking** (see `docs/guide/stability/stability.en-US.md`).
 
-## Unreleased
+## 1.0.0-beta.10
 
 ### License
 
