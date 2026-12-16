@@ -74,6 +74,37 @@ async fn health_returns_unified_success_envelope_and_request_id() {
         .await
         .unwrap();
 
+    assert_eq!(
+        response
+            .headers()
+            .get("x-content-type-options")
+            .and_then(|v| v.to_str().ok()),
+        Some("nosniff")
+    );
+    assert_eq!(
+        response
+            .headers()
+            .get("x-frame-options")
+            .and_then(|v| v.to_str().ok()),
+        Some("DENY")
+    );
+    assert_eq!(
+        response
+            .headers()
+            .get("referrer-policy")
+            .and_then(|v| v.to_str().ok()),
+        Some("no-referrer")
+    );
+    assert_eq!(
+        response
+            .headers()
+            .get("cross-origin-opener-policy")
+            .and_then(|v| v.to_str().ok()),
+        Some("same-origin")
+    );
+    assert!(response.headers().get("x-powered-by").is_none());
+    assert!(response.headers().get("server").is_none());
+
     let (status, req_id, body) = read_json(response).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(req_id.as_deref(), Some("trace-axum-1"));

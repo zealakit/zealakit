@@ -78,8 +78,9 @@ Nicht-exklusive Recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-sh
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/Styling (`tailwindcss` bindet automatisch `@tailwindcss/vite` oder `@tailwindcss/postcss` + `@import "tailwindcss";` ein) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | Hilfsfunktionen in `utils/common.ts`, re-exportiert über `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 Headless-Primitives + `ui-engine` + Lucide-Icons) + 15 einzelne `-w`/`add`-Recipes |
+| `xyflow` / `tanstack-charts` / `unovis` | Visualisierung (Opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Gekapselte `components/diagrams/`- & `components/charts/`-Wrapper, SSR-/Client-Grenzen & Guardrails (Tabellen bleiben `@zealakit/datagrid`) |
 
-> **Hinweis zu Hybrid:** ORM auf Next, Nuxt oder Astro hybrid eignet sich für kleinere Apps; für Produktions-APIs empfiehlt sich ein dediziertes Backend (`hono`, `nest`, `gin-api`, `fastapi-api`).
+> **Hinweis zu Hybrid:** ORM auf Next, Nuxt oder Astro hybrid eignet sich für kleinere Apps; für Produktions-APIs empfiehlt sich ein dediziertes Backend (`hono`, `nest`, `gin-api`, `fastapi-api`). **Hinweis zum Visualisierungs-Routing:** Bevorzugen Sie bei `shadcn-ui`, `shadcn-vue` (basiert auf Unovis), `antd`, `mui` oder `nuxt-ui` deren offizielle Chart-Lösungen für Standarddiagramme und fügen Sie `tanstack-charts` oder `unovis` über `-w` / `zealakit add` nur bei Framework-übergreifender Konsistenz, Headless-/Custom-UI (`zealakit-headless-kit` / `Zealestial UI`) oder spezialisierten Visualisierungen hinzu.
 
 ---
 

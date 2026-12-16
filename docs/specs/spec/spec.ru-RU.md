@@ -601,7 +601,7 @@ export function emitJsonError(code: JsonErrorCode, messages: string[]): void {
 | Раздувание tarball | `package.json:10-33`, `.npmignore` | Добавить `"skills"` и `"!dist/**/*.map"` в `files` (экономия ~1.72 МБ); синхронизировать исключения `.npmignore` с `package.json`. |
 | Dotfiles `.gitignore` | `.gitignore:18` | Изменить `/templates/*/_gitignore` → `/templates/**/_gitignore`, чтобы прерванный `pnpm pack` не оставлял грязные файлы в двухуровневых каталогах шаблонов. |
 | Защита smoke-сборки | `scripts/test-e2e-pack.ts:149`, `check-exports.ts:23` | Заменить устаревшую проверку `^src\/` на `^(apps\|packages\|scripts\|tests\|monitor)\/`; поддержать одинарные кавычки и `export ... from` в `check-exports.ts`. |
-| Согласованность dist-tag | `scripts/publish.ts:92-95`, `.github/workflows/publish.yml:62` | Использовать единое регулярное выражение пререлизов `/-(alpha\|beta\|rc\|next)\./i` с откатом на `"next"`. |
+| Согласованность dist-tag | `scripts/npm-publish.ts:137-139`, `.github/workflows/publish.yml:62` | Использовать единое регулярное выражение пререлизов `/-(alpha\|beta\|rc\|next)\./i` с откатом на `"next"`. |
 | Фиксация Dockerfile | `recipes/python/docker-python/overlays/*/Dockerfile:3` | Зафиксировать `ghcr.io/astral-sh/uv:<version>` вместо `:latest`; выровнять Node Dockerfile там, где Nuxt требует `22.22+`. |
 
 ### 6.2 JSON Schemas (`schema/*.schema.json`)

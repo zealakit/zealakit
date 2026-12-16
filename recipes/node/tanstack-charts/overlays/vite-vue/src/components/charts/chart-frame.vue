@@ -1,0 +1,30 @@
+<script setup lang="ts">
+import { Chart } from "@tanstack/charts/vue";
+
+export type ChartFrameProps = {
+  definition: InstanceType<typeof Chart>["$props"]["definition"];
+  label: string;
+  width?: number;
+  height?: number;
+};
+
+const props = withDefaults(defineProps<ChartFrameProps>(), {
+  height: 320,
+});
+</script>
+
+<template>
+  <figure :aria-label="props.label" class="zk-chart-frame">
+    <Chart :definition="props.definition" :width="props.width" :height="props.height" />
+  </figure>
+</template>
+
+<style scoped>
+.zk-chart-frame {
+  width: 100%;
+  color: var(--zl-fg, var(--zk-fg, currentColor));
+  --chart-accent: var(--zl-accent, var(--zk-accent, #2563eb));
+  --chart-muted: var(--zl-muted, var(--zk-muted, #64748b));
+  --chart-border: var(--zl-border, var(--zk-border, #e2e8f0));
+}
+</style>

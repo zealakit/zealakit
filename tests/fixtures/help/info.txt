@@ -37,8 +37,9 @@ Options:
                                 zealakit-treeview, zealakit-pattern-input,
                                 zealakit-chrono, zealakit-datagrid,
                                 zealakit-css-doctor, zealakit-media,
-                                zealakit-pdf, zealakit-quill, sqlalchemy,
-                                alembic, postgres-python, eventbus-python,
+                                zealakit-pdf, zealakit-quill, xyflow,
+                                tanstack-charts, unovis, sqlalchemy, alembic,
+                                postgres-python, eventbus-python,
                                 eventbus-redis-python, grpc-python,
                                 realtime-python, graphql-python, docker-python,
                                 docs-python, github-actions-python, postgres,
@@ -51,5 +52,5 @@ Options:
   --category <category>         Filter by recipe category: linter, state, ui,
                                 css, form, fetcher, orm, protocol,
                                 infrastructure, utils, testing, documentation,
-                                auth, ci, zealakit
+                                auth, ci, visualization, zealakit
   -h, --help                    display help for command

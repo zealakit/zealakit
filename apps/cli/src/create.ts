@@ -11,8 +11,6 @@ import {
   getAllTemplateIds,
   getManifestAdapterForConfig,
   getTemplate,
-  HYBRID_ORM_WARNING,
-  hybridOrmSelections,
   normalizeEcosystemRecipeAliases,
   PACKAGE_MANAGERS,
   type PackageManager,
@@ -154,18 +152,15 @@ function nextStepLines(
 
 function printSuccess(plan: ScaffoldPlan, targetDir: string, post: PostGenerateSummary): void {
   const config = plan.config;
-  const template = getTemplate(config.templateId);
   const steps = nextStepLines(plan, targetDir, post);
 
   printInfo("");
   printInfo(`${pc.green("✔")} Project ${pc.cyan(config.projectName)} created successfully!`);
-  if (template) {
-    const ormIds = hybridOrmSelections(template, config.recipeIds);
-    if (ormIds.length > 0) {
-      printInfo("");
-      printInfo(pc.yellow(`⚠ ${HYBRID_ORM_WARNING}`));
-      printInfo(pc.dim(`  Selected ORM: ${ormIds.join(", ")}`));
-    }
+  if (plan.warnings.length > 0 || post.warnings.length > 0) {
+    printInfo("");
+  }
+  for (const warning of plan.warnings) {
+    printWarning(`⚠ ${warning}`);
   }
   for (const warning of post.warnings) {
     printWarning(`⚠ ${warning}`);

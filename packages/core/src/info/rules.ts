@@ -60,5 +60,13 @@ export function getRuleMetadata(visibleRecipeIds?: ReadonlySet<string>): RuleMet
         "Recipes may declare dependsOn; transitive deps are auto-injected before write, cycles and missing ids fail preflight.",
       recipes: ids(all.filter((recipe) => (recipe.dependsOn?.length ?? 0) > 0)),
     },
+    {
+      id: "chart-ui-kit-overlap",
+      description:
+        "Charting recipes (tanstack-charts, unovis) emit a non-blocking advisory warning when paired with UI kits that provide native chart ecosystems (shadcn-ui, shadcn-vue, antd, mui, nuxt-ui).",
+      recipes: ids(
+        all.filter((recipe) => recipe.id === "tanstack-charts" || recipe.id === "unovis"),
+      ),
+    },
   ];
 }

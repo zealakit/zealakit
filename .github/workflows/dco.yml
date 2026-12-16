@@ -1,0 +1,43 @@
+name: DCO
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    name: Verify DCO 1.1 Signed-off-by
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Check commit sign-offs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          commits=$(git rev-list --no-merges "${BASE_SHA}..${HEAD_SHA}")
+          for sha in $commits; do
+            author=$(git show -s --format='%an <%ae>' "$sha")
+            if echo "$author" | grep -Eq '\[bot\]'; then
+              continue
+            fi
+            if ! git show -s --format='%B' "$sha" | grep -Eq '^Signed-off-by: .+ <.+@.+>$'; then
+              echo "::error::Commit $sha ($author) is missing a DCO 1.1 Signed-off-by trailer."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Every commit must include 'Signed-off-by: Name <email>' (git commit -s)."
+            echo "See https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md"
+            exit 1
+          fi

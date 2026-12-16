@@ -378,3 +378,46 @@ declare module "drizzle-orm/sqlite-core" {
 declare module "drizzle-kit" {
   export function defineConfig(config: Record<string, unknown>): Record<string, unknown>;
 }
+
+/** Visualization recipe overlays (deps installed only in generated web apps). */
+declare module "@xyflow/react" {
+  export const ReactFlowProvider: unknown;
+  export const ReactFlow: unknown;
+  export const Background: unknown;
+  export const Controls: unknown;
+  export const MiniMap: unknown;
+  export type Node<T = Record<string, unknown>> = {
+    id: string;
+    position: { x: number; y: number };
+    data: T;
+    type?: string;
+  };
+  export type Edge<T = Record<string, unknown>> = {
+    id: string;
+    source: string;
+    target: string;
+    data?: T;
+    type?: string;
+  };
+  export type NodeTypes = Record<string, unknown>;
+  export type EdgeTypes = Record<string, unknown>;
+}
+
+declare module "@xyflow/react/dist/style.css" {}
+
+declare module "@tanstack/charts" {
+  export function defineChart(definition: Record<string, unknown>): Record<string, unknown>;
+}
+
+declare module "@tanstack/charts/react" {
+  export const Chart: unknown;
+}
+
+declare module "@unovis/ts" {
+  export type UnovisDataRecord = Record<string, unknown>;
+}
+
+declare module "@unovis/react" {
+  export const VisXYContainer: unknown;
+  export const VisSingleContainer: unknown;
+}

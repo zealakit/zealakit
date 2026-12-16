@@ -78,8 +78,9 @@
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/стилизация (`tailwindcss` автоматически подключает `@tailwindcss/vite` или `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | Вспомогательные функции в `utils/common.ts`, реэкспортируемые через `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless-примитивов + `ui-engine` + иконки Lucide) + 15 отдельных рецептов `-w`/`add` |
+| `xyflow` / `tanstack-charts` / `unovis` | Визуализация (опционально) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Инкапсулированные обёртки в `components/diagrams/` и `components/charts/`, SSR/client-границы и гайдлайны (таблицы остаются на `@zealakit/datagrid`) |
 
-> **Примечание для Hybrid:** ORM в Next, Nuxt или Astro hybrid подходит для небольших приложений; для продакшен-API предпочтительнее выделенный бэкенд (`hono`, `nest`, `gin-api`, `fastapi-api`).
+> **Примечание для Hybrid:** ORM в Next, Nuxt или Astro hybrid подходит для небольших приложений; для продакшен-API предпочтительнее выделенный бэкенд (`hono`, `nest`, `gin-api`, `fastapi-api`). **Примечание по маршрутизации визуализации:** При использовании `shadcn-ui`, `shadcn-vue` (обёртка над Unovis), `antd`, `mui` или `nuxt-ui` отдавайте предпочтение их официальным графикам для стандартных диаграмм и подключайте `tanstack-charts` или `unovis` через `-w` / `zealakit add` только ради кросс-фреймворк согласованности, headless/кастомного UI (`zealakit-headless-kit` / `Zealestial UI`) или специализированных визуализаций.
 
 ---
 

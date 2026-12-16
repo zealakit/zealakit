@@ -43,7 +43,7 @@ tar -tzf /tmp/zealakit-release/zealakit-*.tgz | head
 Проверьте:
 
 - `dist/index.js` существует и является исполняемым; присутствуют `dist/api.js` и `dist/types/`.
-- Присутствуют `README.md`, `README_VI.md`, `README_CN.md`, `LICENSE`, `templates/`, `recipes/`, `schema/` и `skills/`.
+- Присутствуют `README.md`, `LICENSE`, `NOTICE`, `templates/LICENSE`, `recipes/LICENSE`, `templates/`, `recipes/`, `schema/` и `skills/`.
 - Отсутствуют `apps/`, `packages/`, `tests/`, `scripts/`, `monitor/` и `*.map`.
 - Симлинки `.cursor` и `node_modules` не упакованы.
 - Поле `bin` в `package.json` указывает на `./dist/index.js`.
@@ -69,8 +69,6 @@ pnpm npm:publish:check       # lint, docs/skills/exports, typecheck, build, unit
 pnpm npm:publish:dry         # full preflight + pnpm publish --dry-run
 pnpm npm:publish:cli         # asks for confirmation; publishes `zealakit` and prints the git tag command
 pnpm npm:publish:all         # preflights and publishes all configured targets in order
-pnpm release --dry-run       # full validation (including pack/integration/go/python) + npm publish dry run
-pnpm release                 # legacy single-command release wrapper
 ```
 
 Переопределяйте dist-tag, registry, access или директорию пакета с помощью флагов CLI (`--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes`) или переменных окружения (`NPM_PUBLISH_TAG`, `NPM_PUBLISH_REGISTRY`, `NPM_PUBLISH_ACCESS`, `NPM_PUBLISH_TARGET_DIR`, `NPM_PUBLISH_ALLOW_DIRTY`). Никогда не коммитьте токены; проходите аутентификацию через `npm login`.

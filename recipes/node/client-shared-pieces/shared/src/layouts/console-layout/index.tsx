@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/hooks/use-i18n";
 import { Link, Outlet } from "react-router";
 import { CONSTANTS } from "@/lib/constants";
 

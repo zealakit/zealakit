@@ -2,6 +2,7 @@ pub mod auth;
 pub mod envelope;
 pub mod error_handler;
 pub mod request_logging;
+pub mod security_headers;
 pub mod validation;
 
 use std::sync::Arc;

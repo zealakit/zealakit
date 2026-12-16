@@ -24,6 +24,7 @@ func NewServer(cfg config.Config, logger *slog.Logger, handler http.Handler) *Se
 	h = middleware.Logging(logger)(h)
 	h = middleware.Recovery(logger)(h)
 	h = middleware.RequestID(h)
+	h = middleware.SecurityHeaders(h)
 
 	return &Server{
 		logger: logger,

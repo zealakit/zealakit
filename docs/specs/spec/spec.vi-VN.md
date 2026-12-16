@@ -601,7 +601,7 @@ Export các primitive dùng chung này từ [packages/core/src/ecosystem.ts](../
 | Phình tarball & files | `package.json:10-33`, `.npmignore` | Thêm `"skills"` và `"!dist/**/*.map"` vào `files` (tiết kiệm ~1.72 MB); đồng bộ các loại trừ của `.npmignore` với `package.json`. |
 | Dotfiles `.gitignore` | `.gitignore:18` | Đổi `/templates/*/_gitignore` → `/templates/**/_gitignore` để `pnpm pack` bị gián đoạn không bao giờ để lại tệp bẩn qua các thư mục template 2 cấp. |
 | Pack smoke guard | `scripts/test-e2e-pack.ts:149`, `check-exports.ts:23` | Thay kiểm tra `^src\/` cũ bằng `^(apps\|packages\|scripts\|tests\|monitor)\/`; hỗ trợ import nháy đơn & `export ... from` trong `check-exports.ts`. |
-| Nhất quán Dist-tag | `scripts/publish.ts:92-95`, `.github/workflows/publish.yml:62` | Dùng chung regex bản phát hành trước `/-(alpha\|beta\|rc\|next)\./i` dự phòng về `"next"`. |
+| Nhất quán Dist-tag | `scripts/npm-publish.ts:137-139`, `.github/workflows/publish.yml:62` | Dùng chung regex bản phát hành trước `/-(alpha\|beta\|rc\|next)\./i` dự phòng về `"next"`. |
 | Ghim Dockerfile | `recipes/python/docker-python/overlays/*/Dockerfile:3` | Ghim `ghcr.io/astral-sh/uv:<version>` thay vì `:latest`; căn chỉnh các Dockerfile Node nơi Nuxt yêu cầu `22.22+`. |
 
 ### 6.2 JSON Schemas (`schema/*.schema.json`)

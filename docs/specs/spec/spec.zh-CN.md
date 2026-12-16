@@ -601,7 +601,7 @@ export function emitJsonError(code: JsonErrorCode, messages: string[]): void {
 | Tarball 膨胀与文件 | `package.json:10-33`, `.npmignore` | 将 `"skills"` 和 `"!dist/**/*.map"` 添加到 `files`（节省约 1.72 MB）；使 `.npmignore` 排除项与 `package.json` 保持同步。 |
 | Dotfiles `.gitignore` | `.gitignore:18` | 将 `/templates/*/_gitignore` 更改为 `/templates/**/_gitignore`，使中断的 `pnpm pack` 永远不会在 2 级模板目录中留下脏文件。 |
 | Pack 冒烟防护 | `scripts/test-e2e-pack.ts:149`, `check-exports.ts:23` | 将过时的 `^src\/` 检查替换为 `^(apps\|packages\|scripts\|tests\|monitor)\/`；在 `check-exports.ts` 中支持单引号和 `export ... from` 导入。 |
-| Dist-tag 一致性 | `scripts/publish.ts:92-95`, `.github/workflows/publish.yml:62` | 共享精确的预发布正则 `/-(alpha\|beta\|rc\|next)\./i`，回退至 `"next"`。 |
+| Dist-tag 一致性 | `scripts/npm-publish.ts:137-139`, `.github/workflows/publish.yml:62` | 共享精确的预发布正则 `/-(alpha\|beta\|rc\|next)\./i`，回退至 `"next"`。 |
 | Dockerfile 版本锁定 | `recipes/python/docker-python/overlays/*/Dockerfile:3` | 锁定 `ghcr.io/astral-sh/uv:<version>` 而非 `:latest`；在 Nuxt 需要 `22.22+` 的位置对齐 Node Dockerfile。 |
 
 ### 6.2 JSON Schemas (`schema/*.schema.json`)

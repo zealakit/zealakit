@@ -11,6 +11,7 @@
     "dist",
     "!dist/**/*.map",
     "LICENSE",
+    "NOTICE",
     "README.md",
     "templates",
     "recipes",
@@ -60,7 +61,6 @@
     "npm:publish:cli": "tsx scripts/npm-publish.ts cli",
     "npm:publish:all": "tsx scripts/npm-publish.ts all",
     "npm:publish:dry": "tsx scripts/npm-publish.ts all --dry-run",
-    "release": "tsx scripts/publish.ts",
     "test:sandbox": "rm -rf .sandbox/*/ && mkdir -p .sandbox && cd .sandbox && tsx ../apps/cli/src/index.ts"
   },
   "engines": {
@@ -84,7 +84,7 @@
     "developer-tools",
     "vibe-coding"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0 AND MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/zealakit/zealakit.git"

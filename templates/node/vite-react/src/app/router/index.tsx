@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/hooks/use-i18n";
 import { createBrowserRouter, Link, Outlet, type RouteObject } from "react-router";
 import { CONSTANTS } from "@/lib/constants";
 import { authRoutes } from "./auth";

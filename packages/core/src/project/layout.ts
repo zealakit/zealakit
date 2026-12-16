@@ -392,6 +392,58 @@ export function analyzeLayout(
       }
     }
 
+    if (template.scope === "client" || template.scope === "hybrid") {
+      const vizDirectRe =
+        /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["'](?:@xyflow\/[^"']+|@tanstack\/charts(?:\/[^"']+)?|@unovis\/[^"']+)["']/;
+      const vizScanRoots = ["app", "pages", "routes", "views", "features"].map((sub) =>
+        path.join(root, srcDir, sub),
+      );
+      const visitViz = (dir: string): void => {
+        let entries: fs.Dirent[];
+        try {
+          entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+          return;
+        }
+        for (const entry of entries) {
+          if (
+            entry.name === "node_modules" ||
+            entry.name === "dist" ||
+            entry.name === "build" ||
+            entry.name.startsWith(".")
+          ) {
+            continue;
+          }
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            visitViz(full);
+            continue;
+          }
+          if (!entry.isFile()) continue;
+          if (!/\.(?:[mc]?[jt]sx?|vue|svelte|astro)$/.test(entry.name)) continue;
+          const rel = path.relative(root, full).split(path.sep).join("/");
+          const content = readStrippedSource(full);
+          if (content !== undefined && vizDirectRe.test(content)) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "no-direct-visualization-import",
+              path: rel,
+              message: `Direct visualization library import in '${rel}' bypasses '${srcDir}/components/{charts,diagrams,graphs}/' encapsulation.`,
+              fixHint: `Encapsulate '@xyflow/*', '@tanstack/charts', and '@unovis/*' inside '${srcDir}/components/charts/*' or '${srcDir}/components/diagrams/*' (or 'graphs/*') and import the wrapper component instead.`,
+              autoFixable: false,
+            });
+          }
+        }
+      };
+      for (const scanRoot of vizScanRoots) {
+        if (lstatOrUndefined(scanRoot)?.isDirectory()) {
+          visitViz(scanRoot);
+        }
+      }
+    }
+
     const isWebDomTemplate =
       template.scope === "client" ||
       template.scope === "hybrid" ||

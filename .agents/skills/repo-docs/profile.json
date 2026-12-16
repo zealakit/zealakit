@@ -8,7 +8,7 @@
   "linkStyle": "absolute",
   "absoluteBase": "https://github.com/zealakit/zealakit/blob/main",
   "cover": "https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true",
-  "license": "MIT",
+  "license": "Apache-2.0 AND MIT",
   "sections": [],
   "docsDir": { "enabled": false, "pages": [] },
   "internalSkills": ".agents/skills",

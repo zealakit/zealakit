@@ -78,8 +78,9 @@ Các recipe không loại trừ (`storybook`, `zealakit-css-doctor`, `lodash`, `
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styling (`tailwindcss` tự động cấu hình `@tailwindcss/vite` hoặc `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | Các hàm trợ giúp trong `utils/common.ts`, được re-export qua `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless primitives + `ui-engine` + Lucide icons) + 15 recipe riêng lẻ cho `-w`/`add` |
+| `xyflow` / `tanstack-charts` / `unovis` | Visualization (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Wrapper đóng gói trong `components/diagrams/` & `components/charts/`, ranh giới SSR/client & guardrail (bảng dữ liệu giữ nguyên `@zealakit/datagrid`) |
 
-> **Lưu ý Hybrid:** ORM trên Next, Nuxt, hoặc Astro hybrid phù hợp với các ứng dụng nhỏ; hãy ưu tiên một backend chuyên biệt (`hono`, `nest`, `gin-api`, `fastapi-api`) cho các production API.
+> **Lưu ý Hybrid:** ORM trên Next, Nuxt, hoặc Astro hybrid phù hợp với các ứng dụng nhỏ; hãy ưu tiên một backend chuyên biệt (`hono`, `nest`, `gin-api`, `fastapi-api`) cho các production API. **Lưu ý chọn thư viện trực quan hóa:** Khi dùng `shadcn-ui`, `shadcn-vue` (bọc Unovis), `antd`, `mui`, hoặc `nuxt-ui`, hãy ưu tiên bộ biểu đồ chính thức của thư viện đó cho các biểu đồ tiêu chuẩn và chỉ thêm `tanstack-charts` hoặc `unovis` qua `-w` / `zealakit add` khi cần đồng bộ đa framework, dùng UI headless/tùy chỉnh (`zealakit-headless-kit` / `Zealestial UI`), hoặc cần biểu đồ chuyên biệt.
 
 ---
 

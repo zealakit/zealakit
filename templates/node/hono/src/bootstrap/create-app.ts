@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { secureHeaders } from "hono/secure-headers";
 import { registerErrorHandlers } from "../presentation/http/errors/error-handler.js";
 import { requestLogging } from "../presentation/http/middleware/request-logging.js";
 import { createContainer } from "./container.js";
@@ -9,6 +10,14 @@ export function createApp(): Hono {
   // strict:false — `/health` and `/health/` both match (browsers often add a trailing slash).
   const app = new Hono({ strict: false });
 
+  app.use(
+    "*",
+    secureHeaders({
+      xFrameOptions: "DENY",
+      referrerPolicy: "no-referrer",
+      crossOriginOpenerPolicy: "same-origin",
+    }),
+  );
   app.use("*", requestLogging());
   registerErrorHandlers(app);
 

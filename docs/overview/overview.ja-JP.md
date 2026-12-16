@@ -112,6 +112,7 @@ pnpm install && pnpm dev
 
 ## License
 
-[MIT](https://github.com/zealakit/zealakit/blob/main/LICENSE)
+- **コア CLI・スキャフォルダー・スキーマ・`skills/`:** [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE)（[NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE) 参照）— 商用・コミュニティ利用が可能で、第 5 条のコントリビューション条項、特許ライセンス付与および訴訟時の終了条項、帰属・変更表示、商標非許諾が適用されます（`zealakit skill install` / `add` は Apache-2.0 の markdown ガイドを `.agents/skills/` にコピーします）。コントリビューションには [DCO 1.1](https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md) のサインオフが必要です。
+- **スターターテンプレート（`templates/`）・レシピ（`recipes/`）:** [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE)（[`templates/LICENSE`](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE)、[`recipes/LICENSE`](https://github.com/zealakit/zealakit/blob/main/recipes/LICENSE)）により、生成されたプロジェクトには Apache-2.0 の `NOTICE` 義務が生じません。
 
 ソース: [github.com/zealakit/zealakit](https://github.com/zealakit/zealakit) · [Issues](https://github.com/zealakit/zealakit/issues)

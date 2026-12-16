@@ -280,6 +280,9 @@ export function buildStackPlan(
     if (!planIsReady(plan)) {
       result.blockers.push(...plan.blockers.map((blocker) => `[${spec.name}] ${blocker}`));
     }
+    if (plan.warnings.length > 0) {
+      result.warnings.push(...plan.warnings.map((warning) => `[${spec.name}] ${warning}`));
+    }
     if (mode === "monorepo" && ecosystem !== "node") {
       result.blockers.push(
         `[${spec.name}] Monorepo stacks support Node templates only (got ${template.id}); use --mode polyrepo to mix ecosystems.`,

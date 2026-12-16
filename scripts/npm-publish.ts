@@ -89,6 +89,9 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       "package/dist/api.js",
       "package/README.md",
       "package/LICENSE",
+      "package/NOTICE",
+      "package/templates/LICENSE",
+      "package/recipes/LICENSE",
     ],
     forbiddenTarballPatterns: [
       /\.map$/,
@@ -98,6 +101,7 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       /(^|\/)\.env(?:\.(?!example$|sample$|template$).+)?$/,
       /(^|\/)pnpm-lock\.yaml$/,
       /(^|\/)\.tsbuildinfo$/,
+      /(^|\/)(CONTRIBUTING|SECURITY)\.md$/,
     ],
   },
 ];
@@ -309,6 +313,14 @@ export function validateManifestForPublish(
   }
   if (!manifest.files?.length) {
     throw new Error(`${packageJsonPath}: must define a non-empty "files" allowlist.`);
+  }
+  if (!manifest.license?.trim()) {
+    throw new Error(`${packageJsonPath}: missing "license".`);
+  }
+  if (manifest.name === "zealakit" && manifest.license !== "Apache-2.0 AND MIT") {
+    throw new Error(
+      `${packageJsonPath}: expected "license": "Apache-2.0 AND MIT", got "${manifest.license}".`,
+    );
   }
   for (const [dep, range] of Object.entries(manifest.dependencies ?? {})) {
     if (range.startsWith("workspace:")) {

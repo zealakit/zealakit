@@ -158,6 +158,7 @@ describe("buildInfoResponse", () => {
         "non-exclusive-coexist",
         "default-recipes",
         "recipe-dependencies",
+        "chart-ui-kit-overlap",
       ],
     );
 

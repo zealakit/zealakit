@@ -121,4 +121,13 @@ No. Both `zealakit check` and `zealakit doctor` run locally and offline with zer
 
 ## License
 
-MIT. See [LICENSE](https://github.com/zealakit/zealakit/blob/main/LICENSE).
+- **Core CLI, scaffolder, schemas & `skills/`:** [Apache License 2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE) (see [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE)).
+- **Starter templates (`templates/`) & recipes (`recipes/`):** [MIT License](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE) ([`templates/LICENSE`](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE), [`recipes/LICENSE`](https://github.com/zealakit/zealakit/blob/main/recipes/LICENSE)) so generated projects carry no Apache-2.0 `NOTICE` or modification-marking requirements.
+
+Key terms for the Apache-2.0 core (applies from the next release onward; prior MIT releases remain MIT):
+
+- **Open Use & Contributions:** Free for commercial use, modification, distribution, and community contributions; inbound contributions are governed by Apache-2.0 Section 5 and require [DCO 1.1](https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md) sign-off (`git commit -s`).
+- **Patent Grant:** Explicit patent license grant with automatic termination if you initiate patent litigation claiming this work infringes a patent (Apache-2.0 Section 3).
+- **Attribution & Modification Notice:** Redistributed copies or derivative works of the core must retain copyright headers, include a copy of `LICENSE` and the `NOTICE` file pointing back to `https://github.com/zealakit/zealakit`, and clearly mark modified files (Apache-2.0 Section 4).
+- **Bundled Agent Skills (`skills/`):** Running `zealakit skill install` or `zealakit skill add` copies Apache-2.0-licensed markdown guidance from `skills/` into `.agents/skills/`.
+- **Trademark Protection:** Does not grant permission to use `zealakit` / `Zealakit` trademarks, logos, or branding to imply official endorsement (Apache-2.0 Section 6).

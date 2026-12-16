@@ -137,6 +137,12 @@ function verifyTarballContents(tarballPath: string): string[] {
   if (!packed.has("README.md")) {
     errors.push("tarball is missing README.md");
   }
+  if (!packed.has("LICENSE")) errors.push("tarball is missing LICENSE");
+  if (!packed.has("NOTICE")) errors.push("tarball is missing NOTICE");
+  if (!packed.has("templates/LICENSE")) errors.push("tarball is missing templates/LICENSE");
+  if (!packed.has("recipes/LICENSE")) errors.push("tarball is missing recipes/LICENSE");
+  if (packed.has("CONTRIBUTING.md")) errors.push("tarball must not include CONTRIBUTING.md");
+  if (packed.has("SECURITY.md")) errors.push("tarball must not include SECURITY.md");
   if (!packed.has("schema/zealakit.schema.json")) {
     errors.push("tarball is missing schema/zealakit.schema.json");
   }

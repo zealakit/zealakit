@@ -78,8 +78,9 @@ recipe ທີ່ບໍ່ຈຳກັດການໃຊ້ຮ່ວມກັນ 
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styling (`tailwindcss` ຕັ້ງຄ່າ `@tailwindcss/vite` ຫຼື `@tailwindcss/postcss` + `@import "tailwindcss";` ໂດຍອັດຕະໂນມັດ) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server | ຟັງຊັນຊ່ວຍໃນ `utils/common.ts`, ຖືກ re-export ຜ່ານ `utils/index.ts` |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless primitives + `ui-engine` + Lucide icons) + 15 recipe ແຍກສຳລັບ `-w`/`add` |
+| `xyflow` / `tanstack-charts` / `unovis` | Visualization (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Wrapper ທີ່ຫໍ່ໄວ້ໃນ `components/diagrams/` & `components/charts/`, ຂອບເຂດ SSR/client ແລະ guardrails (ຕາຕະລາງຍັງໃຊ້ `@zealakit/datagrid`) |
 
-> **ຂໍ້ຄວນລະວັງກ່ຽວກັບ Hybrid:** ORM ໃນ Next, Nuxt, ຫຼື Astro hybrid ເໝາະກັບແອັບຂະໜາດນ້ອຍ; ຄວນເລືອກໃຊ້ backend ສະເພາະ (`hono`, `nest`, `gin-api`, `fastapi-api`) ສຳລັບ production APIs.
+> **ຂໍ້ຄວນລະວັງກ່ຽວກັບ Hybrid:** ORM ໃນ Next, Nuxt, ຫຼື Astro hybrid ເໝາະກັບແອັບຂະໜາດນ້ອຍ; ຄວນເລືອກໃຊ້ backend ສະເພາະ (`hono`, `nest`, `gin-api`, `fastapi-api`) ສຳລັບ production APIs. **ໝາຍເຫດການເລືອກໃຊ້ Visualization:** ເມື່ອໃຊ້ `shadcn-ui`, `shadcn-vue` (ຫໍ່ Unovis), `antd`, `mui`, ຫຼື `nuxt-ui`, ຄວນໃຊ້ chart ທາງການຂອງ UI ນັ້ນສຳລັບ chart ທົ່ວໄປ ແລະ ເພີ່ມ `tanstack-charts` ຫຼື `unovis` ຜ່ານ `-w` / `zealakit add` ສະເພາະເມື່ອຕ້ອງການຄວາມສອດຄ່ອງຂ້າມ framework, UI ແບບ headless/custom (`zealakit-headless-kit` / `Zealestial UI`), ຫຼື ພາບສະເພາະທາງ.
 
 ---
 
