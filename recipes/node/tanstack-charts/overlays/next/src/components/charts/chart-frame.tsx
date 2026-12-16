@@ -30,7 +30,7 @@ export function ChartFrame({
 }: ChartFrameProps) {
   return (
     <figure aria-label={label} className={className} style={{ ...FRAME_STYLE, ...style }}>
-      <Chart definition={definition} width={width} height={height} />
+      <Chart definition={definition} ariaLabel={label} width={width} height={height} />
     </figure>
   );
 }

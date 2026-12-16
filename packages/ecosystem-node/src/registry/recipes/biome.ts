@@ -32,7 +32,7 @@ export default defineRecipe({
   exclusive: true,
   packages: {},
   devDependencies: {
-    "@biomejs/biome": "^2.6.4",
+    "@biomejs/biome": "^2.6.11",
   },
   scripts: {
     check: "biome check .",

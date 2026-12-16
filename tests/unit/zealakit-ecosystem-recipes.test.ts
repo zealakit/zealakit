@@ -456,11 +456,11 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       devDependencies: Record<string, string>;
     };
     assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0-beta.4");
-    assert.equal(pkg.dependencies["lucide-react"], "^1.66.0");
+    assert.equal(pkg.dependencies["lucide-react"], "^1.92.0");
     assert.equal(pkg.dependencies.tailwindcss, undefined);
     assert.equal(pkg.dependencies["@tailwindcss/vite"], undefined);
-    assert.equal(pkg.devDependencies.tailwindcss, "^4.3.3");
-    assert.equal(pkg.devDependencies["@tailwindcss/vite"], "^4.3.3");
+    assert.equal(pkg.devDependencies.tailwindcss, "^4.3.5");
+    assert.equal(pkg.devDependencies["@tailwindcss/vite"], "^4.3.5");
     for (const id of bundledPrimitives) {
       const pkgName = `@zealakit/${id.slice("zealakit-".length)}`;
       assert.ok(pkg.dependencies[pkgName], `missing ${pkgName}`);
@@ -549,7 +549,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     );
     assert.equal(pkg.dependencies["class-variance-authority"], "^0.7.1");
     assert.equal(pkg.dependencies.clsx, "^2.1.1");
-    assert.equal(pkg.dependencies["tailwind-merge"], "^3.7.0");
+    assert.equal(pkg.dependencies["tailwind-merge"], "^3.7.3");
     assert.match(
       fs.readFileSync(path.join(appDir, "src/components/ui/checkbox.tsx"), "utf-8"),
       /type="checkbox"/,
@@ -772,7 +772,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       { projectName: "zk-kit-vue", templateId: "vite-vue", recipeIds: ["zealakit-headless-kit"] },
       tmp(),
     );
-    assert.equal(vuePlan.packages.dependencies["lucide-vue-next"], "^1.66.0");
+    assert.equal(vuePlan.packages.dependencies["lucide-vue-next"], "^1.0.0");
     assert.equal(vuePlan.packages.dependencies["@zealakit/chrono-picker-vue"], "^1.0.0-beta.7");
     const sveltePlan = buildScaffoldPlan(
       {
@@ -782,7 +782,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       },
       tmp(),
     );
-    assert.equal(sveltePlan.packages.dependencies["lucide-svelte"], "^1.66.0");
+    assert.equal(sveltePlan.packages.dependencies["lucide-svelte"], "^1.0.1");
     assert.equal(
       sveltePlan.packages.dependencies["@zealakit/chrono-picker-svelte"],
       "^1.0.0-beta.7",

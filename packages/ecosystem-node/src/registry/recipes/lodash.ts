@@ -9,10 +9,10 @@ export default defineRecipe({
   exclusive: false,
   default: false,
   packages: {
-    lodash: "^4.17.21",
+    lodash: "^4.18.1",
   },
   devDependencies: {
-    "@types/lodash": "^4.17.16",
+    "@types/lodash": "^4.17.28",
   },
   fileTransforms: {
     "vite-react": [appendExport("src/lib/utils/index.ts", "./common")],

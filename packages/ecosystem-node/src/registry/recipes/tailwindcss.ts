@@ -143,19 +143,19 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid"],
   exclusive: true,
   packages: {
-    "tailwind-merge": "^3.7.0",
+    "tailwind-merge": "^3.7.3",
   },
   devDependencies: {
-    tailwindcss: "^4.3.3",
+    tailwindcss: "^4.3.5",
   },
   overlayDevDependencies: {
-    "vite-react": { "@tailwindcss/vite": "^4.3.3" },
-    "vite-vue": { "@tailwindcss/vite": "^4.3.3" },
-    "vite-svelte": { "@tailwindcss/vite": "^4.3.3" },
-    nuxt: { "@tailwindcss/vite": "^4.3.3" },
-    "astro-react-client": { "@tailwindcss/vite": "^4.3.3" },
-    "astro-react-hybrid": { "@tailwindcss/vite": "^4.3.3" },
-    next: { "@tailwindcss/postcss": "^4.3.3", postcss: "^8.5.0" },
+    "vite-react": { "@tailwindcss/vite": "^4.3.5" },
+    "vite-vue": { "@tailwindcss/vite": "^4.3.5" },
+    "vite-svelte": { "@tailwindcss/vite": "^4.3.5" },
+    nuxt: { "@tailwindcss/vite": "^4.3.5" },
+    "astro-react-client": { "@tailwindcss/vite": "^4.3.5" },
+    "astro-react-hybrid": { "@tailwindcss/vite": "^4.3.5" },
+    next: { "@tailwindcss/postcss": "^4.3.5", postcss: "^8.5.35" },
   },
   finalize(targetDir) {
     for (const file of VITE_CONFIG_FILES) {

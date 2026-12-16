@@ -8,11 +8,11 @@ export default defineRecipe({
   uiFrameworks: ["vue"],
   exclusive: true,
   packages: {
-    "@nuxt/ui": "^4.12.0",
+    "@nuxt/ui": "^4.13.2",
   },
   overlayPackages: {},
   devDependencies: {
-    tailwindcss: "^4.3.3",
+    tailwindcss: "^4.3.5",
   },
   scripts: {},
   fileTransforms: {

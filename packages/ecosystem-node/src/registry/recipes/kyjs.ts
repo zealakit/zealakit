@@ -8,7 +8,7 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid"],
   exclusive: true,
   packages: {
-    ky: "^2.2.0",
+    ky: "^2.3.0",
   },
   devDependencies: {},
   scripts: {},

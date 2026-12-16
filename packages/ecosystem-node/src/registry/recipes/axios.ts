@@ -7,7 +7,7 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid", "mobile"],
   exclusive: true,
   packages: {
-    axios: "^1.21.0",
+    axios: "^1.22.0",
   },
   devDependencies: {},
   scripts: {},

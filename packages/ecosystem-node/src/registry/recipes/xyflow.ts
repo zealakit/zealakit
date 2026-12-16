@@ -14,8 +14,8 @@ export default defineRecipe({
     next: { "@xyflow/react": "^13.1.0" },
     "astro-react-client": { "@xyflow/react": "^13.1.0" },
     "astro-react-hybrid": { "@xyflow/react": "^13.1.0" },
-    "vite-vue": { "@xyflow/vue": "^2.0.3" },
-    nuxt: { "@xyflow/vue": "^2.0.3" },
+    "vite-vue": { "@xyflow/vue": "^2.1.0" },
+    nuxt: { "@xyflow/vue": "^2.1.0" },
     "vite-svelte": { "@xyflow/svelte": "^2.1.0" },
   },
 });

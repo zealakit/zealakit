@@ -10,9 +10,9 @@ export default defineRecipe({
   supportedScopes: ["server"],
   exclusive: false,
   packages: {
-    "@nestjs/microservices": "^12.3.3",
-    "@grpc/grpc-js": "^1.12.0",
-    "@grpc/proto-loader": "^0.7.15",
+    "@nestjs/microservices": "^12.7.0",
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
   },
   fileTransforms: {
     nest: [

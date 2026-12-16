@@ -16,15 +16,15 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.5",
-    "hono": "^4.13.16"
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.0.5",
-    "tsc-alias": "^1.9.10",
-    "tsx": "^4.23.15",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsc-alias": "^1.9.12",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }

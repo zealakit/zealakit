@@ -54,8 +54,8 @@ describe("oxc recipe", () => {
     const npm = getNpmManifest(recipe);
     assert.ok(npm);
     assert.deepEqual(npm.devDependencies, {
-      oxlint: "^1.94.0",
-      oxfmt: "~0.79.0",
+      oxlint: "^1.98.0",
+      oxfmt: "~0.83.0",
     });
     assert.deepEqual(npm.scripts, {
       lint: "oxlint",
@@ -108,8 +108,8 @@ describe("oxc recipe", () => {
       assert.equal(format.sortPackageJson, false);
 
       const pkg = app.pkg();
-      assert.equal(pkg.devDependencies?.oxlint, "^1.94.0");
-      assert.equal(pkg.devDependencies?.oxfmt, "~0.79.0");
+      assert.equal(pkg.devDependencies?.oxlint, "^1.98.0");
+      assert.equal(pkg.devDependencies?.oxfmt, "~0.83.0");
       assert.equal(pkg.scripts?.check, "oxlint && oxfmt --check");
       assert.equal(pkg.scripts?.["fmt:check"], "oxfmt --check");
     });

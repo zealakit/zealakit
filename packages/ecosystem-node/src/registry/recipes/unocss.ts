@@ -9,12 +9,12 @@ export default defineRecipe({
   exclusive: true,
   packages: {},
   devDependencies: {
-    unocss: "^66.5.0",
+    unocss: "^66.14.0",
   },
   overlayDevDependencies: {
-    nuxt: { "@unocss/nuxt": "^66.5.0" },
-    "astro-react-client": { "@unocss/astro": "^66.5.0" },
-    "astro-react-hybrid": { "@unocss/astro": "^66.5.0" },
-    next: { "@unocss/postcss": "^66.5.0" },
+    nuxt: { "@unocss/nuxt": "^66.14.0" },
+    "astro-react-client": { "@unocss/astro": "^66.14.0" },
+    "astro-react-hybrid": { "@unocss/astro": "^66.14.0" },
+    next: { "@unocss/postcss": "^66.14.0" },
   },
 });

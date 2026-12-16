@@ -8,7 +8,7 @@ export default defineRecipe({
   uiFrameworks: ["react"],
   exclusive: true,
   packages: {
-    antd: "^6.6.8",
+    antd: "^6.7.4",
   },
   overlayPackages: {
     next: {

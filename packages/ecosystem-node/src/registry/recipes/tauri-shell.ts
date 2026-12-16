@@ -114,10 +114,10 @@ export default defineRecipe({
   exclusive: false,
   supportedScopes: ["client", "hybrid"],
   packages: {
-    "@tauri-apps/api": "^2.2.0",
+    "@tauri-apps/api": "^2.13.0",
   },
   devDependencies: {
-    "@tauri-apps/cli": "^2.2.0",
+    "@tauri-apps/cli": "^2.13.1",
   },
   scripts: {
     "tauri:dev": "tauri dev",

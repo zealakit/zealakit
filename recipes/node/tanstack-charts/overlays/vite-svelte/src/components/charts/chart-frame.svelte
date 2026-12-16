@@ -20,7 +20,7 @@
 </script>
 
 <figure aria-label={label} class={`zk-chart-frame ${className}`}>
-  <Chart {definition} {width} {height} />
+  <Chart {definition} ariaLabel={label} {width} {height} />
 </figure>
 
 <style>

@@ -2,7 +2,7 @@
 import { Chart } from "@tanstack/charts/vue";
 
 export type ChartFrameProps = {
-  definition: InstanceType<typeof Chart>["$props"]["definition"];
+  definition: Parameters<typeof Chart>[0]["definition"];
   label: string;
   width?: number;
   height?: number;
@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<ChartFrameProps>(), {
 <template>
   <ClientOnly>
     <figure :aria-label="props.label" class="zk-chart-frame">
-      <Chart :definition="props.definition" :width="props.width" :height="props.height" />
+      <Chart :definition="props.definition" :aria-label="props.label" :width="props.width" :height="props.height" />
     </figure>
     <template #fallback>
       <div class="zk-chart-frame-fallback" :style="{ minHeight: `${props.height}px` }" aria-busy="true" />

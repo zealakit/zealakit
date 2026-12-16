@@ -9,8 +9,8 @@ export default defineRecipe({
   uiFrameworks: ["react", "react-native", "lynx"],
   exclusive: true,
   packages: {
-    "react-hook-form": "^7.91.0",
-    "@hookform/resolvers": "^7.0.1",
+    "react-hook-form": "^7.93.0",
+    "@hookform/resolvers": "^7.0.20",
     zod: "^4.6.7",
   },
   devDependencies: {},

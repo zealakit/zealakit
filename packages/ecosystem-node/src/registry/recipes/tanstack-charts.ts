@@ -10,6 +10,6 @@ export default defineRecipe({
   exclusive: false,
   default: false,
   packages: {
-    "@tanstack/charts": "^1.5.0",
+    "@tanstack/charts": "^1.5.1",
   },
 });

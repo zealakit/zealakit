@@ -8,7 +8,7 @@ export default defineRecipe({
   uiFrameworks: ["react", "react-native", "lynx"],
   exclusive: true,
   packages: {
-    zustand: "^5.0.16",
+    zustand: "^5.1.0",
   },
   devDependencies: {},
   scripts: {},
