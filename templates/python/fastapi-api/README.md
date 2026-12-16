@@ -18,7 +18,7 @@ Minimal FastAPI service organized with DDD-inspired layers (same shape as the No
 
 ```bash
 uv sync                                               # install
-uv run uvicorn app.main:app --reload --app-dir src    # run (http://localhost:8000/docs)
+uv run uvicorn app.main:app --reload --app-dir src --no-server-header  # run (http://localhost:8000/docs)
 uv run pytest                                         # test
 uv run ruff check . && uv run ruff format --check .   # lint
 ```

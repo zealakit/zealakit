@@ -12,21 +12,21 @@ allowBuilds:
   unrs-resolver: set this to true or false
 
 minimumReleaseAgeExclude:
-  - "@next/env@16.4.0"
-  - "@next/swc-darwin-arm64@16.4.0"
-  - "@next/swc-darwin-x64@16.4.0"
-  - "@next/swc-linux-arm64-gnu@16.4.0"
-  - "@next/swc-linux-arm64-musl@16.4.0"
-  - "@next/swc-linux-x64-gnu@16.4.0"
-  - "@next/swc-linux-x64-musl@16.4.0"
-  - "@next/swc-win32-arm64-msvc@16.4.0"
-  - "@next/swc-win32-x64-msvc@16.4.0"
-  - next@16.4.0
+  - "@next/env@16.4.0 || 16.5.2"
+  - "@next/swc-darwin-arm64@16.4.0 || 16.5.2"
+  - "@next/swc-darwin-x64@16.4.0 || 16.5.2"
+  - "@next/swc-linux-arm64-gnu@16.4.0 || 16.5.2"
+  - "@next/swc-linux-arm64-musl@16.4.0 || 16.5.2"
+  - "@next/swc-linux-x64-gnu@16.4.0 || 16.5.2"
+  - "@next/swc-linux-x64-musl@16.4.0 || 16.5.2"
+  - "@next/swc-win32-arm64-msvc@16.4.0 || 16.5.2"
+  - "@next/swc-win32-x64-msvc@16.4.0 || 16.5.2"
+  - next@16.4.0 || 16.5.2
   - react-i18next@17.0.16 || 17.1.11
   - tsc-alias@1.9.9
   - "@vitejs/plugin-react@6.2.1"
   - i18next-browser-languagedetector@8.3.0
-  - i18next@26.7.1
+  - i18next@26.7.1 || 27.2.13
   - "@nuxt/kit@4.6.4"
   - "@nuxt/nitro-server@4.6.4"
   - "@nuxt/schema@4.6.4"
@@ -35,3 +35,15 @@ minimumReleaseAgeExclude:
   - nitropack@2.13.6
   - nuxt@4.6.4
   - unrouting@0.3.2
+  - "@astrojs/node@11.2.1"
+  - "@hono/node-server@2.1.13"
+  - "@nestjs/common@12.7.0"
+  - "@nestjs/core@12.7.0"
+  - "@nestjs/platform-node@12.7.0"
+  - "@nestjs/testing@12.7.0"
+  - "@vue/language-core@3.4.2"
+  - astro@7.5.2
+  - svelte-check@4.8.1
+  - svelte@5.61.1
+  - vite@8.4.4
+  - vue-tsc@3.4.2

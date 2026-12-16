@@ -6,6 +6,7 @@ import type {
   Scope,
   UiFramework,
 } from "../constants.js";
+import type { PromptStepCondition } from "../prompts/steps.js";
 
 /**
  * Public metadata contract for `zealakit info` / `getInfo()`.
@@ -91,8 +92,8 @@ export type SelectPromptStepMetadata = {
   /** Preselected recipe id; `null` = "none" */
   initialValue: string | null;
   options: string[];
-  /** Conditional trigger evaluated against earlier prompt selections (e.g. `"headless-ui"`). */
-  when?: "headless-ui";
+  /** Conditional trigger evaluated against earlier prompt selections (`"headless-ui"` or `"no-ui"`). */
+  when?: PromptStepCondition;
   notice?: string;
 };
 

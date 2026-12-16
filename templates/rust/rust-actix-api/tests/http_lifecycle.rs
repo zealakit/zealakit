@@ -12,6 +12,7 @@ use service_core::error::ServiceError;
 use service_core::infrastructure::{MemoryHealthRepository, StaticTokenVerifier};
 use service_core::presentation::http::error_handler::AppError;
 use service_core::presentation::http::request_logging::RequestLogging;
+use service_core::presentation::http::security_headers::security_headers;
 use service_core::presentation::http::{configure_routes, AppState};
 
 struct ViewerTokenVerifier;
@@ -51,6 +52,7 @@ async fn health_returns_unified_success_envelope_and_request_id() {
                 Arc::new(StaticTokenVerifier::new("secret-token")),
                 false,
             ))
+            .wrap(security_headers())
             .wrap(RequestLogging)
             .configure(configure_routes),
     )
@@ -63,6 +65,32 @@ async fn health_returns_unified_success_envelope_and_request_id() {
     let resp = test::call_service(&app, req).await;
 
     assert_eq!(resp.status(), StatusCode::OK);
+    assert_eq!(
+        resp.headers()
+            .get("x-content-type-options")
+            .and_then(|v| v.to_str().ok()),
+        Some("nosniff")
+    );
+    assert_eq!(
+        resp.headers()
+            .get("x-frame-options")
+            .and_then(|v| v.to_str().ok()),
+        Some("DENY")
+    );
+    assert_eq!(
+        resp.headers()
+            .get("referrer-policy")
+            .and_then(|v| v.to_str().ok()),
+        Some("no-referrer")
+    );
+    assert_eq!(
+        resp.headers()
+            .get("cross-origin-opener-policy")
+            .and_then(|v| v.to_str().ok()),
+        Some("same-origin")
+    );
+    assert!(resp.headers().get("x-powered-by").is_none());
+    assert!(resp.headers().get("server").is_none());
     assert_eq!(
         resp.headers()
             .get("x-request-id")

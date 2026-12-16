@@ -601,7 +601,7 @@ export function emitJsonError(code: JsonErrorCode, messages: string[]): void {
 | Tarball 肥大化と files | `package.json:10-33`, `.npmignore` | `"skills"` と `"!dist/**/*.map"` を `files` に追加し（約 1.72 MB 削減）、`.npmignore` の除外設定を `package.json` と同期します。 |
 | Dotfiles `.gitignore` | `.gitignore:18` | `/templates/*/_gitignore` → `/templates/**/_gitignore` に変更し、中断された `pnpm pack` が 2 階層テンプレートディレクトリにダーティファイルを残さないようにします。 |
 | Pack スモークガード | `scripts/test-e2e-pack.ts:149`, `check-exports.ts:23` | 古い `^src\/` チェックを `^(apps\|packages\|scripts\|tests\|monitor)\/` に置換し、`check-exports.ts` でシングルクォートと `export ... from` インポートをサポートします。 |
-| Dist-tag 一貫性 | `scripts/publish.ts:92-95`, `.github/workflows/publish.yml:62` | `"next"` にフォールバックする正確なプレリリース正規表現 `/-(alpha\|beta\|rc\|next)\./i` を共有します。 |
+| Dist-tag 一貫性 | `scripts/npm-publish.ts:137-139`, `.github/workflows/publish.yml:62` | `"next"` にフォールバックする正確なプレリリース正規表現 `/-(alpha\|beta\|rc\|next)\./i` を共有します。 |
 | Dockerfile 固定 | `recipes/python/docker-python/overlays/*/Dockerfile:3` | `:latest` ではなく `ghcr.io/astral-sh/uv:<version>` を固定し、Nuxt が `22.22+` を要求する箇所で Node Dockerfile を整合させます。 |
 
 ### 6.2 JSON Schemas (`schema/*.schema.json`)

@@ -1,8 +1,8 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/hooks";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { ScreenContainer } from "@/components";
-import { CONSTANTS } from "@/lib/constants";
+import { MainLayout } from "@/layouts";
+import { CONSTANTS } from "@/libs/constants";
 import { colors, radius, spacing, typography } from "@/theme";
 
 export function HomeScreen() {
@@ -17,7 +17,7 @@ export function HomeScreen() {
   };
 
   return (
-    <ScreenContainer style={styles.container}>
+    <MainLayout style={styles.container}>
       <View style={styles.card}>
         <Text style={styles.title}>{t("common:APP_TITLE")}</Text>
         <Text style={styles.subtitle}>{t("common:WELCOME")}</Text>
@@ -28,7 +28,7 @@ export function HomeScreen() {
           </Text>
         </Pressable>
       </View>
-    </ScreenContainer>
+    </MainLayout>
   );
 }
 

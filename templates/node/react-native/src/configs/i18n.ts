@@ -9,7 +9,7 @@ import viAction from "@/assets/locales/vi/action.json";
 import viCommon from "@/assets/locales/vi/common.json";
 import viField from "@/assets/locales/vi/field.json";
 import viMessage from "@/assets/locales/vi/message.json";
-import { CONSTANTS } from "@/lib/constants";
+import { CONSTANTS } from "@/libs/constants";
 
 const resources = {
   en: {

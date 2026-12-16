@@ -48,6 +48,30 @@ func TestServerGracefulShutdown(t *testing.T) {
 		if err == nil {
 			_ = resp.Body.Close()
 			if resp.StatusCode == http.StatusOK {
+				if got := resp.Header.Get("X-Content-Type-Options"); got != "nosniff" {
+					cancel()
+					t.Fatalf("X-Content-Type-Options = %q, want nosniff", got)
+				}
+				if got := resp.Header.Get("X-Frame-Options"); got != "DENY" {
+					cancel()
+					t.Fatalf("X-Frame-Options = %q, want DENY", got)
+				}
+				if got := resp.Header.Get("Referrer-Policy"); got != "no-referrer" {
+					cancel()
+					t.Fatalf("Referrer-Policy = %q, want no-referrer", got)
+				}
+				if got := resp.Header.Get("Cross-Origin-Opener-Policy"); got != "same-origin" {
+					cancel()
+					t.Fatalf("Cross-Origin-Opener-Policy = %q, want same-origin", got)
+				}
+				if got := resp.Header.Get("X-Powered-By"); got != "" {
+					cancel()
+					t.Fatalf("unexpected X-Powered-By header: %q", got)
+				}
+				if got := resp.Header.Get("Server"); got != "" {
+					cancel()
+					t.Fatalf("unexpected Server header: %q", got)
+				}
 				break
 			}
 		}

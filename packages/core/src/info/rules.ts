@@ -60,5 +60,29 @@ export function getRuleMetadata(visibleRecipeIds?: ReadonlySet<string>): RuleMet
         "Recipes may declare dependsOn; transitive deps are auto-injected before write, cycles and missing ids fail preflight.",
       recipes: ids(all.filter((recipe) => (recipe.dependsOn?.length ?? 0) > 0)),
     },
+    {
+      id: "chart-ui-kit-overlap",
+      description:
+        "Charting recipes (tanstack-charts, unovis) emit a non-blocking advisory warning when paired with UI kits that provide native chart ecosystems (shadcn-ui, shadcn-vue, antd, mui, nuxt-ui).",
+      recipes: ids(
+        all.filter((recipe) => recipe.id === "tanstack-charts" || recipe.id === "unovis"),
+      ),
+    },
+    {
+      id: "rn-primitives-encapsulation",
+      description:
+        "React Native Reusables wraps @rn-primitives/* under src/components/ui/; screens and feature modules must never import @rn-primitives/* directly.",
+      recipes: ids(all.filter((recipe) => recipe.id === "react-native-reusables")),
+    },
+    {
+      id: "no-duplicate-lib-libs",
+      description:
+        "Mobile (react-native) projects use src/libs/ for library wrappers/APIs/constants and top-level src/utils/ for pure helpers; src/lib/ is forbidden so src/lib and src/libs never coexist.",
+      recipes: ids(
+        all.filter(
+          (recipe) => recipe.supportedScopes === "all" || recipe.supportedScopes.includes("mobile"),
+        ),
+      ),
+    },
   ];
 }

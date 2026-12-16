@@ -2,6 +2,7 @@ pub mod auth;
 pub mod envelope;
 pub mod error_handler;
 pub mod request_logging;
+pub mod security_headers;
 pub mod validation;
 // zealakit-protocol-mods
 
@@ -21,6 +22,7 @@ use crate::presentation::http::auth::{require_auth, require_role, CurrentUser};
 use crate::presentation::http::envelope::{ok, raw_text, SuccessEnvelope};
 use crate::presentation::http::error_handler::{not_found_handler, AppError};
 use crate::presentation::http::request_logging::request_logging;
+use crate::presentation::http::security_headers::security_headers;
 use crate::presentation::http::validation::{Validate, ValidatedJson};
 
 #[derive(Clone)]
@@ -77,6 +79,7 @@ pub fn build_router(state: AppState) -> Router {
         // zealakit-protocol-routes
         .merge(admin_routes)
         .fallback(not_found_handler)
+        .layer(middleware::from_fn(security_headers))
         .layer(middleware::from_fn(request_logging))
         .with_state(state)
 }

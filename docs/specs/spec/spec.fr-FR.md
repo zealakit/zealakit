@@ -601,7 +601,7 @@ Exporter ces primitives partagées depuis [packages/core/src/ecosystem.ts](../..
 | Embonpoint tarball | `package.json:10-33`, `.npmignore` | Ajouter `"skills"` et `"!dist/**/*.map"` à `files` (économise ~1,72 Mo) ; synchroniser les exclusions de `.npmignore` avec `package.json`. |
 | Dotfiles `.gitignore` | `.gitignore:18` | Changer `/templates/*/_gitignore` → `/templates/**/_gitignore` afin qu'un `pnpm pack` interrompu ne laisse jamais de fichiers sales dans les répertoires à 2 niveaux. |
 | Garde smoke du pack | `scripts/test-e2e-pack.ts:149`, `check-exports.ts:23` | Remplacer l'ancien contrôle `^src\/` par `^(apps\|packages\|scripts\|tests\|monitor)\/` ; supporter les guillemets simples et `export ... from` dans `check-exports.ts`. |
-| Cohérence dist-tag | `scripts/publish.ts:92-95`, `.github/workflows/publish.yml:62` | Partager la regex exacte de pré-version `/-(alpha\|beta\|rc\|next)\./i` avec repli sur `"next"`. |
+| Cohérence dist-tag | `scripts/npm-publish.ts:137-139`, `.github/workflows/publish.yml:62` | Partager la regex exacte de pré-version `/-(alpha\|beta\|rc\|next)\./i` avec repli sur `"next"`. |
 | Épinglage Dockerfile | `recipes/python/docker-python/overlays/*/Dockerfile:3` | Épingler `ghcr.io/astral-sh/uv:<version>` au lieu de `:latest` ; aligner les Dockerfiles Node où Nuxt requiert `22.22+`. |
 
 ### 6.2 JSON Schemas (`schema/*.schema.json`)

@@ -2,6 +2,7 @@
   "name": "@zealakit/ecosystem-rust",
   "version": "0.0.0",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -10,7 +11,7 @@
     "@zealakit/core": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }

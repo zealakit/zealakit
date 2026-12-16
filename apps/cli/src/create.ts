@@ -10,9 +10,8 @@ import {
   getAllRecipeIds,
   getAllTemplateIds,
   getManifestAdapterForConfig,
+  getRecipe,
   getTemplate,
-  HYBRID_ORM_WARNING,
-  hybridOrmSelections,
   normalizeEcosystemRecipeAliases,
   PACKAGE_MANAGERS,
   type PackageManager,
@@ -70,8 +69,67 @@ function appendDockerRecipeIfRequested(
   return normalized.includes(dockerRecipe) ? normalized : [...normalized, dockerRecipe];
 }
 
+function hasRecipeCategory(recipe: RecipeConfig, category: string): boolean {
+  return Array.isArray(recipe.category)
+    ? recipe.category.includes(category as never)
+    : recipe.category === category;
+}
+
+function validateAndAppendUiAndStylingFlags(
+  recipeIds: string[],
+  uiFlag: string | undefined,
+  stylingFlag: string | undefined,
+): { ok: true; recipeIds: string[] } | { ok: false; errors: string[] } {
+  const errors: string[] = [];
+  const next = [...recipeIds];
+  const uiTrimmed = uiFlag?.trim();
+  const stylingTrimmed = stylingFlag?.trim();
+
+  let uiRecipe: RecipeConfig | undefined;
+  if (uiTrimmed && uiTrimmed !== "none") {
+    uiRecipe = getRecipe(uiTrimmed);
+    if (!uiRecipe) {
+      errors.push(`Unknown UI library recipe '${uiTrimmed}'.`);
+    } else if (!hasRecipeCategory(uiRecipe, "ui") && uiRecipe.id !== "zealakit-headless-kit") {
+      errors.push(
+        `Flag --ui expects a UI library recipe, but '${uiTrimmed}' is in category '${Array.isArray(uiRecipe.category) ? uiRecipe.category.join(", ") : uiRecipe.category}'.`,
+      );
+    } else if (!next.includes(uiRecipe.id)) {
+      next.push(uiRecipe.id);
+    }
+  }
+
+  if (stylingTrimmed && stylingTrimmed !== "none") {
+    const stylingRecipe = getRecipe(stylingTrimmed);
+    if (!stylingRecipe) {
+      errors.push(`Unknown styling system recipe '${stylingTrimmed}'.`);
+    } else if (!hasRecipeCategory(stylingRecipe, "css")) {
+      errors.push(
+        `Flag --styling expects a styling system recipe, but '${stylingTrimmed}' is in category '${Array.isArray(stylingRecipe.category) ? stylingRecipe.category.join(", ") : stylingRecipe.category}'.`,
+      );
+    } else if (!next.includes(stylingRecipe.id)) {
+      next.push(stylingRecipe.id);
+    }
+  } else if (stylingTrimmed === "none" && uiRecipe?.dependsOn?.length) {
+    const cssDeps = uiRecipe.dependsOn.filter((depId) => {
+      const dep = getRecipe(depId);
+      return dep ? hasRecipeCategory(dep, "css") : false;
+    });
+    if (cssDeps.length > 0) {
+      errors.push(
+        `Flag --styling none conflicts with --ui ${uiRecipe.id}, which requires ${cssDeps.join(", ")}. Omit --styling or pass --styling ${cssDeps[0]}.`,
+      );
+    }
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors };
+  }
+  return { ok: true, recipeIds: next };
+}
+
 /**
- * Non-interactive when a project name is given together with `-w` or `-y`;
+ * Non-interactive when a project name is given together with `-w`, `--ui`, `--styling`, or `-y`;
  * otherwise prompts for whatever is missing (keeping `-t` if provided).
  */
 export async function resolveScaffoldConfig(
@@ -86,6 +144,15 @@ export async function resolveScaffoldConfig(
     );
   }
 
+  const hasUiOrStyling = Boolean(options.ui?.trim() || options.styling?.trim());
+  if (hasUiOrStyling && !projectName) {
+    usageError(
+      "Flags --ui and --styling require a project name.",
+      "Run: zealakit create <project-name> -t <template> --ui <recipe> …",
+      options.json === true,
+    );
+  }
+
   if (options.template) {
     const templateCheck = validateTemplate(options.template);
     if (!templateCheck.valid) {
@@ -96,8 +163,21 @@ export async function resolveScaffoldConfig(
   }
 
   const recipesFlag = options.with?.trim();
-  if (projectName && (recipesFlag || options.yes || options.dryRun || options.docker)) {
+  if (
+    projectName &&
+    (recipesFlag || hasUiOrStyling || options.yes || options.dryRun || options.docker)
+  ) {
     const templateId = options.template ?? DEFAULT_TEMPLATE_ID;
+    const uiStylingResult = validateAndAppendUiAndStylingFlags(
+      parseRecipeList(recipesFlag ?? ""),
+      options.ui,
+      options.styling,
+    );
+    if (!uiStylingResult.ok) {
+      if (options.json) emitJsonError("validation", uiStylingResult.errors);
+      else printValidationErrors(uiStylingResult.errors);
+      process.exit(ExitCode.VALIDATION);
+    }
     return {
       interactive: false,
       config: {
@@ -105,7 +185,7 @@ export async function resolveScaffoldConfig(
         templateId,
         recipeIds: appendDockerRecipeIfRequested(
           templateId,
-          parseRecipeList(recipesFlag ?? ""),
+          uiStylingResult.recipeIds,
           options.docker,
         ),
       },
@@ -154,18 +234,15 @@ function nextStepLines(
 
 function printSuccess(plan: ScaffoldPlan, targetDir: string, post: PostGenerateSummary): void {
   const config = plan.config;
-  const template = getTemplate(config.templateId);
   const steps = nextStepLines(plan, targetDir, post);
 
   printInfo("");
   printInfo(`${pc.green("✔")} Project ${pc.cyan(config.projectName)} created successfully!`);
-  if (template) {
-    const ormIds = hybridOrmSelections(template, config.recipeIds);
-    if (ormIds.length > 0) {
-      printInfo("");
-      printInfo(pc.yellow(`⚠ ${HYBRID_ORM_WARNING}`));
-      printInfo(pc.dim(`  Selected ORM: ${ormIds.join(", ")}`));
-    }
+  if (plan.warnings.length > 0 || post.warnings.length > 0) {
+    printInfo("");
+  }
+  for (const warning of plan.warnings) {
+    printWarning(`⚠ ${warning}`);
   }
   for (const warning of post.warnings) {
     printWarning(`⚠ ${warning}`);
@@ -205,18 +282,20 @@ function usageError(reason: string, resolution: string, json = false): never {
 }
 
 function assertJsonUsage(projectName: string | undefined, options: CliOptions): void {
+  const hasUiOrStyling = Boolean(options.ui?.trim() || options.styling?.trim());
   if (
     !projectName ||
     !(
       options.yes ||
       options.with ||
+      hasUiOrStyling ||
       options.dryRun ||
       options.docker ||
       options.stack !== undefined
     )
   ) {
     usageError(
-      "Flag --json is non-interactive: it needs a project name plus -y, -w, --dry-run, or --stack.",
+      "Flag --json is non-interactive: it needs a project name plus -y, -w, --ui, --styling, --dry-run, or --stack.",
       "Run: zealakit create <project-name> -t <template> -w <recipes> --json",
       true,
     );
@@ -458,6 +537,13 @@ export async function runCreateAction(
       json,
     );
   }
+  if (rawOptions.stack !== undefined && (rawOptions.ui?.trim() || rawOptions.styling?.trim())) {
+    usageError(
+      "Flags --ui and --styling cannot be combined with --stack.",
+      "Pass per-app recipes inside --stack or scaffold a single app with -t <template>.",
+      json,
+    );
+  }
   if (rawOptions.mode !== undefined && rawOptions.stack === undefined) {
     usageError(
       "Flag --mode requires --stack.",
@@ -564,6 +650,8 @@ export function attachCreateOptions(command: Command): Command {
       "-w, --with <recipes>",
       `Recipes to apply, comma-separated (e.g. oxc). Available: ${getAllRecipeIds().join(", ")}`,
     )
+    .option("--ui <recipe>", "UI library recipe id (or none)")
+    .option("--styling <recipe>", "Styling system recipe id (or none)")
     .option("-y, --yes", "Non-interactive: never prompt; refuses a non-empty target")
     .option("--force", "Overwrite a non-empty target directory without asking")
     .option(

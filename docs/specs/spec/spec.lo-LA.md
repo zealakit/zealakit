@@ -601,7 +601,7 @@ Export primitives ທີ່ໃຊ້ຮ່ວມກັນເຫຼົ່ານ�
 | Tarball ບວມ & files | `package.json:10-33`, `.npmignore` | ເພີ່ມ `"skills"` ແລະ `"!dist/**/*.map"` ໃສ່ `files` (ປະຢັດ ~1.72 MB); sync ການຍົກເວັ້ນຂອງ `.npmignore` ກັບ `package.json`. |
 | Dotfiles `.gitignore` | `.gitignore:18` | ປ່ຽນ `/templates/*/_gitignore` → `/templates/**/_gitignore` ເພື່ອບໍ່ໃຫ້ `pnpm pack` ທີ່ຖືກຂັດຈັງຫວະປະໄຟລ໌ເປື້ອນໄວ້ໃນໄດເຣັກທໍຣີ template 2 ຊັ້ນ. |
 | Pack smoke guard | `scripts/test-e2e-pack.ts:149`, `check-exports.ts:23` | ປ່ຽນການກວດສອບ `^src\/` ທີ່ລ້າສະໄໝເປັນ `^(apps\|packages\|scripts\|tests\|monitor)\/`; ຮອງຮັບວົງຢືມດ່ຽວ & `export ... from` ໃນ `check-exports.ts`. |
-| ຄວາມສອດຄ່ອງ Dist-tag | `scripts/publish.ts:92-95`, `.github/workflows/publish.yml:62` | ໃຊ້ regex prerelease ຮ່ວມກັນ `/-(alpha\|beta\|rc\|next)\./i` ໂດຍກັບໄປໃຊ້ `"next"`. |
+| ຄວາມສອດຄ່ອງ Dist-tag | `scripts/npm-publish.ts:137-139`, `.github/workflows/publish.yml:62` | ໃຊ້ regex prerelease ຮ່ວມກັນ `/-(alpha\|beta\|rc\|next)\./i` ໂດຍກັບໄປໃຊ້ `"next"`. |
 | ການປັກໝຸດ Dockerfile | `recipes/python/docker-python/overlays/*/Dockerfile:3` | ປັກໝຸດ `ghcr.io/astral-sh/uv:<version>` ແທນ `:latest`; ຈັດລຽນ Node Dockerfiles ບ່ອນທີ່ Nuxt ຕ້ອງການ `22.22+`. |
 
 ### 6.2 JSON Schemas (`schema/*.schema.json`)

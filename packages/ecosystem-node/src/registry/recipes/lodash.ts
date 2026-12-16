@@ -3,16 +3,16 @@ import { appendExport, defineRecipe } from "./define.js";
 export default defineRecipe({
   id: "lodash",
   name: "Lodash",
-  hint: "Optional utility helpers (FE lib/utils/common, BE shared/utils/common — re-exported via utils/index.ts)",
+  hint: "Optional utility helpers (FE lib/utils/common, mobile src/utils/common, BE shared/utils/common — re-exported via utils/index.ts)",
   category: "utils",
   supportedScopes: ["client", "hybrid", "server", "mobile"],
   exclusive: false,
   default: false,
   packages: {
-    lodash: "^4.17.21",
+    lodash: "^4.18.1",
   },
   devDependencies: {
-    "@types/lodash": "^4.17.16",
+    "@types/lodash": "^4.17.28",
   },
   fileTransforms: {
     "vite-react": [appendExport("src/lib/utils/index.ts", "./common")],
@@ -24,7 +24,6 @@ export default defineRecipe({
     "astro-react-hybrid": [appendExport("src/lib/utils/index.ts", "./common")],
     hono: [appendExport("src/shared/utils/index.ts", "./common.js")],
     nest: [appendExport("src/shared/utils/index.ts", "./common.js")],
-    "react-native": [appendExport("src/lib/utils/index.ts", "./common")],
-    lynx: [appendExport("src/lib/utils/index.ts", "./common")],
+    "react-native": [appendExport("src/utils/index.ts", "./common")],
   },
 });

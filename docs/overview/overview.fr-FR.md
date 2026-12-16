@@ -112,6 +112,7 @@ Chaque projet généré enregistre `kitVersion`, `template`, `recipes` et `creat
 
 ## License
 
-[MIT](https://github.com/zealakit/zealakit/blob/main/LICENSE)
+- **Core CLI, scaffolder, schémas & `skills/` :** [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE) (voir [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE)) — utilisation commerciale et communautaire libre avec contributions selon la Section 5, concession explicite de brevets avec résiliation en cas de litige, attribution/mention des modifications et non-cession des marques (`zealakit skill install` / `add` copie des guides markdown Apache-2.0 dans `.agents/skills/`). Les contributions exigent la signature [DCO 1.1](https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md).
+- **Modèles (`templates/`) et recettes (`recipes/`) :** [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE) ([`templates/LICENSE`](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE), [`recipes/LICENSE`](https://github.com/zealakit/zealakit/blob/main/recipes/LICENSE)), afin que les projets générés n'aient aucune obligation `NOTICE` Apache-2.0.
 
 Source : [github.com/zealakit/zealakit](https://github.com/zealakit/zealakit) · [Issues](https://github.com/zealakit/zealakit/issues)

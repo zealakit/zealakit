@@ -43,7 +43,7 @@ tar -tzf /tmp/zealakit-release/zealakit-*.tgz | head
 Vérifiez :
 
 - `dist/index.js` existe et est exécutable ; `dist/api.js` et `dist/types/` sont présents.
-- `README.md`, `README_VI.md`, `README_CN.md`, `LICENSE`, `templates/`, `recipes/`, `schema/` et `skills/` sont présents.
+- `README.md`, `LICENSE`, `NOTICE`, `templates/LICENSE`, `recipes/LICENSE`, `templates/`, `recipes/`, `schema/` et `skills/` sont présents.
 - `apps/`, `packages/`, `tests/`, `scripts/`, `monitor/` et `*.map` sont absents.
 - Aucun lien symbolique `.cursor` ni `node_modules` n'est empaqueté.
 - `bin` dans `package.json` pointe vers `./dist/index.js`.
@@ -69,8 +69,6 @@ pnpm npm:publish:check       # lint, docs/skills/exports, typecheck, build, unit
 pnpm npm:publish:dry         # full preflight + pnpm publish --dry-run
 pnpm npm:publish:cli         # asks for confirmation; publishes `zealakit` and prints the git tag command
 pnpm npm:publish:all         # preflights and publishes all configured targets in order
-pnpm release --dry-run       # full validation (including pack/integration/go/python) + npm publish dry run
-pnpm release                 # legacy single-command release wrapper
 ```
 
 Remplacez dist-tag, registry, access ou le répertoire du paquet via les options CLI (`--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes`) ou les variables d'environnement (`NPM_PUBLISH_TAG`, `NPM_PUBLISH_REGISTRY`, `NPM_PUBLISH_ACCESS`, `NPM_PUBLISH_TARGET_DIR`, `NPM_PUBLISH_ALLOW_DIRTY`). Ne commitez jamais de jetons ; authentifiez-vous via `npm login`.

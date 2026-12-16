@@ -8,12 +8,12 @@ export default defineRecipe({
   uiFrameworks: ["vue"],
   exclusive: true,
   packages: {
-    "reka-ui": "^2.11.0",
+    "reka-ui": "^2.12.0",
     "class-variance-authority": "^0.7.1",
     clsx: "^2.1.1",
-    "tailwind-merge": "^3.7.0",
-    "@lucide/vue": "^1.67.0",
-    "tw-animate-css": "^1.4.0",
+    "tailwind-merge": "^3.7.3",
+    "@lucide/vue": "^1.92.0",
+    "tw-animate-css": "^1.5.0",
   },
   overlayPackages: {
     nuxt: {
@@ -21,14 +21,14 @@ export default defineRecipe({
     },
   },
   devDependencies: {
-    tailwindcss: "^4.3.3",
+    tailwindcss: "^4.3.5",
   },
   overlayDevDependencies: {
     "vite-vue": {
-      "@tailwindcss/vite": "^4.3.3",
+      "@tailwindcss/vite": "^4.3.5",
     },
     nuxt: {
-      "@tailwindcss/vite": "^4.3.3",
+      "@tailwindcss/vite": "^4.3.5",
     },
   },
   scripts: {},

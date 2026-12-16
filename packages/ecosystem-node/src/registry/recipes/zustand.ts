@@ -5,10 +5,10 @@ export default defineRecipe({
   name: "Zustand",
   category: "state",
   supportedScopes: ["client", "hybrid", "mobile"],
-  uiFrameworks: ["react", "react-native", "lynx"],
+  uiFrameworks: ["react", "react-native"],
   exclusive: true,
   packages: {
-    zustand: "^5.0.16",
+    zustand: "^5.1.0",
   },
   devDependencies: {},
   scripts: {},

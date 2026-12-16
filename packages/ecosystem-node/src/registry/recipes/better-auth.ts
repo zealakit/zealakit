@@ -10,7 +10,7 @@ export default defineRecipe({
   supportedScopes: ["hybrid", "server"],
   exclusive: true,
   packages: {
-    "better-auth": "^1.7.25",
+    "better-auth": "^1.7.30",
   },
   fileTransforms: {
     hono: [

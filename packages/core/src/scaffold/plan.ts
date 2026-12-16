@@ -9,6 +9,7 @@ import {
 import type { ScaffoldConfig, ValidationResult } from "../types.js";
 import { validateRecipeIds, validateScaffoldConfig } from "../validation/index.js";
 import { directoryHasFiles, resolveScaffoldTargetDir } from "../validation/target-dir.js";
+import { visualizationUiKitWarnings } from "../visualization-warnings.js";
 import { listRecipeFiles, listTemplateFiles, type PlannedFileSource } from "./inventory.js";
 import {
   emptyPackagePlan,
@@ -203,6 +204,7 @@ export function buildScaffoldPlan(
     if (ormIds.length > 0) {
       warnings.push(`${HYBRID_ORM_WARNING} (selected: ${ormIds.join(", ")})`);
     }
+    warnings.push(...visualizationUiKitWarnings(effective.recipeIds));
   }
 
   if (template) {

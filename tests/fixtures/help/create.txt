@@ -10,7 +10,7 @@ Options:
                              vite-react). Available: vite-react, vite-vue,
                              vite-svelte, astro-react-client,
                              astro-react-hybrid, next, nuxt, nest, hono,
-                             react-native, lynx, fastapi-api, python-worker,
+                             react-native, fastapi-api, python-worker,
                              py-analytics, py-ai-rag, py-ai-agent,
                              py-ml-inference, stdlib-api, gin-api,
                              stdlib-worker, rust-file-io, rust-cli-worker,
@@ -34,16 +34,20 @@ Options:
                              zealakit-pattern-input, zealakit-chrono,
                              zealakit-datagrid, zealakit-css-doctor,
                              zealakit-media, zealakit-pdf, zealakit-quill,
-                             sqlalchemy, alembic, postgres-python,
-                             eventbus-python, eventbus-redis-python,
-                             grpc-python, realtime-python, graphql-python,
-                             docker-python, docs-python, github-actions-python,
-                             postgres, mysql, mongodb, docker-go, docs-go,
+                             xyflow, tanstack-charts, unovis, nativewind,
+                             react-native-reusables, sqlalchemy, alembic,
+                             postgres-python, eventbus-python,
+                             eventbus-redis-python, grpc-python,
+                             realtime-python, graphql-python, docker-python,
+                             docs-python, github-actions-python, postgres,
+                             mysql, mongodb, docker-go, docs-go,
                              github-actions-go, goose, sqlc, redis, eventbus-go,
                              eventbus-redis-go, grpc-go, realtime-go, go-auth,
                              sqlx, sea-orm, rust-auth, eventbus-rust,
                              eventbus-redis-rust, grpc-rust, realtime-rust,
                              graphql-rust, docker-rust
+  --ui <recipe>              UI library recipe id (or none)
+  --styling <recipe>         Styling system recipe id (or none)
   -y, --yes                  Non-interactive: never prompt; refuses a non-empty
                              target
   --force                    Overwrite a non-empty target directory without
@@ -74,6 +78,6 @@ Options:
   --docker                   Include multi-stage Dockerfile and .dockerignore
                              (plus compose.yaml when backing services exist)
   --json                     Machine-readable output: non-interactive (needs -y,
-                             -w, or --dry-run) and print one JSON result on
-                             stdout
+                             -w, --ui, --styling, or --dry-run) and print one
+                             JSON result on stdout
   -h, --help                 display help for command

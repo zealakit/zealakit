@@ -112,6 +112,7 @@ pnpm install && pnpm dev
 
 ## License
 
-[MIT](https://github.com/zealakit/zealakit/blob/main/LICENSE)
+- **Core CLI, скаффолдер, схемы и `skills/`:** [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE) (см. [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE)) — свободное коммерческое использование и вклад сообщества по разделу 5, явная патентная лицензия с прекращением при патентных исках, требование атрибуции/указания изменений и непередача прав на товарные знаки (`zealakit skill install` / `add` копирует markdown-инструкции Apache-2.0 в `.agents/skills/`). Для контрибьюций требуется подпись [DCO 1.1](https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md).
+- **Стартовые шаблоны (`templates/`) и рецепты (`recipes/`):** [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE) ([`templates/LICENSE`](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE), [`recipes/LICENSE`](https://github.com/zealakit/zealakit/blob/main/recipes/LICENSE)), чтобы сгенерированные проекты не несли обязательств `NOTICE` из Apache-2.0.
 
 Исходный код: [github.com/zealakit/zealakit](https://github.com/zealakit/zealakit) · [Issues](https://github.com/zealakit/zealakit/issues)

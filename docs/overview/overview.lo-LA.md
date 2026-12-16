@@ -112,6 +112,7 @@ pnpm install && pnpm dev
 
 ## License
 
-[MIT](https://github.com/zealakit/zealakit/blob/main/LICENSE)
+- **Core CLI, scaffolder, schemas & `skills/`:** [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE) (ເບິ່ງ [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE)) — ໃຊ້ງານເຊີງພານິດ ແລະ ຊຸມຊົນໄດ້ໂດຍເສລີ ພ້ອມຂໍ້ກຳນົດການປະກອບສ່ວນພາກ 5, ການອະນຸຍາດສິດທິບັດ ແລະ ການສິ້ນສຸດເມື່ອມີການຟ້ອງຮ້ອງ, ການລະບຸແຫຼ່ງທີ່ມາ/ການແກ້ໄຂ ແລະ ການປົກປ້ອງເຄື່ອງໝາຍການຄ້າ (`zealakit skill install` / `add` ຈະສຳເນົາຄູ່ມື markdown Apache-2.0 ໄປໃສ່ `.agents/skills/`). ການປະກອບສ່ວນຕ້ອງມີການເຊັນ [DCO 1.1](https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md).
+- **Starter templates (`templates/`) & recipes (`recipes/`):** [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE) ([`templates/LICENSE`](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE), [`recipes/LICENSE`](https://github.com/zealakit/zealakit/blob/main/recipes/LICENSE)) ເພື່ອໃຫ້ໂປຣເຈັກທີ່ສ້າງຂຶ້ນບໍ່ມີພັນທະ `NOTICE` ຂອງ Apache-2.0.
 
 ແຫຼ່ງຂໍ້ມູນ: [github.com/zealakit/zealakit](https://github.com/zealakit/zealakit) · [Issues](https://github.com/zealakit/zealakit/issues)

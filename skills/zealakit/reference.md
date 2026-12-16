@@ -22,11 +22,12 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 - **No silent default bypass (`grill-me`):** If a prompt lacks platform/topology, persistence, or core scope/UI kit (e.g. `"create a todo app v5"`), ask 3–5 short multiple-choice questions with **(Recommended)** defaults and wait for answers before the System Design approval gate.
 - **Pre-scaffold approval gate:** Before running `create` / `create_stack`, show a compact **System Design + Tech Stack** summary table (**Project & Folder**, **System Design / Topology**, **Frontend & UI Kit**, **Backend & Storage**, **Key Boundaries**) and pause once for approval (_"Approve this setup to scaffold, or let me know what you'd like to change/ask?"_).
 - Default Node linter: **`oxc`** (`oxlint` + `oxfmt`). Default UI kit for frontend/hybrid apps: **Zealakit Headless (`@zealakit/*` + Tailwind CSS)** via `zealakit-headless-kit,tailwindcss`.
+- **Visualization recipes (`category: "visualization"`, opt-in via `-w` / `zealakit add`):** `xyflow` (`@xyflow/{react,vue,svelte}`), `tanstack-charts` (`@tanstack/charts`), and `unovis` (`@unovis/*`, Apache-2.0) across all 7 web templates. Data tables remain `@zealakit/datagrid`. Pairing charting recipes with `shadcn-ui`, `shadcn-vue`, `antd`, `mui`, or `nuxt-ui` emits the non-blocking `chart-ui-kit-overlap` advisory warning. Encapsulate libraries inside `<srcDir>/components/{charts,diagrams,graphs}/`, keep shared hooks in `<srcDir>/hooks/` (or `composables/`) vs specific hooks in `components/{charts,diagrams,graphs}/**`, and keep shared pure helpers in `<srcDir>/lib/utils/` (barrel-imported) vs specific chart/diagram logic local.
 
 | Need / Requirement | Recommended Choice | Topology & Typical Recipes |
 | --- | --- | --- |
 | UI prototype / demo only (no real persistence/auth/BE) | Client SPA (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`) | `single`; `oxc`, mocked/local state |
-| Mobile / cross-platform app (`scope: "mobile"`) | Run 4-question Mobile Gate → `react-native` (Expo CNG default), Bare RN (`expo prebuild` w/ native guardrails), or `lynx` (host-embedded / dual-thread) | `single` or `--stack` (`oxc`, `zustand`, `tanstack-query`, `axios`, `hookform-zod`, `lodash`) |
+| Mobile / cross-platform app (`scope: "mobile"`) | Run 4-question Mobile Gate → `react-native` (Expo CNG default) or Bare RN (`expo prebuild` w/ native guardrails) | `single` or `--stack` (`oxc`, `zustand`, `tanstack-query`, `axios`, `kyjs`, `hookform-zod`, `lodash`, `nativewind`, `react-native-reusables`) |
 | Small-scale full-stack app (real server + DB, 1 deploy) | All-in-one monolith (`next`, `astro-react-hybrid`, `nuxt`) | `single`; `oxc`, `drizzle-orm` / `prisma` / `better-auth` |
 | Lightweight Node/TS FE + API (BFF, fast-start, high I/O) | Dedicated FE + lightweight API (`hono`) | `--stack` (`monorepo` for Node-only `apps/*` + `packages/contracts`, or `polyrepo`; `hono-auth` / `better-auth`) |
 | Complex / multi-module Node/TS BE (RBAC, workflows, scale) | Dedicated FE + structured modular BE (`nest` / NestJS) | `--stack` (`monorepo` / `polyrepo`) or standalone `nest` with clean module boundaries |
@@ -34,7 +35,7 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 | AI/ML pipelines, RAG, agents, or analytics (Python) | Python (`fastapi-api`, `python-worker`, `py-analytics`, `py-ai-*`, `py-ml-inference`) | `single` or `--mode polyrepo` (`sqlalchemy` + `alembic`) |
 | CPU-bound workloads, systems, or native desktop (Rust) | Rust (`rust-axum-api` [Axum default], `rust-actix-api` [Actix Web], `rust-cli-worker`, `rust-file-io`, `rust-wasm-core`, `rust-tauri-desktop`) | `single` or `--mode polyrepo` (`sqlx` / `sea-orm` for DB; `rust-auth` for Argon2+JWT; `tauri-shell` for existing web apps) |
 
-- **Backend HTTP Lifecycle Contract (`nest`, `hono`, `gin-api`, `stdlib-api`, `fastapi-api`, `rust-axum-api`, `rust-actix-api`):** All backend API templates ship populated HTTP lifecycle primitives (no empty `.gitkeep` stubs in HTTP middleware/filters/pipes): unified `{ success: true, data, meta? }` and `{ success: false, statusCode, code, message, details, timestamp, path }` envelopes, strict input validation, auth/role guards, request ID/logging, and production-safe error handling.
+- **Backend HTTP Lifecycle Contract (`nest`, `hono`, `gin-api`, `stdlib-api`, `fastapi-api`, `rust-axum-api`, `rust-actix-api`):** All backend API templates ship populated HTTP lifecycle primitives (no empty `.gitkeep` stubs in HTTP middleware/filters/pipes): default HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`) with server/framework fingerprint suppression (`X-Powered-By`, `Server`, Uvicorn `--no-server-header`), unified `{ success: true, data, meta? }` and `{ success: false, statusCode, code, message, details, timestamp, path }` envelopes, strict input validation, auth/role guards, request ID/logging, and production-safe error handling.
 
 ## MCP Server (`zealakit mcp`)
 
@@ -64,8 +65,8 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 
 | Command | Typical Flags | Purpose |
 | --- | --- | --- |
-| `zealakit info --json` | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category` | Full template/recipe metadata snapshot (`--category zealakit` for optional `@zealakit/*` packages) |
-| `zealakit create <name> --json` | `-t`, `-w`, `-y`, `--docker`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--in-place`, `--here`, `--turbo`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`) |
+| `zealakit info --json` | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category` | Full template/recipe metadata snapshot (`--category zealakit` for optional `@zealakit/*` packages; `--category visualization` for `xyflow`, `tanstack-charts`, `unovis`) |
+| `zealakit create <name> --json` | `-t`, `-w`, `--ui`, `--styling`, `-y`, `--docker`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--in-place`, `--here`, `--turbo`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`) |
 | `zealakit add <recipes...> --json` | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external` | Plan or apply recipes to an existing project |
 | `zealakit check [dir] --json` | `--strict`, `--fix`, `--force`, `--app`, `--trust-external` | Offline compliance audit with `StructureDiagnostic[]` |
 | `zealakit doctor --json` | `--cwd`, `--min-go-version`, `--trust-external` | Node/Go/Python toolchain + project checks |

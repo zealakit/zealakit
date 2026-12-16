@@ -112,6 +112,7 @@ Mỗi dự án ghi nhận `kitVersion`, `template`, `recipes` và `createdAt` tr
 
 ## License
 
-[MIT](https://github.com/zealakit/zealakit/blob/main/LICENSE)
+- **Core CLI, scaffolder, schemas & `skills/`:** [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE) (xem [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE)) — cho phép sử dụng thương mại/cộng đồng với điều khoản đóng góp Mục 5, cấp phép bằng sáng chế kèm chấm dứt khi kiện tụng, thông báo ghi công/chỉnh sửa và không cấp quyền nhãn hiệu (`zealakit skill install` / `add` sao chép hướng dẫn markdown Apache-2.0 vào `.agents/skills/`). Đóng góp yêu cầu ký [DCO 1.1](https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md).
+- **Starter templates (`templates/`) & recipes (`recipes/`):** [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE) ([`templates/LICENSE`](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE), [`recipes/LICENSE`](https://github.com/zealakit/zealakit/blob/main/recipes/LICENSE)) để dự án sinh ra không mang nghĩa vụ `NOTICE` của Apache-2.0.
 
 Mã nguồn: [github.com/zealakit/zealakit](https://github.com/zealakit/zealakit) · [Báo lỗi](https://github.com/zealakit/zealakit/issues)

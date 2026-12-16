@@ -1,0 +1,19 @@
+Zealakit
+Copyright 2026 Huy Edward Nguyen (@nqhed, Nguyen Quang Huy)
+
+This product includes software developed at Zealakit
+(https://github.com/zealakit/zealakit).
+
+Licensing Scope:
+- Core CLI, scaffolder, schemas, and bundled agent skills (`skills/`):
+  Licensed under the Apache License, Version 2.0 (see root `LICENSE`).
+  Note: `zealakit skill install` and `zealakit skill add` copy
+  Apache-2.0-licensed markdown guidance from `skills/` into `.agents/skills/`.
+- Starter templates (`templates/`) and recipe templates (`recipes/`):
+  Licensed under the MIT License (see `templates/LICENSE` and `recipes/LICENSE`).
+
+Trademarks:
+"Zealakit" and associated logos or branding are trademarks/project identifiers
+of Huy Edward Nguyen (@nqhed, Nguyen Quang Huy). The Apache License 2.0 does
+not grant permission to use these names, logos, or branding to imply official
+endorsement (see Apache-2.0 Section 6).

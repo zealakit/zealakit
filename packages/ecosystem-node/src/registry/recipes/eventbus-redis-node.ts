@@ -11,7 +11,7 @@ export default defineRecipe({
   exclusive: false,
   dependsOn: ["eventbus-node"],
   packages: {
-    ioredis: "^5.6.0",
+    ioredis: "^6.2.0",
   },
   fileTransforms: {
     nest: [

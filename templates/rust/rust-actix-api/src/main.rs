@@ -7,6 +7,7 @@ use service_core::application::HealthService;
 use service_core::config::AppConfig;
 use service_core::infrastructure::{MemoryHealthRepository, StaticTokenVerifier};
 use service_core::presentation::http::request_logging::RequestLogging;
+use service_core::presentation::http::security_headers::security_headers;
 use service_core::presentation::http::{configure_routes, AppState};
 
 #[actix_rt::main]
@@ -41,6 +42,7 @@ async fn main() -> std::io::Result<()> {
     HttpServer::new(move || {
         App::new()
             .app_data(state.clone())
+            .wrap(security_headers())
             .wrap(RequestLogging)
             .configure(configure_routes)
     })

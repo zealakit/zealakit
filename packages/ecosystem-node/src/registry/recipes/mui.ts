@@ -8,13 +8,13 @@ export default defineRecipe({
   uiFrameworks: ["react"],
   exclusive: true,
   packages: {
-    "@mui/material": "^9.5.0",
+    "@mui/material": "^9.6.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
   },
   overlayPackages: {
     next: {
-      "@mui/material-nextjs": "^9.5.0",
+      "@mui/material-nextjs": "^9.6.0",
       "@emotion/cache": "^11.14.0",
       "@emotion/server": "^11.11.0",
     },

@@ -81,6 +81,7 @@ function fixture(options: {
   sections?: string[];
   env?: string;
   scripts?: Record<string, string>;
+  license?: string;
 }): Fixture {
   const dir = path.join(workRoot, `case-${++counter}`);
   fs.mkdirSync(dir, { recursive: true });
@@ -94,7 +95,7 @@ function fixture(options: {
     linkStyle: options.linkStyle ?? "relative",
     absoluteBase: null,
     cover: null,
-    license: "MIT",
+    license: options.license ?? "MIT",
     sections: options.sections ?? [],
     docsDir: { enabled: false, pages: [] },
     internalSkills: ".agents/skills",
@@ -174,5 +175,14 @@ describe("repo-docs checker", () => {
     const result = run(value);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /heading structure differs/);
+  });
+
+  it("supports compound SPDX license expressions in profile.json", () => {
+    const result = run(
+      fixture({
+        license: "Apache-2.0 AND MIT",
+      }),
+    );
+    assert.equal(result.status, 0, result.stderr);
   });
 });

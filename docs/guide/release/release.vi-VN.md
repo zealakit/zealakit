@@ -43,7 +43,7 @@ tar -tzf /tmp/zealakit-release/zealakit-*.tgz | head
 Kiểm tra:
 
 - `dist/index.js` tồn tại và có quyền thực thi; `dist/api.js` và `dist/types/` có mặt.
-- `README.md`, `README_VI.md`, `README_CN.md`, `LICENSE`, `templates/`, `recipes/`, `schema/`, và `skills/` có mặt.
+- `README.md`, `LICENSE`, `NOTICE`, `templates/LICENSE`, `recipes/LICENSE`, `templates/`, `recipes/`, `schema/`, và `skills/` có mặt.
 - `apps/`, `packages/`, `tests/`, `scripts/`, `monitor/`, và `*.map` không có mặt.
 - Không có symlink `.cursor` hoặc `node_modules` được đóng gói.
 - `bin` trong `package.json` trỏ tới `./dist/index.js`.
@@ -69,8 +69,6 @@ pnpm npm:publish:check       # lint, docs/skills/exports, typecheck, build, unit
 pnpm npm:publish:dry         # full preflight + pnpm publish --dry-run
 pnpm npm:publish:cli         # asks for confirmation; publishes `zealakit` and prints the git tag command
 pnpm npm:publish:all         # preflights and publishes all configured targets in order
-pnpm release --dry-run       # full validation (including pack/integration/go/python) + npm publish dry run
-pnpm release                 # legacy single-command release wrapper
 ```
 
 Ghi đè dist-tag, registry, access, hoặc thư mục package thông qua các cờ CLI (`--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes`) hoặc biến môi trường (`NPM_PUBLISH_TAG`, `NPM_PUBLISH_REGISTRY`, `NPM_PUBLISH_ACCESS`, `NPM_PUBLISH_TARGET_DIR`, `NPM_PUBLISH_ALLOW_DIRTY`). Không bao giờ commit token; hãy xác thực qua `npm login`.

@@ -6,6 +6,8 @@ import { describe, it } from "node:test";
 
 import {
   getRecipe,
+  getStepOptions,
+  getTemplate,
   PACKAGE_ROOT,
   SCOPES,
   STEPS_BY_SCOPE,
@@ -15,21 +17,41 @@ import {
 import { docsLayoutForTemplate } from "../../packages/core/src/scaffold/docs-profile.js";
 
 describe("mobile scope and portable recipes foundation", () => {
-  it("registers mobile scope and react-native / lynx UI frameworks", () => {
+  it("registers mobile scope and react-native UI framework", () => {
     assert.ok(SCOPES.includes("mobile"));
     assert.ok(UI_FRAMEWORKS.includes("react-native"));
-    assert.ok(UI_FRAMEWORKS.includes("lynx"));
 
     const mobileSteps = STEPS_BY_SCOPE.mobile;
     assert.ok(mobileSteps.length > 0);
+    const rnTemplate = getTemplate("react-native");
+    assert.ok(rnTemplate);
     assert.equal(
-      mobileSteps.some(
-        (step) =>
-          step.kind === "select" &&
-          (step.category === "ui" || step.category === "css" || step.category === "orm"),
-      ),
+      mobileSteps.some((step) => step.kind === "select" && step.category === "orm"),
       false,
-      "mobile wizard must not prompt web UI kits, CSS frameworks, or ORMs",
+      "mobile wizard must not prompt ORMs",
+    );
+    const uiStep = mobileSteps.find((step) => step.kind === "select" && step.category === "ui");
+    const cssStep = mobileSteps.find((step) => step.kind === "select" && step.category === "css");
+    assert.ok(uiStep && uiStep.kind === "select");
+    assert.ok(cssStep && cssStep.kind === "select");
+    assert.equal(cssStep.when, "no-ui");
+    assert.deepEqual(
+      getStepOptions(uiStep, rnTemplate).map((r: { id: string }) => r.id),
+      ["react-native-reusables"],
+    );
+    assert.deepEqual(
+      getStepOptions(cssStep, rnTemplate).map((r: { id: string }) => r.id),
+      ["nativewind"],
+    );
+    const fetcherStep = mobileSteps.find(
+      (step) => step.kind === "select" && step.category === "fetcher",
+    );
+    assert.ok(fetcherStep && fetcherStep.kind === "select");
+    assert.deepEqual(
+      getStepOptions(fetcherStep, rnTemplate)
+        .map((r: { id: string }) => r.id)
+        .sort(),
+      ["axios", "kyjs"],
     );
     assert.equal(
       mobileSteps.some((step) => step.kind === "multiselect" && step.promptGroup === "dev-tools"),
@@ -57,7 +79,6 @@ describe("mobile scope and portable recipes foundation", () => {
   it("keeps browser/Wasm/DOM recipes excluded from mobile while enabling portable JS/TS recipes", () => {
     for (const excluded of [
       "client-shared-pieces",
-      "kyjs",
       "vitest",
       "shadcn-ui",
       "tailwindcss",
@@ -76,7 +97,7 @@ describe("mobile scope and portable recipes foundation", () => {
       );
     }
 
-    for (const portable of ["axios", "zustand", "hookform-zod"]) {
+    for (const portable of ["axios", "kyjs", "zustand", "hookform-zod"]) {
       const recipe = getRecipe(portable);
       assert.ok(recipe, `${portable} should exist`);
       assert.ok(
@@ -87,7 +108,10 @@ describe("mobile scope and portable recipes foundation", () => {
   });
 
   it("ships runtime-safe TokenStorage adapter in axios fetcher without unconditional localStorage", () => {
-    const fetcherPath = path.join(PACKAGE_ROOT, "recipes/node/axios/src/lib/fetcher/index.ts");
+    const fetcherPath = path.join(
+      PACKAGE_ROOT,
+      "recipes/node/axios/overlays/react-native/src/libs/fetcher/index.ts",
+    );
     const content = fs.readFileSync(fetcherPath, "utf8");
     assert.match(content, /typeof globalThis\.localStorage !== "undefined"/);
     assert.match(content, /export function configureTokenStorage/);

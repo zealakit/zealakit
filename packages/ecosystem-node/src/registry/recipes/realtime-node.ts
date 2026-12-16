@@ -11,14 +11,14 @@ export default defineRecipe({
   exclusive: false,
   overlayPackages: {
     nest: {
-      "@nestjs/websockets": "^12.3.3",
-      "@nestjs/platform-ws": "^12.3.3",
-      ws: "^8.18.0",
+      "@nestjs/websockets": "^12.7.0",
+      "@nestjs/platform-ws": "^12.7.0",
+      ws: "^8.23.2",
     },
   },
   overlayDevDependencies: {
     nest: {
-      "@types/ws": "^8.5.14",
+      "@types/ws": "^8.18.2",
     },
   },
   fileTransforms: {

@@ -306,15 +306,22 @@ export function analyzeLayout(
       }
     };
     const isServer = template.scope === "server";
-    const utilsDirRel = isServer ? "src/shared/utils" : `${srcDir}/lib/utils`;
+    const isMobile = template.scope === "mobile";
+    const utilsDirRel = isServer
+      ? "src/shared/utils"
+      : isMobile
+        ? `${srcDir}/utils`
+        : `${srcDir}/lib/utils`;
     const wrapperRel = `${utilsDirRel}/common.ts`;
     const barrelHint = isServer
       ? "shared/utils"
-      : template.id === "vite-svelte"
-        ? "$lib/utils"
-        : template.id === "nuxt"
-          ? "~/lib/utils"
-          : "@/lib/utils";
+      : isMobile
+        ? "@/utils"
+        : template.id === "vite-svelte"
+          ? "$lib/utils"
+          : template.id === "nuxt"
+            ? "~/lib/utils"
+            : "@/lib/utils";
     const checkLodash = recipes.includes("lodash");
     const checkUtilsBarrel = Boolean(
       lstatOrUndefined(path.join(root, utilsDirRel, "index.ts"))?.isFile(),
@@ -328,7 +335,33 @@ export function analyzeLayout(
         /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["']lodash(?:-es)?(?:\/[^"']*)?["']/;
       const directUtilsChildRe = isServer
         ? /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["'][^"']*\/shared\/utils\/(?!index(?:\.[mc]?[jt]s)?["'])[^"']+["']/
-        : /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["'][^"']*\/lib\/utils\/(?!index(?:\.[mc]?[jt]s)?["'])[^"']+["']/;
+        : isMobile
+          ? /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["']@\/utils\/(?!index(?:\.[mc]?[jt]s)?["'])[^"']+["']/
+          : /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["'][^"']*\/lib\/utils\/(?!index(?:\.[mc]?[jt]s)?["'])[^"']+["']/;
+      const relativeImportRe =
+        /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["'](\.\.?\/[^"']+)["']/g;
+      const utilsDirAbs = path.resolve(root, utilsDirRel);
+      const hasDirectUtilsChildImport = (fileAbs: string, source: string): boolean => {
+        if (directUtilsChildRe.test(source)) return true;
+        if (!isMobile) return false;
+        relativeImportRe.lastIndex = 0;
+        let match: RegExpExecArray | null;
+        while ((match = relativeImportRe.exec(source)) !== null) {
+          const spec = match[1];
+          if (!spec) continue;
+          const resolved = path.resolve(path.dirname(fileAbs), spec);
+          const relToUtils = path.relative(utilsDirAbs, resolved).split(path.sep).join("/");
+          if (
+            relToUtils &&
+            !relToUtils.startsWith("..") &&
+            !path.isAbsolute(relToUtils) &&
+            !/^index(?:\.[mc]?[jt]s)?$/.test(relToUtils)
+          ) {
+            return true;
+          }
+        }
+        return false;
+      };
       const visit = (dir: string): void => {
         let entries: fs.Dirent[];
         try {
@@ -370,7 +403,7 @@ export function analyzeLayout(
           if (
             checkUtilsBarrel &&
             !rel.startsWith(`${utilsDirRel}/`) &&
-            directUtilsChildRe.test(content)
+            hasDirectUtilsChildImport(full, content)
           ) {
             diagnostics.push({
               code: "LAYOUT_RULE_VIOLATION",
@@ -392,6 +425,108 @@ export function analyzeLayout(
       }
     }
 
+    if (template.scope === "client" || template.scope === "hybrid") {
+      const vizDirectRe =
+        /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["'](?:@xyflow\/[^"']+|@tanstack\/charts(?:\/[^"']+)?|@unovis\/[^"']+)["']/;
+      const vizScanRoots = ["app", "pages", "routes", "views", "features"].map((sub) =>
+        path.join(root, srcDir, sub),
+      );
+      const visitViz = (dir: string): void => {
+        let entries: fs.Dirent[];
+        try {
+          entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+          return;
+        }
+        for (const entry of entries) {
+          if (
+            entry.name === "node_modules" ||
+            entry.name === "dist" ||
+            entry.name === "build" ||
+            entry.name.startsWith(".")
+          ) {
+            continue;
+          }
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            visitViz(full);
+            continue;
+          }
+          if (!entry.isFile()) continue;
+          if (!/\.(?:[mc]?[jt]sx?|vue|svelte|astro)$/.test(entry.name)) continue;
+          const rel = path.relative(root, full).split(path.sep).join("/");
+          const content = readStrippedSource(full);
+          if (content !== undefined && vizDirectRe.test(content)) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "no-direct-visualization-import",
+              path: rel,
+              message: `Direct visualization library import in '${rel}' bypasses '${srcDir}/components/{charts,diagrams,graphs}/' encapsulation.`,
+              fixHint: `Encapsulate '@xyflow/*', '@tanstack/charts', and '@unovis/*' inside '${srcDir}/components/charts/*' or '${srcDir}/components/diagrams/*' (or 'graphs/*') and import the wrapper component instead.`,
+              autoFixable: false,
+            });
+          }
+        }
+      };
+      for (const scanRoot of vizScanRoots) {
+        if (lstatOrUndefined(scanRoot)?.isDirectory()) {
+          visitViz(scanRoot);
+        }
+      }
+    }
+
+    if (template.scope === "mobile") {
+      const rnPrimitivesRe =
+        /(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*\(\s*|\bimport\s+)["']@rn-primitives\/[^"']+["']/;
+      const uiDirPrefix = `${srcDir}/components/ui/`;
+      const visitMobile = (dir: string): void => {
+        let entries: fs.Dirent[];
+        try {
+          entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+          return;
+        }
+        for (const entry of entries) {
+          if (
+            entry.name === "node_modules" ||
+            entry.name === "dist" ||
+            entry.name === "build" ||
+            entry.name.startsWith(".")
+          ) {
+            continue;
+          }
+          const full = path.join(dir, entry.name);
+          const rel = path.relative(root, full).split(path.sep).join("/");
+          if (entry.isDirectory()) {
+            if (rel === `${srcDir}/components/ui` || rel.startsWith(uiDirPrefix)) continue;
+            visitMobile(full);
+            continue;
+          }
+          if (!entry.isFile()) continue;
+          if (!/\.(?:[mc]?[jt]sx?)$/.test(entry.name)) continue;
+          const content = readStrippedSource(full);
+          if (content !== undefined && rnPrimitivesRe.test(content)) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "no-direct-rn-primitives-import",
+              path: rel,
+              message: `Direct '@rn-primitives/*' import in '${rel}' bypasses '${srcDir}/components/ui/' encapsulation.`,
+              fixHint: `Wrap '@rn-primitives/*' primitives inside '${srcDir}/components/ui/' and import UI wrappers from '@/components/ui' instead.`,
+              autoFixable: false,
+            });
+          }
+        }
+      };
+      const mobileSrcRoot = path.join(root, srcDir);
+      if (lstatOrUndefined(mobileSrcRoot)?.isDirectory()) {
+        visitMobile(mobileSrcRoot);
+      }
+    }
+
     const isWebDomTemplate =
       template.scope === "client" ||
       template.scope === "hybrid" ||
@@ -401,8 +536,7 @@ export function analyzeLayout(
         template.id === "nuxt"
           ? [`${srcDir}/pages`, `${srcDir}/features`]
           : [`${srcDir}/app/features`, `${srcDir}/features`];
-      const layoutHint =
-        template.scope === "mobile" ? `${srcDir}/components/` : `${srcDir}/layouts/`;
+      const layoutHint = `${srcDir}/layouts/`;
       const routerHint =
         template.scope === "mobile"
           ? `${srcDir}/app/navigation/`
@@ -419,11 +553,17 @@ export function analyzeLayout(
       const placeholderNames = new Set(["feature-a", "feature-b"]);
       const templateReservedNames = new Set(["feature-a", "feature-b", "auth", "overview"]);
       const utilsBarrelImport =
-        template.id === "vite-svelte"
-          ? "$lib/utils"
-          : template.id === "nuxt"
-            ? "~/lib/utils"
-            : "@/lib/utils";
+        template.scope === "mobile"
+          ? "@/utils"
+          : template.id === "vite-svelte"
+            ? "$lib/utils"
+            : template.id === "nuxt"
+              ? "~/lib/utils"
+              : "@/lib/utils";
+      const cnTargetRel =
+        template.scope === "mobile" ? `${srcDir}/utils/cn.ts` : `${srcDir}/lib/utils/cn.ts`;
+      const cnIndexRel =
+        template.scope === "mobile" ? `${srcDir}/utils/index.ts` : `${srcDir}/lib/utils/index.ts`;
 
       if (lstatOrUndefined(path.join(root, srcDir, "components/ui/cn.ts"))?.isFile()) {
         diagnostics.push({
@@ -432,8 +572,8 @@ export function analyzeLayout(
           severity: "error",
           rule: "no-cn-in-components-ui",
           path: `${srcDir}/components/ui/cn.ts`,
-          message: `'cn' utility belongs in '${srcDir}/lib/utils/cn.ts' (re-exported via '${utilsBarrelImport}'), not '${srcDir}/components/ui/cn.ts'.`,
-          fixHint: `Move '${srcDir}/components/ui/cn.ts' to '${srcDir}/lib/utils/cn.ts', export './cn' from '${srcDir}/lib/utils/index.ts', and import { cn } from '${utilsBarrelImport}'.`,
+          message: `'cn' utility belongs in '${cnTargetRel}' (re-exported via '${utilsBarrelImport}'), not '${srcDir}/components/ui/cn.ts'.`,
+          fixHint: `Move '${srcDir}/components/ui/cn.ts' to '${cnTargetRel}', export './cn' from '${cnIndexRel}', and import { cn } from '${utilsBarrelImport}'.`,
           autoFixable: false,
         });
       }
@@ -467,24 +607,56 @@ export function analyzeLayout(
         template.id === "rust-tauri-desktop" ||
         template.scope === "mobile"
       ) {
+        const libsPrefix = template.scope === "mobile" ? `${srcDir}/libs` : `${srcDir}/lib`;
         const forbiddenSrcDirs: ReadonlyArray<{ name: string; hint: string }> = [
           {
             name: "api",
-            hint: `Move API clients and models into '${srcDir}/lib/apis/' and remove '${srcDir}/api/'.`,
+            hint: `Move API clients and models into '${libsPrefix}/apis/' and remove '${srcDir}/api/'.`,
           },
           {
             name: "types",
-            hint: `Move types into '${srcDir}/app/features/<feature>/types/', '${srcDir}/lib/apis/models/', or '${srcDir}/general.d.ts', and remove '${srcDir}/types/'.`,
+            hint: `Move types into '${srcDir}/app/features/<feature>/types/', '${libsPrefix}/apis/models/', or '${srcDir}/general.d.ts', and remove '${srcDir}/types/'.`,
           },
           {
             name: "pages",
             hint: `Move screens into '${srcDir}/app/features/<feature>/' and compose routes in '${routerHint}', then remove '${srcDir}/pages/'.`,
           },
-          {
-            name: "utils",
-            hint: `Move pure helpers into '${srcDir}/lib/utils/' and remove '${srcDir}/utils/'.`,
-          },
+          ...(template.scope === "mobile"
+            ? []
+            : [
+                {
+                  name: "utils",
+                  hint: `Move pure helpers into '${srcDir}/lib/utils/' and remove '${srcDir}/utils/'.`,
+                },
+              ]),
         ];
+        if (template.scope === "mobile") {
+          const hasLibDir = lstatOrUndefined(path.join(root, srcDir, "lib"))?.isDirectory();
+          const hasLibsDir = lstatOrUndefined(path.join(root, srcDir, "libs"))?.isDirectory();
+          if (hasLibDir && hasLibsDir) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "no-duplicate-lib-libs",
+              path: `${srcDir}/lib`,
+              message: `Duplicate '${srcDir}/lib/' and '${srcDir}/libs/' directories found on mobile; unify under '${srcDir}/libs/' (and '${srcDir}/utils/' for pure helpers).`,
+              fixHint: `Move modules from '${srcDir}/lib/' into '${srcDir}/libs/' (or '${srcDir}/utils/' for helpers), update imports to '@/libs/*' and '@/utils', and remove '${srcDir}/lib/'.`,
+              autoFixable: false,
+            });
+          } else if (hasLibDir) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "forbidden-src-root-folder",
+              path: `${srcDir}/lib`,
+              message: `Forbidden top-level folder '${srcDir}/lib/' violates mobile project-structure.`,
+              fixHint: `Use '${srcDir}/libs/' for library wrappers/APIs/constants and '${srcDir}/utils/' for pure helpers, then remove '${srcDir}/lib/'.`,
+              autoFixable: false,
+            });
+          }
+        }
         for (const forbidden of forbiddenSrcDirs) {
           if (lstatOrUndefined(path.join(root, srcDir, forbidden.name))?.isDirectory()) {
             diagnostics.push({
@@ -568,7 +740,9 @@ export function analyzeLayout(
           walkFrontendSrc(srcRootAbs);
         }
 
-        const modelsDirAbs = path.join(root, srcDir, "lib/apis/models");
+        const modelsDirRel =
+          template.scope === "mobile" ? `${srcDir}/libs/apis/models` : `${srcDir}/lib/apis/models`;
+        const modelsDirAbs = path.join(root, modelsDirRel);
         if (lstatOrUndefined(modelsDirAbs)?.isDirectory()) {
           let modelEntries: fs.Dirent[];
           try {
@@ -580,7 +754,7 @@ export function analyzeLayout(
             if (!entry.isFile() || entry.name.startsWith(".")) continue;
             if (entry.name === "index.ts" || entry.name.endsWith(".d.ts")) continue;
             if (entry.name.endsWith(".ts") && !entry.name.endsWith(".model.ts")) {
-              const rel = `${srcDir}/lib/apis/models/${entry.name}`;
+              const rel = `${modelsDirRel}/${entry.name}`;
               diagnostics.push({
                 code: "LAYOUT_RULE_VIOLATION",
                 category: "layout",
@@ -588,7 +762,7 @@ export function analyzeLayout(
                 rule: "api-model-naming",
                 path: rel,
                 message: `API model '${rel}' must use '<name>.model.ts' naming.`,
-                fixHint: `Rename '${entry.name}' to '${entry.name.replace(/\.ts$/, ".model.ts")}' and export it via '${srcDir}/lib/apis/models/index.ts'.`,
+                fixHint: `Rename '${entry.name}' to '${entry.name.replace(/\.ts$/, ".model.ts")}' and export it via '${modelsDirRel}/index.ts'.`,
                 autoFixable: false,
               });
             }
@@ -792,7 +966,8 @@ export function analyzeLayout(
           }
         }
 
-        const localesConstAbs = path.join(root, srcDir, "lib/constants/locales");
+        const localesConstRel = `${libsPrefix}/constants/locales`;
+        const localesConstAbs = path.join(root, localesConstRel);
         if (lstatOrUndefined(localesConstAbs)?.isDirectory()) {
           const i18nUsageRe = /\buseTranslation\b|\$t\s*\(|CONSTANTS\.LOCALES|\bi18n\b|\/locales\b/;
           const hardcodedViRe = /[\u0102-\u01B0\u1EA0-\u1EF9]/;
@@ -853,22 +1028,25 @@ export function analyzeLayout(
                 `${srcDir}/app/router`,
                 `${srcDir}/stores`,
               ] as const)
-            : ([`${srcDir}/app/features`, `${srcDir}/app/navigation`, `${srcDir}/stores`] as const);
+            : ([
+                `${srcDir}/layouts`,
+                `${srcDir}/app/features`,
+                `${srcDir}/app/navigation`,
+                `${srcDir}/stores`,
+              ] as const);
           for (const uiRoot of i18nUiRoots) {
             const abs = path.join(root, uiRoot);
             if (lstatOrUndefined(abs)?.isDirectory()) scanI18nUsage(abs);
           }
           if (hasUiFiles && !usesI18n) {
-            const uiScopeLabel = isWebDomTemplate
-              ? `'${srcDir}/layouts/' and '${srcDir}/app/features/'`
-              : `'${srcDir}/app/features/'`;
+            const uiScopeLabel = `'${srcDir}/layouts/' and '${srcDir}/app/features/'`;
             diagnostics.push({
               code: "LAYOUT_RULE_VIOLATION",
               category: "layout",
               severity: "error",
               rule: "i18n-locale-unused",
-              path: `${srcDir}/lib/constants/locales`,
-              message: `Localization setup in '${srcDir}/lib/constants/locales/' is unused across ${uiScopeLabel}.`,
+              path: localesConstRel,
+              message: `Localization setup in '${localesConstRel}/' is unused across ${uiScopeLabel}.`,
               fixHint: `Render UI copy through useTranslation() / $t() and CONSTANTS.LOCALES in ${uiScopeLabel} instead of hardcoding JSX text.`,
               autoFixable: false,
             });
@@ -1028,8 +1206,8 @@ export function analyzeLayout(
               severity: "error",
               rule: "no-feature-local-api-file",
               path: rel,
-              message: `Feature-local API file '${rel}' is forbidden; API functions belong in '${srcDir}/lib/apis/'.`,
-              fixHint: `Move API functions into '${srcDir}/lib/apis/<resource>.ts' (exported via '${srcDir}/lib/apis/index.ts'), endpoint constants into '${srcDir}/lib/constants/apis/', and models into '${srcDir}/lib/apis/models/<resource>.model.ts', then remove '${rel}'.`,
+              message: `Feature-local API file '${rel}' is forbidden; API functions belong in '${libsPrefix}/apis/'.`,
+              fixHint: `Move API functions into '${libsPrefix}/apis/<resource>.ts' (exported via '${libsPrefix}/apis/index.ts'), endpoint constants into '${libsPrefix}/constants/apis/', and models into '${libsPrefix}/apis/models/<resource>.model.ts', then remove '${rel}'.`,
               autoFixable: false,
             });
           }
@@ -1051,6 +1229,7 @@ export function analyzeLayout(
       );
 
       let hasTailwindPkg = recipes.includes("tailwindcss");
+      let hasNativewindPkg = recipes.includes("nativewind");
       let hasTailwindVitePkg = recipes.includes("tailwindcss") && Boolean(viteConfigRel);
       let hasTailwindPostcssPkg = recipes.includes("tailwindcss") && Boolean(nextConfigRel);
       const pkgJsonPath = path.join(root, "package.json");
@@ -1065,6 +1244,7 @@ export function analyzeLayout(
             typeof parsed.dependencies?.[name] === "string" ||
             typeof parsed.devDependencies?.[name] === "string";
           if (hasDep("tailwindcss")) hasTailwindPkg = true;
+          if (hasDep("nativewind")) hasNativewindPkg = true;
           if (hasDep("@tailwindcss/vite")) {
             hasTailwindPkg = true;
             hasTailwindVitePkg = true;
@@ -1240,7 +1420,7 @@ export function analyzeLayout(
         }
       }
 
-      if (hasTailwindPkg) {
+      if (hasTailwindPkg && template.scope !== "mobile") {
         const cssFiles = [
           "src/app/globals.css",
           "app/globals.css",
@@ -1268,6 +1448,57 @@ export function analyzeLayout(
             fixHint: `Add '@import "tailwindcss";' at the top of '${cssFiles[0] ?? "src/styles/globals.css"}'.`,
             autoFixable: false,
           });
+        }
+      }
+
+      if (template.scope === "mobile" && hasNativewindPkg) {
+        const nativewindChecks: Array<{ file: string; pattern: RegExp; hint: string }> = [
+          {
+            file: "babel.config.js",
+            pattern: /nativewind\/babel/,
+            hint: 'Add "nativewind/babel" and jsxImportSource: "nativewind" in babel.config.js.',
+          },
+          {
+            file: "metro.config.js",
+            pattern: /withNativeWind/,
+            hint: 'Wrap Expo metro config with withNativeWind(config, { input: "./global.css" }).',
+          },
+          {
+            file: "tailwind.config.js",
+            pattern: /nativewind\/preset/,
+            hint: 'Include require("nativewind/preset") in tailwind.config.js presets.',
+          },
+          {
+            file: "global.css",
+            pattern: /@tailwind\s+base\s*;/,
+            hint: "Add @tailwind base; @tailwind components; @tailwind utilities; to global.css.",
+          },
+          {
+            file: "src/app/index.tsx",
+            pattern: /global\.css/,
+            hint: 'Import "../../global.css" at the top of src/app/index.tsx.',
+          },
+        ];
+        for (const check of nativewindChecks) {
+          const full = path.join(root, check.file);
+          let ok = false;
+          try {
+            ok = check.pattern.test(fs.readFileSync(full, "utf-8"));
+          } catch {
+            ok = false;
+          }
+          if (!ok) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "error",
+              rule: "nativewind-wiring",
+              path: check.file,
+              message: `NativeWind is installed, but '${check.file}' is missing required NativeWind configuration.`,
+              fixHint: check.hint,
+              autoFixable: false,
+            });
+          }
         }
       }
 
@@ -1323,7 +1554,7 @@ export function analyzeLayout(
               }
               if (!entry.isFile()) continue;
               const rel = path.relative(root, full).split(path.sep).join("/");
-              if (isWebDomTemplate && layoutShellFileRe.test(entry.name)) {
+              if (layoutShellFileRe.test(entry.name)) {
                 diagnostics.push({
                   code: "LAYOUT_RULE_VIOLATION",
                   category: "layout",

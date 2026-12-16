@@ -11,16 +11,16 @@
     "check:svelte": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "i18next": "^26.7.1",
-    "i18next-browser-languagedetector": "^8.3.0"
+    "i18next": "^27.2.13",
+    "i18next-browser-languagedetector": "^8.3.1"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.11",
     "@sveltejs/kit": "^2.70.4",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
-    "typescript": "~5.9.3",
-    "vite": "^8.3.5"
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4"
   }
 }

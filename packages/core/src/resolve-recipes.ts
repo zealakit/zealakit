@@ -10,6 +10,7 @@ export const ECOSYSTEM_RECIPE_ALIASES: Readonly<
   Record<string, Partial<Record<EcosystemId, string>>>
 > = {
   docker: { node: "docker", go: "docker-go", python: "docker-python", rust: "docker-rust" },
+  ky: { node: "kyjs" },
   eventbus: {
     node: "eventbus-node",
     go: "eventbus-go",

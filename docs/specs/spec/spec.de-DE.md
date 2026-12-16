@@ -601,7 +601,7 @@ Diese gemeinsamen Primitive aus [packages/core/src/ecosystem.ts](../../../packag
 | Tarball-Bloat & Files | `package.json:10-33`, `.npmignore` | `"skills"` und `"!dist/**/*.map"` zu `files` hinzufügen (spart ~1,72 MB); `.npmignore`-Ausschlüsse mit `package.json` synchronisieren. |
 | Dotfiles `.gitignore` | `.gitignore:18` | `/templates/*/_gitignore` → `/templates/**/_gitignore` ändern, damit ein unterbrochenes `pnpm pack` niemals schmutzige Dateien in 2-stufigen Template-Verzeichnissen hinterlässt. |
 | Pack-Smoke-Guard | `scripts/test-e2e-pack.ts:149`, `check-exports.ts:23` | Veraltete `^src\/`-Prüfung durch `^(apps\|packages\|scripts\|tests\|monitor)\/` ersetzen; einfache Anführungszeichen & `export ... from`-Imports in `check-exports.ts` unterstützen. |
-| Dist-Tag-Konsistenz | `scripts/publish.ts:92-95`, `.github/workflows/publish.yml:62` | Exakte Vorabversions-Regex `/-(alpha\|beta\|rc\|next)\./i` mit Fallback auf `"next"` gemeinsam nutzen. |
+| Dist-Tag-Konsistenz | `scripts/npm-publish.ts:137-139`, `.github/workflows/publish.yml:62` | Exakte Vorabversions-Regex `/-(alpha\|beta\|rc\|next)\./i` mit Fallback auf `"next"` gemeinsam nutzen. |
 | Dockerfile-Pins | `recipes/python/docker-python/overlays/*/Dockerfile:3` | `ghcr.io/astral-sh/uv:<version>` statt `:latest` pinnen; Node-Dockerfiles angleichen, wo Nuxt `22.22+` erfordert. |
 
 ### 6.2 JSON Schemas (`schema/*.schema.json`)

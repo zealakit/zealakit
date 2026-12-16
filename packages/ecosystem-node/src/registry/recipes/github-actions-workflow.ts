@@ -7,8 +7,8 @@ export type NodeWorkflowContext = {
   recipeIds: readonly string[];
 };
 
-/** Templates that ship their own `test` script (Nest, Hono, React Native, and Lynx). */
-const TEMPLATES_WITH_TEST = new Set(["nest", "hono", "react-native", "lynx"]);
+/** Templates that ship their own `test` script (Nest, Hono, and React Native). */
+const TEMPLATES_WITH_TEST = new Set(["nest", "hono", "react-native"]);
 
 function script(pm: PackageManager, name: string): string {
   return adaptRunCommand(`npm run ${name}`, pm);

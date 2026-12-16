@@ -38,10 +38,97 @@ const PNPM_ALLOW_BUILDS = [
   "sharp: true",
 ];
 
+function parseYamlPatternToken(raw: string): string | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith("#")) return undefined;
+  if (trimmed.startsWith('"') || trimmed.startsWith("'")) {
+    const quote = trimmed.startsWith('"') ? '"' : "'";
+    const endIdx = trimmed.indexOf(quote, 1);
+    return endIdx > 1 ? trimmed.slice(1, endIdx) : undefined;
+  }
+  const commentIdx = trimmed.indexOf(" #");
+  return (commentIdx >= 0 ? trimmed.slice(0, commentIdx) : trimmed).trim() || undefined;
+}
+
+function globMatchesRelativePath(rawPattern: string, rel: string): boolean {
+  const normalized = rawPattern.replace(/^\.\//, "").replace(/\/+$/, "");
+  if (!normalized || normalized === ".") return rel === "";
+  let regexSource = "^";
+  for (let i = 0; i < normalized.length; i += 1) {
+    const ch = normalized[i]!;
+    if (ch === "*") {
+      if (normalized[i + 1] === "*") {
+        i += 1;
+        if (normalized[i + 1] === "/") {
+          i += 1;
+          regexSource += "(?:.*/)?";
+        } else {
+          regexSource += ".*";
+        }
+      } else {
+        regexSource += "[^/]*";
+      }
+    } else if (/[.+?^${}()|[\]\\]/.test(ch)) {
+      regexSource += `\\${ch}`;
+    } else {
+      regexSource += ch;
+    }
+  }
+  regexSource += "$";
+  return new RegExp(regexSource).test(rel);
+}
+
+function workspaceIncludesDir(workspaceFile: string, targetDir: string): boolean {
+  const workspaceRoot = path.dirname(workspaceFile);
+  const rel = path.relative(workspaceRoot, path.resolve(targetDir)).split(path.sep).join("/");
+  if (!rel || rel.startsWith("..")) return false;
+  try {
+    const raw = fs.readFileSync(workspaceFile, "utf-8");
+    const lines = raw.split(/\r?\n/);
+    const patterns: string[] = [];
+    let inPackages = false;
+    for (const line of lines) {
+      if (!inPackages) {
+        const inlineMatch = /^packages\s*:\s*\[([^\]]*)\]/.exec(line);
+        if (inlineMatch?.[1] !== undefined) {
+          for (const item of inlineMatch[1].split(",")) {
+            const token = parseYamlPatternToken(item);
+            if (token) patterns.push(token);
+          }
+          break;
+        }
+        if (/^packages\s*:/.test(line)) {
+          inPackages = true;
+        }
+        continue;
+      }
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      if (/^\S/.test(line)) break;
+      const itemMatch = /^\s*-\s*(.+)$/.exec(line);
+      const token = itemMatch?.[1] ? parseYamlPatternToken(itemMatch[1]) : undefined;
+      if (token) patterns.push(token);
+    }
+
+    let matched = false;
+    for (const pattern of patterns) {
+      if (pattern.startsWith("!")) {
+        if (globMatchesRelativePath(pattern.slice(1), rel)) matched = false;
+      } else if (globMatchesRelativePath(pattern, rel)) {
+        matched = true;
+      }
+    }
+    return matched;
+  } catch {
+    return false;
+  }
+}
+
 function hasAncestorPnpmWorkspace(dir: string): boolean {
   let current = path.dirname(path.resolve(dir));
   while (true) {
-    if (fs.existsSync(path.join(current, "pnpm-workspace.yaml"))) {
+    const workspaceFile = path.join(current, "pnpm-workspace.yaml");
+    if (fs.existsSync(workspaceFile) && workspaceIncludesDir(workspaceFile, dir)) {
       return true;
     }
     const parent = path.dirname(current);

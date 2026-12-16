@@ -43,7 +43,7 @@ tar -tzf /tmp/zealakit-release/zealakit-*.tgz | head
 检查：
 
 - `dist/index.js` 存在且可执行；`dist/api.js` 和 `dist/types/` 存在。
-- `README.md`、`README_VI.md`、`README_CN.md`、`LICENSE`、`templates/`、`recipes/`、`schema/` 和 `skills/` 存在。
+- `README.md`、`LICENSE`、`NOTICE`、`templates/LICENSE`、`recipes/LICENSE`、`templates/`、`recipes/`、`schema/` 和 `skills/` 存在。
 - `apps/`、`packages/`、`tests/`、`scripts/`、`monitor/` 和 `*.map` 不存在。
 - 没有打包 `.cursor` 符号链接或 `node_modules`。
 - `package.json` 的 `bin` 指向 `./dist/index.js`。
@@ -69,8 +69,6 @@ pnpm npm:publish:check       # lint, docs/skills/exports, typecheck, build, unit
 pnpm npm:publish:dry         # full preflight + pnpm publish --dry-run
 pnpm npm:publish:cli         # asks for confirmation; publishes `zealakit` and prints the git tag command
 pnpm npm:publish:all         # preflights and publishes all configured targets in order
-pnpm release --dry-run       # full validation (including pack/integration/go/python) + npm publish dry run
-pnpm release                 # legacy single-command release wrapper
 ```
 
 可通过 CLI 标志（`--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`）或环境变量（`NPM_PUBLISH_TAG`、`NPM_PUBLISH_REGISTRY`、`NPM_PUBLISH_ACCESS`、`NPM_PUBLISH_TARGET_DIR`、`NPM_PUBLISH_ALLOW_DIRTY`）覆盖 dist-tag、registry、access 或包目录。切勿提交令牌；请通过 `npm login` 进行身份验证。

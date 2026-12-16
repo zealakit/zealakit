@@ -20,11 +20,11 @@ export default defineRecipe({
   supportedScopes: ["server", "hybrid"],
   exclusive: true,
   packages: {
-    typeorm: "^1.1.2",
+    typeorm: "^1.1.4",
   },
   overlayPackages: {
     nest: {
-      "@nestjs/typeorm": "^12.0.2",
+      "@nestjs/typeorm": "^12.0.3",
     },
   },
   devDependencies: {},

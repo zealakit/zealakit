@@ -31,6 +31,8 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | --- | --- |
 | `-t, --template <id>` | 自行选择基础模板（默认：`vite-react`） |
 | `-w, --with <recipes>` | 逗号分隔的 recipe ID（例如 `oxc,zustand`） |
+| `--ui <recipe>` | UI 库 recipe ID（或 `none`；例如 `react-native-reusables` 会自动包含 `nativewind`） |
+| `--styling <recipe>` | 样式系统 recipe ID（或 `none`；例如 `nativewind`） |
 | `-y, --yes` | 非交互模式；拒绝非空目标目录（需要提供项目名称） |
 | `--force` | 不经询问直接覆盖非空目标目录 |
 | `--pm <manager>` | 用于安装和后续步骤的 `npm`、`pnpm`、`yarn` 或 `bun`（默认：自动检测；monorepo 默认为 `pnpm`） |

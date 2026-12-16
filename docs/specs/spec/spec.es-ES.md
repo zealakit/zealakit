@@ -601,7 +601,7 @@ Exportar estas primitivas compartidas desde [packages/core/src/ecosystem.ts](../
 | Hinchazón de tarball | `package.json:10-33`, `.npmignore` | Añadir `"skills"` y `"!dist/**/*.map"` a `files` (ahorra ~1.72 MB); sincronizar las exclusiones de `.npmignore` con `package.json`. |
 | Dotfiles `.gitignore` | `.gitignore:18` | Cambiar `/templates/*/_gitignore` → `/templates/**/_gitignore` para que un `pnpm pack` interrumpido nunca deje archivos sucios en directorios de plantillas de 2 niveles. |
 | Guardia smoke de paquete | `scripts/test-e2e-pack.ts:149`, `check-exports.ts:23` | Reemplazar la comprobación obsoleta `^src\/` por `^(apps\|packages\|scripts\|tests\|monitor)\/`; soportar comillas simples e importaciones `export ... from` en `check-exports.ts`. |
-| Consistencia de dist-tag | `scripts/publish.ts:92-95`, `.github/workflows/publish.yml:62` | Compartir la expresión regular exacta de pre-lanzamiento `/-(alpha\|beta\|rc\|next)\./i` con respaldo en `"next"`. |
+| Consistencia de dist-tag | `scripts/npm-publish.ts:137-139`, `.github/workflows/publish.yml:62` | Compartir la expresión regular exacta de pre-lanzamiento `/-(alpha\|beta\|rc\|next)\./i` con respaldo en `"next"`. |
 | Fijación de Dockerfile | `recipes/python/docker-python/overlays/*/Dockerfile:3` | Fijar `ghcr.io/astral-sh/uv:<version>` en lugar de `:latest`; alinear los Dockerfile de Node donde Nuxt requiere `22.22+`. |
 
 ### 6.2 JSON Schemas (`schema/*.schema.json`)

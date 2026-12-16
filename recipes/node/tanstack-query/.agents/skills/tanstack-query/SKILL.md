@@ -9,7 +9,7 @@ The query client is mounted for you (React: `QueryProvider`; Vue: `VueQueryPlugi
 
 ## Conventions
 
-- Keep query hooks in `src/lib/query/` (Nuxt: `app/composables/`), one hook per resource, e.g. `useExamplesQuery`. See the example hook there.
+- Keep query hooks in `src/lib/query/` (Nuxt: `app/composables/`, React Native: `src/queries/` or `src/libs/query/`), one hook per resource, e.g. `useExamplesQuery`. See the example hook there.
 - Query keys are arrays, most general first: `["examples"]`, `["examples", id]`. Invalidate with the shared prefix: `queryClient.invalidateQueries({ queryKey: ["examples"] })`.
 - Fetch functions throw on non-2xx so errors reach `error` / `isError`. Wrap your HTTP client (fetch, Ky, Axios) inside `queryFn`; this recipe does not replace it.
 - Use `useMutation` for writes, then invalidate the affected keys in `onSuccess`.

@@ -112,6 +112,7 @@ pnpm install && pnpm dev
 
 ## License
 
-[MIT](https://github.com/zealakit/zealakit/blob/main/LICENSE)
+- **核心 CLI、脚手架、schema 与 `skills/`：** [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE)（见 [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE)）— 支持商业与社区自由使用，适用第 5 条贡献条款、明示专利授权及诉讼终止条款、署名/修改说明要求以及商标不授权条款（`zealakit skill install` / `add` 会将 Apache-2.0 的 markdown 指南复制到 `.agents/skills/`）。提交贡献需签署 [DCO 1.1](https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md)。
+- **入门模板（`templates/`）与配方（`recipes/`）：** [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE)（[`templates/LICENSE`](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE)、[`recipes/LICENSE`](https://github.com/zealakit/zealakit/blob/main/recipes/LICENSE)），确保生成的项目无需承担 Apache-2.0 `NOTICE` 义务。
 
 源码：[github.com/zealakit/zealakit](https://github.com/zealakit/zealakit) · [问题反馈](https://github.com/zealakit/zealakit/issues)

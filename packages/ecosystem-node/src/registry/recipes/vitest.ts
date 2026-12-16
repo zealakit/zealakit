@@ -12,11 +12,11 @@ const includeVitestConfig: RecipeFileTransform = {
 };
 
 const REACT = {
-  vitest: "^5.1.1",
-  jsdom: "^31.0.1",
+  vitest: "^5.1.2",
+  jsdom: "^31.3.0",
   "@testing-library/react": "^16.3.3",
-  "@testing-library/jest-dom": "^7.0.1",
-  "@testing-library/user-event": "^14.6.12",
+  "@testing-library/jest-dom": "^8.0.0",
+  "@testing-library/user-event": "^14.6.15",
 };
 
 export default defineRecipe({
@@ -28,22 +28,22 @@ export default defineRecipe({
   exclusive: false,
   overlayDevDependencies: {
     "vite-react": REACT,
-    "astro-react-client": { ...REACT, "@vitejs/plugin-react": "^6.2.1" },
-    "astro-react-hybrid": { ...REACT, "@vitejs/plugin-react": "^6.2.1" },
-    next: { ...REACT, "@vitejs/plugin-react": "^6.2.1" },
-    "vite-vue": { vitest: "^5.1.1", jsdom: "^31.0.1", "@vue/test-utils": "^2.6.0" },
+    "astro-react-client": { ...REACT, "@vitejs/plugin-react": "^6.3.1" },
+    "astro-react-hybrid": { ...REACT, "@vitejs/plugin-react": "^6.3.1" },
+    next: { ...REACT, "@vitejs/plugin-react": "^6.3.1" },
+    "vite-vue": { vitest: "^5.1.2", jsdom: "^31.3.0", "@vue/test-utils": "^2.6.0" },
     nuxt: {
-      vitest: "^5.1.1",
-      "@nuxt/test-utils": "^4.4.0",
+      vitest: "^5.1.2",
+      "@nuxt/test-utils": "^4.5.0",
       "@vue/test-utils": "^2.6.0",
       "happy-dom": "^21.0.4",
     },
     "vite-svelte": {
-      vitest: "^5.1.1",
-      jsdom: "^31.0.1",
+      vitest: "^5.1.2",
+      jsdom: "^31.3.0",
       "@testing-library/svelte": "^5.4.2",
-      "@testing-library/jest-dom": "^7.0.1",
-      "@testing-library/user-event": "^14.6.12",
+      "@testing-library/jest-dom": "^8.0.0",
+      "@testing-library/user-event": "^14.6.15",
     },
   },
   scripts: {

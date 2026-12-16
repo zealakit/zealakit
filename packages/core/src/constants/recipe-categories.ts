@@ -14,6 +14,7 @@ export const RECIPE_CATEGORIES = [
   "documentation",
   "auth",
   "ci",
+  "visualization",
   "zealakit",
 ] as const;
 

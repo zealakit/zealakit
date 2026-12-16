@@ -31,6 +31,8 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | --- | --- |
 | `-t, --template <id>` | Выбрать базовый шаблон самостоятельно (по умолчанию: `vite-react`) |
 | `-w, --with <recipes>` | Идентификаторы recipe через запятую (например, `oxc,zustand`) |
+| `--ui <recipe>` | ID recipe UI-библиотеки (или `none`; например `react-native-reusables` автоматически включает `nativewind`) |
+| `--styling <recipe>` | ID recipe системы стилей (или `none`; например `nativewind`) |
 | `-y, --yes` | Неинтерактивный режим; отклоняет непустую целевую папку (требуется имя проекта) |
 | `--force` | Перезаписать непустую целевую директорию без запроса |
 | `--pm <manager>` | `npm`, `pnpm`, `yarn` или `bun` для установки и дальнейших шагов (по умолчанию: определяется автоматически; для monorepo по умолчанию `pnpm`) |
@@ -43,7 +45,7 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | `--turbo` | Включить Turborepo (`turbo.json`) для monorepo-проектов |
 | `--in-place` / `--here` | Создать проект в текущей директории вместо создания `<project-name>/` |
 | `--trust-external` | Доверять внешним path/`github:` recipe и загружать их неинтерактивно |
-| `--json` | Только для неинтерактивного режима (требуется `-y`, `-w`, `--dry-run` или `--stack`): один JSON-результат или конверт `{ ok: false, error }` в stdout, пустой stderr |
+| `--json` | Только для неинтерактивного режима (требуется `-y`, `-w`, `--ui`, `--styling`, `--dry-run` или `--stack`): один JSON-результат или конверт `{ ok: false, error }` в stdout, пустой stderr |
 | `--dry-run` | Предварительный просмотр плана без записи файлов |
 | `-h, --help` | Показать справку |
 | `-V, --version` | Показать версию |

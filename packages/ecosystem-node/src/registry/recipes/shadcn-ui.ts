@@ -8,29 +8,29 @@ export default defineRecipe({
   uiFrameworks: ["react"],
   exclusive: true,
   packages: {
-    shadcn: "^4.23.0",
+    shadcn: "^4.24.1",
     "@base-ui/react": "^1.9.0",
-    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.2",
     cn: "^0.5.2",
     "class-variance-authority": "^0.7.1",
-    "lucide-react": "^1.66.0",
-    "tw-animate-css": "^1.4.0",
+    "lucide-react": "^1.92.0",
+    "tw-animate-css": "^1.5.0",
   },
   devDependencies: {
-    tailwindcss: "^4.3.3",
+    tailwindcss: "^4.3.5",
   },
   overlayDevDependencies: {
     "vite-react": {
-      "@tailwindcss/vite": "^4.3.3",
+      "@tailwindcss/vite": "^4.3.5",
     },
     "astro-react-client": {
-      "@tailwindcss/vite": "^4.3.3",
+      "@tailwindcss/vite": "^4.3.5",
     },
     "astro-react-hybrid": {
-      "@tailwindcss/vite": "^4.3.3",
+      "@tailwindcss/vite": "^4.3.5",
     },
     next: {
-      "@tailwindcss/postcss": "^4.3.3",
+      "@tailwindcss/postcss": "^4.3.5",
     },
   },
   scripts: {},

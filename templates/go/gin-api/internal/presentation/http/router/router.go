@@ -18,6 +18,7 @@ func New(logger *slog.Logger) *gin.Engine {
 
 	engine := gin.New()
 	engine.Use(
+		middleware.SecurityHeaders(),
 		middleware.RequestID(),
 		middleware.Recovery(logger),
 		middleware.Logging(logger),

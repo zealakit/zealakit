@@ -87,18 +87,17 @@ Adding a template or recipe does not require touching `info`: register it in the
 Public documentation lives at the repository root:
 
 - `README.md` — default npm README (English).
-- `README_VI.md` — Vietnamese.
-- `README_CN.md` — Chinese.
+- `docs/overview/overview.*.md` — localized project overviews (9 locales).
 - `README_DEV.md` — this maintainer document; never shipped.
 
-The root `package.json` `files` allowlist ships `dist/` (excluding `*.map`), `README.md`, `README_VI.md`, `README_CN.md`, `LICENSE`, `templates/`, `recipes/`, `schema/`, and `skills/`, and excludes `README_DEV.md`. Do not copy docs into `dist/`; `tsup` owns that directory.
+The root `package.json` `files` allowlist ships `dist/` (excluding `*.map`), `README.md`, `LICENSE`, `NOTICE`, `templates/`, `recipes/` (including `templates/LICENSE` and `recipes/LICENSE`), `schema/`, and `skills/`, and excludes `README_DEV.md`, `CONTRIBUTING.md`, and `SECURITY.md`. Do not copy docs into `dist/`; `tsup` owns that directory.
 
 ### Docs system
 
 READMEs and `docs/` follow the `repo-docs` skill ([.agents/skills/repo-docs/SKILL.md](.agents/skills/repo-docs/SKILL.md)). The repository-specific facts live in `.agents/skills/repo-docs/profile.json`.
 
 - `pnpm docs:check` validates the READMEs (H1, required sections and order, absolute links, translation parity, scripts/env tables).
-- `docs/internal/` holds specs (`BRD.md`, `SPEC.md`) and archived audits; reference pages (`stability.md`, `mcp.md`, `external-recipes.md`, `programmatic-api.md`, `release.md`) live in `docs/`.
+- `docs/internal/` holds specs (`BRD.md`, `SPEC.md`) and archived audits; reference pages live under `docs/guide/<topic>/<topic>.<locale>.md` (`stability`, `mcp`, `external-recipes`, `programmatic-api`, `release`).
 - The `repo-docs`, `solid`, and `clean-architecture` skills live canonically in `recipes/_shared/`. Run `pnpm sync:skills` after editing them (`pnpm check:skills` verifies all 34 synced targets across the kit, docs recipes, and all 14 templates). Template-specific skills stay business-/pattern-first, version-agnostic, and DDD-preserving.
 
 Release artifact flow:
@@ -111,7 +110,7 @@ npm pack
 Inspect the tarball before publishing:
 
 ```bash
-tar -tzf zealakit-*.tgz | grep -E 'package/(README|LICENSE|dist|schema|skills)/'
+tar -tzf zealakit-*.tgz | grep -E '^package/(README\.md|LICENSE|NOTICE|(dist|schema|skills)/)'
 tar -tzf zealakit-*.tgz | grep README_DEV # must be empty
 ```
 
@@ -122,7 +121,7 @@ The package is assembled from the repository root, not from `apps/cli/dist`. Bui
 - Put retrieval/normalization in `packages/core/src/info/queries.ts`, filter validation in `filters.ts`, and stable types in `types.ts`. Do not special-case ids in `getInfo`.
 - Return snapshots: clone arrays/maps and sort keys deterministically; never expose registry objects by reference.
 - Tests: `tests/unit/info-query.test.ts` (core queries/filters) and `tests/unit/info.test.ts` (CLI + JSON contract).
-- After changing any JSON shape, bump the relevant schema version and update `schema/*.schema.json`, `docs/stability.md`, and `scripts/test-e2e-pack.ts`.
+- After changing any JSON shape, bump the relevant schema version and update `schema/*.schema.json`, `docs/guide/stability/stability.en-US.md`, and `scripts/test-e2e-pack.ts`.
 
 ## Editor setup
 
@@ -135,7 +134,7 @@ The kit lints with **Oxlint** and formats with **Oxfmt**.
 
 ## Programmatic API & MCP
 
-`zealakit/api` (`apps/api/src/index.ts`, re-exporting `@zealakit/core` + ecosystems) is published alongside the CLI in the root `zealakit` tarball with bundled `.d.ts` declarations. See [docs/programmatic-api.md](docs/programmatic-api.md) and [docs/mcp.md](docs/mcp.md).
+`zealakit/api` (`apps/api/src/index.ts`, re-exporting `@zealakit/core` + ecosystems) is published alongside the CLI in the root `zealakit` tarball with bundled `.d.ts` declarations. See [docs/guide/programmatic-api/programmatic-api.en-US.md](docs/guide/programmatic-api/programmatic-api.en-US.md) and [docs/guide/mcp/mcp.en-US.md](docs/guide/mcp/mcp.en-US.md).
 
 ## Release
 
@@ -150,7 +149,7 @@ pnpm npm:publish:cli -- --tag next --registry <url>    # override dist-tag / reg
 pnpm npm:publish:cli -- --target-dir <dir> --dry-run   # point to an explicit package directory
 ```
 
-Never hardcode tokens or credentials in scripts—authenticate with `npm login` (or user `~/.npmrc`). See [docs/release.md](docs/release.md) for the full release checklist.
+Never hardcode tokens or credentials in scripts—authenticate with `npm login` (or user `~/.npmrc`). See [docs/guide/release/release.en-US.md](docs/guide/release/release.en-US.md) for the full release checklist.
 
 ## Verification
 

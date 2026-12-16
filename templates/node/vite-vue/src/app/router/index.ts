@@ -1,4 +1,4 @@
-import { useTranslation } from "i18next-vue";
+import { useTranslation } from "@/composables/use-i18n";
 import { defineComponent, h } from "vue";
 import { createRouter, createWebHistory, RouterLink, type RouteRecordRaw } from "vue-router";
 import { CONSTANTS } from "@/lib/constants";

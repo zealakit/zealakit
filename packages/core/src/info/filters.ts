@@ -7,6 +7,7 @@ import {
   recipeHasCategory,
   recipeSupportsScope,
 } from "../registry/index.js";
+import { resolveEcosystemRecipeAlias } from "../resolve-recipes.js";
 import type { EcosystemId, RecipeConfig, TemplateConfig } from "../types.js";
 import type { InfoFilter, InfoFilterInput, NormalizeInfoFilterResult } from "./types.js";
 
@@ -82,8 +83,11 @@ export function normalizeInfoFilter(input: InfoFilterInput = {}): NormalizeInfoF
   }
 
   if (input.recipeId !== undefined) {
-    if (getRecipe(input.recipeId)) {
-      filter.recipeId = input.recipeId;
+    const resolvedRecipeId = getRecipe(input.recipeId)
+      ? input.recipeId
+      : resolveEcosystemRecipeAlias(input.recipeId, filter.ecosystem ?? "node");
+    if (getRecipe(resolvedRecipeId)) {
+      filter.recipeId = resolvedRecipeId;
     } else {
       errors.push(
         `Unknown recipe '${input.recipeId}'. Use \`zealakit info --json\` to list recipes.`,

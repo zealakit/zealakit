@@ -100,10 +100,23 @@ describe("npm:publish:* script helpers", () => {
   it("validates manifests and rejects private packages or workspace:* runtime deps", () => {
     assert.deepEqual(
       validateManifestForPublish(
-        { name: "zealakit", version: "1.0.0-beta.6", files: ["dist"] },
+        {
+          name: "zealakit",
+          version: "1.0.0-beta.6",
+          files: ["dist"],
+          license: "Apache-2.0 AND MIT",
+        },
         "package.json",
       ),
       { name: "zealakit", version: "1.0.0-beta.6" },
+    );
+    assert.throws(
+      () =>
+        validateManifestForPublish(
+          { name: "zealakit", version: "1.0.0", files: ["dist"], license: "MIT" },
+          "package.json",
+        ),
+      /Apache-2\.0 AND MIT/,
     );
     assert.throws(
       () =>
@@ -120,6 +133,7 @@ describe("npm:publish:* script helpers", () => {
             name: "bad-dep",
             version: "1.0.0",
             files: ["dist"],
+            license: "Apache-2.0",
             dependencies: { "@zealakit/core": "workspace:*" },
           },
           "package.json",

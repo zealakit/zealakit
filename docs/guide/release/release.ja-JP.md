@@ -43,7 +43,7 @@ tar -tzf /tmp/zealakit-release/zealakit-*.tgz | head
 以下を確認します：
 
 - `dist/index.js` が存在し実行可能であること。`dist/api.js` と `dist/types/` が存在すること。
-- `README.md`、`README_VI.md`、`README_CN.md`、`LICENSE`、`templates/`、`recipes/`、`schema/`、`skills/` が含まれていること。
+- `README.md`、`LICENSE`、`NOTICE`、`templates/LICENSE`、`recipes/LICENSE`、`templates/`、`recipes/`、`schema/`、`skills/` が含まれていること。
 - `apps/`、`packages/`、`tests/`、`scripts/`、`monitor/`、`*.map` が含まれていないこと。
 - `.cursor` シンボリックリンクや `node_modules` がパックされていないこと。
 - `package.json` の `bin` が `./dist/index.js` を指していること。
@@ -69,8 +69,6 @@ pnpm npm:publish:check       # lint, docs/skills/exports, typecheck, build, unit
 pnpm npm:publish:dry         # full preflight + pnpm publish --dry-run
 pnpm npm:publish:cli         # asks for confirmation; publishes `zealakit` and prints the git tag command
 pnpm npm:publish:all         # preflights and publishes all configured targets in order
-pnpm release --dry-run       # full validation (including pack/integration/go/python) + npm publish dry run
-pnpm release                 # legacy single-command release wrapper
 ```
 
 CLI フラグ（`--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`）または環境変数（`NPM_PUBLISH_TAG`、`NPM_PUBLISH_REGISTRY`、`NPM_PUBLISH_ACCESS`、`NPM_PUBLISH_TARGET_DIR`、`NPM_PUBLISH_ALLOW_DIRTY`）で dist-tag、registry、access、パッケージディレクトリを上書きできます。トークンは決してコミットせず、`npm login` で認証してください。

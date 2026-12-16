@@ -11,32 +11,32 @@ export default defineRecipe({
   packages: {},
   overlayDevDependencies: {
     "vite-react": {
-      storybook: "^10.6.5",
-      "@storybook/react-vite": "^10.6.5",
+      storybook: "^11.0.6",
+      "@storybook/react-vite": "^11.0.6",
     },
     "astro-react-client": {
-      storybook: "^10.6.5",
-      "@storybook/react-vite": "^10.6.5",
+      storybook: "^11.0.6",
+      "@storybook/react-vite": "^11.0.6",
     },
     "astro-react-hybrid": {
-      storybook: "^10.6.5",
-      "@storybook/react-vite": "^10.6.5",
+      storybook: "^11.0.6",
+      "@storybook/react-vite": "^11.0.6",
     },
     next: {
-      storybook: "^10.6.5",
-      "@storybook/nextjs": "^10.6.5",
+      storybook: "^11.0.6",
+      "@storybook/nextjs": "^11.0.6",
     },
     "vite-vue": {
-      storybook: "^10.6.5",
-      "@storybook/vue3-vite": "^10.6.5",
+      storybook: "^11.0.6",
+      "@storybook/vue3-vite": "^11.0.6",
     },
     "vite-svelte": {
-      storybook: "^10.6.5",
-      "@storybook/sveltekit": "^10.6.5",
+      storybook: "^11.0.6",
+      "@storybook/sveltekit": "^11.0.6",
     },
     nuxt: {
-      storybook: "^10.6.5",
-      "@storybook/vue3-vite": "^10.6.5",
+      storybook: "^11.0.6",
+      "@storybook/vue3-vite": "^11.0.6",
     },
   },
   devDependencies: {},

@@ -46,10 +46,10 @@ describe("lodash recipe (opt-in common.ts wrapper + utils/index.ts barrel enforc
     const block = source.slice(range.start, range.end + 1);
     const pkgBucket = findBucket(block, "dependencies", null);
     assert.ok(pkgBucket);
-    assert.deepEqual(readBucketEntries(pkgBucket.block), { lodash: "^4.17.21" });
+    assert.deepEqual(readBucketEntries(pkgBucket.block), { lodash: "^4.18.1" });
     const devBucket = findBucket(block, "devDependencies", null);
     assert.ok(devBucket);
-    assert.deepEqual(readBucketEntries(devBucket.block), { "@types/lodash": "^4.17.16" });
+    assert.deepEqual(readBucketEntries(devBucket.block), { "@types/lodash": "^4.17.28" });
   });
 
   it("scaffolds FE common.ts with tree-shakeable imports, re-exports via utils/index.ts, and enforces barrel & wrapper rules", async () => {

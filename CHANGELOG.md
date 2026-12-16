@@ -1,6 +1,18 @@
 # Changelog
 
-All notable changes. During the beta, contract-affecting changes are listed under **Breaking** (see `docs/stability.md`).
+All notable changes. During the beta, contract-affecting changes are listed under **Breaking** (see `docs/guide/stability/stability.en-US.md`).
+
+## 1.0.0-beta.10
+
+### License
+
+- **Core License Migration (`MIT` → `Apache-2.0` with MIT Template/Recipe Carve-Out):** Migrated `zealakit` core CLI, scaffolder, schemas, internal workspace packages, and `skills/` from MIT to Apache License 2.0 (with `NOTICE`, `CONTRIBUTING.md` DCO 1.1 sign-off, `.github/workflows/dco.yml`, and `SECURITY.md`), while preserving the MIT License for `templates/` (`templates/LICENSE`) and `recipes/` (`recipes/LICENSE`). Applies from the next release onward; prior releases remain available under MIT as published.
+
+### Added
+
+- **Opt-In Visualization Recipes (`xyflow`, `tanstack-charts`, `unovis`):** Added three cross-framework (`React`, `Vue`, `Svelte`) visualization recipes under `category: "visualization"` (hidden from the default interactive wizard, opt-in via `-w` / `zealakit add`), emitting encapsulated `kebab-case`, `type`-only wrappers under `<srcDir>/components/charts/` and `<srcDir>/components/diagrams/`, SSR/client boundaries, `.agents/skills/` guardrails, and the non-blocking `chart-ui-kit-overlap` routing warning across CLI, stack, and MCP planning.
+- **Frontend Wrapper Encapsulation Enforcement (`no-direct-visualization-import`):** Audited FE templates (`vite-react`, `vite-vue`, `react-native`, `client-shared-pieces`) to route external UI, chart/diagram, utility, and i18n imports through wrapper/hook layers and added `no-direct-visualization-import` enforcement in `zealakit check`.
+- **Default Backend HTTP Security Headers:** Enabled `helmet`-equivalent defensive HTTP response headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`) and server/framework fingerprint suppression (`X-Powered-By`, `Server`, Uvicorn `--no-server-header`) across all 7 HTTP backend templates (`nest`, `hono`, `gin-api`, `stdlib-api`, `fastapi-api`, `rust-axum-api`, `rust-actix-api`) with health-check test coverage.
 
 ## 1.0.0-beta.6 (unreleased)
 

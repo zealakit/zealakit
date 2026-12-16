@@ -298,8 +298,8 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     };
     assert.equal(pkg.dependencies?.tailwindcss, undefined);
     assert.equal(pkg.dependencies?.["@tailwindcss/vite"], undefined);
-    assert.equal(pkg.devDependencies?.tailwindcss, "^4.3.3");
-    assert.equal(pkg.devDependencies?.["@tailwindcss/vite"], "^4.3.3");
+    assert.equal(pkg.devDependencies?.tailwindcss, "^4.3.5");
+    assert.equal(pkg.devDependencies?.["@tailwindcss/vite"], "^4.3.5");
 
     // Passes checkProjectStructure when wired
     assert.equal(checkProjectStructure(twDir).summary.errors, 0);
@@ -642,9 +642,9 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     };
     assert.equal(pkg.dependencies?.tailwindcss, undefined);
     assert.equal(pkg.dependencies?.["@tailwindcss/postcss"], undefined);
-    assert.equal(pkg.devDependencies?.tailwindcss, "^4.3.3");
-    assert.equal(pkg.devDependencies?.["@tailwindcss/postcss"], "^4.3.3");
-    assert.equal(pkg.devDependencies?.postcss, "^8.5.0");
+    assert.equal(pkg.devDependencies?.tailwindcss, "^4.3.5");
+    assert.equal(pkg.devDependencies?.["@tailwindcss/postcss"], "^4.3.5");
+    assert.equal(pkg.devDependencies?.postcss, "^8.5.35");
     assert.equal(checkProjectStructure(nextDir).summary.errors, 0);
 
     // Removing @import "tailwindcss"; and postcss.config.mjs triggers errors in zealakit check

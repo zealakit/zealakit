@@ -58,22 +58,57 @@ declare module "ky" {
     retryCount: number;
   }) => unknown;
 
+  type KyRetryOptions = {
+    limit?: number;
+    methods?: string[];
+    statusCodes?: number[];
+    afterStatusCodes?: number[];
+    maxRetryAfter?: number;
+  };
+
+  type KyCreateOptions = {
+    prefix?: string;
+    timeout?: number | false;
+    retry?: number | KyRetryOptions;
+    headers?: Record<string, string>;
+    hooks?: {
+      beforeRequest?: BeforeRequestHook[];
+      afterResponse?: AfterResponseHook[];
+    };
+  };
+
   interface KyInstance {
     (url: string, options?: unknown): KyResponse;
-    create(options?: {
-      prefix?: string;
-      headers?: Record<string, string>;
-      hooks?: {
-        beforeRequest?: BeforeRequestHook[];
-        afterResponse?: AfterResponseHook[];
-      };
-    }): KyInstance;
+    create(options?: KyCreateOptions): KyInstance;
     post(url: string, options?: { json?: unknown }): KyResponse;
     retry(options?: { request?: Request; code?: string }): unknown;
   }
 
   const ky: KyInstance;
   export default ky;
+}
+
+declare module "@/configs/env" {
+  export const env: {
+    readonly apiUrl: string;
+  };
+}
+
+declare module "nativewind" {
+  export function cssInterop(component: unknown, config: Record<string, unknown>): void;
+}
+
+declare module "react-native-safe-area-context" {
+  import type { ReactNode } from "react";
+  export type Edges =
+    | readonly ("top" | "right" | "bottom" | "left")[]
+    | Readonly<Record<string, unknown>>;
+  export function SafeAreaView(props: {
+    children?: ReactNode;
+    className?: string;
+    edges?: Edges;
+    style?: unknown;
+  }): unknown;
 }
 
 declare module "axios" {
@@ -377,4 +412,47 @@ declare module "drizzle-orm/sqlite-core" {
 
 declare module "drizzle-kit" {
   export function defineConfig(config: Record<string, unknown>): Record<string, unknown>;
+}
+
+/** Visualization recipe overlays (deps installed only in generated web apps). */
+declare module "@xyflow/react" {
+  export const ReactFlowProvider: unknown;
+  export const ReactFlow: unknown;
+  export const Background: unknown;
+  export const Controls: unknown;
+  export const MiniMap: unknown;
+  export type Node<T = Record<string, unknown>> = {
+    id: string;
+    position: { x: number; y: number };
+    data: T;
+    type?: string;
+  };
+  export type Edge<T = Record<string, unknown>> = {
+    id: string;
+    source: string;
+    target: string;
+    data?: T;
+    type?: string;
+  };
+  export type NodeTypes = Record<string, unknown>;
+  export type EdgeTypes = Record<string, unknown>;
+}
+
+declare module "@xyflow/react/dist/style.css" {}
+
+declare module "@tanstack/charts" {
+  export function defineChart(definition: Record<string, unknown>): Record<string, unknown>;
+}
+
+declare module "@tanstack/charts/react" {
+  export const Chart: unknown;
+}
+
+declare module "@unovis/ts" {
+  export type UnovisDataRecord = Record<string, unknown>;
+}
+
+declare module "@unovis/react" {
+  export const VisXYContainer: unknown;
+  export const VisSingleContainer: unknown;
 }

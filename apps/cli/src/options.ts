@@ -2,6 +2,10 @@
 export type CliOptions = {
   template?: string;
   with?: string;
+  /** Optional UI library recipe id (or `none`). */
+  ui?: string;
+  /** Optional styling system recipe id (or `none`). */
+  styling?: string;
   /** Non-interactive: never prompts; a non-empty target is refused unless `--force`. */
   yes?: boolean;
   /** Overwrite a non-empty target without asking. */

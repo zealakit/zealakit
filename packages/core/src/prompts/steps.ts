@@ -15,7 +15,7 @@ import type {
  * external UIs), not terminal formatting — the CLI only renders the labels.
  */
 
-export type PromptStepCondition = "headless-ui";
+export type PromptStepCondition = "headless-ui" | "no-ui";
 
 /** Pick at most one exclusive recipe of `category` (or none), plus optional `extraRecipeIds`. */
 export type SelectStep = {
@@ -190,6 +190,19 @@ const MOBILE_STEPS: PromptStep[] = [
     message: "Select HTTP fetcher:",
     noneLabel: "No HTTP client",
   },
+  {
+    kind: "select",
+    category: "ui",
+    message: "Select UI library:",
+    noneLabel: "No UI library",
+  },
+  {
+    kind: "select",
+    category: "css",
+    message: "Select styling system:",
+    noneLabel: "No styling system (StyleSheet)",
+    when: "no-ui",
+  },
   LINTER_STEP,
   ...DOCS_STEPS,
   CI_STEP,
@@ -241,6 +254,9 @@ export function getStepOptions(step: PromptStep, template: TemplateConfig): Reci
 export function shouldRunStep(step: PromptStep, selectedRecipeIds: readonly string[]): boolean {
   if (step.kind === "select" && step.when === "headless-ui") {
     return selectedRecipeIds.some((id) => getRecipe(id)?.headless === true);
+  }
+  if (step.kind === "select" && step.when === "no-ui") {
+    return !selectedRecipeIds.some((id) => getRecipe(id)?.category === "ui");
   }
   return true;
 }

@@ -14,13 +14,12 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid", "mobile"],
   exclusive: false,
   overlayPackages: {
-    "vite-react": { "@tanstack/react-query": "^5.108.0" },
-    next: { "@tanstack/react-query": "^5.108.0" },
-    "react-native": { "@tanstack/react-query": "^5.108.0" },
-    lynx: { "@tanstack/react-query": "^5.108.0" },
-    "vite-vue": { "@tanstack/vue-query": "^5.108.0" },
-    nuxt: { "@tanstack/vue-query": "^5.108.0" },
-    "vite-svelte": { "@tanstack/svelte-query": "^6.4.3" },
+    "vite-react": { "@tanstack/react-query": "^5.108.7" },
+    next: { "@tanstack/react-query": "^5.108.7" },
+    "react-native": { "@tanstack/react-query": "^5.108.7" },
+    "vite-vue": { "@tanstack/vue-query": "^5.108.7" },
+    nuxt: { "@tanstack/vue-query": "^5.108.7" },
+    "vite-svelte": { "@tanstack/svelte-query": "^6.4.10" },
   },
   fileTransforms: {
     "vite-react": [
@@ -82,19 +81,6 @@ export default defineRecipe({
         file: "src/app/index.tsx",
         pattern: /<RootNavigator \/>/,
         replacement: "<QueryProvider>\n          <RootNavigator />\n        </QueryProvider>",
-      },
-    ],
-    lynx: [
-      {
-        file: "src/app/index.tsx",
-        pattern: /import \{ AppNavigator \} from "\.\/navigation";/,
-        replacement:
-          'import { AppNavigator } from "./navigation";\nimport { QueryProvider } from "./query-provider";',
-      },
-      {
-        file: "src/app/index.tsx",
-        pattern: /<AppNavigator \/>/,
-        replacement: "<QueryProvider>\n          <AppNavigator />\n        </QueryProvider>",
       },
     ],
   },

@@ -11,7 +11,7 @@ description: >-
 
 This skill is present because the **form recipe** is installed. Put artifacts in the folders below.
 
-Schemas live in `lib/schemas/`. Feature form logic lives in `features/<feature>/hooks/use-<feature>-form.ts`.
+Schemas live in `lib/schemas/` (React Native: `src/libs/schemas/`). Feature form logic lives in `features/<feature>/hooks/use-<feature>-form.ts`.
 
 ## Core rules
 
@@ -25,7 +25,7 @@ Schemas live in `lib/schemas/`. Feature form logic lives in `features/<feature>/
 
 | Artifact | Path / name | Example |
 | --- | --- | --- |
-| Schema module | `src/lib/schemas/<resource>.schema.ts` | `example.schema.ts` |
+| Schema module | `src/lib/schemas/<resource>.schema.ts` (React Native: `src/libs/schemas/<resource>.schema.ts`) | `example.schema.ts` |
 | Factory | `get<Resource><Intent>Schema` | `getExampleCreateSchema` |
 | Update alias | `getXxxUpdateSchema = getXxxCreateSchema` when identical | — |
 
@@ -125,7 +125,7 @@ export function FeatureACreate() {
 }
 ```
 
-> **Mobile (`react-native` / `lynx`):** Do not render HTML `<form>` or `<input>` DOM tags; bind fields with React Hook Form `<Controller>` around `TextInput` (`react-native`) or `<input>` (`lynx`) and trigger `handleSubmit` from `onPress` / `bindtap`.
+> **Mobile (`react-native`):** Do not render HTML `<form>` or `<input>` DOM tags; bind fields with React Hook Form `<Controller>` around `TextInput` and trigger `handleSubmit` from `onPress`.
 
 ## Form copy namespaces
 

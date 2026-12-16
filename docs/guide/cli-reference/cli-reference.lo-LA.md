@@ -31,6 +31,8 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | --- | --- |
 | `-t, --template <id>` | ເລືອກ base template ດ້ວຍຕົນເອງ (ຄ່າເລີ່ມຕົ້ນ: `vite-react`) |
 | `-w, --with <recipes>` | recipe ID ທີ່ຂັ້ນດ້ວຍເຄື່ອງໝາຍຈຸດ (ຕົວຢ່າງ: `oxc,zustand`) |
+| `--ui <recipe>` | UI library recipe id (or `none`; e.g. `react-native-reusables` auto-includes `nativewind`) |
+| `--styling <recipe>` | Styling system recipe id (or `none`; e.g. `nativewind`) |
 | `-y, --yes` | ໂໝດບໍ່ໂຕ້ຕອບ; ປະຕິເສດໂຟນເດີປາຍທາງທີ່ບໍ່ວ່າງ (ຕ້ອງການຊື່ໂປຣເຈັກ) |
 | `--force` | ຂຽນທັບໂຟນເດີປາຍທາງທີ່ບໍ່ວ່າງໂດຍບໍ່ຕ້ອງຖາມ |
 | `--pm <manager>` | `npm`, `pnpm`, `yarn` ຫຼື `bun` ສຳລັບການຕິດຕັ້ງ ແລະ ຂັ້ນຕອນຕໍ່ໄປ (ຄ່າເລີ່ມຕົ້ນ: ກວດຈັບອັດຕະໂນມັດ; monorepos ໃຊ້ `pnpm` ເປັນຄ່າເລີ່ມຕົ້ນ) |
@@ -43,7 +45,7 @@ zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
 | `--turbo` | ເປີດໃຊ້ Turborepo (`turbo.json`) ສຳລັບການສ້າງ monorepo |
 | `--in-place` / `--here` | ສ້າງລົງໃນໂຟນເດີປັດຈຸບັນແທນການສ້າງ `<project-name>/` |
 | `--trust-external` | ເຊື່ອຖື ແລະ ດຶງ recipe ພາຍນອກຈາກ path/`github:` ແບບບໍ່ໂຕ້ຕອບ |
-| `--json` | ສຳລັບໂໝດບໍ່ໂຕ້ຕອບເທົ່ານັ້ນ (ຕ້ອງການ `-y`, `-w`, `--dry-run`, ຫຼື `--stack`): ຜົນລັບ JSON ດຽວ ຫຼື `{ ok: false, error }` ໃນ stdout, stderr ວ່າງ |
+| `--json` | ສຳລັບໂໝດບໍ່ໂຕ້ຕອບເທົ່ານັ້ນ (ຕ້ອງການ `-y`, `-w`, `--ui`, `--styling`, `--dry-run`, ຫຼື `--stack`): ຜົນລັບ JSON ດຽວ ຫຼື `{ ok: false, error }` ໃນ stdout, stderr ວ່າງ |
 | `--dry-run` | ເບິ່ງຕົວຢ່າງແຜນການໂດຍບໍ່ຂຽນໄຟລ໌ |
 | `-h, --help` | ສະແດງຄຳຊ່ວຍເຫຼືອ |
 | `-V, --version` | ສະແດງເວີຊັນ |

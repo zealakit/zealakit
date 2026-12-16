@@ -10,8 +10,8 @@ export default defineRecipe({
   supportedScopes: ["server"],
   exclusive: false,
   packages: {
-    "graphql-yoga": "^5.13.0",
-    graphql: "^16.10.0",
+    "graphql-yoga": "^6.2.0",
+    graphql: "^17.1.0",
   },
   fileTransforms: {
     nest: [
