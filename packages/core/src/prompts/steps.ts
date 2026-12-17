@@ -100,13 +100,6 @@ const DOCS_STEPS: PromptStep[] = [
   },
 ];
 
-const CI_STEP: SelectStep = {
-  kind: "select",
-  category: "ci",
-  message: "Select CI:",
-  noneLabel: "No CI workflow",
-};
-
 const CLIENT_APP_STEPS: PromptStep[] = [
   {
     kind: "select",
@@ -152,7 +145,7 @@ const CLIENT_TOOLING_STEPS: PromptStep[] = [
   },
 ];
 
-const CLIENT_STEPS: PromptStep[] = [...CLIENT_APP_STEPS, ...CLIENT_TOOLING_STEPS, CI_STEP];
+const CLIENT_STEPS: PromptStep[] = [...CLIENT_APP_STEPS, ...CLIENT_TOOLING_STEPS];
 
 /** Hybrid = client stack + optional ORM (with caveat). ORM sits before tooling. */
 const HYBRID_STEPS: PromptStep[] = [
@@ -160,16 +153,9 @@ const HYBRID_STEPS: PromptStep[] = [
   ORM_STEP_HYBRID,
   AUTH_STEP,
   ...CLIENT_TOOLING_STEPS,
-  CI_STEP,
 ];
 
-const SERVER_STEPS: PromptStep[] = [
-  ORM_STEP_SERVER,
-  AUTH_STEP,
-  LINTER_STEP,
-  ...DOCS_STEPS,
-  CI_STEP,
-];
+const SERVER_STEPS: PromptStep[] = [ORM_STEP_SERVER, AUTH_STEP, LINTER_STEP, ...DOCS_STEPS];
 
 const MOBILE_STEPS: PromptStep[] = [
   {
@@ -205,7 +191,6 @@ const MOBILE_STEPS: PromptStep[] = [
   },
   LINTER_STEP,
   ...DOCS_STEPS,
-  CI_STEP,
 ];
 
 /** Interactive flow per template scope (also exported by `zealakit info`). */
@@ -213,7 +198,7 @@ export const STEPS_BY_SCOPE: Record<Scope, PromptStep[]> = {
   client: CLIENT_STEPS,
   hybrid: HYBRID_STEPS,
   server: SERVER_STEPS,
-  infrastructure: [...DOCS_STEPS, CI_STEP],
+  infrastructure: [...DOCS_STEPS],
   mobile: MOBILE_STEPS,
 };
 

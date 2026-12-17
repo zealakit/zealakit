@@ -24,9 +24,37 @@ export type VersionCheckOptions = {
   fetchImpl?: typeof fetch;
   force?: boolean;
   offline?: boolean;
+  persistCache?: boolean;
   timeoutMs?: number;
   now?: () => number;
 };
+
+const SAFE_VERSION_RE = /^[A-Za-z0-9._+-]{1,64}$/;
+
+function sanitizeVersionTag(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return SAFE_VERSION_RE.test(trimmed) ? trimmed : null;
+}
+
+function sanitizeReleaseUrl(value: unknown, source: ReleaseSource): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port) {
+      return null;
+    }
+    if (source.kind === "npm") {
+      return parsed.hostname === "www.npmjs.com" ? parsed.toString() : null;
+    }
+    if (parsed.hostname !== "github.com") return null;
+    const prefix = `/${source.owner}/${source.repo}`.toLowerCase();
+    const lowerPath = parsed.pathname.toLowerCase();
+    return lowerPath === prefix || lowerPath.startsWith(`${prefix}/`) ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 const DEFAULT_TIMEOUT_MS = 3000;
 
@@ -87,7 +115,40 @@ async function fetchJsonWithTimeout(
   if (!response.ok) {
     return { status: response.status, etag: nextEtag, body: null };
   }
-  const body = (await response.json()) as unknown;
+  const maxBytes = 512 * 1024;
+  const contentLength = Number(response.headers.get("content-length") ?? "");
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    throw new Error("Upstream version response exceeded size cap (512 KiB).");
+  }
+  let rawText: string;
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    const chunks: string[] = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        try {
+          await reader.cancel();
+        } catch {
+          // Ignore stream cancel errors
+        }
+        throw new Error("Upstream version response exceeded size cap (512 KiB).");
+      }
+      chunks.push(decoder.decode(value, { stream: true }));
+    }
+    chunks.push(decoder.decode());
+    rawText = chunks.join("");
+  } else {
+    rawText = await response.text();
+    if (Buffer.byteLength(rawText, "utf8") > maxBytes) {
+      throw new Error("Upstream version response exceeded size cap (512 KiB).");
+    }
+  }
+  const body = JSON.parse(rawText) as unknown;
   return { status: response.status, etag: nextEtag, body };
 }
 
@@ -110,11 +171,11 @@ async function queryReleaseSource(
     }
     const distTags = (res.body as { "dist-tags"?: Record<string, string> })["dist-tags"];
     const tag = source.distTag ?? "latest";
-    const version = distTags?.[tag] ?? distTags?.latest ?? null;
+    const version = sanitizeVersionTag(distTags?.[tag] ?? distTags?.latest ?? null);
     return {
       kind: "ok",
       version,
-      releaseUrl: `https://www.npmjs.com/package/${source.packageName}`,
+      releaseUrl: sanitizeReleaseUrl(`https://www.npmjs.com/package/${source.packageName}`, source),
       etag: res.etag,
     };
   }
@@ -131,13 +192,14 @@ async function queryReleaseSource(
     if (res.status === 304) return { kind: "not-modified", etag: res.etag };
     if (res.status >= 200 && res.status < 300 && res.body && typeof res.body === "object") {
       const data = res.body as { tag_name?: unknown; name?: unknown; html_url?: unknown };
-      const version =
+      const version = sanitizeVersionTag(
         typeof data.tag_name === "string"
           ? data.tag_name
           : typeof data.name === "string"
             ? data.name
-            : null;
-      const releaseUrl = typeof data.html_url === "string" ? data.html_url : null;
+            : null,
+      );
+      const releaseUrl = sanitizeReleaseUrl(data.html_url, source);
       return { kind: "ok", version, releaseUrl, etag: res.etag };
     }
     if (res.status !== 404) {
@@ -157,11 +219,14 @@ async function queryReleaseSource(
   if (tagsRes.status === 304) return { kind: "not-modified", etag: tagsRes.etag };
   if (tagsRes.status >= 200 && tagsRes.status < 300 && Array.isArray(tagsRes.body)) {
     const first = tagsRes.body[0] as { name?: unknown } | undefined;
-    const version = first && typeof first.name === "string" ? first.name : null;
+    const version = sanitizeVersionTag(first && typeof first.name === "string" ? first.name : null);
     return {
       kind: "ok",
       version,
-      releaseUrl: `https://github.com/${source.owner}/${source.repo}/tags`,
+      releaseUrl: sanitizeReleaseUrl(
+        `https://github.com/${source.owner}/${source.repo}/tags`,
+        source,
+      ),
       etag: tagsRes.etag,
     };
   }
@@ -209,7 +274,7 @@ export async function checkExternalToolVersion(
       tool.releaseSource,
       fetchImpl,
       timeoutMs,
-      cached?.etag,
+      options.force ? undefined : cached?.etag,
     );
     const checkedAt = new Date(nowMs).toISOString();
     if (outcome.kind === "not-modified") {
@@ -297,7 +362,7 @@ export async function checkExternalTools(
     }
   }
 
-  if (dirty) {
+  if (dirty && options.persistCache !== false) {
     try {
       writeToolCache(cachePath, cache);
     } catch {

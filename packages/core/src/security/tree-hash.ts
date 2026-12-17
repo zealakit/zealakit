@@ -27,7 +27,7 @@ function isBinaryBuffer(buf: Buffer): boolean {
 
 const LARGE_BINARY_THRESHOLD_BYTES = 1024 * 1024;
 
-function streamSha256File(filePath: string): string {
+export function streamSha256File(filePath: string): string {
   const hash = crypto.createHash("sha256");
   const fd = fs.openSync(filePath, "r");
   try {
@@ -70,7 +70,7 @@ export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
   const resolved = path.resolve(rootDir);
   const entries: TreeEntry[] = [];
 
-  const visit = (current: string): void => {
+  const visit = (current: string, baseDir: string): void => {
     let dirEntries: fs.Dirent[];
     try {
       dirEntries = fs.readdirSync(current, { withFileTypes: true });
@@ -80,7 +80,7 @@ export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
     for (const entry of dirEntries) {
       if (entry.name === ".git" || entry.name === MARKER_FILENAME) continue;
       const fullPath = path.join(current, entry.name);
-      const relPosix = path.relative(resolved, fullPath).split(path.sep).join("/");
+      const relPosix = path.relative(baseDir, fullPath).split(path.sep).join("/");
       let stat: fs.Stats;
       try {
         stat = fs.lstatSync(fullPath);
@@ -96,7 +96,7 @@ export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
           // Ignore disappearing symlink.
         }
       } else if (stat.isDirectory()) {
-        visit(fullPath);
+        visit(fullPath, baseDir);
       } else if (stat.isFile()) {
         try {
           const hashed = hashCanonicalFile(fullPath, stat.size);
@@ -110,8 +110,20 @@ export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
 
   try {
     const rootStat = fs.lstatSync(resolved);
-    if (rootStat.isDirectory()) {
-      visit(resolved);
+    if (rootStat.isSymbolicLink()) {
+      const target = fs.realpathSync(resolved);
+      const targetStat = fs.lstatSync(target);
+      if (targetStat.isDirectory()) visit(target, target);
+      else if (targetStat.isFile()) {
+        const hashed = hashCanonicalFile(target, targetStat.size);
+        entries.push({
+          tag: hashed.tag,
+          relPath: path.basename(resolved),
+          digest: hashed.digest,
+        });
+      }
+    } else if (rootStat.isDirectory()) {
+      visit(resolved, resolved);
     } else if (rootStat.isFile()) {
       const hashed = hashCanonicalFile(resolved, rootStat.size);
       entries.push({
@@ -128,7 +140,7 @@ export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
 
   const outer = crypto.createHash("sha256");
   for (const item of entries) {
-    outer.update(`${item.tag}\t${item.relPath}\t${item.digest}\n`, "utf-8");
+    outer.update(`${item.tag}\0${item.relPath}\0${item.digest}\0`, "utf-8");
   }
 
   return {

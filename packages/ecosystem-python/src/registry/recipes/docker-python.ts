@@ -36,11 +36,16 @@ export function composeFor(templateId: string, recipeIds: readonly string[]): st
       "      POSTGRES_DB: app",
       "    ports:",
       '      - "5432:5432"',
+      "    volumes:",
+      "      - db-data:/var/lib/postgresql/data",
       "    healthcheck:",
       '      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]',
       "      interval: 5s",
       "      timeout: 3s",
       "      retries: 10",
+      "",
+      "volumes:",
+      "  db-data:",
     );
   }
   return `${lines.join("\n")}\n`;

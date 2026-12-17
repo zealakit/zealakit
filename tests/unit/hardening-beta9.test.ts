@@ -324,11 +324,17 @@ describe("P1.1 & P1.2 tarball allowlist and MCP annotations", () => {
     });
     assert.ok(res?.result);
     const tools = (
-      res.result as { tools: Array<{ name: string; annotations: { readOnlyHint: boolean } }> }
+      res.result as {
+        tools: Array<{
+          name: string;
+          annotations: { readOnlyHint: boolean; openWorldHint: boolean };
+        }>;
+      }
     ).tools;
     const upgradeTool = tools.find((t) => t.name === "upgrade_tools");
     assert.ok(upgradeTool);
-    assert.equal(upgradeTool.annotations.readOnlyHint, false);
+    assert.equal(upgradeTool.annotations.readOnlyHint, true);
+    assert.equal(upgradeTool.annotations.openWorldHint, true);
   });
 });
 

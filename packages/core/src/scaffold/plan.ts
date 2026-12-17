@@ -17,6 +17,7 @@ import {
   type PackagePlan,
   resolveTemplateEcosystem,
 } from "./manifest.js";
+import { isPathInsideRoot } from "./paths.js";
 import { getRecipeTransforms } from "./transforms.js";
 
 export type FileAction = "create" | "replace" | "transform" | "append";
@@ -98,6 +99,24 @@ export function buildScaffoldPlan(
     inPlace: options.inPlace,
   });
   const manifest = options.manifest ?? true;
+  if (!isPathInsideRoot(cwd, targetDir)) {
+    const message = `Project path '${config.projectName}' resolves outside '${cwd}'.`;
+    blockers.push(message);
+    pushCheck(checks, "target-dir", false, message);
+    return {
+      config,
+      targetDir,
+      destinationExists: false,
+      selectedIds: options.requestedRecipeIds ?? config.recipeIds,
+      autoInjected: [],
+      files: [],
+      packages: emptyPackagePlan(),
+      manifest,
+      checks,
+      blockers: [...new Set(blockers)],
+      warnings,
+    };
+  }
   const destinationExists = directoryHasFiles(targetDir);
 
   const selectedRecipeIds =

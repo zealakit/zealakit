@@ -1,9 +1,15 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import { ensureCursorAgentsSymlink } from "../scaffold/agent-docs.js";
-import { assertStagingRealPath, resolveStagingPath } from "../scaffold/paths.js";
+import {
+  assertPathSegmentsSafe,
+  assertStagingRealPath,
+  readTextInsideRoot,
+  resolveStagingPath,
+} from "../scaffold/paths.js";
 import { writeStagedFile } from "../scaffold/staged-files.js";
 import {
   getProgressiveSkill,
@@ -44,10 +50,12 @@ function sha256(content: string): string {
   return crypto.createHash("sha256").update(content, "utf-8").digest("hex");
 }
 
-function readManagedMarker(skillDir: string): SkillManagedMarker | null {
-  const markerPath = path.join(skillDir, MARKER_FILE);
+function readManagedMarker(projectDir: string, relSkillDir: string): SkillManagedMarker | null {
   try {
-    const raw = fs.readFileSync(markerPath, "utf-8");
+    const raw = readTextInsideRoot(projectDir, `${relSkillDir}/${MARKER_FILE}`, {
+      maxBytes: 256 * 1024,
+    });
+    if (raw === undefined) return null;
     const parsed = JSON.parse(raw) as unknown;
     if (
       typeof parsed === "object" &&
@@ -95,7 +103,7 @@ function findModifiedSkillFiles(
     const fullPath = path.join(skillDir, relFile);
     try {
       const stat = fs.lstatSync(fullPath);
-      if (stat.isSymbolicLink() || !stat.isFile()) {
+      if (stat.isSymbolicLink() || !stat.isFile() || stat.size > 1024 * 1024) {
         modified.push(`${relSkillDir}/${relFile}`);
         continue;
       }
@@ -160,7 +168,7 @@ function listBundledSkillFiles(sourceDir: string): string[] {
 
 export function inspectCompanionHarness(
   projectDir: string,
-  homeDir: string = process.env.HOME ?? "",
+  homeDir: string = process.env.HOME ?? process.env.USERPROFILE ?? os.homedir(),
 ): CompanionHarnessPlugin[] {
   const root = path.resolve(projectDir);
   const searchBases = new Set<string>([
@@ -203,9 +211,12 @@ export function inspectInstalledSkills(
   const root = path.resolve(projectDir);
   return listProgressiveSkills().map((skill) => {
     const relTarget = `.agents/skills/${skill.targetDirName}`;
-    const targetDir = path.join(root, relTarget);
+    const targetDir = resolveStagingPath(root, relTarget);
+    if (fs.existsSync(root)) {
+      assertPathSegmentsSafe(root, targetDir, { refuseLeafSymlink: true });
+    }
     const installed = fs.existsSync(path.join(targetDir, DEFAULT_SKILL_FILE));
-    const marker = installed ? readManagedMarker(targetDir) : null;
+    const marker = installed ? readManagedMarker(root, relTarget) : null;
     const modifiedByUser = installed ? isSkillModifiedByUser(targetDir, relTarget, marker) : false;
     const installedVersion = marker?.version ?? null;
     const bundledFiles = listBundledSkillFiles(
@@ -244,7 +255,10 @@ function writeSkillFromBundle(
   const bundledFiles = listBundledSkillFiles(sourceDir);
   const relSkillDir = `.agents/skills/${skill.targetDirName}`;
   const targetSkillDir = resolveStagingPath(projectDir, relSkillDir);
-  const existingMarker = readManagedMarker(targetSkillDir);
+  if (fs.existsSync(projectDir)) {
+    assertPathSegmentsSafe(projectDir, targetSkillDir, { refuseLeafSymlink: true });
+  }
+  const existingMarker = readManagedMarker(projectDir, relSkillDir);
   const alreadyInstalled = fs.existsSync(path.join(targetSkillDir, DEFAULT_SKILL_FILE));
 
   if (alreadyInstalled && !existingMarker && !options.force) {
@@ -263,15 +277,27 @@ function writeSkillFromBundle(
     const sourceContent = fs.readFileSync(path.join(sourceDir, file), "utf-8");
     const relFile = `${relSkillDir}/${file}`;
     const targetFile = path.join(targetSkillDir, file);
-    const exists = fs.existsSync(targetFile);
+    let targetStat: fs.Stats | undefined;
+    try {
+      targetStat = fs.lstatSync(targetFile);
+    } catch {
+      targetStat = undefined;
+    }
+    const exists = targetStat !== undefined;
 
     if (exists && !options.force) {
+      if (targetStat?.isSymbolicLink() || !targetStat?.isFile() || targetStat.size > 1024 * 1024) {
+        skippedFiles.push(relFile);
+        continue;
+      }
       const currentContent = fs.readFileSync(targetFile, "utf-8");
       const expectedHash = existingMarker?.fileHashes[file];
       const userEdited = !expectedHash || sha256(currentContent) !== expectedHash;
       if (userEdited) {
         skippedFiles.push(relFile);
-        hashes[file] = expectedHash ?? sha256(currentContent);
+        if (expectedHash) {
+          hashes[file] = expectedHash;
+        }
         continue;
       }
     }
@@ -401,6 +427,9 @@ export function upgradeInstalledSkills(
   for (const skill of targets) {
     const relSkillDir = `.agents/skills/${skill.targetDirName}`;
     const targetSkillDir = resolveStagingPath(root, relSkillDir);
+    if (fs.existsSync(root)) {
+      assertPathSegmentsSafe(root, targetSkillDir, { refuseLeafSymlink: true });
+    }
     const installed = fs.existsSync(path.join(targetSkillDir, DEFAULT_SKILL_FILE));
     if (!installed) {
       items.push({
@@ -414,7 +443,7 @@ export function upgradeInstalledSkills(
       continue;
     }
 
-    const marker = readManagedMarker(targetSkillDir);
+    const marker = readManagedMarker(root, relSkillDir);
     const modifiedFiles = findModifiedSkillFiles(targetSkillDir, relSkillDir, marker);
     const fromVersion = marker?.version ?? null;
     if (!force && modifiedFiles.length > 0) {

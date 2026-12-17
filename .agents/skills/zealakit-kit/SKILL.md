@@ -37,8 +37,8 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 | `templates/go/<id>/`       | Go base templates (`stdlib-api`, `gin-api`, `stdlib-worker`)                 |
 | `templates/python/<id>/`   | Python base templates (`fastapi-api`, `python-worker`)                       |
 | `recipes/node/<id>/`       | Optional Node layers applied on top of a template                            |
-| `recipes/go/<id>/`         | 9 Go recipes (`postgres`, `mysql`, `mongodb`, `sqlc`, `goose`, `redis`, `docker-go`, `docs-go`, `github-actions-go`) |
-| `recipes/python/<id>/`     | 6 Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, `docker-python`, `docs-python`, `github-actions-python`) |
+| `recipes/go/<id>/`         | 13 Go recipes (`postgres`, `mysql`, `mongodb`, `sqlc`, `goose`, `redis`, `eventbus-go`, `eventbus-redis-go`, `grpc-go`, `realtime-go`, `go-auth`, `docker-go`, `docs-go`) |
+| `recipes/python/<id>/`     | 10 Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, `eventbus-python`, `eventbus-redis-python`, `grpc-python`, `realtime-python`, `graphql-python`, `docker-python`, `docs-python`) |
 | `recipes/_shared/<skill>/` | Canonical shared skills (`repo-docs`, `solid`, `clean-architecture`) synced via `pnpm sync:skills` / `pnpm check:skills` |
 | `schema/` | JSON Schemas (`zealakit.schema.json`, `check.schema.json`, `recipe.schema.json`, etc.) |
 | `skills/zealakit/` | Bundled consumer agent skill installed via `zealakit skill install` |

@@ -305,8 +305,10 @@ describe("zealakit create/add with external recipes (CLI)", () => {
     assert.equal(ok.status, 0, ok.stderr);
     assert.ok(fs.existsSync(path.join(cwd, "a/src/banner.txt")));
 
-    // `add` re-resolves the project's recorded externals before planning.
-    const added = run(["add", "zustand", "-y", "--force"], path.join(cwd, "a"));
+    // `add` refuses out-of-root recorded local externals without --trust-external, then succeeds with it.
+    const blocked = run(["add", "zustand", "-y", "--force"], path.join(cwd, "a"));
+    assert.equal(blocked.status, 3, blocked.stderr);
+    const added = run(["add", "zustand", "-y", "--force", "--trust-external"], path.join(cwd, "a"));
     assert.equal(added.status, 0, added.stderr);
     const manifest = JSON.parse(fs.readFileSync(path.join(cwd, "a/zealakit.json"), "utf-8"));
     assert.equal(manifest.externalRecipes[0].id, "cli-ext");

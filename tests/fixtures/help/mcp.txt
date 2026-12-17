@@ -3,6 +3,12 @@ Usage: zealakit mcp [options]
 Run an MCP server on stdio so AI agents can plan, create, add and check projects
 
 Options:
-  --root <dir>  Directory the agent may read and write (default: current
-                directory)
-  -h, --help    display help for command
+  --root <dir>         Directory the agent may read and write (default: current
+                       directory)
+  --read-only          Disable all write tools on this MCP server (default:
+                       false)
+  --allow-network      Allow outbound network requests in MCP (e.g.
+                       upgrade_tools) (default: false)
+  --allow-destructive  Allow destructive overwriteFlags (overwriteFiles/force)
+                       in MCP write tools (default: false)
+  -h, --help           display help for command

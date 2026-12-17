@@ -18,7 +18,8 @@ export function insertAgentEntry(raw: string, entry: string): string {
     .split(/\r?\n/)
     .map((line) => line.trimEnd())
     .filter((line) => line.trim().length > 0);
-  const missing = lines.filter((line) => !raw.includes(line));
+  const rawWithoutComments = raw.replace(/<!--[\s\S]*?-->/g, "");
+  const missing = lines.filter((line) => !rawWithoutComments.includes(line));
   if (missing.length === 0) {
     return raw;
   }

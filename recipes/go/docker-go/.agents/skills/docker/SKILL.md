@@ -21,3 +21,4 @@ description: Build and run this Go service in containers with the multi-stage Do
 - Configuration comes from environment variables; do not bake secrets into the image.
 - Keep `go.sum` committed so image builds are reproducible.
 - The distroless image has no shell: debug with `docker run --entrypoint sh` on the `build` stage instead.
+- Ask for explicit user confirmation before running `docker build` or `docker compose up`.

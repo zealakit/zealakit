@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { isSafeDirectoryInsideRoot } from "../scaffold/paths.js";
+import { sanitizeExcerpt } from "../security/excerpt.js";
 import type { EcosystemId } from "../types.js";
 import type { StructureDiagnostic } from "./check-types.js";
 
@@ -115,11 +117,11 @@ function extractImports(
 
   if (ecosystem === "node") {
     for (const m of cleaned.matchAll(
-      /\b(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\bfrom\s+)?["']([^"']+)["']/g,
+      /(?:^|[;\r\n])\s*(?:import|export)\s+(?:type\s+)?(?:(?:\{[^}]*\}|[^\r\n;='"()])*\bfrom\s+)?["']([^"'\r\n]{1,256})["']/g,
     )) {
       if (m[1]) imports.push({ spec: m[1], line: lineAtOffset(cleaned, m.index ?? 0) });
     }
-    for (const m of cleaned.matchAll(/\brequire\s*\(\s*["']([^"']+)["']\s*\)/g)) {
+    for (const m of cleaned.matchAll(/\brequire\s*\(\s*["']([^"'\r\n]{1,256})["']\s*\)/g)) {
       if (m[1]) imports.push({ spec: m[1], line: lineAtOffset(cleaned, m.index ?? 0) });
     }
     return imports;
@@ -248,12 +250,29 @@ function targetLayerOfImport(
     }
     return null;
   }
+  const matchPrefix = (value: string, prefix: string, sep: string): boolean =>
+    value === prefix || value.startsWith(`${prefix}${sep}`);
+
   if (ecosystem === "go") {
-    if (normalized.includes("/internal/domain")) return "domain";
-    if (normalized.includes("/internal/application")) return "application";
-    if (normalized.includes("/internal/infrastructure")) return "infrastructure";
-    if (normalized.includes("/internal/presentation")) return "presentation";
-    if (normalized.includes("/internal/bootstrap")) return "bootstrap";
+    if (normalized.endsWith("/internal/domain") || normalized.includes("/internal/domain/"))
+      return "domain";
+    if (
+      normalized.endsWith("/internal/application") ||
+      normalized.includes("/internal/application/")
+    )
+      return "application";
+    if (
+      normalized.endsWith("/internal/infrastructure") ||
+      normalized.includes("/internal/infrastructure/")
+    )
+      return "infrastructure";
+    if (
+      normalized.endsWith("/internal/presentation") ||
+      normalized.includes("/internal/presentation/")
+    )
+      return "presentation";
+    if (normalized.endsWith("/internal/bootstrap") || normalized.includes("/internal/bootstrap/"))
+      return "bootstrap";
     return null;
   }
   if (ecosystem === "python") {
@@ -270,20 +289,21 @@ function targetLayerOfImport(
         pyMod = joined.startsWith("src.") ? joined.slice(4) : joined;
       }
     }
-    if (pyMod.startsWith("app.domain")) return "domain";
-    if (pyMod.startsWith("app.application")) return "application";
-    if (pyMod.startsWith("app.infrastructure")) return "infrastructure";
-    if (pyMod.startsWith("app.presentation")) return "presentation";
-    if (pyMod.startsWith("app.bootstrap")) return "bootstrap";
+    if (matchPrefix(pyMod, "app.domain", ".")) return "domain";
+    if (matchPrefix(pyMod, "app.application", ".")) return "application";
+    if (matchPrefix(pyMod, "app.infrastructure", ".")) return "infrastructure";
+    if (matchPrefix(pyMod, "app.presentation", ".")) return "presentation";
+    if (matchPrefix(pyMod, "app.bootstrap", ".")) return "bootstrap";
     return null;
   }
   if (ecosystem === "rust") {
-    if (normalized.startsWith("crate::domain")) return "domain";
-    if (normalized.startsWith("crate::application")) return "application";
-    if (normalized.startsWith("crate::infrastructure")) return "infrastructure";
-    if (normalized.startsWith("crate::presentation")) return "presentation";
-    if (normalized.startsWith("crate::adapters")) return "infrastructure";
-    if (normalized.startsWith("crate::cli")) return "presentation";
+    if (matchPrefix(normalized, "crate::domain", "::")) return "domain";
+    if (matchPrefix(normalized, "crate::application", "::")) return "application";
+    if (matchPrefix(normalized, "crate::infrastructure", "::")) return "infrastructure";
+    if (matchPrefix(normalized, "crate::presentation", "::")) return "presentation";
+    if (matchPrefix(normalized, "crate::bootstrap", "::")) return "bootstrap";
+    if (matchPrefix(normalized, "crate::adapters", "::")) return "infrastructure";
+    if (matchPrefix(normalized, "crate::cli", "::")) return "presentation";
     return null;
   }
   return null;
@@ -366,14 +386,16 @@ export function analyzeBoundaries(
 
       for (const imp of imports) {
         if (isBannedSdk(imp.spec, layer, templateId, ecosystem)) {
+          const safeSpec = sanitizeExcerpt(imp.spec, 120);
           diagnostics.push({
             code: "ARCH_CORE_IMPORTS_FRAMEWORK_SDK",
             category: "architecture",
             severity: "warn",
             rule: "core-no-framework-sdk",
             path: relPosix,
-            message: `${layer} file '${relPosix}:${imp.line}' imports framework/transport/ORM SDK '${imp.spec}'.`,
-            fixHint: `Move '${imp.spec}' usage behind a port in infrastructure/ or presentation/.`,
+            message: `${layer} file '${relPosix}:${imp.line}' imports framework/transport/ORM SDK '${safeSpec}'.`,
+            fixHint:
+              "Move framework/transport/ORM SDK usage behind a port in infrastructure/ or presentation/.",
             autoFixable: false,
           });
           continue;
@@ -389,13 +411,14 @@ export function analyzeBoundaries(
             targetLayer === "presentation" ||
             targetLayer === "bootstrap")
         ) {
+          const safeSpec = sanitizeExcerpt(imp.spec, 120);
           diagnostics.push({
             code: "ARCH_DOMAIN_IMPORTS_OUTER",
             category: "architecture",
             severity: "warn",
             rule: "domain-inward-dependency",
             path: relPosix,
-            message: `domain file '${relPosix}:${imp.line}' imports outer layer '${targetLayer}' (${imp.spec}).`,
+            message: `domain file '${relPosix}:${imp.line}' imports outer layer '${targetLayer}' (${safeSpec}).`,
             fixHint: "Invert the dependency using a port interface/trait in domain/.",
             autoFixable: false,
           });
@@ -405,13 +428,14 @@ export function analyzeBoundaries(
             targetLayer === "presentation" ||
             targetLayer === "bootstrap")
         ) {
+          const safeSpec = sanitizeExcerpt(imp.spec, 120);
           diagnostics.push({
             code: "ARCH_APPLICATION_IMPORTS_OUTER",
             category: "architecture",
             severity: "warn",
             rule: "application-inward-dependency",
             path: relPosix,
-            message: `application file '${relPosix}:${imp.line}' imports outer layer '${targetLayer}' (${imp.spec}).`,
+            message: `application file '${relPosix}:${imp.line}' imports outer layer '${targetLayer}' (${safeSpec}).`,
             fixHint:
               "Depend on a domain/application port instead of concrete infrastructure/presentation.",
             autoFixable: false,
@@ -441,6 +465,6 @@ export function analyzeBoundaries(
 
   for (const relBase of scanRoots) {
     const absBase = path.join(root, relBase);
-    if (fs.existsSync(absBase)) visit(absBase);
+    if (isSafeDirectoryInsideRoot(root, absBase)) visit(absBase);
   }
 }

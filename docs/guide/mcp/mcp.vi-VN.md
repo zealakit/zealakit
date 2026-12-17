@@ -6,6 +6,8 @@
 
 ```bash
 zealakit mcp --root ./workspace     # the only directory the agent may touch
+zealakit mcp --root ./workspace --read-only
+zealakit mcp --root ./workspace --allow-network --allow-destructive
 ```
 
 Đăng ký máy chủ, ví dụ trong Claude Code (`.mcp.json`) hoặc Cursor (`.cursor/mcp.json`):
@@ -22,16 +24,17 @@ zealakit mcp --root ./workspace     # the only directory the agent may touch
 | --- | --- | --- |
 | `list_templates`, `list_recipes` | không | Siêu dữ liệu với cùng bộ lọc như `zealakit info` |
 | `plan` | không | Tệp, gói, kiểm tra, yếu tố chặn cho một dự án mới |
-| `create` | có | Cần `confirm: true`; từ chối đích không rỗng |
+| `create` | có | Cần `confirm: true` và `planToken` từ `plan`; từ chối đích không rỗng |
 | `plan_stack` | không | Chạy thử đa ứng dụng `monorepo` (Node workspace) hoặc `polyrepo` (các repo cùng cấp đa hệ sinh thái) |
-| `create_stack` | có | Cần `confirm: true`; tạo workspace `monorepo` hoặc các repo cùng cấp `polyrepo` bên trong `--root` |
-| `add` | chỉ khi `dryRun: false` | Thêm recipe vào dự án; xung đột được báo cáo, không bao giờ ghi đè âm thầm |
+| `create_stack` | có | Cần `confirm: true` và `planToken` từ `plan_stack`; tạo workspace `monorepo` hoặc các repo cùng cấp `polyrepo` bên trong `--root` |
+| `add` | chỉ khi `dryRun: false` | Thêm recipe vào dự án (`dryRun: false` yêu cầu `planToken`); xung đột được báo cáo, không bao giờ ghi đè âm thầm |
 | `check` | chỉ khi `fix: true` | Kiểm tra tuân thủ cấu trúc/manifest/skill (`schema/check.schema.json`) |
 | `doctor` | không | Kiểm tra sức khỏe dự án (`zealakit.project.check()`); CLI `zealakit doctor` thêm kiểm tra toolchain |
 | `outdated` | không | So sánh dải phụ thuộc của dự án với kit hiện tại |
-| `list_tools`, `tool_guide` | không | Duyệt các công cụ Lighthouse bên ngoài được tuyển chọn và hướng dẫn thiết lập/quy trình |
-| `upgrade_tools` | không | Kiểm tra bản phát hành upstream bằng bộ nhớ đệm TTL (`3`/`7`/`30` ngày) có dự phòng ngoại tuyến |
+| `list_tools`, `tool_guide` | không | Công cụ Lighthouse bên ngoài tùy chọn, chỉ đọc (bỏ qua tra cứu chủ động nếu đã có plugin/skill/CLI tương đương; `tool_guide` hỗ trợ `localDir?` và chạy cổng bảo mật tiền cài đặt ngoại tuyến kèm đánh dấu dữ liệu không tin cậy, không bao giờ tự cài đặt) |
+| `upgrade_tools` | không | Kiểm tra bản phát hành upstream bằng bộ nhớ đệm TTL (`3`/`7`/`30` ngày); mặc định ngoại tuyến trong MCP trừ khi bật `--allow-network` |
 | `list_skills` | không | Liệt kê progressive skills (`design-patterns`, `system-design`) và trạng thái cài đặt |
-| `add_skill`, `upgrade_skills` | chỉ khi `dryRun: false` | Xem trước hoặc cài đặt/nâng cấp progressive skills do Zealakit quản lý mà không chạm vào skill ngoài |
+| `add_skill`, `upgrade_skills` | chỉ khi `dryRun: false` | Xem trước hoặc cài đặt/nâng cấp progressive skills do Zealakit quản lý (`dryRun: false` yêu cầu `planToken`) mà không chạm vào skill ngoài |
+| `audit_skills` | không | Kiểm toán bảo mật tĩnh ngoại tuyến cho skill/tài liệu agent cục bộ của workspace hoặc thư mục skill độc lập bên trong `--root` |
 
-Quy tắc: mọi đường dẫn đều tương đối với `--root` và được phân giải có theo symlink — bất kỳ đường dẫn nào thoát ra ngoài đều bị từ chối. stdout chỉ mang thông điệp giao thức. Máy chủ được triển khai trực tiếp trên JSON-RPC/stdio (không phụ thuộc SDK) trên nền `zealakit/api`.
+Quy tắc: mọi đường dẫn đều tương đối với `--root` và được phân giải có theo symlink — bất kỳ đường dẫn nào thoát ra ngoài đều bị từ chối. Các công cụ ghi (`create`, `create_stack`, `add`, `add_skill`, `upgrade_skills`) yêu cầu `planToken` do máy chủ cấp từ bước chạy thử trước đó, và đầu ra từ workspace/bên ngoài luôn có đánh dấu dữ liệu không tin cậy. Truyền `--read-only` để tắt mọi công cụ ghi, `--allow-network` để cho phép truy vấn mạng trong `upgrade_tools`, và `--allow-destructive` để bật `overwriteFiles`/`force`. stdout chỉ mang thông điệp giao thức. Máy chủ được triển khai trực tiếp trên JSON-RPC/stdio (không phụ thuộc SDK) trên nền `zealakit/api`.

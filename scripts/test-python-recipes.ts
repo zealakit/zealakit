@@ -26,7 +26,7 @@ const cases: Array<{ template: string; scope: "server" | "infrastructure"; recip
   {
     template: "fastapi-api",
     scope: "server",
-    recipes: ["sqlalchemy", "postgres-python", "github-actions-python"],
+    recipes: ["sqlalchemy", "postgres-python", "docker-python"],
   },
   { template: "python-worker", scope: "infrastructure", recipes: ["docker-python"] },
 ];

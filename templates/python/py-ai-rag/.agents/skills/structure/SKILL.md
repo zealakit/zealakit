@@ -52,3 +52,4 @@ Never leak OpenAI/Anthropic/vector-store SDK types out of `providers/`.
 
 - Centralize all environment variables (`LLM_MODEL`, `EMBEDDING_MODEL`, `LLM_API_KEY`) in `src/app/config.py`.
 - Mirror `src/app/` stages under `tests/` using offline stub providers so `uv run pytest` needs zero network calls.
+- Keep `system_prompt` and `user_prompt` strictly separated in `LLMProvider.complete(system_prompt, user_prompt)`, wrap retrieved chunks in `<retrieved_context>` with delimiter escaping in `assemble_context`, and include prompt-injection regression tests in `tests/`.

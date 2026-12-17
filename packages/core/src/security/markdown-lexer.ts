@@ -20,7 +20,7 @@ const NEGATIVE_LINE_CUE_RE =
   /\b(don't|do not|incorrect|bad example|avoid|anti-pattern|never run|never do|example of an attack|what not to do)\b/i;
 
 const OPEN_FENCE_RE = /^[ ]{0,3}(`{3,}|~{3,})(.*)$/;
-const REF_COMMENT_RE = /^\s*\[\/\/\]:\s*#\s*\((.+)\)\s*$/;
+const REF_COMMENT_RE = /^\s*\[[^\]]+\]:\s*(?:#|<>)\s*(?:\((.+)\)|"([^"]*)"|'([^']*)')\s*$/;
 
 /**
  * Single-pass O(n) CommonMark-aware lexer tracking YAML frontmatter, fenced code
@@ -116,15 +116,58 @@ export function lexMarkdown(content: string): MarkdownSpan[] {
       }
     }
     if (inFrontmatter) {
-      spans.push({
-        kind: "frontmatter",
-        line: lineNum,
-        column: 1,
-        text: line,
-        negativeContext: false,
-      });
       if (line.trim() === "---" || line.trim() === "...") {
+        if (inHtmlComment) {
+          spans.push({
+            kind: "html-comment",
+            line: htmlCommentStartLine,
+            column: htmlCommentStartCol,
+            text: htmlCommentLines.join("\n"),
+            negativeContext: false,
+          });
+          inHtmlComment = false;
+          htmlCommentLines = [];
+        }
         inFrontmatter = false;
+        spans.push({
+          kind: "frontmatter",
+          line: lineNum,
+          column: 1,
+          text: line,
+          negativeContext: false,
+        });
+        continue;
+      }
+      if (inHtmlComment) {
+        const endIdx = line.indexOf("-->");
+        if (endIdx !== -1) {
+          htmlCommentLines.push(line.slice(0, endIdx + 3));
+          spans.push({
+            kind: "html-comment",
+            line: htmlCommentStartLine,
+            column: htmlCommentStartCol,
+            text: htmlCommentLines.join("\n"),
+            negativeContext: false,
+          });
+          inHtmlComment = false;
+          htmlCommentLines = [];
+          const trailing = line.slice(endIdx + 3);
+          if (trailing.length > 0) {
+            emitHtmlCommentsAndProse(trailing, endIdx + 4, lineNum, false);
+          }
+        } else {
+          htmlCommentLines.push(line);
+        }
+      } else if (line.includes("<!--")) {
+        emitHtmlCommentsAndProse(line, 1, lineNum, false);
+      } else {
+        spans.push({
+          kind: "frontmatter",
+          line: lineNum,
+          column: 1,
+          text: line,
+          negativeContext: false,
+        });
       }
       continue;
     }
@@ -207,14 +250,15 @@ export function lexMarkdown(content: string): MarkdownSpan[] {
       negativeProsePending = false;
     }
 
-    // Check reference-link comment `[//]: # (...)`.
+    // Check reference-link comment `[//]: # (...)` / `[//]: # "..."` / `[a]: <> "..."`.
     const refMatch = REF_COMMENT_RE.exec(line);
-    if (refMatch?.[1]) {
+    const refBody = refMatch?.[1] ?? refMatch?.[2] ?? refMatch?.[3];
+    if (refBody) {
       spans.push({
         kind: "ref-comment",
         line: lineNum,
         column: 1,
-        text: refMatch[1],
+        text: refBody,
         negativeContext: false,
       });
       continue;

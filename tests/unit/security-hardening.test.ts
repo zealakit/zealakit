@@ -115,23 +115,31 @@ describe("TEST-ZK-02: applyAddPlan symlink escape containment", () => {
       tmp("proj"),
     );
     const outside = tmp("outside");
-    // zustand writes src/store/... or similar; create a symlink for src/stores -> outside
-    const storesPath = path.join(project, "src", "stores");
-    fs.mkdirSync(path.dirname(storesPath), { recursive: true });
-    if (fs.existsSync(storesPath)) fs.rmSync(storesPath, { recursive: true, force: true });
-    fs.symlinkSync(outside, storesPath);
+    // Plan-time escaping symlink is caught immediately.
+    const projectPlanBlocked = await scaffoldProject(
+      { projectName: "sym-plan-app", templateId: "vite-react", recipeIds: [] },
+      tmp("proj-plan"),
+    );
+    const blockedStores = path.join(projectPlanBlocked, "src", "stores");
+    fs.mkdirSync(path.dirname(blockedStores), { recursive: true });
+    if (fs.existsSync(blockedStores)) fs.rmSync(blockedStores, { recursive: true, force: true });
+    fs.symlinkSync(outside, blockedStores);
+    assert.throws(() => planAddRecipes(projectPlanBlocked, ["zustand"]), /outside|symbolic link/i);
 
+    // Symlink planted after planning is blocked at applyAddPlan time.
+    const storesPath = path.join(project, "src", "stores");
     const plan = planAddRecipes(project, ["zustand"]);
     assert.equal(plan.blockers.length, 0);
-    // Ensure plan actually targets a file under src/stores or synthesize a change if layout differs
-    const targetsStores = plan.changes.some((c) => c.path.startsWith("src/stores/"));
-    if (!targetsStores) {
+    if (!plan.changes.some((c) => c.path.startsWith("src/stores/"))) {
       plan.changes.push({
         kind: "create",
         path: "src/stores/escape.ts",
         after: Buffer.from("export const pwned = true;\n"),
       });
     }
+    fs.mkdirSync(path.dirname(storesPath), { recursive: true });
+    if (fs.existsSync(storesPath)) fs.rmSync(storesPath, { recursive: true, force: true });
+    fs.symlinkSync(outside, storesPath);
 
     assert.throws(() => applyAddPlan(plan), /outside the project|symbolic link/i);
     assert.deepEqual(fs.readdirSync(outside), []);

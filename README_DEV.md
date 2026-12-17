@@ -5,9 +5,9 @@ Lean multi-language project scaffolding and architecture guardrails for AI agent
 ## Metadata for tooling
 
 ```bash
-npx zealakit@beta info --json
-npx zealakit@beta info --json --scope server
-npx zealakit@beta info --json --template nest
+npx zealakit info --json
+npx zealakit info --json --scope server
+npx zealakit info --json --template nest
 ```
 
 `info` reads the live registry through the shared metadata layer in `packages/core/src/info/` (no duplicated mapping in the CLI). JSON output is one versioned envelope (`schemaVersion: 5`), and stdout contains nothing else — no ANSI, no prompts. Invalid filters in `--json` mode emit `{ "ok": false, "error": { "code": "usage", "messages": [...] } }` on stdout with empty stderr and exit `2`.
@@ -61,8 +61,8 @@ templates/node/<id>/              # Node base templates
 templates/go/<id>/                # Go base templates (stdlib-api, gin-api, stdlib-worker)
 templates/python/<id>/            # Python base templates (fastapi-api, python-worker)
 recipes/node/<id>/                # Node recipes
-recipes/go/<id>/                  # Go recipes (postgres, mysql, mongodb, redis, goose, sqlc, docker-go, docs-go, github-actions-go)
-recipes/python/<id>/              # Python recipes (sqlalchemy, alembic, postgres-python, docker-python, docs-python, github-actions-python)
+recipes/go/<id>/                  # Go recipes (postgres, mysql, mongodb, redis, goose, sqlc, docker-go, docs-go, ...)
+recipes/python/<id>/              # Python recipes (sqlalchemy, alembic, postgres-python, docker-python, docs-python, ...)
 recipes/_shared/                  # Canonical shared skills (repo-docs, solid, clean-architecture) synced to kit + targets
 schema/                           # JSON Schemas for manifests and all --json outputs
 skills/zealakit/                  # Bundled consumer coding-agent skill (SKILL.md + reference.md)
@@ -171,6 +171,6 @@ pnpm test:python            # generated Python recipes: uv sync / pytest / ruff
 Check the environment:
 
 ```bash
-npx zealakit@beta doctor
-npx zealakit@beta doctor --json
+npx zealakit doctor
+npx zealakit doctor --json
 ```

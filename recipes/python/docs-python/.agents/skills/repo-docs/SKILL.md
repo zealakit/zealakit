@@ -93,4 +93,4 @@ node .agents/skills/repo-docs/check-docs.mjs
 
 The checker reads `profile.json` and this folder's `layouts/*.md`; it validates
 the H1, required sections and their order, link style, translation parity,
-scripts/environment tables when present, and forbidden placeholders.
+scripts/environment tables when present, and forbidden placeholders. Ask for user confirmation before executing `node .agents/skills/repo-docs/check-docs.mjs`.

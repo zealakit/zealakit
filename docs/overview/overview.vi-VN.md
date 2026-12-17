@@ -17,13 +17,13 @@ Chọn một template, chỉ thêm những gì bạn cần, và nhận ngay mộ
 ## Install
 
 ```bash
-npm install --global zealakit@beta
+npm install --global zealakit
 ```
 
 Hoặc chạy trực tiếp không cần cài global:
 
 ```bash
-npx zealakit@beta create
+npx zealakit create
 ```
 
 Yêu cầu **Node.js 22.12+** (xem [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) cho Go, Python và Rust).
@@ -34,7 +34,7 @@ Yêu cầu **Node.js 22.12+** (xem [CLI Reference](https://github.com/zealakit/z
 
 ### With your AI coding assistant
 
-1. Cài global (`npm install --global zealakit@beta`) hoặc kết nối MCP (`zealakit mcp --root .`).
+1. Cài global (`npm install --global zealakit`) hoặc kết nối MCP (`zealakit mcp --root .`).
 2. Mô tả điều bạn muốn bằng ngôn ngữ tự nhiên:
 
 > _"Dùng zealakit để tạo web app quản lý công việc cho phép thêm, sửa, lọc và lưu dữ liệu cục bộ."_

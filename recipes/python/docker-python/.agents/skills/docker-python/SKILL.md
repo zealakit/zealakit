@@ -13,3 +13,4 @@ description: Build and run this Python service or AI/analytics pipeline in conta
 - Dependencies come from `pyproject.toml` / `uv.lock` (`uv sync --frozen --no-dev`); commit `uv.lock` so images are reproducible.
 - Mount heavy model weights and datasets at runtime via volumes / environment variables rather than baking them into image layers (`.dockerignore` excludes `models/`, `data/`, `*.bin`, `*.safetensors`, `*.pt`, `*.parquet`, `.agents`, `.claude`, `.cursor`, `.env*`).
 - Configuration through environment variables only; never bake secrets into the image.
+- Ask for explicit user confirmation before running `docker build` or `docker compose up`.

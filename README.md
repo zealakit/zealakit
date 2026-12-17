@@ -23,9 +23,9 @@ Status: **`v1.0.0-beta.10`** · Node.js 22.12+ · Multi-ecosystem (Node, Go, Pyt
 ## Quick Install
 
 ```bash
-npm install --global zealakit@beta
+npm install --global zealakit
 # or run on demand without installing globally
-npx zealakit@beta create
+npx zealakit create
 ```
 
 ## Usage Examples
@@ -51,10 +51,10 @@ Run deterministic, non-interactive commands directly with `-t` / `--template`, `
 # 1. Scaffold a Go Gin API with PostgreSQL (pgx), Auth, and Docker
 zealakit create billing-api -t gin-api -w postgres,go-auth,docker-go -y
 
-# 2. Preview and merge GitHub Actions CI later without overwriting custom code
+# 2. Preview and merge additional recipes later without overwriting custom code
 cd billing-api
-zealakit add github-actions-go --dry-run
-zealakit add github-actions-go -y
+zealakit add redis --dry-run
+zealakit add redis -y
 
 # 3. Audit structure, agent skills, env hygiene, and local toolchains offline
 zealakit check

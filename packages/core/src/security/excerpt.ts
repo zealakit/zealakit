@@ -11,10 +11,19 @@ function formatCodepointEscape(cp: number): string {
 function isStealthOrControlCodepoint(cp: number): boolean {
   if (cp >= 0x00 && cp <= 0x1f && cp !== 0x09 && cp !== 0x0a && cp !== 0x0d) return true;
   if (cp >= 0x7f && cp <= 0x9f) return true;
-  if (cp === 0x061c || cp === 0xfeff) return true;
+  if (
+    cp === 0x00ad ||
+    cp === 0x034f ||
+    cp === 0x061c ||
+    cp === 0x180e ||
+    cp === 0x3164 ||
+    cp === 0xfeff
+  )
+    return true;
   if (cp >= 0x200b && cp <= 0x200f) return true;
   if (cp >= 0x202a && cp <= 0x202e) return true;
-  if (cp >= 0x2066 && cp <= 0x2069) return true;
+  if (cp >= 0x2060 && cp <= 0x206f) return true;
+  if (cp >= 0xfe00 && cp <= 0xfe0e) return true;
   if (cp >= 0xe0000 && cp <= 0xe007f) return true;
   if (cp >= 0xe0100 && cp <= 0xe01ef) return true;
   return false;
@@ -41,4 +50,26 @@ export function sanitizeExcerpt(raw: string, maxLength = 120): string {
   const collapsed = out.replace(/\s+/g, " ").trim();
   if (collapsed.length <= maxLength) return collapsed;
   return `${collapsed.slice(0, maxLength)}...`;
+}
+
+/**
+ * Sanitize one unified-diff line without collapsing whitespace or stripping
+ * leading unified-diff markers (` `, `+`, `-`).
+ */
+export function sanitizeDiffLine(raw: string, maxLength = 512): string {
+  const withoutAnsi = raw.replace(ANSI_CSI_RE, (seq) => `\\u001b${seq.slice(1)}`);
+  let out = "";
+  for (const ch of withoutAnsi) {
+    const cp = ch.codePointAt(0);
+    if (cp === undefined) continue;
+    if (isStealthOrControlCodepoint(cp)) {
+      out += formatCodepointEscape(cp);
+    } else if (ch === "\n" || ch === "\r") {
+      out += " ";
+    } else {
+      out += ch;
+    }
+  }
+  if (out.length <= maxLength) return out;
+  return `${out.slice(0, maxLength)}...`;
 }

@@ -17,7 +17,6 @@ import {
 } from "@zealakit/core/internal";
 
 import { composeFor } from "../../packages/ecosystem-python/src/registry/recipes/docker-python.js";
-import { renderPythonWorkflow } from "../../packages/ecosystem-python/src/registry/recipes/github-actions-python.js";
 import {
   mergeRequirements,
   parseRequirement,
@@ -162,14 +161,6 @@ describe("generators", () => {
     assert.match(withDb, /image: postgres:/);
     assert.match(withDb, /service_healthy/);
     assert.doesNotMatch(composeFor("python-worker", []), /ports:/);
-  });
-
-  it("workflow runs uv, ruff and pytest (plus Docker when selected)", () => {
-    const base = renderPythonWorkflow({ recipeIds: [] });
-    assert.match(base, /uv run ruff check \./);
-    assert.match(base, /uv run pytest/);
-    assert.doesNotMatch(base, /docker build/);
-    assert.match(renderPythonWorkflow({ recipeIds: ["docker-python"] }), /docker build -t app \./);
   });
 });
 

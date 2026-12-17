@@ -126,6 +126,8 @@ export type ResolveExternalOptions = {
   fetch?: FetchLike;
   /** Allow network fetch and tarball extraction for `github:` sources (default: true). */
   allowNetwork?: boolean;
+  /** Optional expected SHA-256 treeHash from `zealakit.json` to verify cached recipes. */
+  expectedTreeHash?: string;
   /** HTTP timeout in milliseconds (default: 15000). */
   timeoutMs?: number;
   /** Max compressed archive size in bytes (default: 16 MiB). */
@@ -137,7 +139,7 @@ export type ResolveExternalOptions = {
 };
 
 export type ResolveExternalResult =
-  | { ok: true; recipe: RecipeConfig }
+  | { ok: true; recipe: RecipeConfig; securityWarnings?: string[] }
   | { ok: false; errors: string[] };
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -183,12 +185,12 @@ export function checkArchiveBudget(
   maxEntries: number,
   maxExtractedBytes: number,
 ): string | undefined {
-  const entries = names.split("\n").filter(Boolean);
+  const entries = names.split(/\r?\n/).filter(Boolean);
   if (entries.length > maxEntries) {
     return `Archive exceeds maximum entry count (${entries.length} > ${maxEntries}).`;
   }
   let totalBytes = 0;
-  for (const line of verbose.split("\n").filter(Boolean)) {
+  for (const line of verbose.split(/\r?\n/).filter(Boolean)) {
     // GNU tar: `-rw-r--r-- root/root 1234 2026-12-04 10:00 file` (3rd token)
     // BSD/macOS bsdtar: `-rw-r--r-- 0 root wheel 1234 Dec 4 10:00 file` (5th token)
     const match =
@@ -432,7 +434,7 @@ export async function resolveExternalRecipe(
   spec: string,
   options: ResolveExternalOptions,
 ): Promise<ResolveExternalResult> {
-  if (!isExternalSourceAllowed(spec, options.securityPolicy?.allowedSources)) {
+  if (!isExternalSourceAllowed(spec, options.securityPolicy?.allowedSources, options.cwd)) {
     return {
       ok: false,
       errors: [`External recipe source '${spec}' is not in the configured security allowlist.`],
@@ -448,7 +450,27 @@ export async function resolveExternalRecipe(
       { source: source.dir },
       { allowUnsafeRecipe: options.allowUnsafeRecipe, securityPolicy: options.securityPolicy },
     );
-    return loaded.ok ? { ok: true, recipe: loaded.recipe } : { ok: false, errors: loaded.errors };
+    if (!loaded.ok) return { ok: false, errors: loaded.errors };
+    if (
+      options.expectedTreeHash &&
+      loaded.recipe.external?.treeHash &&
+      loaded.recipe.external.treeHash !== options.expectedTreeHash
+    ) {
+      return {
+        ok: false,
+        errors: [
+          `Local external recipe '${spec}' treeHash '${loaded.recipe.external.treeHash.slice(0, 19)}' does not match pinned '${options.expectedTreeHash.slice(0, 19)}'.`,
+        ],
+      };
+    }
+    const securityWarnings = (loaded.securityReport?.findings ?? [])
+      .filter((f) => f.severity === "warn")
+      .map((f) => `[${f.ruleId}] ${f.path}${f.line ? `:${f.line}` : ""}: ${f.rationale}`);
+    return {
+      ok: true,
+      recipe: loaded.recipe,
+      ...(securityWarnings.length > 0 ? { securityWarnings } : {}),
+    };
   }
 
   const ref = source.ref ?? "HEAD";
@@ -547,5 +569,27 @@ export async function resolveExternalRecipe(
     { source: spec, ref: source.ref, sha },
     { allowUnsafeRecipe: options.allowUnsafeRecipe, securityPolicy: options.securityPolicy },
   );
-  return loaded.ok ? { ok: true, recipe: loaded.recipe } : { ok: false, errors: loaded.errors };
+  if (!loaded.ok) {
+    return { ok: false, errors: loaded.errors };
+  }
+  if (
+    options.expectedTreeHash &&
+    loaded.recipe.external?.treeHash &&
+    loaded.recipe.external.treeHash !== options.expectedTreeHash
+  ) {
+    return {
+      ok: false,
+      errors: [
+        `Cached external recipe '${spec}' treeHash '${loaded.recipe.external.treeHash.slice(0, 19)}' does not match pinned '${options.expectedTreeHash.slice(0, 19)}'.`,
+      ],
+    };
+  }
+  const securityWarnings = (loaded.securityReport?.findings ?? [])
+    .filter((f) => f.severity === "warn")
+    .map((f) => `[${f.ruleId}] ${f.path}${f.line ? `:${f.line}` : ""}: ${f.rationale}`);
+  return {
+    ok: true,
+    recipe: loaded.recipe,
+    ...(securityWarnings.length > 0 ? { securityWarnings } : {}),
+  };
 }

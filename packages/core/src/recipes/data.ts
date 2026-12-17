@@ -3,9 +3,11 @@ import path from "node:path";
 import { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "../constants.js";
 import {
   scanExternalRecipeDirectory,
+  scanTextPayload,
   type SecurityPolicy,
   type SecurityScanReport,
 } from "../security/index.js";
+import { hashContentSha256 } from "../security/tree-hash.js";
 import type {
   EcosystemId,
   ExternalRecipeInfo,
@@ -93,7 +95,20 @@ const UNSAFE_EXTERNAL_FILE_NAMES = new Set([
   "conftest.py",
   "sitecustomize.py",
   "usercustomize.py",
+  "dockerfile",
+  "compose.yaml",
+  "compose.yml",
+  "docker-compose.yml",
+  "docker-compose.yaml",
+  "makefile",
+  "gnumakefile",
+  "justfile",
+  "tauri.conf.json",
+  "agents.md",
+  "claude.md",
 ]);
+
+const UNSAFE_PACKED_DOTFILES = new Set(["_npmrc", "_env"]);
 
 function canonicalizeRelativePosix(filePath: string): string {
   const slashNormalized = filePath.replace(/\\/g, "/");
@@ -128,6 +143,9 @@ export function isUnsafeExternalRecipePath(
 
   for (let i = 0; i < segments.length; i += 1) {
     const seg = segments[i]!;
+    if (UNSAFE_PACKED_DOTFILES.has(seg)) {
+      return true;
+    }
     if (seg.startsWith(".")) {
       const isLast = i === segments.length - 1;
       if (isLast) {
@@ -139,7 +157,11 @@ export function isUnsafeExternalRecipePath(
       }
     }
   }
-  if (UNSAFE_EXTERNAL_FILE_NAMES.has(base) || base.endsWith(".pth")) {
+  if (
+    UNSAFE_EXTERNAL_FILE_NAMES.has(base) ||
+    base.startsWith("dockerfile.") ||
+    base.endsWith(".pth")
+  ) {
     return true;
   }
   if (!options.allowManifests && MANIFEST_AND_LOCKFILE_BASENAMES.has(base)) {
@@ -212,29 +234,42 @@ function hasUnsafeRegexQuantifier(pattern: string): boolean {
       lastClosedGroup = null;
       continue;
     }
-    const braceMatch = ch === "{" ? /^\{\d+(,\d*)?\}/.exec(pattern.slice(i)) : null;
+    const braceMatch = ch === "{" ? /^\{(\d+)(?:,(\d*))?\}/.exec(pattern.slice(i)) : null;
     const isUnbounded =
       ch === "+" ||
       ch === "*" ||
-      (braceMatch !== null && (braceMatch[1] === "," || braceMatch[1] === undefined ? braceMatch[0].includes(",") : false));
+      (braceMatch !== null && pattern.slice(i).includes(",") && (braceMatch[2] ?? "") === "");
+    const braceUpper = braceMatch
+      ? Number.parseInt(
+          braceMatch[2] !== undefined && braceMatch[2].length > 0 ? braceMatch[2] : braceMatch[1]!,
+          10,
+        )
+      : 0;
     const isQuantifier = ch === "+" || ch === "*" || braceMatch !== null;
     if (isQuantifier) {
       if (lastClosedGroup && (lastClosedGroup.hasQuantifier || lastClosedGroup.hasAlternation)) {
         return true;
       }
+      if (lastClosedGroup && braceMatch !== null && braceUpper > 20) {
+        return true;
+      }
       if (isUnbounded) {
         unboundedCount += 1;
-        if (unboundedCount > 3) {
+        if (unboundedCount >= 4) {
           return true;
         }
       }
       stack[stack.length - 1]!.hasQuantifier = true;
       lastClosedGroup = null;
+      if (braceMatch) i += braceMatch[0].length - 1;
       continue;
     }
-    if (ch !== "?") {
+    if (ch === "?") {
+      stack[stack.length - 1]!.hasQuantifier = true;
       lastClosedGroup = null;
+      continue;
     }
+    lastClosedGroup = null;
   }
   return false;
 }
@@ -358,7 +393,16 @@ export function parseRecipeData(
   if (typeof json.id !== "string" || !ID_PATTERN.test(json.id)) {
     errors.push("id must be lowercase letters, digits and dashes.");
   }
-  if (typeof json.name !== "string" || json.name === "") errors.push("name is required.");
+  if (typeof json.name !== "string" || json.name === "") {
+    errors.push("name is required.");
+  } else if (json.name.length > 80 || /[\r\n\0\u001b]/.test(json.name)) {
+    errors.push("name must be a single line of at most 80 characters without control characters.");
+  }
+  if (typeof json.hint === "string") {
+    if (json.hint.length > 200 || /[\r\n\0\u001b]/.test(json.hint)) {
+      errors.push("hint must be a single line of at most 200 characters without control characters.");
+    }
+  }
 
   const categories = (Array.isArray(json.category) ? json.category : [json.category]) as unknown[];
   if (
@@ -681,11 +725,31 @@ export function loadRecipeDirectory(
     json as Record<string, unknown>,
     options.securityPolicy,
   );
-  if (scan.verdict === "block") {
-    const blocking = scan.findings.filter((f) => f.severity === "block");
+  const metaFindings = [
+    ...scanTextPayload(
+      parsed.recipe.name,
+      "recipe.json#name",
+      hashContentSha256(parsed.recipe.name),
+      "markdown",
+      { trustTier: "external" },
+    ),
+    ...(parsed.recipe.hint
+      ? scanTextPayload(
+          parsed.recipe.hint,
+          "recipe.json#hint",
+          hashContentSha256(parsed.recipe.hint),
+          "markdown",
+          { trustTier: "external" },
+        )
+      : []),
+  ];
+  const allFindings = [...scan.findings, ...metaFindings];
+  const hasBlock = allFindings.some((f) => f.severity === "block");
+  if (scan.verdict === "block" || hasBlock) {
+    const blocking = allFindings.filter((f) => f.severity === "block");
     return {
       ok: false,
-      securityReport: scan,
+      securityReport: { ...scan, verdict: "block", findings: allFindings },
       errors: blocking.map(
         (f) =>
           `[${f.ruleId}] ${f.path}${f.line ? `:${f.line}` : ""}: ${f.rationale} (excerpt: "${f.excerpt}", hash: ${f.contentHash.slice(0, 19)})`,
@@ -698,6 +762,7 @@ export function loadRecipeDirectory(
   return {
     ok: true,
     recipe: nextExternal ? { ...parsed.recipe, external: nextExternal } : parsed.recipe,
-    securityReport: scan,
+    securityReport:
+      allFindings.length === scan.findings.length ? scan : { ...scan, findings: allFindings },
   };
 }

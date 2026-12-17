@@ -17,13 +17,13 @@
 ## Install
 
 ```bash
-npm install --global zealakit@beta
+npm install --global zealakit
 ```
 
 ຫຼື ແລ່ນທັນທີໂດຍບໍ່ຕ້ອງຕິດຕັ້ງແບບ global:
 
 ```bash
-npx zealakit@beta create
+npx zealakit create
 ```
 
 ຕ້ອງການ **Node.js 22.12+** (ເບິ່ງ [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) ສຳລັບເຄື່ອງມື Go, Python ແລະ Rust).
@@ -34,7 +34,7 @@ npx zealakit@beta create
 
 ### With your AI coding assistant
 
-1. ຕິດຕັ້ງແບບ global (`npm install --global zealakit@beta`) ຫຼື ເຊື່ອມຕໍ່ MCP (`zealakit mcp --root .`).
+1. ຕິດຕັ້ງແບບ global (`npm install --global zealakit`) ຫຼື ເຊື່ອມຕໍ່ MCP (`zealakit mcp --root .`).
 2. ອະທິບາຍສິ່ງທີ່ທ່ານຕ້ອງການດ້ວຍພາສາທຳມະຊາດ:
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_

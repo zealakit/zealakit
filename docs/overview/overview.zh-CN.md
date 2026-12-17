@@ -17,13 +17,13 @@
 ## Install
 
 ```bash
-npm install --global zealakit@beta
+npm install --global zealakit
 ```
 
 也可以免全局安装按需运行：
 
 ```bash
-npx zealakit@beta create
+npx zealakit create
 ```
 
 需要 **Node.js 22.12+**（Go、Python 与 Rust 工具链要求见 [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md)）。
@@ -34,7 +34,7 @@ npx zealakit@beta create
 
 ### With your AI coding assistant
 
-1. 全局安装（`npm install --global zealakit@beta`）或接入 MCP（`zealakit mcp --root .`）。
+1. 全局安装（`npm install --global zealakit`）或接入 MCP（`zealakit mcp --root .`）。
 2. 用自然语言描述你的需求：
 
 > _"使用 zealakit 创建一个任务管理 Web 应用，支持添加、编辑、筛选任务并在本地保存数据。"_

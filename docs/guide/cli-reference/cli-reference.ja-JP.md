@@ -85,17 +85,20 @@ zealakit skill install --dir ./my-app --force --json
 zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
+zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
+zealakit skill audit ./path/to/skill --strict        # audit a skill directory (--strict fails on WARN; --acknowledge-finding <hash> to waive)
+zealakit skill audit --global --json                 # audit ~/.agents, ~/.cursor, and ~/.claude
 ```
 
 ---
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-厳選された外部開発者ツール（`open-code-review`、`graphify`、`token-economizer`、`caveman`、`claude-bughunter`、`dify`）を閲覧し、ローカル TTL キャッシュ（`3`/`7`/`30` 日、デフォルト `7`）とオフラインフォールバックでアップストリームのリリースを追跡します（ホストのハーネス設定に自動インストールされることはありません）:
+厳選された外部開発者ツール（`open-code-review`、`graphify`、`token-economizer`、`caveman`、`claude-bughunter`、`dify`）を閲覧します。探索は厳密に **オプトイン・読み取り専用**（ホストのハーネス設定に自動インストールされることはありません）であり、明示的な指定や導入前チェックの実行時を除き、同等のプラグイン・skill・CLI が有効な場合はプロアクティブな照会を省略します。`guide` は非信頼データ境界付きのオフライン **導入前セキュリティ＆プロンプトインジェクションゲート** を実行し、`upgrade` はローカル TTL キャッシュ（`3`/`7`/`30` 日、デフォルト `7`）とオフラインフォールバックでアップストリームのリリースを追跡します:
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review
+zealakit tools guide open-code-review [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 
@@ -108,7 +111,7 @@ zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```bash
 zealakit add zustand tanstack-query          # preview the diff, then confirm
 zealakit add vitest --dry-run                # preview only
-zealakit add github-actions -y --json        # non-interactive, machine-readable
+zealakit add docker -y --json                # non-interactive, machine-readable
 ```
 
 `add` は新しい recipe の有無で再生成し、差分のみを適用します。編集したファイルがサイレントに上書きされることはありません。競合は手動で適用するためのパッチとともに一覧表示されます（または `--overwrite-files` を指定します）。`--force` を渡さない限り、ダーティな git ツリーでは拒否されます。オプション: `--cwd`、`--app`、`--dry-run`、`-y`、`--force`、`--overwrite-files`、`--install`、`--no-install`、`--pm`、`--trust-external`、`--json`。
@@ -120,6 +123,7 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 - **`zealakit outdated`**: ファイルを変更せずに、宣言された依存関係の範囲を現在の kit と比較します（`package | project | kit | source | status`、または `--json`）。
 - **`zealakit doctor`**: Node/Go/Python（`uv`）ツールチェーンを検査します。生成されたプロジェクト内では、準拠 `diagnostics[]`、`.env` と `.env.example` の比較、`.cursor -> .agents`、インストール済み依存関係を添付します。失敗時は `3` で終了します。
 - **`zealakit info --json`**: テンプレート、recipe、エコシステム、カテゴリ、および互換性ルール（`schemaVersion: 5`）を出力します。フィルタ（`--ecosystem`、`--scope`、`--template`、`--recipe`、`--ui-framework`、`--category`）は AND セマンティクスで結合されます。
+- **`zealakit mcp --root <dir>`**: `--root` に制限された stdio MCP サーバーを実行します（`--read-only`、`--allow-network`、`--allow-destructive`）— [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ja-JP.md) を参照してください。
 
 ---
 

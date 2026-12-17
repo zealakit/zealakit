@@ -69,29 +69,41 @@ describe("AI-agent workflow end-to-end", () => {
       recipeIds: ["biome"],
     });
     assert.equal(planned.isError, false, planned.text);
-    assert.deepEqual(planned.json().blockers, []);
+    const plannedData = planned.json().data as Record<string, unknown>;
+    assert.deepEqual(plannedData.blockers, []);
 
     const created = await callMcp(server, "create", {
       projectName: "agent-app",
       templateId: "vite-react",
       recipeIds: ["biome"],
       confirm: true,
+      planToken: plannedData.planToken,
     });
     assert.equal(created.isError, false, created.text);
     assert.equal(created.json().outputDirectory, "agent-app");
 
     const initialCheck = await callMcp(server, "check", { projectDir: "agent-app" });
     assert.equal(initialCheck.isError, false, initialCheck.text);
-    assert.equal(initialCheck.json().ok, true);
-    assert.equal((initialCheck.json().summary as { errors: number }).errors, 0);
+    const initialCheckData = initialCheck.json().data as Record<string, unknown>;
+    assert.equal(initialCheckData.ok, true);
+    assert.equal((initialCheckData.summary as { errors: number }).errors, 0);
+
+    const addPreview = await callMcp(server, "add", {
+      projectDir: "agent-app",
+      recipeIds: ["zustand", "vitest"],
+      dryRun: true,
+    });
+    assert.equal(addPreview.isError, false, addPreview.text);
+    const addPreviewData = addPreview.json().data as Record<string, unknown>;
 
     const added = await callMcp(server, "add", {
       projectDir: "agent-app",
       recipeIds: ["zustand", "vitest"],
       dryRun: false,
+      planToken: addPreviewData.planToken,
     });
     assert.equal(added.isError, false, added.text);
-    assert.equal(added.json().applied, true);
+    assert.equal((added.json().data as Record<string, unknown>).applied, true);
 
     // Introduce drift: remove a recipe's entry from AGENTS.md and break .cursor symlink, then heal with fix: true.
     const agentsMdPath = path.join(root, "agent-app", "AGENTS.md");
@@ -107,18 +119,27 @@ describe("AI-agent workflow end-to-end", () => {
     if (fs.existsSync(cursorPath)) fs.rmSync(cursorPath, { recursive: true, force: true });
 
     const drifted = await callMcp(server, "check", { projectDir: "agent-app", strict: true });
-    assert.equal(drifted.json().ok, false);
-    assert.ok((drifted.json().summary as { autoFixable: number }).autoFixable > 0);
+    const driftedData = drifted.json().data as Record<string, unknown>;
+    assert.equal(driftedData.ok, false);
+    assert.ok((driftedData.summary as { autoFixable: number }).autoFixable > 0);
 
-    const fixed = await callMcp(server, "check", { projectDir: "agent-app", fix: true });
-    assert.equal(fixed.json().ok, true, fixed.text);
-    assert.ok((fixed.json().appliedFixes as unknown[]).length > 0);
+    const fixed = await callMcp(server, "check", {
+      projectDir: "agent-app",
+      strict: true,
+      fix: true,
+      planToken: driftedData.planToken,
+    });
+    assert.equal(fixed.isError, false, fixed.text);
+    const fixedData = fixed.json().data as Record<string, unknown>;
+    assert.equal(fixedData.ok, true, fixed.text);
+    assert.ok((fixedData.appliedFixes as unknown[]).length > 0);
     assert.ok(fs.lstatSync(cursorPath).isSymbolicLink());
     assert.match(fs.readFileSync(agentsMdPath, "utf-8"), /vitest/i);
 
     const finalCheck = await callMcp(server, "check", { projectDir: "agent-app" });
-    assert.equal(finalCheck.json().ok, true, finalCheck.text);
-    assert.equal((finalCheck.json().summary as { errors: number }).errors, 0);
+    const finalCheckData = finalCheck.json().data as Record<string, unknown>;
+    assert.equal(finalCheckData.ok, true, finalCheck.text);
+    assert.equal((finalCheckData.summary as { errors: number }).errors, 0);
   });
 
   it("completes CLI --json loop including stack create/check and clean JSON error envelopes", () => {

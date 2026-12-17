@@ -4,7 +4,6 @@ import dockerPython from "./docker-python.js";
 import docsPython from "./docs-python.js";
 import eventbusPython from "./eventbus-python.js";
 import eventbusRedisPython from "./eventbus-redis-python.js";
-import githubActionsPython from "./github-actions-python.js";
 import graphqlPython from "./graphql-python.js";
 import grpcPython from "./grpc-python.js";
 import postgresPython from "./postgres-python.js";
@@ -23,5 +22,4 @@ export const RECIPE_LIST: RecipeConfig[] = [
   graphqlPython,
   dockerPython,
   docsPython,
-  githubActionsPython,
 ];

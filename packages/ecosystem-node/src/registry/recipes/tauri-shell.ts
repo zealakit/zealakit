@@ -1,4 +1,4 @@
-import { type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
+import { adaptRunCommand, type FinalizeContext, writeStagedFile } from "@zealakit/core/ecosystem";
 import { defineRecipe } from "./define.js";
 
 function sanitizeCrateName(projectName: string): string {
@@ -188,14 +188,19 @@ tauri = { version = "2", features = [] }
           version: "0.1.0",
           identifier: `com.zealakit.${crateName.replace(/[^a-z0-9]/g, "") || "app"}`,
           build: {
-            beforeDevCommand: "pnpm dev",
+            beforeDevCommand: adaptRunCommand("npm run dev", context.config.packageManager ?? "pnpm"),
             devUrl,
-            beforeBuildCommand: "pnpm build",
+            beforeBuildCommand: adaptRunCommand(
+              "npm run build",
+              context.config.packageManager ?? "pnpm",
+            ),
             frontendDist,
           },
           app: {
             windows: [{ label: "main", title: crateName, width: 1024, height: 720 }],
-            security: { csp: null },
+            security: {
+              csp: "default-src 'self'; img-src 'self' asset: https://asset.localhost data:; style-src 'self' 'unsafe-inline'",
+            },
           },
         },
         null,

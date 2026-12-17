@@ -6,6 +6,7 @@ export {
   suggestAlternatives,
 } from "./compat.js";
 export { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "./constants.js";
+export { inspectGitWorktreeSafe, type SafeGitWorktreeState } from "./process/git-safe.js";
 export {
   runProcess,
   runProcessSync,
@@ -197,7 +198,10 @@ export {
   type LighthouseDoctorSummary,
   type LighthousePolicy,
   listExternalTools,
+  PREINSTALL_UNTRUSTED_NOTICE,
   readDoctorLighthouseSummary,
+  scanExternalToolPreInstall,
+  scanPreInstallText,
   TOOL_CATEGORIES,
   type ToolCategory,
   upgradeInstalledSkills,

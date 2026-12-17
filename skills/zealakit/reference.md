@@ -12,7 +12,7 @@ Machine-readable interfaces, exit codes, and compliance diagnostics for coding a
 | Ephemeral runner | `npx -y zealakit@<tag> <cmd>` or `pnpm dlx zealakit@<tag> <cmd>` |
 | Installed workspace skill | `zealakit skill install --force` (if `.agents/skills/zealakit/` exists) |
 
-- Check `zealakit --version` vs `npm view zealakit dist-tags --json` once per session; auto-upgrade only within the same major version (ask on major jumps).
+- Check `zealakit --version` vs `npm view zealakit dist-tags --json` once per session; notify and ask for user confirmation before running any CLI upgrade or `zealakit skill install --force`.
 - On `MANIFEST_KIT_VERSION_AHEAD`, upgrade the CLI via the table above and re-run `zealakit check --json`.
 
 ## Stack Matrix & Two-Tier Execution
@@ -53,8 +53,8 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `check` | `true` (on `fix: true`) | `projectDir?`, `strict?`, `fix?`, `force?` | Audit `zealakit.json` layout, agent skills, deps, and env |
 | `doctor` | `false` | `projectDir?` | Check project health cleanly |
 | `outdated` | `false` | `projectDir?` | Compare declared dependency ranges with current kit |
-| `list_tools` | `false` | `category?` | List curated Lighthouse external tools |
-| `tool_guide` | `false` | `id` | Get setup guide and workflow hints for an external tool |
+| `list_tools` | `false` | `category?` | List curated Lighthouse external tools (opt-in, read-only; skip proactive calls if a comparable tool/skill is active unless requested) |
+| `tool_guide` | `false` | `id`, `localDir?` | Get setup guide, pre-install security gate, and workflow hints for one external tool (read-only; skip proactive lookup if covered unless requested or running the pre-install gate) |
 | `upgrade_tools` | `false` | `id?`, `ttlDays?`, `policy?`, `force?`, `offline?` | Check upstream tool releases with TTL cache & offline fallback |
 | `list_skills` | `false` | `projectDir?` | List progressive skills and install status |
 | `add_skill` | `true` (unless dryRun) | `id`, `projectDir?`, `dryRun?`, `force?` | Preview (`dryRun: true`) or install a progressive skill |
@@ -77,8 +77,8 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `zealakit skill add <id> --json` | `--dir`, `--force` | Install a progressive skill into `.agents/skills/<id>/` without touching foreign harness skills |
 | `zealakit skill upgrade [id] --json` | `--dir`, `--policy`, `--force` | Check or upgrade Zealakit-managed progressive skills (skips user-modified files unless `--force`) |
 | `zealakit skill audit [target] [--global] --json` | `--dir`, `--global` | Static security audit of project, target, or global skill directories |
-| `zealakit tools list --json` | `--category` | List curated Lighthouse external tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`) |
-| `zealakit tools guide <id> --json` |  | Print setup steps, repository URL, and harness notes for a curated external tool |
+| `zealakit tools list --json` | `--category` | List opt-in, read-only Lighthouse external tools (skip proactive lookup if covered unless requested) |
+| `zealakit tools guide <id> --json` | `--path` | Print setup guide and pre-install security gate for one external tool (read-only; skip proactive lookup if covered unless requested or scanning before install) |
 | `zealakit tools upgrade [id] --json` | `--ttl`, `--policy`, `--force`, `--offline` | Check upstream releases with local TTL cache (`3`/`7`/`30`d, default `7`) and offline fallback |
 
 ## Post-Scaffold Static Verification & User Run Handoff

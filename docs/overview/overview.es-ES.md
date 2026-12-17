@@ -17,13 +17,13 @@ Elige una plantilla, añade solo lo que necesitas y obtén un repositorio indepe
 ## Install
 
 ```bash
-npm install --global zealakit@beta
+npm install --global zealakit
 ```
 
 O ejecútalo bajo demanda sin instalación global:
 
 ```bash
-npx zealakit@beta create
+npx zealakit create
 ```
 
 Requiere **Node.js 22.12+** (consulta [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.es-ES.md) para las herramientas de Go, Python y Rust).
@@ -34,7 +34,7 @@ Requiere **Node.js 22.12+** (consulta [CLI Reference](https://github.com/zealaki
 
 ### With your AI coding assistant
 
-1. Instala globalmente (`npm install --global zealakit@beta`) o conecta MCP (`zealakit mcp --root .`).
+1. Instala globalmente (`npm install --global zealakit`) o conecta MCP (`zealakit mcp --root .`).
 2. Describe lo que deseas en lenguaje natural:
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_

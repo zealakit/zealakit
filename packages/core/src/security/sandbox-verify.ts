@@ -6,6 +6,7 @@ import { checkProjectStructure, type ProjectCheckReport } from "../project/check
 import { loadRecipeDirectory } from "../recipes/data.js";
 import { scanExternalRecipeDirectory } from "./scanner.js";
 import type { SecurityPolicy, SecurityScanReport } from "./types.js";
+import { auditWorkspaceSkills } from "./workspace-audit.js";
 
 export type TempVerifyResult = {
   ok: boolean;
@@ -51,13 +52,18 @@ export function verifyExternalRecipeInTempWorkspace(
         dereference: false,
       });
     }
+    const auditReport = auditWorkspaceSkills(workspaceDir, { policy: options.policy });
+    const auditErrors = auditReport.findings
+      .filter((f) => f.severity === "block")
+      .map((f) => `[${f.ruleId}] ${f.path}: ${f.rationale}`);
     const checkReport = checkProjectStructure(workspaceDir, {
       strict: true,
       securityPolicy: options.policy,
     });
-    const securityErrors = checkReport.diagnostics
+    const checkSecurityErrors = checkReport.diagnostics
       .filter((d) => d.category === "security" && d.severity === "error")
       .map((d) => `[${d.code}] ${d.path}: ${d.message}`);
+    const securityErrors = [...new Set([...auditErrors, ...checkSecurityErrors])];
     return {
       ok: securityErrors.length === 0,
       scanReport,

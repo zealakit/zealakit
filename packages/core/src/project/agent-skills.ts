@@ -9,7 +9,13 @@ import {
   listTemplateFiles,
   toScaffoldRelativePath,
 } from "../scaffold/inventory.js";
-import { assertStagingRealPath, isPathInsideRoot } from "../scaffold/paths.js";
+import {
+  assertStagingRealPath,
+  isPathInsideRoot,
+  readFileInsideRoot,
+  readTextInsideRoot,
+} from "../scaffold/paths.js";
+import { hashContentSha256 } from "../security/tree-hash.js";
 import {
   type AnalysisState,
   DOCS_RECIPES,
@@ -25,7 +31,7 @@ export function collectExpectedSkills(
   templateId: string,
   recipeIds: readonly string[],
 ): { skills: ExpectedSkillSources; expectsAgentDocs: boolean } {
-  const skills: ExpectedSkillSources = new Map();
+  const byRel = new Map<string, Map<string, string>>();
   let expectsAgentDocs = false;
 
   const recordFiles = (files: Map<string, { absolutePath: string }>) => {
@@ -36,9 +42,12 @@ export function collectExpectedSkills(
       }
       const match = /^\.agents\/skills\/([^/]+)\/(.+)$/.exec(relative);
       if (match?.[1]) {
-        const list = skills.get(match[1]) ?? [];
-        list.push({ relative, sourcePath: source.absolutePath });
-        skills.set(match[1], list);
+        let skillFiles = byRel.get(match[1]);
+        if (!skillFiles) {
+          skillFiles = new Map();
+          byRel.set(match[1], skillFiles);
+        }
+        skillFiles.set(relative, source.absolutePath);
       }
     }
   };
@@ -62,10 +71,14 @@ export function collectExpectedSkills(
     }
   }
 
-  // Only treat a folder as an expected skill if a SKILL.md was shipped for it.
-  for (const [skillName, files] of skills) {
-    if (!files.some((item) => SKILL_ENTRY_RE.test(item.relative))) {
-      skills.delete(skillName);
+  const skills: ExpectedSkillSources = new Map();
+  for (const [skillName, skillFiles] of byRel) {
+    const files = [...skillFiles.entries()].map(([relative, sourcePath]) => ({
+      relative,
+      sourcePath,
+    }));
+    if (files.some((item) => SKILL_ENTRY_RE.test(item.relative))) {
+      skills.set(skillName, files);
     }
   }
 
@@ -203,14 +216,12 @@ export function analyzeAgentSkills(
 
   for (const doc of ["AGENTS.md", "CLAUDE.md"] as const) {
     const docPath = path.join(root, doc);
+    const docLstat = lstatOrUndefined(docPath);
     const docStat = statOrUndefined(docPath);
     if (!docStat || !docStat.isFile()) continue;
-    let raw: string;
-    try {
-      raw = fs.readFileSync(docPath, "utf-8");
-    } catch {
-      continue;
-    }
+    const raw = readTextInsideRoot(root, doc);
+    if (raw === undefined) continue;
+    const rawWithoutComments = raw.replace(/<!--[\s\S]*?-->/g, "");
     for (const recipeId of recipes) {
       if (!getRecipe(recipeId)) continue;
       const entry = getRecipeAgentEntry(recipeId);
@@ -219,11 +230,14 @@ export function analyzeAgentSkills(
         .split(/\r?\n/)
         .map((line) => line.trimEnd())
         .filter((line) => line.trim().length > 0);
-      const missingLines = lines.filter((line) => !raw.includes(line));
+      const missingLines = lines.filter((line) => !rawWithoutComments.includes(line));
       if (missingLines.length > 0) {
-        const list = state.missingAgentEntries.get(doc) ?? [];
-        list.push(recipeId);
-        state.missingAgentEntries.set(doc, list);
+        const canFix = docLstat !== undefined && !docLstat.isSymbolicLink();
+        if (canFix) {
+          const list = state.missingAgentEntries.get(doc) ?? [];
+          list.push(recipeId);
+          state.missingAgentEntries.set(doc, list);
+        }
         diagnostics.push({
           code: "AGENT_ENTRY_MISSING",
           category: "agent-skills",
@@ -232,7 +246,7 @@ export function analyzeAgentSkills(
           path: doc,
           message: `${doc} is missing agent entry for recipe '${recipeId}'.`,
           fixHint: `Run \`zealakit check --fix\` to insert missing recipe entry into '${doc}'.`,
-          autoFixable: true,
+          autoFixable: canFix,
         });
       }
     }
@@ -255,17 +269,40 @@ export function analyzeAgentSkills(
           fixHint: `Run \`zealakit check --fix\` to restore skill '${skillName}'.`,
           autoFixable: true,
         });
+      } else {
+        const expectedEntry = sources.find((s) => SKILL_ENTRY_RE.test(s.relative));
+        if (expectedEntry && fs.existsSync(expectedEntry.sourcePath)) {
+          try {
+            const actualBuf = readFileInsideRoot(root, `.agents/skills/${skillName}/SKILL.md`);
+            if (!actualBuf) continue;
+            const actualHash = hashContentSha256(actualBuf);
+            const expectedHash = hashContentSha256(fs.readFileSync(expectedEntry.sourcePath));
+            if (actualHash !== expectedHash) {
+              diagnostics.push({
+                code: "AGENT_SKILL_DRIFT",
+                category: "agent-skills",
+                severity: "warn",
+                rule: "expected-agent-skill-matches-kit",
+                path: `.agents/skills/${skillName}/SKILL.md`,
+                message: `Agent skill '.agents/skills/${skillName}/SKILL.md' differs from the bundled kit copy.`,
+                fixHint: "Review local edits or restore the bundled skill file.",
+                autoFixable: false,
+              });
+            }
+          } catch {
+            // Unreadable skill file is handled by security/layout checks.
+          }
+        }
       }
     }
   }
 
   if (recipes.some((id) => DOCS_RECIPES.has(id))) {
-    const profilePath = path.join(root, DOCS_PROFILE_FILE);
-    const profileStat = statOrUndefined(profilePath);
+    const profileRaw = readTextInsideRoot(root, DOCS_PROFILE_FILE);
     let profileValid = false;
-    if (profileStat?.isFile()) {
+    if (profileRaw !== undefined) {
       try {
-        const parsed: unknown = JSON.parse(fs.readFileSync(profilePath, "utf-8"));
+        const parsed: unknown = JSON.parse(profileRaw);
         profileValid = typeof parsed === "object" && parsed !== null && !Array.isArray(parsed);
       } catch {
         profileValid = false;

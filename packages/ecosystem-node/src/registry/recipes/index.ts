@@ -10,7 +10,6 @@ import drizzleOrm from "./drizzle-orm.js";
 import eslint from "./eslint.js";
 import eventbusNode from "./eventbus-node.js";
 import eventbusRedisNode from "./eventbus-redis-node.js";
-import githubActions from "./github-actions.js";
 import graphqlNode from "./graphql-node.js";
 import grpcNode from "./grpc-node.js";
 import honoAuth from "./hono-auth.js";
@@ -97,7 +96,6 @@ export const RECIPE_LIST: RecipeConfig[] = [
   grpcNode,
   realtimeNode,
   graphqlNode,
-  githubActions,
   typeOrm,
   mikroOrm,
   drizzleOrm,

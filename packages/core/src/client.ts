@@ -18,7 +18,9 @@ import {
   type LighthouseRecommendation,
   type LighthouseRecommendationContext,
   listExternalTools,
+  type PreInstallGateReport,
   recommendLighthouse,
+  scanExternalToolPreInstall,
   type SkillAddResult,
   type SkillUpgradeReport,
   type ToolCategory,
@@ -37,7 +39,6 @@ import {
 import {
   buildStackPlan,
   executeStackPlan,
-  parseStackSpec,
   type StackMemberSpec,
   type StackMode,
   type StackPlan,
@@ -149,6 +150,10 @@ export type ScaffoldExecutionResult = {
 export type LighthouseClient = {
   listTools: (filter?: { category?: ToolCategory }) => ExternalToolEntry[];
   getTool: (id: string) => ExternalToolEntry | undefined;
+  scanPreInstall: (
+    tool: ExternalToolEntry,
+    options?: { localDir?: string },
+  ) => PreInstallGateReport;
   upgradeTools: (options?: VersionCheckOptions & { id?: string }) => Promise<ToolUpgradeReport>;
   listSkills: (projectDir?: string) => InstalledSkillStatus[];
   addSkill: (
@@ -229,7 +234,8 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
     lighthouse: {
       listTools: (filter) => listExternalTools(filter),
       getTool: (id) => getExternalTool(id),
-      upgradeTools: (upgradeOptions = {}) => {
+      scanPreInstall: (tool, scanOptions) => scanExternalToolPreInstall(tool, scanOptions),
+      upgradeTools: async (upgradeOptions = {}) => {
         const tools = upgradeOptions.id
           ? (() => {
               const found = getExternalTool(upgradeOptions.id);
@@ -279,12 +285,11 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
         const cwd = planOptions.cwd ?? process.cwd();
         const inPlace = planOptions.inPlace ?? input.inPlace;
         return runWithRegistry(registry, () => {
-          const specString = input.members.map((m) => `${m.name}=${m.templateId}`).join(",");
-          const recipeEntries = input.members.flatMap((m) =>
-            (m.recipeIds ?? []).map((r) => `${m.name}:${r}`),
-          );
-          const parsed = parseStackSpec(specString, recipeEntries, { mode: input.mode });
-          const plan = buildStackPlan(input.projectName, input.members, {
+          const members = input.members.map((m) => ({
+            ...m,
+            recipeIds: m.recipeIds ?? [],
+          }));
+          return buildStackPlan(input.projectName, members, {
             cwd,
             mode: input.mode,
             packageManager: input.packageManager,
@@ -292,22 +297,17 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
             inPlace,
             turbo: input.turbo,
           });
-          if (!parsed.ok) {
-            plan.blockers = [...new Set([...parsed.errors, ...plan.blockers])];
-          }
-          return plan;
         });
       },
       async createStack(input, createOptions = {}) {
         const cwd = createOptions.cwd ?? process.cwd();
         const inPlace = createOptions.inPlace ?? input.inPlace;
         return runWithRegistry(registry, () => {
-          const specString = input.members.map((m) => `${m.name}=${m.templateId}`).join(",");
-          const recipeEntries = input.members.flatMap((m) =>
-            (m.recipeIds ?? []).map((r) => `${m.name}:${r}`),
-          );
-          const parsed = parseStackSpec(specString, recipeEntries, { mode: input.mode });
-          const plan = buildStackPlan(input.projectName, input.members, {
+          const members = input.members.map((m) => ({
+            ...m,
+            recipeIds: m.recipeIds ?? [],
+          }));
+          const plan = buildStackPlan(input.projectName, members, {
             cwd,
             mode: input.mode,
             packageManager: input.packageManager,
@@ -315,9 +315,6 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
             inPlace,
             turbo: input.turbo,
           });
-          if (!parsed.ok) {
-            plan.blockers = [...new Set([...parsed.errors, ...plan.blockers])];
-          }
           const outputDirectory = executeStackPlan(plan, { overwrite: "refuse" });
           return {
             outputDirectory,

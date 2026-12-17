@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import {
+  assertPathSegmentsSafe,
   getRecipe,
   type InspectedExternalSpec,
   inspectExternalSpec,
@@ -77,6 +78,7 @@ export async function loadExternalSpecs(
     allowUnsafeRecipe?: boolean;
     reservedIds?: ReadonlySet<string>;
     explicitConfig?: string;
+    expectedTreeHashes?: ReadonlyMap<string, string>;
   } = {},
 ): Promise<ExternalLoad> {
   const recipes: RecipeConfig[] = [];
@@ -84,10 +86,12 @@ export async function loadExternalSpecs(
   const seenIds = new Set<string>(options.reservedIds);
   const secPolicy = loadSecurityPolicy(cwd, process.env, options.explicitConfig).policy;
   for (const spec of specs) {
+    const expectedTreeHash = options.expectedTreeHashes?.get(spec);
     const resolved = await resolveExternalRecipe(spec, {
       cwd,
       cacheDir: externalCacheDir(),
       securityPolicy: secPolicy,
+      ...(expectedTreeHash ? { expectedTreeHash } : {}),
       ...(options.allowNetwork !== undefined ? { allowNetwork: options.allowNetwork } : {}),
       ...(options.allowUnsafeRecipe !== undefined
         ? { allowUnsafeRecipe: options.allowUnsafeRecipe }
@@ -110,16 +114,46 @@ export async function loadExternalSpecs(
  */
 export async function loadProjectExternals(
   projectDir: string,
-  options: { allowNetwork?: boolean; allowUnsafeRecipe?: boolean } = {},
+  options: { allowNetwork?: boolean; allowUnsafeRecipe?: boolean; trustExternal?: boolean } = {},
 ): Promise<ExternalLoad> {
   const loaded = readProjectManifest(projectDir);
   if (!loaded?.ok || !loaded.manifest.externalRecipes) return { recipes: [], errors: [] };
-  const specs = loaded.manifest.externalRecipes.map((item) =>
-    item.sha && item.source.startsWith("github:")
-      ? `${item.source.split("#")[0]}#${item.sha}`
-      : item.source,
-  );
-  return loadExternalSpecs(specs, projectDir, options);
+  const specs: string[] = [];
+  const errors: string[] = [];
+  const expectedTreeHashes = new Map<string, string>();
+
+  for (const item of loaded.manifest.externalRecipes) {
+    if (!item.source.startsWith("github:") && !options.trustExternal) {
+      const resolvedLocal = path.resolve(projectDir, item.source);
+      const rel = path.relative(path.resolve(projectDir), resolvedLocal);
+      if (rel === ".." || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+        errors.push(
+          `${item.id}: External recipe local path '${item.source}' resolves outside project directory (pass --trust-external to allow).`,
+        );
+        continue;
+      }
+      try {
+        assertPathSegmentsSafe(projectDir, resolvedLocal, { refuseLeafSymlink: true });
+      } catch {
+        errors.push(
+          `${item.id}: External recipe local path '${item.source}' escapes project directory via symbolic link (pass --trust-external to allow).`,
+        );
+        continue;
+      }
+    }
+    const spec =
+      item.sha && item.source.startsWith("github:")
+        ? `${item.source.split("#")[0]}#${item.sha}`
+        : item.source;
+    specs.push(spec);
+    if (item.treeHash) expectedTreeHashes.set(spec, item.treeHash);
+  }
+
+  const res = await loadExternalSpecs(specs, projectDir, {
+    ...options,
+    expectedTreeHashes,
+  });
+  return { recipes: res.recipes, errors: [...errors, ...res.errors] };
 }
 
 /** Split a `-w` list into built-in ids and external specs. */
@@ -135,10 +169,21 @@ export function describeExternals(recipes: RecipeConfig[]): string {
   const lines = [pc.yellow(pc.bold("External recipes (untrusted, data only — no code runs)"))];
   for (const recipe of recipes) {
     const info = recipe.external;
+    const pkgMerges =
+      recipe.manifest.ecosystem === "node"
+        ? [
+            ...Object.keys(recipe.manifest.packages ?? {}),
+            ...Object.keys(recipe.manifest.devDependencies ?? {}),
+          ]
+        : [];
+    const scripts =
+      recipe.manifest.ecosystem === "node" ? Object.keys(recipe.manifest.scripts ?? {}) : [];
     lines.push(
       `  ${pc.cyan(recipe.id)}  ${info?.source ?? ""}${info?.sha ? `  @ ${info.sha}` : ""}`,
       pc.dim(
-        `    adds files, package merges and text transforms only; ${Object.keys(recipe.fileTransforms ?? {}).length} transform group(s)`,
+        `    adds files, package merges and text transforms only; ${Object.keys(recipe.fileTransforms ?? {}).length} transform group(s)` +
+          (pkgMerges.length > 0 ? `; packages: ${pkgMerges.join(", ")}` : "") +
+          (scripts.length > 0 ? `; scripts: ${scripts.join(", ")}` : ""),
       ),
     );
   }

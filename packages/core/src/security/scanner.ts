@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { getPackageRoot } from "../scaffold/paths.js";
+import { getPackageRoot, RECIPES_DIR } from "../scaffold/paths.js";
 import { sanitizeExcerpt } from "./excerpt.js";
 import { applySecurityWaivers, summarizeFindings } from "./policy.js";
 import { scanScriptContent, scanTextPayload } from "./rules.js";
-import { computeCanonicalTreeHash, hashContentSha256 } from "./tree-hash.js";
+import { computeCanonicalTreeHash, hashContentSha256, streamSha256File } from "./tree-hash.js";
 import type {
   SecurityFinding,
   SecurityPolicy,
@@ -36,20 +36,34 @@ const SCRIPT_EXTENSIONS = new Set([
   ".cts",
 ]);
 
-const MARKDOWN_EXTENSIONS = new Set([".md", ".mdx", ".markdown"]);
+const MARKDOWN_EXTENSIONS = new Set([".md", ".mdx", ".markdown", ".mdc"]);
+
+const SCRIPT_BASENAMES = new Set([
+  "dockerfile",
+  "makefile",
+  "gnumakefile",
+  "justfile",
+  "tauri.conf.json",
+  "settings.json",
+  "settings.local.json",
+]);
+
+const SKILL_PROSE_EXTENSIONS = new Set([".txt", ".prompt", ".yaml", ".yml", ".json"]);
 
 let cachedDocsCheckerHash: string | null | undefined;
 
 function getBundledDocsCheckerHash(): string | null {
   if (cachedDocsCheckerHash !== undefined) return cachedDocsCheckerHash;
   try {
-    const checkerPath = path.join(
+    const sharedPath = path.join(RECIPES_DIR, "_shared", "repo-docs", "check-docs.mjs");
+    const fallbackPath = path.join(
       getPackageRoot(),
       ".agents",
       "skills",
       "repo-docs",
       "check-docs.mjs",
     );
+    const checkerPath = fs.existsSync(sharedPath) ? sharedPath : fallbackPath;
     cachedDocsCheckerHash = fs.existsSync(checkerPath)
       ? hashContentSha256(fs.readFileSync(checkerPath))
       : null;
@@ -69,22 +83,52 @@ function isBinaryContent(buf: Buffer): boolean {
   return buf.includes(0);
 }
 
+function safeReadlink(fullPath: string): string {
+  try {
+    return fs.readlinkSync(fullPath);
+  } catch {
+    return "";
+  }
+}
+
+function safeOversizedDigest(fullPath: string, relPosix: string, size: number): string {
+  if (size <= 64 * 1024 * 1024) {
+    try {
+      return `sha256:${streamSha256File(fullPath)}`;
+    } catch {
+      // Fallback below if file disappears mid-scan
+    }
+  }
+  return hashContentSha256(`${relPosix}:${size}`);
+}
+
 function classifyScanMode(
   relPath: string,
   targetKind: SecurityTargetKind,
+  textPrefix?: string,
 ): { mode: "markdown" | "script" | "generic"; flagUntrustedScript: boolean } {
   const ext = path.posix.extname(relPath).toLowerCase();
+  const base = path.posix.basename(relPath).toLowerCase();
+  const insideSkillTree =
+    targetKind === "skill-dir" ||
+    targetKind === "workspace-skills" ||
+    targetKind === "global-skills" ||
+    relPath.startsWith(".agents/") ||
+    relPath.includes("/.agents/");
+
   if (MARKDOWN_EXTENSIONS.has(ext)) {
     return { mode: "markdown", flagUntrustedScript: false };
   }
-  if (SCRIPT_EXTENSIONS.has(ext)) {
-    const insideSkillTree =
-      targetKind === "skill-dir" ||
-      targetKind === "workspace-skills" ||
-      targetKind === "global-skills" ||
-      relPath.startsWith(".agents/") ||
-      relPath.includes("/.agents/");
+  if (
+    SCRIPT_EXTENSIONS.has(ext) ||
+    SCRIPT_BASENAMES.has(base) ||
+    base.startsWith("dockerfile.") ||
+    (typeof textPrefix === "string" && textPrefix.startsWith("#!"))
+  ) {
     return { mode: "script", flagUntrustedScript: insideSkillTree };
+  }
+  if (insideSkillTree && (SKILL_PROSE_EXTENSIONS.has(ext) || ext === "")) {
+    return { mode: "markdown", flagUntrustedScript: false };
   }
   return { mode: "generic", flagUntrustedScript: false };
 }
@@ -136,10 +180,15 @@ export function scanDirectory(
   };
 
   const scanEntry = (fullPath: string, relPosix: string): void => {
+    const ext = path.extname(relPosix).toLowerCase();
+    const base = path.posix.basename(relPosix).toLowerCase();
     const isHighRiskExt =
-      MARKDOWN_EXTENSIONS.has(path.extname(relPosix).toLowerCase()) ||
-      SCRIPT_EXTENSIONS.has(path.extname(relPosix).toLowerCase());
-    const untrustedTarget = options.trustTier !== "first-party";
+      MARKDOWN_EXTENSIONS.has(ext) ||
+      SCRIPT_EXTENSIONS.has(ext) ||
+      SCRIPT_BASENAMES.has(base) ||
+      base.startsWith("dockerfile.");
+    const effectiveTrustTier = options.trustTier ?? "external";
+    const untrustedTarget = effectiveTrustTier !== "first-party";
 
     let stat: fs.Stats;
     try {
@@ -149,13 +198,14 @@ export function scanDirectory(
     }
 
     if (stat.isSymbolicLink()) {
+      const linkTarget = safeReadlink(fullPath);
       rawFindings.push({
         ruleId: "SEC_AGENT_SYMLINK",
         severity: "block",
         path: relPosix,
         rationale: "Symbolic links are not allowed inside untrusted skill or .agents trees.",
-        excerpt: sanitizeExcerpt(`${relPosix} -> ${fs.readlinkSync(fullPath)}`),
-        contentHash: hashContentSha256(relPosix),
+        excerpt: sanitizeExcerpt(`${relPosix} -> ${linkTarget}`),
+        contentHash: hashContentSha256(`${relPosix}->${linkTarget}`),
       });
       return;
     }
@@ -195,12 +245,17 @@ export function scanDirectory(
         path: relPosix,
         rationale: `File exceeds scan size limit (${stat.size} > ${budget.maxFileBytes} bytes).`,
         excerpt: sanitizeExcerpt(`${relPosix} (${stat.size} bytes)`),
-        contentHash: hashContentSha256(`${relPosix}:${stat.size}`),
+        contentHash: safeOversizedDigest(fullPath, relPosix, stat.size),
       });
       return;
     }
 
-    const buf = fs.readFileSync(fullPath);
+    let buf: Buffer;
+    try {
+      buf = fs.readFileSync(fullPath);
+    } catch {
+      return;
+    }
     filesScanned += 1;
     totalBytes += buf.length;
     const contentHash = hashContentSha256(buf);
@@ -209,6 +264,7 @@ export function scanDirectory(
       const isSkillTree =
         isHighRiskExt ||
         relPosix.startsWith(".agents/") ||
+        targetKind === "external-recipe" ||
         targetKind === "skill-dir" ||
         targetKind === "workspace-skills" ||
         targetKind === "global-skills";
@@ -227,8 +283,10 @@ export function scanDirectory(
     }
 
     const text = buf.toString("utf-8");
-    const { mode, flagUntrustedScript } = classifyScanMode(relPosix, targetKind);
-    const fileFindings = scanTextPayload(text, relPosix, contentHash, mode);
+    const { mode, flagUntrustedScript } = classifyScanMode(relPosix, targetKind, text.slice(0, 64));
+    const fileFindings = scanTextPayload(text, relPosix, contentHash, mode, {
+      trustTier: effectiveTrustTier,
+    });
     rawFindings.push(...fileFindings);
 
     if (
@@ -238,7 +296,8 @@ export function scanDirectory(
     ) {
       rawFindings.push({
         ruleId: "SEC_UNTRUSTED_SKILL_SCRIPT",
-        severity: "warn",
+        severity:
+          targetKind === "external-recipe" || effectiveTrustTier === "external" ? "block" : "warn",
         path: relPosix,
         line: 1,
         column: 1,
@@ -297,11 +356,20 @@ function scanTransformPayloads(recipeJson: Record<string, unknown>): SecurityFin
 
       for (const payload of payloads) {
         const contentHash = hashContentSha256(payload);
+        const lowerTarget = targetFile.replace(/\\/g, "/").toLowerCase();
+        const ext = path.posix.extname(lowerTarget);
+        const base = path.posix.basename(lowerTarget);
         const mode =
-          targetFile.endsWith(".md") || targetFile === "AGENTS.md" || targetFile === "CLAUDE.md"
+          MARKDOWN_EXTENSIONS.has(ext) ||
+          base === "agents.md" ||
+          base === "claude.md" ||
+          base === ".cursorrules" ||
+          base === ".windsurfrules"
             ? "markdown"
             : "script";
-        const hits = scanTextPayload(payload, virtualPath, contentHash, mode);
+        const hits = scanTextPayload(payload, virtualPath, contentHash, mode, {
+          trustTier: "external",
+        });
         for (const hit of hits) {
           findings.push({
             ...hit,
@@ -341,6 +409,7 @@ export function scanExternalRecipeDirectory(
 ): SecurityScanReport {
   const baseReport = scanDirectory(recipeDir, {
     targetKind: "external-recipe",
+    trustTier: "external",
     policy,
     computeTreeHash: true,
   });

@@ -85,17 +85,20 @@ zealakit skill install --dir ./my-app --force --json
 zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
+zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
+zealakit skill audit ./path/to/skill --strict        # audit a skill directory (--strict fails on WARN; --acknowledge-finding <hash> to waive)
+zealakit skill audit --global --json                 # audit ~/.agents, ~/.cursor, and ~/.claude
 ```
 
 ---
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-浏览精选的外部开发者工具（`open-code-review`、`graphify`、`token-economizer`、`caveman`、`claude-bughunter`、`dify`），并通过本地 TTL 缓存（`3`/`7`/`30` 天，默认 `7`）与离线回退机制跟踪上游发布（绝不会自动安装到宿主 harness 配置中）：
+浏览精选的外部开发者工具（`open-code-review`、`graphify`、`token-economizer`、`caveman`、`claude-bughunter`、`dify`）。工具发现严格保持 **按需且只读**（绝不会自动安装到宿主 harness 配置中）：若当前会话已有同类插件、skill 或 CLI，则跳过主动查询，除非用户明确要求或正在执行安装前检查。`guide` 会离线运行 **安装前安全与提示注入闸门** 并标注不可信数据边界，`upgrade` 则通过本地 TTL 缓存（`3`/`7`/`30` 天，默认 `7`）与离线回退机制跟踪上游发布：
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review
+zealakit tools guide open-code-review [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 
@@ -108,7 +111,7 @@ zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```bash
 zealakit add zustand tanstack-query          # preview the diff, then confirm
 zealakit add vitest --dry-run                # preview only
-zealakit add github-actions -y --json        # non-interactive, machine-readable
+zealakit add docker -y --json                # non-interactive, machine-readable
 ```
 
 `add` 会分别生成包含和不包含新 recipe 的结果，并仅应用差异部分。您已编辑的文件绝不会被静默覆盖：冲突会连同补丁一并列出以便手动应用（或传入 `--overwrite-files`）。除非传入 `--force`，否则拒绝在脏 git 工作区中执行。选项：`--cwd`、`--app`、`--dry-run`、`-y`、`--force`、`--overwrite-files`、`--install`、`--no-install`、`--pm`、`--trust-external`、`--json`。
@@ -120,6 +123,7 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 - **`zealakit outdated`**：将已声明的依赖范围与当前 kit 进行比较（`package | project | kit | source | status`，或 `--json`），且不修改文件。
 - **`zealakit doctor`**：检查 Node/Go/Python（`uv`）工具链；在已生成的项目内部，会附带合规性 `diagnostics[]`、`.env` 与 `.env.example` 对比、`.cursor -> .agents` 以及已安装依赖状态。失败时退出 `3`。
 - **`zealakit info --json`**：打印模板、recipe、生态、分类及兼容性规则（`schemaVersion: 5`）。过滤条件（`--ecosystem`、`--scope`、`--template`、`--recipe`、`--ui-framework`、`--category`）按 AND 语义组合。
+- **`zealakit mcp --root <dir>`**：启动限定在 `--root` 内的 stdio MCP 服务器（支持 `--read-only`、`--allow-network`、`--allow-destructive`）— 参阅 [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.zh-CN.md)。
 
 ---
 

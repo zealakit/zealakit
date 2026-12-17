@@ -17,13 +17,13 @@
 ## Install
 
 ```bash
-npm install --global zealakit@beta
+npm install --global zealakit
 ```
 
 グローバルインストールせずにオンデマンドで実行することもできます：
 
 ```bash
-npx zealakit@beta create
+npx zealakit create
 ```
 
 **Node.js 22.12+** が必要です（Go、Python、Rust ツールチェーンの要件は [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md) を参照してください）。
@@ -34,7 +34,7 @@ npx zealakit@beta create
 
 ### With your AI coding assistant
 
-1. グローバルインストール（`npm install --global zealakit@beta`）または MCP 接続（`zealakit mcp --root .`）を行います。
+1. グローバルインストール（`npm install --global zealakit`）または MCP 接続（`zealakit mcp --root .`）を行います。
 2. 作りたいものを自然言語で伝えます：
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_

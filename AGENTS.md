@@ -27,12 +27,12 @@ This repo builds and maintains **zealakit** — lean multi-language project scaf
 | Python ecosystem | `packages/ecosystem-python/` |
 | Rust ecosystem | `packages/ecosystem-rust/` (`rust-file-io`, `rust-cli-worker`, `rust-axum-api`, `rust-actix-api`, `rust-wasm-core`, `rust-tauri-desktop` + `tauri-shell` recipe on Node web apps) |
 | Templates | `templates/node/` + `templates/go/` + `templates/python/` + `templates/rust/` |
-| Recipes | `recipes/node/` + `recipes/go/` (9 recipes incl. `goose`, `sqlc`, `redis`) + `recipes/python/` (6 recipes incl. `docs-python`) + `recipes/_shared/` (`repo-docs`, `solid`, `clean-architecture`, synced via `pnpm sync:skills` / `pnpm check:skills`) |
+| Recipes | `recipes/node/` + `recipes/go/` (13 recipes incl. `goose`, `sqlc`, `redis`) + `recipes/python/` (10 recipes incl. `docs-python`) + `recipes/_shared/` (`repo-docs`, `solid`, `clean-architecture`, synced via `pnpm sync:skills` / `pnpm check:skills`) |
 | JSON Schemas | `schema/` (`zealakit`, `zealakit-stack`, `info`, `check`, `doctor`, `outdated`, `recipe`, `create-result`, `create-plan`, `add-result`, `stack-result`) |
 | Bundled agent skill | `skills/zealakit/` (installed via `zealakit skill install`) + `skills/progressive/` (`design-patterns`, `system-design` `SKILL.md` + `reference.md` via `zealakit skill add`) |
 | Tests | `tests/` (`pnpm test`), pack smoke `scripts/test-e2e-pack.ts` |
 | Scopes / categories / frameworks | `packages/core/src/constants/` (facade `constants.ts`) |
-| Lighthouse core | `packages/core/src/lighthouse/` (curated external tools catalog, progressive skills ops, TTL cache & offline version check) |
+| Lighthouse core | `packages/core/src/lighthouse/` (opt-in, read-only external tools catalog; progressive skills ops; TTL cache & offline version check — skip proactive external-tool lookups when a comparable plugin, skill, or CLI is already active unless explicitly requested) |
 | Compliance engine | `packages/core/src/project/check.ts` (`zealakit check`) |
 
 Published package is the **root** `zealakit` npm package (`dist` + `templates` + `recipes` + `schema` + `skills`). Workspace packages are private and bundled into `dist/`.

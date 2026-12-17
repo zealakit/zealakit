@@ -19,3 +19,9 @@ Dockerfile
 compose.yaml
 npm-debug.log*
 pnpm-debug.log*
+.dockerignore
+compose.yml
+docker-compose.yml
+docker-compose.yaml
+*.log
+.DS_Store

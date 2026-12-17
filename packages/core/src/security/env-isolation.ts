@@ -98,9 +98,13 @@ export function buildChildEnv(
       ? WINDOWS_BASE_KEYS_UPPER.has(upper)
       : POSIX_BASE_KEYS.has(key) || key.startsWith("LC_");
 
-    const inProxy = isWindows
-      ? PROXY_KEYS_UPPER.has(upper)
-      : PROXY_KEYS_UPPER.has(upper) && (key === upper || key === key.toLowerCase());
+    const isNoProxy = upper === "NO_PROXY";
+    const hasProxyCredentials = /:\/\/[^/@]+@/.test(value) || (!isNoProxy && value.includes("@"));
+    const inProxy =
+      !hasProxyCredentials &&
+      (isWindows
+        ? PROXY_KEYS_UPPER.has(upper)
+        : PROXY_KEYS_UPPER.has(upper) && (key === upper || key === key.toLowerCase()));
 
     const inTrustedToolchain =
       tier === "trusted" &&

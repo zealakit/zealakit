@@ -85,17 +85,20 @@ zealakit skill install --dir ./my-app --force --json
 zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
+zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
+zealakit skill audit ./path/to/skill --strict        # audit a skill directory (--strict fails on WARN; --acknowledge-finding <hash> to waive)
+zealakit skill audit --global --json                 # audit ~/.agents, ~/.cursor, and ~/.claude
 ```
 
 ---
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-Duyệt các công cụ lập trình bên ngoài được tuyển chọn (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`) và theo dõi bản phát hành upstream bằng bộ nhớ đệm TTL cục bộ (`3`/`7`/`30` ngày, mặc định `7`) cùng chế độ dự phòng ngoại tuyến (không bao giờ tự động cài vào cấu hình harness của máy chủ):
+Duyệt các công cụ lập trình bên ngoài được tuyển chọn (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`). Việc khám phá công cụ hoàn toàn **tùy chọn và chỉ đọc** (không bao giờ tự động cài vào cấu hình harness của máy chủ): bỏ qua tra cứu chủ động nếu đã có plugin, skill hoặc CLI tương đương, trừ khi được yêu cầu trực tiếp hoặc khi chạy kiểm tra tiền cài đặt. `guide` chạy **cổng bảo mật tiền cài đặt & chống prompt injection** ngoại tuyến kèm đánh dấu dữ liệu không tin cậy, còn `upgrade` theo dõi bản phát hành upstream bằng bộ nhớ đệm TTL cục bộ (`3`/`7`/`30` ngày, mặc định `7`) có dự phòng ngoại tuyến:
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review
+zealakit tools guide open-code-review [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 
@@ -108,7 +111,7 @@ Thêm recipe vào một dự án hiện có (yêu cầu `zealakit.json`):
 ```bash
 zealakit add zustand tanstack-query          # preview the diff, then confirm
 zealakit add vitest --dry-run                # preview only
-zealakit add github-actions -y --json        # non-interactive, machine-readable
+zealakit add docker -y --json                # non-interactive, machine-readable
 ```
 
 `add` tạo lại dự án có và không có các recipe mới rồi chỉ áp dụng phần khác biệt. Các tệp bạn đã chỉnh sửa không bao giờ bị ghi đè âm thầm: các xung đột được liệt kê kèm bản vá để áp dụng thủ công (hoặc truyền `--overwrite-files`). Từ chối git tree chưa sạch trừ khi truyền `--force`. Tùy chọn: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
@@ -120,6 +123,7 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 - **`zealakit outdated`**: So sánh các dải dependency đã khai báo với kit hiện tại (`package | project | kit | source | status`, hoặc `--json`) mà không sửa đổi tệp.
 - **`zealakit doctor`**: Kiểm tra toolchain Node/Go/Python (`uv`); bên trong một dự án đã tạo, đính kèm `diagnostics[]` tuân thủ, `.env` so với `.env.example`, `.cursor -> .agents` và các dependency đã cài đặt. Lỗi thoát với mã `3`.
 - **`zealakit info --json`**: In ra templates, recipes, ecosystems, categories và quy tắc tương thích (`schemaVersion: 5`). Các bộ lọc (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) kết hợp theo ngữ nghĩa AND.
+- **`zealakit mcp --root <dir>`**: Chạy máy chủ MCP qua stdio giới hạn trong `--root` (`--read-only`, `--allow-network`, `--allow-destructive`) — xem [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.vi-VN.md).
 
 ---
 

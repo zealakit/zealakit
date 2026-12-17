@@ -3,12 +3,12 @@ import path from "node:path";
 
 import { getTemplate } from "../registry/index.js";
 import type { ProjectDependency } from "../scaffold/manifest.js";
+import { assertPathSegmentsSafe, readTextInsideRoot } from "../scaffold/paths.js";
 import type { EcosystemId } from "../types.js";
 import { inferProjectName } from "./add.js";
 import {
   collectRuleSets,
   normalizePythonName,
-  readEnvKeys,
   statOrUndefined,
   type StructureDiagnostic,
   tryAdapter,
@@ -51,6 +51,22 @@ export function analyzeDependencies(
       path: effectiveRel,
       message: `Ecosystem manifest '${effectiveRel}' is missing.`,
       fixHint: `Restore missing manifest '${effectiveRel}'.`,
+      autoFixable: false,
+    });
+    return;
+  }
+
+  try {
+    assertPathSegmentsSafe(root, manifestPath, { refuseLeafSymlink: true });
+  } catch {
+    diagnostics.push({
+      code: "DEP_MANIFEST_INVALID",
+      category: "dependencies",
+      severity: "error",
+      rule: "ecosystem-manifest-valid",
+      path: effectiveRel,
+      message: `Ecosystem manifest '${effectiveRel}' resolves outside the project root.`,
+      fixHint: `Remove symbolic link '${effectiveRel}'.`,
       autoFixable: false,
     });
     return;
@@ -122,7 +138,7 @@ export function analyzeDependencies(
           }
         }
       } else if (ecosystem === "rust") {
-        const cargoSource = fs.readFileSync(manifestPath, "utf-8");
+        const cargoSource = readTextInsideRoot(root, effectiveRel) ?? "";
         const hasPackageOrWorkspace = /^\s*\[\s*(?:package|workspace)\s*\]/m.test(cargoSource);
         const withoutTripleQuoted = cargoSource.replace(/"""[\s\S]*?"""|'''[\s\S]*?'''/g, "");
         const hasUnclosedHeader = /^\s*\[(?![^\]]*\]).*$/m.test(withoutTripleQuoted);
@@ -176,7 +192,8 @@ export function analyzeDependencies(
       } else {
         let rawPkg: unknown;
         try {
-          rawPkg = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+          const pkgText = readTextInsideRoot(root, effectiveRel);
+          rawPkg = JSON.parse(pkgText ?? "");
         } catch {
           diagnostics.push({
             code: "DEP_MANIFEST_INVALID",
@@ -298,10 +315,10 @@ export function analyzeEnv(
   recipes: readonly string[],
   diagnostics: StructureDiagnostic[],
 ): void {
-  const examplePath = path.join(root, ".env.example");
-  const envPath = path.join(root, ".env");
-  const hasExample = statOrUndefined(examplePath)?.isFile() === true;
-  const hasEnv = statOrUndefined(envPath)?.isFile() === true;
+  const rawExampleText = readTextInsideRoot(root, ".env.example");
+  const rawEnvText = readTextInsideRoot(root, ".env");
+  const hasExample = rawExampleText !== undefined;
+  const hasEnv = rawEnvText !== undefined;
 
   const requiredKeys = new Set<string>();
   for (const rules of collectRuleSets(templateId, recipes)) {
@@ -321,30 +338,36 @@ export function analyzeEnv(
     });
   }
 
-  const exampleKeys = hasExample ? readEnvKeys(examplePath) : [];
-  if (hasExample) {
-    try {
-      const rawExample = fs.readFileSync(examplePath, "utf-8");
-      for (const line of rawExample.split(/\r?\n/)) {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith("#")) continue;
-        const match = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(trimmed);
-        const rawVal = (match?.[2] ?? "").replace(/#.*$/, "").trim();
-        if (match?.[1] && rawVal.length > 0) {
-          diagnostics.push({
-            code: "ENV_VALUE_IN_EXAMPLE",
-            category: "env",
-            severity: "warn",
-            rule: "env-example-keys-only",
-            path: ".env.example",
-            message: `.env.example key '${match[1]}' must be empty ('${match[1]}=') without concrete values or secrets.`,
-            fixHint: `Set '${match[1]}=' in .env.example and keep runnable local defaults in '.env'.`,
-            autoFixable: false,
-          });
-        }
+  const parseEnvKeysText = (raw: string): string[] => {
+    const keys: string[] = [];
+    for (const line of raw.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const match = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(trimmed);
+      if (match?.[1]) keys.push(match[1]);
+    }
+    return keys;
+  };
+
+  const exampleKeys = rawExampleText !== undefined ? parseEnvKeysText(rawExampleText) : [];
+  if (rawExampleText !== undefined) {
+    for (const line of rawExampleText.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const match = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(trimmed);
+      const rawVal = (match?.[2] ?? "").replace(/#.*$/, "").trim();
+      if (match?.[1] && rawVal.length > 0) {
+        diagnostics.push({
+          code: "ENV_VALUE_IN_EXAMPLE",
+          category: "env",
+          severity: "warn",
+          rule: "env-example-keys-only",
+          path: ".env.example",
+          message: `.env.example key '${match[1]}' must be empty ('${match[1]}=') without concrete values or secrets.`,
+          fixHint: `Set '${match[1]}=' in .env.example and keep runnable local defaults in '.env'.`,
+          autoFixable: false,
+        });
       }
-    } catch {
-      // Ignore unreadable .env.example.
     }
   }
 
@@ -367,7 +390,7 @@ export function analyzeEnv(
   }
 
   for (const key of exampleKeys) requiredKeys.add(key);
-  const envKeys = hasEnv ? [...new Set(readEnvKeys(envPath))] : [];
+  const envKeys = rawEnvText !== undefined ? [...new Set(parseEnvKeysText(rawEnvText))] : [];
   if (hasExample && hasEnv) {
     for (const key of envKeys) {
       if (!haveExample.has(key) && !requiredKeys.has(key)) {

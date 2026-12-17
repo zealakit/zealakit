@@ -174,7 +174,11 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
   }
 
   // A stack root only indexes its apps: recipes are added to one member project.
+  const stackRootDir = dir;
   const stack = readStackManifest(dir);
+  if (stack && !stack.ok) {
+    fail(ExitCode.VALIDATION, stack.errors);
+  }
   if (stack?.ok) {
     const member = options.app ? stackMemberDir(dir, stack.manifest, options.app) : undefined;
     if (!member) {
@@ -204,7 +208,7 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
 
   const needsNetwork = allInspected.some((item) => item.requiresNetwork);
   let allowNetwork = options.trustExternal === true;
-  let trustedByNetworkPrompt = false;
+  const networkTrustedSpecs = new Set<string>();
   if (needsNetwork && !allowNetwork) {
     if (options.dryRun || options.yes || json || !process.stdin.isTTY) {
       fail(ExitCode.USAGE, [
@@ -217,13 +221,16 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
       process.exit(ExitCode.OK);
     }
     allowNetwork = true;
-    trustedByNetworkPrompt = true;
+    for (const item of allInspected) {
+      if (item.requiresNetwork) networkTrustedSpecs.add(item.spec);
+    }
   }
 
   // Recipes the project was generated with from outside the kit must be known to plan.
   const restored = await loadProjectExternals(dir, {
     allowNetwork,
     allowUnsafeRecipe: options.allowUnsafeRecipe === true,
+    trustExternal: options.trustExternal === true,
   });
   if (restored.errors.length > 0) fail(ExitCode.VALIDATION, restored.errors);
 
@@ -253,10 +260,22 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
     fail(ExitCode.USAGE, ["--json is non-interactive: pass -y to apply, or --dry-run to preview."]);
   }
 
-  const git = gitWorktreeState(dir);
-  if (git === "dirty" && !options.force && !options.dryRun) {
+  const memberGit = options.dryRun ? "clean" : gitWorktreeState(dir);
+  const rootGit =
+    stack?.ok && !options.dryRun && stackRootDir !== dir ? gitWorktreeState(stackRootDir) : "none";
+  const git =
+    memberGit === "unsafe" || rootGit === "unsafe"
+      ? "unsafe"
+      : memberGit === "dirty" || rootGit === "dirty"
+        ? "dirty"
+        : memberGit !== "none"
+          ? memberGit
+          : rootGit;
+  if ((git === "dirty" || git === "unsafe") && !options.force && !options.dryRun) {
     fail(ExitCode.VALIDATION, [
-      "The git working tree has uncommitted changes. Commit or stash them first so the changes are easy to review, or pass --force.",
+      git === "unsafe"
+        ? "Refusing `zealakit add`: `.git/config` contains unsafe hook/filter settings; inspect the repository or pass --force."
+        : "The git working tree has uncommitted changes. Commit or stash them first so the changes are easy to review, or pass --force.",
     ]);
   }
   if (git === "none" && !json) {
@@ -267,6 +286,7 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
   try {
     plan = planAddRecipes(dir, unique, {
       packageManager: projectPackageManager(dir, options.pm, json),
+      securityPolicy: loadSecurityPolicy(dir).policy,
     });
   } catch (error) {
     return fail(ExitCode.INTERNAL, [error instanceof Error ? error.message : String(error)]);
@@ -287,13 +307,16 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
 
   if (!json) printInfo(formatPreview(plan));
 
-  if (loaded.recipes.length > 0 && !options.trustExternal && !trustedByNetworkPrompt) {
+  const needsExternalConfirm = loaded.recipes.filter(
+    (recipe) => !recipe.external?.source || !networkTrustedSpecs.has(recipe.external.source),
+  );
+  if (needsExternalConfirm.length > 0 && !options.trustExternal) {
     if (options.yes || json || !process.stdin.isTTY) {
       fail(ExitCode.USAGE, [
         "External recipes need confirmation: pass --trust-external to apply them non-interactively.",
       ]);
     }
-    printInfo(describeExternals(loaded.recipes));
+    printInfo(describeExternals(needsExternalConfirm));
     if (!(await ask("Apply these external recipes?", false))) {
       printInfo("Cancelled; no files were changed.");
       process.exit(ExitCode.OK);
@@ -308,6 +331,26 @@ export async function runAdd(recipeIds: string[], options: AddOptions): Promise<
   let result!: ReturnType<typeof applyAddPlan>;
   try {
     result = applyAddPlan(plan, { overwriteFiles: options.overwriteFiles === true });
+    if (stack?.ok && options.app) {
+      const rootManifestPath = path.join(stackRootDir, "zealakit.json");
+      const lstat = fs.lstatSync(rootManifestPath);
+      if (!lstat.isSymbolicLink() && lstat.isFile()) {
+        const rootManifest = JSON.parse(fs.readFileSync(rootManifestPath, "utf-8")) as {
+          stack?: Record<string, { recipes?: string[]; requestedRecipes?: string[] }>;
+        };
+        const memberEntry = rootManifest.stack?.[options.app];
+        if (memberEntry) {
+          memberEntry.recipes = [...plan.config.recipeIds];
+          if (Array.isArray(memberEntry.requestedRecipes)) {
+            memberEntry.requestedRecipes = [
+              ...memberEntry.requestedRecipes,
+              ...plan.added.filter((id) => !memberEntry.requestedRecipes?.includes(id)),
+            ];
+          }
+          fs.writeFileSync(rootManifestPath, `${JSON.stringify(rootManifest, null, 2)}\n`, "utf-8");
+        }
+      }
+    }
   } catch (error) {
     return fail(ExitCode.INTERNAL, [error instanceof Error ? error.message : String(error)]);
   }

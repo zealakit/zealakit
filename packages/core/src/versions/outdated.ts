@@ -8,13 +8,20 @@ import { compareKitVersions } from "../project/checks.js";
 import { getNpmManifest, getRecipe, getTemplate, getTemplateOverlayId } from "../registry/index.js";
 import { stagePlan } from "../scaffold/index.js";
 import { getManifestAdapter } from "../scaffold/manifest.js";
-import { KIT_VERSION } from "../scaffold/paths.js";
+import { KIT_VERSION, readTextInsideRoot } from "../scaffold/paths.js";
 import { buildScaffoldPlan, planIsReady } from "../scaffold/plan.js";
+import { sanitizeExcerpt } from "../security/excerpt.js";
 
 export type OutdatedEntry = {
   package: string;
   /** Where the range is declared in the project. */
-  field: "dependencies" | "devDependencies" | "go.mod" | "dev" | "pyproject.toml";
+  field:
+    | "dependencies"
+    | "devDependencies"
+    | "go.mod"
+    | "dev"
+    | "dev-dependencies"
+    | "pyproject.toml";
   /** Range the project currently declares. */
   project: string;
   /** Range the installed kit would write today. */
@@ -200,7 +207,7 @@ export function computeOutdated(projectDir: string): OutdatedReport {
       recipeIds: [...manifest.recipes],
     },
     os.tmpdir(),
-    { manifest: false },
+    { manifest: false, includeDefaults: false },
   );
   if (!planIsReady(plan)) {
     report.blockers.push(...plan.blockers);
@@ -218,9 +225,9 @@ export function computeOutdated(projectDir: string): OutdatedReport {
         const current = mine.get(`${dep.field}:${dep.package}`);
         if (current && current.range !== dep.range) {
           report.entries.push({
-            package: dep.package,
+            package: sanitizeExcerpt(dep.package, 120),
             field: dep.field as OutdatedEntry["field"],
-            project: current.range,
+            project: sanitizeExcerpt(current.range, 64),
             kit: dep.range,
             source: adapterSource(dep.package, dep.field, manifest.recipes, manifest.template),
             status: statusFor(current.range, dep.range),
@@ -232,17 +239,17 @@ export function computeOutdated(projectDir: string): OutdatedReport {
     }
 
     if (manifest.ecosystem === "go") {
-      const projectMod = path.join(root, "go.mod");
-      if (!fs.existsSync(projectMod)) return report;
-      const mine = parseGoRequires(fs.readFileSync(projectMod, "utf-8"));
+      const modText = readTextInsideRoot(root, "go.mod");
+      if (modText === undefined) return report;
+      const mine = parseGoRequires(modText);
       const kit = parseGoRequires(fs.readFileSync(path.join(staged.dir, "go.mod"), "utf-8"));
       for (const [name, version] of Object.entries(kit).sort(([a], [b]) => a.localeCompare(b))) {
         const current = Object.hasOwn(mine, name) ? mine[name] : undefined;
         if (current && current !== version) {
           report.entries.push({
-            package: name,
+            package: sanitizeExcerpt(name, 120),
             field: "go.mod",
-            project: current,
+            project: sanitizeExcerpt(current, 64),
             kit: version,
             source: goSource(name, manifest.recipes, manifest.template),
             status: statusFor(current, version),
@@ -252,9 +259,22 @@ export function computeOutdated(projectDir: string): OutdatedReport {
       return report;
     }
 
-    const projectPkg = path.join(root, "package.json");
-    if (!fs.existsSync(projectPkg)) return report;
-    const mine = readPackageJson(projectPkg);
+    const rawProjectPkg = readTextInsideRoot(root, "package.json");
+    if (rawProjectPkg === undefined) return report;
+    const mine = (() => {
+      try {
+        const parsed = JSON.parse(rawProjectPkg) as {
+          dependencies?: Record;
+          devDependencies?: Record;
+        };
+        return {
+          dependencies: parsed.dependencies ?? {},
+          devDependencies: parsed.devDependencies ?? {},
+        };
+      } catch {
+        return { dependencies: {}, devDependencies: {} };
+      }
+    })();
     const kit = readPackageJson(path.join(staged.dir, "package.json"));
     for (const field of ["dependencies", "devDependencies"] as const) {
       for (const [name, range] of Object.entries(kit[field]).sort(([a], [b]) =>
@@ -263,9 +283,9 @@ export function computeOutdated(projectDir: string): OutdatedReport {
         const current = Object.hasOwn(mine[field], name) ? mine[field][name] : undefined;
         if (current && current !== range) {
           report.entries.push({
-            package: name,
+            package: sanitizeExcerpt(name, 120),
             field,
-            project: current,
+            project: sanitizeExcerpt(current, 64),
             kit: range,
             source: npmSource(name, field, manifest.recipes, manifest.template),
             status: statusFor(current, range),

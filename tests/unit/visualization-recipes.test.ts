@@ -283,8 +283,8 @@ describe("visualization UI-kit routing warnings & propagation", () => {
       projectName: "mcp-app",
       templateId: "vite-react",
       recipeIds: ["shadcn-ui", "tanstack-charts"],
-    })) as { warnings: string[] };
-    assert.ok(mcpPlan.warnings.some((w) => w.includes("shadcn/ui")));
+    })) as { data: { warnings: string[] } };
+    assert.ok(mcpPlan.data.warnings.some((w) => w.includes("shadcn/ui")));
 
     const mcpStack = (await callMcp(mcp, "plan_stack", {
       projectName: "mcp-stack",
@@ -292,8 +292,8 @@ describe("visualization UI-kit routing warnings & propagation", () => {
         { name: "web", templateId: "next", recipeIds: ["shadcn-ui", "tanstack-charts"] },
         { name: "api", templateId: "hono" },
       ],
-    })) as { warnings: string[] };
-    assert.ok(mcpStack.warnings.some((w) => w.includes("[web]") && w.includes("shadcn/ui")));
+    })) as { data: { warnings: string[] } };
+    assert.ok(mcpStack.data.warnings.some((w) => w.includes("[web]") && w.includes("shadcn/ui")));
 
     const mcpProjectDir = path.join(mcpRoot, "mcp-existing");
     await executeScaffoldPlan(
@@ -306,7 +306,7 @@ describe("visualization UI-kit routing warnings & propagation", () => {
       projectDir: "mcp-existing",
       recipeIds: ["tanstack-charts"],
       dryRun: true,
-    })) as { warnings: string[] };
-    assert.ok(mcpAdd.warnings.some((w) => w.includes("shadcn/ui")));
+    })) as { data: { warnings: string[] } };
+    assert.ok(mcpAdd.data.warnings.some((w) => w.includes("shadcn/ui")));
   });
 });

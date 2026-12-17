@@ -85,17 +85,20 @@ zealakit skill install --dir ./my-app --force --json
 zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
+zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
+zealakit skill audit ./path/to/skill --strict        # audit a skill directory (--strict fails on WARN; --acknowledge-finding <hash> to waive)
+zealakit skill audit --global --json                 # audit ~/.agents, ~/.cursor, and ~/.claude
 ```
 
 ---
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-ຊອກຫາເຄື່ອງມືນັກພັດທະນາພາຍນອກທີ່ຄັດສັນມາ (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`) ແລະ ຕິດຕາມການອອກເວີຊັນໃໝ່ດ້ວຍ TTL cache ພາຍໃນ (`3`/`7`/`30` ມື້, ຄ່າເລີ່ມຕົ້ນ `7`) ແລະ ລະບົບສຳຮອງອອບໄລນ໌ (ບໍ່ເຄີຍຕິດຕັ້ງອັດຕະໂນມັດລົງໃນການຕັ້ງຄ່າ harness ຂອງເຄື່ອງຫຼັກ):
+ຊອກຫາເຄື່ອງມືນັກພັດທະນາພາຍນອກທີ່ຄັດສັນມາ (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`). ການຄົ້ນຫາເປັນແບບ **ເລືອກໃຊ້ເອງ (opt-in) ແລະ ອ່ານຢ່າງດຽວ (read-only)** ເທົ່ານັ້ນ (ບໍ່ເຄີຍຕິດຕັ້ງອັດຕະໂນມັດລົງໃນການຕັ້ງຄ່າ harness ຂອງເຄື່ອງຫຼັກ): ຂ້າມການຄົ້ນຫາລ່ວງໜ້າເມື່ອມີ plugin, skill ຫຼື CLI ທີ່ທຽບເທົ່າເປີດໃຊ້ຢູ່ແລ້ວ ເວັ້ນເສຍແຕ່ຖືກຮ້ອງຂໍໂດຍກົງ ຫຼື ກຳລັງລັນການກວດສອບກ່ອນຕິດຕັ້ງ. `guide` ຈະລັນ **ດ່ານກວດຄວາມປອດໄພ ແລະ prompt-injection ກ່ອນຕິດຕັ້ງ** ແບບອອບໄລນ໌ພ້ອມຄຳເຕືອນຂໍ້ມູນທີ່ບໍ່ໜ້າເຊື່ອຖື, ແລະ `upgrade` ຕິດຕາມລຸ້ນ upstream ດ້ວຍ TTL cache ພາຍໃນ (`3`/`7`/`30` ມື້, ຄ່າເລີ່ມຕົ້ນ `7`) ພ້ອມລະບົບສຳຮອງອອບໄລນ໌:
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review
+zealakit tools guide open-code-review [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 
@@ -108,7 +111,7 @@ zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```bash
 zealakit add zustand tanstack-query          # preview the diff, then confirm
 zealakit add vitest --dry-run                # preview only
-zealakit add github-actions -y --json        # non-interactive, machine-readable
+zealakit add docker -y --json                # non-interactive, machine-readable
 ```
 
 `add` ຈະສ້າງໃໝ່ທັງແບບມີ ແລະ ບໍ່ມີ recipes ໃໝ່ ແລ້ວນຳໃຊ້ສະເພາະສ່ວນທີ່ຕ່າງກັນ. ໄຟລ໌ທີ່ທ່ານແກ້ໄຂຈະບໍ່ຖືກຂຽນທັບແບບງຽບໆ: ຂໍ້ຂັດແຍ່ງຈະຖືກສະແດງພ້ອມ patch ເພື່ອນຳໃຊ້ດ້ວຍຕົນເອງ (ຫຼື ໃສ່ `--overwrite-files`). ປະຕິເສດ git tree ທີ່ບໍ່ສະອາດເວັ້ນເສຍແຕ່ໃສ່ `--force`. ຕົວເລືອກ: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
@@ -120,6 +123,7 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 - **`zealakit outdated`**: ປຽບທຽບຊ່ວງ dependency ທີ່ປະກາດໄວ້ກັບ kit ປັດຈຸບັນ (`package | project | kit | source | status`, ຫຼື `--json`) ໂດຍບໍ່ແກ້ໄຂໄຟລ໌.
 - **`zealakit doctor`**: ກວດສອບ toolchains ຂອງ Node/Go/Python (`uv`); ພາຍໃນໂປຣເຈັກທີ່ສ້າງຂຶ້ນ, ຈະແນບ `diagnostics[]`, `.env` ທຽບກັບ `.env.example`, `.cursor -> .agents`, ແລະ dependencies ທີ່ຕິດຕັ້ງແລ້ວ. ຄວາມລົ້ມເຫຼວຈະອອກດ້ວຍ `3`.
 - **`zealakit info --json`**: ພິມ templates, recipes, ecosystems, categories, ແລະ ກົດຄວາມເຂົ້າກັນໄດ້ (`schemaVersion: 5`). ຕົວກອງ (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) ຈະລວມກັນດ້ວຍຄວາມໝາຍ AND.
+- **`zealakit mcp --root <dir>`**: ລັນເຊີບເວີ MCP ຜ່ານ stdio ທີ່ຈຳກັດຂອບເຂດຢູ່ໃນ `--root` (`--read-only`, `--allow-network`, `--allow-destructive`) — ເບິ່ງ [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.lo-LA.md).
 
 ---
 

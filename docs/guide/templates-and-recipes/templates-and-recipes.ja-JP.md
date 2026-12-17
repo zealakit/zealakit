@@ -69,7 +69,6 @@
 | `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
 | `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
 | `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
-| `github-actions*` | CI | Node / Go / Python | 選択したレシピに一致する CI ワークフロー |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | マルチステージ non-root `Dockerfile` + `.dockerignore`（DB/Redis がある場合のみ `compose.yaml`） |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Tauri v2 デスクトップシェル（`src-tauri/`、`@tauri-apps/cli`、`@tauri-apps/api`、`src/lib/desktop-bridge.ts`） |
 | `type-orm` / `mikro-orm` / `drizzle-orm` / `prisma` | ORM | Nest, Hono, Next, Nuxt, Astro hybrid | ORM 連携 + エージェントスキル（デフォルトは SQLite `data/app.db`） |

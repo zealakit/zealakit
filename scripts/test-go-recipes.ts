@@ -38,7 +38,6 @@ const recipeSets: ReadonlyArray<{
   { label: "realtime-go", recipes: ["realtime-go"], only: ["gin-api"] },
   { label: "docker-go", recipes: ["docker-go"] },
   { label: "docs-go", recipes: ["docs-go"] },
-  { label: "github-actions-go", recipes: ["github-actions-go"] },
 ];
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-go-recipes-"));
 

@@ -219,6 +219,16 @@ type PostGenerateSummary = {
   warnings: string[];
 };
 
+function formatSafeShellCd(relativePath: string): string {
+  const safePath =
+    relativePath.startsWith("~") || relativePath.startsWith("-")
+      ? `./${relativePath}`
+      : relativePath;
+  return /^[A-Za-z0-9_./-]+$/.test(safePath)
+    ? `cd ${safePath}`
+    : `cd '${safePath.replaceAll("'", "'\\''")}'`;
+}
+
 function nextStepLines(
   plan: ScaffoldPlan,
   targetDir: string,
@@ -229,7 +239,7 @@ function nextStepLines(
     packageManager: post.packageManager,
     installed: post.install === "ok",
   });
-  return { commands: [`cd ${relativePath}`, ...steps.commands], tip: steps.tip };
+  return { commands: [formatSafeShellCd(relativePath), ...steps.commands], tip: steps.tip };
 }
 
 function printSuccess(plan: ScaffoldPlan, targetDir: string, post: PostGenerateSummary): void {
@@ -376,7 +386,7 @@ async function runCreate(
   // Any uncached GitHub fetch requires `--trust-external` or interactive confirmation BEFORE network/tar.
   const split = splitRecipeList(resolved.config.recipeIds);
   let externals: RecipeConfig[] = [];
-  let trustedByNetworkPrompt = false;
+  const networkTrustedSpecs = new Set<string>();
   if (split.external.length > 0) {
     const inspected = inspectExternalSpecs(split.external, process.cwd());
     const invalidSpecs = inspected.filter((item) => item.kind === "invalid");
@@ -400,7 +410,9 @@ async function runCreate(
         return { kind: "cancelled" };
       }
       allowNetwork = true;
-      trustedByNetworkPrompt = true;
+      for (const item of inspected) {
+        if (item.requiresNetwork) networkTrustedSpecs.add(item.spec);
+      }
     }
 
     const loaded = await loadExternalSpecs(split.external, process.cwd(), {
@@ -442,7 +454,10 @@ async function runCreate(
     return failed(ExitCode.VALIDATION, plan.blockers);
   }
 
-  if (externals.length > 0 && options.trustExternal !== true && !trustedByNetworkPrompt) {
+  const needsExternalConfirm = externals.filter(
+    (recipe) => !recipe.external?.source || !networkTrustedSpecs.has(recipe.external.source),
+  );
+  if (needsExternalConfirm.length > 0 && options.trustExternal !== true) {
     // Never apply untrusted recipes silently: a person must confirm, or opt in with a flag.
     if (options.yes || !process.stdin.isTTY) {
       const message =
@@ -450,7 +465,7 @@ async function runCreate(
       if (!options.json) printValidationErrors([message]);
       return failed(ExitCode.USAGE, [message]);
     }
-    printInfo(describeExternals(externals));
+    printInfo(describeExternals(needsExternalConfirm));
     if (!(await askYesNo("Apply these external recipes?", false))) {
       printInfo("Cancelled; no files were changed.");
       return { kind: "cancelled" };

@@ -446,8 +446,14 @@ function checkReadme(options) {
 
   // Optional docs/ pages: exist and are linked from the README.
   if (profile.docsDir?.enabled) {
+    const docsRoot = path.resolve(ROOT, "docs");
     for (const page of profile.docsDir.pages ?? []) {
-      const pagePath = path.join(ROOT, "docs", page);
+      const pagePath = path.resolve(docsRoot, page);
+      const relPage = path.relative(docsRoot, pagePath);
+      if (relPage === ".." || relPage.startsWith(`..${path.sep}`) || path.isAbsolute(relPage)) {
+        errors.push(`${relative}: docsDir page "docs/${page}" escapes docs/.`);
+        continue;
+      }
       if (!fs.existsSync(pagePath)) {
         errors.push(`${relative}: docsDir page "docs/${page}" does not exist.`);
       }
@@ -497,8 +503,18 @@ function main() {
       continue;
     }
     const unitDir = path.resolve(ROOT, unit.dir ?? "");
+    const relUnit = path.relative(ROOT, unitDir);
+    if (relUnit === ".." || relUnit.startsWith(`..${path.sep}`) || path.isAbsolute(relUnit)) {
+      errors.push(`Unit '${unit.name}' dir '${unit.dir}' escapes repository root.`);
+      continue;
+    }
     const readmeName = unit.readme ?? "README.md";
-    const file = path.join(unitDir, readmeName);
+    const file = path.resolve(unitDir, readmeName);
+    const relFile = path.relative(unitDir, file);
+    if (relFile === ".." || relFile.startsWith(`..${path.sep}`) || path.isAbsolute(relFile)) {
+      errors.push(`Unit '${unit.name}' readme '${readmeName}' escapes unit directory.`);
+      continue;
+    }
     const relative = path.relative(ROOT, file) || readmeName;
     if (!fs.existsSync(file)) {
       errors.push(`${relative}: missing (unit '${unit.name}').`);

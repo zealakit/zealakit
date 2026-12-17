@@ -2,14 +2,16 @@ from typing import Protocol
 
 
 class LLMProvider(Protocol):
-    def complete(self, prompt: str) -> str: ...
+    def complete(self, system_prompt: str, user_prompt: str) -> str: ...
 
 
 class EchoLLMProvider:
     """Default local stub provider; swap for an OpenAI/Anthropic/Ollama adapter."""
 
-    def complete(self, prompt: str) -> str:
-        return f"[stub-answer] {prompt.splitlines()[-1]}"
+    def complete(self, system_prompt: str, user_prompt: str) -> str:
+        _ = system_prompt
+        last_line = user_prompt.splitlines()[-1] if user_prompt.splitlines() else ""
+        return f"[stub-answer] {last_line}"
 
 
 _default_llm: LLMProvider | None = None

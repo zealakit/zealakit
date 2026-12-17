@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { fse } from "../fs-extra.js";
+import { getRecipe } from "../registry/index.js";
 import type { TemplateConfig } from "../types.js";
 import { shouldSkipTemplateName } from "./inventory.js";
 import {
@@ -42,23 +43,28 @@ export const PACKED_DOTFILES: Record<string, string> = {
   ".npmrc": "_npmrc",
 };
 
-function restorePackedDotfiles(dir: string): void {
+const EXTERNAL_ALLOWED_DOTFILES = new Set([".gitignore"]);
+
+function restorePackedDotfiles(dir: string, externalOnly = false): void {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      restorePackedDotfiles(fullPath);
+      restorePackedDotfiles(fullPath, externalOnly);
       continue;
     }
     const targetName = Object.entries(PACKED_DOTFILES).find(
       ([, packedName]) => packedName === entry.name,
     )?.[0];
     if (!targetName) continue;
+    if (externalOnly && !EXTERNAL_ALLOWED_DOTFILES.has(targetName)) {
+      fs.rmSync(fullPath, { force: true });
+      continue;
+    }
     const dotfilePath = path.join(dir, targetName);
     if (fs.existsSync(dotfilePath)) {
-      fs.rmSync(fullPath);
-    } else {
-      fs.renameSync(fullPath, dotfilePath);
+      fs.rmSync(dotfilePath, { force: true });
     }
+    fs.renameSync(fullPath, dotfilePath);
   }
 }
 
@@ -97,7 +103,8 @@ export function copyRecipe(recipeId: string, templateId: string, targetDir: stri
     copyDirectory(overlay.path, targetDir, shouldCopyTemplatePath);
     assertStagingSymlinksSafe(targetDir);
   }
-  restorePackedDotfiles(targetDir);
+  const isExternal = Boolean(getRecipe(recipeId)?.external);
+  restorePackedDotfiles(targetDir, isExternal);
 }
 
 /**

@@ -56,10 +56,12 @@ describe("docs recipes", () => {
 
   it("derives recipe sections in layout order", () => {
     assert.deepEqual(docsSectionsForRecipes([]), []);
-    assert.deepEqual(
-      docsSectionsForRecipes(["github-actions", "vitest", "docker", "better-auth", "prisma"]),
-      ["database", "docker", "authentication", "testing", "ci"],
-    );
+    assert.deepEqual(docsSectionsForRecipes(["vitest", "docker", "better-auth", "prisma"]), [
+      "database",
+      "docker",
+      "authentication",
+      "testing",
+    ]);
     assert.deepEqual(docsSectionsForRecipes(["goose"]), ["database"]);
     assert.deepEqual(docsSectionsForRecipes(["docker-python"]), ["docker"]);
   });
@@ -84,9 +86,9 @@ describe("docs recipes", () => {
   });
 
   it("adds sections from the selected recipes", async () => {
-    const app = await scaffold("next", ["docs", "prisma", "docker", "vitest", "github-actions"]);
+    const app = await scaffold("next", ["docs", "prisma", "docker", "vitest"]);
     const profile = app.json<DocsProfile>(DOCS_PROFILE_FILE);
-    assert.deepEqual(profile.sections, ["database", "docker", "testing", "ci"]);
+    assert.deepEqual(profile.sections, ["database", "docker", "testing"]);
   });
 
   it("writes Go and Python profiles without a Node checker script", async () => {

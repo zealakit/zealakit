@@ -22,3 +22,4 @@ description: Add and extend authentication with Better Auth. Use when wiring sig
 - Read the session on the server at the presentation/middleware edge with `auth.api.getSession({ headers })` and pass a plain actor/session DTO inward; keep `better-auth` imports out of `domain/` and `application/`, and never trust client-only checks.
 - Add providers (`socialProviders`) and features (2FA, organizations) through Better Auth plugins; keep configuration in the single `auth` module.
 - Keep the secret out of the repo and out of client bundles.
+- Always ask for explicit user confirmation (showing the diff) before modifying auth secrets, origin allowlists, or RBAC/session settings.

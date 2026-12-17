@@ -23,6 +23,16 @@ import pc from "picocolors";
 import { parsePackageManagerOption, parseRecipeList } from "./cli-helpers.js";
 import { loadSecurityPolicy } from "./config.js";
 import { emitJson, emitJsonError, jsonErrorCodeForExit } from "./json-output.js";
+
+function formatSafeShellCd(relativePath: string): string {
+  const safePath =
+    relativePath.startsWith("~") || relativePath.startsWith("-")
+      ? `./${relativePath}`
+      : relativePath;
+  return /^[A-Za-z0-9_./-]+$/.test(safePath)
+    ? `cd ${safePath}`
+    : `cd '${safePath.replaceAll("'", "'\\''")}'`;
+}
 import type { CliOptions } from "./options.js";
 import {
   failDiagnostic,
@@ -210,8 +220,8 @@ export async function runStackCreate(
       });
       if (!overwrite.result.valid) {
         overwriteErrors.push(...overwrite.result.errors);
-      } else {
-        overwritePolicy = overwrite.policy;
+      } else if (overwrite.policy === "allow") {
+        overwritePolicy = "allow";
       }
     }
     if (overwriteErrors.length > 0) fail(ExitCode.VALIDATION, overwriteErrors);
@@ -273,7 +283,7 @@ export async function runStackCreate(
       if (git !== "ok") warnings.push(`git: ${result.message ?? git}`);
     }
     const nextSteps = [
-      `cd ${path.relative(process.cwd(), target) || projectName}`,
+      formatSafeShellCd(path.relative(process.cwd(), target) || projectName),
       ...(install === "ok" ? [] : [installCommand(packageManager)]),
     ];
 
@@ -370,7 +380,8 @@ export async function runStackCreate(
       },
     );
     const firstCmd = adapterSteps.commands[0];
-    nextSteps.push(firstCmd ? `cd ${rel} && ${firstCmd}` : `cd ${rel}`);
+    const cdCmd = formatSafeShellCd(rel);
+    nextSteps.push(firstCmd ? `${cdCmd} && ${firstCmd}` : cdCmd);
   }
 
   const aggInstall = aggregateStatus([...memberPost.values()].map((entry) => entry.install));

@@ -69,7 +69,6 @@ Nicht-exklusive Recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-sh
 | `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
 | `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
 | `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
-| `github-actions*` | CI | Node / Go / Python | CI-Workflow passend zu den gewählten Recipes |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | Multi-Stage-Non-Root-`Dockerfile` + `.dockerignore` (`compose.yaml` nur bei vorhandener DB/Redis) |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Tauri-v2-Desktop-Shell (`src-tauri/`, `@tauri-apps/cli`, `@tauri-apps/api`, `src/lib/desktop-bridge.ts`) |
 | `type-orm` / `mikro-orm` / `drizzle-orm` / `prisma` | ORM | Nest, Hono, Next, Nuxt, Astro hybrid | ORM-Anbindung + Agent-Skill (Standard: SQLite `data/app.db`) |

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { ECOSYSTEMS } from "./constants.js";
-import { KIT_VERSION } from "./scaffold/paths.js";
+import { KIT_VERSION, readTextInsideRoot } from "./scaffold/paths.js";
 import type { EcosystemId, ExternalRecipeInfo } from "./types.js";
 
 export const PROJECT_MANIFEST_FILE = "zealakit.json";
@@ -139,17 +139,42 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
       `${PROJECT_MANIFEST_FILE} schemaVersion must be ${PROJECT_MANIFEST_SCHEMA_VERSION} (got ${JSON.stringify(data.schemaVersion)}).`,
     );
   }
+  const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]{1,64})?(?:\+[0-9A-Za-z.-]{1,64})?$/;
+  const SAFE_ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
+  const HAS_CONTROL_OR_NEWLINE_RE = /[\r\n\u202a-\u202e\u2066-\u2069]/;
+  const hasControlOrNewline = (val: string): boolean =>
+    HAS_CONTROL_OR_NEWLINE_RE.test(val) ||
+    val.includes("\0") ||
+    val.includes(String.fromCodePoint(0x1b));
+
   for (const field of ["kitVersion", "template", "createdAt"] as const) {
     if (typeof data[field] !== "string" || data[field] === "") {
       errors.push(`${PROJECT_MANIFEST_FILE} field '${field}' must be a non-empty string.`);
     }
   }
+  if (typeof data.kitVersion === "string" && !SEMVER_RE.test(data.kitVersion)) {
+    errors.push(`${PROJECT_MANIFEST_FILE} field 'kitVersion' must be a valid semver string.`);
+  }
+  if (typeof data.template === "string" && !SAFE_ID_RE.test(data.template)) {
+    errors.push(`${PROJECT_MANIFEST_FILE} field 'template' must be a valid template identifier.`);
+  }
+  if (
+    typeof data.createdAt === "string" &&
+    (data.createdAt.length > 64 || hasControlOrNewline(data.createdAt))
+  ) {
+    errors.push(`${PROJECT_MANIFEST_FILE} field 'createdAt' contains invalid characters.`);
+  }
   if (!(ECOSYSTEMS as readonly string[]).includes(data.ecosystem as string)) {
     errors.push(`${PROJECT_MANIFEST_FILE} field 'ecosystem' must be a known ecosystem.`);
   }
   for (const field of ["recipes", "requestedRecipes"] as const) {
-    if (!isStringArray(data[field])) {
-      errors.push(`${PROJECT_MANIFEST_FILE} field '${field}' must be an array of strings.`);
+    if (
+      !isStringArray(data[field]) ||
+      (data[field] as string[]).some((item) => !SAFE_ID_RE.test(item))
+    ) {
+      errors.push(
+        `${PROJECT_MANIFEST_FILE} field '${field}' must be an array of valid recipe identifiers.`,
+      );
     }
   }
   let externalRecipes: ProjectManifest["externalRecipes"];
@@ -157,13 +182,18 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
     const list = data.externalRecipes;
     const valid =
       Array.isArray(list) &&
-      list.every(
-        (item) =>
-          typeof item === "object" &&
-          item !== null &&
-          typeof (item as Record<string, unknown>).id === "string" &&
-          typeof (item as Record<string, unknown>).source === "string",
-      );
+      list.every((item) => {
+        if (typeof item !== "object" || item === null) return false;
+        const rec = item as Record<string, unknown>;
+        return (
+          typeof rec.id === "string" &&
+          SAFE_ID_RE.test(rec.id) &&
+          typeof rec.source === "string" &&
+          rec.source.length > 0 &&
+          rec.source.length <= 256 &&
+          !hasControlOrNewline(rec.source)
+        );
+      });
     if (!valid) {
       errors.push(
         `${PROJECT_MANIFEST_FILE} field 'externalRecipes' must be an array of { id, source, ref?, sha? }.`,
@@ -269,12 +299,27 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
 /** Read and validate `<dir>/zealakit.json`; `undefined` when the file does not exist. */
 export function readProjectManifest(dir: string): ProjectManifestParse | undefined {
   const file = path.join(dir, PROJECT_MANIFEST_FILE);
-  if (!fs.existsSync(file)) {
-    return undefined;
+  try {
+    fs.lstatSync(file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    return {
+      ok: false,
+      errors: [`${PROJECT_MANIFEST_FILE} could not be inspected in '${dir}'.`],
+    };
+  }
+  const raw = readTextInsideRoot(dir, PROJECT_MANIFEST_FILE, { maxBytes: 512 * 1024 });
+  if (raw === undefined) {
+    return {
+      ok: false,
+      errors: [
+        `${PROJECT_MANIFEST_FILE} is unreadable, oversized, or a symbolic link outside '${dir}'.`,
+      ],
+    };
   }
   let json: unknown;
   try {
-    json = JSON.parse(fs.readFileSync(file, "utf-8"));
+    json = JSON.parse(raw);
   } catch (error) {
     return {
       ok: false,

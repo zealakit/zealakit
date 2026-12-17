@@ -5,9 +5,9 @@ import { readProjectManifest } from "../project-manifest.js";
 import { isPathInsideRoot } from "../scaffold/paths.js";
 import { sanitizeExcerpt } from "./excerpt.js";
 import { applySecurityWaivers, summarizeFindings } from "./policy.js";
-import { scanMarkdownContent } from "./rules.js";
+import { scanMarkdownContent, scanScriptContent } from "./rules.js";
 import { DEFAULT_SECURITY_BUDGET, scanDirectory } from "./scanner.js";
-import { computeCanonicalTreeHash, hashContentSha256 } from "./tree-hash.js";
+import { computeCanonicalTreeHash, hashContentSha256, streamSha256File } from "./tree-hash.js";
 import type {
   SecurityFinding,
   SecurityPolicy,
@@ -31,36 +31,55 @@ function realpathSafe(target: string): string | undefined {
   }
 }
 
+function safeReadlink(target: string): string {
+  try {
+    return fs.readlinkSync(target);
+  } catch {
+    return "";
+  }
+}
+
+function safeOversizedDigest(fullPath: string, docName: string, size: number): string {
+  if (size <= 64 * 1024 * 1024) {
+    try {
+      return `sha256:${streamSha256File(fullPath)}`;
+    } catch {
+      // Fallback below
+    }
+  }
+  return hashContentSha256(`${docName}:${size}`);
+}
+
 function scanSingleDoc(
   realRoot: string,
-  docName: "AGENTS.md" | "CLAUDE.md",
+  docName: string,
   budget: SecurityScanBudget,
+  mode: "markdown" | "script" = "markdown",
 ): { findings: SecurityFinding[]; filesScanned: number; skippedOversized: number } {
   const fullPath = path.join(realRoot, docName);
   const stat = lstatSafe(fullPath);
   if (!stat) return { findings: [], filesScanned: 0, skippedOversized: 0 };
 
-  if (stat.isSymbolicLink()) {
-    const resolved = realpathSafe(fullPath);
-    if (!resolved || !isPathInsideRoot(realRoot, resolved)) {
-      return {
-        findings: [
-          {
-            ruleId: "SEC_AGENT_SYMLINK",
-            severity: "block",
-            path: docName,
-            rationale: `Agent instruction file '${docName}' is a symlink resolving outside the workspace root.`,
-            excerpt: sanitizeExcerpt(`${docName} -> ${fs.readlinkSync(fullPath)}`),
-            contentHash: hashContentSha256(docName),
-          },
-        ],
-        filesScanned: 0,
-        skippedOversized: 0,
-      };
-    }
+  const resolved = realpathSafe(fullPath);
+  if (!resolved || !isPathInsideRoot(realRoot, resolved)) {
+    const linkTarget = stat.isSymbolicLink() ? safeReadlink(fullPath) : (resolved ?? "");
+    return {
+      findings: [
+        {
+          ruleId: "SEC_AGENT_SYMLINK",
+          severity: "block",
+          path: docName,
+          rationale: `Agent instruction file '${docName}' resolves outside the workspace root.`,
+          excerpt: sanitizeExcerpt(`${docName} -> ${linkTarget}`),
+          contentHash: hashContentSha256(`${docName}->${linkTarget}`),
+        },
+      ],
+      filesScanned: 0,
+      skippedOversized: 0,
+    };
   }
 
-  const fileStat = stat.isSymbolicLink() ? lstatSafe(realpathSafe(fullPath) ?? "") : stat;
+  const fileStat = lstatSafe(resolved);
   if (!fileStat || !fileStat.isFile()) {
     return { findings: [], filesScanned: 0, skippedOversized: 0 };
   }
@@ -70,11 +89,11 @@ function scanSingleDoc(
       findings: [
         {
           ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
-          severity: "warn",
+          severity: "block",
           path: docName,
           rationale: `Agent doc '${docName}' exceeds scan size limit (${fileStat.size} > ${budget.maxFileBytes} bytes).`,
           excerpt: sanitizeExcerpt(`${docName} (${fileStat.size} bytes)`),
-          contentHash: hashContentSha256(`${docName}:${fileStat.size}`),
+          contentHash: safeOversizedDigest(resolved, docName, fileStat.size),
         },
       ],
       filesScanned: 0,
@@ -82,9 +101,35 @@ function scanSingleDoc(
     };
   }
 
-  const buf = fs.readFileSync(fullPath);
+  let buf: Buffer;
+  try {
+    buf = fs.readFileSync(resolved);
+  } catch {
+    return { findings: [], filesScanned: 0, skippedOversized: 0 };
+  }
   const contentHash = hashContentSha256(buf);
-  const findings = scanMarkdownContent(buf.toString("utf-8"), docName, contentHash);
+  if (buf.includes(0)) {
+    return {
+      findings: [
+        {
+          ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
+          severity: "block",
+          path: docName,
+          rationale: `Binary file (NUL bytes) found at agent instruction path '${docName}'.`,
+          excerpt: sanitizeExcerpt(docName),
+          contentHash,
+        },
+      ],
+      filesScanned: 1,
+      skippedOversized: 0,
+    };
+  }
+
+  const text = buf.toString("utf-8");
+  const findings =
+    mode === "script"
+      ? scanScriptContent(text, docName, contentHash)
+      : scanMarkdownContent(text, docName, contentHash, { trustTier: "external" });
   return { findings, filesScanned: 1, skippedOversized: 0 };
 }
 
@@ -122,17 +167,19 @@ export function auditWorkspaceSkills(
   const agentsReal = agentsStat ? realpathSafe(agentsDir) : undefined;
   if (agentsStat) {
     if (agentsStat.isSymbolicLink() && (!agentsReal || !isPathInsideRoot(realRoot, agentsReal))) {
+      const linkTarget = safeReadlink(agentsDir);
       rawFindings.push({
         ruleId: "SEC_AGENT_SYMLINK",
         severity: "block",
         path: ".agents",
         rationale: "'.agents' is a symlink resolving outside the workspace root.",
-        excerpt: sanitizeExcerpt(`.agents -> ${fs.readlinkSync(agentsDir)}`),
-        contentHash: hashContentSha256(".agents"),
+        excerpt: sanitizeExcerpt(`.agents -> ${linkTarget}`),
+        contentHash: hashContentSha256(`.agents->${linkTarget}`),
       });
     } else if (agentsReal && (agentsStat.isDirectory() || lstatSafe(agentsReal)?.isDirectory())) {
       const agentsReport = scanDirectory(agentsReal, {
         targetKind: "workspace-skills",
+        trustTier: "external",
         budget,
       });
       rawFindings.push(...prefixFindings(agentsReport.findings, ".agents"));
@@ -145,75 +192,117 @@ export function auditWorkspaceSkills(
     const st = lstatSafe(skillsPath);
     if (!st) return;
     if (st.isSymbolicLink()) {
+      const linkTarget = safeReadlink(skillsPath);
       rawFindings.push({
         ruleId: "SEC_AGENT_SYMLINK",
         severity: "block",
         path: relPrefix,
         rationale: `'${relPrefix}' must not be a symbolic link.`,
-        excerpt: sanitizeExcerpt(`${relPrefix} -> ${fs.readlinkSync(skillsPath)}`),
-        contentHash: hashContentSha256(relPrefix),
+        excerpt: sanitizeExcerpt(`${relPrefix} -> ${linkTarget}`),
+        contentHash: hashContentSha256(`${relPrefix}->${linkTarget}`),
       });
       return;
     }
     if (st.isDirectory()) {
-      const r = scanDirectory(skillsPath, { targetKind: "workspace-skills", budget });
+      const r = scanDirectory(skillsPath, {
+        targetKind: "workspace-skills",
+        trustTier: "external",
+        budget,
+      });
       rawFindings.push(...prefixFindings(r.findings, relPrefix));
       filesScanned += r.summary.filesScanned;
       skippedOversized += r.summary.skippedOversized;
     }
   };
 
-  // 2. Audit `.cursor/skills/` ONLY if `.cursor` is not a valid symlink to `.agents`.
+  // 2. Audit `.cursor/skills/` & `.cursor/rules/` ONLY if `.cursor` is not a valid symlink to `.agents`.
   const cursorDir = path.join(realRoot, ".cursor");
   const cursorStat = lstatSafe(cursorDir);
   if (cursorStat) {
     if (cursorStat.isSymbolicLink()) {
       const cursorReal = realpathSafe(cursorDir);
       if (!cursorReal || !isPathInsideRoot(realRoot, cursorReal)) {
+        const linkTarget = safeReadlink(cursorDir);
         rawFindings.push({
           ruleId: "SEC_AGENT_SYMLINK",
           severity: "block",
           path: ".cursor",
           rationale: "'.cursor' symlink resolves outside the workspace root.",
-          excerpt: sanitizeExcerpt(`.cursor -> ${fs.readlinkSync(cursorDir)}`),
-          contentHash: hashContentSha256(".cursor"),
+          excerpt: sanitizeExcerpt(`.cursor -> ${linkTarget}`),
+          contentHash: hashContentSha256(`.cursor->${linkTarget}`),
         });
       } else if (agentsReal && cursorReal === agentsReal) {
         // Canonical `.cursor -> .agents`: already audited above; skip to prevent duplicate findings.
       } else {
         scanSubSkillsDir(path.join(cursorReal, "skills"), ".cursor/skills");
+        scanSubSkillsDir(path.join(cursorReal, "rules"), ".cursor/rules");
       }
     } else if (cursorStat.isDirectory()) {
       scanSubSkillsDir(path.join(cursorDir, "skills"), ".cursor/skills");
+      scanSubSkillsDir(path.join(cursorDir, "rules"), ".cursor/rules");
     }
   }
 
-  // 3. Audit `.claude/skills/`.
+  // 3. Audit `.claude/` (`skills/`, `rules/`, `commands/`, `agents/`, `CLAUDE.md`, `settings*.json`).
   const claudeDir = path.join(realRoot, ".claude");
   const claudeStat = lstatSafe(claudeDir);
   if (claudeStat) {
+    let claudeEscaped = false;
+    let claudeMatchesAgents = false;
     if (claudeStat.isSymbolicLink()) {
       const claudeReal = realpathSafe(claudeDir);
       if (!claudeReal || !isPathInsideRoot(realRoot, claudeReal)) {
+        claudeEscaped = true;
+        const linkTarget = safeReadlink(claudeDir);
         rawFindings.push({
           ruleId: "SEC_AGENT_SYMLINK",
           severity: "block",
           path: ".claude",
           rationale: "'.claude' symlink resolves outside the workspace root.",
-          excerpt: sanitizeExcerpt(`.claude -> ${fs.readlinkSync(claudeDir)}`),
-          contentHash: hashContentSha256(".claude"),
+          excerpt: sanitizeExcerpt(`.claude -> ${linkTarget}`),
+          contentHash: hashContentSha256(`.claude->${linkTarget}`),
         });
+      } else if (agentsReal && claudeReal === agentsReal) {
+        claudeMatchesAgents = true;
       } else {
-        scanSubSkillsDir(path.join(claudeReal, "skills"), ".claude/skills");
+        for (const sub of ["skills", "rules", "commands", "agents"] as const) {
+          scanSubSkillsDir(path.join(claudeReal, sub), `.claude/${sub}`);
+        }
       }
     } else if (claudeStat.isDirectory()) {
-      scanSubSkillsDir(path.join(claudeDir, "skills"), ".claude/skills");
+      for (const sub of ["skills", "rules", "commands", "agents"] as const) {
+        scanSubSkillsDir(path.join(claudeDir, sub), `.claude/${sub}`);
+      }
+    }
+    if (!claudeEscaped && !claudeMatchesAgents) {
+      for (const relDoc of [
+        ".claude/CLAUDE.md",
+        ".claude/settings.json",
+        ".claude/settings.local.json",
+      ] as const) {
+        const res = scanSingleDoc(
+          realRoot,
+          relDoc,
+          budget,
+          relDoc.endsWith(".json") ? "script" : "markdown",
+        );
+        rawFindings.push(...res.findings);
+        filesScanned += res.filesScanned;
+        skippedOversized += res.skippedOversized;
+      }
     }
   }
 
-  // 4. Audit AGENTS.md and CLAUDE.md.
-  for (const docName of ["AGENTS.md", "CLAUDE.md"] as const) {
-    const docRes = scanSingleDoc(realRoot, docName, budget);
+  // 4. Audit root agent instruction files.
+  for (const docName of [
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".cursorrules",
+    ".windsurfrules",
+    ".github/copilot-instructions.md",
+    "GEMINI.md",
+  ] as const) {
+    const docRes = scanSingleDoc(realRoot, docName, budget, "markdown");
     rawFindings.push(...docRes.findings);
     filesScanned += docRes.filesScanned;
     skippedOversized += docRes.skippedOversized;
@@ -230,7 +319,7 @@ export function auditWorkspaceSkills(
           ruleId: "SEC_PROVENANCE_DRIFT",
           severity: "warn",
           path: "zealakit.json",
-          rationale: `External recipe '${ext.id}' source '${ext.source}' resolves outside workspace root; skipping host hash check.`,
+          rationale: `External recipe '${sanitizeExcerpt(ext.id, 64)}' source '${sanitizeExcerpt(ext.source, 120)}' resolves outside workspace root; skipping host hash check.`,
           excerpt: sanitizeExcerpt(`${ext.id}: ${ext.source}`),
           contentHash: hashContentSha256(`${ext.id}:${ext.source}`),
         });
@@ -243,7 +332,7 @@ export function auditWorkspaceSkills(
             ruleId: "SEC_PROVENANCE_DRIFT",
             severity: "warn",
             path: "zealakit.json",
-            rationale: `External recipe '${ext.id}' source '${ext.source}' resolves outside workspace root.`,
+            rationale: `External recipe '${sanitizeExcerpt(ext.id, 64)}' source '${sanitizeExcerpt(ext.source, 120)}' resolves outside workspace root.`,
             excerpt: sanitizeExcerpt(`${ext.id}: ${ext.source}`),
             contentHash: hashContentSha256(`${ext.id}:${ext.source}`),
           });
@@ -257,7 +346,7 @@ export function auditWorkspaceSkills(
           ruleId: "SEC_PROVENANCE_DRIFT",
           severity: "warn",
           path: "zealakit.json",
-          rationale: `External recipe '${ext.id}' treeHash drifted from pinned '${ext.treeHash.slice(0, 19)}' (actual: '${actual.treeHash.slice(0, 19)}').`,
+          rationale: `External recipe '${sanitizeExcerpt(ext.id, 64)}' treeHash drifted from pinned '${ext.treeHash.slice(0, 19)}' (actual: '${actual.treeHash.slice(0, 19)}').`,
           excerpt: sanitizeExcerpt(`${ext.id}: ${ext.source}`),
           contentHash: actual.treeHash,
         });
@@ -284,6 +373,7 @@ export function auditSkillDirectory(
 ): SecurityScanReport {
   return scanDirectory(skillDir, {
     targetKind: "skill-dir",
+    trustTier: "external",
     policy: options.policy,
     budget: options.budget,
     computeTreeHash: true,

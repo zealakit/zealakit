@@ -2,14 +2,16 @@ import path from "node:path";
 
 import {
   type AppliedStructureFix,
+  auditWorkspaceSkills,
   type CheckCategory,
   checkProjectStructure,
   type CheckSummary,
   ExitCode,
+  inspectGitWorktreeSafe,
   type ProjectCheckReport,
   readStackManifest,
-  runProcessSync,
   ScaffoldValidationError,
+  type SecurityScanReport,
   stackMemberDir,
   type StructureDiagnostic,
 } from "@zealakit/core/internal";
@@ -138,6 +140,13 @@ function formatCheckHuman(
   };
 
   if (report.stack) {
+    const memberDiags = new Set<StructureDiagnostic>(
+      Object.values(report.stack).flatMap((m) => m.diagnostics),
+    );
+    const rootDiags = report.diagnostics.filter((d) => !memberDiags.has(d));
+    if (rootDiags.length > 0) {
+      emitGrouped(rootDiags, "root");
+    }
     for (const [appName, member] of Object.entries(report.stack)) {
       if (member.diagnostics.length === 0) {
         lines.push("", pc.bold(`[${appName}]`), `  ${pc.green("✔")} All compliance checks passed.`);
@@ -217,20 +226,62 @@ export async function runCheck(
           const available = Object.keys(stack.manifest.stack).join(", ") || "(none)";
           exitUsage(`Unknown app '${options.app}'.`, `Choose one of: ${available}`, json);
         }
+        const rootAudit: SecurityScanReport = auditWorkspaceSkills(targetDir, {
+          policy: loadSecurityPolicy(targetDir).policy,
+        });
+        const rootDiagnostics: StructureDiagnostic[] = [];
+        for (const finding of rootAudit.findings) {
+          rootDiagnostics.push({
+            code: finding.ruleId,
+            category: "security",
+            severity: finding.severity === "block" ? "error" : finding.severity,
+            rule: "workspace-skill-security",
+            path: finding.path,
+            message: `${finding.rationale} [${finding.excerpt}]`,
+            fixHint:
+              finding.severity === "block"
+                ? `Inspect '${finding.path}' and remove the untrusted directive/script (or waive its exact contentHash in user config security.waivers after human review).`
+                : undefined,
+            autoFixable: false,
+          });
+        }
+
+        if (fix && rootAudit.findings.some((f) => f.severity === "block")) {
+          throw new ScaffoldValidationError(
+            "Refusing `zealakit check --fix`: blocking security finding(s) detected in workspace root skills or agent docs.",
+            rootDiagnostics
+              .filter((d) => d.severity === "error")
+              .map((d) => `${d.path}: ${d.message}`),
+          );
+        }
+
         const memberNames = options.app ? [options.app] : Object.keys(stack.manifest.stack);
         if (fix && !force) {
-          const probe = runProcessSync("git", ["-C", targetDir, "status", "--porcelain"], {
-            cwd: targetDir,
-          });
-          if (!probe.spawnError && probe.exitCode === 0 && probe.stdout.trim().length > 0) {
+          const gitState = inspectGitWorktreeSafe(targetDir);
+          if (gitState === "dirty" || gitState === "unsafe") {
             throw new ScaffoldValidationError(
-              "Refusing `zealakit check --fix`: git working tree has uncommitted changes.",
+              gitState === "unsafe"
+                ? "Refusing `zealakit check --fix`: `.git/config` contains unsafe hook/filter directives."
+                : "Refusing `zealakit check --fix`: git working tree has uncommitted changes.",
               ["Refusing `zealakit check --fix`: pass --force or commit changes first."],
             );
           }
+          for (const appName of memberNames) {
+            const preflightDir = stackMemberDir(targetDir, stack.manifest, appName);
+            if (!preflightDir) continue;
+            const memberGit = inspectGitWorktreeSafe(preflightDir);
+            if (memberGit === "dirty" || memberGit === "unsafe") {
+              throw new ScaffoldValidationError(
+                memberGit === "unsafe"
+                  ? `Refusing \`zealakit check --fix\`: '${appName}' .git/config contains unsafe hook/filter directives.`
+                  : `Refusing \`zealakit check --fix\`: '${appName}' git working tree has uncommitted changes.`,
+                ["Refusing `zealakit check --fix`: pass --force or commit changes first."],
+              );
+            }
+          }
         }
         const stackReports: Record<string, ProjectCheckReport> = {};
-        const allDiagnostics: StructureDiagnostic[] = [];
+        const allDiagnostics: StructureDiagnostic[] = [...rootDiagnostics];
         const allFixes: AppliedStructureFix[] = [];
 
         for (const appName of memberNames) {
@@ -258,7 +309,10 @@ export async function runCheck(
             allDiagnostics.push(diag);
             continue;
           }
-          const extLoad = await loadProjectExternals(memberDir, { allowNetwork });
+          const extLoad = await loadProjectExternals(memberDir, {
+            allowNetwork,
+            trustExternal: options.trustExternal === true,
+          });
           const secPolicy = loadSecurityPolicy(memberDir).policy;
           let memberReport = checkProjectStructure(memberDir, {
             strict,
@@ -296,7 +350,10 @@ export async function runCheck(
           json,
         );
       }
-      const extLoad = await loadProjectExternals(targetDir, { allowNetwork });
+      const extLoad = await loadProjectExternals(targetDir, {
+        allowNetwork,
+        trustExternal: options.trustExternal === true,
+      });
       const secPolicy = loadSecurityPolicy(targetDir).policy;
       let report = checkProjectStructure(targetDir, {
         strict,

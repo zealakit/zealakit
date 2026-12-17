@@ -152,19 +152,29 @@ describe("Lighthouse CLI --json & MCP integration", () => {
       ttlDays: 30,
     });
     assert.equal(upgradeToolsRes.isError, false);
-    assert.equal((upgradeToolsRes.json() as { offlineFallback: boolean }).offlineFallback, true);
+    const upgradeEnvelope = upgradeToolsRes.json() as {
+      untrustedDataNotice: string;
+      data: { offlineFallback: boolean };
+    };
+    assert.equal(upgradeEnvelope.data.offlineFallback, true);
 
     // dryRun defaults to true -> does not write SKILL.md yet.
     const dryAdd = await callMcp(server, "add_skill", { id: "design-patterns" });
     assert.equal(dryAdd.isError, false);
-    assert.equal((dryAdd.json() as { dryRun: boolean }).dryRun, true);
+    const dryAddJson = dryAdd.json() as { dryRun: boolean; planToken: string };
+    assert.equal(dryAddJson.dryRun, true);
+    assert.ok(dryAddJson.planToken);
     assert.equal(
       fs.existsSync(path.join(mcpRoot, ".agents/skills/design-patterns/SKILL.md")),
       false,
     );
 
-    // dryRun: false -> installs into .agents/skills/design-patterns/ and never leaks absolute root.
-    const realAdd = await callMcp(server, "add_skill", { id: "design-patterns", dryRun: false });
+    // dryRun: false -> requires planToken, installs into .agents/skills/design-patterns/ and never leaks absolute root.
+    const realAdd = await callMcp(server, "add_skill", {
+      id: "design-patterns",
+      dryRun: false,
+      planToken: dryAddJson.planToken,
+    });
     assert.equal(realAdd.isError, false);
     const realAddJson = realAdd.json() as { dryRun: boolean; dir: string };
     assert.equal(realAddJson.dryRun, false);

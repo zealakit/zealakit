@@ -11,8 +11,7 @@ description: >-
 
 ```text
 src/app/
-  config.py         # Centralized env/settings (MAX_STEPS, STEP_TIMEOUT_SECONDS)
-  errors.py         # Typed guardrail/tool exceptions (StepLimitExceeded)
+  errors.py         # Typed guardrail/tool exceptions (StepLimitExceeded, StepTimeoutExceeded)
   schemas/          # Pydantic ToolSpec, AgentState, StepTrace contracts
   providers/        # Protocol adapters & Singleton model/HTTP clients
   tools/            # Typed input/output tool registry & handlers (tools.py initially)
@@ -46,5 +45,6 @@ tests/              # Mirrors src/app/ (test_agent.py, test_tools.py, test_guard
 
 ## 5. Config & Test Mirroring
 
-- Centralize all budgets, timeouts, and model settings in `src/app/config.py`.
+- Centralize all budgets, timeouts, and model settings when promoted to `src/app/config.py`.
 - Mirror `src/app/` modules in `tests/` (`test_agent.py`, `test_guardrails.py`, etc.) using deterministic stub providers.
+- Enforce Pydantic `input_schema` validation, `requires_approval` confirmation gates on mutating tools, typed `AgentMessage` roles, `assert_time_budget`, and `<untrusted_tool_output>` framing for tool responses.

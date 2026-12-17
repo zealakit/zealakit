@@ -47,8 +47,9 @@ export function auditGlobalSkills(
     }
     if (seenRealPaths.has(realBase)) continue;
     seenRealPaths.add(realBase);
-    const report = scanDirectory(base.abs, {
+    const report = scanDirectory(realBase, {
       targetKind: "global-skills",
+      trustTier: "external",
       budget: options.budget,
     });
     for (const f of report.findings) {

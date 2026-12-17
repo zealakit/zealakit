@@ -33,10 +33,15 @@ describe("MCP audit_skills tool", () => {
 
       const res = await call(server, "audit_skills", { mode: "workspace" });
       assert.equal(res.isError, false);
-      const report = res.json() as {
-        verdict: string;
-        findings: Array<{ ruleId: string; excerpt: string }>;
+      const envelope = res.json() as {
+        untrustedDataNotice: string;
+        data: {
+          verdict: string;
+          findings: Array<{ ruleId: string; excerpt: string }>;
+        };
       };
+      assert.match(envelope.untrustedDataNotice, /untrusted data/i);
+      const report = envelope.data;
       assert.equal(report.verdict, "block");
       assert.ok(report.findings.length >= 1);
       for (const f of report.findings) {

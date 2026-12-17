@@ -16,6 +16,8 @@ const DATABASES: Database[] = [
       POSTGRES_DB: app
     ports:
       - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
       interval: 5s
@@ -31,6 +33,8 @@ const DATABASES: Database[] = [
       MYSQL_DATABASE: app
     ports:
       - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppassword"]
       interval: 5s
@@ -43,6 +47,8 @@ const DATABASES: Database[] = [
     service: `    image: mongo:8
     ports:
       - "27017:27017"
+    volumes:
+      - db-data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
       interval: 5s
@@ -95,6 +101,7 @@ export function composeFor(templateId: string, recipeIds: readonly string[]): st
   const lines = ["services:", ...app];
   if (database) lines.push("", "  db:", database.service);
   if (hasRedis) lines.push("", "  redis:", REDIS_SERVICE);
+  if (database) lines.push("", "volumes:", "  db-data:");
   return `${lines.join("\n")}\n`;
 }
 

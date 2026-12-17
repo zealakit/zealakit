@@ -6,6 +6,8 @@
 
 ```bash
 zealakit mcp --root ./workspace     # the only directory the agent may touch
+zealakit mcp --root ./workspace --read-only
+zealakit mcp --root ./workspace --allow-network --allow-destructive
 ```
 
 Register it, for example in Claude Code (`.mcp.json`) or Cursor (`.cursor/mcp.json`):
@@ -22,16 +24,17 @@ Register it, for example in Claude Code (`.mcp.json`) or Cursor (`.cursor/mcp.js
 | --- | --- | --- |
 | `list_templates`, `list_recipes` | no | Metadata with the same filters as `zealakit info` |
 | `plan` | no | Files, packages, checks, blockers for a new project |
-| `create` | yes | Needs `confirm: true`; refuses a non-empty target |
+| `create` | yes | Needs `confirm: true` and `planToken` from `plan`; refuses a non-empty target |
 | `plan_stack` | no | Dry-run multi-app `monorepo` (Node workspace) or `polyrepo` (cross-ecosystem sibling repos) |
-| `create_stack` | yes | Needs `confirm: true`; creates `monorepo` workspace or `polyrepo` sibling repos inside `--root` |
-| `add` | only with `dryRun: false` | Adds recipes to a project; conflicts are reported, never overwritten silently |
+| `create_stack` | yes | Needs `confirm: true` and `planToken` from `plan_stack`; creates `monorepo` workspace or `polyrepo` sibling repos inside `--root` |
+| `add` | only with `dryRun: false` | Adds recipes to a project (`dryRun: false` requires `planToken`); conflicts are reported, never overwritten silently |
 | `check` | only with `fix: true` | Structural/manifest/skill compliance check (`schema/check.schema.json`) |
 | `doctor` | no | Project health check (`zealakit.project.check()`); CLI `zealakit doctor` adds toolchain checks |
 | `outdated` | no | Compare project dependency ranges against the current kit |
-| `list_tools`, `tool_guide` | no | Browse curated Lighthouse external tools and setup/workflow guides |
-| `upgrade_tools` | no | Check upstream releases using TTL cache (`3`/`7`/`30`d) with offline fallback |
+| `list_tools`, `tool_guide` | no | Opt-in, read-only Lighthouse external tools and setup guides (skip proactive calls when a comparable plugin/skill/CLI is active; `tool_guide` accepts `localDir?` and runs an offline pre-install security gate with untrusted-data framing, never auto-installing) |
+| `upgrade_tools` | no | Check upstream releases using TTL cache (`3`/`7`/`30`d); offline by default in MCP unless `--allow-network` is set |
 | `list_skills` | no | List progressive skills (`design-patterns`, `system-design`) and install status |
-| `add_skill`, `upgrade_skills` | only with `dryRun: false` | Preview or install/upgrade Zealakit-managed progressive skills without touching foreign skills |
+| `add_skill`, `upgrade_skills` | only with `dryRun: false` | Preview or install/upgrade Zealakit-managed progressive skills (`dryRun: false` requires `planToken`) without touching foreign skills |
+| `audit_skills` | no | Offline static security audit for workspace-local skills/agent docs or a standalone skill directory inside `--root` |
 
-Rules: every path is relative to `--root` and resolved with symlinks followed — anything that escapes is refused. stdout carries only protocol messages. The server is implemented directly on JSON-RPC/stdio (no SDK dependency) on top of `zealakit/api`.
+Rules: every path is relative to `--root` and resolved with symlinks followed — anything that escapes is refused. Write tools (`create`, `create_stack`, `add`, `add_skill`, `upgrade_skills`) require a server-issued `planToken` from a prior dry run/plan, and workspace/external outputs carry untrusted-data framing. Pass `--read-only` to disable all write tools, `--allow-network` to allow outbound release checks in `upgrade_tools`, and `--allow-destructive` to enable `overwriteFiles`/`force`. stdout carries only protocol messages. The server is implemented directly on JSON-RPC/stdio (no SDK dependency) on top of `zealakit/api`.

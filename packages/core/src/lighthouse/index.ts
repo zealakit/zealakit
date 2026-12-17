@@ -10,6 +10,17 @@ export {
   writeToolCache,
 } from "./cache.js";
 export {
+  buildPreInstallReport,
+  PREINSTALL_UNTRUSTED_NOTICE,
+  type PreInstallCategory,
+  type PreInstallFinding,
+  type PreInstallGateReport,
+  type PreInstallGateStatus,
+  type PreInstallSeverity,
+  scanExternalToolPreInstall,
+  scanPreInstallText,
+} from "./preinstall-gate.js";
+export {
   addProgressiveSkill,
   type CompanionHarnessPlugin,
   inspectCompanionHarness,

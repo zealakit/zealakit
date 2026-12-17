@@ -1,7 +1,7 @@
 import path from "node:path";
 
 import { ScaffoldValidationError } from "../diagnostics.js";
-import { runProcessSync } from "../process/run-process.js";
+import { inspectGitWorktreeSafe } from "../process/git-safe.js";
 import { PROJECT_MANIFEST_FILE, readProjectManifest } from "../project-manifest.js";
 import { getRecipe, getTemplate } from "../registry/index.js";
 import { KIT_VERSION } from "../scaffold/paths.js";
@@ -66,15 +66,8 @@ function buildReport(
 }
 
 function isDirtyGitWorktree(root: string): boolean {
-  const result = runProcessSync(
-    "git",
-    ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "status", "--porcelain"],
-    {
-      cwd: root,
-      trustTier: "untrusted",
-    },
-  );
-  return !result.spawnError && result.exitCode === 0 && result.stdout.trim().length > 0;
+  const state = inspectGitWorktreeSafe(root);
+  return state === "dirty" || state === "unsafe";
 }
 
 function runReadOnlyAnalysis(
@@ -251,6 +244,23 @@ export function checkProjectStructure(
 
   if (!options.fix || !report.isZealakitProject || report.summary.autoFixable === 0) {
     return report;
+  }
+
+  const hasSecurityBlocker = state.diagnostics.some(
+    (d) => d.category === "security" && d.severity === "error",
+  );
+  if (hasSecurityBlocker) {
+    const blockedDiag = {
+      code: "FIX_BLOCKED_BY_SECURITY",
+      category: "security" as const,
+      severity: "error" as const,
+      rule: "security-blocks-autofix",
+      message: "Refusing automatic fixes because blocking security findings are present.",
+      fixHint: "Resolve or waive blocking security findings before running `zealakit check --fix`.",
+      autoFixable: false,
+    };
+    const nextDiags = [...state.diagnostics, blockedDiag];
+    return buildReport(root, true, report.strict, nextDiags, report.manifest);
   }
 
   if (!options.force && isDirtyGitWorktree(root)) {

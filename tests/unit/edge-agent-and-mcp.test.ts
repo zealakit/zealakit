@@ -180,16 +180,26 @@ describe("Domain E — Agent Support: check/doctor, CLI --json & MCP", () => {
       }
     }
 
-    // Extra unexpected arguments are stripped (e.g., passing confirm/cwd to list_templates or unknown keys to plan)
-    const strippedPlan = await callMcp(server, "plan", {
+    // Extra unexpected arguments are rejected by strict additionalProperties: false schemas.
+    const rejectedPlan = await callMcp(server, "plan", {
       projectName: "clean-plan",
       templateId: "vite-react",
       cwd: outside,
       unexpectedFlag: true,
     });
-    assert.equal(strippedPlan.isError, false, strippedPlan.text);
-    const planJson = JSON.parse(strippedPlan.text) as { targetDir: string };
-    assert.equal(planJson.targetDir, path.join(root, "clean-plan"));
+    assert.equal(rejectedPlan.isError, true);
+    assert.match(rejectedPlan.text, /Unknown argument/);
+
+    const cleanPlan = await callMcp(server, "plan", {
+      projectName: "clean-plan",
+      templateId: "vite-react",
+    });
+    assert.equal(cleanPlan.isError, false, cleanPlan.text);
+    const planJson = JSON.parse(cleanPlan.text) as {
+      untrustedDataNotice: string;
+      data: { targetDir: string };
+    };
+    assert.equal(planJson.data.targetDir, "clean-plan");
 
     // serveMcp queue resilience: parse error -> oversized line -> failing tool call -> valid ping
     const input = new PassThrough();

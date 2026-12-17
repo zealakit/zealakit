@@ -69,7 +69,6 @@
 | `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
 | `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
 | `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
-| `github-actions*` | CI | Node / Go / Python | 匹配所选配方的 CI 工作流 |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | 多阶段非 root `Dockerfile` + `.dockerignore`（仅当存在 DB/Redis 时生成 `compose.yaml`） |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Tauri v2 桌面外壳（`src-tauri/`、`@tauri-apps/cli`、`@tauri-apps/api`、`src/lib/desktop-bridge.ts`） |
 | `type-orm` / `mikro-orm` / `drizzle-orm` / `prisma` | ORM | Nest, Hono, Next, Nuxt, Astro hybrid | ORM 集成 + Agent 技能（默认为 SQLite `data/app.db`） |

@@ -21,3 +21,9 @@ data
 *.safetensors
 *.pt
 *.parquet
+.dockerignore
+compose.yml
+docker-compose.yml
+docker-compose.yaml
+*.log
+.DS_Store

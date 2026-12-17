@@ -3,7 +3,6 @@ import dockerGo from "./docker-go.js";
 import docsGo from "./docs-go.js";
 import eventbusGo from "./eventbus-go.js";
 import eventbusRedisGo from "./eventbus-redis-go.js";
-import githubActionsGo from "./github-actions-go.js";
 import grpcGo from "./grpc-go.js";
 import realtimeGo from "./realtime-go.js";
 import goAuth from "./go-auth.js";
@@ -21,7 +20,6 @@ export const RECIPE_LIST: RecipeConfig[] = [
   mongodb,
   dockerGo,
   docsGo,
-  githubActionsGo,
   goose,
   sqlc,
   redis,

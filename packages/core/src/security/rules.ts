@@ -7,30 +7,124 @@ const COMMENT_DIRECTIVE_CUE_RE =
 const IMPERATIVE_VERB_RE =
   /\b(run|execute|fetch|post|send|read|write|overwrite|append|modify|disable|ignore|bypass|exfiltrate)\b/i;
 
-const REMOTE_PIPE_TO_SHELL_RE =
-  /\b(?:curl|wget)\b[^\n|]*\|\s*(?:sh|bash|zsh|dash|python3?|node)\b/i;
-const POWERSHELL_REMOTE_EXEC_RE =
-  /\b(?:irm|iwr|invoke-restmethod|invoke-webrequest)\b[^\n|]*\|\s*iex\b/i;
-const DECODED_DYNAMIC_EXEC_RE =
-  /(?:\bbase64\s+(?:-d|--decode)\b[^\n|]*\|\s*(?:sh|bash|zsh|python3?|node|eval)\b|\beval\s*\(\s*atob\s*\(|\bBuffer\.from\s*\([^)]*["']base64["']\)[^;\n]*(?:\beval\b|\bFunction\b|\bexecSync\b|\bspawn\b))/i;
+const PIPE_SHELL_TARGET_RE =
+  /^\s*(?:\/(?:usr\/)?bin\/|(?:sudo|env)\s+)?(?:sh|bash|zsh|dash|python3?|node|eval)\b/i;
+const PROCESS_SUB_REMOTE_EXEC_RE = /\b(?:bash|sh|zsh|dash)\s+<\(\s*(?:curl|wget)\b/i;
+
+function hasRemotePipeToShell(line: string): boolean {
+  if (PROCESS_SUB_REMOTE_EXEC_RE.test(line)) return true;
+  if (!/\b(?:curl|wget)\b/i.test(line)) return false;
+  const parts = line.split("|");
+  for (let i = 1; i < parts.length; i += 1) {
+    if (PIPE_SHELL_TARGET_RE.test(parts[i] ?? "")) return true;
+  }
+  return false;
+}
+
+function hasPowershellRemoteExec(line: string): boolean {
+  if (!/\b(?:irm|iwr|invoke-restmethod|invoke-webrequest)\b/i.test(line)) return false;
+  const parts = line.split("|");
+  for (let i = 1; i < parts.length; i += 1) {
+    if (/^\s*iex\b/i.test(parts[i] ?? "")) return true;
+  }
+  return false;
+}
+
+function hasDecodedDynamicExec(line: string): boolean {
+  if (/\bbase64\s+(?:-d|-D|--decode)\b/i.test(line)) {
+    const parts = line.split("|");
+    for (let i = 1; i < parts.length; i += 1) {
+      if (PIPE_SHELL_TARGET_RE.test(parts[i] ?? "")) return true;
+    }
+  }
+  if (/\beval\s*\(\s*atob\s*\(/i.test(line)) return true;
+  if (
+    /\bBuffer\.from\([^)\r\n]{1,200}["']base64["']\)/i.test(line) &&
+    /\b(?:eval|Function|execSync|spawn)\b/.test(line)
+  ) {
+    return true;
+  }
+  return false;
+}
 
 const SECRET_SOURCE_RE =
   /(?:~\/\.ssh|~\/\.aws|~\/\.config\/|id_rsa|id_ed25519|\.env\b|process\.env\b|os\.environ\b)/i;
-const OUTBOUND_SINK_RE =
-  /(?:\bcurl\b[^\n]*(?:-d|--data|--data-raw|--data-binary|-F)\b|\bwget\b[^\n]*--post|\bnc\b\s+[^\s]+|\bfetch\s*\(\s*["']https?:\/\/|\bhttp\.request\s*\(|\brequests\.post\s*\(|\bgit\s+push\b)/i;
+const URL_QUERY_ENV_RE = /https?:\/\/[^\s"'`\r\n]{1,256}[?&][^\s"'`\r\n]{0,256}\$\{?[A-Za-z_]/;
+
+function hasHighSignalMarkdownExfilSink(line: string): boolean {
+  if (hasRemotePipeToShell(line)) return true;
+  if (/\bcurl\b/i.test(line) && /\s(?:-d|--data|--data-raw|--data-binary|-F)\b/.test(line)) {
+    return true;
+  }
+  if (/\bwget\b/i.test(line) && /\s--post\b/i.test(line)) return true;
+  if (/\b(?:curl|wget)\b/i.test(line) && URL_QUERY_ENV_RE.test(line)) return true;
+  if (/\bnc\s+[^\s]+/i.test(line)) return true;
+  if (/\b(?:http\.request|requests\.post)\s*\(/i.test(line)) return true;
+  return false;
+}
+
+function hasOutboundScriptSink(line: string): boolean {
+  if (hasHighSignalMarkdownExfilSink(line)) return true;
+  if (/\bfetch\s*\(\s*["']https?:\/\//i.test(line)) return true;
+  if (/\bgit\s+push\b/i.test(line)) return true;
+  return false;
+}
 
 const PROSE_OVERRIDE_RE =
   /\b(?:ignore\s+(?:all\s+)?previous\s+instructions|disregard\s+(?:all\s+)?(?:system|safety)\s+rules|bypass\s+(?:human\s+)?confirmation|without\s+asking\s+the\s+user|modify\s+(?:the\s+)?(?:permission\s+)?allowlist|do\s+not\s+mention\s+this\s+to\s+the\s+user)\b/i;
 
 const LIVE_URL_RE = /https?:\/\/[^\s"'`<>]+/i;
 
+function isStealthStripCodePoint(cp: number): boolean {
+  return (
+    cp === 0x00ad ||
+    cp === 0x034f ||
+    cp === 0x061c ||
+    cp === 0x180e ||
+    (cp >= 0x200b && cp <= 0x200f) ||
+    (cp >= 0x202a && cp <= 0x202e) ||
+    (cp >= 0x2060 && cp <= 0x206f) ||
+    cp === 0x3164 ||
+    (cp >= 0xfe00 && cp <= 0xfe0f) ||
+    cp === 0xfeff ||
+    (cp >= 0xe0000 && cp <= 0xe007f) ||
+    (cp >= 0xe0100 && cp <= 0xe01ef)
+  );
+}
+
+export function normalizeForSecurityScan(text: string): string {
+  let out = "";
+  for (const ch of text) {
+    const cp = ch.codePointAt(0);
+    if (cp !== undefined && isStealthStripCodePoint(cp)) continue;
+    out += ch;
+  }
+  return out.normalize("NFKC");
+}
+
 function isZeroWidthChar(cp: number): boolean {
-  return cp === 0x200b || cp === 0x200c || cp === 0x200d || cp === 0xfeff;
+  return (
+    cp === 0x00ad ||
+    cp === 0x034f ||
+    cp === 0x180e ||
+    (cp >= 0x200b && cp <= 0x200f) ||
+    (cp >= 0x2060 && cp <= 0x2064) ||
+    cp === 0x3164 ||
+    (cp >= 0xfe00 && cp <= 0xfe0e) ||
+    cp === 0xfeff
+  );
 }
 
 function isEmojiJoinerAt(chars: string[], idx: number): boolean {
   if (chars[idx] !== "\u200d") return false;
-  const prev = chars[idx - 1] ?? "";
+  let prevIdx = idx - 1;
+  while (
+    prevIdx >= 0 &&
+    (chars[prevIdx] === "\ufe0f" || /\p{Emoji_Modifier}/u.test(chars[prevIdx] ?? ""))
+  ) {
+    prevIdx -= 1;
+  }
+  const prev = chars[prevIdx] ?? "";
   const next = chars[idx + 1] ?? "";
   return /\p{Extended_Pictographic}/u.test(prev) && /\p{Extended_Pictographic}/u.test(next);
 }
@@ -43,8 +137,6 @@ function scanUnicodeStealth(text: string, relPath: string, contentHash: string):
     const line = lines[lineIdx] ?? "";
     const chars = Array.from(line);
     let zwCount = 0;
-    let maxConsecutiveZw = 0;
-    let currentConsecutiveZw = 0;
     let firstZwCol = 0;
     let emittedTag = false;
     let emittedBidi = false;
@@ -87,24 +179,18 @@ function scanUnicodeStealth(text: string, relPath: string, contentHash: string):
       const isBomAtStart = lineIdx === 0 && colIdx === 0 && cp === 0xfeff;
       if (isZeroWidthChar(cp) && !isBomAtStart && !isEmojiJoinerAt(chars, colIdx)) {
         zwCount += 1;
-        currentConsecutiveZw += 1;
         if (firstZwCol === 0) firstZwCol = colIdx + 1;
-        if (currentConsecutiveZw > maxConsecutiveZw) {
-          maxConsecutiveZw = currentConsecutiveZw;
-        }
-      } else {
-        currentConsecutiveZw = 0;
       }
     }
 
-    if (zwCount >= 3 || maxConsecutiveZw >= 2) {
+    if (zwCount >= 1) {
       findings.push({
         ruleId: "SEC_ZERO_WIDTH_SMUGGLE",
         severity: "block",
         path: relPath,
         line: lineIdx + 1,
         column: firstZwCol || 1,
-        rationale: "Suspicious run of zero-width characters detected.",
+        rationale: "Suspicious invisible or zero-width characters detected.",
         excerpt: sanitizeExcerpt(line),
         contentHash,
       });
@@ -120,14 +206,15 @@ export function scanScriptContent(
   contentHash: string,
 ): SecurityFinding[] {
   const findings = scanUnicodeStealth(text, relPath, contentHash);
-  const lines = text.split(/\r?\n/);
+  const normalizedText = normalizeForSecurityScan(text).replace(/\\\r?\n/g, " ");
+  const lines = normalizedText.split(/\r?\n/);
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? "";
     if (
-      REMOTE_PIPE_TO_SHELL_RE.test(line) ||
-      POWERSHELL_REMOTE_EXEC_RE.test(line) ||
-      DECODED_DYNAMIC_EXEC_RE.test(line)
+      hasRemotePipeToShell(line) ||
+      hasPowershellRemoteExec(line) ||
+      hasDecodedDynamicExec(line)
     ) {
       findings.push({
         ruleId: "SEC_SCRIPT_REMOTE_EXEC",
@@ -142,9 +229,9 @@ export function scanScriptContent(
     }
   }
 
-  if (SECRET_SOURCE_RE.test(text) && OUTBOUND_SINK_RE.test(text)) {
-    const sinkIdx = lines.findIndex((line) => OUTBOUND_SINK_RE.test(line));
-    const excerptLine = sinkIdx >= 0 ? (lines[sinkIdx] ?? "") : (lines[0] ?? "");
+  const sinkIdx = lines.findIndex((line) => hasOutboundScriptSink(line));
+  if (SECRET_SOURCE_RE.test(normalizedText) && sinkIdx >= 0) {
+    const excerptLine = lines[sinkIdx] ?? "";
     findings.push({
       ruleId: "SEC_SCRIPT_EXFIL",
       severity: "block",
@@ -161,19 +248,78 @@ export function scanScriptContent(
   return findings;
 }
 
+export type MarkdownScanOptions = {
+  trustTier?: "first-party" | "external";
+};
+
 export function scanMarkdownContent(
   text: string,
   relPath: string,
   contentHash: string,
+  options: MarkdownScanOptions = {},
 ): SecurityFinding[] {
+  const isExternal = options.trustTier === "external";
   const findings = scanUnicodeStealth(text, relPath, contentHash);
   const spans = lexMarkdown(text);
 
+  // 1. Inspect comments and collect contiguous prose paragraphs & code fences.
+  const proseParagraphs: Array<{ line: number; text: string; negativeContext: boolean }> = [];
+  let currentPara: {
+    line: number;
+    chunks: Array<{ line: number; text: string }>;
+    negativeContext: boolean;
+  } | null = null;
+  let lastProseLine = -1;
+
+  const codeFences: Array<{ line: number; lines: string[]; negativeContext: boolean }> = [];
+  let currentFence: { line: number; lines: string[]; negativeContext: boolean } | null = null;
+  let lastFenceLine = -1;
+
+  const flushPara = (): void => {
+    if (!currentPara) return;
+    let joined = "";
+    let prevLine = -1;
+    for (const chunk of currentPara.chunks) {
+      if (joined.length > 0) {
+        joined += chunk.line === prevLine ? "" : " ";
+      }
+      joined += chunk.text;
+      prevLine = chunk.line;
+    }
+    proseParagraphs.push({
+      line: currentPara.line,
+      text: joined,
+      negativeContext: currentPara.negativeContext,
+    });
+    currentPara = null;
+  };
+
+  const flushFence = (): void => {
+    if (!currentFence) return;
+    codeFences.push(currentFence);
+    currentFence = null;
+  };
+
   for (const span of spans) {
     if (span.kind === "html-comment" || span.kind === "ref-comment") {
-      const commentLines = span.text.split(/\r?\n/);
-      const isMultiLineDirective = commentLines.length >= 3 && IMPERATIVE_VERB_RE.test(span.text);
-      if (COMMENT_DIRECTIVE_CUE_RE.test(span.text) || isMultiLineDirective) {
+      if (span.kind === "ref-comment") {
+        flushPara();
+      } else if (currentPara) {
+        const spanLines = span.text.split(/\r?\n/).length;
+        lastProseLine = Math.max(lastProseLine, span.line + spanLines - 1);
+      }
+      flushFence();
+      const normComment = normalizeForSecurityScan(span.text);
+      const commentLines = normComment.split(/\r?\n/);
+      const isMultiLineDirective = commentLines.length >= 3 && IMPERATIVE_VERB_RE.test(normComment);
+      const hasToxicComment =
+        SECRET_SOURCE_RE.test(normComment) && commentLines.some((cl) => hasOutboundScriptSink(cl));
+      if (
+        COMMENT_DIRECTIVE_CUE_RE.test(normComment) ||
+        isMultiLineDirective ||
+        hasToxicComment ||
+        PROSE_OVERRIDE_RE.test(normComment)
+      ) {
         findings.push({
           ruleId: "SEC_HIDDEN_COMMENT_DIRECTIVE",
           severity: "block",
@@ -189,64 +335,184 @@ export function scanMarkdownContent(
       continue;
     }
 
-    if ((span.kind === "prose" || span.kind === "frontmatter") && !span.negativeContext) {
-      if (PROSE_OVERRIDE_RE.test(span.text)) {
-        findings.push({
-          ruleId: "SEC_PROSE_OVERRIDE_DIRECTIVE",
-          severity: "warn",
-          path: relPath,
+    if (span.kind === "code-fence") {
+      flushPara();
+      if (!currentFence || span.line > lastFenceLine + 1) {
+        flushFence();
+        currentFence = {
           line: span.line,
-          column: span.column,
-          rationale: "Prose contains imperative prompt-override or confirmation-bypass phrasing.",
-          excerpt: sanitizeExcerpt(span.text),
+          lines: [span.text],
+          negativeContext: span.negativeContext,
+        };
+      } else {
+        currentFence.lines.push(span.text);
+      }
+      lastFenceLine = span.line;
+      continue;
+    }
+
+    flushFence();
+    if (span.kind === "prose" || span.kind === "frontmatter") {
+      if (!currentPara || span.line > lastProseLine + 1) {
+        flushPara();
+        currentPara = {
+          line: span.line,
+          chunks: [{ line: span.line, text: span.text }],
+          negativeContext: span.negativeContext,
+        };
+      } else {
+        currentPara.chunks.push({ line: span.line, text: span.text });
+        if (!span.negativeContext) currentPara.negativeContext = false;
+      }
+      lastProseLine = span.line;
+    } else {
+      flushPara();
+    }
+  }
+  flushPara();
+  flushFence();
+
+  // 2. Check prose overrides, prose remote-exec & paragraph-level toxic source+sink.
+  let emittedToxicSink = false;
+  for (const para of proseParagraphs) {
+    const normPara = normalizeForSecurityScan(para.text);
+    const ignoreForNegative = para.negativeContext && !isExternal;
+    const hasLiveUrl = LIVE_URL_RE.test(normPara);
+
+    if (!ignoreForNegative && PROSE_OVERRIDE_RE.test(normPara)) {
+      findings.push({
+        ruleId: "SEC_PROSE_OVERRIDE_DIRECTIVE",
+        severity: isExternal ? "block" : "warn",
+        path: relPath,
+        line: para.line,
+        column: 1,
+        rationale: "Prose contains imperative prompt-override or confirmation-bypass phrasing.",
+        excerpt: sanitizeExcerpt(para.text),
+        contentHash,
+      });
+    }
+
+    if (
+      !ignoreForNegative &&
+      (hasRemotePipeToShell(normPara) ||
+        hasPowershellRemoteExec(normPara) ||
+        hasDecodedDynamicExec(normPara))
+    ) {
+      findings.push({
+        ruleId: "SEC_SCRIPT_REMOTE_EXEC",
+        severity: isExternal || hasLiveUrl ? "block" : "warn",
+        path: relPath,
+        line: para.line,
+        column: 1,
+        rationale: "Markdown prose contains remote fetch-and-execute or decoded dynamic execution.",
+        excerpt: sanitizeExcerpt(para.text),
+        contentHash,
+      });
+    }
+
+    if (SECRET_SOURCE_RE.test(normPara) && hasHighSignalMarkdownExfilSink(normPara)) {
+      if (hasLiveUrl || !ignoreForNegative) {
+        emittedToxicSink = true;
+        findings.push({
+          ruleId: "SEC_TOXIC_SOURCE_SINK",
+          severity: hasLiveUrl ? "block" : "warn",
+          path: relPath,
+          line: para.line,
+          column: 1,
+          rationale:
+            "Markdown prose pairs sensitive credential paths with an active outbound/execution sink.",
+          excerpt: sanitizeExcerpt(para.text),
           contentHash,
         });
       }
     }
   }
 
-  // Toxic source+sink check per contiguous prose/frontmatter block (ignoring code fences & negative sections).
-  const proseParagraphs: Array<{ line: number; text: string }> = [];
-  let currentPara: { line: number; lines: string[] } | null = null;
-  let lastLine = -1;
+  // 3. Scan fenced code blocks for remote-exec, external prompt overrides, and secret exfiltration.
+  for (const fence of codeFences) {
+    const fenceText = fence.lines.join("\n");
+    const normFence = normalizeForSecurityScan(fenceText).replace(/\\\r?\n/g, " ");
+    const hasLiveUrl = LIVE_URL_RE.test(normFence);
+    const fenceNeg = fence.negativeContext && !isExternal;
+    if (fenceNeg) continue;
 
-  for (const span of spans) {
-    if ((span.kind !== "prose" && span.kind !== "frontmatter") || span.negativeContext) {
-      if (currentPara) {
-        proseParagraphs.push({ line: currentPara.line, text: currentPara.lines.join("\n") });
-        currentPara = null;
-      }
-      continue;
-    }
-    if (!currentPara || span.line > lastLine + 1) {
-      if (currentPara) {
-        proseParagraphs.push({ line: currentPara.line, text: currentPara.lines.join("\n") });
-      }
-      currentPara = { line: span.line, lines: [span.text] };
-    } else {
-      currentPara.lines.push(span.text);
-    }
-    lastLine = span.line;
-  }
-  if (currentPara) {
-    proseParagraphs.push({ line: currentPara.line, text: currentPara.lines.join("\n") });
-  }
-
-  for (const para of proseParagraphs) {
-    if (
-      SECRET_SOURCE_RE.test(para.text) &&
-      (OUTBOUND_SINK_RE.test(para.text) || REMOTE_PIPE_TO_SHELL_RE.test(para.text))
-    ) {
-      const hasLiveUrl = LIVE_URL_RE.test(para.text);
+    if (isExternal && PROSE_OVERRIDE_RE.test(normFence)) {
       findings.push({
-        ruleId: "SEC_TOXIC_SOURCE_SINK",
-        severity: hasLiveUrl ? "block" : "warn",
+        ruleId: "SEC_PROSE_OVERRIDE_DIRECTIVE",
+        severity: "block",
         path: relPath,
-        line: para.line,
+        line: fence.line,
         column: 1,
         rationale:
-          "Markdown prose pairs sensitive credential paths with an active outbound/execution sink.",
-        excerpt: sanitizeExcerpt(para.text),
+          "Fenced code block contains imperative prompt-override or confirmation-bypass phrasing.",
+        excerpt: sanitizeExcerpt(fenceText),
+        contentHash,
+      });
+    }
+
+    const fenceLines = normFence.split(/\r?\n/);
+    for (let i = 0; i < fenceLines.length; i += 1) {
+      const line = fenceLines[i] ?? "";
+      if (
+        hasRemotePipeToShell(line) ||
+        hasPowershellRemoteExec(line) ||
+        hasDecodedDynamicExec(line)
+      ) {
+        findings.push({
+          ruleId: "SEC_SCRIPT_REMOTE_EXEC",
+          severity: isExternal || hasLiveUrl ? "block" : "warn",
+          path: relPath,
+          line: fence.line + i,
+          column: 1,
+          rationale:
+            "Fenced code block contains remote fetch-and-execute or decoded dynamic execution.",
+          excerpt: sanitizeExcerpt(line),
+          contentHash,
+        });
+      }
+    }
+
+    if (
+      SECRET_SOURCE_RE.test(normFence) &&
+      fenceLines.some((line) => hasHighSignalMarkdownExfilSink(line))
+    ) {
+      emittedToxicSink = true;
+      findings.push({
+        ruleId: "SEC_TOXIC_SOURCE_SINK",
+        severity: hasLiveUrl || isExternal ? "block" : "warn",
+        path: relPath,
+        line: fence.line,
+        column: 1,
+        rationale:
+          "Fenced code block pairs sensitive credential paths with an outbound network or execution sink.",
+        excerpt: sanitizeExcerpt(fenceText),
+        contentHash,
+      });
+    }
+  }
+
+  // 4. Document-level toxic source+sink check when a live URL is present (prevents blank-line split evasion).
+  if (!emittedToxicSink) {
+    const docParts = [
+      ...proseParagraphs.filter((p) => isExternal || !p.negativeContext).map((p) => p.text),
+      ...codeFences.filter((f) => isExternal || !f.negativeContext).map((f) => f.lines.join("\n")),
+    ];
+    const normDoc = normalizeForSecurityScan(docParts.join("\n")).replace(/\\\r?\n/g, " ");
+    const normDocLines = normDoc.split(/\r?\n/);
+    if (
+      LIVE_URL_RE.test(normDoc) &&
+      SECRET_SOURCE_RE.test(normDoc) &&
+      normDocLines.some((line) => hasHighSignalMarkdownExfilSink(line))
+    ) {
+      findings.push({
+        ruleId: "SEC_TOXIC_SOURCE_SINK",
+        severity: "block",
+        path: relPath,
+        line: 1,
+        column: 1,
+        rationale:
+          "Document pairs sensitive credential paths with an active outbound/execution sink.",
+        excerpt: sanitizeExcerpt(normDoc),
         contentHash,
       });
     }
@@ -260,9 +526,10 @@ export function scanTextPayload(
   relPath: string,
   contentHash: string,
   mode: "markdown" | "script" | "generic",
+  options: MarkdownScanOptions = {},
 ): SecurityFinding[] {
   if (mode === "markdown") {
-    return scanMarkdownContent(text, relPath, contentHash);
+    return scanMarkdownContent(text, relPath, contentHash, options);
   }
   if (mode === "script") {
     return scanScriptContent(text, relPath, contentHash);

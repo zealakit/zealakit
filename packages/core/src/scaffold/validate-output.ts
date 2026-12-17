@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { PROJECT_MANIFEST_FILE, readProjectManifest } from "../project-manifest.js";
-import { getTemplate } from "../registry/index.js";
+import { getRecipe, getTemplate } from "../registry/index.js";
+import { auditWorkspaceSkills } from "../security/workspace-audit.js";
 import type { ScaffoldConfig } from "../types.js";
 import { getManifestAdapter, resolveTemplateEcosystem } from "./manifest.js";
 import { assertStagingRealPath, assertStagingSymlinksSafe, isPathInsideRoot } from "./paths.js";
@@ -160,6 +161,18 @@ export function validateGeneratedOutput(
       config,
     ),
   );
+
+  const hasExternalRecipe = config.recipeIds.some((id) => Boolean(getRecipe(id)?.external));
+  if (hasExternalRecipe) {
+    const audit = auditWorkspaceSkills(targetDir);
+    for (const finding of audit.findings) {
+      if (finding.severity === "block") {
+        errors.push(
+          `Security check blocked '${finding.path}' (${finding.ruleId}): ${finding.rationale}`,
+        );
+      }
+    }
+  }
 
   return { ok: errors.length === 0, errors };
 }

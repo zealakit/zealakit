@@ -69,7 +69,6 @@ recipe ທີ່ບໍ່ຈຳກັດການໃຊ້ຮ່ວມກັນ 
 | `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
 | `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
 | `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
-| `github-actions*` | CI | Node / Go / Python | CI workflow ທີ່ກົງກັບ recipe ທີ່ເລືອກ |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | `Dockerfile` multi-stage non-root + `.dockerignore` (`compose.yaml` ສະເພາະເມື່ອມີ DB/Redis) |
 | `tauri-shell` | Infrastructure | Node client & hybrid | Tauri v2 desktop shell (`src-tauri/`, `@tauri-apps/cli`, `@tauri-apps/api`, `src/lib/desktop-bridge.ts`) |
 | `type-orm` / `mikro-orm` / `drizzle-orm` / `prisma` | ORM | Nest, Hono, Next, Nuxt, Astro hybrid | ການເຊື່ອມຕໍ່ ORM + agent skill (ຄ່າເລີ່ມຕົ້ນ SQLite `data/app.db`) |

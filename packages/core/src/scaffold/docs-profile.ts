@@ -1,9 +1,10 @@
 import fs from "node:fs";
+import path from "node:path";
 
 import { adaptRunCommand, type PackageManager } from "../package-manager.js";
 import { getRecipe, getRecipeCategories, getTemplate } from "../registry/index.js";
 import type { EcosystemId, ScaffoldConfig, TemplateConfig } from "../types.js";
-import { assertStagingRealPath, resolveStagingPath } from "./paths.js";
+import { getPackageRoot, RECIPES_DIR } from "./paths.js";
 import { writeStagedFile } from "./staged-files.js";
 
 /**
@@ -109,7 +110,6 @@ export function docsSectionsForRecipes(recipeIds: readonly string[]): DocsSectio
     if (categories.includes("orm")) found.add("database");
     if (categories.includes("auth")) found.add("authentication");
     if (categories.includes("testing")) found.add("testing");
-    if (categories.includes("ci")) found.add("ci");
   }
   return SECTION_ORDER.filter((section) => found.has(section));
 }
@@ -166,9 +166,11 @@ export function writeDocsProfile(
  * skill was present. The checker locates `profile.json` by walking up.
  */
 export function copyDocsChecker(targetDir: string): boolean {
-  const source = resolveStagingPath(targetDir, `${DOCS_SKILL_DIR}/check-docs.mjs`);
-  if (!fs.existsSync(source)) return false;
-  assertStagingRealPath(targetDir, source);
-  writeStagedFile(targetDir, DOCS_CHECK_SCRIPT, fs.readFileSync(source));
+  const sharedSource = path.join(RECIPES_DIR, "_shared", "repo-docs", "check-docs.mjs");
+  const bundledSource = fs.existsSync(sharedSource)
+    ? sharedSource
+    : path.join(getPackageRoot(), DOCS_SKILL_DIR, "check-docs.mjs");
+  if (!fs.existsSync(bundledSource)) return false;
+  writeStagedFile(targetDir, DOCS_CHECK_SCRIPT, fs.readFileSync(bundledSource));
   return true;
 }

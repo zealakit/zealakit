@@ -32,6 +32,12 @@ describe("canonical SHA-256 tree hash & managed skill integrity", () => {
       assert.equal(hashA.treeHash, hashB.treeHash);
       assert.match(hashA.treeHash, /^sha256:[0-9a-f]{64}$/);
       assert.equal(hashA.fileCount, 2);
+
+      const dirLink = path.join(tmp, "link-to-a");
+      fs.symlinkSync(dirA, dirLink);
+      const hashLink = computeCanonicalTreeHash(dirLink);
+      assert.equal(hashLink.treeHash, hashA.treeHash);
+      assert.equal(hashLink.fileCount, 2);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

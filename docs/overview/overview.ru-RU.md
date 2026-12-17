@@ -17,13 +17,13 @@
 ## Install
 
 ```bash
-npm install --global zealakit@beta
+npm install --global zealakit
 ```
 
 Или запускайте по требованию без глобальной установки:
 
 ```bash
-npx zealakit@beta create
+npx zealakit create
 ```
 
 Требуется **Node.js 22.12+** (требования к инструментам Go, Python и Rust см. в [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md)).
@@ -34,7 +34,7 @@ npx zealakit@beta create
 
 ### With your AI coding assistant
 
-1. Установите глобально (`npm install --global zealakit@beta`) или подключите MCP (`zealakit mcp --root .`).
+1. Установите глобально (`npm install --global zealakit`) или подключите MCP (`zealakit mcp --root .`).
 2. Опишите задачу простым языком:
 
 > _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_

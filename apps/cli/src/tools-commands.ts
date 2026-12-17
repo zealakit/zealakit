@@ -1,3 +1,5 @@
+import fs from "node:fs";
+
 import {
   checkExternalTools,
   ExitCode,
@@ -5,6 +7,8 @@ import {
   isUpgradePolicyMode,
   isValidTtlDays,
   listExternalTools,
+  PREINSTALL_UNTRUSTED_NOTICE,
+  scanExternalToolPreInstall,
   TOOL_CATEGORIES,
   type ToolCategory,
   type UpgradePolicyMode,
@@ -54,7 +58,7 @@ export function runToolsList(options: ToolsListOptions = {}): void {
   process.exit(ExitCode.OK);
 }
 
-export function runToolsGuide(id: string, options: { json?: boolean } = {}): void {
+export function runToolsGuide(id: string, options: { json?: boolean; path?: string } = {}): void {
   const json = options.json === true;
   const tool = getExternalTool(id);
   if (!tool) {
@@ -63,13 +67,45 @@ export function runToolsGuide(id: string, options: { json?: boolean } = {}): voi
       .join(", ");
     failCli(json, ExitCode.USAGE, [`Unknown external tool '${id}'. Available: ${available}.`]);
   }
+  if (options.path) {
+    try {
+      const stat = fs.statSync(options.path);
+      if (!stat.isDirectory()) {
+        failCli(json, ExitCode.VALIDATION, [`--path '${options.path}' is not a directory.`]);
+      }
+    } catch {
+      failCli(json, ExitCode.VALIDATION, [`--path '${options.path}' does not exist.`]);
+    }
+  }
+  const securityGate = scanExternalToolPreInstall(
+    tool,
+    options.path ? { localDir: options.path } : {},
+  );
   if (json) {
-    emitJson({ ok: true, tool });
+    emitJson({
+      ok: true,
+      tool,
+      securityGate,
+      untrustedDataNotice: PREINSTALL_UNTRUSTED_NOTICE,
+    });
   } else {
     printInfo(`${pc.bold(tool.name)} (${pc.cyan(tool.id)})`);
     printInfo(`Category: ${tool.category}`);
     printInfo(`Repository: ${tool.repoUrl}`);
     printInfo(`Summary: ${tool.summary}`);
+    printInfo("");
+    printInfo(pc.yellow(`Untrusted Data Notice: ${PREINSTALL_UNTRUSTED_NOTICE}`));
+    const gateBadge =
+      securityGate.status === "blocked"
+        ? pc.red("BLOCKED (high/critical findings)")
+        : securityGate.status === "warn"
+          ? pc.yellow("WARN (review findings)")
+          : pc.green("PASS");
+    printInfo(`Pre-Install Security Gate: ${gateBadge}`);
+    for (const f of securityGate.findings) {
+      const loc = f.line ? `${f.file}:${f.line}` : f.file;
+      printInfo(`  - [${f.severity.toUpperCase()}] (${f.category}) ${loc}: ${f.reason}`);
+    }
     printInfo("");
     printInfo(pc.bold("When to use:"));
     for (const item of tool.whenToUse) printInfo(`  - ${item}`);
@@ -182,7 +218,7 @@ export async function runToolsUpgrade(
 export function registerToolsCommands(program: Command): void {
   const tools = program
     .command("tools")
-    .description("Discover and track curated external developer tools (Lighthouse)");
+    .description("Discover and track opt-in, read-only external developer tools (Lighthouse)");
 
   tools
     .command("list")
@@ -195,9 +231,10 @@ export function registerToolsCommands(program: Command): void {
 
   tools
     .command("guide <id>")
-    .description("Show setup and workflow guide for a curated external tool")
+    .description("Show setup and pre-install security gate for a curated external tool")
+    .option("--path <dir>", "Optional local tool directory to scan offline before installing")
     .option("--json", "Machine-readable output")
-    .action((id: string, options: { json?: boolean }) => {
+    .action((id: string, options: { json?: boolean; path?: string }) => {
       runToolsGuide(id, options);
     });
 

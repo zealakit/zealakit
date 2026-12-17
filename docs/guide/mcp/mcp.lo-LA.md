@@ -6,6 +6,8 @@
 
 ```bash
 zealakit mcp --root ./workspace     # the only directory the agent may touch
+zealakit mcp --root ./workspace --read-only
+zealakit mcp --root ./workspace --allow-network --allow-destructive
 ```
 
 ລົງທະບຽນມັນ, ຕົວຢ່າງໃນ Claude Code (`.mcp.json`) ຫຼື Cursor (`.cursor/mcp.json`):
@@ -22,16 +24,17 @@ zealakit mcp --root ./workspace     # the only directory the agent may touch
 | --- | --- | --- |
 | `list_templates`, `list_recipes` | ບໍ່ | Metadata ພ້ອມຕົວກອງດຽວກັນກັບ `zealakit info` |
 | `plan` | ບໍ່ | ໄຟລ໌, ແພັກເກັດ, ການກວດສອບ, ແລະ ຕົວຂັດຂວາງສຳລັບໂປຣເຈັກໃໝ່ |
-| `create` | ແມ່ນ | ຕ້ອງການ `confirm: true`; ປະຕິເສດປາຍທາງທີ່ບໍ່ວ່າງ |
+| `create` | ແມ່ນ | ຕ້ອງການ `confirm: true` ແລະ `planToken` ຈາກ `plan`; ປະຕິເສດປາຍທາງທີ່ບໍ່ວ່າງ |
 | `plan_stack` | ບໍ່ | ທົດລອງລັນຫຼາຍແອັບ `monorepo` (Node workspace) ຫຼື `polyrepo` (repos ຂ້າງຄຽງຂ້າມລະບົບນິເວດ) |
-| `create_stack` | ແມ່ນ | ຕ້ອງການ `confirm: true`; ສ້າງ workspace `monorepo` ຫຼື repos ຂ້າງຄຽງ `polyrepo` ພາຍໃນ `--root` |
-| `add` | ສະເພາະເມື່ອ `dryRun: false` | ເພີ່ມ recipes ໃສ່ໂປຣເຈັກ; ລາຍງານຂໍ້ຂັດແຍ່ງ, ບໍ່ເຄີຍຂຽນທັບຢ່າງງຽບໆ |
+| `create_stack` | ແມ່ນ | ຕ້ອງການ `confirm: true` ແລະ `planToken` ຈາກ `plan_stack`; ສ້າງ workspace `monorepo` ຫຼື repos ຂ້າງຄຽງ `polyrepo` ພາຍໃນ `--root` |
+| `add` | ສະເພາະເມື່ອ `dryRun: false` | ເພີ່ມ recipes ໃສ່ໂປຣເຈັກ (`dryRun: false` ຕ້ອງການ `planToken`); ລາຍງານຂໍ້ຂັດແຍ່ງ, ບໍ່ເຄີຍຂຽນທັບຢ່າງງຽບໆ |
 | `check` | ສະເພາະເມື່ອ `fix: true` | ກວດສອບຄວາມສອດຄ່ອງຂອງໂຄງສ້າງ/manifest/skill (`schema/check.schema.json`) |
 | `doctor` | ບໍ່ | ກວດສອບສຸຂະພາບໂປຣເຈັກ (`zealakit.project.check()`); CLI `zealakit doctor` ເພີ່ມການກວດສອບ toolchain |
 | `outdated` | ບໍ່ | ປຽບທຽບຊ່ວງ dependency ຂອງໂປຣເຈັກກັບ kit ປັດຈຸບັນ |
-| `list_tools`, `tool_guide` | ບໍ່ | ເບິ່ງເຄື່ອງມືພາຍນອກ Lighthouse ທີ່ຄັດສັນ ແລະ ຄູ່ມືການຕິດຕັ້ງ/ຂັ້ນຕອນການເຮັດວຽກ |
-| `upgrade_tools` | ບໍ່ | ກວດສອບລຸ້ນ upstream ໂດຍໃຊ້ TTL cache (`3`/`7`/`30` ມື້) ພ້ອມລະບົບສຳຮອງແບບອອບລາຍ |
+| `list_tools`, `tool_guide` | ບໍ່ | ເຄື່ອງມືພາຍນອກ Lighthouse ແບບ opt-in ແລະ read-only (ຂ້າມການຄົ້ນຫາລ່ວງໜ້າເມື່ອມີ plugin/skill/CLI ທຽບເທົ່າຢູ່ແລ້ວ; `tool_guide` ຮອງຮັບ `localDir?` ແລະ ລັນດ່ານກວດຄວາມປອດໄພກ່ອນຕິດຕັ້ງແບບອອບລາຍພ້ອມຄຳເຕືອນຂໍ້ມູນທີ່ບໍ່ໜ້າເຊື່ອຖື, ບໍ່ເຄີຍຕິດຕັ້ງອັດຕະໂນມັດ) |
+| `upgrade_tools` | ບໍ່ | ກວດສອບລຸ້ນ upstream ໂດຍໃຊ້ TTL cache (`3`/`7`/`30` ມື້); ເລີ່ມຕົ້ນແບບອອບລາຍໃນ MCP ເວັ້ນເສຍແຕ່ໃສ່ `--allow-network` |
 | `list_skills` | ບໍ່ | ສະແດງລາຍການ progressive skills (`design-patterns`, `system-design`) ແລະ ສະຖານະການຕິດຕັ້ງ |
-| `add_skill`, `upgrade_skills` | ສະເພາະເມື່ອ `dryRun: false` | ເບິ່ງຕົວຢ່າງ ຫຼື ຕິດຕັ້ງ/ອັບເກຣດ progressive skills ທີ່ຈັດການໂດຍ Zealakit ໂດຍບໍ່ແຕະຕ້ອງ skills ພາຍນອກ |
+| `add_skill`, `upgrade_skills` | ສະເພາະເມື່ອ `dryRun: false` | ເບິ່ງຕົວຢ່າງ ຫຼື ຕິດຕັ້ງ/ອັບເກຣດ progressive skills ທີ່ຈັດການໂດຍ Zealakit (`dryRun: false` ຕ້ອງການ `planToken`) ໂດຍບໍ່ແຕະຕ້ອງ skills ພາຍນອກ |
+| `audit_skills` | ບໍ່ | ກວດສອບຄວາມປອດໄພແບບ static ອອບລາຍສຳລັບ skills/ເອກະສານ agent ໃນ workspace ຫຼື ໂຟນເດີ skill ແຍກພາຍໃນ `--root` |
 
-ກົດລະບຽບ: ທຸກເສັ້ນທາງແມ່ນທຽບກັບ `--root` ແລະ ຖືກແກ້ໄຂໂດຍຕິດຕາມ symlinks — ສິ່ງໃດທີ່ຫຼຸດອອກນອກຂອບເຂດຈະຖືກປະຕິເສດ. stdout ສົ່ງສະເພາະຂໍ້ຄວາມໂປຣໂຕຄໍເທົ່ານັ້ນ. ເຊີບເວີຖືກພັດທະນາໂດຍກົງເທິງ JSON-RPC/stdio (ບໍ່ມີການເພິ່ງພາ SDK) ເທິງພື້ນຖານຂອງ `zealakit/api`.
+ກົດລະບຽບ: ທຸກເສັ້ນທາງແມ່ນທຽບກັບ `--root` ແລະ ຖືກແກ້ໄຂໂດຍຕິດຕາມ symlinks — ສິ່ງໃດທີ່ຫຼຸດອອກນອກຂອບເຂດຈະຖືກປະຕິເສດ. ເຄື່ອງມືຂຽນ (`create`, `create_stack`, `add`, `add_skill`, `upgrade_skills`) ຕ້ອງການ `planToken` ຈາກການທົດລອງກ່ອນໜ້າ, ແລະ ຜົນລັບຈາກ workspace/ພາຍນອກຈະມີຂອບເຕືອນຂໍ້ມູນທີ່ບໍ່ໜ້າເຊື່ອຖື. ໃຊ້ `--read-only` ເພື່ອປິດເຄື່ອງມືຂຽນທັງໝົດ, `--allow-network` ເພື່ອອະນຸຍາດການກວດສອບຜ່ານເຄືອຂ່າຍໃນ `upgrade_tools`, ແລະ `--allow-destructive` ເພື່ອເປີດໃຊ້ `overwriteFiles`/`force`. stdout ສົ່ງສະເພາະຂໍ້ຄວາມໂປຣໂຕຄໍເທົ່ານັ້ນ. ເຊີບເວີຖືກພັດທະນາໂດຍກົງເທິງ JSON-RPC/stdio (ບໍ່ມີການເພິ່ງພາ SDK) ເທິງພື້ນຖານຂອງ `zealakit/api`.

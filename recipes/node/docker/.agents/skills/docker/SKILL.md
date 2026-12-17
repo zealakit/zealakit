@@ -23,3 +23,4 @@ description: Build and run this app in containers with the multi-stage Dockerfil
 - Next.js uses `output: "standalone"`; Nuxt runs `.output/server/index.mjs`; Astro hybrid runs `dist/server/entry.mjs`.
 - Change the database engine by editing the `db` image and the `DATABASE_URL` scheme together.
 - ORM clients that need a generate step (for example Prisma) must run it in the `build` stage.
+- Always ask for explicit user confirmation (showing the exact command) before running `docker build` / `docker compose up` or exposing host ports/volumes.

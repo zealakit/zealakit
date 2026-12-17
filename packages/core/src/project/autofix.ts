@@ -9,7 +9,12 @@ import {
 import { DOCS_CHECK_SCRIPT, copyDocsChecker } from "../scaffold/docs-profile.js";
 import { assertStagingRealPath, resolveStagingPath } from "../scaffold/paths.js";
 import { writeStagedFile } from "../scaffold/staged-files.js";
-import { type AnalysisState, type AppliedStructureFix, statOrUndefined } from "./check-types.js";
+import {
+  type AnalysisState,
+  type AppliedStructureFix,
+  lstatOrUndefined,
+  statOrUndefined,
+} from "./check-types.js";
 
 export function applySafeFixes(state: AnalysisState): AppliedStructureFix[] {
   const { root } = state;
@@ -29,7 +34,10 @@ export function applySafeFixes(state: AnalysisState): AppliedStructureFix[] {
     }
   }
 
-  if (state.needsCursorRepair || state.missingSkills.size > 0) {
+  if (
+    state.needsCursorRepair ||
+    (state.missingSkills.size > 0 && !lstatOrUndefined(path.join(root, ".cursor")))
+  ) {
     const agentsStat = statOrUndefined(path.join(root, ".agents"));
     if (agentsStat?.isDirectory()) {
       ensureCursorAgentsSymlink(root);
@@ -45,7 +53,12 @@ export function applySafeFixes(state: AnalysisState): AppliedStructureFix[] {
 
   for (const [doc, recipeIds] of state.missingAgentEntries) {
     const filePath = resolveStagingPath(root, doc);
-    if (!fs.existsSync(filePath)) continue;
+    try {
+      const st = fs.lstatSync(filePath);
+      if (st.isSymbolicLink() || !st.isFile()) continue;
+    } catch {
+      continue;
+    }
     assertStagingRealPath(root, filePath);
     let current = fs.readFileSync(filePath, "utf-8");
     const repairedRecipes: string[] = [];

@@ -42,7 +42,6 @@ describe("Go recipe registration", () => {
       "mongodb",
       "docker-go",
       "docs-go",
-      "github-actions-go",
       "goose",
       "sqlc",
       "redis",

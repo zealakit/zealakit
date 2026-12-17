@@ -85,17 +85,20 @@ zealakit skill install --dir ./my-app --force --json
 zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
+zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
+zealakit skill audit ./path/to/skill --strict        # audit a skill directory (--strict fails on WARN; --acknowledge-finding <hash> to waive)
+zealakit skill audit --global --json                 # audit ~/.agents, ~/.cursor, and ~/.claude
 ```
 
 ---
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-Parcourt une sélection d'outils externes pour développeurs (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`) et suit les versions en amont avec un cache TTL local (`3`/`7`/`30` jours, `7` par défaut) et un repli hors ligne (jamais installés automatiquement dans les configurations du harnais hôte) :
+Parcourt une sélection d'outils externes pour développeurs (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`). La découverte est strictement **optionnelle et en lecture seule** (jamais installée automatiquement dans les configurations du harnais hôte) : ignorez les recherches proactives lorsqu'un plugin, skill ou CLI comparable est déjà actif, sauf demande explicite ou exécution du contrôle pré-installation. `guide` exécute hors ligne un **contrôle de sécurité et d'injection de prompt avant installation** avec marquage des données non fiables, et `upgrade` suit les versions en amont via un cache TTL local (`3`/`7`/`30` jours, `7` par défaut) avec repli hors ligne :
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review
+zealakit tools guide open-code-review [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 
@@ -108,7 +111,7 @@ Ajoute des recipes à un projet existant (nécessite `zealakit.json`) :
 ```bash
 zealakit add zustand tanstack-query          # preview the diff, then confirm
 zealakit add vitest --dry-run                # preview only
-zealakit add github-actions -y --json        # non-interactive, machine-readable
+zealakit add docker -y --json                # non-interactive, machine-readable
 ```
 
 `add` régénère avec et sans les nouveaux recipes et n'applique que la différence. Les fichiers que vous avez modifiés ne sont jamais écrasés silencieusement : les conflits sont listés avec des correctifs à appliquer manuellement (ou passez `--overwrite-files`). Refuse une arborescence git sale sauf si `--force` est passé. Options : `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
@@ -120,6 +123,7 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 - **`zealakit outdated`** : Compare les plages de dépendances déclarées avec le kit actuel (`package | project | kit | source | status`, ou `--json`) sans modifier de fichiers.
 - **`zealakit doctor`** : Inspecte les chaînes d'outils Node/Go/Python (`uv`) ; à l'intérieur d'un projet généré, joint les `diagnostics[]` de conformité, `.env` par rapport à `.env.example`, `.cursor -> .agents` et les dépendances installées. Les échecs quittent avec `3`.
 - **`zealakit info --json`** : Affiche les templates, recipes, écosystèmes, catégories et règles de compatibilité (`schemaVersion: 5`). Les filtres (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) se combinent avec une sémantique AND.
+- **`zealakit mcp --root <dir>`** : Exécute le serveur MCP sur stdio confiné à `--root` (`--read-only`, `--allow-network`, `--allow-destructive`) — voir [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.fr-FR.md).
 
 ---
 

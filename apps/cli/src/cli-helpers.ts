@@ -1,11 +1,11 @@
-import { spawnSync } from "node:child_process";
-
 import { cancel, isCancel } from "@clack/prompts";
 import {
   ExitCode,
+  inspectGitWorktreeSafe,
   isPackageManager,
   PACKAGE_MANAGERS,
   type PackageManager,
+  type SafeGitWorktreeState,
 } from "@zealakit/core/internal";
 
 import { emitJsonError } from "./json-output.js";
@@ -53,19 +53,8 @@ export function parsePackageManagerOption(
 }
 
 /** Inspect git repository worktree cleanliness (`none` outside a repo). */
-export function gitWorktreeState(dir: string): "clean" | "dirty" | "none" {
-  const probe = spawnSync("git", ["rev-parse", "--is-inside-work-tree"], {
-    cwd: dir,
-    encoding: "utf-8",
-    windowsHide: true,
-  });
-  if (probe.error || probe.status !== 0 || probe.stdout.trim() !== "true") return "none";
-  const status = spawnSync("git", ["status", "--porcelain"], {
-    cwd: dir,
-    encoding: "utf-8",
-    windowsHide: true,
-  });
-  return status.status === 0 && status.stdout.trim() === "" ? "clean" : "dirty";
+export function gitWorktreeState(dir: string): SafeGitWorktreeState {
+  return inspectGitWorktreeSafe(dir);
 }
 
 export function isGitRepo(dir: string): boolean {

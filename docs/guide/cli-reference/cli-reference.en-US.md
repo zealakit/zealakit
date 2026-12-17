@@ -85,17 +85,20 @@ zealakit skill install --dir ./my-app --force --json
 zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
+zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
+zealakit skill audit ./path/to/skill --strict        # audit a skill directory (--strict fails on WARN; --acknowledge-finding <hash> to waive)
+zealakit skill audit --global --json                 # audit ~/.agents, ~/.cursor, and ~/.claude
 ```
 
 ---
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-Browse curated external developer tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`) and track upstream releases with a local TTL cache (`3`/`7`/`30` days, default `7`) and offline fallback (never auto-installed into host harness configs):
+Browse curated external developer tools (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`). Discovery is strictly **opt-in and read-only** (never auto-installed into host harness configs): skip proactive lookups when a comparable plugin, skill, or CLI is already active unless explicitly requested or running the pre-install check. `guide` runs an offline **pre-install security & prompt-injection gate** with untrusted-data framing, and `upgrade` tracks upstream releases via a local TTL cache (`3`/`7`/`30` days, default `7`) with offline fallback:
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review
+zealakit tools guide open-code-review [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 
@@ -108,7 +111,7 @@ Add recipes to an existing project (requires `zealakit.json`):
 ```bash
 zealakit add zustand tanstack-query          # preview the diff, then confirm
 zealakit add vitest --dry-run                # preview only
-zealakit add github-actions -y --json        # non-interactive, machine-readable
+zealakit add docker -y --json                # non-interactive, machine-readable
 ```
 
 `add` regenerates with and without the new recipes and applies only the difference. Files you edited are never silently overwritten: conflicts are listed with patches to apply manually (or pass `--overwrite-files`). Refuses a dirty git tree unless `--force` is passed. Options: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
@@ -120,6 +123,7 @@ zealakit add github-actions -y --json        # non-interactive, machine-readable
 - **`zealakit outdated`**: Compares declared dependency ranges against the current kit (`package | project | kit | source | status`, or `--json`) without modifying files.
 - **`zealakit doctor`**: Inspects Node/Go/Python (`uv`) toolchains; inside a generated project, attaches compliance `diagnostics[]`, `.env` vs `.env.example`, `.cursor -> .agents`, and installed dependencies. Failures exit `3`.
 - **`zealakit info --json`**: Prints templates, recipes, ecosystems, categories, and compatibility rules (`schemaVersion: 5`). Filters (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) combine with AND semantics.
+- **`zealakit mcp --root <dir>`**: Runs the stdio MCP server confined to `--root` (`--read-only`, `--allow-network`, `--allow-destructive`) — see [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.en-US.md).
 
 ---
 

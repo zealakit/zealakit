@@ -82,8 +82,24 @@ export function runSkillInstall(options: SkillInstallOptions = {}): void {
       written.push(relative);
     }
 
-    ensureCursorAgentsSymlink(targetDir);
-    const cursorLinked = fs.lstatSync(path.join(targetDir, ".cursor")).isSymbolicLink();
+    let cursorExists = false;
+    try {
+      fs.lstatSync(path.join(targetDir, ".cursor"));
+      cursorExists = true;
+    } catch {
+      cursorExists = false;
+    }
+    if (!cursorExists) {
+      ensureCursorAgentsSymlink(targetDir);
+    }
+    let cursorLinked = false;
+    try {
+      const cursorPath = path.join(targetDir, ".cursor");
+      cursorLinked =
+        fs.lstatSync(cursorPath).isSymbolicLink() && fs.readlinkSync(cursorPath) === ".agents";
+    } catch {
+      cursorLinked = false;
+    }
 
     if (json) {
       emitJson({
@@ -354,9 +370,9 @@ export function runSkillAudit(target: string | undefined, options: SkillAuditOpt
       if (!fs.existsSync(resolvedTarget)) {
         const msg = `Audit target '${target}' does not exist.`;
         if (json) {
-          emitJson({ ok: false, error: msg });
+          emitJsonError("validation", [msg]);
         } else {
-          printInfo(pc.red(msg));
+          printValidationErrors([msg]);
         }
         process.exit(ExitCode.VALIDATION);
       }

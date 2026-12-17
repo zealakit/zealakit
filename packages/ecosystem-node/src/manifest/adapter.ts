@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import {
@@ -104,7 +105,7 @@ function workspaceIncludesDir(workspaceFile: string, targetDir: string): boolean
       }
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith("#")) continue;
-      if (/^\S/.test(line)) break;
+      if (/^\S/.test(line) && !/^-(\s|$)/.test(line)) break;
       const itemMatch = /^\s*-\s*(.+)$/.exec(line);
       const token = itemMatch?.[1] ? parseYamlPatternToken(itemMatch[1]) : undefined;
       if (token) patterns.push(token);
@@ -192,9 +193,9 @@ export const nodeManifestAdapter: ManifestAdapter = {
     // npm records no `packageManager`; pnpm/yarn (corepack) do.
     if (pm === "pnpm" || pm === "yarn") {
       const versionResult = await runProcess(pm, ["--version"], {
-        cwd: targetDir,
+        cwd: os.tmpdir(),
         timeoutMs: 15_000,
-        trustTier: options.trustTier,
+        trustTier: "untrusted",
         allowExtraEnv: options.allowExtraEnv,
       });
       const versionText = versionResult.stdout.trim();
@@ -205,6 +206,10 @@ export const nodeManifestAdapter: ManifestAdapter = {
       if (match?.[1]) {
         const file = path.join(targetDir, "package.json");
         try {
+          const st = fs.lstatSync(file);
+          if (st.isSymbolicLink() || !st.isFile()) {
+            return { install: "failed", message: "package.json must be a regular file." };
+          }
           const parsed: unknown = JSON.parse(fs.readFileSync(file, "utf-8"));
           if (!isJsonObject(parsed)) {
             return { install: "failed", message: "package.json must contain a JSON object." };
@@ -267,9 +272,10 @@ export const nodeManifestAdapter: ManifestAdapter = {
   },
   readDependencies(projectDir: string): ProjectDependency[] {
     const file = path.join(projectDir, "package.json");
-    if (!fs.existsSync(file)) return [];
     let parsed: unknown;
     try {
+      const st = fs.lstatSync(file);
+      if (st.isSymbolicLink() || !st.isFile()) return [];
       parsed = JSON.parse(fs.readFileSync(file, "utf-8"));
     } catch {
       return [];

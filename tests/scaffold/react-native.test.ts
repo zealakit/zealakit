@@ -32,7 +32,6 @@ describe("react-native template", () => {
       "hookform-zod",
       "lodash",
       "docs",
-      "github-actions",
     ]);
 
     for (const required of [
@@ -56,7 +55,6 @@ describe("react-native template", () => {
       "src/configs/i18n.ts",
       ".oxlintrc.json",
       ".oxfmtrc.json",
-      ".github/workflows/ci.yml",
       ".agents/skills/react-native/SKILL.md",
       ".agents/skills/project-structure/SKILL.md",
       ".agents/skills/solid/SKILL.md",

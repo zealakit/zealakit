@@ -141,7 +141,7 @@ function resolveSymlinkSegmentChain(
   logicalRoot: string,
   linkPath: string,
   label: string,
-): void {
+): string {
   try {
     const resolvedReal = fs.realpathSync(linkPath);
     if (!isPathInsideRoot(realRoot, resolvedReal)) {
@@ -149,7 +149,7 @@ function resolveSymlinkSegmentChain(
         `Refusing to write through symbolic link '${label}' that points outside '${realRoot}'.`,
       );
     }
-    return;
+    return resolvedReal;
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === "ELOOP") {
@@ -213,6 +213,7 @@ function resolveSymlinkSegmentChain(
     );
   }
   assertDeepestExistingAncestorInsideRoot(realRoot, logicalRoot, finalTarget, label);
+  return finalTarget;
 }
 
 /**
@@ -292,8 +293,7 @@ export function assertPathSegmentsSafe(
       if (i === segments.length - 1 && options.refuseLeafSymlink) {
         throw new Error(`Refusing to write through symbolic link '${label}'.`);
       }
-      resolveSymlinkSegmentChain(realRoot, resolvedRoot, cur, label);
-      cur = fs.realpathSync(cur);
+      cur = resolveSymlinkSegmentChain(realRoot, resolvedRoot, cur, label);
     } else if (i === segments.length - 1) {
       assertStagingRealPath(resolvedRoot, cur);
     }
@@ -307,6 +307,47 @@ export function assertPathSegmentsSafe(
  * (including dangling relative links) are allowed; absolute links inside are
  * accepted after resolution.
  */
+export function isSafeDirectoryInsideRoot(rootDir: string, absSubdir: string): boolean {
+  try {
+    assertPathSegmentsSafe(rootDir, absSubdir, { refuseLeafSymlink: true });
+    return fs.lstatSync(absSubdir).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+export function readFileInsideRoot(
+  rootDir: string,
+  relPath: string,
+  options: { maxBytes?: number; throwOnEscape?: boolean } = {},
+): Buffer | undefined {
+  const maxBytes = options.maxBytes ?? 2 * 1024 * 1024;
+  let target: string;
+  try {
+    target = resolveStagingPath(rootDir, relPath);
+    assertPathSegmentsSafe(rootDir, target, { refuseLeafSymlink: true });
+  } catch (error) {
+    if (options.throwOnEscape) throw error;
+    return undefined;
+  }
+  try {
+    const stat = fs.lstatSync(target);
+    if (!stat.isFile() || stat.size > maxBytes) return undefined;
+    return fs.readFileSync(target);
+  } catch {
+    return undefined;
+  }
+}
+
+export function readTextInsideRoot(
+  rootDir: string,
+  relPath: string,
+  options: { maxBytes?: number; throwOnEscape?: boolean } = {},
+): string | undefined {
+  const buf = readFileInsideRoot(rootDir, relPath, options);
+  return buf ? buf.toString("utf-8") : undefined;
+}
+
 export function assertStagingSymlinksSafe(
   stagingRoot: string,
   options: { skipDirs?: ReadonlySet<string> } = {},

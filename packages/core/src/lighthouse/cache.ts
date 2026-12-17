@@ -1,7 +1,9 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { sanitizeExcerpt } from "../security/excerpt.js";
 import {
   LIGHTHOUSE_TTL_PRESETS,
   type LighthousePolicy,
@@ -40,24 +42,54 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+const SAFE_VERSION_RE = /^[A-Za-z0-9._+-]{1,64}$/;
+const SAFE_ETAG_RE = /^(?:W\/)?"[\x21\x23-\x7e]{1,256}"$/;
+
+function sanitizeCachedUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port) {
+      return null;
+    }
+    return parsed.hostname === "github.com" || parsed.hostname === "www.npmjs.com"
+      ? parsed.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function sanitizeCacheEntry(id: string, raw: unknown): ToolCacheEntry | null {
   if (!isPlainObject(raw)) return null;
   if (typeof raw.checkedAt !== "string") return null;
+  const hasControlChar = Array.from(raw.checkedAt).some((ch) => {
+    const code = ch.charCodeAt(0);
+    return code < 0x20 || code === 0x7f;
+  });
+  if (raw.checkedAt.length > 64 || hasControlChar || !Number.isFinite(Date.parse(raw.checkedAt))) {
+    return null;
+  }
   const kind =
     raw.kind === "tool" || raw.kind === "skill" || raw.kind === "kit" ? raw.kind : "tool";
   const status =
     raw.status === "ok" || raw.status === "offline" || raw.status === "error"
       ? raw.status
       : "error";
+  const latestVersion =
+    typeof raw.latestVersion === "string" && SAFE_VERSION_RE.test(raw.latestVersion.trim())
+      ? raw.latestVersion.trim()
+      : null;
+  const etag = typeof raw.etag === "string" && SAFE_ETAG_RE.test(raw.etag) ? raw.etag : undefined;
   return {
     id,
     kind,
     checkedAt: raw.checkedAt,
-    latestVersion: typeof raw.latestVersion === "string" ? raw.latestVersion : null,
-    releaseUrl: typeof raw.releaseUrl === "string" ? raw.releaseUrl : null,
-    ...(typeof raw.etag === "string" ? { etag: raw.etag } : {}),
+    latestVersion,
+    releaseUrl: sanitizeCachedUrl(raw.releaseUrl),
+    ...(etag ? { etag } : {}),
     status,
-    ...(typeof raw.error === "string" ? { error: raw.error } : {}),
+    ...(typeof raw.error === "string" ? { error: sanitizeExcerpt(raw.error, 200) } : {}),
   };
 }
 
@@ -89,9 +121,18 @@ export function readToolCache(cachePath: string = resolveToolCachePath()): ToolC
 export function writeToolCache(cachePath: string, cache: ToolCacheFile): void {
   const dir = path.dirname(cachePath);
   fs.mkdirSync(dir, { recursive: true });
-  const tmpPath = `${cachePath}.tmp.${process.pid}.${Date.now()}`;
-  fs.writeFileSync(tmpPath, `${JSON.stringify(cache, null, 2)}\n`, "utf-8");
-  fs.renameSync(tmpPath, cachePath);
+  const tmpPath = `${cachePath}.tmp.${process.pid}.${crypto.randomBytes(4).toString("hex")}`;
+  try {
+    fs.writeFileSync(tmpPath, `${JSON.stringify(cache, null, 2)}\n`, "utf-8");
+    fs.renameSync(tmpPath, cachePath);
+  } catch (error) {
+    try {
+      fs.rmSync(tmpPath, { force: true });
+    } catch {
+      // Best-effort cleanup
+    }
+    throw error;
+  }
 }
 
 export function isCacheEntryFresh(
@@ -102,8 +143,9 @@ export function isCacheEntryFresh(
   if (!entry || entry.status !== "ok") return false;
   const checkedMs = Date.parse(entry.checkedAt);
   if (!Number.isFinite(checkedMs)) return false;
+  const age = nowMs - checkedMs;
   const ttlMs = Math.max(1, ttlDays) * DAY_MS;
-  return nowMs - checkedMs < ttlMs;
+  return age >= -60_000 && age < ttlMs;
 }
 
 export function isValidTtlDays(value: unknown): value is number {

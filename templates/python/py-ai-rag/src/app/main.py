@@ -6,8 +6,8 @@ from app.retrieval import assemble_context, retrieve_top_k
 
 def answer_question(question: str, chunks: list[Chunk]) -> RagAnswer:
     top_chunks = retrieve_top_k(question, chunks)
-    prompt = build_rag_prompt(question, assemble_context(top_chunks))
-    raw = get_llm_provider().complete(prompt)
+    system_prompt, user_prompt = build_rag_prompt(question, assemble_context(top_chunks))
+    raw = get_llm_provider().complete(system_prompt, user_prompt)
     return RagAnswer(
         answer=raw,
         citations=[f"{c.doc_id}#{c.index}" for c in top_chunks],

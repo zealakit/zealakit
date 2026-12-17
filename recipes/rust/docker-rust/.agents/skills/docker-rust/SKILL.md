@@ -19,3 +19,4 @@ description: Build and run Rust server, CLI/worker, or sidecar services in conta
 
 - Keep secrets and runtime config in environment variables, never baked into the image.
 - Only add `compose.yaml` if the service requires backing services (Postgres, Redis, etc.).
+- Ask for explicit user confirmation before running `docker build` or `docker compose up`.

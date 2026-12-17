@@ -15,8 +15,17 @@ import { getRecipeAgentEntry, insertAgentEntry } from "../scaffold/agent-docs.js
 import { stagePlan } from "../scaffold/index.js";
 import { walkFiles } from "../scaffold/inventory.js";
 import { getManifestAdapter } from "../scaffold/manifest.js";
-import { assertPathSegmentsSafe, isPathInsideRoot, KIT_VERSION } from "../scaffold/paths.js";
+import {
+  assertPathSegmentsSafe,
+  isPathInsideRoot,
+  KIT_VERSION,
+  readFileInsideRoot,
+  readTextInsideRoot,
+} from "../scaffold/paths.js";
 import { buildScaffoldPlan, planIsReady } from "../scaffold/plan.js";
+import { sanitizeDiffLine } from "../security/excerpt.js";
+import type { SecurityPolicy } from "../security/types.js";
+import { auditWorkspaceSkills } from "../security/workspace-audit.js";
 import type { EcosystemId, ScaffoldConfig } from "../types.js";
 import { unifiedDiff } from "./diff.js";
 
@@ -61,36 +70,36 @@ export function inferProjectName(projectDir: string, ecosystem: EcosystemId): st
   const fallback = path.basename(projectDir);
   try {
     if (ecosystem === "go") {
-      const goMod = fs.readFileSync(path.join(projectDir, "go.mod"), "utf-8");
-      const module = /^module\s+(\S+)/m.exec(goMod)?.[1];
+      const goMod = readTextInsideRoot(projectDir, "go.mod");
+      const module = goMod ? /^module\s+(\S+)/m.exec(goMod)?.[1] : undefined;
       if (module)
         return module.startsWith("example.com/") ? module.slice("example.com/".length) : module;
     } else if (ecosystem === "python") {
-      const pyproject = fs.readFileSync(path.join(projectDir, "pyproject.toml"), "utf-8");
-      const projectSection =
-        /^\s*\[\s*project\s*\][^\r\n]*\r?\n([\s\S]*?)(?=^\s*\[|(?![\s\S]))/m.exec(pyproject)?.[1];
+      const pyproject = readTextInsideRoot(projectDir, "pyproject.toml");
+      const projectSection = pyproject
+        ? /^\s*\[\s*project\s*\][^\r\n]*\r?\n([\s\S]*?)(?=^\s*\[|(?![\s\S]))/m.exec(pyproject)?.[1]
+        : undefined;
       const name = projectSection
         ? /^\s*name\s*=\s*(?:"([^"]+)"|'([^']+)')/m.exec(projectSection)
         : null;
       const value = name?.[1] ?? name?.[2];
       if (value) return value;
     } else if (ecosystem === "rust") {
-      const rootCargo = path.join(projectDir, "Cargo.toml");
-      const cargoPath = fs.existsSync(rootCargo)
-        ? rootCargo
-        : path.join(projectDir, "src-tauri", "Cargo.toml");
-      const cargoToml = fs.readFileSync(cargoPath, "utf-8");
-      const pkgSection = /^\s*\[\s*package\s*\][^\r\n]*\r?\n([\s\S]*?)(?=^\s*\[|(?![\s\S]))/m.exec(
-        cargoToml,
-      )?.[1];
+      const cargoToml =
+        readTextInsideRoot(projectDir, "Cargo.toml") ??
+        readTextInsideRoot(projectDir, "src-tauri/Cargo.toml");
+      const pkgSection = cargoToml
+        ? /^\s*\[\s*package\s*\][^\r\n]*\r?\n([\s\S]*?)(?=^\s*\[|(?![\s\S]))/m.exec(cargoToml)?.[1]
+        : undefined;
       const name = pkgSection ? /^\s*name\s*=\s*(?:"([^"]+)"|'([^']+)')/m.exec(pkgSection) : null;
       const value = name?.[1] ?? name?.[2];
       if (value) return value;
     } else {
-      const pkg = JSON.parse(fs.readFileSync(path.join(projectDir, "package.json"), "utf-8")) as {
-        name?: unknown;
-      };
-      if (typeof pkg.name === "string" && pkg.name) return pkg.name;
+      const rawPkg = readTextInsideRoot(projectDir, "package.json");
+      if (rawPkg) {
+        const pkg = JSON.parse(rawPkg) as { name?: unknown };
+        if (typeof pkg.name === "string" && pkg.name) return pkg.name;
+      }
     }
   } catch {
     // fall through to the directory name
@@ -100,15 +109,6 @@ export function inferProjectName(projectDir: string, ecosystem: EcosystemId): st
 
 function isText(buffer: Buffer): boolean {
   return !buffer.includes(0);
-}
-
-function readIfFile(file: string): Buffer | undefined {
-  try {
-    const stat = fs.lstatSync(file);
-    return stat.isFile() ? fs.readFileSync(file) : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 function listFiles(dir: string): Map<string, string> {
@@ -133,23 +133,30 @@ function mergePackageJson(
   let project: JsonObject;
   let oldJson: JsonObject;
   let newJson: JsonObject;
+  const isPlainObj = (v: unknown): v is JsonObject =>
+    typeof v === "object" && v !== null && !Array.isArray(v);
   try {
-    project = JSON.parse(current.toString("utf-8")) as JsonObject;
-    oldJson = JSON.parse(before.toString("utf-8")) as JsonObject;
-    newJson = JSON.parse(after.toString("utf-8")) as JsonObject;
+    const parsedProject: unknown = JSON.parse(current.toString("utf-8"));
+    const parsedOld: unknown = JSON.parse(before.toString("utf-8"));
+    const parsedNew: unknown = JSON.parse(after.toString("utf-8"));
+    if (!isPlainObj(parsedProject) || !isPlainObj(parsedOld) || !isPlainObj(parsedNew)) {
+      return undefined;
+    }
+    project = parsedProject;
+    oldJson = parsedOld;
+    newJson = parsedNew;
   } catch {
     return undefined;
   }
   for (const section of PACKAGE_SECTIONS) {
-    const next = (Object.hasOwn(newJson, section) ? newJson[section] : undefined) as
-      | Record<string, string>
-      | undefined;
-    const prev = (Object.hasOwn(oldJson, section) ? oldJson[section] : undefined) as
-      | Record<string, string>
-      | undefined;
-    const existingSection = (Object.hasOwn(project, section) ? project[section] : undefined) as
-      | Record<string, string>
-      | undefined;
+    const rawNext = Object.hasOwn(newJson, section) ? newJson[section] : undefined;
+    const rawPrev = Object.hasOwn(oldJson, section) ? oldJson[section] : undefined;
+    const rawExisting = Object.hasOwn(project, section) ? project[section] : undefined;
+    const next = isPlainObj(rawNext) ? (rawNext as Record<string, string>) : undefined;
+    const prev = isPlainObj(rawPrev) ? (rawPrev as Record<string, string>) : undefined;
+    const existingSection = isPlainObj(rawExisting)
+      ? (rawExisting as Record<string, string>)
+      : undefined;
     const target: Record<string, string> = Object.assign(
       Object.create(null) as Record<string, string>,
       existingSection ?? {},
@@ -199,7 +206,7 @@ function appendMerge(current: Buffer, before: Buffer, after: Buffer, relative: s
 export function planAddRecipes(
   projectDir: string,
   requestedRecipeIds: string[],
-  options: { packageManager?: PackageManager } = {},
+  options: { packageManager?: PackageManager; securityPolicy?: SecurityPolicy } = {},
 ): AddPlan {
   const root = path.resolve(projectDir);
   const loaded = readProjectManifest(root);
@@ -290,6 +297,14 @@ export function planAddRecipes(
       }
     }
     computeChanges(root, oldStaged.dir, newStaged.dir, result);
+    const secAudit = auditWorkspaceSkills(root, { policy: options.securityPolicy });
+    for (const finding of secAudit.findings) {
+      if (finding.severity === "block") {
+        result.blockers.push(
+          `Blocked by security finding (${finding.ruleId}) at '${finding.path}': ${finding.rationale}`,
+        );
+      }
+    }
     return result;
   } finally {
     oldStaged.dispose();
@@ -304,6 +319,8 @@ function computeChanges(projectDir: string, oldDir: string, newDir: string, plan
   const newIds = new Set([...plan.added, ...plan.autoInjected]);
   const addedRecipes = plan.config.recipeIds.filter((id) => newIds.has(id));
 
+  let createDiffBytes = 0;
+  let patchDiffBytes = 0;
   for (const [relative, newAbsolute] of [...newFiles].sort(([a], [b]) => a.localeCompare(b))) {
     if (relative === PROJECT_MANIFEST_FILE) continue;
     const after = fs.readFileSync(newAbsolute);
@@ -311,21 +328,61 @@ function computeChanges(projectDir: string, oldDir: string, newDir: string, plan
     const before = oldAbsolute ? fs.readFileSync(oldAbsolute) : undefined;
     if (before?.equals(after)) continue; // unchanged by the new recipes
 
-    const current = readIfFile(path.join(projectDir, relative));
+    const current = readFileInsideRoot(projectDir, relative, { throwOnEscape: true });
+    const sanitizeDiff = (
+      kind: FileChange["kind"],
+      rawDiff: string | undefined,
+    ): string | undefined => {
+      if (!rawDiff) return undefined;
+      const used = kind === "create" ? createDiffBytes : patchDiffBytes;
+      if (used >= 32768) return undefined;
+      const cleaned = rawDiff
+        .split("\n")
+        .map((line) => sanitizeDiffLine(line, 512))
+        .join("\n");
+      const capped = cleaned.length > 4096 ? `${cleaned.slice(0, 4096)}\n... [truncated]` : cleaned;
+      if (kind === "create") createDiffBytes += capped.length;
+      else patchDiffBytes += capped.length;
+      return capped;
+    };
     const push = (change: Omit<FileChange, "path">): void => {
-      plan.changes.push({ path: relative, ...change });
+      plan.changes.push({
+        path: relative,
+        ...change,
+        ...(change.diff !== undefined ? { diff: sanitizeDiff(change.kind, change.diff) } : {}),
+      });
     };
     const textDiff = (from: Buffer, to: Buffer): string | undefined =>
       isText(from) && isText(to)
         ? unifiedDiff(from.toString("utf-8"), to.toString("utf-8"), relative)
         : undefined;
 
-    // New file in the project.
+    // New file vs existing oversized/unreadable file in the project.
     if (!current) {
+      let existingOnDisk = false;
+      try {
+        fs.lstatSync(path.join(projectDir, relative));
+        existingOnDisk = true;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+          existingOnDisk = true;
+        }
+      }
+      if (!existingOnDisk) {
+        push({
+          kind: "create",
+          after,
+          diff: isText(after) ? unifiedDiff("", after.toString("utf-8"), relative) : undefined,
+        });
+        continue;
+      }
+      if (relative === ".env") continue;
       push({
-        kind: "create",
+        kind: "conflict",
+        before: undefined,
         after,
-        diff: isText(after) ? unifiedDiff("", after.toString("utf-8"), relative) : undefined,
+        diff: undefined,
+        note: "Existing workspace file is oversized or unreadable and conflicts with recipe template (pass --overwrite-files to replace).",
       });
       continue;
     }
@@ -392,14 +449,15 @@ function computeChanges(projectDir: string, oldDir: string, newDir: string, plan
     }
 
     // The user changed this file: keep theirs, show the kit's patch to apply by hand.
+    // When `before` is absent, omit raw workspace file contents from diff output.
     push({
       kind: "conflict",
       before: current,
       after,
-      diff: before ? textDiff(before, after) : textDiff(current, after),
+      diff: before ? textDiff(before, after) : undefined,
       note: before
         ? "You edited this file; apply the patch below by hand (or pass --overwrite-files)."
-        : "File already exists with different content (or --overwrite-files to replace).",
+        : "Existing workspace file conflicts with recipe template (pass --overwrite-files to replace).",
     });
   }
   for (const key of PACKAGE_SECTIONS) plan.packageChanges[key].sort();
@@ -449,7 +507,7 @@ export function applyAddPlan(plan: AddPlan, options: ApplyAddOptions = {}): Appl
   if (!manifest) throw new Error(`Missing ${PROJECT_MANIFEST_FILE} manifest in AddPlan.`);
   const root = plan.projectDir;
   const stamp = (options.now ?? new Date()).toISOString().replace(/[:.]/g, "-");
-  const backupDir = path.join(root, ".zealakit", `backup-${stamp}`);
+  const backupDir = resolveInside(root, path.join(".zealakit", `backup-${stamp}`));
   const result: ApplyAddResult = {
     created: [],
     modified: [],
@@ -475,7 +533,7 @@ export function applyAddPlan(plan: AddPlan, options: ApplyAddOptions = {}): Appl
   try {
     for (const { change } of writes) {
       const target = resolveInside(root, change.path);
-      if (change.before !== undefined && fs.existsSync(target)) {
+      if (fs.existsSync(target)) {
         const backup = path.join(backupDir, change.path);
         fs.mkdirSync(path.dirname(backup), { recursive: true });
         fs.copyFileSync(target, backup);
@@ -505,11 +563,12 @@ export function applyAddPlan(plan: AddPlan, options: ApplyAddOptions = {}): Appl
       "utf-8",
     );
   } catch (error) {
+    let rollbackOk = true;
     for (const relative of backedUp) {
       try {
         fs.copyFileSync(path.join(backupDir, relative), path.join(root, relative));
       } catch {
-        // Best-effort rollback so all other backed up files and created files still restore.
+        rollbackOk = false;
       }
     }
     const manifestBackup = path.join(backupDir, PROJECT_MANIFEST_FILE);
@@ -517,14 +576,21 @@ export function applyAddPlan(plan: AddPlan, options: ApplyAddOptions = {}): Appl
       try {
         fs.copyFileSync(manifestBackup, path.join(root, PROJECT_MANIFEST_FILE));
       } catch {
-        // Preserve the original apply failure.
+        rollbackOk = false;
       }
     }
     for (const file of createdNow) {
       try {
         fs.rmSync(file, { force: true });
       } catch {
-        // Preserve the original apply failure.
+        rollbackOk = false;
+      }
+    }
+    if (rollbackOk) {
+      try {
+        fs.rmSync(backupDir, { recursive: true, force: true });
+      } catch {
+        // Ignore cleanup failure when rethrowing original error.
       }
     }
     throw error;

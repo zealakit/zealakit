@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 
 import type {
@@ -77,6 +78,14 @@ export function summarizeFindings(
   };
 }
 
+function resolveRealOrLexical(target: string): string {
+  try {
+    return fs.realpathSync(target);
+  } catch {
+    return path.resolve(target);
+  }
+}
+
 /**
  * Check whether an external recipe source string matches an explicit `allowedSources`
  * allowlist (`github:owner/*`, `github:owner/repo`, or pinned 40-char SHA).
@@ -84,18 +93,27 @@ export function summarizeFindings(
 export function isExternalSourceAllowed(
   spec: string,
   allowedSources: readonly string[] | undefined,
+  cwd: string = process.cwd(),
 ): boolean {
   if (allowedSources === undefined) return true;
   if (allowedSources.length === 0) return false;
   for (const pattern of allowedSources) {
     if (pattern === spec) return true;
+    if (
+      pattern.startsWith("github:") &&
+      !pattern.includes("#") &&
+      !pattern.endsWith("/*") &&
+      spec.startsWith(`${pattern}#`)
+    ) {
+      return true;
+    }
     if (pattern.endsWith("/*")) {
       const prefix = pattern.slice(0, -1);
       if (pattern.startsWith("github:")) {
         if (spec.startsWith(prefix)) return true;
       } else if (!spec.startsWith("github:")) {
-        const base = path.resolve(prefix.replace(/\/$/, "") || ".");
-        const resolvedSpec = path.resolve(spec);
+        const base = resolveRealOrLexical(path.resolve(cwd, prefix.replace(/\/$/, "") || "."));
+        const resolvedSpec = resolveRealOrLexical(path.resolve(cwd, spec));
         if (resolvedSpec === base || resolvedSpec.startsWith(`${base}${path.sep}`)) {
           return true;
         }

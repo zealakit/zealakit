@@ -1,6 +1,6 @@
 import type { ValidationResult } from "@zealakit/core/ecosystem";
 
-const NPM_NAME_PATTERN = /^(?:@(?:[a-z0-9-~][a-z0-9-._~]*)\/)?[a-z0-9-~][a-z0-9-._~]*$/;
+const NPM_NAME_PATTERN = /^(?:@(?:[a-z0-9-][a-z0-9-._]*)\/)?[a-z0-9-][a-z0-9-._]*$/;
 
 const RESERVED_NAMES = new Set([
   "node_modules",

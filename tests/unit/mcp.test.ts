@@ -121,46 +121,78 @@ describe("MCP tools", () => {
     }>;
     assert.ok(recipes.length > 0);
 
-    const plan = (
+    const planEnv = (
       await call(server, "plan", {
         projectName: "p",
         templateId: "vite-react",
         recipeIds: ["biome"],
       })
     ).json();
-    assert.deepEqual(plan.blockers, []);
+    assert.deepEqual(planEnv.data.blockers, []);
     assert.deepEqual(fs.readdirSync(root), []);
   });
 
-  it("create needs confirm: true, refuses non-empty targets, and stays inside the root", async () => {
+  it("create needs confirm: true and planToken, refuses non-empty targets, and stays inside the root", async () => {
     const root = newRoot();
     const server = createMcpServer({ root, version: "t" });
     const args = { projectName: "app", templateId: "vite-react", recipeIds: ["biome"] };
 
     const unconfirmed = await call(server, "create", args);
     assert.equal(unconfirmed.isError, true);
-    assert.match(unconfirmed.text, /confirm: true/);
+    assert.match(unconfirmed.text, /Missing required argument 'confirm'/);
     assert.equal(fs.existsSync(path.join(root, "app")), false);
 
-    const created = await call(server, "create", { ...args, confirm: true });
+    const planned = (await call(server, "plan", args)).json();
+    const created = await call(server, "create", {
+      ...args,
+      confirm: true,
+      planToken: planned.data.planToken,
+    });
     assert.equal(created.isError, false, created.text);
     assert.equal(created.json().outputDirectory, "app");
     assert.ok(fs.existsSync(path.join(root, "app/zealakit.json")));
 
-    assert.equal((await call(server, "create", { ...args, confirm: true })).isError, true);
+    assert.equal(
+      (
+        await call(server, "create", {
+          ...args,
+          confirm: true,
+          planToken: planned.data.planToken,
+        })
+      ).isError,
+      true,
+    );
     assert.match(
-      (await call(server, "create", { ...args, projectName: "../escape", confirm: true })).text,
+      (
+        await call(server, "create", {
+          ...args,
+          projectName: "../escape",
+          confirm: true,
+          planToken: planned.data.planToken,
+        })
+      ).text,
       /outside the allowed root/,
     );
     assert.equal(fs.existsSync(path.join(root, "..", "escape")), false);
   });
 
-  it("add is a dry run by default and applies only with dryRun: false", async () => {
+  it("add is a dry run by default and applies only with dryRun: false and planToken", async () => {
     const root = newRoot();
     const server = createMcpServer({ root, version: "t" });
-    await call(server, "create", { projectName: "app", templateId: "vite-react", confirm: true });
+    const planCreate = (
+      await call(server, "plan", { projectName: "app", templateId: "vite-react" })
+    ).json();
+    await call(server, "create", {
+      projectName: "app",
+      templateId: "vite-react",
+      confirm: true,
+      planToken: planCreate.data.planToken,
+    });
 
-    const dry = (await call(server, "add", { projectDir: "app", recipeIds: ["zustand"] })).json();
+    const dryEnv = (
+      await call(server, "add", { projectDir: "app", recipeIds: ["zustand"] })
+    ).json();
+    const dry = dryEnv.data;
     assert.equal(dry.applied, false);
     assert.ok(
       dry.changes.some(
@@ -169,15 +201,23 @@ describe("MCP tools", () => {
     );
     assert.equal(fs.existsSync(path.join(root, "app/src/stores")), false);
 
-    const applied = (
-      await call(server, "add", { projectDir: "app", recipeIds: ["zustand"], dryRun: false })
+    const appliedEnv = (
+      await call(server, "add", {
+        projectDir: "app",
+        recipeIds: ["zustand"],
+        dryRun: false,
+        planToken: dry.planToken,
+      })
     ).json();
-    assert.equal(applied.applied, true);
+    assert.equal(appliedEnv.data.applied, true);
     assert.ok(fs.existsSync(path.join(root, "app/src/stores/something.store.ts")));
 
-    const report = (await call(server, "doctor", { projectDir: "app" })).json();
+    const report = (await call(server, "doctor", { projectDir: "app" })).json().data;
     assert.equal(report.isZealakitProject, true);
-    assert.deepEqual((await call(server, "outdated", { projectDir: "app" })).json().blockers, []);
+    assert.deepEqual(
+      (await call(server, "outdated", { projectDir: "app" })).json().data.blockers,
+      [],
+    );
   });
 
   it("rejects unknown tools, absolute paths and symlinks that leave the root", async () => {
@@ -205,11 +245,12 @@ describe("MCP tools", () => {
       /does not exist/,
     );
 
-    const stripped = await call(server, "list_templates", {
+    const rejected = await call(server, "list_templates", {
       ecosystem: "go",
-      injectedExtraKey: "must-be-stripped",
+      injectedExtraKey: "must-be-rejected",
     });
-    assert.equal(stripped.isError, false);
+    assert.equal(rejected.isError, true);
+    assert.match(rejected.text, /Unknown argument/);
 
     const outside = newRoot();
     fs.symlinkSync(outside, path.join(root, "link"));
@@ -255,15 +296,24 @@ describe("MCP tools", () => {
   it("check verifies compliance read-only and repairs safe drift with fix: true", async () => {
     const root = newRoot();
     const server = createMcpServer({ root, version: "t" });
+    const createPlan = (
+      await call(server, "plan", {
+        projectName: "app",
+        templateId: "vite-react",
+        recipeIds: ["zustand"],
+      })
+    ).json();
     await call(server, "create", {
       projectName: "app",
       templateId: "vite-react",
       recipeIds: ["zustand"],
       confirm: true,
+      planToken: createPlan.data.planToken,
     });
 
     fs.rmSync(path.join(root, "app", ".cursor"), { recursive: true, force: true });
-    const strictCheck = (await call(server, "check", { projectDir: "app", strict: true })).json();
+    const strictCheck = (await call(server, "check", { projectDir: "app", strict: true })).json()
+      .data;
     assert.equal(strictCheck.schemaVersion, 1);
     assert.equal(strictCheck.ok, false);
     assert.ok(
@@ -272,7 +322,14 @@ describe("MCP tools", () => {
       ),
     );
 
-    const fixed = (await call(server, "check", { projectDir: "app", fix: true })).json();
+    const fixed = (
+      await call(server, "check", {
+        projectDir: "app",
+        strict: true,
+        fix: true,
+        planToken: strictCheck.planToken,
+      })
+    ).json().data;
     assert.equal(fixed.ok, true);
     assert.ok(Array.isArray(fixed.appliedFixes));
     assert.ok(fs.lstatSync(path.join(root, "app", ".cursor")).isSymbolicLink());
@@ -291,7 +348,7 @@ describe("MCP tools", () => {
       ],
     });
     assert.equal(planned.isError, false, planned.text);
-    const planJson = planned.json();
+    const planJson = planned.json().data;
     assert.equal(planJson.ok, true);
     assert.equal(planJson.mode, "polyrepo");
     assert.equal(fs.existsSync(path.join(root, "shop-web")), false);
@@ -314,6 +371,7 @@ describe("MCP tools", () => {
         { name: "api", templateId: "gin-api" },
       ],
       confirm: false,
+      planToken: planJson.planToken,
     });
     assert.equal(unconfirmed.isError, true);
 
@@ -325,6 +383,7 @@ describe("MCP tools", () => {
         { name: "api", templateId: "gin-api", recipeIds: ["postgres"] },
       ],
       confirm: true,
+      planToken: planJson.planToken,
     });
     assert.equal(created.isError, false, created.text);
     assert.ok(fs.existsSync(path.join(root, "shop-web/contracts/README.md")));
@@ -346,10 +405,11 @@ describe("MCP tools", () => {
       ],
     });
     assert.equal(planned.isError, false, planned.text);
-    const planJson = planned.json() as {
+    const planJson = planned.json().data as {
       ok: boolean;
       members: Array<{ name: string; dir: string }>;
       blockers: string[];
+      planToken: string;
     };
     assert.equal(planJson.ok, true);
     assert.deepEqual(planJson.blockers, []);
@@ -363,6 +423,7 @@ describe("MCP tools", () => {
         { name: "api", templateId: "hono" },
       ],
       confirm: true,
+      planToken: planJson.planToken,
     });
     assert.equal(created.isError, false, created.text);
     const createdJson = created.json() as { outputDirectory: string };
@@ -389,6 +450,17 @@ describe("MCP tools", () => {
     // Explicit inPlace: true scaffolds directly into targetDir.
     const inPlaceDir = "in-place-workspace";
     fs.mkdirSync(path.join(root, inPlaceDir));
+    const inPlacePlanned = (
+      await call(server, "plan_stack", {
+        projectName: "custom-monorepo",
+        targetDir: inPlaceDir,
+        inPlace: true,
+        members: [
+          { name: "web", templateId: "vite-react" },
+          { name: "api", templateId: "hono" },
+        ],
+      })
+    ).json().data as { planToken: string };
     const inPlaceCreated = await call(server, "create_stack", {
       projectName: "custom-monorepo",
       targetDir: inPlaceDir,
@@ -398,6 +470,7 @@ describe("MCP tools", () => {
         { name: "api", templateId: "hono" },
       ],
       confirm: true,
+      planToken: inPlacePlanned.planToken,
     });
     assert.equal(inPlaceCreated.isError, false, inPlaceCreated.text);
     assert.ok(fs.existsSync(path.join(root, inPlaceDir, "pnpm-workspace.yaml")));
@@ -413,7 +486,7 @@ describe("MCP tools", () => {
       ],
     });
     assert.equal(turboPlanned.isError, false, turboPlanned.text);
-    const turboPlanJson = turboPlanned.json() as { rootFiles: string[] };
+    const turboPlanJson = turboPlanned.json().data as { rootFiles: string[]; planToken: string };
     assert.ok(turboPlanJson.rootFiles.includes("turbo.json"));
 
     const turboCreated = await call(server, "create_stack", {
@@ -424,9 +497,59 @@ describe("MCP tools", () => {
         { name: "api", templateId: "hono" },
       ],
       confirm: true,
+      planToken: turboPlanJson.planToken,
     });
     assert.equal(turboCreated.isError, false, turboCreated.text);
     assert.ok(fs.existsSync(path.join(root, "turbo-app/turbo.json")));
+  });
+
+  it("blocks create_stack root self-replacement, audit_skills host path leak, and skill-ops symlink escapes on dryRun", async () => {
+    const root = newRoot();
+    const server = createMcpServer({ root, version: "t" });
+
+    // create_stack when projectName matches path.basename(root) on targetDir: "." must be rejected.
+    const baseName = path.basename(root);
+    const selfPlan = await call(server, "plan_stack", {
+      projectName: baseName,
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "hono" },
+      ],
+    });
+    const selfToken = (selfPlan.json().data as { planToken: string }).planToken;
+    const selfCreate = await call(server, "create_stack", {
+      projectName: baseName,
+      members: [
+        { name: "web", templateId: "vite-react" },
+        { name: "api", templateId: "hono" },
+      ],
+      confirm: true,
+      planToken: selfToken,
+    });
+    assert.equal(selfCreate.isError, true);
+    assert.match(selfCreate.text, /MCP root itself/);
+
+    // audit_skills(mode: "directory") must return "." or relative path inside root without host leak.
+    const skillSub = path.join(root, "skill-sub");
+    fs.mkdirSync(skillSub, { recursive: true });
+    fs.writeFileSync(path.join(skillSub, "SKILL.md"), "# Clean\n");
+    const dirAudit = await call(server, "audit_skills", { dir: "skill-sub", mode: "directory" });
+    assert.equal(dirAudit.isError, false, dirAudit.text);
+    const dirAuditData = dirAudit.json().data as { targetPath: string };
+    assert.equal(dirAuditData.targetPath, "skill-sub");
+
+    // skill-ops dryRun must reject symlinked .agents/skills pointing outside root.
+    const outside = newRoot();
+    fs.mkdirSync(path.join(outside, "design-patterns"), { recursive: true });
+    fs.writeFileSync(path.join(outside, "design-patterns", "secret.txt"), "secret\n");
+    fs.mkdirSync(path.join(root, ".agents"), { recursive: true });
+    fs.symlinkSync(outside, path.join(root, ".agents", "skills"));
+    const drySkillAdd = await call(server, "add_skill", {
+      id: "design-patterns",
+      dryRun: true,
+    });
+    assert.equal(drySkillAdd.isError, true);
+    assert.equal(drySkillAdd.text.includes("secret.txt"), false);
   });
 });
 

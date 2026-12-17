@@ -6,7 +6,12 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import { planAddRecipes, scaffoldProject, validateScaffoldConfig } from "@zealakit/core/internal";
+import {
+  getRecipe,
+  planAddRecipes,
+  scaffoldProject,
+  validateScaffoldConfig,
+} from "@zealakit/core/internal";
 
 import { composeFor } from "../../packages/ecosystem-go/src/registry/recipes/docker-go.js";
 import { hasOrmRecipe } from "../../packages/ecosystem-node/src/registry/recipes/docker.js";
@@ -35,6 +40,11 @@ describe("docker (node)", () => {
     assert.match(read(dir, "Dockerfile"), /pnpm install --frozen-lockfile/);
     assert.match(read(dir, "Dockerfile"), /USER node/);
     assert.match(read(dir, ".dockerignore"), /\.agents/);
+    assert.match(read(dir, ".dockerignore"), /^\.dockerignore$/m);
+    assert.match(read(dir, ".dockerignore"), /^compose\.yml$/m);
+    assert.match(read(dir, ".dockerignore"), /^docker-compose\.yml$/m);
+    assert.match(read(dir, ".dockerignore"), /^\*\.log$/m);
+    assert.match(read(dir, ".dockerignore"), /^\.DS_Store$/m);
   });
 
   it("adds a healthy Postgres db service and DATABASE_URL when an ORM is selected", async () => {
@@ -80,6 +90,8 @@ describe("docker-go", () => {
   it("scaffolds compose.yaml only when a database or redis recipe is selected", async () => {
     const dir = await generate("stdlib-api", ["postgres", "docker-go"]);
     assert.match(read(dir, "compose.yaml"), /depends_on:/);
+    assert.match(read(dir, "compose.yaml"), /db-data:\/var\/lib\/postgresql\/data/);
+    assert.match(read(dir, "compose.yaml"), /^volumes:\n  db-data:/m);
   });
 });
 
@@ -97,6 +109,8 @@ describe("docker-python", () => {
 
     const apiDbDir = await generate("fastapi-api", ["docker-python", "postgres-python"]);
     assert.match(read(apiDbDir, "compose.yaml"), /image: postgres:/);
+    assert.match(read(apiDbDir, "compose.yaml"), /db-data:\/var\/lib\/postgresql\/data/);
+    assert.match(read(apiDbDir, "compose.yaml"), /^volumes:\n  db-data:/m);
   });
 });
 
@@ -165,5 +179,11 @@ describe("docker-rust & cross-ecosystem add", () => {
 
     const wasmRes = runCreate("cli-docker-wasm", "rust-wasm-core");
     assert.equal(wasmRes.status, 3);
+  });
+
+  it("does not register deprecated standalone github-actions recipes", () => {
+    for (const id of ["github-actions", "github-actions-go", "github-actions-python"]) {
+      assert.equal(getRecipe(id), undefined);
+    }
   });
 });
