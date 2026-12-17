@@ -2,6 +2,23 @@
   "name": "zealakit",
   "version": "1.0.0-beta.10",
   "description": "Recipe-based scaffolding CLI, structural compliance checker, and AI-agent skill hub for multi-ecosystem projects",
+   "keywords": [
+    "cli",
+    "scaffold",
+    "scaffolding",
+    "boilerplate",
+    "project-generator",
+    "templates",
+    "recipes",
+    "multi-language",
+    "architecture",
+    "guardrails",
+    "ai-agents",
+    "agent-skills",
+    "mcp",
+    "developer-tools",
+    "vibe-coding"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "bin": {
@@ -67,23 +84,6 @@
     "node": ">=22.12.0"
   },
   "packageManager": "pnpm@12.14.0",
-  "keywords": [
-    "cli",
-    "scaffold",
-    "scaffolding",
-    "boilerplate",
-    "project-generator",
-    "templates",
-    "recipes",
-    "multi-language",
-    "architecture",
-    "guardrails",
-    "ai-agents",
-    "agent-skills",
-    "mcp",
-    "developer-tools",
-    "vibe-coding"
-  ],
   "license": "Apache-2.0 AND MIT",
   "repository": {
     "type": "git",

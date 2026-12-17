@@ -2,6 +2,21 @@
 
 All notable changes. During the beta, contract-affecting changes are listed under **Breaking** (see `docs/guide/stability/stability.en-US.md`).
 
+## 1.0.0-beta.11
+
+### Security
+
+- **Prompt-Injection & MCP Sandbox Hardening:** Added `planToken` gating on MCP write tools (`create`, `create_stack`, `add`, `add_skill`, `upgrade_skills`), `--read-only` / `--allow-network` / `--allow-destructive` server flags, strict root containment with symlink checks, untrusted-data framing on workspace/external outputs, offline static skill security auditing (`zealakit skill audit` and MCP `audit_skills` with hash-bound waivers), safe git worktree inspection, hardened external recipe checks, and Python AI agent/RAG delimiter/validation guardrails.
+- **Lighthouse Pre-Install Security Gate & Deduplication:** Added deterministic offline pre-install security scanning (`zealakit tools guide <id> [--path <dir>]` and MCP `tool_guide` with `localDir?`) and proactive opt-in deduplication rules so agents skip redundant external-tool lookups when comparable plugins/skills/CLIs are already active.
+
+### Added
+
+- **`zealakit-rn-foundation` Default Mobile Recipe & Mobile Reference Docs:** Added `@zealakit/rn-foundation` as a default recipe for the `react-native` Expo template along with mobile integration reference docs.
+
+### Changed & Removed
+
+- **Removed Standalone GitHub Actions CI Recipes & Improved Docker Hygiene:** Removed `github-actions`, `github-actions-go`, and `github-actions-python` recipes, hardened `.dockerignore` overlays across Docker recipes, added persistent `db-data` volumes in `docker-go` and `docker-python`, and updated localized CLI/MCP guides.
+
 ## 1.0.0-beta.10
 
 ### License

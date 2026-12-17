@@ -8,7 +8,7 @@
 
 Lean multi-language project scaffolding and architecture guardrails for AI agents and developers — supporting Node.js, Go, Python, and Rust with zero background daemons.
 
-Status: **`v1.0.0-beta.10`** · Node.js 22.12+ · Multi-ecosystem (Node, Go, Python, Rust)
+Status: **`v1.0.0-beta.11`** · Node.js 22.12+ · Multi-ecosystem (Node, Go, Python, Rust)
 
 > **Note** Pick a template, add only what you need, and get a standalone repository with dependencies, scripts, and clear agent guardrails — no extra workspace manifests and zero conflict with your existing AI tools.
 
