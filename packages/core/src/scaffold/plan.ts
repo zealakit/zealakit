@@ -63,6 +63,8 @@ export type BuildPlanOptions = {
   manifest?: boolean;
   /** Scaffold directly into `cwd` instead of creating a `<projectName>/` subdirectory (default false). */
   inPlace?: boolean;
+  /** Prepend scope/ecosystem/uiFramework default recipes (default true). */
+  includeDefaults?: boolean;
 };
 
 /**
@@ -98,9 +100,15 @@ export function buildScaffoldPlan(
   const manifest = options.manifest ?? true;
   const destinationExists = directoryHasFiles(targetDir);
 
-  const selectedRecipeIds = template
-    ? withDefaultRecipes(template.scope, config.recipeIds, template.ecosystem)
-    : config.recipeIds;
+  const selectedRecipeIds =
+    template && options.includeDefaults !== false
+      ? withDefaultRecipes(
+          template.scope,
+          config.recipeIds,
+          template.ecosystem,
+          template.uiFramework ?? null,
+        )
+      : config.recipeIds;
 
   // An unknown id is a user configuration error, not a missing `dependsOn`:
   // report it before dependency expansion so the two stay distinguishable.

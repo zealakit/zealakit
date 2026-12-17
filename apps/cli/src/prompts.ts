@@ -92,7 +92,11 @@ async function runStep(step: PromptStep, template: TemplateConfig): Promise<stri
 }
 
 async function promptRecipes(template: TemplateConfig): Promise<string[] | null> {
-  const defaults = defaultRecipeIdsForScope(template.scope, template.ecosystem);
+  const defaults = defaultRecipeIdsForScope(
+    template.scope,
+    template.ecosystem,
+    template.uiFramework ?? null,
+  );
   if (defaults.length > 0) {
     console.log(
       pc.dim(
@@ -186,7 +190,12 @@ export async function runInteractivePrompts(
     return null;
   }
 
-  const withDefaults = withDefaultRecipes(template.scope, picked, template.ecosystem);
+  const withDefaults = withDefaultRecipes(
+    template.scope,
+    picked,
+    template.ecosystem,
+    template.uiFramework ?? null,
+  );
   const resolved = resolveRecipeDependencies(withDefaults);
   const recipeIds = resolved.ok ? resolved.recipeIds : withDefaults;
   const selectedSet = new Set(picked);

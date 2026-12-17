@@ -203,9 +203,12 @@ function buildTemplateMetadata(template: TemplateConfig, state: SelectionState):
     srcDir: template.srcDir ?? "src",
     devCommand: getTemplateDevCommand(template),
     isDefault: template.id === DEFAULT_TEMPLATE_ID,
-    defaultRecipes: withDefaultRecipes(template.scope, [], getTemplateEcosystem(template)).filter(
-      (id) => state.recipeIds.has(id),
-    ),
+    defaultRecipes: withDefaultRecipes(
+      template.scope,
+      [],
+      getTemplateEcosystem(template),
+      template.uiFramework ?? null,
+    ).filter((id) => state.recipeIds.has(id)),
     compatibleRecipes: compatibleRecipeIds(template, [...state.recipeIds], state),
     promptSteps: promptStepsMetadata(template, state.recipeIds),
   };

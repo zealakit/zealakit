@@ -38,6 +38,7 @@ function validateAgainstTemplates(recipeId: string): TemplateResult[] {
         template.scope,
         [...(recipe.requiresAnyOf?.[0] ? [recipe.requiresAnyOf[0]] : []), recipeId],
         template.ecosystem,
+        template.uiFramework ?? null,
       ),
     };
     const plan = buildScaffoldPlan(config, process.cwd(), { manifest: false });

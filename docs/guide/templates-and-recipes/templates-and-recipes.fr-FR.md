@@ -40,7 +40,7 @@ Catalogue complet des modèles, recettes, stacks et exemples inclus.
 
 Choisissez **au maximum une** recette par catégorie exclusive (linter, state, UI kit, HTTP client, ORM).
 
-Les recettes non exclusives (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) se combinent librement avec les modèles compatibles. `client-shared-pieces` est ajouté automatiquement sur Vite, Astro, Next et Nuxt.
+Les recettes non exclusives (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) se combinent librement avec les modèles compatibles. `client-shared-pieces` est ajouté automatiquement sur Vite, Astro, Next et Nuxt ; `zealakit-rn-foundation` est ajouté automatiquement sur `react-native`.
 
 | Recipe | Catégorie | Modèles | Ajoute |
 | --- | --- | --- | --- |
@@ -80,10 +80,11 @@ Les recettes non exclusives (`storybook`, `zealakit-css-doctor`, `lodash`, `taur
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styles (`tailwindcss` configure automatiquement `@tailwindcss/vite` ou `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Helpers dans `utils/common.ts`, réexportés via `utils/index.ts` |
+| `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (wrapper racine `<OverlayProvider>`, pont WebView, clavier, mesures, viewport, annonceur d'accessibilité, état de l'application) |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit` : 10 primitives headless + `ui-engine` + icônes Lucide) + 15 recettes `-w`/`add` dédiées |
 | `xyflow` / `tanstack-charts` / `unovis` | Visualisation (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Wrappers encapsulés dans `components/diagrams/` et `components/charts/`, frontières SSR/client et garde-fous (tableaux via `@zealakit/datagrid`) |
 
-> **Avertissement Hybrid :** L'ORM sur Next, Nuxt ou Astro hybrid convient aux petites applications ; préférez un backend dédié (`hono`, `nest`, `gin-api`, `fastapi-api`) pour les API de production. **Note de routage de visualisation :** Avec `shadcn-ui`, `shadcn-vue` (encapsule Unovis), `antd`, `mui` ou `nuxt-ui`, préférez leurs solutions de graphiques officielles pour les graphiques standards et n'ajoutez `tanstack-charts` ou `unovis` via `-w` / `zealakit add` que pour une cohérence multi-framework, une UI headless/personnalisée (`zealakit-headless-kit` / `Zealestial UI`) ou des visualisations spécialisées.
+> **Avertissement Hybrid :** L'ORM sur Next, Nuxt ou Astro hybrid convient aux petites applications ; préférez un backend dédié (`hono`, `nest`, `gin-api`, `fastapi-api`) pour les API de production. **Note de routage de visualisation :** Avec `shadcn-ui`, `shadcn-vue` (encapsule Unovis), `antd`, `mui` ou `nuxt-ui`, préférez leurs solutions de graphiques officielles pour les graphiques standards et n'ajoutez `tanstack-charts` ou `unovis` via `-w` / `zealakit add` que pour une cohérence multi-framework, une UI headless/personnalisée (`zealakit-headless-kit` / `Zealestial UI`) ou des visualisations spécialisées. **Notes de référence rich-text, Markdown et calendrier sur mobile (documentation uniquement, non inclus) :** voir [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) et [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md) (Fabric + Expo Development Builds requis), ainsi que [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md) (JS pur, fonctionne dans Expo Go et Development Builds).
 
 ---
 

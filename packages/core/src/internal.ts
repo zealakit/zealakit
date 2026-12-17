@@ -171,6 +171,7 @@ export type {
   ScaffoldConfig,
   Scope,
   TemplateConfig,
+  UiFramework,
   ValidationResult,
 } from "./types.js";
 export {

@@ -40,7 +40,7 @@
 
 排他的なカテゴリ（linter、state、UI kit、HTTP client、ORM）ごとに**最大 1 つ**のレシピを選択してください。
 
-非排他的なレシピ（`storybook`、`zealakit-css-doctor`、`lodash`、`tauri-shell`、`zealakit-*`、`vitest`、`tanstack-query`、`docker*`、`goose`、`redis`、`alembic`、`postgres-python`）は互換性のあるテンプレートと自由に組み合わせられます。`client-shared-pieces` は Vite、Astro、Next、Nuxt に自動的に追加されます。
+非排他的なレシピ（`storybook`、`zealakit-css-doctor`、`lodash`、`tauri-shell`、`zealakit-*`、`vitest`、`tanstack-query`、`docker*`、`goose`、`redis`、`alembic`、`postgres-python`）は互換性のあるテンプレートと自由に組み合わせられます。`client-shared-pieces` は Vite、Astro、Next、Nuxt に自動的に追加され、`zealakit-rn-foundation` は `react-native` に自動的に追加されます。
 
 | Recipe | カテゴリ | テンプレート | 追加内容 |
 | --- | --- | --- | --- |
@@ -80,10 +80,11 @@
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS／スタイリング（`tailwindcss` は `@tailwindcss/vite` または `@tailwindcss/postcss` + `@import "tailwindcss";` を自動設定） |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | `utils/common.ts` 内のヘルパー（`utils/index.ts` から再エクスポート） |
+| `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation`（`<OverlayProvider>` ルートラッパー、WebView ブリッジ、キーボード、計測、ビューポート、アナウンサー、アプリ状態） |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`**（`zealakit-headless-kit`: 10 個のヘッドレスプリミティブ + `ui-engine` + Lucide アイコン）+ 15 個の個別 `-w`/`add` レシピ |
 | `xyflow` / `tanstack-charts` / `unovis` | 可視化 (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | `components/diagrams/` と `components/charts/` のカプセル化ラッパー、SSR/クライアント境界とガードレール（表は `@zealakit/datagrid` を継続使用） |
 
-> **Hybrid に関する注意:** Next、Nuxt、または Astro hybrid での ORM は小規模アプリに適しています。本番 API には専用のバックエンド（`hono`、`nest`、`gin-api`、`fastapi-api`）を推奨します。**可視化ルーティングの注意:** `shadcn-ui`、`shadcn-vue`（Unovis をラップ）、`antd`、`mui`、または `nuxt-ui` を使用している場合は、標準チャートには各 UI ライブラリの公式チャート機能を利用し、フレームワーク横断の一貫性、ヘッドレス／カスタム UI（`zealakit-headless-kit` / `Zealestial UI`）、または特殊な可視化が必要な場合のみ `-w` / `zealakit add` で `tanstack-charts` または `unovis` を追加してください。
+> **Hybrid に関する注意:** Next、Nuxt、または Astro hybrid での ORM は小規模アプリに適しています。本番 API には専用のバックエンド（`hono`、`nest`、`gin-api`、`fastapi-api`）を推奨します。**可視化ルーティングの注意:** `shadcn-ui`、`shadcn-vue`（Unovis をラップ）、`antd`、`mui`、または `nuxt-ui` を使用している場合は、標準チャートには各 UI ライブラリの公式チャート機能を利用し、フレームワーク横断の一貫性、ヘッドレス／カスタム UI（`zealakit-headless-kit` / `Zealestial UI`）、または特殊な可視化が必要な場合のみ `-w` / `zealakit add` で `tanstack-charts` または `unovis` を追加してください。**モバイル向けリッチテキスト／Markdown／カレンダー リファレンスノート（ドキュメントのみ、同梱なし）:** [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) および [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md)（Fabric + Expo Development Builds が必要）、ならびに [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md)（純粋な JS、Expo Go および Development Builds で動作）を参照してください。
 
 ---
 

@@ -40,7 +40,7 @@ Danh mục đầy đủ các template, recipe, stack và ví dụ đi kèm.
 
 Chọn **tối đa một** recipe cho mỗi danh mục loại trừ lẫn nhau (linter, state, UI kit, HTTP client, ORM).
 
-Các recipe không loại trừ (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) kết hợp tự do với các template tương thích. `client-shared-pieces` được tự động thêm trên Vite, Astro, Next và Nuxt.
+Các recipe không loại trừ (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) kết hợp tự do với các template tương thích. `client-shared-pieces` được tự động thêm trên Vite, Astro, Next và Nuxt; `zealakit-rn-foundation` được tự động thêm trên `react-native`.
 
 | Recipe | Danh mục | Templates | Bổ sung |
 | --- | --- | --- | --- |
@@ -80,10 +80,11 @@ Các recipe không loại trừ (`storybook`, `zealakit-css-doctor`, `lodash`, `
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styling (`tailwindcss` tự động cấu hình `@tailwindcss/vite` hoặc `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Các hàm trợ giúp trong `utils/common.ts`, được re-export qua `utils/index.ts` |
+| `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (wrapper gốc `<OverlayProvider>`, cầu nối WebView, bàn phím, đo kích thước, viewport, trình đọc màn hình, trạng thái ứng dụng) |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless primitives + `ui-engine` + Lucide icons) + 15 recipe riêng lẻ cho `-w`/`add` |
 | `xyflow` / `tanstack-charts` / `unovis` | Visualization (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Wrapper đóng gói trong `components/diagrams/` & `components/charts/`, ranh giới SSR/client & guardrail (bảng dữ liệu giữ nguyên `@zealakit/datagrid`) |
 
-> **Lưu ý Hybrid:** ORM trên Next, Nuxt, hoặc Astro hybrid phù hợp với các ứng dụng nhỏ; hãy ưu tiên một backend chuyên biệt (`hono`, `nest`, `gin-api`, `fastapi-api`) cho các production API. **Lưu ý chọn thư viện trực quan hóa:** Khi dùng `shadcn-ui`, `shadcn-vue` (bọc Unovis), `antd`, `mui`, hoặc `nuxt-ui`, hãy ưu tiên bộ biểu đồ chính thức của thư viện đó cho các biểu đồ tiêu chuẩn và chỉ thêm `tanstack-charts` hoặc `unovis` qua `-w` / `zealakit add` khi cần đồng bộ đa framework, dùng UI headless/tùy chỉnh (`zealakit-headless-kit` / `Zealestial UI`), hoặc cần biểu đồ chuyên biệt.
+> **Lưu ý Hybrid:** ORM trên Next, Nuxt, hoặc Astro hybrid phù hợp với các ứng dụng nhỏ; hãy ưu tiên một backend chuyên biệt (`hono`, `nest`, `gin-api`, `fastapi-api`) cho các production API. **Lưu ý chọn thư viện trực quan hóa:** Khi dùng `shadcn-ui`, `shadcn-vue` (bọc Unovis), `antd`, `mui`, hoặc `nuxt-ui`, hãy ưu tiên bộ biểu đồ chính thức của thư viện đó cho các biểu đồ tiêu chuẩn và chỉ thêm `tanstack-charts` hoặc `unovis` qua `-w` / `zealakit add` khi cần đồng bộ đa framework, dùng UI headless/tùy chỉnh (`zealakit-headless-kit` / `Zealestial UI`), hoặc cần biểu đồ chuyên biệt. **Tài liệu tham khảo rich-text, Markdown & lịch cho mobile (chỉ có tài liệu, không đóng gói sẵn):** xem [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) và [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md) (yêu cầu Fabric + Expo Development Builds), và [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md) (thuần JS, hoạt động trên Expo Go và Development Builds).
 
 ---
 

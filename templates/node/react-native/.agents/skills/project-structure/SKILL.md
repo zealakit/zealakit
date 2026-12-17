@@ -15,7 +15,7 @@ description: >-
 - **Single feature root:** `src/app/features/<feature>/` only (`index.tsx` / `list.tsx` / `detail.tsx`, `components/`, `hooks/`, `types/` — never sibling `src/features/`, `src/screens/`, `src/pages/`, or feature-local `api.ts`/`*.api.ts`).
 - **API layer & models:** `src/libs/apis/` only (`src/libs/apis/<resource>.ts` exported via `src/libs/apis/index.ts`, endpoints in `src/libs/constants/apis/`, models in `src/libs/apis/models/<name>.model.ts` — never `src/api/` or bare `task.ts`).
 - **Types:** `src/app/features/<feature>/types/`, `src/libs/apis/models/`, or `src/general.d.ts` (never `src/types/`).
-- **Navigation & shell:** React Navigation navigators in `src/app/navigation/` + thin `src/app/index.tsx` (`SafeAreaProvider` + `NavigationContainer` + `RootNavigator` + `StatusBar` only; no inline feature screens); define all screen names with `as const` in `src/libs/constants/routes/` (`CONSTANTS.ROUTES...`, never raw screen strings in `navigate(...)` or `<Stack.Screen name=...>`). Do **not** create web `src/layouts/` sidebar chrome or `index.html`.
+- **Navigation & shell:** React Navigation navigators in `src/app/navigation/` + thin `src/app/index.tsx` (`SafeAreaProvider` + `NavigationContainer` + `OverlayProvider` + `RootNavigator` + `StatusBar` only; no inline feature screens); define all screen names with `as const` in `src/libs/constants/routes/` (`CONSTANTS.ROUTES...`, never raw screen strings in `navigate(...)` or `<Stack.Screen name=...>`). Do **not** create web `src/layouts/` sidebar chrome or `index.html`.
 - **Theme & UI primitives:** `src/theme/tokens.ts` (`as const` colors, spacing, radius, typography) + `StyleSheet.create` outside render bodies; screen shells live in `src/layouts/` (`MainLayout` via `@/layouts`) and reusable native UI primitives live in `src/components/`.
 - **TypeScript & naming:** `kebab-case` file/folder names (React components `PascalCase`, e.g., `order-card.tsx` exporting `OrderCard`; never `App.tsx`, `HomeScreen.tsx`, or `LoginPage.tsx`); `type` over `interface` (except ambient `.d.ts` merging); `as const` constants-first.
 - **Env & URLs:** active defaults in `.env` (`EXPO_PUBLIC_API_URL=http://localhost:3000`), key-only `.env.example` (`KEY=`), read via static dot-access `process.env.EXPO_PUBLIC_*` in `src/configs/env.ts` — never dynamic `process.env[key]` and never hardcode `http://localhost:...` or ports in `src/`.
@@ -64,7 +64,7 @@ project/
 src/
 ├── general.d.ts             # Ambient / shared types
 ├── app/
-│   ├── index.tsx            # Thin app shell: SafeAreaProvider + NavigationContainer + RootNavigator
+│   ├── index.tsx            # Thin app shell: SafeAreaProvider + NavigationContainer + OverlayProvider + RootNavigator
 │   ├── navigation/          # React Navigation stack/tab/drawer navigators + param list types
 │   └── features/            # One folder per business feature (screens + private UI/hooks)
 ├── components/              # App-wide reusable native UI primitives
@@ -108,7 +108,7 @@ Optional later (create only when needed; never commit empty `.gitkeep` folders):
 | File | Role |
 | --- | --- |
 | `index.ts` | Register the root Expo component (`registerRootComponent(App)`). Zero UI or business logic. |
-| `src/app/index.tsx` | Import `@/configs/i18n`, mount root providers (`SafeAreaProvider`, `QueryProvider` if installed, `NavigationContainer`, `RootNavigator`, `StatusBar`). No inline feature screens or API calls. |
+| `src/app/index.tsx` | Import `@/configs/i18n`, mount root providers (`SafeAreaProvider`, `NavigationContainer`, `OverlayProvider`, `QueryProvider` if installed, `RootNavigator`, `StatusBar`). No inline feature screens or API calls. |
 
 ### `src/app/navigation/`
 

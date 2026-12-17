@@ -40,7 +40,7 @@ Complete catalog of bundled templates, recipes, stacks, and examples.
 
 Choose **at most one** recipe per exclusive category (linter, state, UI kit, HTTP client, ORM).
 
-Non-exclusive recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) combine freely with compatible templates. `client-shared-pieces` is added automatically on Vite, Astro, Next, and Nuxt.
+Non-exclusive recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) combine freely with compatible templates. `client-shared-pieces` is added automatically on Vite, Astro, Next, and Nuxt; `zealakit-rn-foundation` is added automatically on `react-native`.
 
 | Recipe | Category | Templates | Adds |
 | --- | --- | --- | --- |
@@ -80,10 +80,11 @@ Non-exclusive recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shel
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styling (`tailwindcss` auto-wires `@tailwindcss/vite` or `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Helpers in `utils/common.ts`, re-exported via `utils/index.ts` |
+| `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (`<OverlayProvider>` root wrapper, WebView bridge, keyboard, measure, viewport, announcer, app-state) |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless primitives + `ui-engine` + Lucide icons) + 15 individual `-w`/`add` recipes |
 | `xyflow` / `tanstack-charts` / `unovis` | Visualization (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Encapsulated `components/diagrams/` & `components/charts/` wrappers, SSR/client boundaries & agent guardrails (tables remain `@zealakit/datagrid`) |
 
-> **Hybrid caveat:** ORM on Next, Nuxt, or Astro hybrid fits small apps; prefer a dedicated backend (`hono`, `nest`, `gin-api`, `fastapi-api`) for production APIs. **Visualization routing note:** When using `shadcn-ui`, `shadcn-vue` (wraps Unovis), `antd`, `mui`, or `nuxt-ui`, prefer their official chart stacks for standard charts and opt into `tanstack-charts` or `unovis` via `-w` / `zealakit add` only for cross-framework consistency, headless/custom UI (`zealakit-headless-kit` / `Zealestial UI`), or specialized visuals.
+> **Hybrid caveat:** ORM on Next, Nuxt, or Astro hybrid fits small apps; prefer a dedicated backend (`hono`, `nest`, `gin-api`, `fastapi-api`) for production APIs. **Visualization routing note:** When using `shadcn-ui`, `shadcn-vue` (wraps Unovis), `antd`, `mui`, or `nuxt-ui`, prefer their official chart stacks for standard charts and opt into `tanstack-charts` or `unovis` via `-w` / `zealakit add` only for cross-framework consistency, headless/custom UI (`zealakit-headless-kit` / `Zealestial UI`), or specialized visuals. **Mobile rich-text, Markdown & calendar reference notes (documentation-only, not bundled):** see [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) and [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md) (Fabric + Expo Development Builds required), and [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md) (pure JS, works in Expo Go and Development Builds).
 
 ---
 

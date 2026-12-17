@@ -55,6 +55,7 @@ import zealakitPatternInput from "./zealakit-pattern-input.js";
 import zealakitPdf from "./zealakit-pdf.js";
 import zealakitProgress from "./zealakit-progress.js";
 import zealakitQuill from "./zealakit-quill.js";
+import zealakitRnFoundation from "./zealakit-rn-foundation.js";
 import zealakitToggle from "./zealakit-toggle.js";
 import zealakitTreeview from "./zealakit-treeview.js";
 import zealakitUiEngine from "./zealakit-ui-engine.js";
@@ -117,6 +118,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   zealakitMedia,
   zealakitPdf,
   zealakitQuill,
+  zealakitRnFoundation,
   xyflow,
   tanstackCharts,
   unovis,

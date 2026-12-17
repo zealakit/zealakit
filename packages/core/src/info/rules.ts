@@ -51,7 +51,7 @@ export function getRuleMetadata(visibleRecipeIds?: ReadonlySet<string>): RuleMet
     {
       id: "default-recipes",
       description:
-        "Injected automatically (prepended) for every template whose scope they support; never prompted.",
+        "Injected automatically (prepended) for every template matching their scope, ecosystem, and UI framework; never prompted.",
       recipes: ids(all.filter((recipe) => recipe.default)),
     },
     {

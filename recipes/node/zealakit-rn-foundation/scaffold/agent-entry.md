@@ -1,0 +1,1 @@
+- **Zealakit RN Foundation:** [.agents/skills/zealakit-rn-foundation/SKILL.md](.agents/skills/zealakit-rn-foundation/SKILL.md) — runtime primitives (`./overlay`, `./webview`, `./webview-bootstrap`, `./webview-client`, `./keyboard`, `./measure`, `./viewport`, `./announcer`, `./app-state`)

@@ -40,7 +40,7 @@ Catálogo completo de plantillas, recetas, stacks y ejemplos incluidos.
 
 Elige **como máximo una** receta por cada categoría excluyente (linter, state, UI kit, HTTP client, ORM).
 
-Las recetas no excluyentes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) se combinan libremente con plantillas compatibles. `client-shared-pieces` se añade automáticamente en Vite, Astro, Next y Nuxt.
+Las recetas no excluyentes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) se combinan libremente con plantillas compatibles. `client-shared-pieces` se añade automáticamente en Vite, Astro, Next y Nuxt; `zealakit-rn-foundation` se añade automáticamente en `react-native`.
 
 | Recipe | Categoría | Plantillas | Añade |
 | --- | --- | --- | --- |
@@ -80,10 +80,11 @@ Las recetas no excluyentes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/estilos (`tailwindcss` configura automáticamente `@tailwindcss/vite` o `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Helpers en `utils/common.ts`, reexportados mediante `utils/index.ts` |
+| `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (wrapper raíz `<OverlayProvider>`, puente WebView, teclado, mediciones, viewport, anunciador de accesibilidad, estado de la app) |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 primitivas headless + `ui-engine` + iconos Lucide) + 15 recetas individuales `-w`/`add` |
 | `xyflow` / `tanstack-charts` / `unovis` | Visualización (opcional) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Wrappers encapsulados en `components/diagrams/` y `components/charts/`, límites SSR/cliente y guardrails (las tablas siguen en `@zealakit/datagrid`) |
 
-> **Advertencia sobre Hybrid:** ORM en Next, Nuxt o Astro hybrid encaja en aplicaciones pequeñas; prefiere un backend dedicado (`hono`, `nest`, `gin-api`, `fastapi-api`) para APIs de producción. **Nota de enrutamiento de visualización:** Al usar `shadcn-ui`, `shadcn-vue` (envuelve Unovis), `antd`, `mui` o `nuxt-ui`, prefiere sus soluciones oficiales de gráficos para gráficos estándar y opta por `tanstack-charts` o `unovis` mediante `-w` / `zealakit add` solo para consistencia entre frameworks, UI headless/personalizada (`zealakit-headless-kit` / `Zealestial UI`) o visualizaciones especializadas.
+> **Advertencia sobre Hybrid:** ORM en Next, Nuxt o Astro hybrid encaja en aplicaciones pequeñas; prefiere un backend dedicado (`hono`, `nest`, `gin-api`, `fastapi-api`) para APIs de producción. **Nota de enrutamiento de visualización:** Al usar `shadcn-ui`, `shadcn-vue` (envuelve Unovis), `antd`, `mui` o `nuxt-ui`, prefiere sus soluciones oficiales de gráficos para gráficos estándar y opta por `tanstack-charts` o `unovis` mediante `-w` / `zealakit add` solo para consistencia entre frameworks, UI headless/personalizada (`zealakit-headless-kit` / `Zealestial UI`) o visualizaciones especializadas. **Notas de referencia de rich-text, Markdown y calendario para móvil (solo documentación, no incluido):** consulta [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) y [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md) (requiere Fabric + Expo Development Builds), y [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md) (JS puro, funciona en Expo Go y Development Builds).
 
 ---
 

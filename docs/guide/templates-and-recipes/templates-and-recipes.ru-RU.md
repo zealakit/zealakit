@@ -40,7 +40,7 @@
 
 Выбирайте **не более одного** рецепта в каждой взаимоисключающей категории (линтер, управление состоянием, UI-кит, HTTP-клиент, ORM).
 
-Невзаимоисключающие рецепты (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) свободно комбинируются с совместимыми шаблонами. `client-shared-pieces` добавляется автоматически в Vite, Astro, Next и Nuxt.
+Невзаимоисключающие рецепты (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) свободно комбинируются с совместимыми шаблонами. `client-shared-pieces` добавляется автоматически в Vite, Astro, Next и Nuxt; `zealakit-rn-foundation` добавляется автоматически в `react-native`.
 
 | Recipe | Категория | Шаблоны | Что добавляет |
 | --- | --- | --- | --- |
@@ -80,10 +80,11 @@
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/стилизация (`tailwindcss` автоматически подключает `@tailwindcss/vite` или `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Вспомогательные функции в `utils/common.ts`, реэкспортируемые через `utils/index.ts` |
+| `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (корневая обёртка `<OverlayProvider>`, мост WebView, клавиатура, измерения, viewport, озвучивание для доступности, состояние приложения) |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless-примитивов + `ui-engine` + иконки Lucide) + 15 отдельных рецептов `-w`/`add` |
 | `xyflow` / `tanstack-charts` / `unovis` | Визуализация (опционально) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Инкапсулированные обёртки в `components/diagrams/` и `components/charts/`, SSR/client-границы и гайдлайны (таблицы остаются на `@zealakit/datagrid`) |
 
-> **Примечание для Hybrid:** ORM в Next, Nuxt или Astro hybrid подходит для небольших приложений; для продакшен-API предпочтительнее выделенный бэкенд (`hono`, `nest`, `gin-api`, `fastapi-api`). **Примечание по маршрутизации визуализации:** При использовании `shadcn-ui`, `shadcn-vue` (обёртка над Unovis), `antd`, `mui` или `nuxt-ui` отдавайте предпочтение их официальным графикам для стандартных диаграмм и подключайте `tanstack-charts` или `unovis` через `-w` / `zealakit add` только ради кросс-фреймворк согласованности, headless/кастомного UI (`zealakit-headless-kit` / `Zealestial UI`) или специализированных визуализаций.
+> **Примечание для Hybrid:** ORM в Next, Nuxt или Astro hybrid подходит для небольших приложений; для продакшен-API предпочтительнее выделенный бэкенд (`hono`, `nest`, `gin-api`, `fastapi-api`). **Примечание по маршрутизации визуализации:** При использовании `shadcn-ui`, `shadcn-vue` (обёртка над Unovis), `antd`, `mui` или `nuxt-ui` отдавайте предпочтение их официальным графикам для стандартных диаграмм и подключайте `tanstack-charts` или `unovis` через `-w` / `zealakit add` только ради кросс-фреймворк согласованности, headless/кастомного UI (`zealakit-headless-kit` / `Zealestial UI`) или специализированных визуализаций. **Справочные заметки по rich-text, Markdown и календарю для мобильных приложений (только документация, не входят в комплект):** см. [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) и [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md) (требуются Fabric + Expo Development Builds), а также [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md) (чистый JS, работает в Expo Go и Development Builds).
 
 ---
 

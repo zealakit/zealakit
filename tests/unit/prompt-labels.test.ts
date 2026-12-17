@@ -37,6 +37,10 @@ describe("prompt labels", () => {
   it("lists default recipes per scope", () => {
     assert.deepEqual(defaultRecipeIdsForScope("client"), ["client-shared-pieces"]);
     assert.deepEqual(defaultRecipeIdsForScope("server"), []);
+    assert.deepEqual(defaultRecipeIdsForScope("mobile", "node", "react-native"), [
+      "zealakit-rn-foundation",
+    ]);
+    assert.deepEqual(defaultRecipeIdsForScope("mobile", "node", null), []);
   });
 
   it("separates selected and auto-injected recipes in the summary", () => {

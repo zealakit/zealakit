@@ -75,12 +75,12 @@ export default defineRecipe({
         file: "src/app/index.tsx",
         pattern: /import \{ RootNavigator \} from "\.\/navigation";/,
         replacement:
-          'import { QueryProvider } from "./query-provider";\nimport { RootNavigator } from "./navigation";',
+          'import { RootNavigator } from "./navigation";\nimport { QueryProvider } from "./query-provider";',
       },
       {
         file: "src/app/index.tsx",
-        pattern: /<RootNavigator \/>/,
-        replacement: "<QueryProvider>\n          <RootNavigator />\n        </QueryProvider>",
+        pattern: /^([ \t]*)<RootNavigator \/>/m,
+        replacement: "$1<QueryProvider>\n$1  <RootNavigator />\n$1</QueryProvider>",
       },
     ],
   },

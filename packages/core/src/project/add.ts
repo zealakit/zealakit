@@ -249,12 +249,18 @@ export function planAddRecipes(
 
   if (toAdd.length === 0) return result;
 
-  const oldPlan = buildScaffoldPlan(baseConfig, os.tmpdir(), { manifest: false });
+  const oldPlan = buildScaffoldPlan(baseConfig, os.tmpdir(), {
+    manifest: false,
+    includeDefaults: false,
+  });
   if (!planIsReady(oldPlan)) {
     result.blockers.push(...oldPlan.blockers);
     return result;
   }
-  const newPlan = buildScaffoldPlan(newConfig, os.tmpdir(), { manifest: false });
+  const newPlan = buildScaffoldPlan(newConfig, os.tmpdir(), {
+    manifest: false,
+    includeDefaults: false,
+  });
   if (!planIsReady(newPlan)) {
     result.blockers.push(...newPlan.blockers);
     return result;

@@ -9,6 +9,7 @@ import type {
   RecipeConfig,
   Scope,
   TemplateConfig,
+  UiFramework,
 } from "../types.js";
 
 /** Template and recipe catalog. Registration order = prompt option order. */
@@ -158,20 +159,38 @@ export function recipeSupportsScope(recipe: RecipeConfig, scope: Scope): boolean
   return recipe.supportedScopes === "all" || recipe.supportedScopes.includes(scope);
 }
 
-/** Prepend default recipes for the scope (and optional ecosystem); keeps user order and drops duplicates. */
+/**
+ * Prepend default recipes for the scope (and optional ecosystem/uiFramework);
+ * keeps user order and drops duplicates.
+ *
+ * `uiFramework === undefined` leaves UI framework unfiltered; `null` represents
+ * a template with no UI framework (excluding recipes that require one).
+ */
 export function withDefaultRecipes(
   scope: Scope,
   recipeIds: string[],
   ecosystem?: EcosystemId,
+  uiFramework?: UiFramework | null,
 ): string[] {
   const defaults = getAllRecipes()
-    .filter(
-      (recipe) =>
-        recipe.default &&
-        recipeSupportsScope(recipe, scope) &&
-        (ecosystem === undefined ||
-          (recipe.ecosystem ?? recipe.manifest.ecosystem ?? "node") === ecosystem),
-    )
+    .filter((recipe) => {
+      if (!recipe.default || !recipeSupportsScope(recipe, scope)) {
+        return false;
+      }
+      if (
+        ecosystem !== undefined &&
+        (recipe.ecosystem ?? recipe.manifest.ecosystem ?? "node") !== ecosystem
+      ) {
+        return false;
+      }
+      if (uiFramework === undefined) {
+        return true;
+      }
+      if (!recipe.uiFrameworks || recipe.uiFrameworks.length === 0) {
+        return true;
+      }
+      return uiFramework !== null && recipe.uiFrameworks.includes(uiFramework);
+    })
     .map((recipe) => recipe.id);
 
   return [...new Set([...defaults, ...recipeIds])];

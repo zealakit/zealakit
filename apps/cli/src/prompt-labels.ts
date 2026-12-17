@@ -4,6 +4,7 @@ import {
   type RecipeConfig,
   type Scope,
   type TemplateConfig,
+  type UiFramework,
   withDefaultRecipes,
 } from "@zealakit/core/internal";
 
@@ -36,9 +37,13 @@ export function recipeOptionHint(recipe: RecipeConfig): string {
   return parts.join(" · ");
 }
 
-/** Default recipes injected for a scope (and optional ecosystem). */
-export function defaultRecipeIdsForScope(scope: Scope, ecosystem?: EcosystemId): string[] {
-  return withDefaultRecipes(scope, [], ecosystem);
+/** Default recipes injected for a scope (and optional ecosystem/uiFramework). */
+export function defaultRecipeIdsForScope(
+  scope: Scope,
+  ecosystem?: EcosystemId,
+  uiFramework?: UiFramework | null,
+): string[] {
+  return withDefaultRecipes(scope, [], ecosystem, uiFramework);
 }
 
 export type SelectionSummaryInput = {

@@ -40,7 +40,7 @@
 
 每个互斥类别（linter、state、UI kit、HTTP client、ORM）**最多选择一项**配方。
 
-非互斥配方（`storybook`、`zealakit-css-doctor`、`lodash`、`tauri-shell`、`zealakit-*`、`vitest`、`tanstack-query`、`docker*`、`goose`、`redis`、`alembic`、`postgres-python`）可自由与兼容模板组合。Vite、Astro、Next 和 Nuxt 会自动添加 `client-shared-pieces`。
+非互斥配方（`storybook`、`zealakit-css-doctor`、`lodash`、`tauri-shell`、`zealakit-*`、`vitest`、`tanstack-query`、`docker*`、`goose`、`redis`、`alembic`、`postgres-python`）可自由与兼容模板组合。Vite、Astro、Next 和 Nuxt 会自动添加 `client-shared-pieces`；`react-native` 会自动添加 `zealakit-rn-foundation`。
 
 | Recipe | 类别 | 模板 | 添加内容 |
 | --- | --- | --- | --- |
@@ -80,10 +80,11 @@
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/样式（`tailwindcss` 自动配置 `@tailwindcss/vite` 或 `@tailwindcss/postcss` + `@import "tailwindcss";`） |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | `utils/common.ts` 中的辅助函数，通过 `utils/index.ts` 重新导出 |
+| `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation`（`<OverlayProvider>` 根包装组件、WebView 桥接、键盘、尺寸测量、视口、无障碍播报、应用状态） |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`**（`zealakit-headless-kit`：10 个无头原语 + `ui-engine` + Lucide 图标）+ 15 个独立的 `-w`/`add` 配方 |
 | `xyflow` / `tanstack-charts` / `unovis` | 可视化（可选） | Web（`vite-*`、`next`、`nuxt`、`astro-*`） | 封装于 `components/diagrams/` 与 `components/charts/` 的包装组件、SSR/客户端边界与规范（数据表仍统一使用 `@zealakit/datagrid`） |
 
-> **Hybrid 说明：** Next、Nuxt 或 Astro hybrid 上的 ORM 适用于小型应用；生产环境 API 建议优先使用独立后端（`hono`、`nest`、`gin-api`、`fastapi-api`）。**可视化路由提示：** 使用 `shadcn-ui`、`shadcn-vue`（基于 Unovis 封装）、`antd`、`mui` 或 `nuxt-ui` 时，标准图表请优先使用其官方图表方案；仅在需要跨框架一致性、无头/自定义 UI（`zealakit-headless-kit` / `Zealestial UI`）或特殊可视化图表时，再通过 `-w` / `zealakit add` 引入 `tanstack-charts` 或 `unovis`。
+> **Hybrid 说明：** Next、Nuxt 或 Astro hybrid 上的 ORM 适用于小型应用；生产环境 API 建议优先使用独立后端（`hono`、`nest`、`gin-api`、`fastapi-api`）。**可视化路由提示：** 使用 `shadcn-ui`、`shadcn-vue`（基于 Unovis 封装）、`antd`、`mui` 或 `nuxt-ui` 时，标准图表请优先使用其官方图表方案；仅在需要跨框架一致性、无头/自定义 UI（`zealakit-headless-kit` / `Zealestial UI`）或特殊可视化图表时，再通过 `-w` / `zealakit add` 引入 `tanstack-charts` 或 `unovis`。**移动端富文本、Markdown 与日历参考说明（仅文档，不内置打包）：** 参见 [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) 与 [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md)（需要 Fabric + Expo Development Builds），以及 [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md)（纯 JS，支持 Expo Go 与 Development Builds）。
 
 ---
 

@@ -40,7 +40,7 @@ Vollständiger Katalog der mitgelieferten Templates, Recipes, Stacks und Beispie
 
 Wähle **höchstens ein** Recipe pro exklusiver Kategorie (Linter, State, UI-Kit, HTTP-Client, ORM).
 
-Nicht-exklusive Recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) lassen sich frei mit kompatiblen Templates kombinieren. `client-shared-pieces` wird bei Vite, Astro, Next und Nuxt automatisch hinzugefügt.
+Nicht-exklusive Recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) lassen sich frei mit kompatiblen Templates kombinieren. `client-shared-pieces` wird bei Vite, Astro, Next und Nuxt automatisch hinzugefügt; `zealakit-rn-foundation` wird bei `react-native` automatisch hinzugefügt.
 
 | Recipe | Kategorie | Templates | Fügt hinzu |
 | --- | --- | --- | --- |
@@ -80,10 +80,11 @@ Nicht-exklusive Recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-sh
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/Styling (`tailwindcss` bindet automatisch `@tailwindcss/vite` oder `@tailwindcss/postcss` + `@import "tailwindcss";` ein) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Hilfsfunktionen in `utils/common.ts`, re-exportiert über `utils/index.ts` |
+| `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (Root-Wrapper `<OverlayProvider>`, WebView-Bridge, Tastatur, Messungen, Viewport, Barrierefreiheits-Ansagen, App-Status) |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 Headless-Primitives + `ui-engine` + Lucide-Icons) + 15 einzelne `-w`/`add`-Recipes |
 | `xyflow` / `tanstack-charts` / `unovis` | Visualisierung (Opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Gekapselte `components/diagrams/`- & `components/charts/`-Wrapper, SSR-/Client-Grenzen & Guardrails (Tabellen bleiben `@zealakit/datagrid`) |
 
-> **Hinweis zu Hybrid:** ORM auf Next, Nuxt oder Astro hybrid eignet sich für kleinere Apps; für Produktions-APIs empfiehlt sich ein dediziertes Backend (`hono`, `nest`, `gin-api`, `fastapi-api`). **Hinweis zum Visualisierungs-Routing:** Bevorzugen Sie bei `shadcn-ui`, `shadcn-vue` (basiert auf Unovis), `antd`, `mui` oder `nuxt-ui` deren offizielle Chart-Lösungen für Standarddiagramme und fügen Sie `tanstack-charts` oder `unovis` über `-w` / `zealakit add` nur bei Framework-übergreifender Konsistenz, Headless-/Custom-UI (`zealakit-headless-kit` / `Zealestial UI`) oder spezialisierten Visualisierungen hinzu.
+> **Hinweis zu Hybrid:** ORM auf Next, Nuxt oder Astro hybrid eignet sich für kleinere Apps; für Produktions-APIs empfiehlt sich ein dediziertes Backend (`hono`, `nest`, `gin-api`, `fastapi-api`). **Hinweis zum Visualisierungs-Routing:** Bevorzugen Sie bei `shadcn-ui`, `shadcn-vue` (basiert auf Unovis), `antd`, `mui` oder `nuxt-ui` deren offizielle Chart-Lösungen für Standarddiagramme und fügen Sie `tanstack-charts` oder `unovis` über `-w` / `zealakit add` nur bei Framework-übergreifender Konsistenz, Headless-/Custom-UI (`zealakit-headless-kit` / `Zealestial UI`) oder spezialisierten Visualisierungen hinzu. **Referenzhinweise zu Rich-Text, Markdown und Kalender auf Mobilgeräten (nur Dokumentation, nicht gebündelt):** siehe [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) und [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md) (Fabric + Expo Development Builds erforderlich) sowie [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md) (reines JS, funktioniert in Expo Go und Development Builds).
 
 ---
 
