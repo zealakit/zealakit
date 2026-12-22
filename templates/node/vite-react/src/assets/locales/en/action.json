@@ -1,5 +1,8 @@
 {
   "CREATE": {
     "LABEL": "Create"
+  },
+  "LOGIN": {
+    "LABEL": "Login"
   }
 }

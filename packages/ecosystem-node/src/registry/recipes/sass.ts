@@ -9,6 +9,6 @@ export default defineRecipe({
   exclusive: true,
   packages: {},
   devDependencies: {
-    sass: "^1.109.0",
+    sass: "^2.3.0",
   },
 });

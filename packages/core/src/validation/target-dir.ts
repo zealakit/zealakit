@@ -1,14 +1,32 @@
 import fs from "node:fs";
 import path from "node:path";
 
+function isRealGitDirectory(targetDir: string): boolean {
+  try {
+    const stat = fs.lstatSync(path.join(targetDir, ".git"));
+    return !stat.isSymbolicLink() && stat.isDirectory();
+  } catch {
+    return false;
+  }
+}
+
 export function directoryHasFiles(targetDir: string): boolean {
   try {
-    return fs.readdirSync(targetDir).length > 0;
+    const entries = fs.readdirSync(targetDir);
+    const hasRealGit = isRealGitDirectory(targetDir);
+    // A pre-initialized empty git repository (only a real `.git` directory) is safe to scaffold
+    // into without treating it as a destructive overwrite; commit preserves `.git`.
+    // Reject `.git` symlinks or regular `gitdir:` files by counting them as existing files.
+    return entries.some((entry) => !(entry === ".git" && hasRealGit));
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === "ENOENT" || code === "ENOTDIR") return false;
     throw error;
   }
+}
+
+export function directoryHasGit(targetDir: string): boolean {
+  return isRealGitDirectory(targetDir);
 }
 
 /** Whether the destination can be written without replacing existing files. */

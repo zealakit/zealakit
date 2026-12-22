@@ -8,7 +8,7 @@ export default defineRecipe({
   uiFrameworks: ["vue"],
   exclusive: true,
   packages: {
-    "@nuxt/ui": "^4.13.2",
+    "@nuxt/ui": "^4.13.3",
   },
   overlayPackages: {},
   devDependencies: {

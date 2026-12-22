@@ -1,0 +1,1 @@
+- **HTML Sanitization:** [.agents/skills/dompurify/SKILL.md](.agents/skills/dompurify/SKILL.md) — sanitize HTML via `src/lib/sanitize` (`sanitizeHtml`) before DOM/editor injection

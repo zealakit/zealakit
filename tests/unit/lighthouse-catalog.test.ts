@@ -23,7 +23,7 @@ describe("Lighthouse external tools catalog", () => {
       "open-code-review",
       "graphify",
       "token-economizer",
-      "caveman",
+      "ponytail",
       "dify",
       "claude-bughunter",
     ]);
@@ -42,10 +42,13 @@ describe("Lighthouse external tools catalog", () => {
     const tokenTools = listExternalTools({ category: "token-optimization" });
     assert.deepEqual(
       tokenTools.map((t) => t.id),
-      ["graphify", "token-economizer", "caveman"],
+      ["graphify", "token-economizer", "ponytail"],
     );
     assert.equal(getExternalTool("open-code-review")?.category, "code-review");
-    assert.equal(getExternalTool("caveman")?.repoUrl, "https://github.com/JuliusBrussee/caveman");
+    assert.equal(
+      getExternalTool("ponytail")?.repoUrl,
+      "https://github.com/DietrichGebert/ponytail",
+    );
     assert.equal(getExternalTool("dify")?.category, "ai-platform");
     assert.equal(getExternalTool("dify")?.repoUrl, "https://github.com/langgenius/dify");
     assert.equal(getExternalTool("does-not-exist"), undefined);
@@ -64,7 +67,7 @@ describe("Lighthouse external tools catalog", () => {
     assert.ok(recIds.has("claude-bughunter"));
     assert.ok(recIds.has("graphify"));
     assert.ok(recIds.has("token-economizer"));
-    assert.ok(recIds.has("caveman"));
+    assert.ok(recIds.has("ponytail"));
     assert.ok(recIds.has("design-patterns"));
     assert.ok(recIds.has("system-design"));
 

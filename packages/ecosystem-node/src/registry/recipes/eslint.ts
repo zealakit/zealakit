@@ -11,8 +11,8 @@ export default defineRecipe({
   devDependencies: {
     eslint: "^10.17.0",
     "@eslint/js": "^10.0.1",
-    "typescript-eslint": "^8.76.0",
-    globals: "^17.15.0",
+    "typescript-eslint": "^8.77.0",
+    globals: "^17.15.1",
   },
   overlayDevDependencies: {
     "vite-react": {
@@ -32,14 +32,14 @@ export default defineRecipe({
       "eslint-plugin-astro": "^3.2.3",
     },
     "vite-vue": {
-      "eslint-plugin-vue": "^10.13.0",
+      "eslint-plugin-vue": "^10.14.0",
     },
     "vite-svelte": {
       "eslint-plugin-svelte": "^3.24.1",
       "svelte-eslint-parser": "^1.13.0",
     },
     nuxt: {
-      "eslint-plugin-vue": "^10.13.0",
+      "eslint-plugin-vue": "^10.14.0",
     },
     "react-native": {
       "eslint-plugin-react-hooks": "^7.1.1",

@@ -82,7 +82,7 @@ Instala el agent skill incluido de Zealakit (`skills/zealakit/SKILL.md` y `refer
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
+zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
 zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
@@ -94,7 +94,7 @@ zealakit skill audit --global --json                 # audit ~/.agents, ~/.curso
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-Explora herramientas externas seleccionadas para desarrolladores (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`). El descubrimiento es estrictamente **opcional y de solo lectura** (nunca se instalan automáticamente en la configuración del harness anfitrión): omite consultas proactivas cuando ya exista un plugin, skill o CLI equivalente, salvo solicitud explícita o al ejecutar la comprobación previa a la instalación. `guide` ejecuta sin conexión un **control previo de seguridad e inyección de prompts** con aviso de datos no confiables, y `upgrade` sigue los lanzamientos con una caché TTL local (`3`/`7`/`30` días, por defecto `7`) y respaldo sin conexión:
+Explora herramientas externas seleccionadas para desarrolladores (`open-code-review`, `graphify`, `token-economizer`, `ponytail`, `claude-bughunter`, `dify`). El descubrimiento es estrictamente **opcional y de solo lectura** (nunca se instalan automáticamente en la configuración del harness anfitrión): omite consultas proactivas cuando ya exista un plugin, skill o CLI equivalente, salvo solicitud explícita o al ejecutar la comprobación previa a la instalación. `guide` ejecuta sin conexión un **control previo de seguridad e inyección de prompts** con aviso de datos no confiables, y `upgrade` sigue los lanzamientos con una caché TTL local (`3`/`7`/`30` días, por defecto `7`) y respaldo sin conexión:
 
 ```bash
 zealakit tools list

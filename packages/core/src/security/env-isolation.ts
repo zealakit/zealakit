@@ -99,15 +99,23 @@ export function buildChildEnv(
       : POSIX_BASE_KEYS.has(key) || key.startsWith("LC_");
 
     const isNoProxy = upper === "NO_PROXY";
-    const hasProxyCredentials = /:\/\/[^/@]+@/.test(value) || (!isNoProxy && value.includes("@"));
+    const hasEmbeddedUrlCredentials = /:\/\/[^/@]+@/.test(value);
+    const hasProxyCredentials = hasEmbeddedUrlCredentials || (!isNoProxy && value.includes("@"));
     const inProxy =
       !hasProxyCredentials &&
       (isWindows
         ? PROXY_KEYS_UPPER.has(upper)
         : PROXY_KEYS_UPPER.has(upper) && (key === upper || key === key.toLowerCase()));
 
+    const hasToolchainCredentials =
+      ((upper === "PIP_INDEX_URL" || upper === "PIP_EXTRA_INDEX_URL" || upper === "GOPROXY") &&
+        hasEmbeddedUrlCredentials) ||
+      (upper.startsWith("NPM_CONFIG_") &&
+        (upper.includes("PROXY") ? hasProxyCredentials : hasEmbeddedUrlCredentials));
+
     const inTrustedToolchain =
       tier === "trusted" &&
+      !hasToolchainCredentials &&
       (TRUSTED_TOOLCHAIN_KEYS_UPPER.has(upper) ||
         (upper.startsWith("NPM_CONFIG_") && !/(AUTH|TOKEN|PASSWORD|SECRET|KEY)/i.test(upper)));
 

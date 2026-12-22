@@ -12,15 +12,15 @@
     "typecheck": "astro sync && tsc --noEmit"
   },
   "dependencies": {
-    "@astrojs/node": "^11.2.1",
-    "@astrojs/react": "^7.1.10",
-    "astro": "^7.5.2",
+    "@astrojs/node": "^11.2.2",
+    "@astrojs/react": "^7.1.11",
+    "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

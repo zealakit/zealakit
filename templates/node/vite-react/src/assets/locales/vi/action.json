@@ -1,5 +1,8 @@
 {
   "CREATE": {
-    "LABEL": "Tạo mới"
+    "LABEL": "Tạo"
+  },
+  "LOGIN": {
+    "LABEL": "Đăng nhập"
   }
 }

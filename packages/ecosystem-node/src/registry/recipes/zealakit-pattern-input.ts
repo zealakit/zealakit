@@ -10,15 +10,15 @@ export default defineRecipe({
   default: false,
   dependsOn: ["zealakit-ui-engine"],
   packages: {
-    "@zealakit/pattern-input": "^1.0.0-beta.6",
+    "@zealakit/pattern-input": "^1.0.0",
   },
   overlayPackages: {
-    "vite-react": { "@zealakit/pattern-input-react": "^1.0.0-beta.6" },
-    next: { "@zealakit/pattern-input-react": "^1.0.0-beta.6" },
-    "astro-react-client": { "@zealakit/pattern-input-react": "^1.0.0-beta.6" },
-    "astro-react-hybrid": { "@zealakit/pattern-input-react": "^1.0.0-beta.6" },
-    "vite-vue": { "@zealakit/pattern-input-vue": "^1.0.0-beta.6" },
-    nuxt: { "@zealakit/pattern-input-vue": "^1.0.0-beta.6" },
-    "vite-svelte": { "@zealakit/pattern-input-svelte": "^1.0.0-beta.6" },
+    "vite-react": { "@zealakit/pattern-input-react": "^1.0.0" },
+    next: { "@zealakit/pattern-input-react": "^1.0.0" },
+    "astro-react-client": { "@zealakit/pattern-input-react": "^1.0.0" },
+    "astro-react-hybrid": { "@zealakit/pattern-input-react": "^1.0.0" },
+    "vite-vue": { "@zealakit/pattern-input-vue": "^1.0.0" },
+    nuxt: { "@zealakit/pattern-input-vue": "^1.0.0" },
+    "vite-svelte": { "@zealakit/pattern-input-svelte": "^1.0.0" },
   },
 });

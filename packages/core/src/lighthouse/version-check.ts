@@ -1,3 +1,4 @@
+import { sanitizeExcerpt } from "../security/excerpt.js";
 import {
   DEFAULT_LIGHTHOUSE_POLICY,
   isCacheEntryFresh,
@@ -30,6 +31,15 @@ export type VersionCheckOptions = {
 };
 
 const SAFE_VERSION_RE = /^[A-Za-z0-9._+-]{1,64}$/;
+const SAFE_GH_SEGMENT_RE = /^[A-Za-z0-9_.-]+$/;
+const SAFE_NPM_PACKAGE_RE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/i;
+const MAX_TOOL_CHECK_CONCURRENCY = 4;
+
+function isSafeGhSegment(segment: string): boolean {
+  return (
+    SAFE_GH_SEGMENT_RE.test(segment) && segment !== "." && segment !== ".." && segment.length <= 100
+  );
+}
 
 function sanitizeVersionTag(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -163,7 +173,13 @@ async function queryReleaseSource(
   | { kind: "error"; status: "offline" | "error"; message: string }
 > {
   if (source.kind === "npm") {
-    const url = `https://registry.npmjs.org/${encodeURIComponent(source.packageName)}`;
+    if (!SAFE_NPM_PACKAGE_RE.test(source.packageName)) {
+      return { kind: "error", status: "error", message: "Invalid npm package name." };
+    }
+    const encodedPkg = source.packageName.startsWith("@")
+      ? `@${encodeURIComponent(source.packageName.slice(1))}`
+      : encodeURIComponent(source.packageName);
+    const url = `https://registry.npmjs.org/${encodedPkg}`;
     const res = await fetchJsonWithTimeout(url, fetchImpl, timeoutMs, "application/json", etag);
     if (res.status === 304) return { kind: "not-modified", etag: res.etag };
     if (res.status < 200 || res.status >= 300 || !res.body || typeof res.body !== "object") {
@@ -180,8 +196,15 @@ async function queryReleaseSource(
     };
   }
 
+  if (!isSafeGhSegment(source.owner) || !isSafeGhSegment(source.repo)) {
+    return { kind: "error", status: "error", message: "Invalid GitHub owner/repo identifier." };
+  }
+  const encodedOwner = encodeURIComponent(source.owner);
+  const encodedRepo = encodeURIComponent(source.repo);
+  let fellBackFromReleases = false;
+
   if (source.kind === "github-release") {
-    const latestUrl = `https://api.github.com/repos/${source.owner}/${source.repo}/releases/latest`;
+    const latestUrl = `https://api.github.com/repos/${encodedOwner}/${encodedRepo}/releases/latest`;
     const res = await fetchJsonWithTimeout(
       latestUrl,
       fetchImpl,
@@ -205,18 +228,22 @@ async function queryReleaseSource(
     if (res.status !== 404) {
       return { kind: "error", status: "error", message: `GitHub API HTTP ${res.status}` };
     }
+    fellBackFromReleases = true;
   }
 
   // Fallback to tags when no GitHub Release exists (or source.kind === "github-tag").
-  const tagsUrl = `https://api.github.com/repos/${source.owner}/${source.repo}/tags?per_page=1`;
+  // Never reuse or persist a `/tags` ETag for `/releases/latest` to avoid cross-endpoint mismatch.
+  const tagsUrl = `https://api.github.com/repos/${encodedOwner}/${encodedRepo}/tags?per_page=1`;
   const tagsRes = await fetchJsonWithTimeout(
     tagsUrl,
     fetchImpl,
     timeoutMs,
     "application/vnd.github+json",
-    etag,
+    fellBackFromReleases ? undefined : etag,
   );
-  if (tagsRes.status === 304) return { kind: "not-modified", etag: tagsRes.etag };
+  if (tagsRes.status === 304) {
+    return { kind: "not-modified", etag: fellBackFromReleases ? undefined : tagsRes.etag };
+  }
   if (tagsRes.status >= 200 && tagsRes.status < 300 && Array.isArray(tagsRes.body)) {
     const first = tagsRes.body[0] as { name?: unknown } | undefined;
     const version = sanitizeVersionTag(first && typeof first.name === "string" ? first.name : null);
@@ -224,10 +251,10 @@ async function queryReleaseSource(
       kind: "ok",
       version,
       releaseUrl: sanitizeReleaseUrl(
-        `https://github.com/${source.owner}/${source.repo}/tags`,
+        `https://github.com/${encodedOwner}/${encodedRepo}/tags`,
         source,
       ),
-      etag: tagsRes.etag,
+      etag: fellBackFromReleases ? undefined : tagsRes.etag,
     };
   }
   return { kind: "error", status: "error", message: `GitHub tags HTTP ${tagsRes.status}` };
@@ -320,7 +347,7 @@ export async function checkExternalToolVersion(
       entry: null,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = sanitizeExcerpt(error instanceof Error ? error.message : String(error), 200);
     return {
       result: buildResultFromCache(
         tool,
@@ -345,16 +372,33 @@ export async function checkExternalTools(
   const cachePath = options.cachePath ?? resolveToolCachePath(env);
   const cache = readToolCache(cachePath);
 
+  const outcomes: Array<
+    { result: ToolVersionCheckResult; entry: ToolCacheEntry | null } | undefined
+  > = Array.from({ length: tools.length });
+  let nextIdx = 0;
+  const runWorker = async (): Promise<void> => {
+    while (true) {
+      const idx = nextIdx;
+      nextIdx += 1;
+      if (idx >= tools.length) return;
+      const tool = tools[idx]!;
+      outcomes[idx] = await checkExternalToolVersion(tool, {
+        ...options,
+        policy,
+        cachePath,
+        cache,
+      });
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(MAX_TOOL_CHECK_CONCURRENCY, tools.length) }, () => runWorker()),
+  );
+
   const results: ToolVersionCheckResult[] = [];
   let dirty = false;
-
-  for (const tool of tools) {
-    const { result, entry } = await checkExternalToolVersion(tool, {
-      ...options,
-      policy,
-      cachePath,
-      cache,
-    });
+  for (let i = 0; i < tools.length; i += 1) {
+    const tool = tools[i]!;
+    const { result, entry } = outcomes[i]!;
     results.push(result);
     if (entry) {
       cache.entries[tool.id] = entry;

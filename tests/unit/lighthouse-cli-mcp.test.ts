@@ -59,7 +59,7 @@ describe("Lighthouse CLI --json & MCP integration", () => {
     assert.equal(listJson.ok, true);
     assert.equal(listJson.tools.length, 6);
 
-    const guideRes = runCli(["tools", "guide", "caveman", "--json"], workDir, {
+    const guideRes = runCli(["tools", "guide", "ponytail", "--json"], workDir, {
       ZEALAKIT_CONFIG_DIR: cfgDir,
     });
     assert.equal(guideRes.status, 0);
@@ -67,9 +67,9 @@ describe("Lighthouse CLI --json & MCP integration", () => {
       ok: boolean;
       tool: { id: string; category: string; repoUrl: string };
     };
-    assert.equal(guideJson.tool.id, "caveman");
+    assert.equal(guideJson.tool.id, "ponytail");
     assert.equal(guideJson.tool.category, "token-optimization");
-    assert.equal(guideJson.tool.repoUrl, "https://github.com/JuliusBrussee/caveman");
+    assert.equal(guideJson.tool.repoUrl, "https://github.com/DietrichGebert/ponytail");
 
     const upgradeRes = runCli(["tools", "upgrade", "--offline", "--ttl", "7", "--json"], workDir, {
       ZEALAKIT_CONFIG_DIR: cfgDir,

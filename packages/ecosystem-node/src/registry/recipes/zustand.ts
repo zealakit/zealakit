@@ -8,7 +8,7 @@ export default defineRecipe({
   uiFrameworks: ["react", "react-native"],
   exclusive: true,
   packages: {
-    zustand: "^5.1.0",
+    zustand: "^5.1.1",
   },
   devDependencies: {},
   scripts: {},

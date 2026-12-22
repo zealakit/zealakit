@@ -12,7 +12,7 @@ export default defineRecipe({
     "class-variance-authority": "^0.7.1",
     clsx: "^2.1.1",
     "tailwind-merge": "^3.7.3",
-    "@lucide/vue": "^1.92.0",
+    "@lucide/vue": "^1.94.0",
     "tw-animate-css": "^1.5.0",
   },
   overlayPackages: {

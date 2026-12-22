@@ -2,6 +2,27 @@
 
 All notable changes. During the beta, contract-affecting changes are listed under **Breaking** (see `docs/guide/stability/stability.en-US.md`).
 
+## 1.0.0-beta.12
+
+### Security & Prompt-Injection Hardening
+
+- **Dependency Audit Gate & Registry Hardening (`zealakit deps`):** Added bounded streaming JSON reads (`2 MiB` cap, `512 KiB` single-version doc), abbreviated npm metadata (`application/vnd.npm.install-v1+json`) with single-version script fallback, `hasInstallScript: true` fail-closed warning persistence (never cached clean on secondary fetch failure), raw pre-truncation scanning of `scripts` and `deprecated` metadata, lifecycle script scanning for `unknown` ranges (`*`, `latest`, compound ranges), strict `SAFE_VERSION_RE` + prototype-key rejection on live registry responses, Go module path validation with GOPROXY `!lowercase` encoding, `untrustedDataNotice` framing on reports, and `sanitizeExcerpt` escaping on CLI output.
+- **Scanner, Markdown Lexer, Policy & Env Isolation Hardening:** Normalized numeric HTML entities (including leading zeros), Cyrillic/Greek confusable homoglyphs, combining diacritics, and additional invisible code points; detected download-then-exec, `eval "$(curl ...)"`, `sh -c`, `[//]: / "..."` reference-link comments, hidden HTML containers (`display:none`, `hidden`, `<template>`), and comments inside unclosed code fences; routed external recipe `.agents/` prose `transforms` through `classifyScanMode(..., "external-recipe")`; enforced depth/entry budgets on `scanDirectory` and `computeCanonicalTreeHash`; prevented waiver binding to truncated `treeHash` or `unwaivable:*` sentinels; blocked `github:owner/*` path traversal; scrubbed embedded credentials from `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `GOPROXY`, and `NPM_CONFIG_*`.
+- **Scaffold, Layout, DOMPurify, Lighthouse & MCP Hardening:** Restricted `.git` preservation to real directories via `lstatSync` (rejecting `.git` symlinks and `gitdir:` files) with in-place CWD replacement and restore rollback; enforced `assertPathSegmentsSafe` in `buildScaffoldPlan`; fixed `stripJsComments` regex-literal/JSX-apostrophe handling; replaced file-wide `unsanitized-html-sink` suppression with delimiter-bounded per-sink checking and expanded sink patterns (`set:html=`, `insertAdjacentHTML`, `document.write`, `srcDoc=`, `createContextualFragment`); expanded `no-frontend-credentials` and added `.env`/`.env.local` public secret scanning; merged `DEFAULT_FORBID_TAGS`/`DEFAULT_FORBID_ATTR` _after_ caller options in `sanitizeHtml`; hardened cache reads/writes (`lstatSync`, `4 MiB` cap, `0o700`/`0o600`, `flag: "wx"`, `randomBytes(12)`); bounded `preinstall-gate` and `skill-ops` walks; validated/encoded GitHub `owner`/`repo` and isolated `/tags` ETags; refreshed `PlanTokenStore` LRU order, bound MCP `add` tokens to `planDigest`, stopped minting chained tokens on `check(fix: true)`, relativized `outdated` blockers, and capped `serveMcp` pending requests (`256`).
+
+### Performance
+
+- **Bounded Concurrency & ReDoS Fixes:** Replaced serial upstream queries in `deps/engine.ts` (`MAX_CONCURRENCY = 6`, `MAX_UNIQUE_DEPS = 500`, HTTP 429 breaker) and `lighthouse/version-check.ts` (`MAX_CONCURRENCY = 4`); eliminated quadratic ReDoS in `layout.ts` `jsxTextRe` and `markdown-lexer.ts` hidden HTML container matching; gated `readStrippedSource` (`<= 1 MiB`, `<= 2000` cached) and reused it in i18n scans; fixed `hasUnsafeRegexQuantifier` bounded brace check.
+
+### Added
+
+- **`zealakit deps` CLI Command Family:** Added strictly read-only `zealakit deps check [dir]` and `zealakit deps plan [dir]` across Node, Go, Python, and Rust (`--scope`, `--only-major`, `--offline`, `--ttl`, `--force`, `--json`), with explicit lockstep/workspace grouping, TTL/offline/HTTP 429 cache fallback, pre-install gate integration, and updated `AGENTS.md` / `SKILL.md` guidance.
+- **Showcase Audit Fixes:** Default `hookform-zod` with `noValidate` + auth schema overlay, Astro locale namespace splitting (`common`, `action`, `field`, `message`), Tailwind v4 `@theme`/`@layer base` hygiene, `cva`+`cn` `Button`/`Input` primitives with semantic tokens, `dompurify` recipe, `caveman` → `ponytail` migration with offline pre-install audit step, and non-destructive `.git` preservation across ecosystems.
+
+### Changed
+
+- **Monorepo Dependency Upgrades:** Upgraded root, workspace packages, Node templates, and recipe registry modules to latest compatible stable versions while preserving compatibility pins where required (see lockfile).
+
 ## 1.0.0-beta.11
 
 ### Security

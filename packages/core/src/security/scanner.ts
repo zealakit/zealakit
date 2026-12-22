@@ -91,7 +91,7 @@ function safeReadlink(fullPath: string): string {
   }
 }
 
-function safeOversizedDigest(fullPath: string, relPosix: string, size: number): string {
+function safeOversizedDigest(fullPath: string, size: number): string {
   if (size <= 64 * 1024 * 1024) {
     try {
       return `sha256:${streamSha256File(fullPath)}`;
@@ -99,7 +99,7 @@ function safeOversizedDigest(fullPath: string, relPosix: string, size: number): 
       // Fallback below if file disappears mid-scan
     }
   }
-  return hashContentSha256(`${relPosix}:${size}`);
+  return "unwaivable:oversized";
 }
 
 function classifyScanMode(
@@ -155,12 +155,29 @@ export function scanDirectory(
 
   const rawFindings: SecurityFinding[] = [];
   let filesScanned = 0;
+  let entriesVisited = 0;
   let skippedOversized = 0;
   let totalBytes = 0;
   let budgetTruncated = false;
+  const maxDepth = 24;
+  const maxEntries = Math.max(budget.maxFiles * 2, 5000);
 
-  const visit = (current: string): void => {
+  const visit = (current: string, depth: number): void => {
     if (budgetTruncated) return;
+    if (depth > maxDepth) {
+      budgetTruncated = true;
+      skippedOversized += 1;
+      const relPosix = path.relative(resolved, current).split(path.sep).join("/") || ".";
+      rawFindings.push({
+        ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
+        severity: (options.trustTier ?? "external") !== "first-party" ? "block" : "warn",
+        path: relPosix,
+        rationale: "Scan directory depth limit exceeded; remaining entries were skipped.",
+        excerpt: sanitizeExcerpt(relPosix),
+        contentHash: "unwaivable:budget-exceeded",
+      });
+      return;
+    }
     let entries: fs.Dirent[];
     try {
       entries = fs.readdirSync(current, { withFileTypes: true });
@@ -173,13 +190,27 @@ export function scanDirectory(
     for (const entry of entries) {
       if (budgetTruncated) return;
       if (entry.name === ".git") continue;
+      entriesVisited += 1;
       const fullPath = path.join(current, entry.name);
       const relPosix = path.relative(resolved, fullPath).split(path.sep).join("/");
-      scanEntry(fullPath, relPosix);
+      if (entriesVisited > maxEntries) {
+        budgetTruncated = true;
+        skippedOversized += 1;
+        rawFindings.push({
+          ruleId: "SEC_OVERSIZED_OR_BINARY_FILE",
+          severity: (options.trustTier ?? "external") !== "first-party" ? "block" : "warn",
+          path: relPosix,
+          rationale: "Scan directory entry budget exceeded; remaining entries were skipped.",
+          excerpt: sanitizeExcerpt(relPosix),
+          contentHash: "unwaivable:budget-exceeded",
+        });
+        return;
+      }
+      scanEntry(fullPath, relPosix, depth);
     }
   };
 
-  const scanEntry = (fullPath: string, relPosix: string): void => {
+  const scanEntry = (fullPath: string, relPosix: string, depth: number): void => {
     const ext = path.extname(relPosix).toLowerCase();
     const base = path.posix.basename(relPosix).toLowerCase();
     const isHighRiskExt =
@@ -211,7 +242,7 @@ export function scanDirectory(
     }
 
     if (stat.isDirectory()) {
-      visit(fullPath);
+      visit(fullPath, depth + 1);
       return;
     }
 
@@ -226,7 +257,7 @@ export function scanDirectory(
         path: relPosix,
         rationale: "Scan resource budget exceeded; remaining files were skipped.",
         excerpt: sanitizeExcerpt(relPosix),
-        contentHash: hashContentSha256(relPosix),
+        contentHash: "unwaivable:budget-exceeded",
       });
       return;
     }
@@ -245,7 +276,7 @@ export function scanDirectory(
         path: relPosix,
         rationale: `File exceeds scan size limit (${stat.size} > ${budget.maxFileBytes} bytes).`,
         excerpt: sanitizeExcerpt(`${relPosix} (${stat.size} bytes)`),
-        contentHash: safeOversizedDigest(fullPath, relPosix, stat.size),
+        contentHash: safeOversizedDigest(fullPath, stat.size),
       });
       return;
     }
@@ -315,12 +346,22 @@ export function scanDirectory(
     rootStat = undefined;
   }
   if (rootStat?.isFile() || rootStat?.isSymbolicLink()) {
-    scanEntry(resolved, path.basename(resolved));
+    scanEntry(resolved, path.basename(resolved), 0);
   } else if (rootStat?.isDirectory()) {
-    visit(resolved);
+    visit(resolved, 0);
   }
 
-  const treeHash = options.computeTreeHash ? computeCanonicalTreeHash(resolved) : undefined;
+  const candidateTreeHash =
+    options.computeTreeHash && !budgetTruncated
+      ? computeCanonicalTreeHash(resolved, {
+          maxFiles: budget.maxFiles,
+          maxTotalBytes: budget.maxTotalBytes,
+          maxDepth,
+        })
+      : undefined;
+  // Never bind waivers to a truncated treeHash (it excludes files past the cutoff).
+  const treeHash =
+    candidateTreeHash && !candidateTreeHash.truncated ? candidateTreeHash : undefined;
   const findings = applySecurityWaivers(rawFindings, treeHash?.treeHash, options.policy);
   const { summary, verdict } = summarizeFindings(findings, filesScanned, skippedOversized);
 
@@ -362,11 +403,14 @@ function scanTransformPayloads(recipeJson: Record<string, unknown>): SecurityFin
         const mode =
           MARKDOWN_EXTENSIONS.has(ext) ||
           base === "agents.md" ||
+          base === "agents.override.md" ||
           base === "claude.md" ||
+          base === "gemini.md" ||
+          base === "codex.md" ||
           base === ".cursorrules" ||
           base === ".windsurfrules"
             ? "markdown"
-            : "script";
+            : classifyScanMode(lowerTarget, "external-recipe").mode;
         const hits = scanTextPayload(payload, virtualPath, contentHash, mode, {
           trustTier: "external",
         });

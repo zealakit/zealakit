@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/core",
-  "version": "0.0.0",
+  "version": "1.0.0-beta.12",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -15,6 +15,6 @@
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^26.6.12",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

@@ -10,15 +10,15 @@ export default defineRecipe({
   default: false,
   dependsOn: ["zealakit-ui-engine"],
   packages: {
-    "@zealakit/treeview": "^1.0.0-beta.6",
+    "@zealakit/treeview": "^1.0.0",
   },
   overlayPackages: {
-    "vite-react": { "@zealakit/treeview-react": "^1.0.0-beta.6" },
-    next: { "@zealakit/treeview-react": "^1.0.0-beta.6" },
-    "astro-react-client": { "@zealakit/treeview-react": "^1.0.0-beta.6" },
-    "astro-react-hybrid": { "@zealakit/treeview-react": "^1.0.0-beta.6" },
-    "vite-vue": { "@zealakit/treeview-vue": "^1.0.0-beta.6" },
-    nuxt: { "@zealakit/treeview-vue": "^1.0.0-beta.6" },
-    "vite-svelte": { "@zealakit/treeview-svelte": "^1.0.0-beta.6" },
+    "vite-react": { "@zealakit/treeview-react": "^1.0.0" },
+    next: { "@zealakit/treeview-react": "^1.0.0" },
+    "astro-react-client": { "@zealakit/treeview-react": "^1.0.0" },
+    "astro-react-hybrid": { "@zealakit/treeview-react": "^1.0.0" },
+    "vite-vue": { "@zealakit/treeview-vue": "^1.0.0" },
+    nuxt: { "@zealakit/treeview-vue": "^1.0.0" },
+    "vite-svelte": { "@zealakit/treeview-svelte": "^1.0.0" },
   },
 });

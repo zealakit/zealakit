@@ -21,6 +21,8 @@ Commands:
                                    skills (SKILL.md)
   tools                            Discover and track opt-in, read-only external
                                    developer tools (Lighthouse)
+  deps                             Inspect library versions, classify updates,
+                                   and generate read-only staged upgrade plans
   add [options] <recipes...>       Add recipes to an existing project (reads
                                    zealakit.json; previews a diff first)
   outdated [options]               Compare this project's template/recipe

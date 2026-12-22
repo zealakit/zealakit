@@ -56,28 +56,59 @@ function hashCanonicalFile(filePath: string, size: number): { tag: "T" | "B"; di
 }
 
 type TreeEntry = {
-  tag: "T" | "B" | "L";
+  tag: "T" | "B" | "L" | "E";
   relPath: string;
   digest: string;
 };
 
+export type TreeHashBudget = {
+  maxFiles?: number;
+  maxTotalBytes?: number;
+  maxDepth?: number;
+};
+
+const DEFAULT_TREE_HASH_MAX_FILES = 5000;
+const DEFAULT_TREE_HASH_MAX_TOTAL_BYTES = 64 * 1024 * 1024;
+const DEFAULT_TREE_HASH_MAX_DEPTH = 24;
+
 /**
  * Compute a deterministic cross-platform SHA-256 tree hash.
  * Text files are LF-normalized UTF-8; binary / >1 MiB files are hashed raw.
- * Never follows symlinks and excludes `.git` and `.zealakit-skill.json`.
+ * Never follows symlinks, excludes `.git` and `.zealakit-skill.json`, and
+ * enforces file/byte/depth budgets with deterministic sentinel entries.
  */
-export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
+export function computeCanonicalTreeHash(
+  rootDir: string,
+  budget: TreeHashBudget = {},
+): TreeHashResult {
+  const maxFiles = budget.maxFiles ?? DEFAULT_TREE_HASH_MAX_FILES;
+  const maxTotalBytes = budget.maxTotalBytes ?? DEFAULT_TREE_HASH_MAX_TOTAL_BYTES;
+  const maxDepth = budget.maxDepth ?? DEFAULT_TREE_HASH_MAX_DEPTH;
   const resolved = path.resolve(rootDir);
   const entries: TreeEntry[] = [];
+  let filesVisited = 0;
+  let totalBytes = 0;
+  let truncated = false;
 
-  const visit = (current: string, baseDir: string): void => {
+  const visit = (current: string, baseDir: string, depth: number): void => {
+    if (truncated) return;
+    if (depth > maxDepth) {
+      truncated = true;
+      const rel = path.relative(baseDir, current).split(path.sep).join("/") || ".";
+      entries.push({ tag: "E", relPath: rel, digest: "budget-depth-exceeded" });
+      return;
+    }
     let dirEntries: fs.Dirent[];
     try {
       dirEntries = fs.readdirSync(current, { withFileTypes: true });
     } catch {
+      const rel = path.relative(baseDir, current).split(path.sep).join("/") || ".";
+      entries.push({ tag: "E", relPath: rel, digest: "unreadable-dir" });
       return;
     }
+    dirEntries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const entry of dirEntries) {
+      if (truncated) return;
       if (entry.name === ".git" || entry.name === MARKER_FILENAME) continue;
       const fullPath = path.join(current, entry.name);
       const relPosix = path.relative(baseDir, fullPath).split(path.sep).join("/");
@@ -85,6 +116,7 @@ export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
       try {
         stat = fs.lstatSync(fullPath);
       } catch {
+        entries.push({ tag: "E", relPath: relPosix, digest: "lstat-failed" });
         continue;
       }
 
@@ -93,17 +125,26 @@ export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
           const target = fs.readlinkSync(fullPath);
           entries.push({ tag: "L", relPath: relPosix, digest: sha256Hex(target) });
         } catch {
-          // Ignore disappearing symlink.
+          entries.push({ tag: "E", relPath: relPosix, digest: "readlink-failed" });
         }
       } else if (stat.isDirectory()) {
-        visit(fullPath, baseDir);
+        visit(fullPath, baseDir, depth + 1);
       } else if (stat.isFile()) {
+        if (filesVisited >= maxFiles || totalBytes + stat.size > maxTotalBytes) {
+          truncated = true;
+          entries.push({ tag: "E", relPath: relPosix, digest: "budget-exceeded" });
+          return;
+        }
+        filesVisited += 1;
+        totalBytes += stat.size;
         try {
           const hashed = hashCanonicalFile(fullPath, stat.size);
           entries.push({ tag: hashed.tag, relPath: relPosix, digest: hashed.digest });
         } catch {
-          // Ignore unreadable file.
+          entries.push({ tag: "E", relPath: relPosix, digest: "unreadable-file" });
         }
+      } else {
+        entries.push({ tag: "E", relPath: relPosix, digest: "special-entry" });
       }
     }
   };
@@ -113,24 +154,32 @@ export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
     if (rootStat.isSymbolicLink()) {
       const target = fs.realpathSync(resolved);
       const targetStat = fs.lstatSync(target);
-      if (targetStat.isDirectory()) visit(target, target);
+      if (targetStat.isDirectory()) visit(target, target, 0);
       else if (targetStat.isFile()) {
-        const hashed = hashCanonicalFile(target, targetStat.size);
+        if (targetStat.size > maxTotalBytes) {
+          entries.push({ tag: "E", relPath: path.basename(resolved), digest: "budget-exceeded" });
+        } else {
+          const hashed = hashCanonicalFile(target, targetStat.size);
+          entries.push({
+            tag: hashed.tag,
+            relPath: path.basename(resolved),
+            digest: hashed.digest,
+          });
+        }
+      }
+    } else if (rootStat.isDirectory()) {
+      visit(resolved, resolved, 0);
+    } else if (rootStat.isFile()) {
+      if (rootStat.size > maxTotalBytes) {
+        entries.push({ tag: "E", relPath: path.basename(resolved), digest: "budget-exceeded" });
+      } else {
+        const hashed = hashCanonicalFile(resolved, rootStat.size);
         entries.push({
           tag: hashed.tag,
           relPath: path.basename(resolved),
           digest: hashed.digest,
         });
       }
-    } else if (rootStat.isDirectory()) {
-      visit(resolved, resolved);
-    } else if (rootStat.isFile()) {
-      const hashed = hashCanonicalFile(resolved, rootStat.size);
-      entries.push({
-        tag: hashed.tag,
-        relPath: path.basename(resolved),
-        digest: hashed.digest,
-      });
     }
   } catch {
     // Missing or inaccessible root yields empty deterministic tree hash.
@@ -148,5 +197,6 @@ export function computeCanonicalTreeHash(rootDir: string): TreeHashResult {
     normalization: "utf8-lf-text-raw-binary",
     treeHash: `sha256:${outer.digest("hex")}`,
     fileCount: entries.length,
+    ...(truncated ? { truncated: true } : {}),
   };
 }

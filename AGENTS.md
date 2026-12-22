@@ -34,6 +34,7 @@ This repo builds and maintains **zealakit** — lean multi-language project scaf
 | Scopes / categories / frameworks | `packages/core/src/constants/` (facade `constants.ts`) |
 | Lighthouse core | `packages/core/src/lighthouse/` (opt-in, read-only external tools catalog; progressive skills ops; TTL cache & offline version check — skip proactive external-tool lookups when a comparable plugin, skill, or CLI is already active unless explicitly requested) |
 | Compliance engine | `packages/core/src/project/check.ts` (`zealakit check`) |
+| Dependency audits | `packages/core/src/deps/` (`zealakit deps check\|plan` — strictly read-only, opt-in) |
 
 Published package is the **root** `zealakit` npm package (`dist` + `templates` + `recipes` + `schema` + `skills`). Workspace packages are private and bundled into `dist/`.
 

@@ -1,0 +1,20 @@
+{
+  "CREATE": {
+    "LABEL": "Tạo"
+  },
+  "SAVE": {
+    "LABEL": "Lưu"
+  },
+  "CANCEL": {
+    "LABEL": "Hủy"
+  },
+  "DELETE": {
+    "LABEL": "Xóa"
+  },
+  "LOGIN": {
+    "LABEL": "Đăng nhập"
+  },
+  "LOGOUT": {
+    "LABEL": "Đăng xuất"
+  }
+}

@@ -114,12 +114,18 @@ export type HeadlessClassMap = {
   // Native HTML controls (button, input, checkbox, radio-group)
   buttonBase: string;
   buttonDefault: string;
+  buttonSecondary: string;
   buttonOutline: string;
   buttonGhost: string;
   buttonDestructive: string;
   buttonSm: string;
   buttonMd: string;
   buttonLg: string;
+  buttonIcon: string;
+  inputSm: string;
+  inputMd: string;
+  inputLg: string;
+  inputInvalid: string;
   checkboxLabel: string;
   checkboxInput: string;
   radioGroup: string;
@@ -215,7 +221,11 @@ const UTILITY_CLASSES: HeadlessClassMap = {
   treeEmpty: "px-2 py-4 text-center text-sm text-neutral-500",
 
   input:
-    "flex h-9 w-full rounded-md border border-neutral-300 bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700",
+    "flex w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] shadow-xs outline-none transition-colors placeholder:text-[var(--color-text-muted)] focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+  inputSm: "h-8 px-2.5 text-xs",
+  inputMd: "h-9 px-3 py-1 text-sm",
+  inputLg: "h-10 px-3.5 text-base",
+  inputInvalid: "border-[var(--color-destructive)] focus-visible:ring-[var(--color-destructive)]",
   otpGroup: "inline-flex items-center gap-2",
   otpSlot:
     "flex h-9 w-9 items-center justify-center rounded-md border border-neutral-300 text-sm font-medium data-[active=true]:ring-2 dark:border-neutral-700",
@@ -249,16 +259,19 @@ const UTILITY_CLASSES: HeadlessClassMap = {
     "w-full overflow-auto rounded-lg border border-neutral-200 text-sm dark:border-neutral-800",
 
   buttonBase:
-    "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   buttonDefault:
-    "bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200",
+    "bg-[var(--color-primary)] text-[var(--color-primary-foreground)] hover:opacity-90",
+  buttonSecondary: "bg-[var(--color-surface-elevated)] text-[var(--color-text)] hover:opacity-90",
   buttonOutline:
-    "border border-neutral-300 bg-transparent hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800",
-  buttonGhost: "bg-transparent hover:bg-neutral-100 dark:hover:bg-neutral-800",
-  buttonDestructive: "bg-red-600 text-white hover:bg-red-700",
-  buttonSm: "h-8 px-3 text-xs",
-  buttonMd: "h-9 px-4 text-sm",
-  buttonLg: "h-10 px-6 text-base",
+    "border border-[var(--color-border)] bg-transparent text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)]",
+  buttonGhost: "bg-transparent text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)]",
+  buttonDestructive:
+    "bg-[var(--color-destructive)] text-[var(--color-destructive-foreground)] hover:opacity-90",
+  buttonSm: "h-8 px-3 text-xs rounded-[var(--radius-sm)]",
+  buttonMd: "h-9 px-4 text-sm rounded-[var(--radius-md)]",
+  buttonLg: "h-10 px-6 text-base rounded-[var(--radius-lg)]",
+  buttonIcon: "h-9 w-9 p-0 rounded-[var(--radius-md)]",
   checkboxLabel:
     "inline-flex cursor-pointer items-center gap-2 text-sm select-none has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50",
   checkboxInput:
@@ -347,6 +360,10 @@ const SEMANTIC_CLASSES: HeadlessClassMap = {
   treeEmpty: "zk-tree-empty",
 
   input: "zk-input",
+  inputSm: "zk-input--sm",
+  inputMd: "zk-input--md",
+  inputLg: "zk-input--lg",
+  inputInvalid: "zk-input--invalid",
   otpGroup: "zk-otp-group",
   otpSlot: "zk-otp-slot",
 
@@ -370,12 +387,14 @@ const SEMANTIC_CLASSES: HeadlessClassMap = {
 
   buttonBase: "zk-button",
   buttonDefault: "zk-button--default",
+  buttonSecondary: "zk-button--secondary",
   buttonOutline: "zk-button--outline",
   buttonGhost: "zk-button--ghost",
   buttonDestructive: "zk-button--destructive",
   buttonSm: "zk-button--sm",
   buttonMd: "zk-button--md",
   buttonLg: "zk-button--lg",
+  buttonIcon: "zk-button--icon",
   checkboxLabel: "zk-checkbox",
   checkboxInput: "zk-checkbox-input",
   radioGroup: "zk-radio-group",
@@ -410,6 +429,50 @@ export function getHeadlessClasses(mode: HeadlessCssMode): HeadlessClassMap {
   return mode === "tailwind" || mode === "unocss" ? UTILITY_CLASSES : SEMANTIC_CLASSES;
 }
 
+export function renderTailwindThemeTokens(): string {
+  return `@theme {
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f3f4f6;
+  --color-border: #e5e7eb;
+  --color-text: #111827;
+  --color-text-muted: #6b7280;
+  --color-primary: #111827;
+  --color-primary-foreground: #ffffff;
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-focus-ring: #2563eb;
+}
+
+@layer base {
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-surface: #0a0a0a;
+      --color-surface-elevated: #171717;
+      --color-border: #262626;
+      --color-text: #f9fafb;
+      --color-text-muted: #9ca3af;
+      --color-primary: #f9fafb;
+      --color-primary-foreground: #0a0a0a;
+      --color-destructive: #ef4444;
+      --color-destructive-foreground: #0a0a0a;
+      --color-focus-ring: #60a5fa;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+`;
+}
+
 export function renderVanillaCss(): string {
   return `:root {
   --zk-bg: #ffffff;
@@ -419,7 +482,14 @@ export function renderVanillaCss(): string {
   --zk-surface: #f3f4f6;
   --zk-accent: #111827;
   --zk-accent-fg: #ffffff;
-  --zk-radius: 0.5rem;
+  --zk-destructive: #dc2626;
+  --zk-focus-ring: #2563eb;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  --zk-radius: var(--radius-md);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -431,6 +501,8 @@ export function renderVanillaCss(): string {
     --zk-surface: #171717;
     --zk-accent: #f9fafb;
     --zk-accent-fg: #0a0a0a;
+    --zk-destructive: #ef4444;
+    --zk-focus-ring: #60a5fa;
   }
 }
 
@@ -557,23 +629,29 @@ export function renderVanillaCss(): string {
   cursor: pointer; transition: background-color 150ms ease, opacity 150ms ease;
 }
 .zk-button:focus-visible, .zk-input:focus-visible, .zk-checkbox-input:focus-visible, .zk-radio-input:focus-visible {
-  outline: 2px solid var(--zk-accent); outline-offset: 2px;
+  outline: 2px solid var(--zk-focus-ring); outline-offset: 2px;
 }
 .zk-button:disabled, .zk-input:disabled, .zk-checkbox-input:disabled, .zk-radio-input:disabled {
   opacity: 0.5; cursor: not-allowed;
 }
-.zk-input[aria-invalid="true"] { border-color: #dc2626; }
+.zk-input--sm { height: 2rem; padding: 0 0.625rem; font-size: 0.75rem; border-radius: var(--radius-sm); }
+.zk-input--md { height: 2.25rem; padding: 0 0.75rem; font-size: 0.875rem; border-radius: var(--radius-md); }
+.zk-input--lg { height: 2.5rem; padding: 0 0.875rem; font-size: 1rem; border-radius: var(--radius-lg); }
+.zk-input--invalid, .zk-input[aria-invalid="true"] { border-color: var(--zk-destructive); }
 .zk-button--default { background: var(--zk-accent); color: var(--zk-accent-fg); }
 .zk-button--default:hover:not(:disabled) { opacity: 0.9; }
+.zk-button--secondary { background: var(--zk-surface); color: var(--zk-fg); }
+.zk-button--secondary:hover:not(:disabled) { opacity: 0.9; }
 .zk-button--outline { border-color: var(--zk-border); background: transparent; color: var(--zk-fg); }
 .zk-button--outline:hover:not(:disabled) { background: var(--zk-surface); }
 .zk-button--ghost { background: transparent; color: var(--zk-fg); }
 .zk-button--ghost:hover:not(:disabled) { background: var(--zk-surface); }
-.zk-button--destructive { background: #dc2626; color: #ffffff; }
-.zk-button--destructive:hover:not(:disabled) { background: #b91c1c; }
-.zk-button--sm { height: 2rem; padding: 0 0.75rem; font-size: 0.75rem; }
-.zk-button--md { height: 2.25rem; padding: 0 1rem; font-size: 0.875rem; }
-.zk-button--lg { height: 2.5rem; padding: 0 1.5rem; font-size: 1rem; }
+.zk-button--destructive { background: var(--zk-destructive); color: #ffffff; }
+.zk-button--destructive:hover:not(:disabled) { opacity: 0.9; }
+.zk-button--sm { height: 2rem; padding: 0 0.75rem; font-size: 0.75rem; border-radius: var(--radius-sm); }
+.zk-button--md { height: 2.25rem; padding: 0 1rem; font-size: 0.875rem; border-radius: var(--radius-md); }
+.zk-button--lg { height: 2.5rem; padding: 0 1.5rem; font-size: 1rem; border-radius: var(--radius-lg); }
+.zk-button--icon { height: 2.25rem; width: 2.25rem; padding: 0; border-radius: var(--radius-md); }
 
 .zk-checkbox, .zk-radio-item { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; cursor: pointer; user-select: none; }
 .zk-checkbox-input, .zk-radio-input { width: 1rem; height: 1rem; accent-color: var(--zk-accent); }
@@ -609,7 +687,12 @@ export function renderVanillaCss(): string {
 export function renderSassStylesheet(): string {
   return `// Modular Sass stylesheet for Zealakit Headless UI wrappers.
 // Customize tokens via CSS custom properties (:root) or Sass variables below.
-$zk-radius: 0.5rem !default;
+$zk-radius-sm: 0.25rem !default;
+$zk-radius-md: 0.5rem !default;
+$zk-radius-lg: 0.75rem !default;
+$zk-radius-xl: 1rem !default;
+$zk-radius-full: 9999px !default;
+$zk-radius: $zk-radius-md !default;
 
 :root {
   --zk-bg: #ffffff;
@@ -619,6 +702,13 @@ $zk-radius: 0.5rem !default;
   --zk-surface: #f3f4f6;
   --zk-accent: #111827;
   --zk-accent-fg: #ffffff;
+  --zk-destructive: #dc2626;
+  --zk-focus-ring: #2563eb;
+  --radius-sm: #{$zk-radius-sm};
+  --radius-md: #{$zk-radius-md};
+  --radius-lg: #{$zk-radius-lg};
+  --radius-xl: #{$zk-radius-xl};
+  --radius-full: #{$zk-radius-full};
   --zk-radius: #{$zk-radius};
 }
 
@@ -631,6 +721,8 @@ $zk-radius: 0.5rem !default;
     --zk-surface: #171717;
     --zk-accent: #f9fafb;
     --zk-accent-fg: #0a0a0a;
+    --zk-destructive: #ef4444;
+    --zk-focus-ring: #60a5fa;
   }
 }
 

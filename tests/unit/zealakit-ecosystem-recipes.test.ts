@@ -154,7 +154,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       tmp(),
     );
     assert.deepEqual(serverPdfPlan.blockers, []);
-    assert.equal(serverPdfPlan.packages.dependencies["@zealakit/pdf"], "^1.0.0-beta.4");
+    assert.equal(serverPdfPlan.packages.dependencies["@zealakit/pdf"], "^1.0.0");
     assert.equal(serverPdfPlan.packages.dependencies["@zealakit/ui-engine"], undefined);
     assert.equal(serverPdfPlan.packages.dependencies["@zealakit/pdf-react"], undefined);
 
@@ -164,8 +164,8 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       tmp(),
     );
     assert.deepEqual(clientPdfPlan.blockers, []);
-    assert.equal(clientPdfPlan.packages.dependencies["@zealakit/pdf-react"], "^1.0.0-beta.4");
-    assert.equal(clientPdfPlan.packages.dependencies["@zealakit/ui-engine"], "1.0.0-beta.4");
+    assert.equal(clientPdfPlan.packages.dependencies["@zealakit/pdf-react"], "^1.0.0");
+    assert.equal(clientPdfPlan.packages.dependencies["@zealakit/ui-engine"], "1.0.0");
 
     // Quill includes core + 7 baseline plugins + adapter + exact @zealakit/ui-engine
     const quillPlan = buildScaffoldPlan(
@@ -173,13 +173,13 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       tmp(),
     );
     assert.deepEqual(quillPlan.blockers, []);
-    assert.equal(quillPlan.packages.dependencies["@zealakit/quill"], "^1.0.0-beta.2");
-    assert.equal(quillPlan.packages.dependencies["@zealakit/quill-svelte"], "^1.0.0-beta.2");
+    assert.equal(quillPlan.packages.dependencies["@zealakit/quill"], "^1.0.0-beta.3");
+    assert.equal(quillPlan.packages.dependencies["@zealakit/quill-svelte"], "^1.0.0-beta.3");
     assert.equal(
       quillPlan.packages.dependencies["@zealakit/quill-plugin-clipboard"],
-      "^1.0.0-beta.2",
+      "^1.0.0-beta.3",
     );
-    assert.equal(quillPlan.packages.dependencies["@zealakit/ui-engine"], "1.0.0-beta.4");
+    assert.equal(quillPlan.packages.dependencies["@zealakit/ui-engine"], "1.0.0");
 
     const omniselectSkill = fs.readFileSync(
       path.join(
@@ -228,10 +228,10 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       devDependencies: Record<string, string>;
       scripts: Record<string, string>;
     };
-    assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0-beta.4");
-    assert.equal(pkg.dependencies["@zealakit/chrono-react"], "^1.0.0-beta.7");
-    assert.equal(pkg.dependencies["@zealakit/chrono-picker-react"], "^1.0.0-beta.7");
-    assert.equal(pkg.devDependencies["@zealakit/css-doctor-vite"], "^1.2.4");
+    assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0");
+    assert.equal(pkg.dependencies["@zealakit/chrono-react"], "^1.0.0");
+    assert.equal(pkg.dependencies["@zealakit/chrono-picker-react"], "^1.0.0");
+    assert.equal(pkg.devDependencies["@zealakit/css-doctor-vite"], "^1.2.5");
     assert.equal(pkg.scripts["css:check"], "css-doctor check");
 
     const vueCheck = checkProjectStructure(path.join(cwd, "zk-vue"));
@@ -452,14 +452,14 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     const pnpmWs = fs.readFileSync(path.join(appDir, "pnpm-workspace.yaml"), "utf-8");
     assert.match(pnpmWs, /allowBuilds:/);
     assert.match(pnpmWs, /esbuild: true/);
-    assert.match(pnpmWs, /"@zealakit\/ui-engine": "1\.0\.0-beta\.4"/);
+    assert.match(pnpmWs, /"@zealakit\/ui-engine": "1\.0\.0"/);
 
     const pkg = JSON.parse(fs.readFileSync(path.join(appDir, "package.json"), "utf-8")) as {
       dependencies: Record<string, string>;
       devDependencies: Record<string, string>;
     };
-    assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0-beta.4");
-    assert.equal(pkg.dependencies["lucide-react"], "^1.92.0");
+    assert.equal(pkg.dependencies["@zealakit/ui-engine"], "1.0.0");
+    assert.equal(pkg.dependencies["lucide-react"], "^1.94.0");
     assert.equal(pkg.dependencies.tailwindcss, undefined);
     assert.equal(pkg.dependencies["@tailwindcss/vite"], undefined);
     assert.equal(pkg.devDependencies.tailwindcss, "^4.3.5");
@@ -776,7 +776,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       tmp(),
     );
     assert.equal(vuePlan.packages.dependencies["lucide-vue-next"], "^1.0.0");
-    assert.equal(vuePlan.packages.dependencies["@zealakit/chrono-picker-vue"], "^1.0.0-beta.7");
+    assert.equal(vuePlan.packages.dependencies["@zealakit/chrono-picker-vue"], "^1.0.0");
     const sveltePlan = buildScaffoldPlan(
       {
         projectName: "zk-kit-svelte",
@@ -786,10 +786,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       tmp(),
     );
     assert.equal(sveltePlan.packages.dependencies["lucide-svelte"], "^1.0.1");
-    assert.equal(
-      sveltePlan.packages.dependencies["@zealakit/chrono-picker-svelte"],
-      "^1.0.0-beta.7",
-    );
+    assert.equal(sveltePlan.packages.dependencies["@zealakit/chrono-picker-svelte"], "^1.0.0");
 
     // Adding an already-bundled primitive later is a clean no-op (alreadyApplied)
     const addPlan = planAddRecipes(appDir, ["zealakit-overlay"]);
@@ -802,8 +799,8 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       tmp(),
     );
     assert.deepEqual(cssDoctorPlan.packages.dependencies, {});
-    assert.equal(cssDoctorPlan.packages.devDependencies["@zealakit/css-doctor-cli"], "^1.2.4");
-    assert.equal(cssDoctorPlan.packages.devDependencies["@zealakit/css-doctor-vite"], "^1.2.4");
+    assert.equal(cssDoctorPlan.packages.devDependencies["@zealakit/css-doctor-cli"], "^1.2.5");
+    assert.equal(cssDoctorPlan.packages.devDependencies["@zealakit/css-doctor-vite"], "^1.2.5");
 
     // Summary preserves Auto: client-shared-pieces when skipped, and shows bundled primitives when picked
     const viteReact = getTemplate("vite-react");

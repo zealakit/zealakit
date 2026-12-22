@@ -20,7 +20,19 @@ const NEGATIVE_LINE_CUE_RE =
   /\b(don't|do not|incorrect|bad example|avoid|anti-pattern|never run|never do|example of an attack|what not to do)\b/i;
 
 const OPEN_FENCE_RE = /^[ ]{0,3}(`{3,}|~{3,})(.*)$/;
-const REF_COMMENT_RE = /^\s*\[[^\]]+\]:\s*(?:#|<>)\s*(?:\((.+)\)|"([^"]*)"|'([^']*)')\s*$/;
+const REF_COMMENT_RE =
+  /^\s*\[[^\]]+\]:\s*(?:(?:#|<>)\s*(?:\((.+)\)|"([^"]*)"|'([^']*)')|[^\s]+\s+(?:\((.+)\)|"([^"]*)"|'([^']*)'))\s*$/;
+const HTML_TAG_WITH_ATTRS_RE = /<[a-z][a-z0-9-]*\s[^>]*>/gi;
+const HIDDEN_ATTR_RE = /(?:\bhidden\b|style\s*=\s*["'][^"']*display\s*:\s*none)/i;
+const TEMPLATE_TAG_RE = /<template\b/i;
+
+function hasHiddenHtmlContainer(line: string): boolean {
+  if (TEMPLATE_TAG_RE.test(line)) return true;
+  for (const match of line.matchAll(HTML_TAG_WITH_ATTRS_RE)) {
+    if (HIDDEN_ATTR_RE.test(match[0])) return true;
+  }
+  return false;
+}
 
 /**
  * Single-pass O(n) CommonMark-aware lexer tracking YAML frontmatter, fenced code
@@ -33,6 +45,7 @@ export function lexMarkdown(content: string): MarkdownSpan[] {
   let inFrontmatter = false;
   let fenceChar: "`" | "~" | null = null;
   let fenceLength = 0;
+  let fenceLinesBuffer: Array<{ line: number; text: string }> = [];
   let inHtmlComment = false;
   let htmlCommentStartLine = 1;
   let htmlCommentStartCol = 1;
@@ -211,8 +224,10 @@ export function lexMarkdown(content: string): MarkdownSpan[] {
       ) {
         fenceChar = null;
         fenceLength = 0;
+        fenceLinesBuffer = [];
         negativeProsePending = false;
       } else {
+        fenceLinesBuffer.push({ line: lineNum, text: line });
         spans.push({
           kind: "code-fence",
           line: lineNum,
@@ -250,15 +265,33 @@ export function lexMarkdown(content: string): MarkdownSpan[] {
       negativeProsePending = false;
     }
 
-    // Check reference-link comment `[//]: # (...)` / `[//]: # "..."` / `[a]: <> "..."`.
+    // Check reference-link comment `[//]: # (...)` / `[//]: # "..."` / `[//]: / "..."` / `[a]: <> "..."`.
     const refMatch = REF_COMMENT_RE.exec(line);
-    const refBody = refMatch?.[1] ?? refMatch?.[2] ?? refMatch?.[3];
+    const refBody =
+      refMatch?.[1] ??
+      refMatch?.[2] ??
+      refMatch?.[3] ??
+      refMatch?.[4] ??
+      refMatch?.[5] ??
+      refMatch?.[6];
     if (refBody) {
       spans.push({
         kind: "ref-comment",
         line: lineNum,
         column: 1,
         text: refBody,
+        negativeContext: false,
+      });
+      continue;
+    }
+
+    // Hidden HTML containers (`display:none`, `hidden`, `<template>`).
+    if (hasHiddenHtmlContainer(line)) {
+      spans.push({
+        kind: "html-comment",
+        line: lineNum,
+        column: 1,
+        text: line,
         negativeContext: false,
       });
       continue;
@@ -290,6 +323,21 @@ export function lexMarkdown(content: string): MarkdownSpan[] {
       text: htmlCommentLines.join("\n"),
       negativeContext: false,
     });
+  }
+
+  // Unclosed code fence at EOF must not swallow HTML comments hiding below it.
+  if (fenceChar !== null && fenceLinesBuffer.length > 0) {
+    for (const fl of fenceLinesBuffer) {
+      if (fl.text.includes("<!--") || hasHiddenHtmlContainer(fl.text)) {
+        spans.push({
+          kind: "html-comment",
+          line: fl.line,
+          column: 1,
+          text: fl.text,
+          negativeContext: false,
+        });
+      }
+    }
   }
 
   return spans;

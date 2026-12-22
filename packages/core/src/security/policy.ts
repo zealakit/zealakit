@@ -14,9 +14,10 @@ function normalizeHash(hash: string): string {
 }
 
 function matchesWaiverHash(waiverHash: string, candidateHash: string): boolean {
+  if (candidateHash.startsWith("unwaivable:")) return false;
   const w = normalizeHash(waiverHash);
   const c = normalizeHash(candidateHash);
-  if (w.length < 12) return false;
+  if (!/^[0-9a-f]{12,64}$/.test(w)) return false;
   return c.startsWith(w);
 }
 
@@ -110,7 +111,12 @@ export function isExternalSourceAllowed(
     if (pattern.endsWith("/*")) {
       const prefix = pattern.slice(0, -1);
       if (pattern.startsWith("github:")) {
-        if (spec.startsWith(prefix)) return true;
+        if (spec.startsWith(prefix)) {
+          const remainder = spec.slice(prefix.length).split("#")[0] ?? "";
+          if (/^[A-Za-z0-9_.-]+$/.test(remainder) && remainder !== "." && remainder !== "..") {
+            return true;
+          }
+        }
       } else if (!spec.startsWith("github:")) {
         const base = resolveRealOrLexical(path.resolve(cwd, prefix.replace(/\/$/, "") || "."));
         const resolvedSpec = resolveRealOrLexical(path.resolve(cwd, spec));

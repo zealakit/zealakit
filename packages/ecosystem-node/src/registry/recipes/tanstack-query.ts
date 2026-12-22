@@ -14,12 +14,12 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid", "mobile"],
   exclusive: false,
   overlayPackages: {
-    "vite-react": { "@tanstack/react-query": "^5.108.7" },
-    next: { "@tanstack/react-query": "^5.108.7" },
-    "react-native": { "@tanstack/react-query": "^5.108.7" },
-    "vite-vue": { "@tanstack/vue-query": "^5.108.7" },
-    nuxt: { "@tanstack/vue-query": "^5.108.7" },
-    "vite-svelte": { "@tanstack/svelte-query": "^6.4.10" },
+    "vite-react": { "@tanstack/react-query": "^5.108.9" },
+    next: { "@tanstack/react-query": "^5.108.9" },
+    "react-native": { "@tanstack/react-query": "^5.108.9" },
+    "vite-vue": { "@tanstack/vue-query": "^5.108.9" },
+    nuxt: { "@tanstack/vue-query": "^5.108.9" },
+    "vite-svelte": { "@tanstack/svelte-query": "^6.4.12" },
   },
   fileTransforms: {
     "vite-react": [

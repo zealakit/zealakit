@@ -248,11 +248,11 @@ describe("Progressive skills & harness non-interference", () => {
     assert.equal(v1Upgraded.items[0]?.toVersion, "1.1.0");
   });
 
-  it("registers grill-me progressive skill, detects companion harness plugins like caveman, and routes underspecified prompts", () => {
+  it("registers grill-me progressive skill, detects companion harness plugins like ponytail, and routes underspecified prompts", () => {
     const dir = path.join(tmpRoot, "companion-harness");
     const fakeHome = path.join(tmpRoot, "fake-home");
     fs.mkdirSync(path.join(dir, ".claude/skills/grill-me"), { recursive: true });
-    fs.mkdirSync(path.join(fakeHome, ".claude/plugins/caveman"), { recursive: true });
+    fs.mkdirSync(path.join(fakeHome, ".claude/plugins/ponytail"), { recursive: true });
 
     const addedGrill = addProgressiveSkill(dir, "grill-me");
     assert.equal(addedGrill.ok, true);
@@ -261,7 +261,7 @@ describe("Progressive skills & harness non-interference", () => {
 
     const plugins = inspectCompanionHarness(dir, fakeHome);
     assert.ok(plugins.some((p) => p.id === "grill-me" && p.kind === "skill"));
-    assert.ok(plugins.some((p) => p.id === "caveman" && p.kind === "tool"));
+    assert.ok(plugins.some((p) => p.id === "ponytail" && p.kind === "tool"));
 
     const coreSkill = fs.readFileSync(
       path.resolve(import.meta.dirname, "../../skills/zealakit/SKILL.md"),

@@ -117,8 +117,9 @@ export function FeatureACreate() {
   });
 
   return (
-    <form onSubmit={onSubmit}>
-      {/* Labels: t("field:NAME.LABEL") — errors come from the schema via form state */}
+    <form onSubmit={onSubmit} noValidate>
+      {/* Always set `noValidate` so browser native validation does not override Zod schema errors or locale messages. */}
+      {/* Labels: t("field:NAME.LABEL") — errors come from form.formState.errors.<field>?.message with aria-invalid */}
       {/* Actions: t("action:CREATE.LABEL") */}
     </form>
   );
@@ -126,6 +127,12 @@ export function FeatureACreate() {
 ```
 
 > **Mobile (`react-native`):** Do not render HTML `<form>` or `<input>` DOM tags; bind fields with React Hook Form `<Controller>` around `TextInput` and trigger `handleSubmit` from `onPress`.
+
+## Auth & CRUD forms (zero hardcoded credentials)
+
+- Wire both auth forms (`login`, `sign-up`, `forgot-password`) and CRUD forms through `zodResolver(schema)` with `noValidate` on `<form>`.
+- Start auth forms with **empty** `defaultValues` (`email: ""`, `password: ""`). Never pre-fill demo accounts, passwords, or tokens in `useState`, constants, or `VITE_*` env vars.
+- Bind `aria-invalid={Boolean(error)}` and `aria-describedby` to each field's localized error message element.
 
 ## Form copy namespaces
 
@@ -139,11 +146,12 @@ export function FeatureACreate() {
 ## Checklist (new form)
 
 ```
-[ ] Add/extend keys in every language folder (message, field, action as needed)
+[ ] Add/extend keys in every language folder (message, field, action as needed — never dump into common.json)
 [ ] Create getXxxCreateSchema({ t }) in lib/schemas/<resource>.schema.ts
 [ ] Reuse or split getXxxUpdateSchema
 [ ] Export the inferred values type from the factory
 [ ] Feature hook: useMemo schema from t + useForm + zodResolver
-[ ] defaultValues cover every required field
+[ ] Put `noValidate` on `<form>` so browser native tooltips do not bypass localized schema errors
+[ ] defaultValues cover every required field (empty strings for auth — zero demo credentials)
 [ ] No hardcoded validation strings; no magic status enums in JSX
 ```

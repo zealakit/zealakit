@@ -255,9 +255,47 @@ export function analyzeLayout(
   ) {
     const srcDir = template.srcDir ?? "src";
     const strippedSourceCache = new Map<string, string>();
+    const MAX_LAYOUT_FILE_BYTES = 1024 * 1024;
+    const MAX_LAYOUT_CACHE_FILES = 2000;
+    const REGEX_PRECEDING_CHARS = new Set([
+      "(",
+      ",",
+      "=",
+      ":",
+      "[",
+      "!",
+      "&",
+      "|",
+      "?",
+      "{",
+      "}",
+      ";",
+      "\n",
+    ]);
+    const REGEX_PRECEDING_KEYWORDS = new Set([
+      "return",
+      "case",
+      "throw",
+      "typeof",
+      "in",
+      "of",
+      "instanceof",
+      "new",
+      "void",
+      "delete",
+      "await",
+      "yield",
+    ]);
     const stripJsComments = (source: string): string => {
       let out = "";
       let quote: '"' | "'" | "`" | null = null;
+      let lastNonWsChar = "";
+      let lastWord = "";
+      const canStartRegex = (): boolean =>
+        lastNonWsChar === "" ||
+        REGEX_PRECEDING_CHARS.has(lastNonWsChar) ||
+        REGEX_PRECEDING_KEYWORDS.has(lastWord);
+
       for (let i = 0; i < source.length; i += 1) {
         const ch = source[i]!;
         const next = source[i + 1];
@@ -268,7 +306,16 @@ export function analyzeLayout(
             i += 1;
             continue;
           }
-          if (ch === quote) quote = null;
+          if (ch === quote || (ch === "\n" && quote !== "`")) {
+            quote = null;
+            if (ch === "\n") {
+              lastNonWsChar = "\n";
+              lastWord = "";
+            } else {
+              lastNonWsChar = ch;
+              lastWord = "";
+            }
+          }
           continue;
         }
         if (ch === '"' || ch === "'" || ch === "`") {
@@ -279,6 +326,8 @@ export function analyzeLayout(
         if (ch === "/" && next === "/") {
           while (i < source.length && source[i] !== "\n") i += 1;
           out += "\n";
+          lastNonWsChar = "\n";
+          lastWord = "";
           continue;
         }
         if (ch === "/" && next === "*") {
@@ -290,7 +339,44 @@ export function analyzeLayout(
           i += 1;
           continue;
         }
+        if (ch === "/" && canStartRegex()) {
+          // Consume single-line regex literal so `/*` inside regexes never strips the rest of the file.
+          let end = i + 1;
+          let inCharClass = false;
+          let closed = false;
+          while (end < source.length && source[end] !== "\n") {
+            const rc = source[end]!;
+            if (rc === "\\") {
+              end += 2;
+              continue;
+            }
+            if (rc === "[") inCharClass = true;
+            else if (rc === "]") inCharClass = false;
+            else if (rc === "/" && !inCharClass) {
+              closed = true;
+              break;
+            }
+            end += 1;
+          }
+          if (closed) {
+            out += source.slice(i, end + 1);
+            i = end;
+            lastNonWsChar = "/";
+            lastWord = "";
+            continue;
+          }
+        }
         out += ch;
+        if (/[A-Za-z0-9_$]/.test(ch)) {
+          lastWord = /[A-Za-z0-9_$]/.test(lastNonWsChar) ? lastWord + ch : ch;
+          lastNonWsChar = ch;
+        } else if (ch === "\n") {
+          lastNonWsChar = "\n";
+          lastWord = "";
+        } else if (!/\s/.test(ch)) {
+          lastNonWsChar = ch;
+          lastWord = "";
+        }
       }
       return out;
     };
@@ -298,8 +384,14 @@ export function analyzeLayout(
       const cached = strippedSourceCache.get(absPath);
       if (cached !== undefined) return cached;
       try {
+        const stat = lstatOrUndefined(absPath);
+        if (!stat || stat.isSymbolicLink() || !stat.isFile() || stat.size > MAX_LAYOUT_FILE_BYTES) {
+          return undefined;
+        }
         const stripped = stripJsComments(fs.readFileSync(absPath, "utf-8"));
-        strippedSourceCache.set(absPath, stripped);
+        if (strippedSourceCache.size < MAX_LAYOUT_CACHE_FILES) {
+          strippedSourceCache.set(absPath, stripped);
+        }
         return stripped;
       } catch {
         return undefined;
@@ -971,14 +1063,6 @@ export function analyzeLayout(
         if (lstatOrUndefined(localesConstAbs)?.isDirectory()) {
           const i18nUsageRe = /\buseTranslation\b|\$t\s*\(|CONSTANTS\.LOCALES|\bi18n\b|\/locales\b/;
           const hardcodedViRe = /[\u0102-\u01B0\u1EA0-\u1EF9]/;
-          const stripComments = (source: string): string =>
-            source.replace(
-              /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g,
-              (match) =>
-                match.startsWith("//") || match.startsWith("/*") || match.startsWith("<!--")
-                  ? ""
-                  : match,
-            );
           let hasUiFiles = false;
           let usesI18n = false;
           const scanI18nUsage = (dir: string): void => {
@@ -996,9 +1080,8 @@ export function analyzeLayout(
               } else if (entry.isFile() && /\.(?:ts|tsx|js|jsx|vue|svelte)$/.test(entry.name)) {
                 const isUiFile = /\.(?:tsx|jsx|vue|svelte)$/.test(entry.name);
                 if (isUiFile) hasUiFiles = true;
-                try {
-                  const content = fs.readFileSync(full, "utf-8");
-                  const codeOnly = stripComments(content);
+                const codeOnly = readStrippedSource(full);
+                if (codeOnly !== undefined) {
                   if (isUiFile && i18nUsageRe.test(codeOnly)) {
                     usesI18n = true;
                   }
@@ -1015,8 +1098,6 @@ export function analyzeLayout(
                       autoFixable: false,
                     });
                   }
-                } catch {
-                  // Ignore unreadable file.
                 }
               }
             }
@@ -1061,7 +1142,7 @@ export function analyzeLayout(
               featureDirs = [];
             }
             const jsxTextRe =
-              /<[A-Za-z][\w.-]*(?:\s[^<>]*)?>\s*[A-Za-z][^<{\n=>&|;]{1,}\s*<\/[A-Za-z][\w.-]*>/;
+              /<[A-Za-z][\w.-]*(?:\s[^<>]{0,200})?>[ \t]*[A-Za-z][^<{\n=>&|;]{1,300}<\/[A-Za-z][\w.-]*>/;
             for (const feat of featureDirs) {
               if (!feat.isDirectory() || feat.name.startsWith(".")) continue;
               const featAbs = path.join(featuresRootAbs, feat.name);
@@ -1082,12 +1163,10 @@ export function analyzeLayout(
                     scanFeatureI18n(full);
                   } else if (item.isFile() && /\.(?:tsx|jsx|vue|svelte)$/.test(item.name)) {
                     featHasUi = true;
-                    try {
-                      const codeOnly = stripComments(fs.readFileSync(full, "utf-8"));
+                    const codeOnly = readStrippedSource(full);
+                    if (codeOnly !== undefined) {
                       if (i18nUsageRe.test(codeOnly)) featUsesI18n = true;
                       if (jsxTextRe.test(codeOnly)) featHasJsxText = true;
-                    } catch {
-                      // Ignore unreadable file.
                     }
                   }
                 }
@@ -1639,6 +1718,278 @@ export function analyzeLayout(
       };
       const srcAbs = path.join(root, srcDir);
       if (lstatOrUndefined(srcAbs)?.isDirectory()) scanLocalhostUrls(srcAbs);
+    }
+
+    if (
+      ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-desktop") &&
+      (template.scope === "client" || template.scope === "hybrid" || template.scope === "mobile")
+    ) {
+      const publicSecretEnvRe =
+        /\b(?:VITE|NEXT_PUBLIC|PUBLIC|NUXT_PUBLIC|EXPO_PUBLIC)_[A-Z0-9_]*(?:SECRET|PASSWORD|PASSWD|PRIVATE_KEY|SERVICE_ROLE|API_SECRET|API_KEY|AUTH_TOKEN|BEARER_TOKEN|ACCESS_TOKEN|CLIENT_SECRET|JWT_SECRET|DATABASE_URL|SIGNING_KEY|ENCRYPTION_KEY)\b/;
+      const hardcodedCredentialRe =
+        /\b(?:demoPassword|demoPass|adminPassword|hardcodedPassword|defaultPassword)\s*[:=]\s*["'`](?!\s*["'`])[^"'`]{3,}["'`]|["'`]demo@[^"'`\s]+["'`][\s\S]{0,160}\bpassword\s*[:=]\s*["'`][^"'`]{3,}["'`]|\buseState\s*(?:<[^>]+>)?\s*\(\s*["'`][^"'`]*(?:password|secret)[^"'`]*["'`]|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9_]{36,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|\bsk-(?:live|proj)-[A-Za-z0-9_-]{20,}\b/i;
+      const htmlSinkRe =
+        /\bdangerouslySetInnerHTML\b|\binnerHTML\s*=|\bouterHTML\s*=|\bv-html\s*=|\{@html\b|\bset:html\s*=|\binsertAdjacentHTML\s*\(|\bdocument\.write\s*\(|\bcreateContextualFragment\s*\(|\bsrcDoc\s*=/g;
+      const hasSanitizeCallRe = /\b(?:sanitizeHtml|DOMPurify\.sanitize)\s*\(/;
+      const sanitizedVarRe =
+        /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*[^;\n]{0,160}\b(?:sanitizeHtml|DOMPurify\.sanitize)\s*\(/g;
+      const hasUnsanitizedHtmlSink = (source: string): boolean => {
+        const sanitizedVars: string[] = [];
+        for (const m of source.matchAll(sanitizedVarRe)) {
+          if (m[1]) sanitizedVars.push(m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+        }
+        const sanitizedVarPattern =
+          sanitizedVars.length > 0
+            ? new RegExp(`(?<![A-Za-z0-9_$])(?:${sanitizedVars.join("|")})(?![A-Za-z0-9_$])`)
+            : null;
+        const extractSinkWindow = (start: number): string => {
+          const maxEnd = Math.min(source.length, start + 240);
+          let braceDepth = 0;
+          let parenDepth = 0;
+          let sawOpenBrace = false;
+          let sawOpenParen = false;
+          for (let i = start; i < maxEnd; i += 1) {
+            const ch = source[i]!;
+            if (ch === "{") {
+              braceDepth += 1;
+              sawOpenBrace = true;
+            } else if (ch === "}") {
+              braceDepth -= 1;
+              if (sawOpenBrace && braceDepth <= 0) return source.slice(start, i + 1);
+            } else if (ch === "(") {
+              parenDepth += 1;
+              sawOpenParen = true;
+            } else if (ch === ")") {
+              parenDepth -= 1;
+              if (sawOpenParen && parenDepth <= 0 && !sawOpenBrace) {
+                return source.slice(start, i + 1);
+              }
+            } else if (braceDepth === 0 && parenDepth === 0) {
+              if (ch === ";" || ch === ">") return source.slice(start, i);
+              if (ch === "\n" && i > start) {
+                const prev = source.slice(start, i).trimEnd();
+                if (!prev.endsWith("=") && !prev.endsWith("{") && !prev.endsWith("(")) {
+                  return source.slice(start, i);
+                }
+              }
+            }
+          }
+          return source.slice(start, maxEnd);
+        };
+        for (const match of source.matchAll(htmlSinkRe)) {
+          const start = match.index ?? 0;
+          const windowText = extractSinkWindow(start);
+          if (hasSanitizeCallRe.test(windowText)) continue;
+          if (sanitizedVarPattern?.test(windowText)) continue;
+          return true;
+        }
+        return false;
+      };
+      const hasTailwindRecipe =
+        recipes.includes("tailwindcss") ||
+        recipes.includes("shadcn-ui") ||
+        recipes.includes("shadcn-vue") ||
+        recipes.includes("nuxt-ui");
+      const hasHookformZod = recipes.includes("hookform-zod");
+
+      const scanFrontendSafety = (dir: string): void => {
+        let entries: fs.Dirent[];
+        try {
+          entries = fs.readdirSync(dir, { withFileTypes: true });
+        } catch {
+          return;
+        }
+        for (const entry of entries) {
+          if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+          const full = path.join(dir, entry.name);
+          const rel = path.relative(root, full).split(path.sep).join("/");
+          if (entry.isDirectory()) {
+            if (rel === `${srcDir}/test` || rel === `${srcDir}/tests`) continue;
+            scanFrontendSafety(full);
+            continue;
+          }
+          if (
+            !entry.isFile() ||
+            entry.name.endsWith(".d.ts") ||
+            /\.(?:test|spec)\.[^/]+$/.test(entry.name)
+          ) {
+            continue;
+          }
+          if (
+            template.scope !== "mobile" &&
+            hasTailwindRecipe &&
+            entry.name.endsWith(".css") &&
+            /@tailwind\s+(?:base|components|utilities)\b/.test(readStrippedSource(full) ?? "")
+          ) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "warn",
+              rule: "tailwind-v4-conventions",
+              path: rel,
+              message: `Legacy Tailwind v3 directive found in '${rel}'; use Tailwind v4 '@import "tailwindcss";' and '@theme' tokens.`,
+              fixHint:
+                'Replace `@tailwind base/components/utilities` with `@import "tailwindcss";` and wrap resets inside `@layer base { ... }`.',
+              autoFixable: false,
+            });
+            continue;
+          }
+          if (!/\.(?:ts|tsx|js|jsx|vue|svelte|astro)$/.test(entry.name)) continue;
+          const content = readStrippedSource(full);
+          if (content === undefined) continue;
+
+          if (publicSecretEnvRe.test(content) || hardcodedCredentialRe.test(content)) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "security",
+              severity: "error",
+              rule: "no-frontend-credentials",
+              path: rel,
+              message: `Potential credential or secret exposed in frontend code '${rel}'.`,
+              fixHint:
+                "Remove hardcoded demo accounts, passwords, tokens, and secret public env vars from frontend state; keep secrets server-side only.",
+              autoFixable: false,
+            });
+          }
+
+          if (hasUnsanitizedHtmlSink(content)) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "security",
+              severity: "warn",
+              rule: "unsanitized-html-sink",
+              path: rel,
+              message: `Raw HTML rendering sink in '${rel}' without DOMPurify / 'sanitizeHtml(...)'.`,
+              fixHint:
+                "Install the `dompurify` recipe (`zealakit add dompurify`) and sanitize markup via `sanitizeHtml(...)` before rendering.",
+              autoFixable: false,
+            });
+          }
+
+          if (
+            hasHookformZod &&
+            /\.(?:tsx|jsx)$/.test(entry.name) &&
+            /<form\b(?![^<>]*\bnoValidate\b)[^<>]*>/i.test(content)
+          ) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "warn",
+              rule: "form-novalidate-with-schema",
+              path: rel,
+              message: `<form> in '${rel}' omits 'noValidate' while 'hookform-zod' is installed.`,
+              fixHint:
+                "Add `noValidate` to `<form>` so browser native validation tooltips do not override localized Zod schema errors.",
+              autoFixable: false,
+            });
+          }
+        }
+      };
+
+      const srcAbs = path.join(root, srcDir);
+      if (lstatOrUndefined(srcAbs)?.isDirectory()) scanFrontendSafety(srcAbs);
+
+      // Flag public frontend env vars carrying secrets in `.env` / `.env.local`.
+      for (const envName of [".env", ".env.local"]) {
+        const envPath = path.join(root, envName);
+        const envStat = lstatOrUndefined(envPath);
+        if (
+          !envStat ||
+          envStat.isSymbolicLink() ||
+          !envStat.isFile() ||
+          envStat.size > 256 * 1024
+        ) {
+          continue;
+        }
+        try {
+          const lines = fs.readFileSync(envPath, "utf-8").split(/\r?\n/);
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line || line.startsWith("#")) continue;
+            const eq = line.indexOf("=");
+            if (eq <= 0) continue;
+            const key = line.slice(0, eq).trim();
+            const val = line
+              .slice(eq + 1)
+              .trim()
+              .replace(/^["']|["']$/g, "");
+            if (publicSecretEnvRe.test(key) && val.length > 0) {
+              diagnostics.push({
+                code: "LAYOUT_RULE_VIOLATION",
+                category: "security",
+                severity: "error",
+                rule: "no-frontend-credentials",
+                path: envName,
+                message: `Secret-like public frontend env var '${key}' has a non-empty value in '${envName}'.`,
+                fixHint:
+                  "Remove the public prefix (`VITE_`, `NEXT_PUBLIC_`, `PUBLIC_`, `NUXT_PUBLIC_`, `EXPO_PUBLIC_`) and keep secrets strictly server-side.",
+                autoFixable: false,
+              });
+              break;
+            }
+          }
+        } catch {
+          // Ignore unreadable env files.
+        }
+      }
+
+      // Check Tailwind v4 config hygiene on web (non-mobile) projects.
+      if (template.scope !== "mobile" && hasTailwindRecipe) {
+        for (const cfg of [
+          "tailwind.config.js",
+          "tailwind.config.cjs",
+          "tailwind.config.mjs",
+          "tailwind.config.ts",
+        ]) {
+          if (lstatOrUndefined(path.join(root, cfg))?.isFile()) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "warn",
+              rule: "tailwind-v4-conventions",
+              path: cfg,
+              message: `Legacy Tailwind v3 config '${cfg}' found in a Tailwind v4 web project.`,
+              fixHint:
+                "Migrate theme tokens and variants to CSS-first `@theme` / `@custom-variant` in your main stylesheet and remove `tailwind.config.*`.",
+              autoFixable: false,
+            });
+          }
+        }
+      }
+
+      // Check locale namespace splitting when common.json exists.
+      const localeRoots = [`${srcDir}/assets/locales`, `${srcDir}/i18n/locales`, "i18n/locales"];
+      for (const localeRelRoot of localeRoots) {
+        const localeAbsRoot = path.join(root, localeRelRoot);
+        if (!lstatOrUndefined(localeAbsRoot)?.isDirectory()) continue;
+        let langs: fs.Dirent[];
+        try {
+          langs = fs.readdirSync(localeAbsRoot, { withFileTypes: true });
+        } catch {
+          continue;
+        }
+        for (const lang of langs) {
+          if (!lang.isDirectory() || lang.name.startsWith(".")) continue;
+          const langDir = path.join(localeAbsRoot, lang.name);
+          if (!lstatOrUndefined(path.join(langDir, "common.json"))?.isFile()) continue;
+          const missingNs = (["action.json", "field.json", "message.json"] as const).filter(
+            (file) => !lstatOrUndefined(path.join(langDir, file))?.isFile(),
+          );
+          if (missingNs.length > 0) {
+            diagnostics.push({
+              code: "LAYOUT_RULE_VIOLATION",
+              category: "layout",
+              severity: "warn",
+              rule: "locale-namespaces-split",
+              path: `${localeRelRoot}/${lang.name}`,
+              message: `Locale '${localeRelRoot}/${lang.name}' is missing namespace file(s): ${missingNs.join(", ")}.`,
+              fixHint:
+                "Split i18n keys across `common.json`, `action.json`, `field.json`, and `message.json` instead of dumping everything into `common.json`.",
+              autoFixable: false,
+            });
+          }
+        }
+      }
     }
 
     if (

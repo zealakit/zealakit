@@ -1,0 +1,20 @@
+{
+  "CREATE": {
+    "LABEL": "Create"
+  },
+  "SAVE": {
+    "LABEL": "Save"
+  },
+  "CANCEL": {
+    "LABEL": "Cancel"
+  },
+  "DELETE": {
+    "LABEL": "Delete"
+  },
+  "LOGIN": {
+    "LABEL": "Login"
+  },
+  "LOGOUT": {
+    "LABEL": "Log out"
+  }
+}

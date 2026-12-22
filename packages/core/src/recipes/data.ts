@@ -238,7 +238,7 @@ function hasUnsafeRegexQuantifier(pattern: string): boolean {
     const isUnbounded =
       ch === "+" ||
       ch === "*" ||
-      (braceMatch !== null && pattern.slice(i).includes(",") && (braceMatch[2] ?? "") === "");
+      (braceMatch !== null && braceMatch[0].includes(",") && (braceMatch[2] ?? "") === "");
     const braceUpper = braceMatch
       ? Number.parseInt(
           braceMatch[2] !== undefined && braceMatch[2].length > 0 ? braceMatch[2] : braceMatch[1]!,
@@ -637,24 +637,69 @@ export function parseRecipeData(
 }
 
 /** Every file or folder under `dir` that is a symlink (external recipes may not contain any). */
-export function findSymlinks(dir: string): string[] {
+export const MAX_RECIPE_WALK_ENTRIES = 5000;
+const MAX_RECIPE_WALK_DEPTH = 24;
+
+function findSymlinks(dir: string): string[] {
   const found: string[] = [];
-  const visit = (current: string): void => {
-    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+  let visited = 0;
+  let truncated = false;
+  const visit = (current: string, depth: number): void => {
+    if (truncated) return;
+    if (depth > MAX_RECIPE_WALK_DEPTH) {
+      truncated = true;
+      found.push("<walk-budget-exceeded>");
+      return;
+    }
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (truncated) return;
+      visited += 1;
+      if (visited > MAX_RECIPE_WALK_ENTRIES) {
+        truncated = true;
+        found.push("<walk-budget-exceeded>");
+        return;
+      }
       const full = path.join(current, entry.name);
       if (entry.isSymbolicLink()) found.push(path.relative(dir, full));
-      else if (entry.isDirectory()) visit(full);
+      else if (entry.isDirectory()) visit(full, depth + 1);
     }
   };
-  visit(dir);
+  visit(dir, 0);
   return found.sort();
 }
 
 /** Every unsafe dot-config, hook, build-script, or manifest entry under `dir`. */
 export function findUnsafeRecipeEntries(dir: string): string[] {
   const found: string[] = [];
-  const visit = (current: string): void => {
-    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+  let visited = 0;
+  let truncated = false;
+  const visit = (current: string, depth: number): void => {
+    if (truncated) return;
+    if (depth > MAX_RECIPE_WALK_DEPTH) {
+      truncated = true;
+      found.push("<walk-budget-exceeded>");
+      return;
+    }
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (truncated) return;
+      visited += 1;
+      if (visited > MAX_RECIPE_WALK_ENTRIES) {
+        truncated = true;
+        found.push("<walk-budget-exceeded>");
+        return;
+      }
       const full = path.join(current, entry.name);
       const rel = path.relative(dir, full).split(path.sep).join("/");
       if (isUnsafeExternalRecipePath(rel)) {
@@ -662,11 +707,11 @@ export function findUnsafeRecipeEntries(dir: string): string[] {
         continue;
       }
       if (entry.isDirectory() && !entry.isSymbolicLink()) {
-        visit(full);
+        visit(full, depth + 1);
       }
     }
   };
-  visit(dir);
+  visit(dir, 0);
   return found.sort();
 }
 

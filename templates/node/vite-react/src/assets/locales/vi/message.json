@@ -1,18 +1,22 @@
 {
-  "NO_DATA": "No data",
+  "NO_DATA": "Không có dữ liệu",
   "CONFIRM": {
     "SOME_MESSAGE": ""
   },
   "INFO": {
-    "SOME_MESSAGE": "Some message"
+    "SOME_MESSAGE": "Một thông báo"
   },
   "WARNING": {
-    "SOME_MESSAGE": "Some message"
+    "SOME_MESSAGE": "Một cảnh báo"
   },
   "SUCCESS": {
-    "SOME_MESSAGE": "Some message"
+    "SOME_MESSAGE": "Thành công"
   },
   "ERROR": {
-    "SOME_MESSAGE": "Some message"
+    "SOME_MESSAGE": "Đã xảy ra lỗi",
+    "PLEASE_ENTER_VALUE": "Vui lòng nhập giá trị",
+    "INVALID_VALUE": "Giá trị không hợp lệ",
+    "MIN_LENGTH": "Tối thiểu {{min}} ký tự",
+    "PASSWORD_MISMATCH": "Mật khẩu xác nhận không khớp"
   }
 }

@@ -82,7 +82,7 @@ zealakit check --json           # structured diagnostics (`schemaVersion: 1`, `c
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
+zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
 zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
@@ -94,7 +94,7 @@ zealakit skill audit --global --json                 # audit ~/.agents, ~/.curso
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-Просмотр подобранных внешних инструментов разработки (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`). Поиск инструментов строго **опциональный и только для чтения** (никогда не устанавливаются автоматически в конфигурации хост-harness): пропускайте проактивные запросы, если уже активен аналогичный плагин, skill или CLI, кроме случаев явного запроса или запуска проверки перед установкой. `guide` выполняет офлайн **проверку безопасности и prompt-injection перед установкой** с маркировкой недоверенных данных, а `upgrade` отслеживает релизы с локальным TTL-кешем (`3`/`7`/`30` дней, по умолчанию `7`) и автономным резервом:
+Просмотр подобранных внешних инструментов разработки (`open-code-review`, `graphify`, `token-economizer`, `ponytail`, `claude-bughunter`, `dify`). Поиск инструментов строго **опциональный и только для чтения** (никогда не устанавливаются автоматически в конфигурации хост-harness): пропускайте проактивные запросы, если уже активен аналогичный плагин, skill или CLI, кроме случаев явного запроса или запуска проверки перед установкой. `guide` выполняет офлайн **проверку безопасности и prompt-injection перед установкой** с маркировкой недоверенных данных, а `upgrade` отслеживает релизы с локальным TTL-кешем (`3`/`7`/`30` дней, по умолчанию `7`) и автономным резервом:
 
 ```bash
 zealakit tools list

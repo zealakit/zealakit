@@ -76,7 +76,10 @@ class PlanTokenStore {
 
   issue(action: string, target: string, canonicalPayload: unknown): string {
     const token = this.digest(action, target, canonicalPayload);
-    if (this.issued.size >= PLAN_TOKEN_MAX_ENTRIES) {
+    // Refresh insertion order on re-issue so active tokens are not evicted first.
+    if (this.issued.has(token)) {
+      this.issued.delete(token);
+    } else if (this.issued.size >= PLAN_TOKEN_MAX_ENTRIES) {
       const oldest = this.issued.keys().next().value;
       if (oldest) this.issued.delete(oldest);
     }
@@ -317,14 +320,8 @@ export function createMcpServer(options: McpServerOptions) {
     }
   };
 
-  const formatCheckReport = (
-    dir: string,
-    report: ReturnType<Zealakit["project"]["check"]>,
-    opts: { mintToken?: boolean } = {},
-  ) => {
+  const formatCheckReport = (dir: string, report: ReturnType<Zealakit["project"]["check"]>) => {
     const cappedDiags = capArrayField(report.diagnostics);
-    const token =
-      opts.mintToken === false ? undefined : tokens.issue("check", dir, { strict: report.strict });
     return {
       ...report,
       dir: relativizePath(report.dir),
@@ -339,7 +336,6 @@ export function createMcpServer(options: McpServerOptions) {
       ...(cappedDiags.truncated
         ? { truncated: true, totalDiagnostics: cappedDiags.totalCount }
         : {}),
-      ...(token ? { planToken: token } : {}),
     };
   };
 
@@ -779,11 +775,22 @@ export function createMcpServer(options: McpServerOptions) {
             note,
           })),
         };
+        const planDigest = crypto
+          .createHash("sha256")
+          .update(
+            JSON.stringify({
+              changes: plan.changes.map((c) => ({ path: c.path, kind: c.kind, diff: c.diff })),
+              packageChanges: plan.packageChanges,
+            }),
+          )
+          .digest("hex");
+        const addTokenPayload = {
+          recipeIds,
+          overwriteFiles: args.overwriteFiles === true,
+          planDigest,
+        };
         if (args.dryRun !== false || plan.blockers.length > 0 || plan.added.length === 0) {
-          const planToken = tokens.issue("add", dir, {
-            recipeIds,
-            overwriteFiles: args.overwriteFiles === true,
-          });
+          const planToken = tokens.issue("add", dir, addTokenPayload);
           return { applied: false, ...summary, planToken };
         }
         if (args.overwriteFiles === true && options.allowDestructive !== true) {
@@ -791,13 +798,7 @@ export function createMcpServer(options: McpServerOptions) {
             "Destructive 'overwriteFiles: true' is disabled unless MCP was started with --allow-destructive.",
           );
         }
-        requirePlanToken(
-          args,
-          "add",
-          dir,
-          { recipeIds, overwriteFiles: args.overwriteFiles === true },
-          "add (dryRun: true)",
-        );
+        requirePlanToken(args, "add", dir, addTokenPayload, "add (dryRun: true)");
         const result = zealakit.project.applyAdd(plan, {
           overwriteFiles: args.overwriteFiles === true,
         });
@@ -847,8 +848,11 @@ export function createMcpServer(options: McpServerOptions) {
           fix: args.fix === true,
           force: args.force === true,
         });
+        if (args.fix === true) {
+          return formatCheckReport(dir, report);
+        }
         const token = tokens.issue("check", dir, { strict, force: args.force === true });
-        return { ...formatCheckReport(dir, report, { mintToken: false }), planToken: token };
+        return { ...formatCheckReport(dir, report), planToken: token };
       },
     },
     {
@@ -867,7 +871,7 @@ export function createMcpServer(options: McpServerOptions) {
           root,
           typeof args.projectDir === "string" ? args.projectDir : ".",
         );
-        return formatCheckReport(dir, zealakit.project.check(dir), { mintToken: false });
+        return formatCheckReport(dir, zealakit.project.check(dir));
       },
     },
     {
@@ -887,11 +891,20 @@ export function createMcpServer(options: McpServerOptions) {
         );
         const report = zealakit.project.outdated(dir);
         const capped = capArrayField(report.entries);
+        const realRoot = (() => {
+          try {
+            return fs.realpathSync(root);
+          } catch {
+            return root;
+          }
+        })();
         return {
           ...report,
           entries: capped.items,
           ...(capped.truncated ? { truncated: true, totalEntries: capped.totalCount } : {}),
-          blockers: report.blockers.map((b) => b.replaceAll(dir, relativizePath(dir))),
+          blockers: report.blockers.map((b) =>
+            b.replaceAll(dir, relativizePath(dir)).replaceAll(realRoot, ".").replaceAll(root, "."),
+          ),
         };
       },
     },
@@ -1426,9 +1439,22 @@ export async function serveMcp(
   let inputPaused = false;
   const HIGH_WATERMARK = 64;
   const LOW_WATERMARK = 32;
+  const MAX_PENDING_REQUESTS = 256;
   let queue: Promise<void> = Promise.resolve();
 
+  const writeResponse = (payload: Json): void => {
+    options.output.write(`${JSON.stringify(payload)}\n`);
+  };
+
   const runQueued = (task: () => Promise<void> | void): void => {
+    if (pendingRequests >= MAX_PENDING_REQUESTS) {
+      writeResponse({
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32000, message: "Server busy: too many pending requests" },
+      });
+      return;
+    }
     pendingRequests += 1;
     if (
       !inputPaused &&
@@ -1453,10 +1479,6 @@ export async function serveMcp(
           options.input.resume();
         }
       });
-  };
-
-  const writeResponse = (payload: Json): void => {
-    options.output.write(`${JSON.stringify(payload)}\n`);
   };
 
   const processLine = async (line: string): Promise<void> => {

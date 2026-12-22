@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { renderTailwindThemeTokens } from "../../headless-ui/styles.js";
 import { defineRecipe } from "./define.js";
 
 const VITE_CONFIG_FILES = [
@@ -110,15 +111,26 @@ function wireAstroTailwindConfig(targetDir: string): void {
 }
 
 function ensureTailwindCssImport(targetDir: string): void {
+  const themeTokens = renderTailwindThemeTokens();
   for (const rel of CSS_CANDIDATES) {
     const cssPath = path.join(targetDir, rel);
     if (!fs.existsSync(cssPath)) continue;
     const raw = fs.readFileSync(cssPath, "utf-8");
-    if (/['"]tailwindcss['"]/.test(raw)) return;
     const eol = raw.includes("\r\n") ? "\r\n" : "\n";
-    const trimmed = raw.trimStart();
-    const next = trimmed ? `@import "tailwindcss";${eol}${trimmed}` : `@import "tailwindcss";${eol}`;
-    fs.writeFileSync(cssPath, next, "utf-8");
+    let next = raw;
+    if (!/['"]tailwindcss['"]/.test(next)) {
+      const trimmed = next.trimStart();
+      next = trimmed
+        ? `@import "tailwindcss";${eol}${eol}${trimmed}`
+        : `@import "tailwindcss";${eol}`;
+    }
+    if (!next.includes("@theme") && !next.includes("--radius-md")) {
+      const sep = next.endsWith("\n") ? eol : `${eol}${eol}`;
+      next = `${next}${sep}${themeTokens}`;
+    }
+    if (next !== raw) {
+      fs.writeFileSync(cssPath, next, "utf-8");
+    }
     return;
   }
 
@@ -126,7 +138,7 @@ function ensureTailwindCssImport(targetDir: string): void {
     const layoutPath = path.join(targetDir, appDir, "layout.tsx");
     if (!fs.existsSync(layoutPath)) continue;
     const cssPath = path.join(targetDir, appDir, "globals.css");
-    fs.writeFileSync(cssPath, '@import "tailwindcss";\n', "utf-8");
+    fs.writeFileSync(cssPath, `@import "tailwindcss";\n\n${themeTokens}`, "utf-8");
     const layoutRaw = fs.readFileSync(layoutPath, "utf-8");
     if (!layoutRaw.includes("./globals.css")) {
       fs.writeFileSync(layoutPath, `import "./globals.css";\n${layoutRaw}`, "utf-8");

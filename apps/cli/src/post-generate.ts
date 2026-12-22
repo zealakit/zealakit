@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { runProcessSync } from "@zealakit/core/internal";
 
 export type GitResult = { git: "ok" | "skipped" | "failed"; message?: string };
@@ -26,6 +29,9 @@ function git(args: string[], cwd: string) {
  * repository, or a missing identity is reported, not fatal.
  */
 export function initGitRepository(targetDir: string): GitResult {
+  if (fs.existsSync(path.join(targetDir, ".git"))) {
+    return { git: "skipped", message: "existing .git directory preserved." };
+  }
   const probe = git(["rev-parse", "--is-inside-work-tree"], targetDir);
   if (probe.spawnError) {
     return { git: "skipped", message: "git is not installed." };

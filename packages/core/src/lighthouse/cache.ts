@@ -20,6 +20,7 @@ export const DEFAULT_LIGHTHOUSE_POLICY: LighthousePolicy = {
 };
 
 const TOOL_CACHE_FILE = "tool-cache.json";
+const MAX_TOOL_CACHE_BYTES = 4 * 1024 * 1024;
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const DAY_MS = 86_400_000;
 
@@ -96,6 +97,10 @@ function sanitizeCacheEntry(id: string, raw: unknown): ToolCacheEntry | null {
 export function readToolCache(cachePath: string = resolveToolCachePath()): ToolCacheFile {
   let raw: string;
   try {
+    const stat = fs.lstatSync(cachePath);
+    if (stat.isSymbolicLink() || !stat.isFile() || stat.size > MAX_TOOL_CACHE_BYTES) {
+      return emptyCache();
+    }
     raw = fs.readFileSync(cachePath, "utf-8");
   } catch {
     return emptyCache();
@@ -120,10 +125,14 @@ export function readToolCache(cachePath: string = resolveToolCachePath()): ToolC
 
 export function writeToolCache(cachePath: string, cache: ToolCacheFile): void {
   const dir = path.dirname(cachePath);
-  fs.mkdirSync(dir, { recursive: true });
-  const tmpPath = `${cachePath}.tmp.${process.pid}.${crypto.randomBytes(4).toString("hex")}`;
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const tmpPath = `${cachePath}.tmp.${process.pid}.${crypto.randomBytes(12).toString("hex")}`;
   try {
-    fs.writeFileSync(tmpPath, `${JSON.stringify(cache, null, 2)}\n`, "utf-8");
+    fs.writeFileSync(tmpPath, `${JSON.stringify(cache, null, 2)}\n`, {
+      encoding: "utf-8",
+      flag: "wx",
+      mode: 0o600,
+    });
     fs.renameSync(tmpPath, cachePath);
   } catch (error) {
     try {

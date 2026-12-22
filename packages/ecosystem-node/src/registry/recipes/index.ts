@@ -6,6 +6,7 @@ import biome from "./biome.js";
 import clientSharedPieces from "./client-shared-pieces.js";
 import docker from "./docker.js";
 import docs from "./docs.js";
+import dompurify from "./dompurify.js";
 import drizzleOrm from "./drizzle-orm.js";
 import eslint from "./eslint.js";
 import eventbusNode from "./eventbus-node.js";
@@ -87,6 +88,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   vitest,
   docker,
   docs,
+  dompurify,
   tauriShell,
   betterAuth,
   honoAuth,

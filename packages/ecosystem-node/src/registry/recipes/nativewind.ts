@@ -11,8 +11,8 @@ export default defineRecipe({
   default: false,
   packages: {
     nativewind: "^4.2.7",
-    "react-native-reanimated": "~4.7.1",
-    "react-native-worklets": "~0.13.0",
+    "react-native-reanimated": "~4.8.1",
+    "react-native-worklets": "~0.14.2",
     clsx: "^2.1.1",
     "tailwind-merge": "^2.6.2",
   },

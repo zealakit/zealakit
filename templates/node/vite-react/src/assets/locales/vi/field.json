@@ -3,12 +3,20 @@
     "LABEL": "Tên",
     "PLACEHOLDER_INPUT": "Nhập tên"
   },
+  "EMAIL": {
+    "LABEL": "Email",
+    "PLACEHOLDER_INPUT": "Nhập email"
+  },
+  "PASSWORD": {
+    "LABEL": "Mật khẩu",
+    "PLACEHOLDER_INPUT": "Nhập mật khẩu"
+  },
   "DESCRIPTION": {
     "LABEL": "Mô tả",
     "PLACEHOLDER_INPUT": "Nhập mô tả"
   },
   "SOME_SELECT": {
-    "LABEL": "Chọn",
-    "PLACEHOLDER_SELECT": "Chọn"
+    "LABEL": "Lựa chọn",
+    "PLACEHOLDER_SELECT": "Chọn một giá trị"
   }
 }

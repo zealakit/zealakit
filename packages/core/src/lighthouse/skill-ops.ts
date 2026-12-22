@@ -38,7 +38,7 @@ export type CompanionHarnessPlugin = {
 
 const COMPANION_SKILL_IDS = ["design-patterns", "system-design", "grill-me"] as const;
 const COMPANION_TOOL_IDS = [
-  "caveman",
+  "ponytail",
   "open-code-review",
   "graphify",
   "token-economizer",
@@ -118,7 +118,17 @@ function findModifiedSkillFiles(
 
   // Detect unexpected extra files, nested subdirectories, or symlinks dropped into the managed skill folder.
   const declared = new Set(Object.keys(marker.fileHashes));
-  const visitUnexpected = (current: string): void => {
+  const MAX_UNEXPECTED_ENTRIES = 500;
+  const MAX_UNEXPECTED_DEPTH = 8;
+  let visitedEntries = 0;
+  let walkLimitHit = false;
+  const visitUnexpected = (current: string, depth: number): void => {
+    if (walkLimitHit) return;
+    if (depth > MAX_UNEXPECTED_DEPTH) {
+      walkLimitHit = true;
+      modified.push(`${relSkillDir}/<unexpected-walk-limit>`);
+      return;
+    }
     let entries: fs.Dirent[];
     try {
       entries = fs.readdirSync(current, { withFileTypes: true });
@@ -126,7 +136,14 @@ function findModifiedSkillFiles(
       return;
     }
     for (const entry of entries) {
+      if (walkLimitHit) return;
       if (current === skillDir && entry.name === MARKER_FILE) continue;
+      visitedEntries += 1;
+      if (visitedEntries > MAX_UNEXPECTED_ENTRIES) {
+        walkLimitHit = true;
+        modified.push(`${relSkillDir}/<unexpected-walk-limit>`);
+        return;
+      }
       const fullPath = path.join(current, entry.name);
       const relPosix = path.relative(skillDir, fullPath).split(path.sep).join("/");
       let stat: fs.Stats;
@@ -138,13 +155,13 @@ function findModifiedSkillFiles(
       if (stat.isSymbolicLink()) {
         modified.push(`${relSkillDir}/${relPosix}`);
       } else if (stat.isDirectory()) {
-        visitUnexpected(fullPath);
+        visitUnexpected(fullPath, depth + 1);
       } else if (stat.isFile() && !declared.has(relPosix)) {
         modified.push(`${relSkillDir}/${relPosix}`);
       }
     }
   };
-  visitUnexpected(skillDir);
+  visitUnexpected(skillDir, 0);
 
   return [...new Set(modified)];
 }

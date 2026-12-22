@@ -3,6 +3,14 @@
     "LABEL": "Name",
     "PLACEHOLDER_INPUT": "Enter name"
   },
+  "EMAIL": {
+    "LABEL": "Email",
+    "PLACEHOLDER_INPUT": "Enter email"
+  },
+  "PASSWORD": {
+    "LABEL": "Password",
+    "PLACEHOLDER_INPUT": "Enter password"
+  },
   "DESCRIPTION": {
     "LABEL": "Description",
     "PLACEHOLDER_INPUT": "Enter description"

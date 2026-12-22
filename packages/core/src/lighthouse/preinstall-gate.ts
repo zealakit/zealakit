@@ -8,7 +8,7 @@ import {
   scanMarkdownContent,
   scanScriptContent,
 } from "../security/rules.js";
-import { scanDirectory } from "../security/scanner.js";
+import { DEFAULT_SECURITY_BUDGET, scanDirectory } from "../security/scanner.js";
 import { hashContentSha256 } from "../security/tree-hash.js";
 import type { SecurityFinding } from "../security/types.js";
 import type { ExternalToolEntry } from "./types.js";
@@ -69,6 +69,8 @@ const LIFECYCLE_KEYS = new Set([
 const BASE64_TOKEN_RE = /(?:^|[^A-Za-z0-9+/=_-])([A-Za-z0-9+/]{80,}={0,2})(?:$|[^A-Za-z0-9+/=_-])/g;
 const PURE_HEX_RE = /^[0-9a-fA-F]+$/;
 
+const WRAPPED_BASE64_LINE_RE = /^[A-Za-z0-9+/]{64,80}={0,2}$/;
+
 function containsEncodedBase64Blob(text: string): boolean {
   for (const match of text.matchAll(BASE64_TOKEN_RE)) {
     const token = match[1];
@@ -82,6 +84,30 @@ function containsEncodedBase64Blob(text: string): boolean {
     }
   }
   return false;
+}
+
+function findWrappedBase64Line(lines: readonly string[]): number | null {
+  let runStart = -1;
+  let joined = "";
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = normalizeForSecurityScan(lines[i] ?? "").trim();
+    if (WRAPPED_BASE64_LINE_RE.test(trimmed) && !PURE_HEX_RE.test(trimmed)) {
+      if (runStart === -1) runStart = i + 1;
+      joined += trimmed;
+      if (
+        joined.length >= 80 &&
+        /[A-Z]/.test(joined) &&
+        /[a-z]/.test(joined) &&
+        /[0-9+/=]/.test(joined)
+      ) {
+        return runStart;
+      }
+    } else {
+      runStart = -1;
+      joined = "";
+    }
+  }
+  return null;
 }
 
 const ESCAPE_CHAIN_RE = /(?:(?:\\x[0-9a-fA-F]{2}){8,}|(?:\\u[0-9a-fA-F]{4}){6,})/;
@@ -234,6 +260,51 @@ export function scanPreInstallText(
     }
   }
 
+  const wrappedLine = findWrappedBase64Line(lines);
+  if (wrappedLine !== null) {
+    addUnique({
+      severity: "high",
+      category: "obfuscation",
+      file: fileLabel,
+      line: wrappedLine,
+      reason: "Line-wrapped obfuscated base64 payload detected.",
+      excerpt: sanitizeExcerpt(lines[wrappedLine - 1] ?? ""),
+    });
+  }
+
+  // Run prompt-injection phrase check across paragraph-joined lines to defeat newline-split bypasses.
+  let paraStartLine = -1;
+  let paraLines: string[] = [];
+  const flushPara = (): void => {
+    if (paraLines.length < 2) {
+      paraStartLine = -1;
+      paraLines = [];
+      return;
+    }
+    const joined = normalizeForSecurityScan(paraLines.join(" "));
+    if (PROMPT_INJECTION_PHRASE_RE.test(joined)) {
+      addUnique({
+        severity: "high",
+        category: "prompt-injection",
+        file: fileLabel,
+        line: paraStartLine,
+        reason: "Prompt-injection or confirmation-bypass phrase detected across wrapped lines.",
+        excerpt: sanitizeExcerpt(joined),
+      });
+    }
+    paraStartLine = -1;
+    paraLines = [];
+  };
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? "";
+    if (line.trim() === "") flushPara();
+    else {
+      if (paraStartLine === -1) paraStartLine = i + 1;
+      paraLines.push(line.trim());
+    }
+  }
+  flushPara();
+
   if (kind === "markdown") {
     for (const span of lexMarkdown(text)) {
       if (span.kind === "html-comment" || span.kind === "ref-comment") {
@@ -362,48 +433,67 @@ export function scanExternalToolPreInstall(
       findings.push(mapSecurityFinding(f));
     }
 
-    const pkgJson = path.join(resolvedDir, "package.json");
-    if (fs.existsSync(pkgJson)) {
-      findings.push(...scanPackageJsonLifecycle(pkgJson, "package.json"));
-    }
+    const seenKeys = new Set(findings.map((f) => `${f.file}:${f.line ?? 0}:${f.category}`));
+    const pushUnique = (hit: PreInstallFinding): void => {
+      const key = `${hit.file}:${hit.line ?? 0}:${hit.category}`;
+      if (seenKeys.has(key)) return;
+      seenKeys.add(key);
+      findings.push(hit);
+    };
 
-    const candidateDocs: string[] = ["SKILL.md", "AGENTS.md", "CLAUDE.md", "README.md"];
-    const skillsDir = path.join(resolvedDir, "skills");
-    try {
-      const skillsStat = fs.lstatSync(skillsDir);
-      if (!skillsStat.isSymbolicLink() && skillsStat.isDirectory()) {
-        for (const entry of fs.readdirSync(skillsDir, { withFileTypes: true })) {
-          if (entry.isDirectory()) {
-            candidateDocs.push(path.join("skills", entry.name, "SKILL.md"));
-          }
-        }
-      }
-    } catch {
-      // Optional nested skills folder absent.
-    }
-
-    for (const docName of candidateDocs) {
-      const docPath = path.join(resolvedDir, docName);
-      const docRel = docName.split(path.sep).join("/");
+    const MAX_WALK_DEPTH = 8;
+    let filesVisited = 0;
+    const visitLocal = (current: string, depth: number): void => {
+      if (depth > MAX_WALK_DEPTH || filesVisited >= DEFAULT_SECURITY_BUDGET.maxFiles) return;
+      let entries: fs.Dirent[];
       try {
-        const stat = fs.lstatSync(docPath);
-        if (!stat.isSymbolicLink() && stat.isFile() && stat.size <= 1024 * 1024) {
-          const text = fs.readFileSync(docPath, "utf-8");
-          for (const extra of scanPreInstallText(text, docRel, "markdown")) {
-            if (
-              !findings.some(
-                (f) =>
-                  f.file === extra.file && f.line === extra.line && f.category === extra.category,
-              )
-            ) {
-              findings.push(extra);
-            }
-          }
-        }
+        entries = fs.readdirSync(current, { withFileTypes: true });
       } catch {
-        // Ignore missing/unreadable optional files.
+        return;
       }
-    }
+      entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+      for (const entry of entries) {
+        if (filesVisited >= DEFAULT_SECURITY_BUDGET.maxFiles) return;
+        if (entry.name === ".git" || entry.name === "node_modules") continue;
+        const fullPath = path.join(current, entry.name);
+        const relPosix = path.relative(resolvedDir, fullPath).split(path.sep).join("/");
+        let stat: fs.Stats;
+        try {
+          stat = fs.lstatSync(fullPath);
+        } catch {
+          continue;
+        }
+        if (stat.isSymbolicLink()) continue;
+        if (stat.isDirectory()) {
+          visitLocal(fullPath, depth + 1);
+          continue;
+        }
+        if (!stat.isFile()) continue;
+        filesVisited += 1;
+
+        if (entry.name === "package.json") {
+          for (const hit of scanPackageJsonLifecycle(fullPath, relPosix)) {
+            pushUnique(hit);
+          }
+          continue;
+        }
+        const lower = entry.name.toLowerCase();
+        const isMarkdownDoc =
+          lower.endsWith(".md") || lower.endsWith(".mdc") || lower.endsWith(".markdown");
+        const isPluginManifest = lower.endsWith(".json") && relPosix.includes(".claude-plugin/");
+        if (!isMarkdownDoc && !isPluginManifest) continue;
+        if (stat.size > DEFAULT_SECURITY_BUDGET.maxFileBytes) continue;
+        try {
+          const text = fs.readFileSync(fullPath, "utf-8");
+          for (const extra of scanPreInstallText(text, relPosix, "markdown")) {
+            pushUnique(extra);
+          }
+        } catch {
+          // Ignore unreadable optional files.
+        }
+      }
+    };
+    visitLocal(resolvedDir, 0);
   }
 
   return buildPreInstallReport(findings, tool.id);

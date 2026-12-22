@@ -8,11 +8,11 @@ export default defineRecipe({
   uiFrameworks: ["vue"],
   exclusive: true,
   packages: {
-    pinia: "^4.1.0",
+    pinia: "^4.1.1",
   },
   overlayPackages: {
     nuxt: {
-      "@pinia/nuxt": "^1.0.3",
+      "@pinia/nuxt": "^1.0.4",
     },
   },
   devDependencies: {},

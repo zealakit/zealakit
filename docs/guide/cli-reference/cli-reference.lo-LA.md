@@ -82,7 +82,7 @@ zealakit check --json           # structured diagnostics (`schemaVersion: 1`, `c
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
+zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
 zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
@@ -94,7 +94,7 @@ zealakit skill audit --global --json                 # audit ~/.agents, ~/.curso
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-ຊອກຫາເຄື່ອງມືນັກພັດທະນາພາຍນອກທີ່ຄັດສັນມາ (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`). ການຄົ້ນຫາເປັນແບບ **ເລືອກໃຊ້ເອງ (opt-in) ແລະ ອ່ານຢ່າງດຽວ (read-only)** ເທົ່ານັ້ນ (ບໍ່ເຄີຍຕິດຕັ້ງອັດຕະໂນມັດລົງໃນການຕັ້ງຄ່າ harness ຂອງເຄື່ອງຫຼັກ): ຂ້າມການຄົ້ນຫາລ່ວງໜ້າເມື່ອມີ plugin, skill ຫຼື CLI ທີ່ທຽບເທົ່າເປີດໃຊ້ຢູ່ແລ້ວ ເວັ້ນເສຍແຕ່ຖືກຮ້ອງຂໍໂດຍກົງ ຫຼື ກຳລັງລັນການກວດສອບກ່ອນຕິດຕັ້ງ. `guide` ຈະລັນ **ດ່ານກວດຄວາມປອດໄພ ແລະ prompt-injection ກ່ອນຕິດຕັ້ງ** ແບບອອບໄລນ໌ພ້ອມຄຳເຕືອນຂໍ້ມູນທີ່ບໍ່ໜ້າເຊື່ອຖື, ແລະ `upgrade` ຕິດຕາມລຸ້ນ upstream ດ້ວຍ TTL cache ພາຍໃນ (`3`/`7`/`30` ມື້, ຄ່າເລີ່ມຕົ້ນ `7`) ພ້ອມລະບົບສຳຮອງອອບໄລນ໌:
+ຊອກຫາເຄື່ອງມືນັກພັດທະນາພາຍນອກທີ່ຄັດສັນມາ (`open-code-review`, `graphify`, `token-economizer`, `ponytail`, `claude-bughunter`, `dify`). ການຄົ້ນຫາເປັນແບບ **ເລືອກໃຊ້ເອງ (opt-in) ແລະ ອ່ານຢ່າງດຽວ (read-only)** ເທົ່ານັ້ນ (ບໍ່ເຄີຍຕິດຕັ້ງອັດຕະໂນມັດລົງໃນການຕັ້ງຄ່າ harness ຂອງເຄື່ອງຫຼັກ): ຂ້າມການຄົ້ນຫາລ່ວງໜ້າເມື່ອມີ plugin, skill ຫຼື CLI ທີ່ທຽບເທົ່າເປີດໃຊ້ຢູ່ແລ້ວ ເວັ້ນເສຍແຕ່ຖືກຮ້ອງຂໍໂດຍກົງ ຫຼື ກຳລັງລັນການກວດສອບກ່ອນຕິດຕັ້ງ. `guide` ຈະລັນ **ດ່ານກວດຄວາມປອດໄພ ແລະ prompt-injection ກ່ອນຕິດຕັ້ງ** ແບບອອບໄລນ໌ພ້ອມຄຳເຕືອນຂໍ້ມູນທີ່ບໍ່ໜ້າເຊື່ອຖື, ແລະ `upgrade` ຕິດຕາມລຸ້ນ upstream ດ້ວຍ TTL cache ພາຍໃນ (`3`/`7`/`30` ມື້, ຄ່າເລີ່ມຕົ້ນ `7`) ພ້ອມລະບົບສຳຮອງອອບໄລນ໌:
 
 ```bash
 zealakit tools list

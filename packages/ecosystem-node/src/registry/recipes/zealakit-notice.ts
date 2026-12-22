@@ -10,15 +10,15 @@ export default defineRecipe({
   default: false,
   dependsOn: ["zealakit-ui-engine"],
   packages: {
-    "@zealakit/notice": "^1.0.0-beta.5",
+    "@zealakit/notice": "^1.0.0",
   },
   overlayPackages: {
-    "vite-react": { "@zealakit/notice-react": "^1.0.0-beta.5" },
-    next: { "@zealakit/notice-react": "^1.0.0-beta.5" },
-    "astro-react-client": { "@zealakit/notice-react": "^1.0.0-beta.5" },
-    "astro-react-hybrid": { "@zealakit/notice-react": "^1.0.0-beta.5" },
-    "vite-vue": { "@zealakit/notice-vue": "^1.0.0-beta.5" },
-    nuxt: { "@zealakit/notice-vue": "^1.0.0-beta.5" },
-    "vite-svelte": { "@zealakit/notice-svelte": "^1.0.0-beta.5" },
+    "vite-react": { "@zealakit/notice-react": "^1.0.0" },
+    next: { "@zealakit/notice-react": "^1.0.0" },
+    "astro-react-client": { "@zealakit/notice-react": "^1.0.0" },
+    "astro-react-hybrid": { "@zealakit/notice-react": "^1.0.0" },
+    "vite-vue": { "@zealakit/notice-vue": "^1.0.0" },
+    nuxt: { "@zealakit/notice-vue": "^1.0.0" },
+    "vite-svelte": { "@zealakit/notice-svelte": "^1.0.0" },
   },
 });

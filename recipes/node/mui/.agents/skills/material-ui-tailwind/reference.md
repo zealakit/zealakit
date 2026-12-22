@@ -25,19 +25,21 @@ Pages Router + GlobalStyles (first child of `AppCacheProvider`):
 
 From [Tailwind CSS v4 integration—Tailwind CSS IntelliSense for VS Code](https://mui.com/material-ui/integrations/tailwindcss/tailwindcss-v4.md#tailwind-css-intellisense-for-vs-code).
 
-## v3 `tailwind.config.js` sketch
+## Tailwind v4 CSS-first configuration
 
-```js
-module.exports = {
-  corePlugins: {
-    preflight: false,
-  },
-  important: "#__next", // or '#root' for Vite
-  // ...
-};
+```css
+@import "tailwindcss";
+
+@theme {
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+}
 ```
 
-See [Interoperability—Tailwind CSS v3](https://mui.com/material-ui/integrations/interoperability.md#tailwind-css-v3).
+Use CSS-first `@theme`, `@custom-variant`, and `@layer` rules instead of legacy `tailwind.config.js` or `@tailwind base/components/utilities` directives. See [Interoperability—Tailwind CSS](https://mui.com/material-ui/integrations/tailwindcss/tailwindcss-v4.md).
 
 ## Related skills
 

@@ -187,6 +187,17 @@ export {
 } from "./validation/index.js";
 export { computeOutdated, type OutdatedReport } from "./versions/outdated.js";
 export {
+  checkProjectDeps,
+  classifyUpdate,
+  DEFAULT_DEPS_TTL_MS,
+  DEPS_ECOSYSTEMS,
+  type DepsCheckReport,
+  type DepsEcosystem,
+  type DepsPlanReport,
+  parseTtlDuration,
+  planProjectDepsUpgrade,
+} from "./deps/index.js";
+export {
   addProgressiveSkill,
   checkExternalTools,
   DEFAULT_LIGHTHOUSE_POLICY,
@@ -207,6 +218,7 @@ export {
   upgradeInstalledSkills,
   type UpgradePolicyMode,
 } from "./lighthouse/index.js";
+export { sanitizeExcerpt } from "./security/excerpt.js";
 export {
   auditGlobalSkills,
   auditSkillDirectory,

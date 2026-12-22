@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -79,15 +80,24 @@ function safeRemove(target: string, ops: CommitFileSystem): void {
   }
 }
 
+function lstatOrUndefined(target: string, ops: CommitFileSystem): fs.Stats | undefined {
+  try {
+    return ops.lstatSync(target);
+  } catch (error) {
+    if (errorCode(error) === "ENOENT") return undefined;
+    throw error;
+  }
+}
+
 function createBackupPath(targetDir: string, ops: CommitFileSystem): string {
   const parentDir = path.dirname(targetDir);
   const base = path.basename(targetDir);
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const candidate = path.join(
       parentDir,
-      `.${base}.zealakit-backup-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      `.${base}.zealakit-backup-${Date.now().toString(36)}-${crypto.randomBytes(8).toString("hex")}`,
     );
-    if (!ops.existsSync(candidate)) {
+    if (!lstatOrUndefined(candidate, ops)) {
       return candidate;
     }
   }
@@ -213,15 +223,76 @@ function commitIntoNewTarget(stageDir: string, targetDir: string, ops: CommitFil
   safeRemove(stageDir, ops);
 }
 
+function replaceEntriesInPlace(
+  stageDir: string,
+  commitDir: string,
+  targetDir: string,
+  ops: CommitFileSystem,
+): void {
+  const targetGitStat = lstatOrUndefined(path.join(targetDir, ".git"), ops);
+  const preserveRealGit = Boolean(
+    targetGitStat && !targetGitStat.isSymbolicLink() && targetGitStat.isDirectory(),
+  );
+  for (const entry of fs.readdirSync(targetDir)) {
+    if (entry === ".git" && preserveRealGit) continue;
+    ops.removeSync(path.join(targetDir, entry));
+  }
+  for (const entry of fs.readdirSync(commitDir)) {
+    if (entry === ".git" && preserveRealGit) continue;
+    const src = path.join(commitDir, entry);
+    const dst = path.join(targetDir, entry);
+    try {
+      ops.renameSync(src, dst);
+    } catch (error) {
+      if (errorCode(error) === "EXDEV") {
+        ops.copySync(src, dst);
+      } else {
+        throw error;
+      }
+    }
+  }
+  safeRemove(commitDir, ops);
+  safeRemove(stageDir, ops);
+}
+
 function commitReplacingTarget(stageDir: string, targetDir: string, ops: CommitFileSystem): void {
   // Allocate the backup path first: if the prepared directory cannot be
   // created, nothing has been moved and no directory leaks.
   const backupDir = createBackupPath(targetDir, ops);
   const commitDir = prepareCommitDir(stageDir, targetDir, ops);
 
+  // Never rename the active process CWD inode out from under the shell.
+  if (path.resolve(targetDir) === path.resolve(process.cwd())) {
+    try {
+      replaceEntriesInPlace(stageDir, commitDir, targetDir, ops);
+      return;
+    } catch (error) {
+      safeRemove(commitDir, ops);
+      throw new ScaffoldCommitError(
+        `Failed to replace project entries in-place at '${targetDir}': ${describeError(error)}`,
+        { targetDir },
+        error,
+      );
+    }
+  }
+
   try {
     ops.renameSync(targetDir, backupDir);
   } catch (error) {
+    const code = errorCode(error);
+    if (code === "EBUSY" || code === "EPERM") {
+      try {
+        replaceEntriesInPlace(stageDir, commitDir, targetDir, ops);
+        return;
+      } catch (inPlaceError) {
+        safeRemove(commitDir, ops);
+        throw new ScaffoldCommitError(
+          `Failed to replace project entries in-place at '${targetDir}': ${describeError(inPlaceError)}`,
+          { targetDir },
+          inPlaceError,
+        );
+      }
+    }
     safeRemove(commitDir, ops);
     throw new ScaffoldCommitError(
       `Failed to move the existing project at '${targetDir}' aside before commit: ${describeError(error)}`,
@@ -262,6 +333,53 @@ function commitReplacingTarget(stageDir: string, targetDir: string, ops: CommitF
       { targetDir },
       commitError,
     );
+  }
+
+  // Preserve ONLY a real `.git` directory across target replacement so
+  // pre-initialized repositories never lose git history, while rejecting `.git`
+  // symlinks or `gitdir:` indirection files.
+  const backupGit = path.join(backupDir, ".git");
+  const targetGit = path.join(targetDir, ".git");
+  const backupGitStat = lstatOrUndefined(backupGit, ops);
+  const targetGitStat = lstatOrUndefined(targetGit, ops);
+  if (
+    backupGitStat &&
+    !backupGitStat.isSymbolicLink() &&
+    backupGitStat.isDirectory() &&
+    !targetGitStat
+  ) {
+    try {
+      ops.renameSync(backupGit, targetGit);
+    } catch (gitRestoreError) {
+      // Attempt full rollback so targetDir never remains stranded without `.git`.
+      const failedTarget = createBackupPath(targetDir, ops);
+      try {
+        ops.renameSync(targetDir, failedTarget);
+        ops.renameSync(backupDir, targetDir);
+        safeRemove(failedTarget, ops);
+      } catch (rollbackError) {
+        throw new ScaffoldCommitError(
+          [
+            `Generated project committed into '${targetDir}', but failed to restore existing '.git': ${describeError(gitRestoreError)}`,
+            `Rollback also failed: ${describeError(rollbackError)}`,
+            `Your original '.git' directory is preserved at '${backupGit}'.`,
+            "Move it back into the project root manually before deleting the backup directory.",
+          ].join("\n"),
+          {
+            targetDir,
+            backupDir,
+            rollbackError:
+              rollbackError instanceof Error ? rollbackError : new Error(String(rollbackError)),
+          },
+          gitRestoreError,
+        );
+      }
+      throw new ScaffoldCommitError(
+        `Failed to restore existing '.git' into '${targetDir}': ${describeError(gitRestoreError)}. The previous contents were restored.`,
+        { targetDir },
+        gitRestoreError,
+      );
+    }
   }
 
   // Commit succeeded: the backup and staging dir are now safe to remove.

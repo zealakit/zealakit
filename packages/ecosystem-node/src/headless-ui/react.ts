@@ -16,8 +16,8 @@ export function renderReactHeadlessFiles(
         ? `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import type { ButtonHTMLAttributes } from "react";
 
-export type ButtonVariant = "default" | "outline" | "ghost" | "destructive";
-export type ButtonSize = "sm" | "md" | "lg";
+export type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive";
+export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
@@ -48,6 +48,7 @@ export const buttonVariants = cva("${c.buttonBase}", {
   variants: {
     variant: {
       default: "${c.buttonDefault}",
+      secondary: "${c.buttonSecondary}",
       outline: "${c.buttonOutline}",
       ghost: "${c.buttonGhost}",
       destructive: "${c.buttonDestructive}",
@@ -56,6 +57,7 @@ export const buttonVariants = cva("${c.buttonBase}", {
       sm: "${c.buttonSm}",
       md: "${c.buttonMd}",
       lg: "${c.buttonLg}",
+      icon: "${c.buttonIcon}",
     },
   },
   defaultVariants: {
@@ -81,13 +83,68 @@ export function Button({
 }
 `,
 
-    "input.tsx": `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
+    "input.tsx":
+      mode === "sass"
+        ? `${clientDirective}${styleImport}import { cn } from "${cnImportPath}";
 import type { InputHTMLAttributes } from "react";
 
-export type InputProps = InputHTMLAttributes<HTMLInputElement>;
+export type InputSize = "sm" | "md" | "lg";
 
-export function Input({ className, ...props }: InputProps) {
-  return <input className={cn("${c.input}", className)} {...props} />;
+export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
+  size?: InputSize;
+  invalid?: boolean;
+};
+
+export function Input({ size = "md", invalid = false, className, ...props }: InputProps) {
+  return (
+    <input
+      aria-invalid={invalid || props["aria-invalid"]}
+      className={cn(
+        "zk-input",
+        \`zk-input--\${size}\`,
+        invalid ? "zk-input--invalid" : undefined,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+`
+        : `${clientDirective}${styleImport}import { cva, type VariantProps } from "class-variance-authority";
+import type { InputHTMLAttributes } from "react";
+import { cn } from "${cnImportPath}";
+
+export const inputVariants = cva("${c.input}", {
+  variants: {
+    size: {
+      sm: "${c.inputSm}",
+      md: "${c.inputMd}",
+      lg: "${c.inputLg}",
+    },
+    invalid: {
+      true: "${c.inputInvalid}",
+      false: "",
+    },
+  },
+  defaultVariants: {
+    size: "md",
+    invalid: false,
+  },
+});
+
+export type InputSize = NonNullable<VariantProps<typeof inputVariants>["size"]>;
+
+export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> &
+  VariantProps<typeof inputVariants>;
+
+export function Input({ size, invalid, className, ...props }: InputProps) {
+  return (
+    <input
+      aria-invalid={invalid || props["aria-invalid"]}
+      className={cn(inputVariants({ size, invalid }), className)}
+      {...props}
+    />
+  );
 }
 `,
 

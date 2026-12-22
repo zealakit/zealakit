@@ -82,7 +82,7 @@ Installe l'agent skill fourni avec Zealakit (`skills/zealakit/SKILL.md` et `refe
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. caveman)
+zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
 zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
@@ -94,7 +94,7 @@ zealakit skill audit --global --json                 # audit ~/.agents, ~/.curso
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-Parcourt une sélection d'outils externes pour développeurs (`open-code-review`, `graphify`, `token-economizer`, `caveman`, `claude-bughunter`, `dify`). La découverte est strictement **optionnelle et en lecture seule** (jamais installée automatiquement dans les configurations du harnais hôte) : ignorez les recherches proactives lorsqu'un plugin, skill ou CLI comparable est déjà actif, sauf demande explicite ou exécution du contrôle pré-installation. `guide` exécute hors ligne un **contrôle de sécurité et d'injection de prompt avant installation** avec marquage des données non fiables, et `upgrade` suit les versions en amont via un cache TTL local (`3`/`7`/`30` jours, `7` par défaut) avec repli hors ligne :
+Parcourt une sélection d'outils externes pour développeurs (`open-code-review`, `graphify`, `token-economizer`, `ponytail`, `claude-bughunter`, `dify`). La découverte est strictement **optionnelle et en lecture seule** (jamais installée automatiquement dans les configurations du harnais hôte) : ignorez les recherches proactives lorsqu'un plugin, skill ou CLI comparable est déjà actif, sauf demande explicite ou exécution du contrôle pré-installation. `guide` exécute hors ligne un **contrôle de sécurité et d'injection de prompt avant installation** avec marquage des données non fiables, et `upgrade` suit les versions en amont via un cache TTL local (`3`/`7`/`30` jours, `7` par défaut) avec repli hors ligne :
 
 ```bash
 zealakit tools list

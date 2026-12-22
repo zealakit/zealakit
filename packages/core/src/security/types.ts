@@ -59,6 +59,8 @@ export type TreeHashResult = {
   /** Formatted as `sha256:<64-hex>`. */
   treeHash: string;
   fileCount: number;
+  /** True when the tree hash stopped early due to file/byte/depth budgets. */
+  truncated?: boolean;
 };
 
 export type SecurityScanSummary = {

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+
 import { HYBRID_ORM_WARNING, hybridOrmSelections } from "../orm-warnings.js";
 import { PROJECT_MANIFEST_FILE } from "../project-manifest.js";
 import { getRecipe, getTemplate, withDefaultRecipes } from "../registry/index.js";
@@ -8,7 +10,11 @@ import {
 } from "../resolve-recipes.js";
 import type { ScaffoldConfig, ValidationResult } from "../types.js";
 import { validateRecipeIds, validateScaffoldConfig } from "../validation/index.js";
-import { directoryHasFiles, resolveScaffoldTargetDir } from "../validation/target-dir.js";
+import {
+  directoryHasFiles,
+  directoryHasGit,
+  resolveScaffoldTargetDir,
+} from "../validation/target-dir.js";
 import { visualizationUiKitWarnings } from "../visualization-warnings.js";
 import { listRecipeFiles, listTemplateFiles, type PlannedFileSource } from "./inventory.js";
 import {
@@ -17,7 +23,7 @@ import {
   type PackagePlan,
   resolveTemplateEcosystem,
 } from "./manifest.js";
-import { isPathInsideRoot } from "./paths.js";
+import { assertPathSegmentsSafe, isPathInsideRoot } from "./paths.js";
 import { getRecipeTransforms } from "./transforms.js";
 
 export type FileAction = "create" | "replace" | "transform" | "append";
@@ -117,7 +123,37 @@ export function buildScaffoldPlan(
       warnings,
     };
   }
+  if (fs.existsSync(cwd)) {
+    try {
+      assertPathSegmentsSafe(cwd, targetDir, {
+        refuseLeafSymlink: false,
+        label: config.projectName,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      blockers.push(message);
+      pushCheck(checks, "target-dir", false, message);
+      return {
+        config,
+        targetDir,
+        destinationExists: false,
+        selectedIds: options.requestedRecipeIds ?? config.recipeIds,
+        autoInjected: [],
+        files: [],
+        packages: emptyPackagePlan(),
+        manifest,
+        checks,
+        blockers: [...new Set(blockers)],
+        warnings,
+      };
+    }
+  }
   const destinationExists = directoryHasFiles(targetDir);
+  if (directoryHasGit(targetDir)) {
+    warnings.push(
+      `Existing '.git' directory detected at '${targetDir}'; it will be preserved (git history untouched).`,
+    );
+  }
 
   const selectedRecipeIds =
     template && options.includeDefaults !== false

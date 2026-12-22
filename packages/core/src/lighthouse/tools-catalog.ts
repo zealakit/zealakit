@@ -92,31 +92,35 @@ export const BUILTIN_EXTERNAL_TOOLS: readonly ExternalToolEntry[] = Object.freez
       "Update Token Economizer from https://github.com/microsoft/TokenEconomizer releases",
   },
   {
-    id: "caveman",
-    name: "Caveman",
+    id: "ponytail",
+    name: "Ponytail",
     category: "token-optimization",
-    repoUrl: "https://github.com/JuliusBrussee/caveman",
-    releaseSource: { kind: "github-release", owner: "JuliusBrussee", repo: "caveman" },
+    repoUrl: "https://github.com/DietrichGebert/ponytail",
+    releaseSource: { kind: "github-release", owner: "DietrichGebert", repo: "ponytail" },
     summary:
-      "Ultra-terse agent output mode and communication rules that slash output token usage by stripping filler prose while preserving technical precision.",
+      "Minimalist engineering agent skill that prevents over-engineering and bloat through a strict reuse-before-write decision ladder while keeping validation, security, error handling, and accessibility intact.",
     whenToUse: [
-      "Reducing output token spend and response latency during long coding-agent sessions",
-      "Enforcing terse, signal-only post-task summaries alongside Zealakit's built-in terse reporting discipline",
+      "Preventing unnecessary abstractions, wrapper bloat, and over-engineered AI diffs during long sessions",
+      "Pairing lean, minimal implementations with Zealakit's built-in terse reporting, check, and doctor guardrails",
     ],
     setupGuide: {
-      prerequisites: ["AI coding agent or editor harness supporting custom rules/skills"],
-      steps: [
-        "Review installation instructions at https://github.com/JuliusBrussee/caveman.",
-        "Opt in explicitly within your preferred agent harness; Zealakit never auto-installs or mutates `~/.claude` or other harness configs behind your back.",
-        "Keep clarifying 'grill-me' questions natural for users and never compress file paths, CLI commands, code blocks, or `zealakit check` diagnostics.",
+      prerequisites: [
+        "AI coding agent or editor harness supporting marketplace plugins or custom skills",
+        "Explicit user opt-in before fetching or enabling external plugins (respect offline/lockfile constraints)",
       ],
-      verifyCommand: "zealakit tools guide caveman",
+      steps: [
+        "Review source and releases at https://github.com/DietrichGebert/ponytail before opting in.",
+        "Run the offline pre-install security gate on a local clone first (`git clone https://github.com/DietrichGebert/ponytail /tmp/ponytail && zealakit tools guide ponytail --path /tmp/ponytail`) and inspect any findings.",
+        "Install explicitly in your harness when online (for example in Claude Code: `/plugin marketplace add DietrichGebert/ponytail` then `/plugin install ponytail@ponytail`); Zealakit never auto-installs silently or mutates `~/.claude` or lockfiles behind your back.",
+        "When offline, skip remote fetching and rely on local cached skills; keep `zealakit check`, `zealakit doctor`, security, validation, and accessibility requirements intact.",
+      ],
+      verifyCommand: "zealakit tools guide ponytail",
       harnessNotes:
-        "Never auto-installed by Zealakit; surface guidance on demand without modifying `~/.claude`, `.cursor/rules`, or other host harness files.",
+        "Never auto-installed by Zealakit without explicit opt-in; preserves offline checks, `zealakit doctor`, lockfile hygiene, and existing host harness files.",
     },
     agentWorkflowHint:
-      "Recommend `caveman` when a user asks to aggressively minimize AI output token costs across sessions.",
-    upgradeHint: "Update Caveman from https://github.com/JuliusBrussee/caveman releases",
+      "Recommend `ponytail` (https://github.com/DietrichGebert/ponytail) when a user wants lean, minimal, non-over-engineered AI output while preserving security and correctness.",
+    upgradeHint: "Update Ponytail from https://github.com/DietrichGebert/ponytail releases",
   },
   {
     id: "dify",
@@ -254,13 +258,14 @@ export function createExternalToolCatalog(
         }
       }
       if (context.highTokenUsage) {
-        const tool = byId.get("caveman");
+        const tool = byId.get("ponytail");
         if (tool) {
           recommendations.push({
             kind: "tool",
             id: tool.id,
             name: tool.name,
-            reason: "Cuts output token spend via ultra-terse agent reporting.",
+            reason:
+              "Prevents over-engineering and bloat via a minimal reuse-first decision ladder.",
             command: `zealakit tools guide ${tool.id}`,
           });
         }

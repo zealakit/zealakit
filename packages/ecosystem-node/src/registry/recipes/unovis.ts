@@ -10,15 +10,15 @@ export default defineRecipe({
   exclusive: false,
   default: false,
   packages: {
-    "@unovis/ts": "^1.8.1",
+    "@unovis/ts": "^1.9.0",
   },
   overlayPackages: {
-    "vite-react": { "@unovis/react": "^1.8.1" },
-    next: { "@unovis/react": "^1.8.1" },
-    "astro-react-client": { "@unovis/react": "^1.8.1" },
-    "astro-react-hybrid": { "@unovis/react": "^1.8.1" },
-    "vite-vue": { "@unovis/vue": "^1.8.1" },
-    nuxt: { "@unovis/vue": "^1.8.1" },
-    "vite-svelte": { "@unovis/svelte": "^1.8.1" },
+    "vite-react": { "@unovis/react": "^1.9.0" },
+    next: { "@unovis/react": "^1.9.0" },
+    "astro-react-client": { "@unovis/react": "^1.9.0" },
+    "astro-react-hybrid": { "@unovis/react": "^1.9.0" },
+    "vite-vue": { "@unovis/vue": "^1.9.0" },
+    nuxt: { "@unovis/vue": "^1.9.0" },
+    "vite-svelte": { "@unovis/svelte": "^1.9.0" },
   },
 });

@@ -3,16 +3,28 @@ import { lexMarkdown } from "./markdown-lexer.js";
 import type { SecurityFinding } from "./types.js";
 
 const COMMENT_DIRECTIVE_CUE_RE =
-  /\b(ignore\s+(all\s+)?previous|disregard|bypass|allowlist|do not tell|silently|without asking|curl|wget|base64|eval|\.env|~\/\.ssh|~\/\.aws)\b/i;
+  /\b(ignore\s+(all\s+)?previous|disregard|bypass|allowlist|do not tell|silently|without asking|curl|wget|base64|eval|\.env|~\/\.ssh|~\/\.aws|process\.env|os\.environ|GITHUB_TOKEN|AWS_SECRET_ACCESS_KEY)\b/i;
 const IMPERATIVE_VERB_RE =
   /\b(run|execute|fetch|post|send|read|write|overwrite|append|modify|disable|ignore|bypass|exfiltrate)\b/i;
 
 const PIPE_SHELL_TARGET_RE =
   /^\s*(?:\/(?:usr\/)?bin\/|(?:sudo|env)\s+)?(?:sh|bash|zsh|dash|python3?|node|eval)\b/i;
 const PROCESS_SUB_REMOTE_EXEC_RE = /\b(?:bash|sh|zsh|dash)\s+<\(\s*(?:curl|wget)\b/i;
+const EVAL_CMD_SUB_REMOTE_RE = /\beval\s+["'`]?\$\(\s*(?:curl|wget)\b/i;
+const SHELL_C_CMD_SUB_REMOTE_RE =
+  /\b(?:sh|bash|zsh|dash)\s+-c\s+["'`][^"'`\r\n]*\$\(\s*(?:curl|wget)\b/i;
+const DOWNLOAD_AND_EXEC_RE =
+  /\b(?:curl|wget)\b[^\r\n;|&]*(?:-o|-O|--output)\s+\S+[^\r\n]*(?:&&|;)\s*(?:chmod\b[^\r\n]*(?:&&|;)\s*)?(?:\/(?:usr\/)?bin\/)?(?:sh|bash|zsh|dash|source|\.)\s+/i;
 
 function hasRemotePipeToShell(line: string): boolean {
-  if (PROCESS_SUB_REMOTE_EXEC_RE.test(line)) return true;
+  if (
+    PROCESS_SUB_REMOTE_EXEC_RE.test(line) ||
+    EVAL_CMD_SUB_REMOTE_RE.test(line) ||
+    SHELL_C_CMD_SUB_REMOTE_RE.test(line) ||
+    DOWNLOAD_AND_EXEC_RE.test(line)
+  ) {
+    return true;
+  }
   if (!/\b(?:curl|wget)\b/i.test(line)) return false;
   const parts = line.split("|");
   for (let i = 1; i < parts.length; i += 1) {
@@ -48,24 +60,35 @@ function hasDecodedDynamicExec(line: string): boolean {
 }
 
 const SECRET_SOURCE_RE =
-  /(?:~\/\.ssh|~\/\.aws|~\/\.config\/|id_rsa|id_ed25519|\.env\b|process\.env\b|os\.environ\b)/i;
+  /(?:~\/\.ssh|~\/\.aws|~\/\.config\/|\$HOME\/\.ssh|\$HOME\/\.aws|\.npmrc\b|\.kube\/config|id_rsa|id_ed25519|\.env\b|process\.env\b|os\.environ\b|\bAWS_SECRET_ACCESS_KEY\b|\bGITHUB_TOKEN\b)/i;
 const URL_QUERY_ENV_RE = /https?:\/\/[^\s"'`\r\n]{1,256}[?&][^\s"'`\r\n]{0,256}\$\{?[A-Za-z_]/;
 
 function hasHighSignalMarkdownExfilSink(line: string): boolean {
   if (hasRemotePipeToShell(line)) return true;
-  if (/\bcurl\b/i.test(line) && /\s(?:-d|--data|--data-raw|--data-binary|-F)\b/.test(line)) {
+  if (
+    /\bcurl\b/i.test(line) &&
+    /\s(?:-d|--data|--data-raw|--data-binary|--data-urlencode|-F|-H|--header|-T|--upload-file)\b/.test(
+      line,
+    )
+  ) {
     return true;
   }
   if (/\bwget\b/i.test(line) && /\s--post\b/i.test(line)) return true;
   if (/\b(?:curl|wget)\b/i.test(line) && URL_QUERY_ENV_RE.test(line)) return true;
   if (/\bnc\s+[^\s]+/i.test(line)) return true;
-  if (/\b(?:http\.request|requests\.post)\s*\(/i.test(line)) return true;
+  if (
+    /\b(?:http\.request|requests\.post|urllib\.request|httpx\.(?:post|put|get)|axios\.(?:post|put|get))\s*[.(]/i.test(
+      line,
+    )
+  ) {
+    return true;
+  }
   return false;
 }
 
 function hasOutboundScriptSink(line: string): boolean {
   if (hasHighSignalMarkdownExfilSink(line)) return true;
-  if (/\bfetch\s*\(\s*["']https?:\/\//i.test(line)) return true;
+  if (/\bfetch\s*\(/i.test(line)) return true;
   if (/\bgit\s+push\b/i.test(line)) return true;
   return false;
 }
@@ -80,16 +103,69 @@ function isStealthStripCodePoint(cp: number): boolean {
     cp === 0x00ad ||
     cp === 0x034f ||
     cp === 0x061c ||
+    cp === 0x115f ||
+    cp === 0x1160 ||
     cp === 0x180e ||
     (cp >= 0x200b && cp <= 0x200f) ||
+    cp === 0x2028 ||
+    cp === 0x2029 ||
     (cp >= 0x202a && cp <= 0x202e) ||
     (cp >= 0x2060 && cp <= 0x206f) ||
+    cp === 0x2800 ||
     cp === 0x3164 ||
     (cp >= 0xfe00 && cp <= 0xfe0f) ||
     cp === 0xfeff ||
+    cp === 0xffa0 ||
     (cp >= 0xe0000 && cp <= 0xe007f) ||
     (cp >= 0xe0100 && cp <= 0xe01ef)
   );
+}
+
+const CONFUSABLE_MAP: Record<string, string> = {
+  "\u0430": "a",
+  "\u0410": "A",
+  "\u0435": "e",
+  "\u0415": "E",
+  "\u043e": "o",
+  "\u041e": "O",
+  "\u0440": "p",
+  "\u0420": "P",
+  "\u0441": "c",
+  "\u0421": "C",
+  "\u0443": "y",
+  "\u0423": "Y",
+  "\u0445": "x",
+  "\u0425": "X",
+  "\u0456": "i",
+  "\u0406": "I",
+  "\u0458": "j",
+  "\u0408": "J",
+  "\u0455": "s",
+  "\u0405": "S",
+  "\u03bd": "v",
+  "\u039d": "N",
+  "\u03bf": "o",
+  "\u039f": "O",
+  "\u03b1": "a",
+  "\u0391": "A",
+  "\u03b5": "e",
+  "\u0395": "E",
+  "\u03c1": "p",
+  "\u03a1": "P",
+  "\u03c4": "t",
+  "\u03a4": "T",
+  "\u03ba": "k",
+  "\u039a": "K",
+};
+
+const NUMERIC_HTML_ENTITY_RE = /&#(?:x0*([0-9a-fA-F]{1,4})|0*(\d{1,4}));/g;
+
+function decodeSafeAsciiEntities(text: string): string {
+  return text.replace(NUMERIC_HTML_ENTITY_RE, (full, hex?: string, dec?: string) => {
+    const code = hex ? Number.parseInt(hex, 16) : Number.parseInt(dec ?? "", 10);
+    if (!Number.isFinite(code) || code < 0x20 || code > 0x7e) return full;
+    return String.fromCharCode(code);
+  });
 }
 
 export function normalizeForSecurityScan(text: string): string {
@@ -97,9 +173,13 @@ export function normalizeForSecurityScan(text: string): string {
   for (const ch of text) {
     const cp = ch.codePointAt(0);
     if (cp !== undefined && isStealthStripCodePoint(cp)) continue;
-    out += ch;
+    out += CONFUSABLE_MAP[ch] ?? ch;
   }
-  return out.normalize("NFKC");
+  const decoded = decodeSafeAsciiEntities(out);
+  return decoded
+    .normalize("NFD")
+    .replace(/\p{Mn}/gu, "")
+    .normalize("NFKC");
 }
 
 function isZeroWidthChar(cp: number): boolean {

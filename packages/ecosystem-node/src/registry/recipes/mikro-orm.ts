@@ -20,8 +20,8 @@ export default defineRecipe({
   supportedScopes: ["server", "hybrid"],
   exclusive: true,
   packages: {
-    "@mikro-orm/core": "^7.2.14",
-    "@mikro-orm/decorators": "^7.2.14",
+    "@mikro-orm/core": "^7.2.16",
+    "@mikro-orm/decorators": "^7.2.16",
   },
   overlayPackages: {
     nest: {

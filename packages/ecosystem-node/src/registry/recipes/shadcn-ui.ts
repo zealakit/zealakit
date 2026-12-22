@@ -9,11 +9,11 @@ export default defineRecipe({
   exclusive: true,
   packages: {
     shadcn: "^4.24.1",
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@fontsource-variable/inter": "^5.3.2",
     cn: "^0.5.2",
     "class-variance-authority": "^0.7.1",
-    "lucide-react": "^1.92.0",
+    "lucide-react": "^1.94.0",
     "tw-animate-css": "^1.5.0",
   },
   devDependencies: {

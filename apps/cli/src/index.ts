@@ -16,6 +16,7 @@ import { Command, CommanderError } from "commander";
 import { registerAddCommand } from "./add.js";
 import { registerCheckCommand } from "./check.js";
 import { attachCreateOptions, runCreateAction } from "./create.js";
+import { registerDepsCommands } from "./deps-commands.js";
 import { runDoctor } from "./doctor.js";
 import { type InfoCommandOptions, runInfo } from "./info.js";
 import { emitJsonError } from "./json-output.js";
@@ -126,6 +127,7 @@ program
 registerCheckCommand(program);
 registerSkillCommands(program);
 registerToolsCommands(program);
+registerDepsCommands(program);
 registerAddCommand(program);
 registerOutdatedCommand(program);
 registerRecipeCommands(program);

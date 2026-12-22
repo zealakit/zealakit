@@ -180,7 +180,7 @@ describe("visualization wrappers, encapsulation & layout compliance", () => {
         assert.equal(pkg.dependencies?.["@vue-flow/core"], undefined);
       }
       if (templateId === "vite-svelte") {
-        assert.equal(pkg.dependencies?.["@unovis/svelte"], "^1.8.1");
+        assert.equal(pkg.dependencies?.["@unovis/svelte"], "^1.9.0");
       }
 
       const agentsMd = fs.readFileSync(path.join(targetDir, "AGENTS.md"), "utf-8");

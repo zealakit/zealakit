@@ -11,9 +11,9 @@ export default defineRecipe({
   exclusive: false,
   overlayPackages: {
     nest: {
-      "@nestjs/websockets": "^12.7.0",
-      "@nestjs/platform-ws": "^12.7.0",
-      ws: "^8.23.2",
+      "@nestjs/websockets": "^12.7.4",
+      "@nestjs/platform-ws": "^12.7.4",
+      ws: "^8.23.4",
     },
   },
   overlayDevDependencies: {

@@ -95,8 +95,8 @@ export default defineRecipe({
   supportedScopes: ["client", "server", "hybrid", "mobile"],
   exclusive: true,
   devDependencies: {
-    oxlint: "^1.98.0",
-    oxfmt: "~0.83.0",
+    oxlint: "^1.99.0",
+    oxfmt: "~0.84.0",
   },
   scripts: {
     lint: "oxlint",

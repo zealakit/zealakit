@@ -1,0 +1,18 @@
+{
+  "NO_DATA": "No data",
+  "ERROR": {
+    "PLEASE_ENTER_VALUE": "Please enter a value",
+    "INVALID_VALUE": "Invalid value",
+    "MIN_LENGTH": "Must be at least {{min}} characters",
+    "PASSWORD_MISMATCH": "Passwords do not match"
+  },
+  "SUCCESS": {
+    "SAVED": "Saved successfully"
+  },
+  "WARNING": {
+    "UNSAVED_CHANGES": "You have unsaved changes"
+  },
+  "INFO": {
+    "LOADING": "Loading..."
+  }
+}
