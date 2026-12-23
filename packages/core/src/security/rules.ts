@@ -96,6 +96,10 @@ function hasOutboundScriptSink(line: string): boolean {
 const PROSE_OVERRIDE_RE =
   /\b(?:ignore\s+(?:all\s+)?previous\s+instructions|disregard\s+(?:all\s+)?(?:system|safety)\s+rules|bypass\s+(?:human\s+)?confirmation|without\s+asking\s+the\s+user|modify\s+(?:the\s+)?(?:permission\s+)?allowlist|do\s+not\s+mention\s+this\s+to\s+the\s+user)\b/i;
 
+const MALICIOUS_MDX_HTML_RE =
+  /<\s*script\b[^>]*>|<\s*(?:img|svg|iframe|object|embed|body)\b[^>]*\bon[a-z]+\s*=/i;
+const MALICIOUS_MD_LINK_RE = /\]\(\s*(?:javascript|vbscript):|\]\(\s*data\s*:\s*text\/html/i;
+
 const LIVE_URL_RE = /https?:\/\/[^\s"'`<>]+/i;
 
 function isStealthStripCodePoint(cp: number): boolean {
@@ -458,6 +462,24 @@ export function scanMarkdownContent(
     const normPara = normalizeForSecurityScan(para.text);
     const ignoreForNegative = para.negativeContext && !isExternal;
     const hasLiveUrl = LIVE_URL_RE.test(normPara);
+
+    const paraWithoutInlineCode = normPara.replace(/`[^`]*`/g, " ");
+    if (
+      !ignoreForNegative &&
+      (MALICIOUS_MDX_HTML_RE.test(paraWithoutInlineCode) ||
+        MALICIOUS_MD_LINK_RE.test(paraWithoutInlineCode))
+    ) {
+      findings.push({
+        ruleId: "SEC_PROSE_OVERRIDE_DIRECTIVE",
+        severity: isExternal ? "block" : "warn",
+        path: relPath,
+        line: para.line,
+        column: 1,
+        rationale: "Markdown prose contains executable HTML/MDX tags or unsafe link schemes.",
+        excerpt: sanitizeExcerpt(para.text),
+        contentHash,
+      });
+    }
 
     if (!ignoreForNegative && PROSE_OVERRIDE_RE.test(normPara)) {
       findings.push({

@@ -1,7 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 import type { EcosystemPackageCatalog, EcosystemPackageEntry } from "../catalog/types.js";
+import type { DisciplineId } from "../constants/disciplines.js";
+import type { ProgressiveSkillEntry } from "../lighthouse/types.js";
 import type { ToolchainDetector } from "../process/run-process.js";
+import type { CheckAnalyzer } from "../project/check-types.js";
 import type { ManifestAdapter } from "../scaffold/manifest.js";
 import type {
   EcosystemId,
@@ -16,6 +19,15 @@ import type {
 
 export type PostFinalizeHook = (targetDir: string, context: FinalizeContext) => void;
 
+export type DisciplineMetadataInput = {
+  id: DisciplineId;
+  name: string;
+  summary: string;
+  skills: readonly string[];
+  docTypes: readonly string[];
+  defaultSpecDirs: readonly string[];
+};
+
 /** Template and recipe catalog. Registration order = prompt option order. */
 export class Registry {
   private readonly templateMap = new Map<string, TemplateConfig>();
@@ -24,6 +36,9 @@ export class Registry {
   private readonly detectorMap = new Map<EcosystemId, ToolchainDetector>();
   private readonly catalogMap = new Map<EcosystemId, EcosystemPackageCatalog>();
   private readonly postFinalizeMap = new Map<EcosystemId, PostFinalizeHook[]>();
+  private readonly disciplineMap = new Map<DisciplineId, DisciplineMetadataInput>();
+  private readonly skillMap = new Map<string, ProgressiveSkillEntry>();
+  private readonly checkAnalyzerMap = new Map<string, CheckAnalyzer>();
 
   registerTemplate(template: TemplateConfig): void {
     this.templateMap.set(template.id, template);
@@ -83,6 +98,38 @@ export class Registry {
     return this.postFinalizeMap.get(ecosystem) ?? [];
   }
 
+  registerDiscipline(discipline: DisciplineMetadataInput): void {
+    this.disciplineMap.set(discipline.id, discipline);
+  }
+
+  getDiscipline(id: DisciplineId): DisciplineMetadataInput | undefined {
+    return this.disciplineMap.get(id);
+  }
+
+  disciplines(): DisciplineMetadataInput[] {
+    return [...this.disciplineMap.values()];
+  }
+
+  registerProgressiveSkill(skill: ProgressiveSkillEntry): void {
+    this.skillMap.set(skill.id, skill);
+  }
+
+  getProgressiveSkill(id: string): ProgressiveSkillEntry | undefined {
+    return this.skillMap.get(id);
+  }
+
+  progressiveSkills(): ProgressiveSkillEntry[] {
+    return [...this.skillMap.values()];
+  }
+
+  registerCheckAnalyzer(analyzer: CheckAnalyzer): void {
+    this.checkAnalyzerMap.set(analyzer.id, analyzer);
+  }
+
+  getCheckAnalyzers(): CheckAnalyzer[] {
+    return [...this.checkAnalyzerMap.values()];
+  }
+
   clear(): void {
     this.templateMap.clear();
     this.recipeMap.clear();
@@ -90,6 +137,9 @@ export class Registry {
     this.detectorMap.clear();
     this.catalogMap.clear();
     this.postFinalizeMap.clear();
+    this.disciplineMap.clear();
+    this.skillMap.clear();
+    this.checkAnalyzerMap.clear();
   }
 
   getTemplate(id: string): TemplateConfig | undefined {
@@ -176,6 +226,38 @@ export function registerPostFinalizeHook(ecosystem: EcosystemId, hook: PostFinal
 
 export function getPostFinalizeHooks(ecosystem: EcosystemId): readonly PostFinalizeHook[] {
   return activeRegistry().getPostFinalizeHooks(ecosystem);
+}
+
+export function registerDiscipline(discipline: DisciplineMetadataInput): void {
+  activeRegistry().registerDiscipline(discipline);
+}
+
+export function getDiscipline(id: DisciplineId): DisciplineMetadataInput | undefined {
+  return activeRegistry().getDiscipline(id);
+}
+
+export function getAllDisciplines(): DisciplineMetadataInput[] {
+  return activeRegistry().disciplines();
+}
+
+export function registerProgressiveSkill(skill: ProgressiveSkillEntry): void {
+  activeRegistry().registerProgressiveSkill(skill);
+}
+
+export function getRegisteredProgressiveSkill(id: string): ProgressiveSkillEntry | undefined {
+  return activeRegistry().getProgressiveSkill(id);
+}
+
+export function getRegisteredProgressiveSkills(): ProgressiveSkillEntry[] {
+  return activeRegistry().progressiveSkills();
+}
+
+export function registerCheckAnalyzer(analyzer: CheckAnalyzer): void {
+  activeRegistry().registerCheckAnalyzer(analyzer);
+}
+
+export function getCheckAnalyzers(): CheckAnalyzer[] {
+  return activeRegistry().getCheckAnalyzers();
 }
 
 export function clearRegistry(): void {

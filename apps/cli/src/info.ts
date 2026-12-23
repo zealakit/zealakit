@@ -22,6 +22,7 @@ export { INFO_SCHEMA_VERSION };
 export type InfoCommandOptions = {
   json?: boolean;
   ecosystem?: string;
+  discipline?: string;
   scope?: string;
   uiFramework?: string;
   template?: string;
@@ -53,6 +54,7 @@ export function readCliMetadata(): CliMetadata {
 function toFilterInput(options: InfoCommandOptions): InfoFilterInput {
   return {
     ...(options.ecosystem !== undefined ? { ecosystem: options.ecosystem } : {}),
+    ...(options.discipline !== undefined ? { discipline: options.discipline } : {}),
     ...(options.scope !== undefined ? { scope: options.scope } : {}),
     ...(options.uiFramework !== undefined ? { uiFramework: options.uiFramework } : {}),
     ...(options.template !== undefined ? { templateId: options.template } : {}),
@@ -137,6 +139,15 @@ function formatInfo(response: InfoResponse): string {
       const uiTag = pkg.requiresUiEngine ? "ui-engine" : "no-ui-engine";
       lines.push(
         `  ${pc.cyan(pkg.name.padEnd(36))} ${pkg.kind.padEnd(8)} ${pkg.version.padEnd(14)} ${pc.dim(`[${uiTag}]`)} ${pkg.whenToUse}`,
+      );
+    }
+  }
+
+  if (data.disciplines && data.disciplines.length > 0) {
+    lines.push("", pc.bold("Disciplines"));
+    for (const disc of data.disciplines) {
+      lines.push(
+        `  ${pc.cyan(disc.id.padEnd(20))} ${disc.name} ${pc.dim(`[skills: ${disc.skills.join(", ")}; docTypes: ${disc.docTypes.join(", ")}]`)}`,
       );
     }
   }

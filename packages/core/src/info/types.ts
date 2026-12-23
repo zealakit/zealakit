@@ -7,6 +7,7 @@ import type {
   Scope,
   UiFramework,
 } from "../constants.js";
+import type { DisciplineId } from "../constants/disciplines.js";
 import type { PromptStepCondition } from "../prompts/steps.js";
 
 /**
@@ -225,8 +226,18 @@ export type InfoDefaults = {
  * Typed, already-validated metadata filter. All fields are optional and combine
  * with AND semantics; invalid values never reach this type.
  */
+export type DisciplineMetadata = {
+  id: DisciplineId;
+  name: string;
+  summary: string;
+  skills: string[];
+  docTypes: string[];
+  defaultSpecDirs: string[];
+};
+
 export type InfoFilter = {
   ecosystem?: EcosystemId;
+  discipline?: DisciplineId;
   scope?: Scope;
   uiFramework?: UiFramework;
   templateId?: string;
@@ -241,6 +252,7 @@ export type InfoFilter = {
 /** Raw (string) filter input, typically from CLI flags. */
 export type InfoFilterInput = {
   ecosystem?: string;
+  discipline?: string;
   scope?: string;
   uiFramework?: string;
   templateId?: string;
@@ -267,6 +279,8 @@ export type InfoData = {
   rules: RuleMetadata[];
   /** Populated only when `includeCatalog: true`. */
   catalog?: CatalogSummaryMetadata;
+  /** Populated when disciplines are registered or `discipline` filter is provided. */
+  disciplines?: DisciplineMetadata[];
 };
 
 export type InfoResponse = {

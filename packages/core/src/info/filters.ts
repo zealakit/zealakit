@@ -1,6 +1,6 @@
 import type { EcosystemPackageEntry } from "../catalog/types.js";
 import { checkRecipeCompatibility } from "../compat.js";
-import { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "../constants.js";
+import { DISCIPLINES, ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "../constants.js";
 import {
   getAllCatalogPackages,
   getRecipe,
@@ -47,6 +47,14 @@ export function normalizeInfoFilter(input: InfoFilterInput = {}): NormalizeInfoF
       filter.ecosystem = input.ecosystem;
     } else {
       errors.push(describeAllowed("ecosystem", input.ecosystem, ECOSYSTEMS));
+    }
+  }
+
+  if (input.discipline !== undefined) {
+    if (isMember(DISCIPLINES, input.discipline)) {
+      filter.discipline = input.discipline;
+    } else {
+      errors.push(describeAllowed("discipline", input.discipline, DISCIPLINES));
     }
   }
 
@@ -120,6 +128,7 @@ export function normalizeInfoFilter(input: InfoFilterInput = {}): NormalizeInfoF
 export function orderInfoFilter(filter: InfoFilter): InfoFilter {
   const ordered: InfoFilter = {};
   if (filter.ecosystem) ordered.ecosystem = filter.ecosystem;
+  if (filter.discipline) ordered.discipline = filter.discipline;
   if (filter.scope) ordered.scope = filter.scope;
   if (filter.uiFramework) ordered.uiFramework = filter.uiFramework;
   if (filter.templateId) ordered.templateId = filter.templateId;

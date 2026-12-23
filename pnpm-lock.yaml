@@ -216,6 +216,9 @@ importers:
       '@zealakit/core':
         specifier: workspace:*
         version: link:packages/core
+      '@zealakit/discipline-product':
+        specifier: workspace:*
+        version: link:packages/discipline-product
       '@zealakit/ecosystem-go':
         specifier: workspace:*
         version: link:packages/ecosystem-go
@@ -287,6 +290,19 @@ importers:
       '@types/fs-extra':
         specifier: ^11.0.4
         version: 11.0.4
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/discipline-product:
+    dependencies:
+      '@zealakit/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12

@@ -7,6 +7,7 @@
  */
 export {
   createZealakit,
+  type DisciplineRegistration,
   type EcosystemRegistration,
   type LighthouseClient,
   type MetadataQuery,
@@ -35,6 +36,7 @@ export type {
   ProgressiveSkillEntry,
   ReleaseSource,
   SkillAddResult,
+  SkillListFilter,
   SkillUpgradeItem,
   SkillUpgradeReport,
   ToolCacheEntry,
@@ -52,6 +54,7 @@ export {
   ScaffoldValidationError,
 } from "./diagnostics.js";
 export type {
+  DisciplineMetadata,
   EcosystemMetadata,
   InfoFilter,
   RecipeMetadata,
@@ -95,6 +98,7 @@ export type {
   SecurityWaiver,
   TreeHashResult,
 } from "./security/index.js";
+export type { DisciplineId } from "./constants/disciplines.js";
 export type {
   EcosystemId,
   RecipeCategory,

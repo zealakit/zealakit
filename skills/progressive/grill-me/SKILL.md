@@ -12,6 +12,7 @@ Trigger this skill whenever a request lacks platform, core feature scope, or per
 
 - **Trigger `grill-me`:** Missing platform (web SPA, full-stack monolith, desktop, API, CLI), unclear core workflows, or missing storage/auth expectations.
 - **Skip `grill-me`:** Both business scope and technical baseline are already clear and aligned — proceed directly to the **Pre-Scaffold Approval Gate** (`system-design` summary table).
+- **Precedence with specialist skills:** When `ba` or `uxui` skills are installed/active, merge their questions into the same single-turn intake (4–6 MCQs max total) and let those specialist skills govern product scope (`ba`) and visual direction/palette (`uxui`, code-oriented only; existing UI skips grilling and preserves incumbent tokens/copy) instead of re-asking those dimensions here.
 
 ## 2. Focused 3–4 Multiple-Choice Pass
 

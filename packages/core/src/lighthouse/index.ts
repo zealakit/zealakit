@@ -25,6 +25,7 @@ export {
   type CompanionHarnessPlugin,
   inspectCompanionHarness,
   inspectInstalledSkills,
+  listBundledSkillFiles,
   upgradeInstalledSkills,
 } from "./skill-ops.js";
 export {
@@ -54,6 +55,7 @@ export {
   type ProgressiveSkillEntry,
   type ReleaseSource,
   type SkillAddResult,
+  type SkillListFilter,
   type SkillManagedMarker,
   type SkillUpgradeItem,
   type SkillUpgradeReport,

@@ -102,6 +102,8 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       /(^|\/)pnpm-lock\.yaml$/,
       /(^|\/)\.tsbuildinfo$/,
       /(^|\/)(CONTRIBUTING|SECURITY)\.md$/,
+      /(^|\/)skills\/disciplines\//,
+      /(^|\/)packages\/discipline-product\//,
     ],
   },
 ];

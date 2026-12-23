@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { getRegisteredProgressiveSkills } from "../registry/catalog.js";
 import { getPackageRoot } from "../scaffold/paths.js";
 import type { ProgressiveSkillEntry } from "./types.js";
 
@@ -73,10 +74,14 @@ export function listProgressiveSkills(
 ): ProgressiveSkillEntry[] {
   const byId = new Map<string, ProgressiveSkillEntry>();
   for (const skill of BUILTIN_PROGRESSIVE_SKILLS) {
-    byId.set(skill.id, skill);
+    byId.set(skill.id, { ...skill, source: skill.source ?? "lighthouse" });
+  }
+  // Registry-registered discipline skills override lighthouse builtins on matching id.
+  for (const skill of getRegisteredProgressiveSkills()) {
+    byId.set(skill.id, { ...skill, source: skill.source ?? "discipline" });
   }
   for (const skill of extraSkills) {
-    byId.set(skill.id, skill);
+    byId.set(skill.id, { ...skill, source: skill.source ?? "lighthouse" });
   }
   return [...byId.values()];
 }
@@ -86,9 +91,13 @@ export function getProgressiveSkill(
   extraSkills: readonly ProgressiveSkillEntry[] = [],
 ): ProgressiveSkillEntry | undefined {
   for (const skill of extraSkills) {
-    if (skill.id === id) return skill;
+    if (skill.id === id) return { ...skill, source: skill.source ?? "lighthouse" };
   }
-  return BUILTIN_PROGRESSIVE_SKILLS.find((skill) => skill.id === id);
+  for (const skill of getRegisteredProgressiveSkills()) {
+    if (skill.id === id) return { ...skill, source: skill.source ?? "discipline" };
+  }
+  const builtin = BUILTIN_PROGRESSIVE_SKILLS.find((skill) => skill.id === id);
+  return builtin ? { ...builtin, source: builtin.source ?? "lighthouse" } : undefined;
 }
 
 export function resolveKitSkillsRoot(kitRoot: string = getPackageRoot()): string {

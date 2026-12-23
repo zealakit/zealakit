@@ -6,6 +6,7 @@ Options:
   --json                        Print only machine-readable JSON (stdout
                                 contains nothing else)
   --ecosystem <ecosystem>       Filter by ecosystem: node, go, python, rust
+  --discipline <discipline>     Filter by discipline: product
   --scope <scope>               Filter by template scope: client, server,
                                 hybrid, infrastructure, mobile
   --ui-framework <uiFramework>  Filter by UI framework: react, vue, svelte,

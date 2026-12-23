@@ -25,6 +25,7 @@ export {
   type CliMetadata,
   type CliUsageMetadata,
   type ConfirmPromptStepMetadata,
+  type DisciplineMetadata,
   type EcosystemMetadata,
   INFO_COMMAND,
   INFO_NONE_VALUE,

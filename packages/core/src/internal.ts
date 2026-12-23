@@ -5,7 +5,7 @@ export {
   isRecipeCompatible,
   suggestAlternatives,
 } from "./compat.js";
-export { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "./constants.js";
+export { DISCIPLINES, ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "./constants.js";
 export { inspectGitWorktreeSafe, type SafeGitWorktreeState } from "./process/git-safe.js";
 export {
   runProcess,
@@ -53,7 +53,9 @@ export {
   type AppliedStructureFix,
   type CheckCategory,
   type CheckSummary,
+  type DocAuditSummary,
   type ProjectCheckReport,
+  runDisciplineCheckAnalyzers,
   type StructureDiagnostic,
 } from "./project/check.js";
 export {

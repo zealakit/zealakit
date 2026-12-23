@@ -64,6 +64,21 @@
             "totalPackages": { "type": "number" },
             "packages": { "type": "array" }
           }
+        },
+        "disciplines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "summary", "skills", "docTypes", "defaultSpecDirs"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "summary": { "type": "string" },
+              "skills": { "type": "array", "items": { "type": "string" } },
+              "docTypes": { "type": "array", "items": { "type": "string" } },
+              "defaultSpecDirs": { "type": "array", "items": { "type": "string" } }
+            }
+          }
         }
       }
     }

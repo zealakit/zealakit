@@ -163,7 +163,15 @@ function verifyTarballContents(tarballPath: string): string[] {
   for (const file of packed) {
     if (/^(apps|packages|scripts|tests|monitor)\//.test(file))
       errors.push(`tarball must not ship ${file}`);
+    if (file.startsWith("skills/disciplines/"))
+      errors.push(`tarball must not ship release-gated discipline skill ${file}`);
+    if (file.startsWith("packages/discipline-product/"))
+      errors.push(`tarball must not ship release-gated package ${file}`);
     if (/^dist\/.*\.map$/.test(file)) errors.push(`tarball must not ship sourcemap ${file}`);
+    if (/(^|\/)\.npmrc$/.test(file)) errors.push(`tarball must not ship .npmrc: ${file}`);
+    if (/(^|\/)\.env(?:\.(?!example$|sample$|template$).+)?$/.test(file)) {
+      errors.push(`tarball must not ship .env file: ${file}`);
+    }
   }
   // The npm registry rejects tarballs containing symlinks (HTTP 415).
   const symlinks = execFileSync("tar", ["-tvzf", tarballPath], { encoding: "utf-8" })

@@ -268,7 +268,7 @@ describe("Progressive skills & harness non-interference", () => {
       "utf-8",
     );
     assert.match(coreSkill, /No Silent Default Bypass/);
-    assert.match(coreSkill, /Step 1 — `grill-me` Discovery/);
+    assert.match(coreSkill, /Step 1 — 1-Turn Adaptive Discovery Router/);
     assert.match(coreSkill, /Step 2 — System Design & Tech Stack Approval/);
     assert.match(coreSkill, /Honor active companion `lighthouse` plugins/);
   });

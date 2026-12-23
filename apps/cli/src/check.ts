@@ -6,10 +6,12 @@ import {
   type CheckCategory,
   checkProjectStructure,
   type CheckSummary,
+  type DocAuditSummary,
   ExitCode,
   inspectGitWorktreeSafe,
   type ProjectCheckReport,
   readStackManifest,
+  runDisciplineCheckAnalyzers,
   ScaffoldValidationError,
   type SecurityScanReport,
   stackMemberDir,
@@ -51,6 +53,7 @@ const CATEGORY_ORDER: readonly CheckCategory[] = [
   "dependencies",
   "env",
   "toolchain",
+  "product-docs",
 ];
 
 function summarize(diagnostics: readonly StructureDiagnostic[]): CheckSummary {
@@ -283,6 +286,18 @@ export async function runCheck(
         const stackReports: Record<string, ProjectCheckReport> = {};
         const allDiagnostics: StructureDiagnostic[] = [...rootDiagnostics];
         const allFixes: AppliedStructureFix[] = [];
+        let rootDocAudit: DocAuditSummary | undefined;
+
+        if (stack.manifest.disciplines && stack.manifest.disciplines.length > 0) {
+          const discResult = runDisciplineCheckAnalyzers(
+            targetDir,
+            stack.manifest.disciplines,
+            stack.manifest.docCheck,
+            strict,
+          );
+          allDiagnostics.push(...discResult.diagnostics);
+          rootDocAudit = discResult.docAudit;
+        }
 
         for (const appName of memberNames) {
           const memberDir = stackMemberDir(targetDir, stack.manifest, appName);
@@ -338,6 +353,7 @@ export async function runCheck(
           strict,
           summary,
           diagnostics: allDiagnostics,
+          ...(rootDocAudit ? { docAudit: rootDocAudit } : {}),
           stack: stackReports,
           ...(fix ? { appliedFixes: allFixes } : {}),
         };

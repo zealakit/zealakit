@@ -2,8 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { ECOSYSTEMS } from "./constants.js";
+import { DISCIPLINES, type DisciplineId } from "./constants/disciplines.js";
 import { KIT_VERSION, readTextInsideRoot } from "./scaffold/paths.js";
 import type { EcosystemId, ExternalRecipeInfo } from "./types.js";
+
+export type ProductDocCheckConfig = {
+  /** Relative POSIX spec directories inside repo root (default: ["docs/product", "specs"]). */
+  paths?: string[];
+};
 
 export const PROJECT_MANIFEST_FILE = "zealakit.json";
 export const PROJECT_MANIFEST_SCHEMA_VERSION = 1;
@@ -48,6 +54,10 @@ export type ProjectManifest = {
   externalRecipes?: Array<ExternalRecipeInfo & { id: string }>;
   /** Optional multi-service topology metadata when scaffolded in `--mode polyrepo`. */
   topology?: ProjectTopology;
+  /** Optional opted-in non-code disciplines (e.g. `["product"]`). */
+  disciplines?: DisciplineId[];
+  /** Optional configuration for discipline document checks. */
+  docCheck?: ProductDocCheckConfig;
 };
 
 export type ProjectManifestInput = {
@@ -59,6 +69,8 @@ export type ProjectManifestInput = {
   createdAt?: string;
   externalRecipes?: Array<ExternalRecipeInfo & { id: string }>;
   topology?: ProjectTopology;
+  disciplines?: DisciplineId[];
+  docCheck?: ProductDocCheckConfig;
   targetDir?: string;
 };
 
@@ -111,6 +123,10 @@ export function buildProjectManifest(input: ProjectManifestInput): ProjectManife
       ? { externalRecipes: input.externalRecipes }
       : {}),
     ...(input.topology ? { topology: input.topology } : {}),
+    ...(input.disciplines && input.disciplines.length > 0
+      ? { disciplines: [...new Set(input.disciplines)] }
+      : {}),
+    ...(input.docCheck ? { docCheck: input.docCheck } : {}),
   };
 }
 
@@ -124,6 +140,82 @@ export type ProjectManifestParse =
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isSafeSpecDirPath(value: string): boolean {
+  if (
+    value.length === 0 ||
+    value.length > 128 ||
+    value.startsWith("/") ||
+    value.includes("\\") ||
+    value.includes("\0") ||
+    /[\r\n\u202a-\u202e\u2066-\u2069]/.test(value) ||
+    value.includes(String.fromCodePoint(0x1b))
+  ) {
+    return false;
+  }
+  const trimmed = value.replace(/\/+$/, "");
+  if (trimmed === "" || trimmed === ".") return false;
+  return trimmed.split("/").every((seg) => seg.length > 0 && seg !== "." && seg !== "..");
+}
+
+/** Validate optional `disciplines` and `docCheck` fields shared by v1 and v2 manifests. */
+export function parseDisciplineManifestFields(
+  data: Record<string, unknown>,
+  fileLabel: string,
+): {
+  disciplines?: DisciplineId[];
+  docCheck?: ProductDocCheckConfig;
+  errors: string[];
+} {
+  const errors: string[] = [];
+  let disciplines: DisciplineId[] | undefined;
+  if (data.disciplines !== undefined) {
+    if (
+      !isStringArray(data.disciplines) ||
+      data.disciplines.some((item) => !(DISCIPLINES as readonly string[]).includes(item))
+    ) {
+      errors.push(
+        `${fileLabel} field 'disciplines' must be an array of known discipline ids (${DISCIPLINES.join(", ")}).`,
+      );
+    } else {
+      disciplines = [...new Set(data.disciplines as DisciplineId[])];
+    }
+  }
+
+  let docCheck: ProductDocCheckConfig | undefined;
+  if (data.docCheck !== undefined) {
+    if (
+      typeof data.docCheck !== "object" ||
+      data.docCheck === null ||
+      Array.isArray(data.docCheck)
+    ) {
+      errors.push(`${fileLabel} field 'docCheck' must be an object { paths?: string[] }.`);
+    } else {
+      const raw = data.docCheck as Record<string, unknown>;
+      if (Object.keys(raw).some((k) => k !== "paths")) {
+        errors.push(`${fileLabel} field 'docCheck' contains unsupported keys.`);
+      }
+      if (raw.paths !== undefined) {
+        if (
+          !isStringArray(raw.paths) ||
+          raw.paths.length < 1 ||
+          raw.paths.length > 16 ||
+          raw.paths.some((p) => !isSafeSpecDirPath(p))
+        ) {
+          errors.push(
+            `${fileLabel} field 'docCheck.paths' must be 1..16 safe relative POSIX directory paths.`,
+          );
+        } else {
+          docCheck = { paths: [...new Set(raw.paths.map((p) => p.replace(/\/+$/, "")))] };
+        }
+      } else {
+        docCheck = {};
+      }
+    }
+  }
+
+  return { disciplines, docCheck, errors };
 }
 
 /** Validate untrusted JSON (a hand-edited or newer-schema file) without throwing. */
@@ -272,6 +364,9 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
       };
     }
   }
+  const discFields = parseDisciplineManifestFields(data, PROJECT_MANIFEST_FILE);
+  errors.push(...discFields.errors);
+
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -292,6 +387,8 @@ export function parseProjectManifest(json: unknown): ProjectManifestParse {
       createdAt: data.createdAt as string,
       ...(externalRecipes ? { externalRecipes } : {}),
       ...(topology ? { topology } : {}),
+      ...(discFields.disciplines ? { disciplines: discFields.disciplines } : {}),
+      ...(discFields.docCheck ? { docCheck: discFields.docCheck } : {}),
     },
   };
 }

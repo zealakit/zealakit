@@ -11,6 +11,7 @@ import { getStepInitialValue, getStepOptions, STEPS_BY_SCOPE } from "../prompts/
 import {
   DEFAULT_TEMPLATE_ID,
   getAllCatalogPackages,
+  getAllDisciplines,
   getAllRecipeIds,
   getAllTemplateIds,
   getPackageCatalog,
@@ -40,6 +41,7 @@ import { getRuleMetadata } from "./rules.js";
 import {
   type CatalogPackageEntityType,
   type CatalogSummaryMetadata,
+  type DisciplineMetadata,
   type EcosystemMetadata,
   INFO_COMMAND,
   INFO_NONE_VALUE,
@@ -508,12 +510,38 @@ export function getInfoRules(filter: InfoFilter = {}): RuleMetadata[] {
  * ids (compatible recipes, template lists, category members, rule recipes) are
  * restricted to the filtered set so the response never references hidden ids.
  */
+function buildDisciplineMetadata(filter: InfoFilter): DisciplineMetadata[] | undefined {
+  const registered = getAllDisciplines();
+  if (registered.length === 0 && !filter.discipline) {
+    return undefined;
+  }
+  const needle = filter.query?.toLowerCase();
+  return registered
+    .filter((disc) => {
+      if (filter.discipline && disc.id !== filter.discipline) return false;
+      if (needle) {
+        const haystacks = [disc.id, disc.name, disc.summary, ...disc.skills, ...disc.docTypes];
+        if (!haystacks.some((h) => h.toLowerCase().includes(needle))) return false;
+      }
+      return true;
+    })
+    .map((disc) => ({
+      id: disc.id,
+      name: disc.name,
+      summary: disc.summary,
+      skills: [...disc.skills],
+      docTypes: [...disc.docTypes],
+      defaultSpecDirs: [...disc.defaultSpecDirs],
+    }));
+}
+
 export function getInfo(filter: InfoFilter = {}, options: InfoOptions = {}): InfoResponse {
   const state = createState(filter);
   const effectiveFilter = orderInfoFilter(filter);
 
   const catalog =
     effectiveFilter.includeCatalog === true ? buildCatalogSummary(effectiveFilter) : undefined;
+  const disciplines = buildDisciplineMetadata(effectiveFilter);
   const data: InfoData = {
     ...(options.cli ? { cli: options.cli } : {}),
     defaults: { templateId: DEFAULT_TEMPLATE_ID, noneValue: INFO_NONE_VALUE },
@@ -525,6 +553,7 @@ export function getInfo(filter: InfoFilter = {}, options: InfoOptions = {}): Inf
     recipes: state.recipes.map((recipe) => buildRecipeMetadata(recipe, state, effectiveFilter)),
     rules: getRuleMetadata(state.recipeIds),
     ...(catalog ? { catalog } : {}),
+    ...(disciplines !== undefined ? { disciplines } : {}),
   };
 
   return {

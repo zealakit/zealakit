@@ -1,5 +1,7 @@
 import fs from "node:fs";
 
+import type { DisciplineId } from "../constants/disciplines.js";
+import type { ProductDocCheckConfig } from "../project-manifest.js";
 import { getRecipe, getTemplate } from "../registry/index.js";
 import { getManifestAdapter } from "../scaffold/manifest.js";
 import type { SecurityPolicy } from "../security/index.js";
@@ -17,7 +19,8 @@ export type CheckCategory =
   | "architecture"
   | "dependencies"
   | "env"
-  | "toolchain";
+  | "toolchain"
+  | "product-docs";
 
 export type StructureDiagnostic = {
   code: string;
@@ -43,6 +46,37 @@ export type AppliedStructureFix = {
   action: string;
 };
 
+export type DocAuditSummary = {
+  activeDisciplines: DisciplineId[];
+  scannedFiles: number;
+  exemptedFiles: number;
+  byDocType?: Record<string, number>;
+  truncated?: boolean;
+  skippedOversized?: number;
+};
+
+export type CheckAnalyzerContext = {
+  root: string;
+  strict: boolean;
+  disciplines: readonly DisciplineId[];
+  docCheck?: ProductDocCheckConfig;
+};
+
+export type CheckAnalyzerResult = {
+  diagnostics: StructureDiagnostic[];
+  scannedFiles: number;
+  exemptedFiles: number;
+  byDocType?: Record<string, number>;
+  truncated?: boolean;
+  skippedOversized?: number;
+};
+
+export type CheckAnalyzer = {
+  id: string;
+  discipline: DisciplineId;
+  run: (context: CheckAnalyzerContext) => CheckAnalyzerResult;
+};
+
 export type ProjectCheckReport = {
   schemaVersion: 1;
   ok: boolean;
@@ -54,9 +88,11 @@ export type ProjectCheckReport = {
     ecosystem: EcosystemId;
     kitVersion: string;
     recipes: string[];
+    disciplines?: DisciplineId[];
   };
   summary: CheckSummary;
   diagnostics: StructureDiagnostic[];
+  docAudit?: DocAuditSummary;
   appliedFixes?: AppliedStructureFix[];
 };
 

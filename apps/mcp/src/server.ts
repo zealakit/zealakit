@@ -321,7 +321,12 @@ export function createMcpServer(options: McpServerOptions) {
   };
 
   const formatCheckReport = (dir: string, report: ReturnType<Zealakit["project"]["check"]>) => {
-    const cappedDiags = capArrayField(report.diagnostics);
+    const severityRank = (severity: string): number =>
+      severity === "error" ? 0 : severity === "warn" ? 1 : 2;
+    const orderedDiagnostics = [...report.diagnostics].sort(
+      (a, b) => severityRank(a.severity) - severityRank(b.severity),
+    );
+    const cappedDiags = capArrayField(orderedDiagnostics);
     return {
       ...report,
       dir: relativizePath(report.dir),
@@ -1061,18 +1066,39 @@ export function createMcpServer(options: McpServerOptions) {
     },
     {
       name: "list_skills",
-      description: "List Zealakit progressive skills and their installation status in a project.",
+      description:
+        "List Zealakit progressive and discipline skills and their installation status in a project.",
       inputSchema: {
         type: "object",
-        properties: { projectDir: str },
+        properties: {
+          projectDir: str,
+          discipline: { enum: ["product"] },
+          query: { type: "string", maxLength: 128 },
+          includeTemplates: { type: "boolean" },
+        },
         additionalProperties: false,
       },
       writes: false,
       containsUntrustedData: true,
-      handler: (args) =>
-        zealakit.lighthouse.listSkills(
-          resolveInsideRoot(root, typeof args.projectDir === "string" ? args.projectDir : "."),
-        ),
+      handler: (args) => {
+        const dir = resolveInsideRoot(
+          root,
+          typeof args.projectDir === "string" ? args.projectDir : ".",
+        );
+        const filter = {
+          ...(typeof args.discipline === "string"
+            ? { discipline: args.discipline as "product" }
+            : {}),
+          ...(typeof args.query === "string" && args.query.trim().length > 0
+            ? { query: args.query.trim().slice(0, 128) }
+            : {}),
+          ...(args.includeTemplates === true ? { includeTemplates: true } : {}),
+        };
+        return zealakit.lighthouse.listSkills(
+          dir,
+          Object.keys(filter).length > 0 ? filter : undefined,
+        );
+      },
     },
     {
       name: "add_skill",

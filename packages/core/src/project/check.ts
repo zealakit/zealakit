@@ -1,9 +1,14 @@
 import path from "node:path";
 
+import type { DisciplineId } from "../constants/disciplines.js";
 import { ScaffoldValidationError } from "../diagnostics.js";
 import { inspectGitWorktreeSafe } from "../process/git-safe.js";
-import { PROJECT_MANIFEST_FILE, readProjectManifest } from "../project-manifest.js";
-import { getRecipe, getTemplate } from "../registry/index.js";
+import {
+  type ProductDocCheckConfig,
+  PROJECT_MANIFEST_FILE,
+  readProjectManifest,
+} from "../project-manifest.js";
+import { getCheckAnalyzers, getRecipe, getTemplate } from "../registry/index.js";
 import { KIT_VERSION } from "../scaffold/paths.js";
 import { auditWorkspaceSkills } from "../security/index.js";
 import { analyzeAgentSkills } from "./agent-skills.js";
@@ -14,6 +19,7 @@ import {
   type CheckProjectOptions,
   type CheckSummary,
   compareKitVersions,
+  type DocAuditSummary,
   type ProjectCheckReport,
   type StructureDiagnostic,
 } from "./check-types.js";
@@ -29,9 +35,56 @@ export {
   type CheckSummary,
   compareKitVersions,
   type DiagnosticSeverity,
+  type DocAuditSummary,
   type ProjectCheckReport,
   type StructureDiagnostic,
 } from "./check-types.js";
+
+/** Run registered discipline check analyzers matching `disciplines` and aggregate `docAudit`. */
+export function runDisciplineCheckAnalyzers(
+  root: string,
+  disciplines: readonly DisciplineId[],
+  docCheck: ProductDocCheckConfig | undefined,
+  strict: boolean,
+): { diagnostics: StructureDiagnostic[]; docAudit?: DocAuditSummary } {
+  if (disciplines.length === 0) return { diagnostics: [] };
+  const activeSet = new Set<DisciplineId>(disciplines);
+  const matching = getCheckAnalyzers().filter((analyzer) => activeSet.has(analyzer.discipline));
+  if (matching.length === 0) return { diagnostics: [] };
+
+  const diagnostics: StructureDiagnostic[] = [];
+  let scannedFiles = 0;
+  let exemptedFiles = 0;
+  let truncated = false;
+  let skippedOversized = 0;
+  const byDocType: Record<string, number> = {};
+
+  for (const analyzer of matching) {
+    const result = analyzer.run({ root, strict, disciplines, docCheck });
+    diagnostics.push(...result.diagnostics);
+    scannedFiles += result.scannedFiles;
+    exemptedFiles += result.exemptedFiles;
+    if (result.truncated) truncated = true;
+    if (result.skippedOversized) skippedOversized += result.skippedOversized;
+    if (result.byDocType) {
+      for (const [docType, count] of Object.entries(result.byDocType)) {
+        byDocType[docType] = (byDocType[docType] ?? 0) + count;
+      }
+    }
+  }
+
+  return {
+    diagnostics,
+    docAudit: {
+      activeDisciplines: [...activeSet],
+      scannedFiles,
+      exemptedFiles,
+      ...(Object.keys(byDocType).length > 0 ? { byDocType } : {}),
+      ...(truncated ? { truncated: true } : {}),
+      ...(skippedOversized > 0 ? { skippedOversized } : {}),
+    },
+  };
+}
 
 function summarize(diagnostics: readonly StructureDiagnostic[]): CheckSummary {
   let errors = 0;
@@ -53,6 +106,7 @@ function buildReport(
   strict: boolean,
   diagnostics: StructureDiagnostic[],
   manifest?: ProjectCheckReport["manifest"],
+  docAudit?: DocAuditSummary,
 ): ProjectCheckReport {
   const summary = summarize(diagnostics);
   return {
@@ -64,6 +118,7 @@ function buildReport(
     ...(manifest ? { manifest } : {}),
     summary,
     diagnostics,
+    ...(docAudit ? { docAudit } : {}),
   };
 }
 
@@ -117,11 +172,14 @@ function runReadOnlyAnalysis(
   }
 
   const { manifest } = loaded;
-  const manifestSummary = {
+  const manifestSummary: ProjectCheckReport["manifest"] = {
     template: manifest.template,
     ecosystem: manifest.ecosystem,
     kitVersion: manifest.kitVersion,
     recipes: [...manifest.recipes],
+    ...(manifest.disciplines && manifest.disciplines.length > 0
+      ? { disciplines: [...manifest.disciplines] }
+      : {}),
   };
 
   if (manifest.kitVersion !== KIT_VERSION) {
@@ -235,8 +293,20 @@ function runReadOnlyAnalysis(
   );
   analyzeEnv(root, manifest.template, manifest.recipes, state.diagnostics);
 
+  let docAudit: DocAuditSummary | undefined;
+  if (manifest.disciplines && manifest.disciplines.length > 0) {
+    const discResult = runDisciplineCheckAnalyzers(
+      root,
+      manifest.disciplines,
+      manifest.docCheck,
+      strict,
+    );
+    state.diagnostics.push(...discResult.diagnostics);
+    docAudit = discResult.docAudit;
+  }
+
   return {
-    report: buildReport(root, true, strict, state.diagnostics, manifestSummary),
+    report: buildReport(root, true, strict, state.diagnostics, manifestSummary, docAudit),
     state,
   };
 }

@@ -29,7 +29,8 @@ export type ProjectCheck = {
     | "recipe-files"
     | "env"
     | "dependencies"
-    | "grpc-codegen";
+    | "grpc-codegen"
+    | "product-docs";
   status: ProjectCheckStatus;
   message: string;
   /** Command or action that resolves the finding. */
@@ -220,6 +221,20 @@ export function toLegacyProjectReport(
             ? "Cargo.lock present."
             : "node_modules present.";
     checks.push({ id: "dependencies", status: "ok", message: installedMsg });
+  }
+
+  const productDocIssues = report.diagnostics.filter((d) => d.category === "product-docs");
+  if (productDocIssues.length > 0) {
+    const hasWarn = productDocIssues.some((d) => d.severity === "warn" || d.severity === "error");
+    checks.push({
+      id: "product-docs",
+      status: hasWarn ? "warn" : "info",
+      message: productDocIssues
+        .map((d) => d.message)
+        .slice(0, 5)
+        .join(" "),
+      ...(productDocIssues[0]?.fixHint ? { fix: productDocIssues[0].fixHint } : {}),
+    });
   }
 
   return { dir: report.dir, isZealakitProject: true, checks };

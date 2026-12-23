@@ -1,4 +1,5 @@
 import { ECOSYSTEMS } from "./constants.js";
+import { DISCIPLINES, type DisciplineId } from "./constants/disciplines.js";
 import {
   type EcosystemMetadata,
   getEcosystemMetadata,
@@ -22,6 +23,7 @@ import {
   recommendLighthouse,
   scanExternalToolPreInstall,
   type SkillAddResult,
+  type SkillListFilter,
   type SkillUpgradeReport,
   type ToolCategory,
   type ToolUpgradeReport,
@@ -67,6 +69,15 @@ export type EcosystemRegistration = {
   register: () => void;
 };
 
+/**
+ * Explicit non-code discipline registration for programmatic consumers.
+ * The core package never imports discipline packages itself.
+ */
+export type DisciplineRegistration = {
+  id: DisciplineId;
+  register: () => void;
+};
+
 export type ZealakitOptions = {
   /**
    * Ecosystems to register for this client. Each `createZealakit()` instance
@@ -74,6 +85,11 @@ export type ZealakitOptions = {
    * inside its own `Registry` via `AsyncLocalStorage`.
    */
   ecosystems?: readonly EcosystemRegistration[];
+  /**
+   * Optional non-code disciplines to register into this client's isolated
+   * `Registry` (e.g. `productDiscipline`).
+   */
+  disciplines?: readonly DisciplineRegistration[];
 };
 
 export type MetadataQuery = {
@@ -155,7 +171,7 @@ export type LighthouseClient = {
     options?: { localDir?: string },
   ) => PreInstallGateReport;
   upgradeTools: (options?: VersionCheckOptions & { id?: string }) => Promise<ToolUpgradeReport>;
-  listSkills: (projectDir?: string) => InstalledSkillStatus[];
+  listSkills: (projectDir?: string, filter?: SkillListFilter) => InstalledSkillStatus[];
   addSkill: (
     projectDir: string,
     id: string,
@@ -177,6 +193,8 @@ export type SecurityClient = {
 export type Zealakit = {
   /** Ecosystems registered through this instance. */
   ecosystems: readonly EcosystemId[];
+  /** Disciplines registered through this instance. */
+  disciplines: readonly DisciplineId[];
   metadata: MetadataQuery;
   scaffold: ScaffoldClient;
   project: ProjectClient;
@@ -201,22 +219,44 @@ function validateEcosystems(ecosystems: readonly EcosystemRegistration[]): Ecosy
   return [...ids];
 }
 
+function validateDisciplines(disciplines: readonly DisciplineRegistration[]): DisciplineId[] {
+  const ids = new Set<DisciplineId>();
+  for (const discipline of disciplines) {
+    if (!(DISCIPLINES as readonly string[]).includes(discipline.id)) {
+      throw new Error(`Unknown discipline '${String(discipline.id)}'.`);
+    }
+    if (ids.has(discipline.id)) {
+      throw new Error(`Duplicate discipline '${discipline.id}'.`);
+    }
+    if (typeof discipline.register !== "function") {
+      throw new Error(`Discipline '${discipline.id}' must provide a register() function.`);
+    }
+    ids.add(discipline.id);
+  }
+  return [...ids];
+}
+
 /**
  * Create a programmatic Zealakit client over the existing registry,
  * metadata query layer, and scaffold pipeline.
  */
 export function createZealakit(options: ZealakitOptions = {}): Zealakit {
   const ecosystems = validateEcosystems(options.ecosystems ?? []);
+  const disciplines = validateDisciplines(options.disciplines ?? []);
   const registry = new Registry();
   // Register only after the whole option set validated, so failures are side-effect free.
   runWithRegistry(registry, () => {
     for (const ecosystem of options.ecosystems ?? []) {
       ecosystem.register();
     }
+    for (const discipline of options.disciplines ?? []) {
+      discipline.register();
+    }
   });
 
   return {
     ecosystems,
+    disciplines,
     metadata: {
       getEcosystems: (filter = {}) => runWithRegistry(registry, () => getEcosystemMetadata(filter)),
       getTemplates: (filter = {}) => runWithRegistry(registry, () => getTemplateMetadata(filter)),
@@ -247,10 +287,12 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
           : listExternalTools();
         return checkExternalTools(tools, upgradeOptions);
       },
-      listSkills: (projectDir = process.cwd()) => inspectInstalledSkills(projectDir),
-      addSkill: (projectDir, id, addOptions) => addProgressiveSkill(projectDir, id, addOptions),
+      listSkills: (projectDir = process.cwd(), filter) =>
+        runWithRegistry(registry, () => inspectInstalledSkills(projectDir, undefined, filter)),
+      addSkill: (projectDir, id, addOptions) =>
+        runWithRegistry(registry, () => addProgressiveSkill(projectDir, id, addOptions)),
       upgradeSkills: (projectDir, upgradeOptions) =>
-        upgradeInstalledSkills(projectDir, upgradeOptions),
+        runWithRegistry(registry, () => upgradeInstalledSkills(projectDir, upgradeOptions)),
       recommend: (context) => recommendLighthouse(context),
     },
     security: {

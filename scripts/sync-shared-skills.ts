@@ -117,6 +117,16 @@ const GROUPS: SharedSkillGroup[] = [
     source: path.join(ROOT, "recipes/_shared/clean-architecture"),
     targets: templateSkillTargets("clean-architecture", BACKEND_AND_HYBRID_TEMPLATE_DIRS),
   },
+  {
+    name: "discipline-product-ba",
+    source: path.join(ROOT, "packages/discipline-product/skills/ba"),
+    targets: [{ dir: ROOT, skillPath: "skills/disciplines/product/ba", preserve: [] }],
+  },
+  {
+    name: "discipline-product-uxui",
+    source: path.join(ROOT, "packages/discipline-product/skills/uxui"),
+    targets: [{ dir: ROOT, skillPath: "skills/disciplines/product/uxui", preserve: [] }],
+  },
 ];
 
 const IGNORED = new Set([".DS_Store"]);
@@ -141,6 +151,7 @@ function readOrUndefined(file: string): Buffer | undefined {
 
 function checkTarget(group: SharedSkillGroup, target: Target): string[] {
   const destination = path.join(target.dir, target.skillPath);
+  const sourceLabel = path.relative(ROOT, group.source);
   const preserved = new Set(target.preserve);
   const problems: string[] = [];
   const expected = listFiles(group.source).filter((relative) => !preserved.has(relative));
@@ -152,12 +163,12 @@ function checkTarget(group: SharedSkillGroup, target: Target): string[] {
     if (!got) {
       problems.push(`${relative}: missing`);
     } else if (want && !want.equals(got)) {
-      problems.push(`${relative}: differs from recipes/_shared/${group.name}`);
+      problems.push(`${relative}: differs from ${sourceLabel}`);
     }
   }
   for (const relative of actual) {
     if (!expected.includes(relative)) {
-      problems.push(`${relative}: not in recipes/_shared/${group.name}`);
+      problems.push(`${relative}: not in ${sourceLabel}`);
     }
   }
   for (const relative of preserved) {

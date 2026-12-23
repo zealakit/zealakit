@@ -16,6 +16,8 @@ const CONSUMER_DIRS = [
   "packages/ecosystem-node",
   "packages/ecosystem-go",
   "packages/ecosystem-python",
+  "packages/ecosystem-rust",
+  "packages/discipline-product",
   "tests",
   "scripts",
   "monitor",

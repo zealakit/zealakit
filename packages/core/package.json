@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./discipline": "./src/discipline.ts",
     "./ecosystem": "./src/ecosystem.ts",
     "./internal": "./src/internal.ts"
   },

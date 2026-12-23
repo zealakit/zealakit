@@ -1,3 +1,5 @@
+import type { DisciplineId } from "../constants/disciplines.js";
+
 export const TOOL_CATEGORIES = [
   "code-review",
   "token-optimization",
@@ -42,7 +44,7 @@ export type ExternalToolEntry = {
 export type ProgressiveSkillEntry = {
   id: string;
   name: string;
-  category: "architecture" | "patterns" | "quality" | "workflow";
+  category: "architecture" | "patterns" | "quality" | "workflow" | "product";
   version: string;
   /** Relative path under kit `skills/` directory, e.g. `progressive/design-patterns`. */
   sourceRelPath: string;
@@ -52,6 +54,20 @@ export type ProgressiveSkillEntry = {
   whenToUse: readonly string[];
   agentWorkflowHint: string;
   tags: readonly string[];
+  /** Optional owning discipline id, e.g. `"product"`. */
+  discipline?: DisciplineId;
+  /** Provenance identifier (e.g. `"lighthouse"` or an optional discipline id). */
+  source?: string;
+  /** Document types produced by this skill (e.g. `["ux-system", "ux-spec"]`). */
+  docTypes?: readonly string[];
+  /** Template files relative to the skill directory (e.g. `["templates/ux-spec.md"]`). */
+  templates?: readonly string[];
+};
+
+export type SkillListFilter = {
+  discipline?: DisciplineId;
+  query?: string;
+  includeTemplates?: boolean;
 };
 
 export type LighthousePolicy = {
@@ -105,6 +121,7 @@ export type SkillManagedMarker = {
   managedBy: "zealakit";
   id: string;
   version: string;
+  source?: string;
   fileHashes: Record<string, string>;
 };
 
@@ -121,6 +138,11 @@ export type InstalledSkillStatus = {
   targetDir: string;
   summary: string;
   whenToUse: readonly string[];
+  discipline?: DisciplineId;
+  source: string;
+  docTypes?: readonly string[];
+  templates?: readonly string[];
+  installCommand: string;
 };
 
 export type SkillAddResult = {

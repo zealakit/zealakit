@@ -13,6 +13,12 @@ export type SourceFileEntry = {
   sizeBytes: number;
 };
 
+export type WalkSourceStats = {
+  truncated: boolean;
+  skippedOversized: number;
+  skippedSymlinks: number;
+};
+
 export type WalkSourceOptions = {
   /** Extensions to include (default: all supported source extensions). */
   extensions?: ReadonlySet<string>;
@@ -20,8 +26,10 @@ export type WalkSourceOptions = {
   maxFileBytes?: number;
   /** Stop collecting after this many files to bound monorepo scans (default: 5000). */
   maxFiles?: number;
-  /** Optional relative-path prefix filter (POSIX, e.g. `src/`). */
+  /** Optional relative-path prefix filter (POSIX, e.g. `src/` or `docs/product`). */
   prefixes?: readonly string[];
+  /** Optional mutable out-object populated with truncation/skip counts. */
+  stats?: WalkSourceStats;
 };
 
 export const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
@@ -312,19 +320,44 @@ export function countSloc(content: string, ext: string): number {
   return count;
 }
 
-/** Bounded, symlink-refusing source-file walker rooted at `root`. */
-export function walkProjectSourceFiles(
+function normalizeWalkPrefix(raw: string): string {
+  return raw.replace(/^\/+/, "").replace(/\/+$/, "");
+}
+
+function matchesNormalizedPrefix(rel: string, prefixes: readonly string[]): boolean {
+  return prefixes.some((p) => rel === p || rel.startsWith(`${p}/`));
+}
+
+function dirCanMatchPrefix(dirRel: string, prefixes: readonly string[]): boolean {
+  return prefixes.some(
+    (p) => dirRel === p || dirRel.startsWith(`${p}/`) || p.startsWith(`${dirRel}/`),
+  );
+}
+
+/** Bounded, symlink-refusing source-file walker with optional scan statistics. */
+export function walkProjectSourceFilesWithStats(
   root: string,
   options: WalkSourceOptions = {},
-): SourceFileEntry[] {
+): { files: SourceFileEntry[]; stats: WalkSourceStats } {
   const extensions = options.extensions ?? SOURCE_EXTENSIONS;
   const maxFileBytes = options.maxFileBytes ?? DEFAULT_MAX_FILE_BYTES;
   const maxFiles = options.maxFiles ?? DEFAULT_MAX_FILES;
-  const prefixes = options.prefixes;
+  const normalizedPrefixes =
+    options.prefixes && options.prefixes.length > 0
+      ? options.prefixes.map(normalizeWalkPrefix).filter((p) => p.length > 0)
+      : undefined;
+  const stats: WalkSourceStats = options.stats ?? {
+    truncated: false,
+    skippedOversized: 0,
+    skippedSymlinks: 0,
+  };
   const results: SourceFileEntry[] = [];
 
   const visit = (dir: string, relPrefix: string): void => {
-    if (results.length >= maxFiles) return;
+    if (results.length >= maxFiles) {
+      stats.truncated = true;
+      return;
+    }
     let entries: fs.Dirent[];
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -333,22 +366,39 @@ export function walkProjectSourceFiles(
     }
     entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
     for (const entry of entries) {
-      if (results.length >= maxFiles) return;
-      if (entry.isSymbolicLink()) continue;
+      if (results.length >= maxFiles) {
+        stats.truncated = true;
+        return;
+      }
+      const rel = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+      const inAllowedPrefix =
+        !normalizedPrefixes || matchesNormalizedPrefix(rel, normalizedPrefixes);
+      if (entry.isSymbolicLink()) {
+        if (inAllowedPrefix) stats.skippedSymlinks += 1;
+        continue;
+      }
       const fullPath = path.join(dir, entry.name);
       const stat = lstatOrUndefined(fullPath);
-      if (!stat || stat.isSymbolicLink()) continue;
+      if (!stat) continue;
+      if (stat.isSymbolicLink()) {
+        if (inAllowedPrefix) stats.skippedSymlinks += 1;
+        continue;
+      }
 
-      const rel = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
       if (stat.isDirectory()) {
         if (IGNORED_SOURCE_DIRS.has(entry.name)) continue;
+        if (normalizedPrefixes && !dirCanMatchPrefix(rel, normalizedPrefixes)) continue;
         visit(fullPath, rel);
         continue;
       }
-      if (!stat.isFile() || stat.size > maxFileBytes) continue;
-      if (prefixes && prefixes.length > 0 && !prefixes.some((p) => rel.startsWith(p))) continue;
+      if (!stat.isFile()) continue;
+      if (normalizedPrefixes && !matchesNormalizedPrefix(rel, normalizedPrefixes)) continue;
       const ext = path.extname(entry.name).toLowerCase();
       if (!extensions.has(ext)) continue;
+      if (stat.size > maxFileBytes) {
+        stats.skippedOversized += 1;
+        continue;
+      }
       results.push({
         relative: rel,
         absolute: fullPath,
@@ -359,5 +409,13 @@ export function walkProjectSourceFiles(
   };
 
   visit(root, "");
-  return results;
+  return { files: results, stats };
+}
+
+/** Bounded, symlink-refusing source-file walker rooted at `root`. */
+export function walkProjectSourceFiles(
+  root: string,
+  options: WalkSourceOptions = {},
+): SourceFileEntry[] {
+  return walkProjectSourceFilesWithStats(root, options).files;
 }

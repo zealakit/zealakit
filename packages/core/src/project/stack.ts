@@ -2,12 +2,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import type { DisciplineId } from "../constants/disciplines.js";
 import { ScaffoldValidationError } from "../diagnostics.js";
 import { fse } from "../fs-extra.js";
 import { adaptRunCommand, type PackageManager } from "../package-manager.js";
 import {
   buildProjectManifest,
   type ContractStrategy,
+  parseDisciplineManifestFields,
+  type ProductDocCheckConfig,
   PROJECT_MANIFEST_FILE,
   projectManifestSchemaUrl,
   type ProjectTopology,
@@ -69,6 +72,10 @@ export type StackManifest = {
   >;
   /** Recipes applied once at the workspace root (none are supported yet). */
   root: { recipes: string[] };
+  /** Optional opted-in non-code disciplines (e.g. `["product"]`). */
+  disciplines?: DisciplineId[];
+  /** Optional configuration for discipline document checks. */
+  docCheck?: ProductDocCheckConfig;
 };
 
 export type StackSpecResult =
@@ -913,10 +920,20 @@ export function readStackManifest(dir: string): StackManifestParse | undefined {
       `${STACK_MANIFEST_FILE}: 'stack' must map member names to { dir, template, recipes }.`,
     );
   }
+  const discFields = parseDisciplineManifestFields(data, STACK_MANIFEST_FILE);
+  errors.push(...discFields.errors);
   if (errors.length > 0) {
     return { ok: false, errors };
   }
-  return { ok: true, manifest: data as unknown as StackManifest };
+  const manifest = data as unknown as StackManifest;
+  return {
+    ok: true,
+    manifest: {
+      ...manifest,
+      ...(discFields.disciplines ? { disciplines: discFields.disciplines } : {}),
+      ...(discFields.docCheck ? { docCheck: discFields.docCheck } : {}),
+    },
+  };
 }
 
 /** Absolute directory of a stack member, rejecting names that are not in the manifest. */

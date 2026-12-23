@@ -21,6 +21,7 @@ import type {
   InstalledSkillStatus,
   ProgressiveSkillEntry,
   SkillAddResult,
+  SkillListFilter,
   SkillManagedMarker,
   SkillUpgradeItem,
   SkillUpgradeReport,
@@ -29,6 +30,8 @@ import type {
 
 const MARKER_FILE = ".zealakit-skill.json";
 const DEFAULT_SKILL_FILE = "SKILL.md";
+const MAX_BUNDLED_SKILL_DEPTH = 4;
+const MAX_BUNDLED_SKILL_FILES = 64;
 
 export type CompanionHarnessPlugin = {
   id: string;
@@ -36,7 +39,7 @@ export type CompanionHarnessPlugin = {
   locations: string[];
 };
 
-const COMPANION_SKILL_IDS = ["design-patterns", "system-design", "grill-me"] as const;
+const COMPANION_SKILL_IDS = ["design-patterns", "system-design", "grill-me", "ba", "uxui"] as const;
 const COMPANION_TOOL_IDS = [
   "ponytail",
   "open-code-review",
@@ -74,13 +77,18 @@ function readManagedMarker(projectDir: string, relSkillDir: string): SkillManage
   }
 }
 
-function isSafeSkillFilename(name: string): boolean {
-  return (
-    name.length > 0 &&
-    !name.startsWith(".") &&
-    !name.includes("/") &&
-    !name.includes("\\") &&
-    !name.includes("..")
+function isSafeSkillRelPath(relPath: string): boolean {
+  if (
+    relPath.length === 0 ||
+    relPath.startsWith("/") ||
+    relPath.includes("\\") ||
+    relPath.includes("\0")
+  ) {
+    return false;
+  }
+  const segments = relPath.split("/");
+  return segments.every(
+    (seg) => seg.length > 0 && seg !== "." && seg !== ".." && !seg.startsWith("."),
   );
 }
 
@@ -96,11 +104,18 @@ function findModifiedSkillFiles(
   }
   const modified: string[] = [];
   for (const [relFile, expectedHash] of Object.entries(marker.fileHashes)) {
-    if (!isSafeSkillFilename(relFile) || typeof expectedHash !== "string") {
+    if (!isSafeSkillRelPath(relFile) || typeof expectedHash !== "string") {
       modified.push(`${relSkillDir}/${MARKER_FILE}`);
       continue;
     }
-    const fullPath = path.join(skillDir, relFile);
+    let fullPath: string;
+    try {
+      fullPath = resolveStagingPath(skillDir, relFile);
+      assertPathSegmentsSafe(skillDir, fullPath, { refuseLeafSymlink: true });
+    } catch {
+      modified.push(`${relSkillDir}/${relFile}`);
+      continue;
+    }
     try {
       const stat = fs.lstatSync(fullPath);
       if (stat.isSymbolicLink() || !stat.isFile() || stat.size > 1024 * 1024) {
@@ -174,13 +189,41 @@ function isSkillModifiedByUser(
   return findModifiedSkillFiles(skillDir, relSkillDir, marker).length > 0;
 }
 
-function listBundledSkillFiles(sourceDir: string): string[] {
+export function listBundledSkillFiles(sourceDir: string): string[] {
   if (!fs.existsSync(sourceDir)) return [];
-  return fs
-    .readdirSync(sourceDir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
-    .map((entry) => entry.name)
-    .sort();
+  const files: string[] = [];
+  const visit = (dir: string, relPrefix: string, depth: number): void => {
+    if (depth > MAX_BUNDLED_SKILL_DEPTH) {
+      throw new Error(
+        `Bundled skill at '${sourceDir}' exceeds max directory depth (${MAX_BUNDLED_SKILL_DEPTH}).`,
+      );
+    }
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    for (const entry of entries) {
+      if (entry.name.startsWith(".") || entry.isSymbolicLink()) continue;
+      const fullPath = path.join(dir, entry.name);
+      const stat = fs.lstatSync(fullPath);
+      if (stat.isSymbolicLink()) continue;
+      const relPosix = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+      if (stat.isDirectory()) {
+        visit(fullPath, relPosix, depth + 1);
+        continue;
+      }
+      if (!stat.isFile()) continue;
+      if (!isSafeSkillRelPath(relPosix)) {
+        throw new Error(`Unsafe bundled skill asset path '${relPosix}' in '${sourceDir}'.`);
+      }
+      if (files.length >= MAX_BUNDLED_SKILL_FILES) {
+        throw new Error(
+          `Bundled skill at '${sourceDir}' exceeds max file count (${MAX_BUNDLED_SKILL_FILES}).`,
+        );
+      }
+      files.push(relPosix);
+    }
+  };
+  visit(sourceDir, "", 0);
+  return files.sort();
 }
 
 export function inspectCompanionHarness(
@@ -221,42 +264,79 @@ export function inspectCompanionHarness(
   return found;
 }
 
+function matchesSkillFilter(skill: ProgressiveSkillEntry, filter?: SkillListFilter): boolean {
+  if (!filter) return true;
+  if (filter.discipline !== undefined && skill.discipline !== filter.discipline) {
+    return false;
+  }
+  if (filter.query !== undefined) {
+    const needle = filter.query.trim().toLowerCase();
+    if (needle.length > 0) {
+      const haystacks = [
+        skill.id,
+        skill.name,
+        skill.summary,
+        ...skill.tags,
+        ...(skill.docTypes ?? []),
+      ];
+      if (!haystacks.some((h) => h.toLowerCase().includes(needle))) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 export function inspectInstalledSkills(
   projectDir: string,
   kitSkillsRoot: string = resolveKitSkillsRoot(),
+  filter?: SkillListFilter,
 ): InstalledSkillStatus[] {
   const root = path.resolve(projectDir);
-  return listProgressiveSkills().map((skill) => {
-    const relTarget = `.agents/skills/${skill.targetDirName}`;
-    const targetDir = resolveStagingPath(root, relTarget);
-    if (fs.existsSync(root)) {
-      assertPathSegmentsSafe(root, targetDir, { refuseLeafSymlink: true });
-    }
-    const installed = fs.existsSync(path.join(targetDir, DEFAULT_SKILL_FILE));
-    const marker = installed ? readManagedMarker(root, relTarget) : null;
-    const modifiedByUser = installed ? isSkillModifiedByUser(targetDir, relTarget, marker) : false;
-    const installedVersion = marker?.version ?? null;
-    const bundledFiles = listBundledSkillFiles(
-      resolveBundledProgressiveSkillDir(skill, kitSkillsRoot),
-    );
-    const missingBundledFile =
-      installed && bundledFiles.some((file) => !fs.existsSync(path.join(targetDir, file)));
-    const updateAvailable = installed && (installedVersion !== skill.version || missingBundledFile);
-    return {
-      id: skill.id,
-      name: skill.name,
-      category: skill.category,
-      bundledVersion: skill.version,
-      installed,
-      managedByZealakit: marker !== null,
-      installedVersion,
-      modifiedByUser,
-      updateAvailable,
-      targetDir: relTarget,
-      summary: skill.summary,
-      whenToUse: skill.whenToUse,
-    };
-  });
+  return listProgressiveSkills()
+    .filter((skill) => matchesSkillFilter(skill, filter))
+    .map((skill) => {
+      const relTarget = `.agents/skills/${skill.targetDirName}`;
+      const targetDir = resolveStagingPath(root, relTarget);
+      if (fs.existsSync(root)) {
+        assertPathSegmentsSafe(root, targetDir, { refuseLeafSymlink: true });
+      }
+      const installed = fs.existsSync(path.join(targetDir, DEFAULT_SKILL_FILE));
+      const marker = installed ? readManagedMarker(root, relTarget) : null;
+      const modifiedByUser = installed
+        ? isSkillModifiedByUser(targetDir, relTarget, marker)
+        : false;
+      const installedVersion = marker?.version ?? null;
+      const bundledFiles = listBundledSkillFiles(
+        resolveBundledProgressiveSkillDir(skill, kitSkillsRoot),
+      );
+      const missingBundledFile =
+        installed && bundledFiles.some((file) => !fs.existsSync(path.join(targetDir, file)));
+      const updateAvailable =
+        installed && (installedVersion !== skill.version || missingBundledFile);
+      const status: InstalledSkillStatus = {
+        id: skill.id,
+        name: skill.name,
+        category: skill.category,
+        bundledVersion: skill.version,
+        installed,
+        managedByZealakit: marker !== null,
+        installedVersion,
+        modifiedByUser,
+        updateAvailable,
+        targetDir: relTarget,
+        summary: skill.summary,
+        whenToUse: skill.whenToUse,
+        source: skill.source ?? "lighthouse",
+        installCommand: `zealakit skill add ${skill.id}`,
+      };
+      if (skill.discipline) status.discipline = skill.discipline;
+      if (skill.docTypes) status.docTypes = [...skill.docTypes];
+      if (filter?.includeTemplates === true && skill.templates) {
+        status.templates = [...skill.templates];
+      }
+      return status;
+    });
 }
 
 function writeSkillFromBundle(
@@ -293,7 +373,10 @@ function writeSkillFromBundle(
   for (const file of bundledFiles) {
     const sourceContent = fs.readFileSync(path.join(sourceDir, file), "utf-8");
     const relFile = `${relSkillDir}/${file}`;
-    const targetFile = path.join(targetSkillDir, file);
+    const targetFile = resolveStagingPath(targetSkillDir, file);
+    if (fs.existsSync(targetSkillDir)) {
+      assertPathSegmentsSafe(targetSkillDir, targetFile, { refuseLeafSymlink: true });
+    }
     let targetStat: fs.Stats | undefined;
     try {
       targetStat = fs.lstatSync(targetFile);
@@ -331,6 +414,7 @@ function writeSkillFromBundle(
     managedBy: "zealakit",
     id: skill.id,
     version: skill.version,
+    source: skill.source ?? "lighthouse",
     fileHashes: hashes,
   };
   if (!options.dryRun && files.length > 0) {

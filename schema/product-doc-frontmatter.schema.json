@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Zealakit product discipline document frontmatter",
+  "description": "Closed YAML frontmatter envelope for prd, data-events, ux-system, and ux-spec documents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "docType", "id", "title", "status"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "docType": { "enum": ["prd", "data-events", "ux-system", "ux-spec"] },
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[A-Z][A-Z0-9-]{1,31}|[a-z][a-z0-9-]{1,63})$"
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": ["draft", "planned", "review", "active", "deprecated", "superseded"]
+    },
+    "contracts": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "externalRefs": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "primitives": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "surfaceMode": {
+      "enum": ["operate", "read", "showcase"]
+    },
+    "designSystem": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "docType": { "enum": ["prd", "data-events"] } } },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["primitives"] },
+            { "required": ["surfaceMode"] },
+            { "required": ["designSystem"] }
+          ]
+        }
+      }
+    },
+    {
+      "if": { "properties": { "docType": { "const": "ux-system" } } },
+      "then": {
+        "not": { "required": ["designSystem"] }
+      }
+    }
+  ]
+}
