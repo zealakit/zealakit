@@ -5,6 +5,7 @@ import { isSafeDirectoryInsideRoot } from "../scaffold/paths.js";
 import { sanitizeExcerpt } from "../security/excerpt.js";
 import type { EcosystemId } from "../types.js";
 import type { StructureDiagnostic } from "./check-types.js";
+import { stripSourceComments } from "./source-utils.js";
 
 type DddLayer = "domain" | "application" | "infrastructure" | "presentation" | "bootstrap";
 
@@ -85,21 +86,6 @@ function layoutForProject(ecosystem: EcosystemId, templateId: string): LayerLayo
   return null;
 }
 
-function stripComments(source: string, ecosystem: EcosystemId): string {
-  if (ecosystem === "python") {
-    return source
-      .split(/\r?\n/)
-      .map((line) => {
-        const hashIdx = line.indexOf("#");
-        return hashIdx >= 0 ? line.slice(0, hashIdx) : line;
-      })
-      .join("\n");
-  }
-  return source
-    .replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\r\n]/g, " "))
-    .replace(/\/\/[^\r\n]*/g, "");
-}
-
 function lineAtOffset(source: string, offset: number): number {
   let line = 1;
   for (let i = 0; i < offset && i < source.length; i += 1) {
@@ -112,7 +98,7 @@ function extractImports(
   source: string,
   ecosystem: EcosystemId,
 ): Array<{ spec: string; line: number }> {
-  const cleaned = stripComments(source, ecosystem);
+  const cleaned = stripSourceComments(source, ecosystem === "python" ? ".py" : ".ts");
   const imports: Array<{ spec: string; line: number }> = [];
 
   if (ecosystem === "node") {

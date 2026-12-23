@@ -1,0 +1,2995 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0-beta.12",
+  "packages": [
+    {
+      "name": "@zealakit/chrono",
+      "family": "chrono",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "Headless, framework-independent calendar and date/time kernel.",
+      "whenToUse": "Headless Calendar, Date, Time, and DateTime primitives with availability rules.",
+      "recipeId": "zealakit-chrono",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./calendar",
+          "description": "Subpath export (./calendar)."
+        },
+        {
+          "subpath": "./date",
+          "description": "Subpath export (./date)."
+        },
+        {
+          "subpath": "./datetime",
+          "description": "Subpath export (./datetime)."
+        },
+        {
+          "subpath": "./foundation",
+          "description": "Subpath export (./foundation)."
+        },
+        {
+          "subpath": "./time",
+          "description": "Subpath export (./time)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["calendar", "date", "time", "datetime", "picker", "schedule"]
+    },
+    {
+      "name": "@zealakit/chrono-picker-react",
+      "family": "chrono",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Ready-made date, time and date-time pickers for React: Chrono inputs and panels positioned by the Zealakit engine.",
+      "whenToUse": "Optional Chrono Date/Time/Range popup picker built directly on @zealakit/ui-engine.",
+      "recipeId": "zealakit-chrono",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/chrono-react": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["calendar", "date", "time", "datetime", "picker", "schedule"]
+    },
+    {
+      "name": "@zealakit/chrono-picker-svelte",
+      "family": "chrono",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Ready-made date, time and date-time pickers for Svelte: Chrono inputs and panels positioned by the Zealakit engine.",
+      "whenToUse": "Optional Chrono Date/Time/Range popup picker built directly on @zealakit/ui-engine.",
+      "recipeId": "zealakit-chrono",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/chrono-svelte": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.20.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["calendar", "date", "time", "datetime", "picker", "schedule"]
+    },
+    {
+      "name": "@zealakit/chrono-picker-vanilla",
+      "family": "chrono",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Ready-made date, time and date-time pickers for plain DOM: Chrono inputs and panels powered by the Zealakit engine.",
+      "whenToUse": "Optional Chrono Date/Time/Range popup picker built directly on @zealakit/ui-engine.",
+      "recipeId": "zealakit-chrono",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/chrono-vanilla": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["calendar", "date", "time", "datetime", "picker", "schedule"]
+    },
+    {
+      "name": "@zealakit/chrono-picker-vue",
+      "family": "chrono",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Ready-made date, time and date-time pickers for Vue: Chrono inputs and panels positioned by the Zealakit engine.",
+      "whenToUse": "Optional Chrono Date/Time/Range popup picker built directly on @zealakit/ui-engine.",
+      "recipeId": "zealakit-chrono",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/chrono-vue": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["calendar", "date", "time", "datetime", "picker", "schedule"]
+    },
+    {
+      "name": "@zealakit/chrono-react",
+      "family": "chrono",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless Calendar, Date, Time and DateTime components for React.",
+      "whenToUse": "Framework adapter for Chrono calendar and date/time components.",
+      "recipeId": "zealakit-chrono",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./calendar",
+          "description": "Subpath export (./calendar)."
+        },
+        {
+          "subpath": "./date",
+          "description": "Subpath export (./date)."
+        },
+        {
+          "subpath": "./datetime",
+          "description": "Subpath export (./datetime)."
+        },
+        {
+          "subpath": "./time",
+          "description": "Subpath export (./time)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/chrono": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["calendar", "date", "time", "datetime", "picker", "schedule"]
+    },
+    {
+      "name": "@zealakit/chrono-svelte",
+      "family": "chrono",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless Calendar, Date, Time and DateTime components for Svelte.",
+      "whenToUse": "Framework adapter for Chrono calendar and date/time components.",
+      "recipeId": "zealakit-chrono",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./calendar",
+          "description": "Subpath export (./calendar)."
+        },
+        {
+          "subpath": "./date",
+          "description": "Subpath export (./date)."
+        },
+        {
+          "subpath": "./datetime",
+          "description": "Subpath export (./datetime)."
+        },
+        {
+          "subpath": "./time",
+          "description": "Subpath export (./time)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/chrono": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.20.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["calendar", "date", "time", "datetime", "picker", "schedule"]
+    },
+    {
+      "name": "@zealakit/chrono-vanilla",
+      "family": "chrono",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless Calendar, Date, Time and DateTime components for Vanilla JavaScript and TypeScript.",
+      "whenToUse": "Framework adapter for Chrono calendar and date/time components.",
+      "recipeId": "zealakit-chrono",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./calendar",
+          "description": "Subpath export (./calendar)."
+        },
+        {
+          "subpath": "./date",
+          "description": "Subpath export (./date)."
+        },
+        {
+          "subpath": "./datetime",
+          "description": "Subpath export (./datetime)."
+        },
+        {
+          "subpath": "./time",
+          "description": "Subpath export (./time)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/chrono": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["calendar", "date", "time", "datetime", "picker", "schedule"]
+    },
+    {
+      "name": "@zealakit/chrono-vue",
+      "family": "chrono",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless Calendar, Date, Time and DateTime components for Vue.",
+      "whenToUse": "Framework adapter for Chrono calendar and date/time components.",
+      "recipeId": "zealakit-chrono",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./calendar",
+          "description": "Subpath export (./calendar)."
+        },
+        {
+          "subpath": "./date",
+          "description": "Subpath export (./date)."
+        },
+        {
+          "subpath": "./datetime",
+          "description": "Subpath export (./datetime)."
+        },
+        {
+          "subpath": "./time",
+          "description": "Subpath export (./time)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/chrono": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["calendar", "date", "time", "datetime", "picker", "schedule"]
+    },
+    {
+      "name": "@zealakit/css-doctor-binding",
+      "family": "css-doctor",
+      "kind": "core",
+      "version": "1.2.5",
+      "summary": "Native Node.js bindings for the css-doctor CSS analysis engine",
+      "whenToUse": "Prebuilt native LightningCSS/NAPI-RS binary binding for css-doctor.",
+      "recipeId": "zealakit-css-doctor",
+      "frameworks": ["node"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {},
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["css", "binding", "native", "rust"]
+    },
+    {
+      "name": "@zealakit/css-doctor-cli",
+      "family": "css-doctor",
+      "kind": "cli",
+      "version": "1.2.5",
+      "summary": "Command line interface for css-doctor: CSS diagnostics from the terminal",
+      "whenToUse": "Zero-config CLI for CSS diagnostics, Health Score, baseline gates, and autofix.",
+      "recipeId": "zealakit-css-doctor",
+      "frameworks": ["node"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./playwright",
+          "description": "Subpath export (./playwright)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/css-doctor-gui": "^1.2.0"
+      },
+      "optionalPeers": ["@zealakit/css-doctor-gui"],
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["css", "diagnostics", "cli", "lint"]
+    },
+    {
+      "name": "@zealakit/css-doctor-gui",
+      "family": "css-doctor",
+      "kind": "tool",
+      "version": "1.2.5",
+      "summary": "Local Web report viewer for CSS Doctor CLI analysis JSON (optional Desktop shell)",
+      "whenToUse": "Optional local web dashboard for inspecting CSS Doctor reports.",
+      "recipeId": "zealakit-css-doctor",
+      "frameworks": ["node"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./server",
+          "description": "Subpath export (./server)."
+        }
+      ],
+      "peerDependencies": {},
+      "requiresUiEngine": false,
+      "ssrSafe": false,
+      "keywords": ["css", "gui", "dashboard"]
+    },
+    {
+      "name": "@zealakit/css-doctor-next",
+      "family": "css-doctor",
+      "kind": "plugin",
+      "version": "1.2.5",
+      "summary": "Next.js integration for css-doctor page-coverage CSS splitting",
+      "whenToUse": "Bundler/framework integration plugin for css-doctor. (next).",
+      "recipeId": "zealakit-css-doctor",
+      "frameworks": ["node"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "next": ">=13.0.0"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["css", "plugin", "diagnostics", "next"]
+    },
+    {
+      "name": "@zealakit/css-doctor-nuxt",
+      "family": "css-doctor",
+      "kind": "plugin",
+      "version": "1.2.5",
+      "summary": "Official Nuxt 4 module for css-doctor",
+      "whenToUse": "Bundler/framework integration plugin for css-doctor. (nuxt).",
+      "recipeId": "zealakit-css-doctor",
+      "frameworks": ["node"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@nuxt/kit": ">=3.0.0",
+        "@nuxt/schema": ">=3.0.0",
+        "nuxt": ">=3.0.0"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["css", "plugin", "diagnostics", "nuxt"]
+    },
+    {
+      "name": "@zealakit/css-doctor-remix",
+      "family": "css-doctor",
+      "kind": "plugin",
+      "version": "1.2.5",
+      "summary": "Remix 3 asset-server middleware for css-doctor CSS optimization",
+      "whenToUse": "Bundler/framework integration plugin for css-doctor. (remix).",
+      "recipeId": "zealakit-css-doctor",
+      "frameworks": ["node"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {},
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["css", "plugin", "diagnostics", "remix"]
+    },
+    {
+      "name": "@zealakit/css-doctor-rsbuild",
+      "family": "css-doctor",
+      "kind": "plugin",
+      "version": "1.2.5",
+      "summary": "Rsbuild/Rspack integration for css-doctor page-coverage and size-budget CSS splitting",
+      "whenToUse": "Bundler/framework integration plugin for css-doctor. (rsbuild).",
+      "recipeId": "zealakit-css-doctor",
+      "frameworks": ["node"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@rsbuild/core": ">=1.0.0"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["css", "plugin", "diagnostics", "rsbuild"]
+    },
+    {
+      "name": "@zealakit/css-doctor-vite",
+      "family": "css-doctor",
+      "kind": "plugin",
+      "version": "1.2.5",
+      "summary": "Vite plugin that analyzes emitted CSS assets with the css-doctor native engine",
+      "whenToUse": "Bundler/framework integration plugin for css-doctor. (vite).",
+      "recipeId": "zealakit-css-doctor",
+      "frameworks": ["node"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "vite": ">=4.0.0"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["css", "plugin", "diagnostics", "vite"]
+    },
+    {
+      "name": "@zealakit/datagrid",
+      "family": "datagrid",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "Headless, framework-agnostic spreadsheet-capable data grid core engine.",
+      "whenToUse": "Standalone headless spreadsheet-capable data grid core (no ui-engine required).",
+      "recipeId": "zealakit-datagrid",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./cell-alignment",
+          "description": "Subpath export (./cell-alignment)."
+        },
+        {
+          "subpath": "./clipboard",
+          "description": "Subpath export (./clipboard)."
+        },
+        {
+          "subpath": "./columns",
+          "description": "Subpath export (./columns)."
+        },
+        {
+          "subpath": "./data-source",
+          "description": "Subpath export (./data-source)."
+        },
+        {
+          "subpath": "./editing",
+          "description": "Subpath export (./editing)."
+        },
+        {
+          "subpath": "./fill",
+          "description": "Subpath export (./fill)."
+        },
+        {
+          "subpath": "./foundation",
+          "description": "Subpath export (./foundation)."
+        },
+        {
+          "subpath": "./grid",
+          "description": "Subpath export (./grid)."
+        },
+        {
+          "subpath": "./headers",
+          "description": "Subpath export (./headers)."
+        },
+        {
+          "subpath": "./history",
+          "description": "Subpath export (./history)."
+        },
+        {
+          "subpath": "./keyboard",
+          "description": "Subpath export (./keyboard)."
+        },
+        {
+          "subpath": "./modules",
+          "description": "Subpath export (./modules)."
+        },
+        {
+          "subpath": "./row-model",
+          "description": "Subpath export (./row-model)."
+        },
+        {
+          "subpath": "./rows",
+          "description": "Subpath export (./rows)."
+        },
+        {
+          "subpath": "./selection",
+          "description": "Subpath export (./selection)."
+        },
+        {
+          "subpath": "./serialization",
+          "description": "Subpath export (./serialization)."
+        },
+        {
+          "subpath": "./sizing",
+          "description": "Subpath export (./sizing)."
+        },
+        {
+          "subpath": "./store",
+          "description": "Subpath export (./store)."
+        },
+        {
+          "subpath": "./view",
+          "description": "Subpath export (./view)."
+        }
+      ],
+      "peerDependencies": {},
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["datagrid", "table", "grid", "spreadsheet"]
+    },
+    {
+      "name": "@zealakit/datagrid-react",
+      "family": "datagrid",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "React adapter for headless data grids: hooks, composable base components, and a prebuilt DataGrid.",
+      "whenToUse": "Framework adapter for virtualized headless DataGrid components.",
+      "recipeId": "zealakit-datagrid",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/datagrid": "^1.0.0",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["datagrid", "table", "grid", "spreadsheet"]
+    },
+    {
+      "name": "@zealakit/datagrid-svelte",
+      "family": "datagrid",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Svelte adapter for headless data grids: rune readers, actions, base components, and a prebuilt DataGrid.",
+      "whenToUse": "Framework adapter for virtualized headless DataGrid components.",
+      "recipeId": "zealakit-datagrid",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/datagrid": "^1.0.0",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.20.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["datagrid", "table", "grid", "spreadsheet"]
+    },
+    {
+      "name": "@zealakit/datagrid-vanilla",
+      "family": "datagrid",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Vanilla JS/DOM adapter for headless data grids: imperative grid attachments over the shared runtime.",
+      "whenToUse": "Framework adapter for virtualized headless DataGrid components.",
+      "recipeId": "zealakit-datagrid",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/datagrid": "^1.0.0",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["datagrid", "table", "grid", "spreadsheet"]
+    },
+    {
+      "name": "@zealakit/datagrid-vue",
+      "family": "datagrid",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Vue adapter for headless data grids: reactive composables, base components, and a prebuilt DataGrid.",
+      "whenToUse": "Framework adapter for virtualized headless DataGrid components.",
+      "recipeId": "zealakit-datagrid",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/datagrid": "^1.0.0",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["datagrid", "table", "grid", "spreadsheet"]
+    },
+    {
+      "name": "@zealakit/disclosure",
+      "family": "disclosure",
+      "kind": "core",
+      "version": "1.3.4",
+      "summary": "Framework-free core for Zealakit Disclosure: animation config, injected styles, accordion value model, presence rules, and keyboard navigation.",
+      "whenToUse": "Headless Collapsible and Accordion primitives with height motion.",
+      "recipeId": "zealakit-disclosure",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./attach",
+          "description": "Subpath export (./attach)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["accordion", "collapsible", "disclosure"]
+    },
+    {
+      "name": "@zealakit/disclosure-react",
+      "family": "disclosure",
+      "kind": "adapter",
+      "version": "1.3.4",
+      "summary": "Accessible, zero-dependency headless disclosure primitives for React",
+      "whenToUse": "Framework adapter for headless Collapsible and Accordion.",
+      "recipeId": "zealakit-disclosure",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/disclosure": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["accordion", "collapsible", "disclosure"]
+    },
+    {
+      "name": "@zealakit/disclosure-svelte",
+      "family": "disclosure",
+      "kind": "adapter",
+      "version": "1.3.4",
+      "summary": "Accessible, zero-dependency headless disclosure primitives for Svelte",
+      "whenToUse": "Framework adapter for headless Collapsible and Accordion.",
+      "recipeId": "zealakit-disclosure",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/disclosure": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.20.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["accordion", "collapsible", "disclosure"]
+    },
+    {
+      "name": "@zealakit/disclosure-vanilla",
+      "family": "disclosure",
+      "kind": "adapter",
+      "version": "1.3.4",
+      "summary": "Headless disclosure primitives for vanilla JavaScript and static HTML.",
+      "whenToUse": "Framework adapter for headless Collapsible and Accordion.",
+      "recipeId": "zealakit-disclosure",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/disclosure": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["accordion", "collapsible", "disclosure"]
+    },
+    {
+      "name": "@zealakit/disclosure-vue",
+      "family": "disclosure",
+      "kind": "adapter",
+      "version": "1.3.4",
+      "summary": "Accessible, zero-dependency headless disclosure primitives for Vue",
+      "whenToUse": "Framework adapter for headless Collapsible and Accordion.",
+      "recipeId": "zealakit-disclosure",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/disclosure": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["accordion", "collapsible", "disclosure"]
+    },
+    {
+      "name": "@zealakit/media-audio",
+      "family": "media",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "High-performance Rust/Wasm audio conversion, silence detection/trimming, Whisper STT chunking, and waveform peaks.",
+      "whenToUse": "Rust/Wasm audio decoding, EBU R128 loudness, silence trim, and STT chunking.",
+      "recipeId": "zealakit-media",
+      "frameworks": ["vanilla", "node", "edge"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./tools",
+          "description": "Subpath export (./tools)."
+        },
+        {
+          "subpath": "./worker",
+          "description": "Subpath export (./worker)."
+        }
+      ],
+      "peerDependencies": {},
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["media", "audio", "wasm", "loudness", "stt"]
+    },
+    {
+      "name": "@zealakit/media-image",
+      "family": "media",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "High-performance Rust/Wasm image processing core for browsers, Node, Bun, Edge, and AI agents.",
+      "whenToUse": "Rust/Wasm image resize, crop, AI optimization, PII redaction, and ThumbHash.",
+      "recipeId": "zealakit-media",
+      "frameworks": ["vanilla", "node", "edge"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./tools",
+          "description": "Subpath export (./tools)."
+        },
+        {
+          "subpath": "./worker",
+          "description": "Subpath export (./worker)."
+        }
+      ],
+      "peerDependencies": {},
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["media", "image", "wasm", "resize", "compress"]
+    },
+    {
+      "name": "@zealakit/media-video",
+      "family": "media",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "High-performance hybrid Rust/Wasm + WebCodecs video inspection, keyframe trimming, frame extraction, and audio demuxing.",
+      "whenToUse": "Rust/Wasm video probing, keyframe trimming, splicing, frames, and subtitles.",
+      "recipeId": "zealakit-media",
+      "frameworks": ["vanilla", "node", "edge"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./tools",
+          "description": "Subpath export (./tools)."
+        },
+        {
+          "subpath": "./worker",
+          "description": "Subpath export (./worker)."
+        }
+      ],
+      "peerDependencies": {},
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["media", "video", "wasm", "subtitle", "trim"]
+    },
+    {
+      "name": "@zealakit/notice",
+      "family": "notice",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "Framework-independent notification kernel: toast store, timers, pause sources, imperative API, announcer, and prop getters.",
+      "whenToUse": "Headless Toast, Alert, Banner, and live-region announcer store.",
+      "recipeId": "zealakit-notice",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./attach",
+          "description": "Subpath export (./attach)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["toast", "alert", "banner", "notification"]
+    },
+    {
+      "name": "@zealakit/notice-react",
+      "family": "notice",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, accessible Toast, Alert, and Banner primitives for React. Compound components, an imperative toast API, and zero styles.",
+      "whenToUse": "Framework adapter for headless Toast, Alert, and Banner.",
+      "recipeId": "zealakit-notice",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/notice": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["toast", "alert", "banner", "notification"]
+    },
+    {
+      "name": "@zealakit/notice-svelte",
+      "family": "notice",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, accessible Toast, Alert, and Banner primitives for Svelte. Svelte 5 snippets, bindable open props, and zero styles.",
+      "whenToUse": "Framework adapter for headless Toast, Alert, and Banner.",
+      "recipeId": "zealakit-notice",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/notice": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.26.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["toast", "alert", "banner", "notification"]
+    },
+    {
+      "name": "@zealakit/notice-vanilla",
+      "family": "notice",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, accessible Toast, Alert, and Banner primitives for vanilla JavaScript and TypeScript. Explicit controllers, prop getters, and zero styles.",
+      "whenToUse": "Framework adapter for headless Toast, Alert, and Banner.",
+      "recipeId": "zealakit-notice",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/notice": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["toast", "alert", "banner", "notification"]
+    },
+    {
+      "name": "@zealakit/notice-vue",
+      "family": "notice",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, accessible Toast, Alert, and Banner primitives for Vue. Compound components, v-model:open, composables, and zero styles.",
+      "whenToUse": "Framework adapter for headless Toast, Alert, and Banner.",
+      "recipeId": "zealakit-notice",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/notice": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.2"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["toast", "alert", "banner", "notification"]
+    },
+    {
+      "name": "@zealakit/omniselect",
+      "family": "omniselect",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "Headless, accessible core for building selection UIs.",
+      "whenToUse": "Headless Select and Combobox kernel with filtering and keyboard navigation.",
+      "recipeId": "zealakit-omniselect",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./attach",
+          "description": "Subpath export (./attach)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["select", "combobox", "autocomplete", "dropdown"]
+    },
+    {
+      "name": "@zealakit/omniselect-react",
+      "family": "omniselect",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, accessible React components for building selection UIs.",
+      "whenToUse": "Framework adapter for headless Select and Combobox.",
+      "recipeId": "zealakit-omniselect",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./native",
+          "description": "Subpath export (./native)."
+        },
+        {
+          "subpath": "./select",
+          "description": "Subpath export (./select)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/omniselect": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["select", "combobox", "autocomplete", "dropdown"]
+    },
+    {
+      "name": "@zealakit/omniselect-svelte",
+      "family": "omniselect",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, accessible Svelte components for building selection UIs.",
+      "whenToUse": "Framework adapter for headless Select and Combobox.",
+      "recipeId": "zealakit-omniselect",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./native",
+          "description": "Subpath export (./native)."
+        },
+        {
+          "subpath": "./select",
+          "description": "Subpath export (./select)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/omniselect": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["select", "combobox", "autocomplete", "dropdown"]
+    },
+    {
+      "name": "@zealakit/omniselect-vanilla",
+      "family": "omniselect",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, accessible VanillaJS components for building selection UIs.",
+      "whenToUse": "Framework adapter for headless Select and Combobox.",
+      "recipeId": "zealakit-omniselect",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./native",
+          "description": "Subpath export (./native)."
+        },
+        {
+          "subpath": "./select",
+          "description": "Subpath export (./select)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/omniselect": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["select", "combobox", "autocomplete", "dropdown"]
+    },
+    {
+      "name": "@zealakit/omniselect-vue",
+      "family": "omniselect",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, accessible Vue components for building selection UIs.",
+      "whenToUse": "Framework adapter for headless Select and Combobox.",
+      "recipeId": "zealakit-omniselect",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./native",
+          "description": "Subpath export (./native)."
+        },
+        {
+          "subpath": "./select",
+          "description": "Subpath export (./select)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/omniselect": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["select", "combobox", "autocomplete", "dropdown"]
+    },
+    {
+      "name": "@zealakit/overlay",
+      "family": "overlay",
+      "kind": "core",
+      "version": "1.2.4",
+      "summary": "Framework-independent overlay kernel: collision-aware positioning, layers, lifecycle, and event primitives.",
+      "whenToUse": "Headless Popover, Tooltip, Dialog, and ContextMenu state machine.",
+      "recipeId": "zealakit-overlay",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./attach",
+          "description": "Subpath export (./attach)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["dialog", "modal", "sheet", "drawer", "popover", "tooltip", "context-menu"]
+    },
+    {
+      "name": "@zealakit/overlay-react",
+      "family": "overlay",
+      "kind": "adapter",
+      "version": "1.2.4",
+      "summary": "A lightweight foundation for building floating, layered, and interactive headless UI components for React.",
+      "whenToUse": "Framework adapter for headless Popover, Tooltip, Dialog, and ContextMenu.",
+      "recipeId": "zealakit-overlay",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/overlay": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["dialog", "modal", "sheet", "drawer", "popover", "tooltip", "context-menu"]
+    },
+    {
+      "name": "@zealakit/overlay-svelte",
+      "family": "overlay",
+      "kind": "adapter",
+      "version": "1.2.4",
+      "summary": "A lightweight foundation for building floating, layered, and interactive headless UI components for Svelte.",
+      "whenToUse": "Framework adapter for headless Popover, Tooltip, Dialog, and ContextMenu.",
+      "recipeId": "zealakit-overlay",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/overlay": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.20.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["dialog", "modal", "sheet", "drawer", "popover", "tooltip", "context-menu"]
+    },
+    {
+      "name": "@zealakit/overlay-vanilla",
+      "family": "overlay",
+      "kind": "adapter",
+      "version": "1.2.4",
+      "summary": "A lightweight foundation for building floating, layered, and interactive headless UI components for vanilla JavaScript and TypeScript.",
+      "whenToUse": "Framework adapter for headless Popover, Tooltip, Dialog, and ContextMenu.",
+      "recipeId": "zealakit-overlay",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/overlay": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["dialog", "modal", "sheet", "drawer", "popover", "tooltip", "context-menu"]
+    },
+    {
+      "name": "@zealakit/overlay-vue",
+      "family": "overlay",
+      "kind": "adapter",
+      "version": "1.2.4",
+      "summary": "A lightweight foundation for building floating, layered, and interactive headless UI components for Vue.",
+      "whenToUse": "Framework adapter for headless Popover, Tooltip, Dialog, and ContextMenu.",
+      "recipeId": "zealakit-overlay",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/overlay": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["dialog", "modal", "sheet", "drawer", "popover", "tooltip", "context-menu"]
+    },
+    {
+      "name": "@zealakit/pattern-input",
+      "family": "pattern-input",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "Headless, framework-agnostic kernel for pattern input fields: state machines, parsers, and prop getters.",
+      "whenToUse": "Headless Number, Masked, and OTP/Pin input logic.",
+      "recipeId": "zealakit-pattern-input",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./attach",
+          "description": "Subpath export (./attach)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["otp", "pin", "mask", "number", "currency"]
+    },
+    {
+      "name": "@zealakit/pattern-input-react",
+      "family": "pattern-input",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, framework-agnostic behavioral primitives for specialized input fields for React.",
+      "whenToUse": "Framework adapter for headless Number, Masked, and OTP inputs.",
+      "recipeId": "zealakit-pattern-input",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/pattern-input": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["otp", "pin", "mask", "number", "currency"]
+    },
+    {
+      "name": "@zealakit/pattern-input-svelte",
+      "family": "pattern-input",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, framework-agnostic behavioral primitives for specialized input fields for Svelte.",
+      "whenToUse": "Framework adapter for headless Number, Masked, and OTP inputs.",
+      "recipeId": "zealakit-pattern-input",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/pattern-input": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["otp", "pin", "mask", "number", "currency"]
+    },
+    {
+      "name": "@zealakit/pattern-input-vanilla",
+      "family": "pattern-input",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, framework-agnostic behavioral primitives for specialized input fields in vanilla JavaScript and TypeScript.",
+      "whenToUse": "Framework adapter for headless Number, Masked, and OTP inputs.",
+      "recipeId": "zealakit-pattern-input",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/pattern-input": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["otp", "pin", "mask", "number", "currency"]
+    },
+    {
+      "name": "@zealakit/pattern-input-vue",
+      "family": "pattern-input",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless, framework-agnostic behavioral primitives for specialized input fields for Vue.",
+      "whenToUse": "Framework adapter for headless Number, Masked, and OTP inputs.",
+      "recipeId": "zealakit-pattern-input",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/pattern-input": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["otp", "pin", "mask", "number", "currency"]
+    },
+    {
+      "name": "@zealakit/pdf",
+      "family": "pdf",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "High-performance Rust/Wasm PDF core and modular renderer for browsers, Node, Bun, Edge, and AI agents.",
+      "whenToUse": "Standalone dual-Wasm PDF engine for parsing, extraction, generation, MDX, and rasterization.",
+      "recipeId": "zealakit-pdf",
+      "frameworks": ["vanilla", "node", "edge"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./diff",
+          "description": "Subpath export (./diff)."
+        },
+        {
+          "subpath": "./html",
+          "description": "Subpath export (./html)."
+        },
+        {
+          "subpath": "./latex",
+          "description": "Subpath export (./latex)."
+        },
+        {
+          "subpath": "./lazy",
+          "description": "Subpath export (./lazy)."
+        },
+        {
+          "subpath": "./markdown",
+          "description": "Subpath export (./markdown)."
+        },
+        {
+          "subpath": "./mdx",
+          "description": "Subpath export (./mdx)."
+        },
+        {
+          "subpath": "./render",
+          "description": "Subpath export (./render)."
+        },
+        {
+          "subpath": "./session",
+          "description": "Subpath export (./session)."
+        },
+        {
+          "subpath": "./sign",
+          "description": "Subpath export (./sign)."
+        },
+        {
+          "subpath": "./tools",
+          "description": "Subpath export (./tools)."
+        },
+        {
+          "subpath": "./worker",
+          "description": "Subpath export (./worker)."
+        }
+      ],
+      "peerDependencies": {},
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["pdf", "wasm", "mdx", "render", "extract"]
+    },
+    {
+      "name": "@zealakit/pdf-react",
+      "family": "pdf",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Zero-style composable headless React primitives with 9 tree-shakeable subpaths for @zealakit/pdf.",
+      "whenToUse": "View-only headless PDF viewer adapter.",
+      "recipeId": "zealakit-pdf",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./annotate",
+          "description": "Subpath export (./annotate)."
+        },
+        {
+          "subpath": "./diff",
+          "description": "Subpath export (./diff)."
+        },
+        {
+          "subpath": "./forms",
+          "description": "Subpath export (./forms)."
+        },
+        {
+          "subpath": "./layers",
+          "description": "Subpath export (./layers)."
+        },
+        {
+          "subpath": "./outline",
+          "description": "Subpath export (./outline)."
+        },
+        {
+          "subpath": "./search",
+          "description": "Subpath export (./search)."
+        },
+        {
+          "subpath": "./sign",
+          "description": "Subpath export (./sign)."
+        },
+        {
+          "subpath": "./thumbnails",
+          "description": "Subpath export (./thumbnails)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/pdf": "^1.0.0",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": ">=18 <20",
+        "react-dom": ">=18 <20"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["pdf", "viewer"]
+    },
+    {
+      "name": "@zealakit/pdf-svelte",
+      "family": "pdf",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Zero-style composable headless Svelte 5 primitives for @zealakit/pdf.",
+      "whenToUse": "View-only headless PDF viewer adapter.",
+      "recipeId": "zealakit-pdf",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./annotate",
+          "description": "Subpath export (./annotate)."
+        },
+        {
+          "subpath": "./diff",
+          "description": "Subpath export (./diff)."
+        },
+        {
+          "subpath": "./forms",
+          "description": "Subpath export (./forms)."
+        },
+        {
+          "subpath": "./layers",
+          "description": "Subpath export (./layers)."
+        },
+        {
+          "subpath": "./outline",
+          "description": "Subpath export (./outline)."
+        },
+        {
+          "subpath": "./search",
+          "description": "Subpath export (./search)."
+        },
+        {
+          "subpath": "./sign",
+          "description": "Subpath export (./sign)."
+        },
+        {
+          "subpath": "./thumbnails",
+          "description": "Subpath export (./thumbnails)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/pdf": "^1.0.0",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": ">=5 <6"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["pdf", "viewer"]
+    },
+    {
+      "name": "@zealakit/pdf-vanilla",
+      "family": "pdf",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Zero-style programmatic Vanilla DOM adapter for @zealakit/pdf.",
+      "whenToUse": "View-only headless PDF viewer adapter.",
+      "recipeId": "zealakit-pdf",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./annotate",
+          "description": "Subpath export (./annotate)."
+        },
+        {
+          "subpath": "./diff",
+          "description": "Subpath export (./diff)."
+        },
+        {
+          "subpath": "./forms",
+          "description": "Subpath export (./forms)."
+        },
+        {
+          "subpath": "./layers",
+          "description": "Subpath export (./layers)."
+        },
+        {
+          "subpath": "./outline",
+          "description": "Subpath export (./outline)."
+        },
+        {
+          "subpath": "./search",
+          "description": "Subpath export (./search)."
+        },
+        {
+          "subpath": "./sign",
+          "description": "Subpath export (./sign)."
+        },
+        {
+          "subpath": "./thumbnails",
+          "description": "Subpath export (./thumbnails)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/pdf": "^1.0.0",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["pdf", "viewer"]
+    },
+    {
+      "name": "@zealakit/pdf-vue",
+      "family": "pdf",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Zero-style composable headless Vue 3 primitives for @zealakit/pdf.",
+      "whenToUse": "View-only headless PDF viewer adapter.",
+      "recipeId": "zealakit-pdf",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./annotate",
+          "description": "Subpath export (./annotate)."
+        },
+        {
+          "subpath": "./diff",
+          "description": "Subpath export (./diff)."
+        },
+        {
+          "subpath": "./forms",
+          "description": "Subpath export (./forms)."
+        },
+        {
+          "subpath": "./layers",
+          "description": "Subpath export (./layers)."
+        },
+        {
+          "subpath": "./outline",
+          "description": "Subpath export (./outline)."
+        },
+        {
+          "subpath": "./search",
+          "description": "Subpath export (./search)."
+        },
+        {
+          "subpath": "./sign",
+          "description": "Subpath export (./sign)."
+        },
+        {
+          "subpath": "./thumbnails",
+          "description": "Subpath export (./thumbnails)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/pdf": "^1.0.0",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": ">=3.4 <4"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["pdf", "viewer"]
+    },
+    {
+      "name": "@zealakit/progress",
+      "family": "progress",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "Headless, framework-agnostic kernel for ProgressBar, ProgressCircle, and Stepper: value normalization, radial geometry, state machines, and prop getters.",
+      "whenToUse": "Headless ProgressBar, ProgressCircle, and Stepper primitives.",
+      "recipeId": "zealakit-progress",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./attach",
+          "description": "Subpath export (./attach)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["progress", "stepper", "spinner"]
+    },
+    {
+      "name": "@zealakit/progress-react",
+      "family": "progress",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless ProgressBar, ProgressCircle, and Stepper primitives for React.",
+      "whenToUse": "Framework adapter for headless ProgressBar, ProgressCircle, and Stepper.",
+      "recipeId": "zealakit-progress",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/progress": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["progress", "stepper", "spinner"]
+    },
+    {
+      "name": "@zealakit/progress-svelte",
+      "family": "progress",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless ProgressBar, ProgressCircle, and Stepper primitives for Svelte.",
+      "whenToUse": "Framework adapter for headless ProgressBar, ProgressCircle, and Stepper.",
+      "recipeId": "zealakit-progress",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/progress": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.20.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["progress", "stepper", "spinner"]
+    },
+    {
+      "name": "@zealakit/progress-vanilla",
+      "family": "progress",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless ProgressBar, ProgressCircle, and Stepper primitives for vanilla JavaScript and static HTML.",
+      "whenToUse": "Framework adapter for headless ProgressBar, ProgressCircle, and Stepper.",
+      "recipeId": "zealakit-progress",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/progress": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["progress", "stepper", "spinner"]
+    },
+    {
+      "name": "@zealakit/progress-vue",
+      "family": "progress",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless ProgressBar, ProgressCircle, and Stepper primitives for Vue.",
+      "whenToUse": "Framework adapter for headless ProgressBar, ProgressCircle, and Stepper.",
+      "recipeId": "zealakit-progress",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/progress": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["progress", "stepper", "spinner"]
+    },
+    {
+      "name": "@zealakit/quill",
+      "family": "quill",
+      "kind": "core",
+      "version": "1.0.0-beta.3",
+      "summary": "Headless, accessible rich text editor core: immutable document model, schema, transactions, commands and plugins.",
+      "whenToUse": "Headless rich-text editor core (use zealakit-quill-viewer for read-only rendering).",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["editor", "rich-text", "quill", "schema", "transactions"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-alignment",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Block text alignment through a schema extension.",
+      "whenToUse": "Block text alignment (left, center, right, justify).",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "alignment"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-audio",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Audio embed blocks with optional waveform canvas for Zealakit Quill backed by @zealakit/media-audio.",
+      "whenToUse": "Embed audio blocks inside rich-text documents.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/media-audio": "^1.0.0",
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "optionalPeers": ["@zealakit/media-audio"],
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "audio", "media", "audio"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-autolink",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Turns typed or pasted URLs into safe links.",
+      "whenToUse": "Auto-link typed or pasted URLs (requires quill-plugin-link).",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/quill-plugin-link": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "autolink"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-basic-styles",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Bold, italic, underline, strike and inline code marks.",
+      "whenToUse": "Bold, italic, underline, strike, and inline code marks.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "basic-styles"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-block-quote",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Blockquote wrapping and lifting.",
+      "whenToUse": "Blockquote wrapping and lifting commands.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "block-quote"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-clipboard",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Copy, cut, paste and plain paste with sanitisation.",
+      "whenToUse": "Sanitized copy, cut, and paste pipeline.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "clipboard"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-code-block",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Preformatted code blocks with a language attribute.",
+      "whenToUse": "Fenced code blocks with language metadata.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "shiki": "^4.6.0"
+      },
+      "optionalPeers": ["shiki"],
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "code-block", "code", "syntax"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-composer",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "AI chatbox and compact composer mode for @zealakit/quill.",
+      "whenToUse": "Compact AI chatbox / prompt composer mode with submit & attachments.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "composer", "chat", "composer", "ai"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-datagrid",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Embedded structured data grids for Zealakit Quill backed by @zealakit/datagrid.",
+      "whenToUse": "Embed @zealakit/datagrid tables directly inside Quill documents.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/datagrid": "^1.0.0",
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "datagrid", "table", "datagrid", "embed"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-font",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Text colour and highlight marks with a configurable palette.",
+      "whenToUse": "Text color and highlight mark formatting.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "font"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-heading",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Heading blocks h1-h6 with input rules and shortcuts.",
+      "whenToUse": "Heading blocks H1-H6 with keyboard shortcuts.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "heading"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-history",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Undo and redo over inverse steps.",
+      "whenToUse": "Undo and redo transaction history.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "history"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-horizontal-line",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Horizontal rule block atom.",
+      "whenToUse": "Horizontal rule divider block.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "horizontal-line"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-image",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Image blocks, upload adapter, and Wasm image pipeline for Zealakit Quill backed by @zealakit/media-image.",
+      "whenToUse": "Image embed blocks with upload pipeline hooks.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./pipeline",
+          "description": "Subpath export (./pipeline)."
+        },
+        {
+          "subpath": "./upload",
+          "description": "Subpath export (./upload)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/media-image": "^1.0.0",
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "optionalPeers": ["@zealakit/media-image"],
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "image", "image", "media"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-indent",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Block indentation through a schema extension.",
+      "whenToUse": "Block indentation controls.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "indent"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-link",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Link mark with URL validation and a popover helper.",
+      "whenToUse": "Validated hyperlinks and popover helper state.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "link"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-list",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Nested bullet and ordered lists.",
+      "whenToUse": "Nested bullet and ordered list blocks.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "list"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-mdx",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Bidirectional non-executing MDX parser, serializer, and component nodes for @zealakit/quill.",
+      "whenToUse": "Non-executing bidirectional MDX parser and serializer for Quill documents.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "mdx", "mdx", "markdown"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-merge-field",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Inline atomic merge field tokens and searchable field picker for Zealakit Quill.",
+      "whenToUse": "Inline template merge-field tokens / variables.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "merge-field"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-paragraph",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Paragraph and hard-break blocks, select-all behaviour.",
+      "whenToUse": "Core paragraph and hard-break block nodes.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "paragraph"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-pdf",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "PDF import, export, and embedded page previews for Zealakit Quill backed by @zealakit/pdf.",
+      "whenToUse": "PDF import/export and page preview embeds backed by @zealakit/pdf.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/pdf": "^1.0.0",
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "pdf", "pdf", "embed"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-placeholder",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Empty-document placeholder decoration.",
+      "whenToUse": "Empty-document placeholder text attribute.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "placeholder"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-remove-format",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Removes inline formatting while preserving links and block structure.",
+      "whenToUse": "Clear inline formatting marks from the active selection.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "remove-format"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-slash-menu",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Opt-in slash command palette (/) built on @zealakit/ui-engine that filters commands dynamically by registered plugins.",
+      "whenToUse": "Slash command (/) menu trigger and filtering state.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "slash-menu"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-task-list",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Opt-in interactive task list (checklist) nodes, Markdown input rules, and undoable checkbox toggling for Zealakit Quill.",
+      "whenToUse": "Interactive checkbox task-list blocks.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3"
+      },
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "task-list"]
+    },
+    {
+      "name": "@zealakit/quill-plugin-video",
+      "family": "quill",
+      "kind": "plugin",
+      "version": "1.0.0-beta.3",
+      "summary": "Video embed blocks for Zealakit Quill backed by @zealakit/media-video.",
+      "whenToUse": "Video embed blocks inside Quill documents.",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/media-video": "^1.0.0",
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "optionalPeers": ["@zealakit/media-video"],
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["quill", "plugin", "video", "video", "media"]
+    },
+    {
+      "name": "@zealakit/quill-react",
+      "family": "quill",
+      "kind": "adapter",
+      "version": "1.0.0-beta.3",
+      "summary": "Headless, accessible rich text editor for React.",
+      "whenToUse": "Framework adapter for the headless Quill rich-text editor (requires ui-engine).",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["editor", "rich-text", "quill"]
+    },
+    {
+      "name": "@zealakit/quill-svelte",
+      "family": "quill",
+      "kind": "adapter",
+      "version": "1.0.0-beta.3",
+      "summary": "Headless, accessible rich text editor for Svelte 5.",
+      "whenToUse": "Framework adapter for the headless Quill rich-text editor (requires ui-engine).",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.20.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["editor", "rich-text", "quill"]
+    },
+    {
+      "name": "@zealakit/quill-vanilla",
+      "family": "quill",
+      "kind": "adapter",
+      "version": "1.0.0-beta.3",
+      "summary": "Headless, accessible rich text editor for vanilla JavaScript.",
+      "whenToUse": "Framework adapter for the headless Quill rich-text editor (requires ui-engine).",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["editor", "rich-text", "quill"]
+    },
+    {
+      "name": "@zealakit/quill-viewer",
+      "family": "quill",
+      "kind": "viewer",
+      "version": "1.0.0-beta.3",
+      "summary": "Standalone, framework-agnostic parser and Vanilla DOM viewer for Quill Markdown, safe MDX, and serialized Quill documents.",
+      "whenToUse": "SSR-safe read-only viewer for Quill JSON, Markdown, and safe MDX with zero ui-engine dependency.",
+      "recipeId": "zealakit-quill-viewer",
+      "frameworks": ["vanilla", "node"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Framework-agnostic parser and Vanilla DOM viewer."
+        },
+        {
+          "subpath": "./styles.css",
+          "description": "Optional base typography and code-block stylesheet.",
+          "sideEffects": true
+        }
+      ],
+      "peerDependencies": {
+        "shiki": "^4.6.0"
+      },
+      "optionalPeers": ["shiki"],
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["viewer", "markdown", "mdx", "read-only", "ssr", "shiki", "quill"]
+    },
+    {
+      "name": "@zealakit/quill-viewer-react",
+      "family": "quill",
+      "kind": "viewer",
+      "version": "1.0.0-beta.3",
+      "summary": "Standalone, SSR-safe React viewer for Quill Markdown, safe MDX, and serialized Quill documents.",
+      "whenToUse": "SSR-safe React component for read-only Quill/Markdown/MDX rendering (no ui-engine).",
+      "recipeId": "zealakit-quill-viewer",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill-viewer": "^1.0.0-beta.3",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0",
+        "shiki": "^4.6.0"
+      },
+      "optionalPeers": ["react-dom", "shiki"],
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["viewer", "react", "markdown", "mdx", "read-only", "ssr", "shiki", "quill"]
+    },
+    {
+      "name": "@zealakit/quill-viewer-svelte",
+      "family": "quill",
+      "kind": "viewer",
+      "version": "1.0.0-beta.3",
+      "summary": "Standalone, SSR-safe Svelte 5 viewer for Quill Markdown, safe MDX, and serialized Quill documents.",
+      "whenToUse": "SSR-safe Svelte 5 component for read-only Quill/Markdown/MDX rendering (no ui-engine).",
+      "recipeId": "zealakit-quill-viewer",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill-viewer": "^1.0.0-beta.3",
+        "shiki": "^4.6.0",
+        "svelte": "^5.20.0"
+      },
+      "optionalPeers": ["shiki"],
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["viewer", "svelte", "markdown", "mdx", "read-only", "ssr", "shiki", "quill"]
+    },
+    {
+      "name": "@zealakit/quill-viewer-vue",
+      "family": "quill",
+      "kind": "viewer",
+      "version": "1.0.0-beta.3",
+      "summary": "Standalone, SSR-safe Vue 3 viewer for Quill Markdown, safe MDX, and serialized Quill documents.",
+      "whenToUse": "SSR-safe Vue 3 component for read-only Quill/Markdown/MDX rendering (no ui-engine).",
+      "recipeId": "zealakit-quill-viewer",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill-viewer": "^1.0.0-beta.3",
+        "shiki": "^4.6.0",
+        "vue": "^3.5.0"
+      },
+      "optionalPeers": ["shiki"],
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": ["viewer", "vue", "markdown", "mdx", "read-only", "ssr", "shiki", "quill"]
+    },
+    {
+      "name": "@zealakit/quill-vue",
+      "family": "quill",
+      "kind": "adapter",
+      "version": "1.0.0-beta.3",
+      "summary": "Headless, accessible rich text editor for Vue.",
+      "whenToUse": "Framework adapter for the headless Quill rich-text editor (requires ui-engine).",
+      "recipeId": "zealakit-quill",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/quill": "^1.0.0-beta.3",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["editor", "rich-text", "quill"]
+    },
+    {
+      "name": "@zealakit/rn-foundation",
+      "family": "rn-foundation",
+      "kind": "core",
+      "version": "1.0.0-beta.1",
+      "summary": "Zero-UI TypeScript runtime primitives and utilities for React Native.",
+      "whenToUse": "Zero-UI runtime primitives and typed WebView bridge for React Native / Expo apps.",
+      "recipeId": "zealakit-rn-foundation",
+      "frameworks": ["react-native"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./announcer",
+          "description": "Subpath export (./announcer)."
+        },
+        {
+          "subpath": "./app-state",
+          "description": "Subpath export (./app-state)."
+        },
+        {
+          "subpath": "./keyboard",
+          "description": "Subpath export (./keyboard)."
+        },
+        {
+          "subpath": "./measure",
+          "description": "Subpath export (./measure)."
+        },
+        {
+          "subpath": "./overlay",
+          "description": "Subpath export (./overlay)."
+        },
+        {
+          "subpath": "./viewport",
+          "description": "Subpath export (./viewport)."
+        },
+        {
+          "subpath": "./webview",
+          "description": "Subpath export (./webview)."
+        },
+        {
+          "subpath": "./webview-bootstrap",
+          "description": "Subpath export (./webview-bootstrap)."
+        },
+        {
+          "subpath": "./webview-client",
+          "description": "Subpath export (./webview-client)."
+        }
+      ],
+      "peerDependencies": {
+        "react": "^18.2.0 || ^19.0.0",
+        "react-native": ">=0.79.0",
+        "react-native-webview": ">=13.12.0"
+      },
+      "optionalPeers": ["react", "react-native", "react-native-webview"],
+      "requiresUiEngine": false,
+      "ssrSafe": false,
+      "keywords": ["react-native", "expo", "webview", "overlay", "keyboard", "mobile"]
+    },
+    {
+      "name": "@zealakit/toggle",
+      "family": "toggle",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "Framework-free kernel for Zealakit Toggle: Switch, ToggleButton, and ToggleGroup state machines, value reducers, and prop getters.",
+      "whenToUse": "Headless Switch, ToggleButton, and ToggleGroup primitives.",
+      "recipeId": "zealakit-toggle",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./attach",
+          "description": "Subpath export (./attach)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["switch", "toggle", "toggle-button", "toggle-group"]
+    },
+    {
+      "name": "@zealakit/toggle-react",
+      "family": "toggle",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless Switch, ToggleButton, and ToggleGroup primitives for React.",
+      "whenToUse": "Framework adapter for headless Switch, ToggleButton, and ToggleGroup.",
+      "recipeId": "zealakit-toggle",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/toggle": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["switch", "toggle", "toggle-button", "toggle-group"]
+    },
+    {
+      "name": "@zealakit/toggle-svelte",
+      "family": "toggle",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless Switch, ToggleButton, and ToggleGroup primitives for Svelte.",
+      "whenToUse": "Framework adapter for headless Switch, ToggleButton, and ToggleGroup.",
+      "recipeId": "zealakit-toggle",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/toggle": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.20.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["switch", "toggle", "toggle-button", "toggle-group"]
+    },
+    {
+      "name": "@zealakit/toggle-vanilla",
+      "family": "toggle",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless Switch, ToggleButton, and ToggleGroup primitives for vanilla JavaScript and static HTML.",
+      "whenToUse": "Framework adapter for headless Switch, ToggleButton, and ToggleGroup.",
+      "recipeId": "zealakit-toggle",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/toggle": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["switch", "toggle", "toggle-button", "toggle-group"]
+    },
+    {
+      "name": "@zealakit/toggle-vue",
+      "family": "toggle",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless Switch, ToggleButton, and ToggleGroup primitives for Vue.",
+      "whenToUse": "Framework adapter for headless Switch, ToggleButton, and ToggleGroup.",
+      "recipeId": "zealakit-toggle",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/toggle": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["switch", "toggle", "toggle-button", "toggle-group"]
+    },
+    {
+      "name": "@zealakit/treeview",
+      "family": "treeview",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless tree view kernel: data model, flattening, selection, tri-state checks, lazy loading, move rules, persistence, keyboard mapping and ARIA.",
+      "whenToUse": "Headless hierarchical tree model with selection, tri-state checks, and DnD.",
+      "recipeId": "zealakit-treeview",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        },
+        {
+          "subpath": "./attach",
+          "description": "Subpath export (./attach)."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["tree", "treeview", "hierarchy"]
+    },
+    {
+      "name": "@zealakit/treeview-react",
+      "family": "treeview",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless tree view primitives for React",
+      "whenToUse": "Framework adapter for headless TreeView.",
+      "recipeId": "zealakit-treeview",
+      "frameworks": ["react"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/treeview": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "react": "^18.0.0 || ^19.0.0",
+        "react-dom": "^18.0.0 || ^19.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["tree", "treeview", "hierarchy"]
+    },
+    {
+      "name": "@zealakit/treeview-svelte",
+      "family": "treeview",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless tree view primitives for Svelte",
+      "whenToUse": "Framework adapter for headless TreeView.",
+      "recipeId": "zealakit-treeview",
+      "frameworks": ["svelte"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/treeview": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "svelte": "^5.20.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["tree", "treeview", "hierarchy"]
+    },
+    {
+      "name": "@zealakit/treeview-vanilla",
+      "family": "treeview",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Headless tree view primitives for vanilla JavaScript.",
+      "whenToUse": "Framework adapter for headless TreeView.",
+      "recipeId": "zealakit-treeview",
+      "frameworks": ["vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/treeview": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["tree", "treeview", "hierarchy"]
+    },
+    {
+      "name": "@zealakit/treeview-vue",
+      "family": "treeview",
+      "kind": "adapter",
+      "version": "1.0.0",
+      "summary": "Accessible, zero-dependency headless tree view primitives for Vue",
+      "whenToUse": "Framework adapter for headless TreeView.",
+      "recipeId": "zealakit-treeview",
+      "frameworks": ["vue"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Default package entrypoint."
+        }
+      ],
+      "peerDependencies": {
+        "@zealakit/treeview": "workspace:^",
+        "@zealakit/ui-engine": "^1.0.0",
+        "vue": "^3.5.0"
+      },
+      "requiresUiEngine": true,
+      "ssrSafe": true,
+      "keywords": ["tree", "treeview", "hierarchy"]
+    },
+    {
+      "name": "@zealakit/ui-engine",
+      "family": "ui-engine",
+      "kind": "core",
+      "version": "1.0.0",
+      "summary": "Framework-agnostic kernel and utilities shared by Zealakit UI primitives.",
+      "whenToUse": "Shared page-wide runtime kernel required as a peer by Zealakit interactive UI primitives.",
+      "recipeId": "zealakit-ui-engine",
+      "frameworks": ["react", "vue", "svelte", "vanilla"],
+      "exports": [
+        {
+          "subpath": ".",
+          "description": "Core runtime registry, layers, focus scopes, and id utilities."
+        },
+        {
+          "subpath": "./clipboard",
+          "description": "Safe clipboard read/write helpers."
+        },
+        {
+          "subpath": "./drag",
+          "description": "Pointer drag state machine utilities."
+        },
+        {
+          "subpath": "./floating",
+          "description": "Floating layer positioning and auto-update."
+        },
+        {
+          "subpath": "./keyboard",
+          "description": "Keyboard navigation and roving tabindex helpers."
+        },
+        {
+          "subpath": "./pointer",
+          "description": "Outside-press and pointer dismissal helpers."
+        },
+        {
+          "subpath": "./position",
+          "description": "Pure geometry and collision positioning math."
+        },
+        {
+          "subpath": "./presence",
+          "description": "Exit-animation mount presence helper."
+        }
+      ],
+      "peerDependencies": {},
+      "requiresUiEngine": false,
+      "ssrSafe": true,
+      "keywords": [
+        "ui-engine",
+        "layers",
+        "focus",
+        "position",
+        "floating",
+        "drag",
+        "presence",
+        "scroll-lock"
+      ]
+    }
+  ]
+}

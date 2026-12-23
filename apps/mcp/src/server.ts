@@ -417,8 +417,15 @@ export function createMcpServer(options: McpServerOptions) {
     if (typeof args.ecosystem === "string") filter.ecosystem = args.ecosystem as EcosystemId;
     if (typeof args.scope === "string") filter.scope = args.scope as InfoFilter["scope"];
     if (typeof args.templateId === "string") filter.templateId = args.templateId;
+    if (typeof args.recipeId === "string") filter.recipeId = args.recipeId;
+    if (typeof args.uiFramework === "string")
+      filter.uiFramework = args.uiFramework as InfoFilter["uiFramework"];
     if (typeof args.category === "string")
       filter.category = args.category as InfoFilter["category"];
+    if (typeof args.query === "string" && args.query.trim().length > 0) {
+      filter.query = args.query.trim().slice(0, 128);
+    }
+    if (args.includeCatalog === true) filter.includeCatalog = true;
     return filter;
   };
 
@@ -441,13 +448,26 @@ export function createMcpServer(options: McpServerOptions) {
     {
       name: "list_recipes",
       description:
-        "List recipes, optionally only those compatible with a template or in a category.",
+        "List recipes and optionally inspect companion @zealakit/* packages, plugins, read-only viewers, and subpath exports.",
       inputSchema: {
         type: "object",
         properties: {
           templateId: str,
           ecosystem: { enum: ["node", "go", "python", "rust"] },
           category: str,
+          recipeId: str,
+          uiFramework: { enum: ["react", "vue", "svelte", "react-native", "lynx"] },
+          query: {
+            type: "string",
+            maxLength: 128,
+            description:
+              "Case-insensitive keyword, component name (e.g. dialog, sheet, toast, viewer), or @zealakit/* package name.",
+          },
+          includeCatalog: {
+            type: "boolean",
+            description:
+              "Include companion @zealakit/* packages, plugins, read-only viewers, and subpath exports (default false).",
+          },
         },
         additionalProperties: false,
       },

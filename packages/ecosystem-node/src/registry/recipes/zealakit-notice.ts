@@ -8,7 +8,9 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
   default: false,
+  promptGroup: "zealakit-primitives",
   dependsOn: ["zealakit-ui-engine"],
+  keywords: ["notice", "toast", "alert", "banner", "notification", "snackbar"],
   packages: {
     "@zealakit/notice": "^1.0.0",
   },

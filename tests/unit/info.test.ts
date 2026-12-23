@@ -158,6 +158,7 @@ describe("buildInfoResponse", () => {
         "non-exclusive-coexist",
         "default-recipes",
         "recipe-dependencies",
+        "explicit-recipe-conflicts",
         "chart-ui-kit-overlap",
         "rn-primitives-encapsulation",
         "no-duplicate-lib-libs",

@@ -3,12 +3,14 @@ import { defineRecipe } from "./define.js";
 export default defineRecipe({
   id: "zealakit-progress",
   name: "Zealakit Progress",
-  hint: "Optional headless ProgressBar, ProgressCircle, and Stepper primitives (beta.1)",
+  hint: "Optional headless ProgressBar, ProgressCircle, and Stepper primitives",
   category: "zealakit",
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
   default: false,
+  promptGroup: "zealakit-primitives",
   dependsOn: ["zealakit-ui-engine"],
+  keywords: ["progress", "progress-bar", "progress-circle", "spinner", "stepper"],
   packages: {
     "@zealakit/progress": "^1.0.0",
   },

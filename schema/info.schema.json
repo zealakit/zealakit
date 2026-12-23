@@ -54,6 +54,16 @@
         },
         "rules": {
           "type": ["object", "array"]
+        },
+        "catalog": {
+          "type": "object",
+          "required": ["catalogVersion", "totalPackages", "packages"],
+          "properties": {
+            "catalogVersion": { "type": "string" },
+            "truncated": { "type": "boolean" },
+            "totalPackages": { "type": "number" },
+            "packages": { "type": "array" }
+          }
         }
       }
     }

@@ -8,7 +8,9 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
   default: false,
+  promptGroup: "zealakit-primitives",
   dependsOn: ["zealakit-ui-engine"],
+  keywords: ["calendar", "date", "time", "datetime", "date-picker", "schedule"],
   packages: {
     "@zealakit/chrono": "^1.0.0",
   },

@@ -24,6 +24,7 @@ Before writing code, inspect:
 4. **Composition & narrow props:** Pass small, focused props typed with `type` aliases (prefer `type` over `interface` unless declaration merging is required). Compose reusable chrome via slots/children rather than prop-flag explosion.
 5. **Typed routes & i18n:** Source route paths from `src/configs/routes.ts` and user-facing copy from `src/assets/locales/` through the project's i18n module—never hardcode magic URLs or untranslated UI copy.
 6. **UI primitives & styling:** Import design-system primitives from `src/components/ui/` when a UI recipe is installed; keep styling aligned with `src/styles/globals.css` and stable list keys for rendered collections.
+7. **File-size budget:** Target `<= 350` SLOC per `.svelte` component (`<style>` blocks and comments excluded; `700` hard ceiling in `zealakit check --strict`). Split growing components into child components, rune modules (`*.svelte.ts`), and `*.data.ts` (see [solid](../solid/SKILL.md)).
 
 ## Anti-patterns
 

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { renderTailwindThemeTokens } from "../../headless-ui/styles.js";
+import { renderTailwindThemeTokens } from "../../zealakit-headless-ui/styles/tokens.js";
 import { defineRecipe } from "./define.js";
 
 const VITE_CONFIG_FILES = [

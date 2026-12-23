@@ -1,6 +1,8 @@
+import type { EcosystemPackageEntry } from "../catalog/types.js";
 import { checkRecipeCompatibility } from "../compat.js";
 import { ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "../constants.js";
 import {
+  getAllCatalogPackages,
   getRecipe,
   getRecipesByCategory,
   getTemplate,
@@ -95,6 +97,19 @@ export function normalizeInfoFilter(input: InfoFilterInput = {}): NormalizeInfoF
     }
   }
 
+  if (input.query !== undefined) {
+    const trimmed = input.query.trim();
+    if (trimmed.length > 128) {
+      errors.push("Query filter exceeds maximum length of 128 characters.");
+    } else if (trimmed.length > 0) {
+      filter.query = trimmed;
+    }
+  }
+
+  if (input.includeCatalog === true) {
+    filter.includeCatalog = true;
+  }
+
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -110,6 +125,8 @@ export function orderInfoFilter(filter: InfoFilter): InfoFilter {
   if (filter.templateId) ordered.templateId = filter.templateId;
   if (filter.recipeId) ordered.recipeId = filter.recipeId;
   if (filter.category) ordered.category = filter.category;
+  if (filter.query) ordered.query = filter.query;
+  if (filter.includeCatalog) ordered.includeCatalog = filter.includeCatalog;
   return ordered;
 }
 
@@ -155,6 +172,40 @@ export function matchesTemplateFilter(template: TemplateConfig, filter: InfoFilt
   return true;
 }
 
+export function matchesCatalogEntryQuery(entry: EcosystemPackageEntry, needle: string): boolean {
+  const haystacks: string[] = [
+    entry.name,
+    entry.family,
+    entry.kind,
+    entry.summary,
+    entry.whenToUse,
+    entry.recipeId ?? "",
+    ...(entry.keywords ?? []),
+    ...entry.exports.map((e) => `${e.subpath} ${e.description}`),
+  ];
+  return haystacks.some((h) => h.toLowerCase().includes(needle));
+}
+
+function matchesRecipeQuery(recipe: RecipeConfig, needle: string): boolean {
+  const npm = recipe.manifest.ecosystem === "node" ? recipe.manifest : undefined;
+  const haystacks: string[] = [
+    recipe.id,
+    recipe.name,
+    recipe.hint ?? "",
+    ...(recipe.keywords ?? []),
+    ...Object.keys(npm?.packages ?? {}),
+    ...Object.keys(npm?.devDependencies ?? {}),
+    ...Object.values(npm?.overlayPackages ?? {}).flatMap((o) => Object.keys(o)),
+  ];
+  if (haystacks.some((h) => h.toLowerCase().includes(needle))) {
+    return true;
+  }
+  const catalogEntries = getAllCatalogPackages(getRecipeEcosystem(recipe)).filter(
+    (entry) => entry.recipeId === recipe.id,
+  );
+  return catalogEntries.some((entry) => matchesCatalogEntryQuery(entry, needle));
+}
+
 /** Hard filter for a registered recipe. */
 export function matchesRecipeFilter(recipe: RecipeConfig, filter: InfoFilter): boolean {
   if (filter.ecosystem && getRecipeEcosystem(recipe) !== filter.ecosystem) {
@@ -182,6 +233,10 @@ export function matchesRecipeFilter(recipe: RecipeConfig, filter: InfoFilter): b
     if (!template || checkRecipeCompatibility(recipe, template)) {
       return false;
     }
+  }
+
+  if (filter.query) {
+    return matchesRecipeQuery(recipe, filter.query.toLowerCase());
   }
 
   return true;

@@ -1,3 +1,4 @@
+import type { EcosystemPackageEntry } from "../catalog/types.js";
 import { checkRecipeCompatibility } from "../compat.js";
 import {
   ECOSYSTEM_LABELS,
@@ -9,8 +10,10 @@ import {
 import { getStepInitialValue, getStepOptions, STEPS_BY_SCOPE } from "../prompts/steps.js";
 import {
   DEFAULT_TEMPLATE_ID,
+  getAllCatalogPackages,
   getAllRecipeIds,
   getAllTemplateIds,
+  getPackageCatalog,
   getRecipe,
   getRecipeCategories,
   getRecipesByCategory,
@@ -27,6 +30,7 @@ import {
   compareStrings,
   getRecipeEcosystem,
   getTemplateEcosystem,
+  matchesCatalogEntryQuery,
   matchesRecipeFilter,
   matchesTemplateFilter,
   normalizeInfoFilter,
@@ -34,6 +38,8 @@ import {
 } from "./filters.js";
 import { getRuleMetadata } from "./rules.js";
 import {
+  type CatalogPackageEntityType,
+  type CatalogSummaryMetadata,
   type EcosystemMetadata,
   INFO_COMMAND,
   INFO_NONE_VALUE,
@@ -45,6 +51,7 @@ import {
   type InfoResponse,
   type MetadataQueryResult,
   type PromptStepMetadata,
+  type RecipeCatalogPackageMetadata,
   type RecipeCategoryMetadata,
   type RecipeMetadata,
   type RuleMetadata,
@@ -52,6 +59,67 @@ import {
   type TemplateMetadata,
   type UiFrameworkMetadata,
 } from "./types.js";
+
+const MAX_UNBOUNDED_CATALOG_ITEMS = 120;
+
+function toCatalogEntityType(entry: EcosystemPackageEntry): CatalogPackageEntityType {
+  if (entry.kind === "viewer") return "viewer";
+  if (entry.kind === "plugin") return "plugin";
+  return "package";
+}
+
+function projectRecipeCatalogPackage(entry: EcosystemPackageEntry): RecipeCatalogPackageMetadata {
+  return {
+    entityType: toCatalogEntityType(entry),
+    name: entry.name,
+    kind: entry.kind,
+    version: entry.version,
+    whenToUse: entry.whenToUse,
+    exports: entry.exports.map((e) => e.subpath),
+    peerDependencies: sortRecord(entry.peerDependencies),
+    ...(entry.optionalPeers && entry.optionalPeers.length > 0
+      ? { optionalPeers: [...entry.optionalPeers] }
+      : {}),
+    requiresUiEngine: entry.requiresUiEngine,
+    ssrSafe: entry.ssrSafe,
+    frameworks: [...entry.frameworks],
+  };
+}
+
+function filterCatalogEntries(
+  entries: readonly EcosystemPackageEntry[],
+  filter: InfoFilter,
+): EcosystemPackageEntry[] {
+  const needle = filter.query?.toLowerCase();
+  return entries.filter((entry) => {
+    if (filter.recipeId && entry.recipeId !== filter.recipeId) {
+      return false;
+    }
+    if (filter.uiFramework && !filter.recipeId) {
+      const compatible =
+        entry.frameworks.includes(filter.uiFramework) || entry.frameworks.includes("vanilla");
+      if (!compatible) return false;
+    }
+    if (needle && !matchesCatalogEntryQuery(entry, needle)) {
+      return false;
+    }
+    return true;
+  });
+}
+
+function buildCatalogSummary(filter: InfoFilter): CatalogSummaryMetadata | undefined {
+  const catalog = getPackageCatalog(filter.ecosystem ?? "node");
+  if (!catalog) return undefined;
+  const filtered = filterCatalogEntries(catalog.packages, filter);
+  const cap = filter.recipeId ? filtered.length : MAX_UNBOUNDED_CATALOG_ITEMS;
+  const truncated = filtered.length > cap;
+  return {
+    catalogVersion: catalog.catalogVersion,
+    ...(truncated ? { truncated: true } : {}),
+    totalPackages: filtered.length,
+    packages: filtered.slice(0, cap),
+  };
+}
 
 type SelectionState = {
   templates: TemplateConfig[];
@@ -173,6 +241,7 @@ function promptStepsMetadata(
           message: step.message,
           initialValues: [],
           options: options.map((recipe) => recipe.id),
+          ...(step.when ? { when: step.when } : {}),
           ...(step.notice ? { notice: step.notice } : {}),
         },
       ];
@@ -215,21 +284,36 @@ function buildTemplateMetadata(template: TemplateConfig, state: SelectionState):
 }
 
 function conflictsFor(recipe: RecipeConfig, visibleRecipeIds: ReadonlySet<string>): string[] {
-  if (!recipe.exclusive) {
-    return [];
-  }
   const conflicts = new Set<string>();
-  for (const category of getRecipeCategories(recipe)) {
-    for (const other of getRecipesByCategory(category)) {
-      if (other.exclusive && other.id !== recipe.id && visibleRecipeIds.has(other.id)) {
-        conflicts.add(other.id);
+  if (recipe.exclusive) {
+    for (const category of getRecipeCategories(recipe)) {
+      for (const other of getRecipesByCategory(category)) {
+        if (other.exclusive && other.id !== recipe.id && visibleRecipeIds.has(other.id)) {
+          conflicts.add(other.id);
+        }
       }
     }
   }
-  return [...conflicts];
+  for (const id of recipe.conflictsWith ?? []) {
+    if (id !== recipe.id && visibleRecipeIds.has(id)) {
+      conflicts.add(id);
+    }
+  }
+  for (const otherId of visibleRecipeIds) {
+    if (otherId === recipe.id) continue;
+    const other = getRecipe(otherId);
+    if (other?.conflictsWith?.includes(recipe.id)) {
+      conflicts.add(otherId);
+    }
+  }
+  return [...conflicts].sort(compareStrings);
 }
 
-function buildRecipeMetadata(recipe: RecipeConfig, state: SelectionState): RecipeMetadata {
+function buildRecipeMetadata(
+  recipe: RecipeConfig,
+  state: SelectionState,
+  filter: InfoFilter = {},
+): RecipeMetadata {
   const compatibleTemplates: string[] = [];
   const incompatibleTemplates: RecipeMetadata["incompatibleTemplates"] = [];
 
@@ -250,6 +334,20 @@ function buildRecipeMetadata(recipe: RecipeConfig, state: SelectionState): Recip
   const go = recipe.manifest.ecosystem === "go" ? recipe.manifest : undefined;
   const py = recipe.manifest.ecosystem === "python" ? recipe.manifest : undefined;
   const rust = recipe.manifest.ecosystem === "rust" ? recipe.manifest : undefined;
+
+  const shouldIncludeCatalog = filter.includeCatalog === true || filter.recipeId !== undefined;
+  const catalog = shouldIncludeCatalog ? getPackageCatalog(getRecipeEcosystem(recipe)) : undefined;
+  const catalogPackages = catalog
+    ? getAllCatalogPackages(getRecipeEcosystem(recipe))
+        .filter((entry) => entry.recipeId === recipe.id)
+        .filter((entry) => {
+          if (!filter.uiFramework || filter.recipeId) return true;
+          return (
+            entry.frameworks.includes(filter.uiFramework) || entry.frameworks.includes("vanilla")
+          );
+        })
+        .map(projectRecipeCatalogPackage)
+    : undefined;
 
   return {
     id: recipe.id,
@@ -276,6 +374,16 @@ function buildRecipeMetadata(recipe: RecipeConfig, state: SelectionState): Recip
     scripts: sortRecord(npm?.scripts),
     transformedFiles: sortTransformedFiles(recipe.fileTransforms),
     hasAgentEntry: hasRecipeAgentEntry(recipe.id),
+    ...(shouldIncludeCatalog ? { entityType: "recipe" as const } : {}),
+    ...(recipe.keywords && recipe.keywords.length > 0 ? { keywords: [...recipe.keywords] } : {}),
+    ...(catalog && catalogPackages && catalogPackages.length > 0
+      ? {
+          catalogVersion: catalog.catalogVersion,
+          catalogPackages: filter.recipeId
+            ? catalogPackages
+            : catalogPackages.slice(0, MAX_UNBOUNDED_CATALOG_ITEMS),
+        }
+      : {}),
   };
 }
 
@@ -369,7 +477,7 @@ export function getTemplateMetadata(filter: InfoFilter = {}): TemplateMetadata[]
 /** Normalized recipe metadata (no registry objects exposed). */
 export function getRecipeMetadata(filter: InfoFilter = {}): RecipeMetadata[] {
   const state = createState(filter);
-  return state.recipes.map((recipe) => buildRecipeMetadata(recipe, state));
+  return state.recipes.map((recipe) => buildRecipeMetadata(recipe, state, filter));
 }
 
 export function getEcosystemMetadata(filter: InfoFilter = {}): EcosystemMetadata[] {
@@ -404,6 +512,8 @@ export function getInfo(filter: InfoFilter = {}, options: InfoOptions = {}): Inf
   const state = createState(filter);
   const effectiveFilter = orderInfoFilter(filter);
 
+  const catalog =
+    effectiveFilter.includeCatalog === true ? buildCatalogSummary(effectiveFilter) : undefined;
   const data: InfoData = {
     ...(options.cli ? { cli: options.cli } : {}),
     defaults: { templateId: DEFAULT_TEMPLATE_ID, noneValue: INFO_NONE_VALUE },
@@ -412,8 +522,9 @@ export function getInfo(filter: InfoFilter = {}, options: InfoOptions = {}): Inf
     uiFrameworks: buildUiFrameworkMetadata(state, effectiveFilter),
     categories: buildCategoryMetadata(state, effectiveFilter),
     templates: state.templates.map((template) => buildTemplateMetadata(template, state)),
-    recipes: state.recipes.map((recipe) => buildRecipeMetadata(recipe, state)),
+    recipes: state.recipes.map((recipe) => buildRecipeMetadata(recipe, state, effectiveFilter)),
     rules: getRuleMetadata(state.recipeIds),
+    ...(catalog ? { catalog } : {}),
   };
 
   return {

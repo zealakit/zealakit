@@ -1,0 +1,1 @@
+- **Zealakit UI Base:** [.agents/skills/zealakit-ui-base/SKILL.md](.agents/skills/zealakit-ui-base/SKILL.md) — zero-primitive styled base layer (`button`, `input`, `textarea`, `checkbox`, `radio-group`, `badge`, `card`, `field-error`) + capability-mapped wrappers for installed `@zealakit/*` primitives (`zealakit.generated.ts`)

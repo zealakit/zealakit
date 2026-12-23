@@ -1,3 +1,11 @@
+export type {
+  CatalogEntityKind,
+  CatalogRegistration,
+  CatalogRuntimeTarget,
+  CatalogSubpathExport,
+  EcosystemPackageCatalog,
+  EcosystemPackageEntry,
+} from "./catalog/index.js";
 /** Registration surface for ecosystem packages (Node, Go, …). */
 export type { EcosystemRegistration } from "./client.js";
 export {
@@ -16,7 +24,14 @@ export {
   type ToolchainReport,
   type ToolchainStatus,
 } from "./process/run-process.js";
-export { registerRecipe, registerTemplate, registerToolchainDetector } from "./registry/catalog.js";
+export {
+  type PostFinalizeHook,
+  registerPackageCatalog,
+  registerPostFinalizeHook,
+  registerRecipe,
+  registerTemplate,
+  registerToolchainDetector,
+} from "./registry/catalog.js";
 export {
   getNpmManifest,
   getRecipe,

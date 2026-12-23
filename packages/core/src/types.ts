@@ -160,6 +160,16 @@ export type RecipeConfig = {
    */
   dependsOn?: string[];
   /**
+   * Explicit recipe ids that cannot coexist with this recipe, even across
+   * different categories (validated symmetrically in both directions).
+   */
+  conflictsWith?: string[];
+  /**
+   * Optional discovery keywords (component names, formats, concepts like
+   * `dialog`, `sheet`, `toast`, `viewer`).
+   */
+  keywords?: string[];
+  /**
    * At least one of these recipes must also be selected (e.g. a migration tool
    * needs one of several database recipes). Unlike `dependsOn` nothing is
    * auto-added: the user picks which one.

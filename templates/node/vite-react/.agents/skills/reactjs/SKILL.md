@@ -41,6 +41,10 @@ Prefer `type` aliases over `interface` (except declaration merging).
 3. **Clean render flow** — derive values during render, put side effects in event handlers, avoid defining components inside components, and avoid premature memoization boilerplate.
 4. **Large lists** — use stable keys and virtualize or contain very large collections.
 
+## File-size budget
+
+Target `<= 350` SLOC per component (`700` hard ceiling in `zealakit check --strict`). When growing past ~300 SLOC, split into `index.tsx` (orchestrator), sibling sub-components, `hooks/use-*.ts`, `*.types.ts`, and static `*.data.ts` (see [solid](../solid/SKILL.md)).
+
 ## Anti-patterns
 
 - One giant root component or fat screen mixing API calls, validation, and markup

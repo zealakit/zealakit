@@ -65,6 +65,18 @@ When a project uses DDD layers, apply SOLID **inside** those layers without addi
 | **Adapter / Mapper** (`infrastructure/`) | **SRP + OCP + LSP**: Implement one port, map ORM/SQL/BSON/SDK models and errors at the boundary. |
 | **Controller / Router / UI Screen** (`presentation/` or `features/`) | **SRP**: Validate input, call one use-case/hook, and render or map output. |
 
+## File Size & Decomposition Budgets
+
+`zealakit check` enforces role-aware SLOC budgets (`ARCH_FILE_SIZE_EXCEEDED`; linters handle syntax/style, while `zealakit check` enforces cross-framework file modularity including `.astro`, `.vue`, and `.svelte` with `<style>` blocks and comments excluded):
+
+| Role | Soft Budget (`info`) | Hard Ceiling (`warn`, fails `--strict`) | Recommended Split |
+| :--- | :---: | :---: | :--- |
+| **UI component** (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.astro`, or UI screens/widgets) | `350` SLOC | `700` SLOC | `index.tsx` orchestrator + sibling sub-components (`components/`), hooks/composables (`use-*.ts`), pure types (`*.types.ts`), and static data (`*.data.ts`) |
+| **Service / module** (hooks, stores, composables, backend services, repositories) | `600` SLOC | `1,000` SLOC | Focused helper modules, mappers, or sub-services inside the same feature/layer |
+
+- **Auto-exempt:** Static data/catalogs (`catalog/`, `constants/`, `data/`, `locales/`, `*.data.ts`, pure-data modules with no logic/JSX), tests (`*.test.*`, `*.spec.*`, `*_test.go`, `test_*.py`), stories, `*.d.ts`, and generated files (`*.generated.*`, `@generated`).
+- **Auditable waiver:** When a file is genuinely cohesive above budget, place `// zealakit-ignore file-size: <reason>` (Python: `# ...`, SFC template: `<!-- ... -->`) in the first 10 lines. Empty reasons are rejected, and active waivers remain visible as `ARCH_FILE_SIZE_WAIVED` (`info`).
+
 ## Pragmatic Guardrails (When NOT to Over-Engineer)
 
 - **No single-implementation wrapper interfaces for trivial helpers** (pure string/date/math formatters, internal mappers, or one-off scripts).

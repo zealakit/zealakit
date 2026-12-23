@@ -3,12 +3,14 @@ import { defineRecipe } from "./define.js";
 export default defineRecipe({
   id: "zealakit-toggle",
   name: "Zealakit Toggle",
-  hint: "Optional headless Switch, ToggleButton, and ToggleGroup primitives (beta.1)",
+  hint: "Optional headless Switch, ToggleButton, and ToggleGroup primitives",
   category: "zealakit",
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
   default: false,
+  promptGroup: "zealakit-primitives",
   dependsOn: ["zealakit-ui-engine"],
+  keywords: ["switch", "toggle", "toggle-button", "toggle-group"],
   packages: {
     "@zealakit/toggle": "^1.0.0",
   },

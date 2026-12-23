@@ -55,9 +55,11 @@ import zealakitPatternInput from "./zealakit-pattern-input.js";
 import zealakitPdf from "./zealakit-pdf.js";
 import zealakitProgress from "./zealakit-progress.js";
 import zealakitQuill from "./zealakit-quill.js";
+import zealakitQuillViewer from "./zealakit-quill-viewer.js";
 import zealakitRnFoundation from "./zealakit-rn-foundation.js";
 import zealakitToggle from "./zealakit-toggle.js";
 import zealakitTreeview from "./zealakit-treeview.js";
+import zealakitUiBase from "./zealakit-ui-base.js";
 import zealakitUiEngine from "./zealakit-ui-engine.js";
 import zustand from "./zustand.js";
 
@@ -102,6 +104,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   mikroOrm,
   drizzleOrm,
   prisma,
+  zealakitUiBase,
   zealakitHeadlessKit,
   zealakitUiEngine,
   zealakitOverlay,
@@ -118,6 +121,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   zealakitMedia,
   zealakitPdf,
   zealakitQuill,
+  zealakitQuillViewer,
   zealakitRnFoundation,
   xyflow,
   tanstackCharts,

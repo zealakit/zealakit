@@ -1,9 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
+import type { EcosystemPackageCatalog, EcosystemPackageEntry } from "../catalog/types.js";
 import type { ToolchainDetector } from "../process/run-process.js";
 import type { ManifestAdapter } from "../scaffold/manifest.js";
 import type {
   EcosystemId,
+  FinalizeContext,
   NpmRecipeManifest,
   RecipeCategory,
   RecipeConfig,
@@ -12,12 +14,16 @@ import type {
   UiFramework,
 } from "../types.js";
 
+export type PostFinalizeHook = (targetDir: string, context: FinalizeContext) => void;
+
 /** Template and recipe catalog. Registration order = prompt option order. */
 export class Registry {
   private readonly templateMap = new Map<string, TemplateConfig>();
   private readonly recipeMap = new Map<string, RecipeConfig>();
   private readonly adapterMap = new Map<EcosystemId, ManifestAdapter>();
   private readonly detectorMap = new Map<EcosystemId, ToolchainDetector>();
+  private readonly catalogMap = new Map<EcosystemId, EcosystemPackageCatalog>();
+  private readonly postFinalizeMap = new Map<EcosystemId, PostFinalizeHook[]>();
 
   registerTemplate(template: TemplateConfig): void {
     this.templateMap.set(template.id, template);
@@ -47,11 +53,43 @@ export class Registry {
     return [...this.detectorMap.entries()];
   }
 
+  registerPackageCatalog(ecosystem: EcosystemId, catalog: EcosystemPackageCatalog): void {
+    this.catalogMap.set(ecosystem, catalog);
+  }
+
+  getPackageCatalog(ecosystem: EcosystemId = "node"): EcosystemPackageCatalog | undefined {
+    return this.catalogMap.get(ecosystem);
+  }
+
+  getAllCatalogPackages(ecosystem?: EcosystemId): EcosystemPackageEntry[] {
+    if (ecosystem !== undefined) {
+      return [...(this.catalogMap.get(ecosystem)?.packages ?? [])];
+    }
+    const all: EcosystemPackageEntry[] = [];
+    for (const catalog of this.catalogMap.values()) {
+      all.push(...catalog.packages);
+    }
+    return all;
+  }
+
+  registerPostFinalizeHook(ecosystem: EcosystemId, hook: PostFinalizeHook): void {
+    const existing = this.postFinalizeMap.get(ecosystem) ?? [];
+    if (!existing.includes(hook)) {
+      this.postFinalizeMap.set(ecosystem, [...existing, hook]);
+    }
+  }
+
+  getPostFinalizeHooks(ecosystem: EcosystemId): readonly PostFinalizeHook[] {
+    return this.postFinalizeMap.get(ecosystem) ?? [];
+  }
+
   clear(): void {
     this.templateMap.clear();
     this.recipeMap.clear();
     this.adapterMap.clear();
     this.detectorMap.clear();
+    this.catalogMap.clear();
+    this.postFinalizeMap.clear();
   }
 
   getTemplate(id: string): TemplateConfig | undefined {
@@ -113,6 +151,31 @@ export function getToolchainDetector(ecosystem: EcosystemId): ToolchainDetector 
 
 export function getAllToolchainDetectors(): Array<[EcosystemId, ToolchainDetector]> {
   return activeRegistry().detectors();
+}
+
+export function registerPackageCatalog(
+  ecosystem: EcosystemId,
+  catalog: EcosystemPackageCatalog,
+): void {
+  activeRegistry().registerPackageCatalog(ecosystem, catalog);
+}
+
+export function getPackageCatalog(
+  ecosystem: EcosystemId = "node",
+): EcosystemPackageCatalog | undefined {
+  return activeRegistry().getPackageCatalog(ecosystem);
+}
+
+export function getAllCatalogPackages(ecosystem?: EcosystemId): EcosystemPackageEntry[] {
+  return activeRegistry().getAllCatalogPackages(ecosystem);
+}
+
+export function registerPostFinalizeHook(ecosystem: EcosystemId, hook: PostFinalizeHook): void {
+  activeRegistry().registerPostFinalizeHook(ecosystem, hook);
+}
+
+export function getPostFinalizeHooks(ecosystem: EcosystemId): readonly PostFinalizeHook[] {
+  return activeRegistry().getPostFinalizeHooks(ecosystem);
 }
 
 export function clearRegistry(): void {

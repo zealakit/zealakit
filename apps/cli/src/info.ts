@@ -27,6 +27,8 @@ export type InfoCommandOptions = {
   template?: string;
   recipe?: string;
   category?: string;
+  query?: string;
+  includeCatalog?: boolean;
 };
 
 /** CLI/package metadata is CLI-owned; core never reads the root package.json. */
@@ -56,6 +58,8 @@ function toFilterInput(options: InfoCommandOptions): InfoFilterInput {
     ...(options.template !== undefined ? { templateId: options.template } : {}),
     ...(options.recipe !== undefined ? { recipeId: options.recipe } : {}),
     ...(options.category !== undefined ? { category: options.category } : {}),
+    ...(options.query !== undefined ? { query: options.query } : {}),
+    ...(options.includeCatalog ? { includeCatalog: true } : {}),
   };
 }
 
@@ -111,6 +115,30 @@ function formatInfo(response: InfoResponse): string {
     lines.push(
       `  ${pc.cyan(recipe.id.padEnd(22))} ${recipe.categories.join("/").padEnd(26)} ${recipe.templates.join(", ")}${flags ? pc.dim(` [${flags}]`) : ""}`,
     );
+    if (recipe.catalogPackages && recipe.catalogPackages.length > 0 && response.filters.recipeId) {
+      for (const pkg of recipe.catalogPackages) {
+        const uiTag = pkg.requiresUiEngine ? "ui-engine" : "no-ui-engine";
+        const exportsLabel = pkg.exports.join(", ");
+        lines.push(
+          `    ${pc.dim(pkg.entityType.padEnd(8))} ${pkg.name}@${pkg.version} ${pc.dim(`[${uiTag}; ${exportsLabel}]`)} — ${pkg.whenToUse}`,
+        );
+      }
+    }
+  }
+
+  if (data.catalog && data.catalog.packages.length > 0) {
+    lines.push(
+      "",
+      pc.bold(
+        `Catalog Packages (v${data.catalog.catalogVersion}, ${data.catalog.packages.length}/${data.catalog.totalPackages})`,
+      ),
+    );
+    for (const pkg of data.catalog.packages) {
+      const uiTag = pkg.requiresUiEngine ? "ui-engine" : "no-ui-engine";
+      lines.push(
+        `  ${pc.cyan(pkg.name.padEnd(36))} ${pkg.kind.padEnd(8)} ${pkg.version.padEnd(14)} ${pc.dim(`[${uiTag}]`)} ${pkg.whenToUse}`,
+      );
+    }
   }
 
   lines.push("", pc.dim("Use --json for the full machine-readable schema."));

@@ -41,6 +41,10 @@ Before writing code, inspect:
 3. **Keep state minimal & derived** — derive values during render instead of syncing duplicate state; keep side effects in event handlers; avoid defining components inside components; avoid premature memoization boilerplate.
 4. **Lists & hydration** — keep list keys stable, virtualize very large lists, and fix real hydration mismatches at the source.
 
+## File-size budget
+
+Target `<= 350` SLOC per component (`700` hard ceiling in `zealakit check --strict`). When growing past ~300 SLOC, split into `index.tsx` (orchestrator), sibling sub-components, `hooks/use-*.ts`, `*.types.ts`, and static `*.data.ts` (see [solid](../solid/SKILL.md)).
+
 ## Anti-patterns
 
 - Making every page or layout a client component by default

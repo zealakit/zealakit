@@ -1,0 +1,1 @@
+- **Zealakit Quill Viewer:** [.agents/skills/zealakit-quill-viewer/SKILL.md](.agents/skills/zealakit-quill-viewer/SKILL.md) — SSR-safe read-only viewer for Quill documents, Markdown, and safe MDX (`@zealakit/quill-viewer*`, no `ui-engine`)

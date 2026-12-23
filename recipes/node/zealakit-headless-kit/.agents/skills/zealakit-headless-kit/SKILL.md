@@ -34,9 +34,17 @@ Ready-to-use, shadcn-style starter UI components (wired with Lucide icons) are g
   - **Sass:** `lib/utils/cn.ts` uses `clsx`; components pair semantic/BEM classes (`zk-button`, `zk-button--default`, …) with `headless-ui.scss` (SCSS variables & nesting).
   - **No CSS library:** `lib/utils/cn.ts` uses `clsx`; components use `cva` (`VariantProps`) with semantic/BEM classes (`zk-button`, `zk-button--default`, …) and a lightweight `headless-ui.css` stylesheet targeting `data-*` attributes.
 
+## 3-Layer Taxonomy & Lean Alternative
+
+1. **Runtime Engine (`zealakit-ui-engine`):** Shared page-wide runtime kernel (`@zealakit/ui-engine`).
+2. **Headless Primitives (`zealakit-{overlay,notice,omniselect,disclosure,toggle,progress,treeview,pattern-input,chrono,datagrid}`):** Unstyled behavioral packages (freely combinable with any UI kit).
+3. **Styled UI Wrappers (`zealakit-ui-base` / `zealakit-headless-kit`):** Styled starter wrappers under `<srcDir>/components/ui/` — including 8 zero-primitive base components (`button`, `input`, `textarea`, `checkbox`, `radio-group`, `badge`, `card`, `field-error`) plus `dialog`/`sheet` (on `overlay`) and `toast` (on `notice`).
+   - Prefer `zealakit-ui-base` + only the needed primitives for lean bundles; use `zealakit-headless-kit` when you want all 10 primitive families pre-installed.
+   - On non-Nuxt templates, CLI-owned exports live in `components/ui/zealakit.generated.ts` (re-exported once from `components/ui/index.ts`; place custom app-local widgets like `keyword-input`, `pagination`, or `rich-text-editor` in `index.ts`). On Nuxt, no barrel files are emitted so auto-imports stay clean.
+
 ## Architectural & Opt-In Rules
 
-- **Strictly opt-in & non-exclusive:** Can sit alongside any styled UI kit (`shadcn-ui`, `antd`, `mui`, `nuxt-ui`, `shadcn-vue`) or be styled directly with your design system tokens and CSS.
-- **Granular alternatives remain available:** Teams that only need one or two primitives can add individual `zealakit-*` recipes directly via `zealakit add <id>` instead of the full bundle.
-- **Specialized recipes stay separate:** Heavy or domain-specific packages (`zealakit-quill`, `zealakit-pdf`, `zealakit-media`, `zealakit-css-doctor`) are intentionally excluded from this bundle—opt into them individually only when the project requires rich text editing, PDF viewing, media pipelines, or CSS auditing.
+- **Cannot coexist with competing third-party UI kits (`conflictsWith`):** `zealakit-headless-kit` and `zealakit-ui-base` conflict with `shadcn-ui`, `shadcn-vue`, `nuxt-ui`, `mui`, and `antd` (and with each other). When pairing with a third-party UI kit, add only raw headless primitive recipes directly.
+- **Granular alternatives remain available:** Teams that only need one or two primitives can add `zealakit-ui-base` + individual `zealakit-*` recipes via `zealakit add <id>` instead of the full bundle.
+- **Specialized recipes stay separate:** Heavy or domain-specific packages (`zealakit-quill`, `zealakit-quill-viewer`, `zealakit-pdf`, `zealakit-media`, `zealakit-css-doctor`) are intentionally excluded from this bundle—opt into them individually only when needed.
 - Follow each bundled primitive's dedicated `.agents/skills/zealakit-*/SKILL.md` for its component boundaries and framework notes.

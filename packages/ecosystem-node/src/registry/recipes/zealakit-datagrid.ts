@@ -8,7 +8,9 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
   default: false,
+  promptGroup: "zealakit-primitives",
   dependsOn: ["zealakit-ui-engine"],
+  keywords: ["datagrid", "table", "grid", "spreadsheet", "virtualized"],
   packages: {
     "@zealakit/datagrid": "^1.0.0",
   },

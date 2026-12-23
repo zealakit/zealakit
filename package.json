@@ -61,6 +61,8 @@
     "check:exports": "tsx scripts/check-exports.ts",
     "check:skills": "tsx scripts/sync-shared-skills.ts --check",
     "sync:skills": "tsx scripts/sync-shared-skills.ts",
+    "catalog:sync": "tsx scripts/sync-ecosystem-catalog.ts --write",
+    "catalog:check": "tsx scripts/sync-ecosystem-catalog.ts --check",
     "docs:check": "node .agents/skills/repo-docs/check-docs.mjs",
     "typecheck": "tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/ecosystem-node/tsconfig.json && tsc --noEmit -p packages/ecosystem-go/tsconfig.json && tsc --noEmit -p packages/ecosystem-python/tsconfig.json && tsc --noEmit -p packages/ecosystem-rust/tsconfig.json && tsc --noEmit -p apps/cli/tsconfig.json && tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/mcp/tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p monitor/tsconfig.json",
     "test": "tsx scripts/test.ts",

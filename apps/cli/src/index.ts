@@ -91,6 +91,14 @@ program
   .option("--template <templateId>", `Filter by template id: ${getTemplateIds().join(", ")}`)
   .option("--recipe <recipeId>", `Filter by recipe id: ${getRecipeIds().join(", ")}`)
   .option("--category <category>", `Filter by recipe category: ${RECIPE_CATEGORIES.join(", ")}`)
+  .option(
+    "--query <text>",
+    "Filter recipes and catalog packages by keyword, component name, or package name",
+  )
+  .option(
+    "--include-catalog",
+    "Include companion @zealakit/* packages, plugins, viewers, and subpath exports",
+  )
   .action((options: InfoCommandOptions) => {
     process.exitCode = runInfo(options);
   });

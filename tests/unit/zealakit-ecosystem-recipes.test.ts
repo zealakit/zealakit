@@ -41,6 +41,7 @@ let counter = 0;
 const tmp = () => fs.mkdtempSync(path.join(workRoot, `case-${++counter}-`));
 
 const EXPECTED_IDS = [
+  "zealakit-ui-base",
   "zealakit-headless-kit",
   "zealakit-ui-engine",
   "zealakit-css-doctor",
@@ -56,6 +57,7 @@ const EXPECTED_IDS = [
   "zealakit-pattern-input",
   "zealakit-pdf",
   "zealakit-quill",
+  "zealakit-quill-viewer",
   "zealakit-treeview",
 ];
 
@@ -339,17 +341,27 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     const headlessKit = getRecipe("zealakit-headless-kit");
     assert.ok(headlessKit);
     assert.equal(headlessKit.name, "Zealakit Headless (beta)");
-    assert.equal(recipeOptionHint(headlessKit), "unofficial beta · primitives · icons: lucide");
+    assert.equal(
+      recipeOptionHint(headlessKit),
+      "all-in-one preset · base + all 10 primitives · icons: lucide",
+    );
     assert.equal(headlessKit.category, "zealakit");
     assert.equal(headlessKit.default, false);
     assert.equal(headlessKit.exclusive, false);
     assert.equal(headlessKit.headless, true);
 
-    // Conditional CSS step sits directly after UI step and only triggers for headless UI kits
+    // Conditional primitives step sits directly after UI step (when: "ui-base"), followed by CSS step
     for (const scope of ["client", "hybrid"] as const) {
       const steps = STEPS_BY_SCOPE[scope];
       const uiIdx = steps.findIndex((step) => step.kind === "select" && step.category === "ui");
-      const cssStep = steps[uiIdx + 1];
+      const primStep = steps[uiIdx + 1];
+      assert.ok(
+        primStep &&
+          primStep.kind === "multiselect" &&
+          primStep.promptGroup === "zealakit-primitives",
+      );
+      assert.equal(primStep.when, "ui-base");
+      const cssStep = steps[uiIdx + 2];
       assert.ok(cssStep && cssStep.kind === "select" && cssStep.category === "css");
       assert.equal(cssStep.when, "headless-ui");
       assert.equal(cssStep.noneLabel, "No CSS library");
@@ -361,12 +373,26 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       assert.equal(shouldRunStep(cssStep, []), false);
     }
 
+    const PRIMITIVE_IDS = new Set([
+      "zealakit-overlay",
+      "zealakit-notice",
+      "zealakit-omniselect",
+      "zealakit-disclosure",
+      "zealakit-toggle",
+      "zealakit-progress",
+      "zealakit-treeview",
+      "zealakit-pattern-input",
+      "zealakit-chrono",
+      "zealakit-datagrid",
+    ]);
     const info = getInfo();
     for (const meta of info.data.recipes.filter((r) => r.primaryCategory === "zealakit")) {
       if (meta.id === "zealakit-headless-kit") {
         assert.equal(meta.promptGroup, "zealakit-headless");
       } else if (meta.id === "zealakit-css-doctor") {
         assert.equal(meta.promptGroup, "dev-tools");
+      } else if (PRIMITIVE_IDS.has(meta.id)) {
+        assert.equal(meta.promptGroup, "zealakit-primitives");
       } else {
         assert.equal(meta.promptGroup, null, `${meta.id} must not be individually prompted`);
       }
@@ -400,11 +426,22 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
           `${tpl.id}: Select UI kit must include zealakit-headless-kit`,
         );
         if (tpl.uiFramework === "react") {
-          assert.deepEqual(uiStep.options, ["antd", "mui", "shadcn-ui", "zealakit-headless-kit"]);
+          assert.deepEqual(uiStep.options, [
+            "antd",
+            "mui",
+            "shadcn-ui",
+            "zealakit-ui-base",
+            "zealakit-headless-kit",
+          ]);
         } else if (tpl.uiFramework === "vue") {
-          assert.deepEqual(uiStep.options, ["nuxt-ui", "shadcn-vue", "zealakit-headless-kit"]);
+          assert.deepEqual(uiStep.options, [
+            "nuxt-ui",
+            "shadcn-vue",
+            "zealakit-ui-base",
+            "zealakit-headless-kit",
+          ]);
         } else if (tpl.uiFramework === "svelte") {
-          assert.deepEqual(uiStep.options, ["zealakit-headless-kit"]);
+          assert.deepEqual(uiStep.options, ["zealakit-ui-base", "zealakit-headless-kit"]);
         }
         const cssStep = tpl.promptSteps.find(
           (step) => step.kind === "select" && step.category === "css",
@@ -563,6 +600,10 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
     );
     assert.match(
       fs.readFileSync(path.join(appDir, "src/components/ui/index.ts"), "utf-8"),
+      /export \* from "\.\/zealakit\.generated";/,
+    );
+    assert.match(
+      fs.readFileSync(path.join(appDir, "src/components/ui/zealakit.generated.ts"), "utf-8"),
       /export \{ Button.*from "\.\/button"/,
     );
     assert.match(

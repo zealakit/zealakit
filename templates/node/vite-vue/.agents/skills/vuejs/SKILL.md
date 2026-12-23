@@ -23,6 +23,7 @@ Before writing code, inspect:
 3. **Minimal, explicit state:** Keep local UI state local; derive computed values instead of mirroring state in watchers; use shared stores (`src/stores/`) only for genuinely cross-feature client state, never as a duplicate server cache.
 4. **Composition & narrow props:** Pass small, focused props typed with `type` aliases (prefer `type` over `interface` unless declaration merging is required). Use scoped composition rather than deep prop-drilling or global event buses.
 5. **UI primitive boundary:** Import design-system primitives from `@/components/ui` when a UI kit recipe is installed; keep controls accessible and list keys stable.
+6. **File-size budget:** Target `<= 350` SLOC per `.vue` SFC (`<style>` blocks and comments excluded; `700` hard ceiling in `zealakit check --strict`). Split growing screens into child components, composables (`use-*.ts`), and `*.data.ts` (see [solid](../solid/SKILL.md)).
 
 ## Related
 

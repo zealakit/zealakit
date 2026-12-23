@@ -15,7 +15,7 @@ import type {
  * external UIs), not terminal formatting — the CLI only renders the labels.
  */
 
-export type PromptStepCondition = "headless-ui" | "no-ui";
+export type PromptStepCondition = "headless-ui" | "no-ui" | "ui-base";
 
 /** Pick at most one exclusive recipe of `category` (or none), plus optional `extraRecipeIds`. */
 export type SelectStep = {
@@ -45,6 +45,8 @@ export type MultiselectStep = {
   kind: "multiselect";
   promptGroup: RecipePromptGroup;
   message: string;
+  /** When set, only ask this step if previously selected recipes satisfy the condition. */
+  when?: PromptStepCondition;
   notice?: string;
 };
 
@@ -124,7 +126,16 @@ const CLIENT_APP_STEPS: PromptStep[] = [
     category: "ui",
     message: "Select UI kit:",
     noneLabel: "No UI kit",
-    extraRecipeIds: ["zealakit-headless-kit"],
+    extraRecipeIds: ["zealakit-ui-base", "zealakit-headless-kit"],
+  },
+  {
+    kind: "multiselect",
+    promptGroup: "zealakit-primitives",
+    when: "ui-base",
+    message:
+      "Select Zealakit headless primitives (optional — runtime engine auto-added as needed):",
+    notice:
+      "Layer 1: Runtime Engine (@zealakit/ui-engine) · Layer 2: Headless Primitives (selected below) · Layer 3: Styled UI Wrappers (zealakit-ui-base).",
   },
   {
     kind: "select",
@@ -237,11 +248,14 @@ export function getStepOptions(step: PromptStep, template: TemplateConfig): Reci
 
 /** Whether a conditional step should be shown given earlier selections in the wizard. */
 export function shouldRunStep(step: PromptStep, selectedRecipeIds: readonly string[]): boolean {
-  if (step.kind === "select" && step.when === "headless-ui") {
+  if ((step.kind === "select" || step.kind === "multiselect") && step.when === "headless-ui") {
     return selectedRecipeIds.some((id) => getRecipe(id)?.headless === true);
   }
-  if (step.kind === "select" && step.when === "no-ui") {
+  if ((step.kind === "select" || step.kind === "multiselect") && step.when === "no-ui") {
     return !selectedRecipeIds.some((id) => getRecipe(id)?.category === "ui");
+  }
+  if ((step.kind === "select" || step.kind === "multiselect") && step.when === "ui-base") {
+    return selectedRecipeIds.includes("zealakit-ui-base");
   }
   return true;
 }

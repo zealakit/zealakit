@@ -84,6 +84,8 @@ describe("programmatic API public exports", () => {
       "getToolchainDetector",
       "installCommand",
       "isPackageManager",
+      "registerPackageCatalog",
+      "registerPostFinalizeHook",
       "registerRecipe",
       "registerTemplate",
       "registerToolchainDetector",

@@ -1,10 +1,9 @@
-import { finalizeHeadlessKit } from "../../headless-ui/index.js";
 import { defineRecipe } from "./define.js";
 
 export default defineRecipe({
   id: "zealakit-headless-kit",
   name: "Zealakit Headless (beta)",
-  hint: "unofficial beta · primitives · icons: lucide",
+  hint: "all-in-one preset · base + all 10 primitives · icons: lucide",
   category: "zealakit",
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
@@ -23,6 +22,8 @@ export default defineRecipe({
     "zealakit-chrono",
     "zealakit-datagrid",
   ],
+  conflictsWith: ["shadcn-ui", "shadcn-vue", "nuxt-ui", "mui", "antd", "zealakit-ui-base"],
+  keywords: ["ui", "headless-kit", "all-in-one", "components", "zealakit"],
   packages: {
     "class-variance-authority": "^0.7.1",
     clsx: "^2.1.1",
@@ -36,5 +37,4 @@ export default defineRecipe({
     nuxt: { "lucide-vue-next": "^1.0.0" },
     "vite-svelte": { "lucide-svelte": "^1.0.1" },
   },
-  finalize: finalizeHeadlessKit,
 });

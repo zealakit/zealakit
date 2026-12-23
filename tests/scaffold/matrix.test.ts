@@ -61,6 +61,15 @@ function verifyPythonPlan(templateId: string, picked: string[]): void {
  * A new template or recipe is covered here without writing a case.
  */
 
+function conflictsWithPicked(candidate: RecipeConfig, picked: readonly RecipeConfig[]): boolean {
+  return picked.some(
+    (p) =>
+      p.id !== candidate.id &&
+      (p.conflictsWith?.includes(candidate.id) === true ||
+        candidate.conflictsWith?.includes(p.id) === true),
+  );
+}
+
 function fullStackWith(anchor: RecipeConfig, template: TemplateConfig): string[] {
   const picked: RecipeConfig[] = [anchor];
   const taken = new Set(anchor.exclusive ? getRecipeCategories(anchor) : []);
@@ -71,7 +80,8 @@ function fullStackWith(anchor: RecipeConfig, template: TemplateConfig): string[]
       (recipe) =>
         recipe.exclusive &&
         !recipe.default &&
-        getRecipeCategories(recipe).every((c) => !taken.has(c)),
+        getRecipeCategories(recipe).every((c) => !taken.has(c)) &&
+        !conflictsWithPicked(recipe, picked),
     );
     if (!choice) continue;
     picked.push(choice);
@@ -79,7 +89,12 @@ function fullStackWith(anchor: RecipeConfig, template: TemplateConfig): string[]
   }
 
   for (const recipe of getAllRecipes()) {
-    if (!recipe.exclusive && !recipe.default && isRecipeCompatible(recipe, template)) {
+    if (
+      !recipe.exclusive &&
+      !recipe.default &&
+      isRecipeCompatible(recipe, template) &&
+      !conflictsWithPicked(recipe, picked)
+    ) {
       picked.push(recipe);
     }
   }

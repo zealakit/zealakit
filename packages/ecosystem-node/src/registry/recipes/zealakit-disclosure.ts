@@ -8,7 +8,9 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
   default: false,
+  promptGroup: "zealakit-primitives",
   dependsOn: ["zealakit-ui-engine"],
+  keywords: ["accordion", "collapsible", "disclosure", "expand"],
   packages: {
     "@zealakit/disclosure": "^1.3.4",
   },

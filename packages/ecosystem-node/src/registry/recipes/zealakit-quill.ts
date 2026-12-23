@@ -9,6 +9,7 @@ export default defineRecipe({
   exclusive: false,
   default: false,
   dependsOn: ["zealakit-ui-engine", "dompurify"],
+  keywords: ["editor", "rich-text", "mdx", "composer", "markdown", "quill"],
   packages: {
     "@zealakit/quill": "^1.0.0-beta.3",
     "@zealakit/quill-plugin-paragraph": "^1.0.0-beta.3",

@@ -11,6 +11,7 @@ import {
   type StructureDiagnostic,
 } from "./check-types.js";
 import { analyzeNextjsWidgets } from "./nextjs-widgets.js";
+import { stripCStyleComments } from "./source-utils.js";
 
 const FORBIDDEN_META_PATHS = ["overlays", "shared", "scaffold"] as const;
 
@@ -257,129 +258,6 @@ export function analyzeLayout(
     const strippedSourceCache = new Map<string, string>();
     const MAX_LAYOUT_FILE_BYTES = 1024 * 1024;
     const MAX_LAYOUT_CACHE_FILES = 2000;
-    const REGEX_PRECEDING_CHARS = new Set([
-      "(",
-      ",",
-      "=",
-      ":",
-      "[",
-      "!",
-      "&",
-      "|",
-      "?",
-      "{",
-      "}",
-      ";",
-      "\n",
-    ]);
-    const REGEX_PRECEDING_KEYWORDS = new Set([
-      "return",
-      "case",
-      "throw",
-      "typeof",
-      "in",
-      "of",
-      "instanceof",
-      "new",
-      "void",
-      "delete",
-      "await",
-      "yield",
-    ]);
-    const stripJsComments = (source: string): string => {
-      let out = "";
-      let quote: '"' | "'" | "`" | null = null;
-      let lastNonWsChar = "";
-      let lastWord = "";
-      const canStartRegex = (): boolean =>
-        lastNonWsChar === "" ||
-        REGEX_PRECEDING_CHARS.has(lastNonWsChar) ||
-        REGEX_PRECEDING_KEYWORDS.has(lastWord);
-
-      for (let i = 0; i < source.length; i += 1) {
-        const ch = source[i]!;
-        const next = source[i + 1];
-        if (quote !== null) {
-          out += ch;
-          if (ch === "\\" && next !== undefined) {
-            out += next;
-            i += 1;
-            continue;
-          }
-          if (ch === quote || (ch === "\n" && quote !== "`")) {
-            quote = null;
-            if (ch === "\n") {
-              lastNonWsChar = "\n";
-              lastWord = "";
-            } else {
-              lastNonWsChar = ch;
-              lastWord = "";
-            }
-          }
-          continue;
-        }
-        if (ch === '"' || ch === "'" || ch === "`") {
-          quote = ch;
-          out += ch;
-          continue;
-        }
-        if (ch === "/" && next === "/") {
-          while (i < source.length && source[i] !== "\n") i += 1;
-          out += "\n";
-          lastNonWsChar = "\n";
-          lastWord = "";
-          continue;
-        }
-        if (ch === "/" && next === "*") {
-          i += 2;
-          while (i < source.length && !(source[i] === "*" && source[i + 1] === "/")) {
-            if (source[i] === "\n") out += "\n";
-            i += 1;
-          }
-          i += 1;
-          continue;
-        }
-        if (ch === "/" && canStartRegex()) {
-          // Consume single-line regex literal so `/*` inside regexes never strips the rest of the file.
-          let end = i + 1;
-          let inCharClass = false;
-          let closed = false;
-          while (end < source.length && source[end] !== "\n") {
-            const rc = source[end]!;
-            if (rc === "\\") {
-              end += 2;
-              continue;
-            }
-            if (rc === "[") inCharClass = true;
-            else if (rc === "]") inCharClass = false;
-            else if (rc === "/" && !inCharClass) {
-              closed = true;
-              break;
-            }
-            end += 1;
-          }
-          if (closed) {
-            out += source.slice(i, end + 1);
-            i = end;
-            lastNonWsChar = "/";
-            lastWord = "";
-            continue;
-          }
-        }
-        out += ch;
-        if (/[A-Za-z0-9_$]/.test(ch)) {
-          lastWord = /[A-Za-z0-9_$]/.test(lastNonWsChar) ? lastWord + ch : ch;
-          lastNonWsChar = ch;
-        } else if (ch === "\n") {
-          lastNonWsChar = "\n";
-          lastWord = "";
-        } else if (!/\s/.test(ch)) {
-          lastNonWsChar = ch;
-          lastWord = "";
-        }
-      }
-      return out;
-    };
     const readStrippedSource = (absPath: string): string | undefined => {
       const cached = strippedSourceCache.get(absPath);
       if (cached !== undefined) return cached;
@@ -388,7 +266,7 @@ export function analyzeLayout(
         if (!stat || stat.isSymbolicLink() || !stat.isFile() || stat.size > MAX_LAYOUT_FILE_BYTES) {
           return undefined;
         }
-        const stripped = stripJsComments(fs.readFileSync(absPath, "utf-8"));
+        const stripped = stripCStyleComments(fs.readFileSync(absPath, "utf-8"));
         if (strippedSourceCache.size < MAX_LAYOUT_CACHE_FILES) {
           strippedSourceCache.set(absPath, stripped);
         }

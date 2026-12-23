@@ -21,6 +21,7 @@ Before writing code, inspect `package.json`, `astro.config.mjs`, and existing is
 3. **Minimal state:** Keep widget state local by default; use a shared client store (e.g., from an installed store recipe under `src/stores/`) only when multiple islands genuinely need synchronized state.
 4. **UI primitives & accessibility:** Import design-system primitives from `@/components/ui` when a UI recipe is installed; keep interactive controls accessible (semantic buttons, labels, keyboard support).
 5. **Conventions:** Place islands at `src/components/<name>/index.tsx` (`kebab-case` folders, `PascalCase` exports) and prefer `type` aliases over `interface`.
+6. **File-size budget:** Target `<= 350` SLOC per island (`700` hard ceiling in `zealakit check --strict`). Split growing islands into `index.tsx`, sibling sub-components, `hooks/use-*.ts`, `*.types.ts`, and static `*.data.ts` (see [solid](../solid/SKILL.md)).
 
 ## Related
 

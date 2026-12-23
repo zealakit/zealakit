@@ -9,7 +9,7 @@ import {
   PROJECT_MANIFEST_FILE,
   serializeProjectManifest,
 } from "../project-manifest.js";
-import { getRecipe, getTemplate } from "../registry/index.js";
+import { getPostFinalizeHooks, getRecipe, getTemplate } from "../registry/index.js";
 import type { RecipeConfig, ScaffoldConfig } from "../types.js";
 import {
   directoryHasFiles,
@@ -119,6 +119,9 @@ function materialize(plan: ScaffoldPlan, targetDir: string): void {
   assertStagingSymlinksSafe(targetDir);
 
   runFinalizers(recipes, targetDir, plan.config);
+  for (const hook of getPostFinalizeHooks(resolveTemplateEcosystem(template.id))) {
+    hook(targetDir, { config: plan.config });
+  }
   materializeLocalEnv(targetDir);
   getManifestAdapterForConfig(plan.config).applyMerges(targetDir, plan.config);
   if (plan.manifest) {

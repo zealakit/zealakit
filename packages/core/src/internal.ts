@@ -64,6 +64,8 @@ export {
   toLegacyProjectReport,
 } from "./project/checks.js";
 export { unifiedDiff } from "./project/diff.js";
+export { analyzeModularity } from "./project/modularity.js";
+export { countSloc } from "./project/source-utils.js";
 export {
   buildStackPlan,
   DEFAULT_STACK_MODE,
@@ -107,11 +109,13 @@ export {
 export {
   clearRegistry,
   DEFAULT_TEMPLATE_ID,
+  getAllCatalogPackages,
   getAllRecipeIds,
   getAllRecipes,
   getAllTemplateIds,
   getAllTemplates,
   getNpmManifest,
+  getPackageCatalog,
   getRecipe,
   getRecipeCategories,
   getTemplate,

@@ -23,6 +23,7 @@ Before writing code, inspect:
 3. **Thin server routes:** Endpoints under `server/api/` validate input, verify auth at the edge, and delegate business rules and persistence to `server/utils/` (or dedicated service modules). Never leak secrets or server-only modules into `app/`.
 4. **Locale-aware navigation & copy:** Keep UI copy in `i18n/locales/<lang>/` (matching keys across all languages) and build locale-aware links through the project's i18n helpers rather than hardcoding locale prefixes.
 5. **UI primitives & TypeScript:** Import UI primitives from `@/components/ui` (or Nuxt auto-imports) when a UI recipe is installed; prefer `type` aliases over `interface` (except declaration merging) and `kebab-case` filenames.
+6. **File-size budget:** Target `<= 350` SLOC per `.vue` SFC/page (`<style>` blocks and comments excluded; `700` hard ceiling in `zealakit check --strict`). Split growing pages into child components, `app/composables/`, and `*.data.ts` (see [solid](../solid/SKILL.md)).
 
 ## Related
 

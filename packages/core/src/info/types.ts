@@ -1,3 +1,4 @@
+import type { CatalogEntityKind, EcosystemPackageEntry } from "../catalog/types.js";
 import type { IncompatibilityCode } from "../compat.js";
 import type {
   EcosystemId,
@@ -111,6 +112,7 @@ export type MultiselectPromptStepMetadata = {
   message: string;
   initialValues: string[];
   options: string[];
+  when?: PromptStepCondition;
   notice?: string;
 };
 
@@ -147,6 +149,29 @@ export type IncompatibleTemplateMetadata = {
   message: string;
 };
 
+export type CatalogPackageEntityType = "package" | "subpath" | "viewer" | "plugin";
+
+export type RecipeCatalogPackageMetadata = {
+  entityType: CatalogPackageEntityType;
+  name: string;
+  kind: CatalogEntityKind;
+  version: string;
+  whenToUse: string;
+  exports: string[];
+  peerDependencies: Record<string, string>;
+  optionalPeers?: string[];
+  requiresUiEngine: boolean;
+  ssrSafe: boolean;
+  frameworks: string[];
+};
+
+export type CatalogSummaryMetadata = {
+  catalogVersion: string;
+  truncated?: boolean;
+  totalPackages: number;
+  packages: EcosystemPackageEntry[];
+};
+
 export type RecipeMetadata = {
   id: string;
   name: string;
@@ -178,6 +203,10 @@ export type RecipeMetadata = {
   /** Keyed by template or overlay id, sorted; values are unique file paths. */
   transformedFiles: Record<string, string[]>;
   hasAgentEntry: boolean;
+  entityType?: "recipe";
+  keywords?: string[];
+  catalogVersion?: string;
+  catalogPackages?: RecipeCatalogPackageMetadata[];
 };
 
 export type RuleMetadata = {
@@ -203,6 +232,10 @@ export type InfoFilter = {
   templateId?: string;
   recipeId?: string;
   category?: RecipeCategory;
+  /** Case-insensitive substring match against recipe id/name/hint/keywords/packages and catalog entries. */
+  query?: string;
+  /** When true, include `data.catalog` and `recipe.catalogPackages` (default false). */
+  includeCatalog?: boolean;
 };
 
 /** Raw (string) filter input, typically from CLI flags. */
@@ -213,6 +246,8 @@ export type InfoFilterInput = {
   templateId?: string;
   recipeId?: string;
   category?: string;
+  query?: string;
+  includeCatalog?: boolean;
 };
 
 export type NormalizeInfoFilterResult =
@@ -230,6 +265,8 @@ export type InfoData = {
   templates: TemplateMetadata[];
   recipes: RecipeMetadata[];
   rules: RuleMetadata[];
+  /** Populated only when `includeCatalog: true`. */
+  catalog?: CatalogSummaryMetadata;
 };
 
 export type InfoResponse = {

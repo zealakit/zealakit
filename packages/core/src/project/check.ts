@@ -19,6 +19,8 @@ import {
 } from "./check-types.js";
 import { analyzeDependencies, analyzeEnv } from "./dependencies.js";
 import { analyzeLayout } from "./layout.js";
+import { analyzeModularity } from "./modularity.js";
+import { walkProjectSourceFiles } from "./source-utils.js";
 
 export {
   type AppliedStructureFix,
@@ -193,9 +195,17 @@ function runReadOnlyAnalysis(
     }
   }
 
+  const sharedSourceFiles = walkProjectSourceFiles(root);
   analyzeLayout(root, manifest.template, manifest.recipes, state.diagnostics);
   analyzeAgentSkills(state, manifest.template, manifest.recipes);
   analyzeBoundaries(root, manifest.ecosystem, manifest.template, state.diagnostics);
+  analyzeModularity(
+    root,
+    manifest.ecosystem,
+    manifest.template,
+    state.diagnostics,
+    sharedSourceFiles,
+  );
 
   const securityReport = auditWorkspaceSkills(root, { policy: options.securityPolicy });
   for (const finding of securityReport.findings) {

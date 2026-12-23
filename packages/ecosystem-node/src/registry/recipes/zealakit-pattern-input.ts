@@ -8,7 +8,9 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
   default: false,
+  promptGroup: "zealakit-primitives",
   dependsOn: ["zealakit-ui-engine"],
+  keywords: ["input", "otp", "pin", "mask", "number", "currency"],
   packages: {
     "@zealakit/pattern-input": "^1.0.0",
   },

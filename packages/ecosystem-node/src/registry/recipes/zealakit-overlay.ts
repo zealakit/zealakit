@@ -8,7 +8,9 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
   default: false,
+  promptGroup: "zealakit-primitives",
   dependsOn: ["zealakit-ui-engine"],
+  keywords: ["overlay", "dialog", "modal", "sheet", "drawer", "popover", "tooltip", "context-menu"],
   packages: {
     "@zealakit/overlay": "^1.2.4",
   },

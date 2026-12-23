@@ -24,6 +24,7 @@ Before writing code, inspect:
 4. **Locale-aware routing & copy:** Keep localized pages under `src/pages/<locale>/`, build links through the project's i18n helpers, and store UI copy in `src/i18n/locales/<locale>/` (same keys across all locales).
 5. **Layout hierarchy:** Compose pages with the matching area layout under `src/layouts/<name>-layout/index.astro` (`site-layout`, `entry-layout`, `console-layout`, all built on `base-layout`). Keep layouts pure chrome—no feature business logic.
 6. **TypeScript conventions:** Prefer `type` aliases over `interface` (except ambient declaration merging) and `kebab-case` folders/files.
+7. **File-size budget:** Target `<= 350` SLOC per `.astro` component/page (`<style>` blocks and comments excluded; `700` hard ceiling in `zealakit check --strict`). Extract data loading to `src/lib/` and repeating markup into child components (see [solid](../solid/SKILL.md)).
 
 ## Related
 

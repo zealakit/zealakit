@@ -8,7 +8,9 @@ export default defineRecipe({
   supportedScopes: ["client", "hybrid"],
   exclusive: false,
   default: false,
+  promptGroup: "zealakit-primitives",
   dependsOn: ["zealakit-ui-engine"],
+  keywords: ["tree", "treeview", "hierarchy", "folder"],
   packages: {
     "@zealakit/treeview": "^1.0.0",
   },

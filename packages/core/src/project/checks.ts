@@ -128,12 +128,13 @@ export function toLegacyProjectReport(
       d.category === "architecture" ||
       d.code === "MANIFEST_TEMPLATE_UNKNOWN",
   );
-  if (layoutOrUnknown.length > 0) {
-    const hasError = layoutOrUnknown.some((d) => d.severity === "error");
+  const actionable = layoutOrUnknown.filter((d) => d.severity !== "info");
+  if (actionable.length > 0) {
+    const hasError = actionable.some((d) => d.severity === "error");
     checks.push({
       id: "recipe-files",
       status: hasError ? "fail" : "warn",
-      message: layoutOrUnknown
+      message: actionable
         .map((d) => d.message)
         .slice(0, 5)
         .join(" "),

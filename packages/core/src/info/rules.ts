@@ -61,6 +61,12 @@ export function getRuleMetadata(visibleRecipeIds?: ReadonlySet<string>): RuleMet
       recipes: ids(all.filter((recipe) => (recipe.dependsOn?.length ?? 0) > 0)),
     },
     {
+      id: "explicit-recipe-conflicts",
+      description:
+        "Recipes may declare conflictsWith to prevent cross-category file or styling-layer collisions (validated symmetrically).",
+      recipes: ids(all.filter((recipe) => (recipe.conflictsWith?.length ?? 0) > 0)),
+    },
+    {
       id: "chart-ui-kit-overlap",
       description:
         "Charting recipes (tanstack-charts, unovis) emit a non-blocking advisory warning when paired with UI kits that provide native chart ecosystems (shadcn-ui, shadcn-vue, antd, mui, nuxt-ui).",
