@@ -46,6 +46,7 @@ defer db.Close()
 - Always pass `context.Context` and check errors.
 - Use `QueryRowContext(...).Scan(...)`; translate `sql.ErrNoRows` and scanned rows into domain errors/entities at the adapter boundary.
 - Use parameters (`$1`, `$2`) — never concatenate user input.
+- Follow `.agents/skills/sql-schema/SKILL.md` for relational naming, constraints, indexing, write hygiene, and migration lifecycle.
 - Do not add an ORM or a generic `Repository[T]` CRUD abstraction for a single use case; define small consumer-owned ports in `domain/` or `application/` and implement them in `infrastructure/`.
 
 ## Tests

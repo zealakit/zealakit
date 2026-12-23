@@ -11,6 +11,7 @@ description: SQLAlchemy 2 persistence for this service. Use when adding models, 
 
 ## Conventions
 
+- Follow `.agents/skills/sql-schema/SKILL.md` for relational naming, constraints, indexing, write hygiene, and migration lifecycle.
 - One session per unit of work; commit inside the repository adapter or via a `UnitOfWork` port (never pass a SQLAlchemy `Session` into `application/` use cases or commit in routers).
 - Map ORM rows to domain entities at the repository boundary.
 - Tables are created with `Base.metadata.create_all` for local development. Use the `alembic` recipe for real migrations (it sets `AUTO_CREATE_TABLES = False` in `database.py`).

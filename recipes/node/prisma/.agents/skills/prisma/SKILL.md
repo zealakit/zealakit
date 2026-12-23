@@ -13,7 +13,7 @@ This skill is present because the **prisma** recipe is installed.
 
 Persistence wiring lives under `src/infrastructure/persistence/prisma/` on Nest/Hono, `src/lib/persistence/prisma/` on Next, or `server/persistence/prisma/` on Nuxt. The schema is at `prisma/schema.prisma`. Domain ports and application handlers stay ORM-free.
 
-Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
+Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement and `.agents/skills/sql-schema/SKILL.md` for relational schema, integrity, write hygiene, and migration rules.
 
 ## Critical rules
 
@@ -25,7 +25,7 @@ Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
 6. **Prisma 7+ needs a driver adapter at runtime** — pass `{ adapter }` (or Accelerate) into `PrismaClient`; put `DATABASE_URL` in `prisma.config.ts`, not in `schema.prisma`.
 7. **ORM-agnostic adapter names** — `item.repository.adapter.ts`, not `prisma-item.repository.ts`.
 8. **Avoid N+1** — prefer `include` / `select` and batched queries over loops of `findUnique`.
-9. **Single shared client & safe write hygiene** — keep one shared `PrismaClient` provider across the app; scope queries/writes by owner in `where` clauses; rely on DB unique constraints (mapped to `409 Conflict`) instead of racy check-then-insert; keep `$transaction` short (no external HTTP/queue calls inside); prefer cursor pagination over large `OFFSET`; store timestamps in UTC and enable `PRAGMA foreign_keys = ON` on SQLite.
+9. **Single shared client & SQL hygiene:** Keep one shared `PrismaClient` provider across the app; follow `.agents/skills/sql-schema/SKILL.md` for constraints, indexing, owner-scoped `where` clauses, short `$transaction` blocks, cursor pagination, and UTC timestamps.
 
 ## Progressive disclosure
 

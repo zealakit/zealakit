@@ -21,7 +21,8 @@ make migrate-status
 
 ## Conventions
 
+- Follow `.agents/skills/sql-schema/SKILL.md` for relational naming, constraints, indexing, and environment-gated migrations.
 - One concern per migration; name files `NNNNN_description.sql` and never edit an applied migration — add a new one.
-- Always write a working `Down` section.
+- Write a working `Down` section for local/dev rollback; in staging and production use forward-only expand-and-contract migrations instead of destructive rollbacks.
 - Keep SQL portable only when you must; migrations here target the selected database (Postgres or MySQL).
 - Run migrations from CI/deploy (`go run ./cmd/migrate up`), not implicitly at application start.

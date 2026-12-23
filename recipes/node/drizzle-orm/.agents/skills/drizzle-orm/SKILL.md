@@ -13,7 +13,7 @@ This skill is present because the **drizzle-orm** recipe is installed.
 
 Persistence wiring lives under `src/infrastructure/persistence/drizzle/` on Nest/Hono, `src/lib/persistence/drizzle/` on Next, or `server/persistence/drizzle/` on Nuxt. Domain ports and application handlers stay ORM-free. **No dialect or driver is pre-selected.**
 
-Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
+Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement and `.agents/skills/sql-schema/SKILL.md` for relational schema, integrity, write hygiene, and migration rules.
 
 ## Critical rules
 
@@ -25,7 +25,7 @@ Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
 6. **ORM-agnostic adapter names** — `item.repository.adapter.ts`, not `drizzle-item.repository.ts`.
 7. **Prefer explicit SQL/joins** — Drizzle does not lazy-load relations; N+1 is usually “loop of queries you wrote”.
 8. **Narrow `DB_DIALECT` via `as const` tuple** — validate `process.env.DB_DIALECT` against `DRIZZLE_DIALECTS` (`as const`) rather than passing a raw `string` or `as any` into `defineConfig({ dialect })`.
-9. **Safe write & query hygiene** — scope queries/writes by owner in SQL `WHERE` clauses; prefer targeted `UPDATE ... WHERE` (checking affected rows) over read-then-save to avoid resurrecting concurrently deleted rows; rely on DB unique constraints (mapped to `409 Conflict`) instead of racy check-then-insert; keep transactions short (no external HTTP/queue calls inside); prefer cursor pagination over large `OFFSET`; store timestamps in UTC, watch `bigint`/`numeric` string coercion in PostgreSQL, and enable `PRAGMA foreign_keys = ON` on SQLite.
+9. **Shared SQL hygiene & JS coercion:** Follow `.agents/skills/sql-schema/SKILL.md` for constraints, indexing, owner-scoped `WHERE`, targeted `UPDATE ... WHERE`, short transactions, cursor pagination, and UTC timestamps; watch `bigint`/`numeric` string coercion in PostgreSQL drivers.
 
 ## Progressive disclosure
 

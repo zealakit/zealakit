@@ -166,6 +166,33 @@ describe("Plan 34-1: discipline-product core isolation and skills", () => {
       );
       assert.equal(content.includes("--zl-surface"), false, `${tpl} hardcodes --zl-* tokens`);
     }
+
+    // Plan 36: ba/templates/data-events.md stays strictly logical & topology-aware (zero SQL DDL/ORM or hard sql-schema link).
+    const baTplPath = path.join(
+      KIT_SKILLS_ROOT,
+      BA_SKILL.sourceRelPath,
+      "templates/data-events.md",
+    );
+    const baTpl = fs.readFileSync(baTplPath, "utf-8");
+    for (const profile of [
+      "monolith-sql",
+      "hybrid-sql-cache",
+      "polyglot-nosql",
+      "distributed-microservices",
+    ]) {
+      assert.ok(baTpl.includes(profile), `data-events.md missing topology profile ${profile}`);
+    }
+    assert.ok(baTpl.includes("erDiagram"), "data-events.md missing Mermaid erDiagram");
+    assert.equal(
+      /\b(?:CREATE TABLE|BIGSERIAL|VARCHAR|drizzle|prisma)\b/i.test(baTpl),
+      false,
+      "data-events.md must not contain SQL DDL or ORM keywords",
+    );
+    assert.equal(
+      baTpl.includes(".agents/skills/sql-schema/"),
+      false,
+      "data-events.md must not contain a hard .agents/skills/sql-schema/ link",
+    );
   });
 
   it("installs into a pure non-code folder without package.json and preserves nested user edits", () => {

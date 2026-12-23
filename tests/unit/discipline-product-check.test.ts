@@ -629,4 +629,32 @@ Copy.
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("validates Plan 36 ba/templates/data-events.md cleanly under parseProductFrontmatter and productDocCheckAnalyzer", () => {
+    const tplPath = path.join(
+      REPO_ROOT,
+      "packages/discipline-product/skills/ba/templates/data-events.md",
+    );
+    const tplContent = fs.readFileSync(tplPath, "utf-8");
+    const parsed = parseProductFrontmatter(tplContent);
+    assert.equal(parsed.ok, true, JSON.stringify(parsed));
+
+    const dir = makeProject({ disciplines: ["product"] });
+    try {
+      writeDoc(dir, "docs/product/data-events.md", tplContent);
+      const zk = createZealakit({
+        ecosystems: [nodeEcosystem],
+        disciplines: [productDiscipline],
+      });
+      const report = zk.project.check(dir);
+      const docErrors = report.diagnostics.filter(
+        (d) =>
+          d.category === "product-docs" &&
+          (d.code === "DOC_FRONTMATTER_INVALID" || d.code === "DOC_SECTION_MISSING"),
+      );
+      assert.deepEqual(docErrors, []);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

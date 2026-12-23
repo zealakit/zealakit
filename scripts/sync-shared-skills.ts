@@ -70,6 +70,27 @@ type SharedSkillGroup = {
   targets: Target[];
 };
 
+function recipeSkillTargets(skillName: string, recipeDirs: readonly string[]): Target[] {
+  return recipeDirs.map((rel) => ({
+    dir: path.join(ROOT, rel),
+    skillPath: `.agents/skills/${skillName}`,
+    preserve: [],
+  }));
+}
+
+const ROOT_SQL_RECIPE_DIRS = [
+  "recipes/node/drizzle-orm",
+  "recipes/node/prisma",
+  "recipes/node/type-orm",
+  "recipes/node/mikro-orm",
+  "recipes/go/postgres",
+  "recipes/go/mysql",
+  "recipes/python/sqlalchemy",
+  "recipes/python/postgres-python",
+  "recipes/rust/sqlx",
+  "recipes/rust/sea-orm",
+] as const;
+
 function templateSkillTargets(
   skillName: string,
   dirs: readonly string[] = TEMPLATE_DIRS,
@@ -116,6 +137,11 @@ const GROUPS: SharedSkillGroup[] = [
     name: "clean-architecture",
     source: path.join(ROOT, "recipes/_shared/clean-architecture"),
     targets: templateSkillTargets("clean-architecture", BACKEND_AND_HYBRID_TEMPLATE_DIRS),
+  },
+  {
+    name: "sql-schema",
+    source: path.join(ROOT, "recipes/_shared/sql-schema"),
+    targets: recipeSkillTargets("sql-schema", ROOT_SQL_RECIPE_DIRS),
   },
   {
     name: "discipline-product-ba",

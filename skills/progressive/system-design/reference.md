@@ -15,6 +15,7 @@ Detailed reference for each system-design capability, paired with its **Minimum 
   - _When NOT to use:_ Small admin tables (<5k rows) needing arbitrary page-number jumps.
 - **Short Transactions:**
   - _Always apply:_ Never hold DB transactions open across outbound HTTP/AI/payment calls; perform external I/O before or after the transaction (or via idempotent worker jobs).
+- **Distributed / Microservice DBs:** See Section 8 (`Microservice & Distributed Database Checklist`) for opt-in Stage 4 architectures.
 
 ---
 
@@ -119,3 +120,14 @@ Use these anchors when scoring each of the 6 dimensions (`1–5`). Any dimension
 - **3 (Conditional):** Auth recipe (`better-auth`, `nest-auth`, or JWT guard) and `.env.example` planned; retry/timeout defaults noted.
 - **4–5 (Strong):** Edge DTO validation, auth verified at transport boundary, `.env` gitignored, explicit outbound timeouts, and idempotency keys on non-idempotent mutations/webhooks.
 - _Remediation:_ Add auth recipe/boundary, Zod/Pydantic/validator edge parsing, and `Singleton` client timeouts before scaffolding.
+
+---
+
+## 8. Microservice & Distributed Database Checklist (Opt-In Stage 4 Only)
+
+Apply only when moving to `distributed-microservices` (Stage 4):
+
+- **Database-per-service ownership:** Each service owns its private schema/store exclusively — zero cross-service foreign keys and zero shared write tables; reference foreign records via opaque IDs, contracts, or domain events.
+- **Saga & compensation boundaries:** Replace distributed transactions (2PC) with explicit transactional outbox + choreography/orchestration sagas and compensating actions for partial failures.
+- **Read-replica lag tolerance:** Explicitly declare which reads tolerate eventual replica lag vs. require primary routing (read-your-own-writes immediately after mutation).
+- **DLQ & replay idempotency:** Pair every async consumer with `event_id` / `idempotency_key` deduplication, bounded retries with jitter, and a dead-letter queue for manual inspection and safe replay.
