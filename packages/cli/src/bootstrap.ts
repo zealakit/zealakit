@@ -28,6 +28,7 @@ import { registerSetupCommand } from "./setup.js";
 import { registerSkillCommands } from "./skill-commands.js";
 import { registerStageCommands } from "./stage-commands.js";
 import { registerToolsCommands } from "./tools-commands.js";
+import { registerWorkflowCommand } from "./workflow-command.js";
 
 /** Commander exits directly per command; override nested ones so parse errors map to usage. */
 function overrideCommanderExit(command: Command): void {
@@ -159,6 +160,7 @@ export function createCliProgram(): Command {
   registerRecipeCommands(program);
   registerMcpCommand(program);
   registerStageCommands(program);
+  registerWorkflowCommand(program);
   registerSatelliteCommands(program);
   registerSetupCommand(program);
 

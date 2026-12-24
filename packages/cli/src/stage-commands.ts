@@ -39,6 +39,7 @@ export type StageCommandOptions = {
   target?: string[];
   mode?: string;
   isolation?: string;
+  maxAgents?: string;
 };
 
 function starterDocBody(
@@ -243,7 +244,20 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
 
     let reviewMode: ReviewMode = "full";
     let reviewIsolation: ReviewIsolationMode = "auto";
+    let maxAgents: number | undefined;
     if (stage === "review") {
+      if (options.maxAgents !== undefined) {
+        const trimmed = options.maxAgents.trim();
+        const parsed = Number(trimmed);
+        if (!/^\d+$/.test(trimmed) || !Number.isSafeInteger(parsed) || parsed < 1) {
+          const msg = `Invalid --max-agents '${options.maxAgents}'. Expected a positive integer.`;
+          if (options.json) emitJsonError("usage", [msg]);
+          else printError(msg);
+          process.exitCode = ExitCode.USAGE;
+          return;
+        }
+        maxAgents = parsed;
+      }
       if (options.mode && options.mode !== "full" && options.mode !== "lite") {
         const msg = `Invalid --mode '${options.mode}'. Expected "full" or "lite".`;
         if (options.json) emitJsonError("usage", [msg]);
@@ -268,8 +282,20 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
     }
 
     let lastErrorsText: string | undefined;
-    if (options.lastErrors) {
-      lastErrorsText = readTextInsideRoot(cwd, options.lastErrors, { maxBytes: 64 * 1024 });
+    if (options.lastErrors !== undefined) {
+      if (!options.lastErrors.trim()) {
+        throw new UsageValidationError("Invalid --last-errors '': path cannot be empty.");
+      }
+      try {
+        lastErrorsText = readTextInsideRoot(cwd, options.lastErrors, {
+          maxBytes: 64 * 1024,
+          throwOnEscape: true,
+        });
+      } catch (err) {
+        throw new UsageValidationError(
+          `Invalid --last-errors '${options.lastErrors}': ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
     }
 
     const packet: StagePacket = buildStagePacket(stage, cwd, yieldDecision, {
@@ -288,6 +314,8 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
             mode: reviewMode,
             isolation: reviewIsolation,
             failureLoopHint: packet.failureLoopHint,
+            maxAgents,
+            env: process.env,
             fromMetaUrl: import.meta.url,
           })
         : undefined;
@@ -437,6 +465,10 @@ export function registerStageCommands(program: Command): void {
       .option(
         "--isolation <mode>",
         'Context isolation attestation: "auto", "subagent", or "fallback" (default: auto)',
+      )
+      .option(
+        "--max-agents <n>",
+        "Hard cap on concurrent isolated review sub-agents (bounded by host RAM/CPU)",
       ),
   ).action((options: StageCommandOptions) => {
     runStageCommand("review", options);

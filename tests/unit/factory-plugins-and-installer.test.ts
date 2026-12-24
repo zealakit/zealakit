@@ -21,7 +21,7 @@ describe("Plan 06: Decoupled Thin Agent Plugins & Auditable install.sh", () => {
     ) as { version: string; updatePolicy: string; commands: string[] };
     assert.equal(claudePlugin.version, "1.0.0");
     assert.equal(claudePlugin.updatePolicy, "notify");
-    assert.equal(claudePlugin.commands.length, 9);
+    assert.equal(claudePlugin.commands.length, 10);
     for (const cmdPath of claudePlugin.commands) {
       assert.ok(cmdPath.startsWith("./commands/"), `Expected local plugin command: ${cmdPath}`);
       assert.ok(
@@ -53,7 +53,7 @@ describe("Plan 06: Decoupled Thin Agent Plugins & Auditable install.sh", () => {
       assert.equal(manifest.harness, host);
       assert.equal(manifest.version, "1.0.0");
       assert.equal(manifest.protocolCheck, "zealakit info --protocol --json");
-      assert.equal(manifest.commands.length, 9);
+      assert.equal(manifest.commands.length, 10);
     }
 
     const claudeReadme = fs.readFileSync(

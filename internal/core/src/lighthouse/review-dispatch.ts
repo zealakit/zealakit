@@ -27,6 +27,7 @@ import { readProjectManifest } from "../project-manifest.js";
 import { checkProjectStructure } from "../project/check.js";
 import { getTemplate } from "../registry/catalog.js";
 import { auditWorkspaceSkills } from "../security/workspace-audit.js";
+import { computeResourceBudget, type ResourceBudget, type TaskWeight } from "./resource-guard.js";
 import { listLoadedSatellites } from "./satellite-router.js";
 
 export type ReviewSeverity = "P0" | "P1" | "P2";
@@ -40,7 +41,7 @@ export type ReviewIsolationMetadata = {
   verifiedFreshContext: boolean;
   provenance: "cli-flag" | "fallback-default";
   stamp:
-    | "Context Isolation: Fresh Subagent (Goldfish)"
+    | "Context Isolation: Fresh Subagent (Isolated)"
     | "Context Isolation: Fallback (Single-Pass)";
   note?: string;
 };
@@ -78,6 +79,7 @@ export type ReviewDispatchSummary = {
   findings: ReviewFinding[];
   truncatedFindingsCount: number;
   driftReportSuggestedPath?: string;
+  resourceBudget: ResourceBudget;
   yagniCheckRequired: true;
   failureLoopHint?: string;
   checkOk?: boolean;
@@ -88,6 +90,9 @@ export type RunDeterministicReviewOptions = {
   mode?: ReviewMode;
   isolation?: ReviewIsolationMode;
   failureLoopHint?: string;
+  maxAgents?: number;
+  taskWeight?: TaskWeight;
+  env?: NodeJS.ProcessEnv;
   fromMetaUrl?: string;
 };
 
@@ -131,7 +136,7 @@ function resolveIsolationMetadata(requested: ReviewIsolationMode): ReviewIsolati
       effective: "fresh-subagent",
       verifiedFreshContext: true,
       provenance: "cli-flag",
-      stamp: "Context Isolation: Fresh Subagent (Goldfish)",
+      stamp: "Context Isolation: Fresh Subagent (Isolated)",
     };
   }
   return {
@@ -726,7 +731,10 @@ export function runDeterministicReview(
 
   // Code / project structure check (unchanged condition for empty temp dir compat).
   const gitState = inspectGitWorktreeSafe(root);
-  const allSats = listLoadedSatellites({ fromMetaUrl: options.fromMetaUrl ?? import.meta.url });
+  const allSats = listLoadedSatellites({
+    fromMetaUrl: options.fromMetaUrl ?? import.meta.url,
+    env: options.env,
+  });
   const codingSat = allSats.find((s) => s.id === "coding");
   const missingPacks = allSats.filter((s) => !s.installed).map((s) => s.packageName);
   const manifest = readProjectManifest(root);
@@ -815,6 +823,11 @@ export function runDeterministicReview(
     findings: outputFindings,
     truncatedFindingsCount,
     ...(driftReportSuggestedPath ? { driftReportSuggestedPath } : {}),
+    resourceBudget: computeResourceBudget({
+      weight: options.taskWeight ?? "light",
+      maxAgents: options.maxAgents,
+      env: options.env,
+    }),
     yagniCheckRequired: true,
     ...(options.failureLoopHint ? { failureLoopHint: options.failureLoopHint } : {}),
     ...(checkOk !== undefined ? { checkOk } : {}),

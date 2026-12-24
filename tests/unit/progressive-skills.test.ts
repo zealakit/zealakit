@@ -34,7 +34,16 @@ describe("Progressive skills & harness non-interference", () => {
     const before = inspectInstalledSkills(projDir);
     assert.deepEqual(
       before.map((s) => s.id),
-      ["design-patterns", "system-design", "grill-me", "analyze", "plan", "review", "terse-chat"],
+      [
+        "design-patterns",
+        "system-design",
+        "grill-me",
+        "analyze",
+        "plan",
+        "review",
+        "workflow",
+        "terse-chat",
+      ],
     );
     assert.equal(
       before.every((s) => !s.installed),

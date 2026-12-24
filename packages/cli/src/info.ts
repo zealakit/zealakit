@@ -1,5 +1,6 @@
 import {
   type CliMetadata,
+  computeResourceBudget,
   ExitCode,
   INFO_COMMAND,
   INFO_SCHEMA_VERSION,
@@ -179,7 +180,8 @@ export function runInfo(options: InfoCommandOptions = {}): ExitCode {
       const payload = {
         ok: true,
         protocolVersion: SATELLITE_PROTOCOL_VERSION,
-        capabilities: ["analytic", "stage-packet", "host-yield", "satellite-router"],
+        capabilities: ["analytic", "stage-packet", "host-yield", "satellite-router", "workflow"],
+        resourceBudget: computeResourceBudget({ weight: "standard" }),
         packs,
         loadedSatellites,
       };

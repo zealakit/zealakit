@@ -21,6 +21,7 @@
     "../../skills/zealakit/commands/zlk-create-image.md",
     "../../skills/zealakit/commands/zlk-create-video.md",
     "../../skills/zealakit/commands/zlk-create-audio.md",
-    "../../skills/zealakit/commands/zlk-3d.md"
+    "../../skills/zealakit/commands/zlk-3d.md",
+    "../../skills/zealakit/commands/zlk-workflow.md"
   ]
 }

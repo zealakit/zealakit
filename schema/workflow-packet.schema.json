@@ -1,0 +1,216 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Zealakit Workflow Packet",
+  "description": "Deterministic, offline, zero-folder workflow packet returned by `zealakit workflow --json`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "protocolVersion",
+    "ok",
+    "dryRun",
+    "branch",
+    "cwd",
+    "sharedAnalyze",
+    "activeSteps",
+    "skippedSteps",
+    "steps",
+    "loop",
+    "gates",
+    "config",
+    "satellites",
+    "resourceBudget",
+    "executionQueue",
+    "gitState",
+    "workspaceMicroFacts",
+    "terseChatBypassGates",
+    "untrustedDataNotice"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "protocolVersion": { "const": 1 },
+    "ok": { "type": "boolean" },
+    "dryRun": { "type": "boolean" },
+    "branch": { "enum": ["software", "media", "both"] },
+    "cwd": { "type": "string", "minLength": 1 },
+    "haltReason": {
+      "enum": [
+        "gate-unapproved",
+        "review-failed",
+        "loop-cap-exceeded",
+        "missing-satellite",
+        "satellite-error"
+      ]
+    },
+    "sharedAnalyze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reusedAcrossBranches", "discoveredInputs"],
+      "properties": {
+        "reusedAcrossBranches": { "type": "boolean" },
+        "discoveredInputs": { "type": "object" },
+        "isolatedChallengePacket": { "type": "object" }
+      }
+    },
+    "activeSteps": {
+      "type": "array",
+      "items": {
+        "enum": ["analyze", "design", "plan", "coding", "media", "review", "commit"]
+      }
+    },
+    "skippedSteps": {
+      "type": "array",
+      "items": {
+        "enum": ["analyze", "design", "plan", "coding", "media", "review", "commit"]
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "branch",
+          "model",
+          "modelSource",
+          "hostVerificationRequired",
+          "satellite"
+        ],
+        "properties": {
+          "id": {
+            "enum": ["analyze", "design", "plan", "coding", "media", "review", "commit"]
+          },
+          "state": { "enum": ["active", "none"] },
+          "branch": { "enum": ["software", "media", "both"] },
+          "model": { "type": "string", "minLength": 1 },
+          "modelSource": {
+            "enum": ["cli", "env", "user-config", "legacy-zlak-flow", "host-default"]
+          },
+          "hostVerificationRequired": { "const": true },
+          "satellite": { "enum": ["coding", "uxui", "multimedia", "3d", null] },
+          "satelliteStatus": { "enum": ["ready", "not-installed", "error"] },
+          "yieldDecision": { "type": "object" },
+          "stagePacket": { "type": "object" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "loop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pair", "iteration", "maxIterations", "totalRunCap", "exhausted"],
+      "properties": {
+        "pair": {
+          "oneOf": [
+            { "type": "null" },
+            { "const": ["coding", "review"] },
+            { "const": ["media", "review"] }
+          ]
+        },
+        "iteration": { "type": "integer", "minimum": 1 },
+        "maxIterations": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "totalRunCap": { "type": "integer", "minimum": 1 },
+        "exhausted": { "type": "boolean" }
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "required", "approved", "status"],
+        "properties": {
+          "id": { "enum": ["commit", "media-export"] },
+          "required": { "type": "boolean" },
+          "approved": { "type": "boolean" },
+          "status": { "enum": ["open", "blocked", "not-applicable"] },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "activeCoder",
+        "defaultModel",
+        "stepModels",
+        "secretEnvVarNames",
+        "ignoredProjectEscalation",
+        "legacyConfigDetected"
+      ],
+      "properties": {
+        "source": {
+          "enum": ["cli", "env", "user-config", "legacy-zlak-flow", "host-default"]
+        },
+        "activeCoder": { "type": "string", "minLength": 1 },
+        "defaultModel": { "type": "string", "minLength": 1 },
+        "stepModels": { "type": "object" },
+        "stepModelSources": { "type": "object" },
+        "defaultModelSource": {
+          "enum": ["cli", "env", "user-config", "legacy-zlak-flow", "host-default"]
+        },
+        "secretEnvVarNames": { "type": "array", "items": { "type": "string" } },
+        "maxIterationsHint": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "ignoredProjectEscalation": { "type": "array", "items": { "type": "string" } },
+        "legacyConfigDetected": { "type": "boolean" }
+      }
+    },
+    "satellites": { "type": "array" },
+    "review": { "type": "object" },
+    "resourceBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalMem",
+        "freeMem",
+        "reserveMem",
+        "availableParallelism",
+        "weight",
+        "perAgentMem",
+        "memCap",
+        "cpuCap",
+        "hardCap",
+        "effectiveMaxSubagents",
+        "mode",
+        "reason"
+      ],
+      "properties": {
+        "totalMem": { "type": "integer", "minimum": 0 },
+        "freeMem": { "type": "integer", "minimum": 0 },
+        "reserveMem": { "type": "integer", "minimum": 0 },
+        "availableParallelism": { "type": "integer", "minimum": 1 },
+        "weight": { "enum": ["light", "standard", "heavy"] },
+        "perAgentMem": { "type": "integer", "minimum": 1 },
+        "memCap": { "type": "integer", "minimum": 0 },
+        "cpuCap": { "type": "integer", "minimum": 1 },
+        "hardCap": { "type": "integer", "minimum": 1 },
+        "effectiveMaxSubagents": { "type": "integer", "minimum": 1 },
+        "mode": { "enum": ["sequential", "parallel"] },
+        "reason": { "type": "string" }
+      }
+    },
+    "executionQueue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxConcurrent", "batches", "queuedCount"],
+      "properties": {
+        "maxConcurrent": { "type": "integer", "minimum": 1 },
+        "batches": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": "string" } }
+        },
+        "queuedCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "gitState": { "type": "string" },
+    "workspaceMicroFacts": { "type": "array", "items": { "type": "string" } },
+    "failureLoopHint": { "type": "string" },
+    "splitPlanLayout": { "type": "object" },
+    "terseChatBypassGates": { "type": "array", "items": { "type": "string" } },
+    "untrustedDataNotice": { "type": "string" }
+  }
+}

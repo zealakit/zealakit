@@ -1,6 +1,7 @@
 /**
  * Tiny JSON Schema (draft-07 subset) validator for the contract tests:
- * type, const, enum, required, properties, additionalProperties, items, oneOf.
+ * type, const, enum, required, properties, additionalProperties, items,
+ * oneOf, anyOf, minLength, minimum, maximum, minItems, maxItems.
  * Returns human-readable error paths; an empty array means valid.
  */
 type Schema = {
@@ -12,12 +13,36 @@ type Schema = {
   additionalProperties?: boolean;
   items?: Schema;
   oneOf?: Schema[];
+  anyOf?: Schema[];
+  minLength?: number;
+  minimum?: number;
+  maximum?: number;
+  minItems?: number;
+  maxItems?: number;
 };
 
 function typeOf(value: unknown): string {
   if (value === null) return "null";
   if (Array.isArray(value)) return "array";
   return typeof value;
+}
+
+function deepEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, idx) => deepEqual(item, b[idx]));
+  }
+  if (typeof a === "object" && a !== null && typeof b === "object" && b !== null) {
+    const aKeys = Object.keys(a as Record<string, unknown>);
+    const bKeys = Object.keys(b as Record<string, unknown>);
+    return (
+      aKeys.length === bKeys.length &&
+      aKeys.every((k) =>
+        deepEqual((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]),
+      )
+    );
+  }
+  return false;
 }
 
 export function validateJsonSchema(value: unknown, schema: Schema, at = "$"): string[] {
@@ -34,7 +59,17 @@ export function validateJsonSchema(value: unknown, schema: Schema, at = "$"): st
     return errors;
   }
 
-  if (schema.const !== undefined && value !== schema.const) {
+  if (schema.anyOf) {
+    const matched = schema.anyOf.some(
+      (option) => validateJsonSchema(value, option, at).length === 0,
+    );
+    if (!matched) {
+      errors.push(`${at}: expected at least one anyOf branch to match`);
+    }
+    return errors;
+  }
+
+  if (schema.const !== undefined && !deepEqual(value, schema.const)) {
     errors.push(`${at}: expected ${JSON.stringify(schema.const)}, got ${JSON.stringify(value)}`);
   }
   if (schema.enum && !schema.enum.includes(value)) {
@@ -47,6 +82,21 @@ export function validateJsonSchema(value: unknown, schema: Schema, at = "$"): st
     if (!ok) {
       errors.push(`${at}: expected ${allowed.join("|")}, got ${actual}`);
       return errors;
+    }
+  }
+  if (
+    typeof value === "string" &&
+    schema.minLength !== undefined &&
+    value.length < schema.minLength
+  ) {
+    errors.push(`${at}: string length ${value.length} < minLength ${schema.minLength}`);
+  }
+  if (typeof value === "number") {
+    if (schema.minimum !== undefined && value < schema.minimum) {
+      errors.push(`${at}: ${value} < minimum ${schema.minimum}`);
+    }
+    if (schema.maximum !== undefined && value > schema.maximum) {
+      errors.push(`${at}: ${value} > maximum ${schema.maximum}`);
     }
   }
   if (typeOf(value) === "object") {
@@ -63,10 +113,18 @@ export function validateJsonSchema(value: unknown, schema: Schema, at = "$"): st
       }
     }
   }
-  if (Array.isArray(value) && schema.items) {
-    value.forEach((item, index) => {
-      errors.push(...validateJsonSchema(item, schema.items as Schema, `${at}[${index}]`));
-    });
+  if (Array.isArray(value)) {
+    if (schema.minItems !== undefined && value.length < schema.minItems) {
+      errors.push(`${at}: length ${value.length} < minItems ${schema.minItems}`);
+    }
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) {
+      errors.push(`${at}: length ${value.length} > maxItems ${schema.maxItems}`);
+    }
+    if (schema.items) {
+      value.forEach((item, index) => {
+        errors.push(...validateJsonSchema(item, schema.items as Schema, `${at}[${index}]`));
+      });
+    }
   }
   return errors;
 }

@@ -24,10 +24,13 @@ const MAX_TOOL_CACHE_BYTES = 4 * 1024 * 1024;
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const DAY_MS = 86_400_000;
 
-/** `$ZEALAKIT_CONFIG_DIR`, else `$XDG_CONFIG_HOME/zealakit`, else `~/.config/zealakit`. */
-export function resolveUserConfigDir(env: NodeJS.ProcessEnv = process.env): string {
+/** `$ZEALAKIT_CONFIG_DIR`, else `$XDG_CONFIG_HOME/zealakit`, else `<homeDir>/.config/zealakit`. */
+export function resolveUserConfigDir(
+  env: NodeJS.ProcessEnv = process.env,
+  homeDir: string = os.homedir(),
+): string {
   if (env.ZEALAKIT_CONFIG_DIR) return env.ZEALAKIT_CONFIG_DIR;
-  const base = env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config");
+  const base = env.XDG_CONFIG_HOME || path.join(homeDir, ".config");
   return path.join(base, "zealakit");
 }
 

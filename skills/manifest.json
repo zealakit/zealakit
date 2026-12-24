@@ -86,6 +86,16 @@
       "artifacts_in": ["gdd.md"],
       "artifacts_out": ["3d-output/"],
       "entry": "skills/media/3d/SKILL.md"
+    },
+    {
+      "id": "workflow",
+      "command": "/zlk-workflow",
+      "owner": "zealakit-core",
+      "status": "implemented",
+      "yields_to": ["workflow"],
+      "artifacts_in": ["idea"],
+      "artifacts_out": ["docs/product/"],
+      "entry": "skills/progressive/workflow/SKILL.md"
     }
   ]
 }

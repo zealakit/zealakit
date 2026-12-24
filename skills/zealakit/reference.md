@@ -59,21 +59,21 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `list_skills` | `false` | `projectDir?` | List progressive skills and install status |
 | `add_skill` | `true` (unless dryRun) | `id`, `projectDir?`, `dryRun?`, `force?` | Preview (`dryRun: true`) or install a progressive skill |
 | `upgrade_skills` | `true` (unless dryRun) | `id?`, `projectDir?`, `policy?`, `dryRun?`, `force?` | Preview or upgrade Zealakit-managed progressive skills |
-| `audit_skills` | `false` | `target?`, `dir?` | Static security audit of workspace-confined skill folders (`PASS`/`WARN`/`BLOCK`) |
+| `audit_skills` | `false` | `dir?`, `mode?` | Static security audit of workspace-confined skill folders (`PASS`/`WARN`/`BLOCK`) |
 
 ## CLI `--json` Commands
 
 | Command | Typical Flags | Purpose |
 | --- | --- | --- |
-| `zealakit info --json` | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category` | Full template/recipe metadata snapshot (`--category zealakit` for optional `@zealakit/*` packages; `--category visualization` for `xyflow`, `tanstack-charts`, `unovis`) |
+| `zealakit info --json` | `--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`, `--protocol`, `--query`, `--include-catalog` | Full template/recipe metadata snapshot (`--category zealakit` for optional `@zealakit/*` packages; `--category visualization` for `xyflow`, `tanstack-charts`, `unovis`) |
 | `zealakit create <name> --json` | `-t`, `-w`, `--ui`, `--styling`, `-y`, `--docker`, `--config`, `--dry-run`, `--stack`, `--mode`, `--pm`, `--in-place`, `--here`, `--turbo`, `--force`, `--trust-external` | Plan or execute single project or `--stack` (`monorepo`/`polyrepo`) |
 | `zealakit add <recipes...> --json` | `--cwd`, `--app`, `--dry-run`, `-y`, `--overwrite-files`, `--force`, `--trust-external` | Plan or apply recipes to an existing project |
 | `zealakit check [dir] --json` | `--strict`, `--fix`, `--force`, `--app`, `--trust-external` | Offline compliance audit with `StructureDiagnostic[]` |
-| `zealakit doctor --json` | `--cwd`, `--min-go-version`, `--trust-external` | Node/Go/Python toolchain + project checks |
+| `zealakit doctor --json` | `--cwd`, `--min-go-version`, `--check-tools`, `--trust-external` | Node/Go/Python toolchain + project checks |
 | `zealakit outdated --json` | `--cwd`, `--trust-external` | Compare project ranges against installed kit |
 | `zealakit recipe validate <dir> --json` |  | Validate `recipe.json` and stage against compatible templates |
 | `zealakit skill install --json` | `--dir`, `--force` | Install this skill into `.agents/skills/zealakit/` |
-| `zealakit skill list --json` | `--dir` | List progressive skills (`grill-me`, `design-patterns`, `system-design`, `analyze`, `plan`, `review`, `terse-chat`) and active companion plugins |
+| `zealakit skill list --json` | `--dir` | List progressive skills (`grill-me`, `design-patterns`, `system-design`, `analyze`, `plan`, `review`, `workflow`, `terse-chat`) and active companion plugins |
 | `zealakit skill add <id> --json` | `--dir`, `--force` | Install a progressive skill into `.agents/skills/<id>/` without touching foreign harness skills |
 | `zealakit skill upgrade [id] --json` | `--dir`, `--policy`, `--force` | Check or upgrade Zealakit-managed progressive skills (skips user-modified files unless `--force`) |
 | `zealakit skill audit [target] [--global] --json` | `--dir`, `--global` | Static security audit of project, target, or global skill directories |
@@ -82,9 +82,10 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `zealakit tools upgrade [id] --json` | `--ttl`, `--policy`, `--force`, `--offline` | Check upstream releases with local TTL cache (`3`/`7`/`30`d, default `7`) and offline fallback |
 | `zealakit deps check [dir] --json` | `--scope`, `--only-major`, `--offline`, `--ttl`, `--force`, `--rn-compat`, `--out-of-tree` | Read-only dependency audit (`patch`/`minor`/`major`/`prerelease`, deprecations, lockstep groups, `preInstallGate`, optional RN Directory compat) |
 | `zealakit deps plan [dir] --json` | `--scope`, `--only-major`, `--offline`, `--ttl`, `--force` | Read-only risk-ordered staged upgrade plan with post-upgrade verification commands |
-| `zealakit analyze --json` | `--focus <brd | prd | gdd | all>`, `--domain`, `--init`, `--prompt` | Offline 5-pillar stage packet + bounded `goldfishChallengePacket` |
+| `zealakit analyze --json` | `--focus <brd | prd | gdd | all>`, `--domain`, `--init`, `--prompt` | Offline 5-pillar stage packet + bounded `isolatedChallengePacket` |
 | `zealakit plan --json` | `--init`, `--split`, `--prompt`, `--domain`, `--last-errors` | Phased plan packet (`docs/product/plan.md` + split `docs/product/plans/<order>-<workstream>.md`) |
-| `zealakit review --json` | `--target <path>` (repeat), `--mode <full | lite>`, `--isolation <auto | subagent | fallback>` | Blind-eye Goldfish review (security, manifest/license, doc/drift, check; exit `3` on `P0`) |
+| `zealakit review --json` | `--target <path>` (repeat), `--mode <full | lite>`, `--isolation <auto | subagent | fallback>`, `--max-agents <n>` | Isolated review (security, manifest/license, doc/drift, check, `resourceBudget`; exit `3` on `P0`) |
+| `zealakit workflow --json` | `--branch <software | media | both>`, `--steps <list | none>`, `--coder`, `--model`, `--step-models`, `--max-iterations`, `--iteration`, `--max-agents`, `--task-weight`, `--approve`, `--external-export`, `--dry-run` | Shared-analyze gated workflow (zero-folder default, `default model` fallback, `resourceBudget`/`executionQueue`; exit `3` on unapproved gate/review fail/loop cap) |
 
 ## Post-Scaffold Static Verification & User Run Handoff
 
@@ -100,7 +101,7 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `2` | `"usage"` | Invalid CLI flags, missing arguments, or unapproved `--trust-external` |
 | `3` | `"validation"` | Plan blockers, dirty git tree without `--force`, `check` failure, or `strict` warnings |
 
-All `--json` usage/internal/validation failures emit on `stdout` (with empty `stderr`) — note that `zealakit review --json` exits `3` on `Fail` while still emitting the full structured `StagePacket + review` JSON payload:
+All `--json` usage/internal/validation failures emit on `stdout` (with empty `stderr`) — note that `zealakit review --json` (on `Fail`) and `zealakit workflow --json` (on `ok: false` gates/review fail/loop cap) exit `3` while still emitting the full structured JSON envelope:
 
 ```json
 {
@@ -196,12 +197,13 @@ Run **Once per Session** before invoking any `zealakit` command (see `#pre-fligh
   - **Lean Zealakit UI composition:** Use `zealakit-ui-base` (8 zero-primitive base components + wrappers strictly for installed primitives; exports isolated in `components/ui/zealakit.generated.ts`, omitted on Nuxt) with only the needed `zealakit-*` primitives instead of pulling all 10 via `zealakit-headless-kit`. For read-only Quill/Markdown/MDX rendering, use `zealakit-quill-viewer` (zero `ui-engine` / editor deps).
   - Honor active companion `lighthouse` plugins installed in `.agents/skills/`, `.cursor/skills/`, or `.claude/` (always audit them with `zealakit skill audit --json` or MCP `audit_skills` before enabling/following, such as `graphify` or `archify`). Never overwrite foreign harness configs (`.cursor/rules/*`, `.claude/*`).
   - **Lighthouse Deduplication (Opt-In & Read-Only):** Skip proactive Lighthouse external-tool discovery (`list_tools` / `tool_guide` or `zealakit tools list|guide`) whenever the active environment already has a comparable plugin, skill, or CLI tool for the task (e.g., repo/symbol mapping, architecture diagrams, or visual LLMOps UI) — unless the user explicitly asks to browse Lighthouse, names a tool ID, or triggers the Section 7 pre-install security gate (active companion plugins still follow the audit rule above). For proactive lookups, fetch at most the single most relevant tool guide.
-  - Recommend progressive skills (`grill-me`, `design-patterns`, `system-design`, `terse-chat`) via `zealakit skill add <id>` and external tools (`graphify`, `archify`, `dify`) via `zealakit tools guide <id>` only when complexity warrants them and no comparable skill or tool is already active.
+  - Recommend progressive skills (`grill-me`, `design-patterns`, `system-design`, `analyze`, `plan`, `review`, `workflow`, `terse-chat`) via `zealakit skill add <id>` and external tools (`graphify`, `archify`, `dify`) via `zealakit tools guide <id>` only when complexity warrants them and no comparable skill or tool is already active.
   - **Always-On Token Economy (Built-In Defaults):**
     - **Progressive context loading:** Keep `SKILL.md` concise; load deep references and modules only on demand.
     - **Targeted/bounded reads:** Prefer symbol, section, or diff slices over full-file dumps; cap output previews and verbose logs unless `--verbose` or `--json` is explicitly requested.
     - **Compact handoffs & tail-first digests:** Summarize multi-file and QA results concisely with exact file paths, rule IDs, and blockers first.
     - **Deterministic pre-filtering:** Run zero-LLM checks, schemas, and lints before invoking expensive model or external analysis passes.
+  - **Resource-aware sub-agent concurrency guard:** Before spawning parallel sub-agents, read `resourceBudget.effectiveMaxSubagents` from `zealakit info --protocol --json`, `zealakit workflow --json`, or `zealakit review --json` (uses `node:os` RAM/CPU headroom, reserves `max(2.5 GiB, 25% total RAM)` or `ZEALAKIT_MIN_FREE_MEM_GB`, honors `--max-agents` / `ZEALAKIT_MAX_SUBAGENTS`, serializes `heavy` tasks to `1` on `<= 16 GiB` or low free RAM). Queue excess tasks sequentially instead of spawning simultaneously.
   - **Dependency Audits (`zealakit deps`, Read-Only & Opt-In):** Use `zealakit deps check --json` or `zealakit deps plan --json` (with `--offline`, `--ttl <duration>`, `--scope`, `--only-major`, `--force`, and `--rn-compat` / `--out-of-tree` for React Native Directory compatibility) for upgrade audits, dependency drift, or pre-release checks. It never mutates manifests, lockfiles, or runs installs; inspect any `preInstallGate` lifecycle-script findings and obtain **explicit user confirmation** before executing any upgrade or install command.
 
 ## 2. Plan (Mandatory Dry-Run)
@@ -262,7 +264,7 @@ Zealakit enforces hard security gates inside its own CLI, MCP server (`audit_ski
 
 ## 8. Terse Reporting Discipline
 
-Chat-only concise output rules (also installable standalone via `zealakit skill add terse-chat`):
+Chat-only concise output rules (also installable standalone via `zealakit skill add terse-chat`). **Strict opt-in (no idle activation):** active **only** when Zealakit is explicitly invoked (`zealakit ...`, `/zlk-*`, or Zealakit MCP tools); installed-but-unused plugins/adapters remain completely passive with host defaults intact.
 
 - **Channel A — Ephemeral chat narration only:** Answer first. Strip greetings, hedging, pleasantries, filler words, and closing recaps. Keep it stateless across sessions and compaction (never assume sticky mode).
 - **Channel B — Durable artifacts & tool payloads (0% compression):** Keep file writes, code, comments, docs, specs, plans, commit messages, PR/issue bodies, and CLI/JSON payloads verbatim. Never compress prose inside files.

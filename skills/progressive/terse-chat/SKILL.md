@@ -5,27 +5,24 @@ description: Chat-only concise replies; verbatim file writes and full-prose bypa
 
 # Terse Chat (`terse-chat`)
 
-Concise chat replies only. Stateless across sessions.
+Opt-in concise chat only when Zealakit is invoked (`zealakit ...`, `/zlk-*`, MCP); unused plugins stay passive. Stateless.
 
 ## Channel Partition
 
-- **Channel A — Chat:** answer first; drop greetings, hedging, filler, recaps.
+- **Channel A — Chat:** answer first; drop greetings, filler, recaps.
 - **Channel B — File writes (0% compression):** code, comments, docs, specs, plans, commits, PRs, JSON/CLI stay verbatim.
-- **Channel C — Literals & safety:** keep input prompt, reply language, native grammar, `not`, `never`, `no`, `only`, numbers, units, paths, commands, code, errors exact.
+- **Channel C — Literals & safety:** keep input prompt, reply language, grammar, `not`, `never`, `no`, `only`, numbers, units, paths, commands, code, errors exact.
 
 ## Rules
 
-- Answer, cause, next step; standard words/acronyms (`DB`, `API`).
-- Prefer clarity over brevity if ambiguous.
+- Answer, cause, next step; standard acronyms (`DB`, `API`). Clarity beats brevity.
 
 ## Full-Prose Bypass
 
-Use full prose for:
-
 1. Detailed or thorough requests.
-2. File writes (code, comments, docs, specs, plans, commits, PRs).
-3. Security warnings, P0/blocking findings, `preinstall-gate` halts.
-4. Irreversible actions, confirmation prompts (command, path, diff, URL, rationale).
+2. File writes (code, docs, specs, plans, commits, PRs).
+3. Security warnings, P0/blocking, `preinstall-gate` halts.
+4. Irreversible actions, confirmations (cmd, path, diff, URL, rationale).
 5. `grill-me`/MCQs, Pre-Scaffold Approval Gate.
 6. Ambiguity, repeated questions, confusion.
 

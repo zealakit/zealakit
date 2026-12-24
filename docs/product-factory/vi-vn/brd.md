@@ -64,7 +64,7 @@ Code `zealakit@1.0.0-beta.12` hiện tại hoạt động ổn định và đư�
 Zealakit giữ nguyên 3 chế độ sử dụng qua điểm vào duy nhất `zealakit`:
 
 1. **Manual CLI (`zealakit <command>`):** Một điểm vào chuyển tiếp minh bạch sang các satellite `@zealakit/pack-*` đã cài (không quét `PATH`). Các lệnh phân tích lõi (`analyze --focus brd|prd|gdd|all`, `plan`, `review`) chạy offline tất định không cần LLM key, xuất packet `--json` hoặc `--prompt`.
-2. **Agent Plugin Commands (`/zlk-*`):** Các wrapper mỏng (`/zlk-analyze`, `/zlk-plan`, `/zlk-review`, `/zlk-uxui`, `/zlk-code`, cùng nhóm gọi theo nhu cầu `/zlk-create-image`, `/zlk-create-video`, `/zlk-create-audio`, `/zlk-3d`). Gọi tường minh `/zlk-*` luôn ép chạy Zealakit.
+2. **Agent Plugin Commands (`/zlk-*`):** Các wrapper mỏng (`/zlk-analyze`, `/zlk-plan`, `/zlk-review`, `/zlk-workflow`, `/zlk-uxui`, `/zlk-code`, cùng nhóm gọi theo nhu cầu `/zlk-create-image`, `/zlk-create-video`, `/zlk-create-audio`, `/zlk-3d`). Gọi tường minh `/zlk-*` luôn ép chạy Zealakit.
 3. **Natural Prompt Routing:** Agent đọc `manifest.json`, áp dụng Host-First Yielding, kiểm tra satellite `@zealakit/pack-*` tương ứng đã cài chưa và hỏi xác nhận (grill) người dùng nếu còn thiếu.
 
 ### Example A: Prompt Điều phối & Xác nhận Satellite Package
@@ -108,11 +108,11 @@ User prompt
 | Khả năng | Gói sở hữu | Trạng thái | Mục tiêu phát hành | Ghi chú |
 | --- | --- | --- | --- | --- |
 | An toàn đường dẫn, security scanner, cô lập tiến trình, parser frontmatter chung & Satellite Protocol v1 | `@zealakit/sdk` | `[Planned MVP]` | `v1.0.0` MVP | Không có dep `@zealakit/*`; cắt vòng lặp `C1`–`C7` |
-| Quy trình Analytic Core (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, `ba`, `grill-me`, `system-design`) | `zealakit` (core) | `[Implemented]` | `v1.0.0` MVP | Đưa `ba` vào phát hành + hợp nhất discovery và BA trong `analyze` |
+| Quy trình Analytic Core (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, `workflow`, `ba`, `grill-me`, `system-design`) | `zealakit` (core) | `[Implemented]` | `v1.0.0` MVP | Đưa `ba` vào phát hành + hợp nhất discovery và BA trong `analyze` |
 | Chỉ mục `skills/manifest.json` gọn + Thin Router Safety Kernel + shim `/zlk-*` `<= 20` dòng | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Tách `SKILL.md` 26.6 KB xuống `<= 1,000` tokens tổng ban đầu |
 | Host-First Yielding + chính sách cấu hình không leo thang (`loadYieldPolicy`) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Dùng `packages/cli/src/config.ts`; không tạo `.zealakit/config.json` |
 | Lighthouse router, fallback grilling & Core-tier `check`/MCP (`PlanTokenStore` HMAC) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Điều phối satellite qua subprocess; không cài ngầm |
-| Coding scaffolding, 25 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 4 ecosystems | `@zealakit/pack-coding` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Cầu nối `optionalDependencies` giữ nguyên trải nghiệm `beta.12` |
+| Coding scaffolding, 29 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 4 ecosystems | `@zealakit/pack-coding` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Cầu nối `optionalDependencies` giữ nguyên trải nghiệm `beta.12` |
 | UX/UI specs thuần text, tokens, `ux-system`/`ux-spec`, 3 `surfaceMode`, UX analyzer | `@zealakit/pack-uxui` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Satellite thử nghiệm đầu tiên; mặc định không sinh HTML/ảnh |
 | Thin Agent Harness Plugins tách rời không sao chép tài nguyên (`claude-code`, `gemini`, `grok`, `deepseek`) | `plugins/` | `[Planned MVP]` | `v1.0.0` MVP | Kích hoạt pack giữa phiên không cần khởi động lại + SemVer `/reload-plugins`; editor dùng MCP + repo rules |
 | `install.sh` gắn bản release (`--dry-run`, `--yes`, `SHA256SUMS`) + `zealakit setup` | `scripts/` + `zealakit` | `[Planned MVP]` | `v1.0.0` MVP | Không dùng `curl | sh`; kèm ghi chú PowerShell trên Windows |

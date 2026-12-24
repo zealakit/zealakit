@@ -39,6 +39,9 @@ Commands:
   review [options]                 Offline review audit combining security,
                                    manifest/license, doc/drift, check, and git
                                    state (review-report.md)
+  workflow [options]               Shared-analyze gated workflow across software
+                                   and media/3D branches (read-only, zero-folder
+                                   default, 'default model' fallback)
   uxui [options]                   Text-only UX/UI specs via @zealakit/pack-uxui
                                    (grills if not installed)
   image [options]                  Image art direction, composition &

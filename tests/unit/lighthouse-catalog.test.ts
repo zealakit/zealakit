@@ -103,7 +103,16 @@ describe("Lighthouse external tools catalog", () => {
     const skills = listProgressiveSkills();
     assert.deepEqual(
       skills.map((s) => s.id),
-      ["design-patterns", "system-design", "grill-me", "analyze", "plan", "review", "terse-chat"],
+      [
+        "design-patterns",
+        "system-design",
+        "grill-me",
+        "analyze",
+        "plan",
+        "review",
+        "workflow",
+        "terse-chat",
+      ],
     );
     for (const skill of skills) {
       const dir = resolveBundledProgressiveSkillDir(skill);

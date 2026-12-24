@@ -88,13 +88,13 @@
 
 | Package | Đường dẫn | License | Runtime Deps | Trạng thái | Trách nhiệm |
 | --- | --- | --- | --- | --- | --- |
-| `@zealakit/sdk` | `packages/sdk/` | `Apache-2.0` | Chỉ `fs-extra` (không `@zealakit/*`) | `[Planned MVP]` | An toàn đường dẫn/symlink, `findNamedPackageRoot`, security scanner/rules thuần, `preinstall-gate`, `run-process`/`git-safe`, `diagnostics`, `resolveUserConfigDir`, `check-types`/`source-utils` thuần, parser frontmatter/markdown chung, kiểu Satellite Protocol v1 |
-| `zealakit` (Analytic Core) | `.` (root pkg) | `Apache-2.0` | `@zealakit/sdk`, `commander`, `@clack/prompts`, `picocolors` | `[Implemented]` -> Tái cấu trúc `[Planned MVP]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router Safety Kernel, `analyze` 5 trụ cột (`ba`, `plan`, `founder`, `arch`, `gdd`), `review` ưu tiên bảo mật (6 mục), `grill-me`, `system-design`, Host-First Yielding, Core-tier `check`/MCP (`PlanTokenStore`), `schema/zealakit*.schema.json`, cầu nối `optionalDependencies` |
-| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | `@zealakit/sdk` (`ecosystem-*` nội bộ bundled) | `[Implemented]` -> Tách `[Planned MVP]` | 4 ecosystems, 25 `templates/` + `recipes/` (stage qua `prepack`/`postpack`), `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies,autofix}`, `sandbox-verify.ts`, `deps/`, `outdated`, `design-patterns`, coding CLI/API/MCP |
+| `@zealakit/sdk` | `packages/sdk/` | `Apache-2.0` | Chỉ `fs-extra` (không `@zealakit/*`) | `[Implemented]` | An toàn đường dẫn/symlink, `findNamedPackageRoot`, security scanner/rules thuần, `preinstall-gate`, `run-process`/`git-safe`, `diagnostics`, `resolveUserConfigDir`, `check-types`/`source-utils` thuần, parser frontmatter/markdown chung, kiểu Satellite Protocol v1 |
+| `zealakit` (Analytic Core) | `.` (root pkg) | `Apache-2.0` | `@zealakit/sdk`, `commander`, `@clack/prompts`, `picocolors` | `[Implemented]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router Safety Kernel, `analyze` 5 trụ cột (`ba`, `plan`, `founder`, `arch`, `gdd`), `review` ưu tiên bảo mật (6 mục), `grill-me`, `system-design`, Host-First Yielding, Core-tier `check`/MCP (`PlanTokenStore`), `schema/zealakit*.schema.json`, cầu nối `optionalDependencies` (tại `rc.1`) |
+| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | `@zealakit/sdk` (`ecosystem-*` nội bộ bundled) | `[Implemented]` | 4 ecosystems, 29 `templates/` + `recipes/` (stage qua `prepack`/`postpack`), `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies,autofix}`, `sandbox-verify.ts`, `deps/`, `outdated`, `design-patterns`, coding CLI/API/MCP |
 | `@zealakit/pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | `@zealakit/sdk` | `[Implemented]` | Skill `uxui` thuần text, `--target web\|app\|game`, `--page`/`--style`/`--dir`, WCAG contrast ghép alpha, anti-slop linter `P0`–`P2` (`--audit --strict`), `/zlk-uxui` |
 | `@zealakit/pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `@zealakit/sdk` (+ FFmpeg/spleeter/mediapipe ngoài tùy chọn) | `[Implemented]` | `image`, `video`, `audio`, `--game-asset`, providers `host`/`local`/`api`, `--execute --yes`, `evaluateMediaQa()`, `doctor`, `validate` |
 | `@zealakit/pack-3d` | `packages/pack-3d/` | `Apache-2.0` | `@zealakit/sdk` (+ Blender/Godot/gltfpack/vork ngoài tùy chọn) | `[Implemented]` | `3d plan\|audit\|validate\|doctor`, `--game-asset`, `bpy` procedural, scaffold Godot 4/Three.js, `handoff.json`, tài liệu engine |
-| Thin Agent Harness Plugins | `plugins/{claude-code,gemini,grok,deepseek}/` | `Apache-2.0` | Không runtime dep | `[Planned MVP]` | Shim `/zlk-*` `<= 20` dòng, quy tắc Host-First Yielding, `zealakit info --protocol --json`, kết nối `zealakit mcp --root .` (editor dùng MCP + repo rules) |
+| Thin Agent Harness Plugins | `plugins/{claude-code,gemini,grok,deepseek}/` | `Apache-2.0` | Không runtime dep | `[Implemented]` | Shim `/zlk-*` `<= 20` dòng (10 lệnh), quy tắc Host-First Yielding, `zealakit info --protocol --json`, kết nối `zealakit mcp --root .` (editor dùng MCP + repo rules) |
 
 ---
 
@@ -195,8 +195,8 @@ Decision Priority:
 Usage: zealakit <command> [options]
 
 Analytic core commands:
-  analyze, plan, review          Unified discovery/BA (--focus brd|prd|gdd|all), planning, audit
-  review, check, doctor, info    Core audit, artifact review, diagnostics, catalog
+  analyze, plan, review, workflow Unified discovery/BA (--focus brd|prd|gdd|all), planning, audit, gated flow
+  check, doctor, info            Core audit, diagnostics, catalog
   skill, tools, mcp, setup       Skills, Lighthouse catalog, MCP server, setup
 
 Satellite tools (on-demand; grill before install):
@@ -276,14 +276,15 @@ User prompt
 | Command | Ánh xạ CLI | Core / Satellite | Trạng thái | `yields_to` | `artifacts_in` | `artifacts_out` |
 | --- | --- | --- | --- | --- | --- | --- |
 | `/zlk-analyze` | `zealakit analyze --focus brd\|prd\|gdd\|all` | `zealakit` (core) | `[Implemented]` | `brainstorm`, `prd`, `business-analysis` | Ý tưởng / repo | `brd.md`, `spec.md`, `prd.md`, `data-events.md`, tùy chọn `gdd.md` |
-| `/zlk-plan` | `zealakit plan` | `zealakit` (core) | `[Planned MVP]` | `planning`, `architecture` | `brd.md`, `spec.md` | `plan.md` |
-| `/zlk-review` | `zealakit review` | `zealakit` (core) | `[Planned MVP]` | `code-review`, `pr-review`, `bughunter` | `spec.md`, `plan.md`, `git diff` | `review-report.md` |
+| `/zlk-plan` | `zealakit plan` | `zealakit` (core) | `[Implemented]` | `planning`, `architecture` | `brd.md`, `spec.md` | `plan.md` (+ `plans/<order>-<workstream>.md`) |
+| `/zlk-review` | `zealakit review` | `zealakit` (core) | `[Implemented]` | `code-review`, `pr-review`, `bughunter` | `spec.md`, `plan.md`, `git diff` | `review-report.md` |
 | `/zlk-uxui` | `zealakit uxui` | `@zealakit/pack-uxui` | `[Implemented]` -> Tách `[Planned MVP]` | `design`, `figma`, `ui-generator` | `brd.md`, `spec.md` | `uxui-spec.md` (+ `design-system.md`, mặc định thuần text) |
 | `/zlk-code` | `zealakit create\|add\|stack` | `@zealakit/pack-coding` | `[Implemented]` -> Tách `[Planned MVP]` | `coding-agent` | `plan.md`, `uxui-spec.md` | `src/`, tests, `zealakit.json` |
 | `/zlk-create-image` | `zealakit image` | `@zealakit/pack-multimedia` | `[Implemented]` | `image-gen`, `design` | `brd.md`, `uxui-spec.md` | `media-output/images/` |
 | `/zlk-create-video` | `zealakit video` | `@zealakit/pack-multimedia` | `[Implemented]` | `video-editor`, `video-gen` | `brd.md`, `spec.md`, `uxui-spec.md` | `media-output/` |
 | `/zlk-create-audio` | `zealakit audio` | `@zealakit/pack-multimedia` | `[Implemented]` | `audio-gen`, `tts` | `brd.md`, `spec.md`, `gdd.md` | `media-output/audio/` |
 | `/zlk-3d` | `zealakit 3d` | `@zealakit/pack-3d` | `[Implemented]` | `3d-gen`, `blender` | `gdd.md`, `spec.md` | `3d-output/` |
+| `/zlk-workflow` | `zealakit workflow` | `zealakit` (core) | `[Implemented]` | `workflow` | Ý tưởng / `docs/product/` | Packet dùng chung một `analyze` cho nhánh Software (`design`, `plan`, `coding`, `review`, `commit`) & Media/3D (`plan`, `media`, `review`); mặc định bước `none`, model `default model`, không tự tạo dotfolder, exit `3` khi thiếu xác nhận |
 
 Toàn bộ artifact tiêu thụ nằm trong `docs/product/` (đã được miễn kiểm tra bởi `check-docs.mjs` và nằm trong `DEFAULT_PRODUCT_SPEC_DIRS`), giữ nguyên `prd`, `data-events`, `ux-system`, `ux-spec` dưới `schemaVersion: 1` và bổ sung `brd`, `spec`, `gdd`, `plan`, `review-report`.
 

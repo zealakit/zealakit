@@ -33,7 +33,7 @@ after(() => {
   }
 });
 
-describe("EGM Goldfish Review Regressions (beta.8..HEAD)", () => {
+describe("Isolated Review Regressions (beta.8..HEAD)", () => {
   const kit = createZealakit({
     ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem, rustEcosystem],
   });

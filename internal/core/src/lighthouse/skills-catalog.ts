@@ -107,6 +107,22 @@ export const BUILTIN_PROGRESSIVE_SKILLS: readonly ProgressiveSkillEntry[] = Obje
     tags: ["review", "audit", "quality", "diff", "report"],
   },
   {
+    id: "workflow",
+    name: "Gated Workflow",
+    category: "workflow",
+    version: "1.0.0",
+    sourceRelPath: "progressive/workflow",
+    targetDirName: "workflow",
+    summary:
+      "Shared-analyze gated workflow across Software and Media/3D branches with selective 'none' steps, 'default model' fallback, and zero-folder default.",
+    whenToUse: [
+      "Running an end-to-end gated flow across analyze, design, plan, coding/media, review, and commit",
+      "Selecting only a subset of workflow stages without creating .zlak-flow/ dotfiles",
+    ],
+    agentWorkflowHint: "Run `/zlk-workflow` or `zealakit workflow --dry-run --json`.",
+    tags: ["workflow", "orchestration", "gates", "analyze", "review", "media"],
+  },
+  {
     id: "terse-chat",
     name: "Terse Chat",
     category: "workflow",

@@ -90,11 +90,11 @@
 | --- | --- | --- | --- | --- | --- |
 | `@zealakit/sdk` | `packages/sdk/` | `Apache-2.0` | `fs-extra` only (zero `@zealakit/*`) | `[Implemented]` | Path/symlink containment, `findNamedPackageRoot`, pure security scanner/rules, `preinstall-gate`, `run-process`/`git-safe`, `diagnostics`, `resolveUserConfigDir`, pure `check-types`/`source-utils`, generic frontmatter/markdown parser, Satellite Protocol v1 types |
 | `zealakit` (Analytic Core) | `.` (root pkg) | `Apache-2.0` | `@zealakit/sdk`, `commander`, `@clack/prompts`, `picocolors` | `[Implemented]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router Safety Kernel, 5-pillar `analyze` (`ba`, `plan`, `founder`, `arch`, `gdd`), Security-First `review` (6 sections), `grill-me`, `system-design`, Host-First Yielding, Core-tier `check`/MCP (`PlanTokenStore`), `schema/zealakit*.schema.json`, `optionalDependencies` bridge (at `rc.1`) |
-| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | `@zealakit/sdk` (private `ecosystem-*` bundled) | `[Implemented]` | 4 ecosystems, 25 `templates/` + `recipes/` (staged via `prepack`/`postpack`), `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies,autofix}`, `sandbox-verify.ts`, `deps/`, `outdated`, `design-patterns`, coding CLI/API/MCP |
+| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | `@zealakit/sdk` (private `ecosystem-*` bundled) | `[Implemented]` | 4 ecosystems, 29 `templates/` + `recipes/` (staged via `prepack`/`postpack`), `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies,autofix}`, `sandbox-verify.ts`, `deps/`, `outdated`, `design-patterns`, coding CLI/API/MCP |
 | `@zealakit/pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | `@zealakit/sdk` | `[Implemented]` | Text-only `uxui` skill, `--target web\|app\|game`, `--page`/`--style`/`--dir`, alpha-composited WCAG contrast, `P0`–`P2` anti-slop linter (`--audit --strict`), `/zlk-uxui` |
 | `@zealakit/pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `@zealakit/sdk` (+ optional external FFmpeg/spleeter/mediapipe) | `[Implemented]` | `image`, `video`, `audio`, `--game-asset`, `host`/`local`/`api` providers, `--execute --yes`, `evaluateMediaQa()`, `doctor`, `validate` |
 | `@zealakit/pack-3d` | `packages/pack-3d/` | `Apache-2.0` | `@zealakit/sdk` (+ optional external Blender/Godot/gltfpack/vork) | `[Implemented]` | `3d plan\|audit\|validate\|doctor`, `--game-asset`, procedural `bpy`, Godot 4/Three.js scaffolds, `handoff.json`, progressive engine refs |
-| Thin Agent Harness Plugins | `plugins/{claude-code,gemini,grok,deepseek}/` | `Apache-2.0` | Zero runtime deps | `[Implemented]` | `<= 20`-line `/zlk-*` shims (9 commands), Host-First Yielding rules, `zealakit info --protocol --json`, `zealakit mcp --root .` wiring (editors use MCP + repo rules) |
+| Thin Agent Harness Plugins | `plugins/{claude-code,gemini,grok,deepseek}/` | `Apache-2.0` | Zero runtime deps | `[Implemented]` | `<= 20`-line `/zlk-*` shims (10 commands), Host-First Yielding rules, `zealakit info --protocol --json`, `zealakit mcp --root .` wiring (editors use MCP + repo rules) |
 
 ---
 
@@ -195,7 +195,7 @@ Decision Priority:
 Usage: zealakit <command> [options]
 
 Analytic core commands:
-  analyze, plan, review          Unified discovery/BA (--focus brd|prd|gdd|all), planning, audit
+  analyze, plan, review, workflow Unified discovery/BA (--focus brd|prd|gdd|all), planning, audit, gated flow
   check, doctor, info            Core audit, diagnostics, catalog
   skill, tools, mcp, setup       Skills, Lighthouse catalog, MCP server, setup
 
@@ -276,14 +276,15 @@ User prompt
 | Command | CLI Mapping | Owner / Satellite | Status | `yields_to` | `artifacts_in` | `artifacts_out` |
 | --- | --- | --- | --- | --- | --- | --- |
 | `/zlk-analyze` | `zealakit analyze --focus brd\|prd\|gdd\|all` | `zealakit` (core) | `[Implemented]` | `brainstorm`, `prd`, `business-analysis` | User idea / repo | `brd.md`, `spec.md`, `prd.md`, `data-events.md`, optional `gdd.md` |
-| `/zlk-plan` | `zealakit plan` | `zealakit` (core) | `[Planned MVP]` | `planning`, `architecture` | `brd.md`, `spec.md` | `plan.md` |
-| `/zlk-review` | `zealakit review` | `zealakit` (core) | `[Planned MVP]` | `code-review`, `pr-review`, `bughunter` | `spec.md`, `plan.md`, `git diff` | `review-report.md` |
+| `/zlk-plan` | `zealakit plan` | `zealakit` (core) | `[Implemented]` | `planning`, `architecture` | `brd.md`, `spec.md` | `plan.md` (+ `plans/<order>-<workstream>.md`) |
+| `/zlk-review` | `zealakit review` | `zealakit` (core) | `[Implemented]` | `code-review`, `pr-review`, `bughunter` | `spec.md`, `plan.md`, `git diff` | `review-report.md` |
 | `/zlk-uxui` | `zealakit uxui` | `@zealakit/pack-uxui` | `[Implemented]` -> Extract `[Planned MVP]` | `design`, `figma`, `ui-generator` | `brd.md`, `spec.md` | `uxui-spec.md` (+ `design-system.md`, text-only default) |
 | `/zlk-code` | `zealakit create\|add\|stack` | `@zealakit/pack-coding` | `[Implemented]` -> Extract `[Planned MVP]` | `coding-agent` | `plan.md`, `uxui-spec.md` | `src/`, tests, `zealakit.json` |
 | `/zlk-create-image` | `zealakit image` | `@zealakit/pack-multimedia` | `[Implemented]` | `image-gen`, `design` | `brd.md`, `uxui-spec.md` | `media-output/images/` |
 | `/zlk-create-video` | `zealakit video` | `@zealakit/pack-multimedia` | `[Implemented]` | `video-editor`, `video-gen` | `brd.md`, `spec.md`, `uxui-spec.md` | `media-output/` |
 | `/zlk-create-audio` | `zealakit audio` | `@zealakit/pack-multimedia` | `[Implemented]` | `audio-gen`, `tts` | `brd.md`, `spec.md`, `gdd.md` | `media-output/audio/` |
 | `/zlk-3d` | `zealakit 3d` | `@zealakit/pack-3d` | `[Implemented]` | `3d-gen`, `blender` | `gdd.md`, `spec.md` | `3d-output/` |
+| `/zlk-workflow` | `zealakit workflow` | `zealakit` (core) | `[Implemented]` | `workflow` | User idea / `docs/product/` | Shared-analyze packet across Software (`design`, `plan`, `coding`, `review`, `commit`) & Media/3D (`plan`, `media`, `review`) branches; `none` step default, `default model` fallback, zero-folder default, exit `3` gates |
 
 All consumer artifacts reside under `docs/product/` (exempted by `check-docs.mjs` and scanned by `DEFAULT_PRODUCT_SPEC_DIRS`), keeping `prd`, `data-events`, `ux-system`, and `ux-spec` valid under `schemaVersion: 1` while additively adding `brd`, `spec`, `gdd`, `plan`, and `review-report`.
 

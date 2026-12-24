@@ -64,7 +64,7 @@ Existing `zealakit@1.0.0-beta.12` code is working and is preserved rather than r
 Zealakit preserves all 3 usage modes across the single `zealakit` entrypoint:
 
 1. **Manual CLI (`zealakit <command>`):** Single entry point forwarding transparently to installed `@zealakit/pack-*` satellites (never scanning `PATH`). Core analytic commands (`analyze --focus brd|prd|gdd|all`, `plan`, `review`) run deterministically offline with zero LLM keys, emitting `--json` or `--prompt` packets.
-2. **Agent Plugin Commands (`/zlk-*`):** Thin host wrappers (`/zlk-analyze`, `/zlk-plan`, `/zlk-review`, `/zlk-uxui`, `/zlk-code`, plus on-demand `/zlk-create-image`, `/zlk-create-video`, `/zlk-create-audio`, `/zlk-3d`). Explicit `/zlk-*` always forces Zealakit.
+2. **Agent Plugin Commands (`/zlk-*`):** Thin host wrappers (`/zlk-analyze`, `/zlk-plan`, `/zlk-review`, `/zlk-workflow`, `/zlk-uxui`, `/zlk-code`, plus on-demand `/zlk-create-image`, `/zlk-create-video`, `/zlk-create-audio`, `/zlk-3d`). Explicit `/zlk-*` always forces Zealakit.
 3. **Natural Prompt Routing:** The agent reads `manifest.json`, applies Host-First Yielding, checks whether the required `@zealakit/pack-*` satellite is installed, and grills the user before proceeding if missing.
 
 ### Example A: Satellite Package Routing & Grilling Prompt
@@ -108,11 +108,11 @@ User prompt
 | Capability | Owner Package | Status | Release Target | Notes |
 | --- | --- | --- | --- | --- |
 | Shared path safety, security scanner, process isolation, generic frontmatter parser & Satellite Protocol v1 | `@zealakit/sdk` | `[Planned MVP]` | `v1.0.0` MVP | Zero `@zealakit/*` deps; breaks cycles `C1`–`C7` |
-| Analytic Core workflows (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, `ba`, `grill-me`, `system-design`) | `zealakit` (core) | `[Implemented]` | `v1.0.0` MVP | Graduates existing `ba` + unifies discovery and BA in `analyze` |
+| Analytic Core workflows (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, `workflow`, `ba`, `grill-me`, `system-design`) | `zealakit` (core) | `[Implemented]` | `v1.0.0` MVP | Graduates existing `ba` + unifies discovery and BA in `analyze` |
 | Compact `skills/manifest.json` + Thin Router Safety Kernel + `<= 20`-line `/zlk-*` shims | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Splits 26.6 KB `SKILL.md` to `<= 1,000` tokens combined upfront |
 | Host-First Yielding + non-escalating config policy (`loadYieldPolicy`) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Layered in `packages/cli/src/config.ts`; no `.zealakit/config.json` |
 | Lighthouse router, grilling fallback & core-tier `check`/MCP (`PlanTokenStore` HMAC) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Subprocess dispatch to satellites; never silent install |
-| Coding scaffolding, 25 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 4 ecosystems | `@zealakit/pack-coding` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | `optionalDependencies` bridge preserves `beta.12` default UX |
+| Coding scaffolding, 29 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 4 ecosystems | `@zealakit/pack-coding` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | `optionalDependencies` bridge preserves `beta.12` default UX |
 | Text-only UX/UI specs, tokens, `ux-system`/`ux-spec`, 3 `surfaceMode`s, UX analyzer | `@zealakit/pack-uxui` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | Canary satellite extraction; no HTML/image mockups by default |
 | Decoupled zero-duplication thin Agent Harness Plugins (`claude-code`, `gemini`, `grok`, `deepseek`) | `plugins/` | `[Planned MVP]` | `v1.0.0` MVP | Zero-restart mid-session pack discovery + SemVer `/reload-plugins`; editors use MCP + repo rules |
 | Auditable release-pinned `install.sh` (`--dry-run`, `--yes`, `SHA256SUMS`) + `zealakit setup` | `scripts/` + `zealakit` | `[Planned MVP]` | `v1.0.0` MVP | No `curl | sh`; includes Windows PowerShell note |

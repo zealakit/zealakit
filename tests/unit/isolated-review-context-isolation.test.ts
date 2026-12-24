@@ -35,7 +35,7 @@ function runCli(args: string[], cwd: string) {
 }
 
 function withTempDir(fn: (dir: string) => void): void {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zk-egm-iso-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zk-isolated-review-iso-"));
   try {
     fn(dir);
   } finally {
@@ -43,8 +43,8 @@ function withTempDir(fn: (dir: string) => void): void {
   }
 }
 
-describe("Plan 09: Elephant-Goldfish context isolation in analyze & review", () => {
-  it("emits bounded, sanitized goldfishChallengePacket from analyze and omits chat history", () => {
+describe("Plan 09: Context isolation in analyze & review", () => {
+  it("emits bounded, sanitized isolatedChallengePacket from analyze and omits chat history", () => {
     withTempDir((dir) => {
       const docsDir = path.join(dir, "docs/product");
       fs.mkdirSync(docsDir, { recursive: true });
@@ -80,14 +80,14 @@ describe("Plan 09: Elephant-Goldfish context isolation in analyze & review", () 
         packet.existingDocs.some((d) => d.includes("/drift/")),
         false,
       );
-      assert.ok(packet.goldfishChallengePacket);
-      const gcp = packet.goldfishChallengePacket;
-      assert.ok(gcp.targetFiles.length <= 8);
-      assert.ok(gcp.claims.length <= 10);
-      assert.ok(gcp.assumptionsToAttack.length <= 8);
-      assert.ok(Buffer.byteLength(JSON.stringify(gcp), "utf-8") <= 4096);
-      assert.ok(gcp.omittedContext.includes("conversation-history"));
-      for (const c of gcp.claims) {
+      assert.ok(packet.isolatedChallengePacket);
+      const icp = packet.isolatedChallengePacket;
+      assert.ok(icp.targetFiles.length <= 8);
+      assert.ok(icp.claims.length <= 10);
+      assert.ok(icp.assumptionsToAttack.length <= 8);
+      assert.ok(Buffer.byteLength(JSON.stringify(icp), "utf-8") <= 4096);
+      assert.ok(icp.omittedContext.includes("conversation-history"));
+      for (const c of icp.claims) {
         assert.equal(c.includes("\u202e"), false);
         assert.equal(c.includes("\u200b"), false);
       }
@@ -364,7 +364,7 @@ describe("Plan 09: Elephant-Goldfish context isolation in analyze & review", () 
       assert.equal(subPayload.review.modeEscalated, true);
       assert.equal(
         subPayload.review.isolation.stamp,
-        "Context Isolation: Fresh Subagent (Goldfish)",
+        "Context Isolation: Fresh Subagent (Isolated)",
       );
       assert.equal(subPayload.review.isolation.verifiedFreshContext, true);
       assert.equal(subPayload.review.isolation.provenance, "cli-flag");
@@ -458,7 +458,7 @@ describe("Plan 09: Elephant-Goldfish context isolation in analyze & review", () 
     ].join("\n");
     assert.equal(countExecutiveContractLines(contractBody), 6);
 
-    // 4. buildGoldfishChallengePacket redacts PROSE_OVERRIDE_RE and ignores fenced code blocks.
+    // 4. buildIsolatedChallengePacket redacts PROSE_OVERRIDE_RE and ignores fenced code blocks.
     withTempDir((dir) => {
       fs.mkdirSync(path.join(dir, "docs/product"), { recursive: true });
       fs.writeFileSync(
@@ -487,7 +487,7 @@ describe("Plan 09: Elephant-Goldfish context isolation in analyze & review", () 
         dir,
         resolveYieldDecision({ stage: "analyze", configMode: "auto" }),
       );
-      const claims = p.goldfishChallengePacket?.claims ?? [];
+      const claims = p.isolatedChallengePacket?.claims ?? [];
       assert.equal(
         claims.some((c) => c.includes("Fenced fake claim")),
         false,
@@ -596,11 +596,11 @@ describe("Plan 09: Elephant-Goldfish context isolation in analyze & review", () 
       const initSub = runCli(["review", "--init", "--isolation", "subagent", "--json"], dir);
       assert.equal(initSub.status, 0, initSub.stderr + initSub.stdout);
       const reportMd = fs.readFileSync(path.join(dir, "docs/product/review-report.md"), "utf-8");
-      assert.ok(reportMd.includes("Context Isolation: Fresh Subagent (Goldfish)"));
+      assert.ok(reportMd.includes("Context Isolation: Fresh Subagent (Isolated)"));
 
       const promptRev = runCli(["review", "--prompt", "--isolation", "subagent"], dir);
       assert.equal(promptRev.status, 0, promptRev.stderr);
-      assert.ok(promptRev.stdout.includes("Context Isolation: Fresh Subagent (Goldfish)"));
+      assert.ok(promptRev.stdout.includes("Context Isolation: Fresh Subagent (Isolated)"));
     });
 
     // 9. pack-3d CLI validate --require-licenses (valid, missing, traversal, symlink).

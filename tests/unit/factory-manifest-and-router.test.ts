@@ -34,7 +34,7 @@ describe("Plan 02: Thin Router, skills/manifest.json & MVP skills", () => {
     };
 
     assert.equal(manifest.manifestVersion, 1);
-    assert.equal(manifest.skills.length, 9);
+    assert.equal(manifest.skills.length, 10);
     const analyze = manifest.skills.find((s) => s.id === "analyze");
     assert.equal(analyze?.command, "/zlk-analyze");
 
@@ -70,7 +70,7 @@ describe("Plan 02: Thin Router, skills/manifest.json & MVP skills", () => {
       .filter((f) => f.endsWith(".md"))
       .sort();
 
-    assert.equal(shimFiles.length, 9);
+    assert.equal(shimFiles.length, 10);
 
     let mvpFrontmatter = "";
     for (const file of shimFiles) {
@@ -93,9 +93,9 @@ describe("Plan 02: Thin Router, skills/manifest.json & MVP skills", () => {
     assert.ok(totalTokens <= 1000, `Combined upfront context too large: ${totalTokens} tokens`);
   });
 
-  it("registers analyze, plan, review progressive skills and passes external security audit", () => {
+  it("registers analyze, plan, review, workflow progressive skills and passes external security audit", () => {
     const ids = new Set(inspectInstalledSkills(REPO_ROOT).map((s) => s.id));
-    for (const id of ["analyze", "plan", "review"]) {
+    for (const id of ["analyze", "plan", "review", "workflow"]) {
       assert.ok(ids.has(id), `Missing progressive skill '${id}'`);
       const dir = path.join(REPO_ROOT, "skills/progressive", id);
       const report = auditSkillDirectory(dir);
