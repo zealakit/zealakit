@@ -10,6 +10,7 @@ import {
   statOrUndefined,
   type StructureDiagnostic,
 } from "./check-types.js";
+import { analyzeGameLocalization } from "./game-l10n.js";
 import { analyzeGodotSecurity, analyzeBloomProject } from "./game-security.js";
 import { analyzeNextjsWidgets } from "./nextjs-widgets.js";
 import { stripCStyleComments } from "./source-utils.js";
@@ -208,6 +209,7 @@ export function analyzeLayout(
     } else if (template.id === "bloom") {
       analyzeBloomProject(root, diagnostics);
     }
+    analyzeGameLocalization(root, template.id, diagnostics);
   }
 
   if (template?.scope === "server") {

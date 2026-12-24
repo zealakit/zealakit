@@ -1,0 +1,7 @@
+{
+  "ui.title": "Bloom Starter",
+  "hud.tick": {
+    "one": "Tick: {count}",
+    "other": "Ticks: {count}"
+  }
+}

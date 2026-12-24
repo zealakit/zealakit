@@ -224,6 +224,12 @@ describe("JSON output contracts", () => {
       const gameCheck = run(["check", "--json"], { cwd: path.join(gameApp.cwd, dirName) });
       assert.equal(gameCheck.status, 0, gameCheck.stderr);
       expectValid("check", JSON.parse(gameCheck.stdout));
+
+      const l10nRel = tpl === "godot" ? "game/locales/l10n.json" : "locales/l10n.json";
+      const l10nData = JSON.parse(
+        fs.readFileSync(path.join(gameApp.cwd, dirName, l10nRel), "utf-8"),
+      );
+      expectValid("game-l10n", l10nData);
     }
     expectValid("check", JSON.parse(nodeCheck.stdout));
 

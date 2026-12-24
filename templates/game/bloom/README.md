@@ -29,6 +29,12 @@ pnpm build
 - Keep `THIRD_PARTY_NOTICES.md` with distributed builds to preserve bundled font/data license notices.
 - Web exports are POSIX-oriented and may require manual review before running any build script inside `node_modules/`.
 
+## Localization (`locales/` & `src/core/l10n/`)
+- Ships a text-only baseline: `locales/l10n.json`, `locales/en-US.json`, pure zero-`Intl` `src/core/l10n/` (fallback chain, plurals, locale-keyed font registry, WebVTT/SRT cue parser, independent `textLocale`/`audioLocale`), and `src/engine/l10n-adapter.ts` (`0.4.16` / `0.5.x` safe).
+- Bloom has no native video decoder; use scripted in-engine sequences + VO + external `.vtt`/`.srt` cues.
+- Create-on-demand localized media folders: `assets/locales/audio/<locale>/`, `subtitles/<locale>/`, `textures/<locale>/`, `fonts/`.
+- `zealakit check --json` hard-fails on invalid `l10n.json`, fallback cycles, missing default-locale keys, engine imports in `src/core/l10n/`, or text/locale files in Git LFS, and warns on secondary-locale gaps or missing optional cue overrides (no regex UI-string lint).
+
 ## Optional Conventions (Create on Demand)
 - `raw-assets/` — uncompiled DCC source files (Blender, PSD, Krita, raw WAV).
 - `tools/` — project-specific export or asset validation helpers.

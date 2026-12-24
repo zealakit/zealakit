@@ -37,8 +37,8 @@ Danh mục đầy đủ các template, recipe, stack và ví dụ đi kèm.
 | `esp-app` | Infra | Nền tảng ESP32 bằng Rust (`no_std` `esp-hal` / `std` `esp-idf`) | `cargo test --lib` |
 | `edge-linux` | Infra | Nền tảng Linux edge/gateway `std` bằng Rust (ports & adapters) | `cargo test` |
 | `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
-| `godot` | Game | Godot 4 thuần text (`game/project.godot`, `game/core/`, `game/features/`) | `godot --path game` |
-| `bloom` | Game | Bloom Engine + TypeScript (`~0.4.16`, `src/sim/` thuần + `src/engine/`, tùy chọn `oxc`/`biome`) | `pnpm dev` |
+| `godot` | Game | Godot 4 thuần text (`game/project.godot`, `game/core/l10n.gd`, GNU gettext `.po`/`.pot`; `zealakit check` kiểm tra LFS/manifest/key mặc định) | `godot --path game` |
+| `bloom` | Game | Bloom Engine + TypeScript (`~0.4.16`, `src/sim/` + `src/core/l10n/` thuần; `zealakit check` kiểm tra LFS/manifest/key mặc định, tùy chọn `oxc`/`biome`) | `pnpm dev` |
 
 ---
 

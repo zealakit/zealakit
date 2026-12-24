@@ -133,6 +133,7 @@ export function toLegacyProjectReport(
   const actionable = layoutOrUnknown.filter((d) => d.severity !== "info");
   if (actionable.length > 0) {
     const hasError = actionable.some((d) => d.severity === "error");
+    const firstFix = actionable.find((d) => d.fixHint)?.fixHint;
     checks.push({
       id: "recipe-files",
       status: hasError ? "fail" : "warn",
@@ -140,6 +141,7 @@ export function toLegacyProjectReport(
         .map((d) => d.message)
         .slice(0, 5)
         .join(" "),
+      ...(firstFix ? { fix: firstFix } : {}),
     });
   } else {
     checks.push({ id: "recipe-files", status: "ok", message: "All recipe files are present." });

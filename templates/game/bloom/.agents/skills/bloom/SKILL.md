@@ -28,7 +28,14 @@ description: Bloom Engine (TypeScript + native FFI) invariants, version guardrai
 - Treat `@bloomengine/jolt-prebuilt`, postinstall hooks, and any web build shell script inside `node_modules/` as untrusted code requiring user review.
 - Retain `THIRD_PARTY_NOTICES.md` in distributed builds (Noto Sans SIL OFL-1.1, `ltc-sheen` Apache-2.0, ICU Unicode-3.0).
 
+## Localization
+- Keep `src/core/l10n/` pure and headless (zero `@bloomengine/*`, zero `Intl.*`, zero `node:*`) so `pnpm test` runs on Node and Perry AOT stays safe.
+- Resolve one concrete `Font` handle per draw call via `FontRegistry` (`src/core/l10n/fonts.ts`); do not assume a native `Font.fallbacks` array. Bloom `0.5.x` shapes Vietnamese/CJK/RTL via `rustybuzz`, `unicode-bidi`, and `drawTextWrappedEx`.
+- Bloom has no native video decoder: build cutscenes as scripted in-engine sequences with VO (`loadMusicRaw`/`loadSound`) and external `.vtt`/`.srt` cues (`src/core/l10n/subtitles.ts`).
+- Isolate `kvGet`/`kvSet`, `getPreferredLanguages`, font caching, and optional `assetPackDeclare` (`packs[]`) inside `src/engine/l10n-adapter.ts` (dual `0.4.16` / `0.5.x` safe).
+
 ## Verify
 - Headless sim tests: `pnpm test`
 - Types: `pnpm typecheck`
+- Structure & l10n checks: `zealakit check --json`
 - Toolchain probe: `zealakit doctor`

@@ -1,0 +1,18 @@
+# English (US) default translation catalog
+msgid ""
+msgstr ""
+"Language: en_US\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"MIME-Version: 1.0\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "ui.title"
+msgstr "Godot Starter"
+
+msgid "ui.menu.play"
+msgstr "Play"
+
+msgid "hud.score"
+msgid_plural "hud.score_plural"
+msgstr[0] "Point: %d"
+msgstr[1] "Points: %d"

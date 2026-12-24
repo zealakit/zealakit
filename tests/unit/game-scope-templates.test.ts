@@ -113,6 +113,8 @@ describe("scope: game ecosystem (godot & bloom)", () => {
       ".webp",
       ".wav",
       ".ogg",
+      ".mp3",
+      ".ogv",
       ".glb",
       ".gltf",
       ".ttf",
@@ -202,6 +204,7 @@ describe("scope: game ecosystem (godot & bloom)", () => {
     const report = checkProjectStructure(dir);
     assert.equal(report.ok, true, JSON.stringify(report.diagnostics, null, 2));
     assert.equal(report.summary.errors, 0);
+    assert.equal(report.summary.warnings, 0, JSON.stringify(report.diagnostics, null, 2));
     assert.equal(
       report.diagnostics.some(
         (d) => d.code === "DEP_INSTALL_MISSING" || d.code === "DEP_MANIFEST_MISSING",
@@ -260,6 +263,7 @@ describe("scope: game ecosystem (godot & bloom)", () => {
     const report = checkProjectStructure(dir);
     assert.equal(report.ok, true, JSON.stringify(report.diagnostics, null, 2));
     assert.equal(report.summary.errors, 0);
+    assert.equal(report.summary.warnings, 0, JSON.stringify(report.diagnostics, null, 2));
     assert.equal(
       report.diagnostics.some(
         (d) => d.code.startsWith("ARCH_DOMAIN_") || d.code.startsWith("ARCH_CORE_"),

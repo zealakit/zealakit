@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "defaultLocale": "en-US",
+  "supportedLocales": ["en-US"],
+  "fallbackChains": {
+    "vi-VN": ["vi", "en-US"]
+  },
+  "separateAudioLocale": true,
+  "keyNamespacePattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$",
+  "text": {
+    "format": "json",
+    "dir": "locales",
+    "requiredKeys": ["ui.title", "hud.tick"]
+  },
+  "fonts": {
+    "default": {
+      "path": "",
+      "sizeScale": 1,
+      "lineHeightScale": 1.25,
+      "rtl": false
+    }
+  },
+  "media": {
+    "voDir": "assets/locales/audio",
+    "subtitleFormat": "vtt",
+    "subtitleDir": "assets/locales/subtitles",
+    "textureDir": "assets/locales/textures",
+    "cuesManifest": null
+  },
+  "packs": []
+}

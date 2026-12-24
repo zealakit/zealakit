@@ -61,7 +61,7 @@ describe("Plan 08a/08b: distillation provenance & copyright gate", () => {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full, out);
         else if (
-          /\.(?:ts|tsx|js|jsx|mjs|cjs|json|md|sh|gd|tscn|tres|godot|cfg|gdextension|py|go|rs|toml|yaml|yml|vue|svelte|astro)$/i.test(
+          /\.(?:ts|tsx|js|jsx|mjs|cjs|json|md|sh|gd|tscn|tres|godot|cfg|gdextension|py|go|rs|toml|yaml|yml|vue|svelte|astro|po|pot|srt|vtt|csv)$/i.test(
             entry.name,
           ) ||
           entry.name === ".gitattributes"

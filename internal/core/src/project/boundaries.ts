@@ -344,65 +344,124 @@ export function analyzeBoundaries(
   const templateScope = resolvedTemplate?.scope;
   if (templateScope === "game") {
     if (resolvedTemplateId === "bloom") {
-      const simDir = path.join(root, "src/sim");
-      const visitSim = (current: string): void => {
-        let entries: fs.Dirent[];
-        try {
-          entries = fs.readdirSync(current, { withFileTypes: true });
-        } catch {
-          return;
-        }
-        entries.sort((a, b) => a.name.localeCompare(b.name));
-        for (const entry of entries) {
-          const fullPath = path.join(current, entry.name);
-          const relPosix = path.relative(root, fullPath).split(path.sep).join("/");
-          if (entry.isSymbolicLink()) {
-            diagnostics.push({
-              code: "SEC_GAME_SYMLINK",
-              category: "security",
-              severity: "error",
-              rule: "game-no-symlinks",
-              path: relPosix,
-              message: `Symbolic link '${relPosix}' is not permitted inside 'src/sim/'.`,
-              fixHint: "Replace the symlink with a regular file inside 'src/sim/'.",
-              autoFixable: false,
-            });
-            continue;
-          }
-          if (entry.isDirectory()) {
-            visitSim(fullPath);
-            continue;
-          }
-          if (!entry.isFile() || !/\.(?:[mc]?[jt]sx?)$/.test(entry.name)) continue;
-          let source: string;
+      const MAX_PURE_FILE_BYTES = 1024 * 1024;
+      const MAX_PURE_FILES = 2000;
+      const scanPureBloomDir = (
+        relBase: string,
+        code: string,
+        rule: string,
+        label: string,
+      ): void => {
+        const baseDir = path.join(root, relBase);
+        let visited = 0;
+        let truncatedReported = false;
+        const visitPure = (current: string): void => {
+          let entries: fs.Dirent[];
           try {
-            source = fs.readFileSync(fullPath, "utf-8");
+            entries = fs.readdirSync(current, { withFileTypes: true });
           } catch {
-            continue;
+            return;
           }
-          for (const imp of extractImports(source, "node")) {
-            const spec = imp.spec.replace(/\\/g, "/");
-            const leaksEngine =
-              spec === "@bloomengine/engine" ||
-              spec.startsWith("@bloomengine/") ||
-              /(?:^|\/)engine(?:\/|$)/.test(spec) ||
-              /(?:^|\/)main(?:\.[mc]?[jt]s)?$/.test(spec);
-            if (!leaksEngine) continue;
-            diagnostics.push({
-              code: "GAME_SIM_IMPORTS_ENGINE",
-              category: "architecture",
-              severity: "error",
-              rule: "game-sim-no-engine-imports",
-              path: relPosix,
-              message: `Headless simulation file '${relPosix}:${imp.line}' imports engine layer '${sanitizeExcerpt(imp.spec, 120)}'.`,
-              fixHint:
-                "Keep 'src/sim/' pure and engine-free; move rendering and @bloomengine/* calls into 'src/engine/' or 'src/main.ts'.",
-              autoFixable: false,
-            });
+          entries.sort((a, b) => a.name.localeCompare(b.name));
+          for (const entry of entries) {
+            if (visited >= MAX_PURE_FILES) {
+              if (!truncatedReported) {
+                truncatedReported = true;
+                diagnostics.push({
+                  code: "SEC_SCAN_TRUNCATED",
+                  category: "security",
+                  severity: "error",
+                  rule: "game-scan-budget",
+                  path: relBase,
+                  message: `Boundary scan of '${relBase}/' truncated after ${MAX_PURE_FILES} files.`,
+                  fixHint: `Reduce file count inside '${relBase}/' so boundary checks inspect every file.`,
+                  autoFixable: false,
+                });
+              }
+              return;
+            }
+            const fullPath = path.join(current, entry.name);
+            const relPosix = path.relative(root, fullPath).split(path.sep).join("/");
+            if (entry.isSymbolicLink()) {
+              diagnostics.push({
+                code: "SEC_GAME_SYMLINK",
+                category: "security",
+                severity: "error",
+                rule: "game-no-symlinks",
+                path: relPosix,
+                message: `Symbolic link '${relPosix}' is not permitted inside '${relBase}/'.`,
+                fixHint: `Replace the symlink with a regular file inside '${relBase}/'.`,
+                autoFixable: false,
+              });
+              continue;
+            }
+            if (entry.isDirectory()) {
+              visitPure(fullPath);
+              continue;
+            }
+            if (!entry.isFile() || !/\.(?:[mc]?[jt]sx?)$/.test(entry.name)) continue;
+            visited += 1;
+            let stat: fs.Stats;
+            try {
+              stat = fs.lstatSync(fullPath);
+            } catch {
+              continue;
+            }
+            if (stat.size > MAX_PURE_FILE_BYTES) {
+              diagnostics.push({
+                code: "SEC_OVERSIZED_OR_BINARY_FILE",
+                category: "security",
+                severity: "error",
+                rule: "game-file-size-limit",
+                path: relPosix,
+                message: `File '${relPosix}' exceeds boundary scan size limit (${stat.size} > ${MAX_PURE_FILE_BYTES} bytes).`,
+                fixHint: "Split or shrink the file below 1 MiB so boundary checks can inspect it.",
+                autoFixable: false,
+              });
+              continue;
+            }
+            let source: string;
+            try {
+              source = fs.readFileSync(fullPath, "utf-8");
+            } catch {
+              continue;
+            }
+            for (const imp of extractImports(source, "node")) {
+              const spec = imp.spec.replace(/\\/g, "/");
+              const leaksEngine =
+                spec === "@bloomengine/engine" ||
+                spec.startsWith("@bloomengine/") ||
+                /(?:^|\/)engine(?:\/|$)/.test(spec) ||
+                /(?:^|\/)main(?:\.[mc]?[jt]s)?$/.test(spec);
+              if (!leaksEngine) continue;
+              diagnostics.push({
+                code,
+                category: "architecture",
+                severity: "error",
+                rule,
+                path: relPosix,
+                message: `${label} file '${relPosix}:${imp.line}' imports engine layer '${sanitizeExcerpt(imp.spec, 120)}'.`,
+                fixHint: `Keep '${relBase}/' pure and engine-free; move rendering and @bloomengine/* calls into 'src/engine/' or 'src/main.ts'.`,
+                autoFixable: false,
+              });
+            }
           }
-        }
+        };
+        if (isSafeDirectoryInsideRoot(root, baseDir)) visitPure(baseDir);
       };
-      if (isSafeDirectoryInsideRoot(root, simDir)) visitSim(simDir);
+
+      scanPureBloomDir(
+        "src/sim",
+        "GAME_SIM_IMPORTS_ENGINE",
+        "game-sim-no-engine-imports",
+        "Headless simulation",
+      );
+      scanPureBloomDir(
+        "src/core/l10n",
+        "ARCH_DOMAIN_IMPORTS_OUTER",
+        "game-l10n-no-engine-imports",
+        "Headless localization core",
+      );
     }
     return;
   }

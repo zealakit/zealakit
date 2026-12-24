@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "defaultLocale": "en-US",
+  "supportedLocales": ["en-US"],
+  "fallbackChains": {
+    "vi-VN": ["vi", "en-US"]
+  },
+  "separateAudioLocale": true,
+  "keyNamespacePattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$",
+  "text": {
+    "format": "po",
+    "dir": "game/locales",
+    "templateFile": "game/locales/messages.pot",
+    "requiredKeys": ["ui.title", "ui.menu.play", "hud.score"]
+  },
+  "media": {
+    "voDir": "game/locales/audio",
+    "subtitleFormat": "vtt",
+    "subtitleDir": "game/locales/subtitles",
+    "textureDir": "game/locales/textures",
+    "cuesManifest": null
+  },
+  "packs": []
+}

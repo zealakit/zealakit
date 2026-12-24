@@ -37,8 +37,8 @@ Complete catalog of bundled templates, recipes, stacks, and examples.
 | `esp-app` | Infra | Rust ESP32 baseline (`no_std` `esp-hal` / `std` `esp-idf`) | `cargo test --lib` |
 | `edge-linux` | Infra | Rust `std` Linux edge/gateway baseline (ports & adapters) | `cargo test` |
 | `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
-| `godot` | Game | Text-only Godot 4 starter (`game/project.godot`, `game/core/`, `game/features/`) | `godot --path game` |
-| `bloom` | Game | Bloom Engine + TypeScript starter (`~0.4.16`, pure `src/sim/` + `src/engine/`, `oxc`/`biome` opt-in) | `pnpm dev` |
+| `godot` | Game | Text-only Godot 4 starter (`game/project.godot`, `game/core/l10n.gd`, GNU gettext `.po`/`.pot`; `zealakit check` enforces LFS/manifest/default-key rules) | `godot --path game` |
+| `bloom` | Game | Bloom Engine + TypeScript starter (`~0.4.16`, pure `src/sim/` + `src/core/l10n/`; `zealakit check` enforces LFS/manifest/default-key rules, `oxc`/`biome` opt-in) | `pnpm dev` |
 
 ---
 

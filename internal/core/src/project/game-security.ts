@@ -109,6 +109,12 @@ function matchesExportSubpath(exportsSet: ReadonlySet<string>, sub: string): boo
 }
 
 export function analyzeGodotSecurity(root: string, diagnostics: StructureDiagnostic[]): void {
+  const gameRoot = path.join(root, "game");
+  if (lstatOrUndefined(gameRoot)?.isSymbolicLink()) {
+    pushSymlinkDiagnostic(diagnostics, "game");
+    return;
+  }
+
   const projectGodotPath = path.join(root, "game/project.godot");
   const projectGodotRes = readTextChecked(projectGodotPath);
   if (projectGodotRes.kind === "symlink") {
@@ -143,7 +149,6 @@ export function analyzeGodotSecurity(root: string, diagnostics: StructureDiagnos
     }
   }
 
-  const gameRoot = path.join(root, "game");
   if (!isSafeDirectoryInsideRoot(root, gameRoot)) return;
 
   let visited = 0;

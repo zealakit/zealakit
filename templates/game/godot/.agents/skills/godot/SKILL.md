@@ -12,8 +12,10 @@ description: Godot 4 (game/project.godot) conventions, local grounding, and secu
    - `game/core/` — shared state, constants, and non-feature helpers.
    - `game/features/<name>/` — colocated `.gd` scripts and `.tscn` scenes per feature.
    - `game/levels/` — top-level playable scenes (`main.tscn`, plus create-on-demand `_sandbox/`, `world_01/`).
+   - `game/locales/` — `l10n.json`, `messages.pot`, `en_US.po`, and create-on-demand `audio/`, `subtitles/`, `video/`, `textures/`, `fonts/`.
    - `game/shaders/` and `game/addons/` — create on demand only when real files belong in them (no empty `.gitkeep` stubs).
    - `game/tests/` — headless `SceneTree` smoke/unit tests.
 4. **GDScript conventions:** Use explicit static types (`var speed: float = 220.0`), `snake_case` filenames/methods, `PascalCase` `class_name`, `#` comments (`# zealakit-ignore file-size:` only with reason), and Godot 4 text scene `format=3`.
 5. **Security:** Avoid `@tool` scripts unless explicitly required and audited. Never combine `@tool` with `OS.execute`, `OS.create_process`, `OS.shell_open`, `OS.get_environment`, `HTTPRequest`, `HTTPClient`, or `load_resource_pack`. Never commit unvetted `.gdextension` binaries or inline `[sub_resource type="GDScript"]` payloads in `.tscn`/`.tres`.
-6. **Verify:** Run `godot --headless --path game -s res://tests/test_smoke.gd` and `zealakit check --json`.
+6. **Localization:** Author text in GNU gettext (`game/locales/messages.pot`, `en_US.po`) using `tr()`, `tr_n()`, and `msgctxt`, and load via `TranslationServer` + `game/core/l10n.gd`. Never put VO audio in `translation_remaps` when `separateAudioLocale` is enabled (`ResourceLoader` remaps follow `textLocale` only). Use `Font.fallbacks` for Vietnamese/CJK/RTL, single shared `.ogv` cutscenes with external `.vtt`/`.srt` tracks synced to `VideoStreamPlayer.stream_position`, and optional `packs[]` `.pck` DLC strictly at runtime (never `@tool`).
+7. **Verify:** Run `godot --headless --path game -s res://tests/test_smoke.gd` and `zealakit check --json`.

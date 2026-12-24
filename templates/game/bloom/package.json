@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "perry run src/main.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/sim.test.ts",
+    "test": "node --import tsx --test tests/sim.test.ts tests/l10n.test.ts",
     "build": "perry build src/main.ts --out builds/bloom"
   },
   "dependencies": {
