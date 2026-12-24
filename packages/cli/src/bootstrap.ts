@@ -73,6 +73,18 @@ export function createCliProgram(): Command {
         return;
       }
       if (args.length > 0 || process.argv.slice(2).length > 0) {
+        const firstArg = args[0] ?? process.argv[2];
+        if (firstArg === "brainstorm" || firstArg === "analytic") {
+          const suggestedFocus = firstArg === "brainstorm" ? "brd" : "prd";
+          failDiagnostic(
+            {
+              title: "Command replaced by analyze",
+              reason: `'zealakit ${firstArg}' was consolidated into 'zealakit analyze' before 1.0.0.`,
+              resolution: `Run: zealakit analyze --focus ${suggestedFocus} [options]   (see \`zealakit analyze --help\`)`,
+            },
+            ExitCode.USAGE,
+          );
+        }
         failDiagnostic(
           {
             title: "Unknown command",
@@ -154,9 +166,9 @@ export function createCliProgram(): Command {
     "after",
     `
 Satellite packs (on-demand; grill before install):
-  uxui            Text-only UX/UI specs    [@zealakit/pack-uxui]
-  img, vid, aud   Multimedia pipelines     [@zealakit/pack-multimedia, Post-MVP]
-  3d              3D scenes & meshes       [@zealakit/pack-3d, Post-MVP]`,
+  uxui                  Text-only UX/UI specs    [@zealakit/pack-uxui]
+  image, video, audio   Multimedia pipelines     [@zealakit/pack-multimedia]
+  3d                    3D scenes & meshes       [@zealakit/pack-3d]`,
   );
 
   overrideCommanderExit(program);

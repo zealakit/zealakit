@@ -37,9 +37,44 @@ function withTempDir(fn: (dir: string) => void | Promise<void>): Promise<void> {
 }
 
 describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", () => {
-  it("runs brainstorm/analytic/plan/review offline with --json and --prompt", async () => {
+  it("runs analyze (--focus brd|prd|gdd|all), plan, and review offline with --json and --prompt", async () => {
     await withTempDir((dir) => {
-      for (const stage of ["brainstorm", "analytic", "plan", "review"] as const) {
+      for (const focus of ["brd", "prd", "gdd", "all"] as const) {
+        const res = runCli(["analyze", "--focus", focus, "--json"], dir);
+        assert.equal(res.status, 0, `analyze ${focus}: ${res.stderr}`);
+        const payload = JSON.parse(res.stdout) as {
+          protocolVersion: number;
+          stage: string;
+          focus: string;
+          targetArtifacts: string[];
+          yieldDecision: { action: string };
+        };
+        assert.equal(payload.protocolVersion, SATELLITE_PROTOCOL_VERSION);
+        assert.equal(payload.stage, "analyze");
+        assert.equal(payload.focus, focus);
+        assert.equal(payload.yieldDecision.action, "run-zealakit");
+        if (focus === "brd") {
+          assert.deepEqual(payload.targetArtifacts, [
+            "docs/product/brd.md",
+            "docs/product/spec.md",
+          ]);
+        } else if (focus === "prd") {
+          assert.deepEqual(payload.targetArtifacts, [
+            "docs/product/prd.md",
+            "docs/product/data-events.md",
+          ]);
+        } else if (focus === "gdd") {
+          assert.deepEqual(payload.targetArtifacts, [
+            "docs/product/gdd.md",
+            "docs/product/spec.md",
+          ]);
+        } else {
+          assert.ok(payload.targetArtifacts.includes("docs/product/brd.md"));
+          assert.ok(payload.targetArtifacts.includes("docs/product/prd.md"));
+        }
+      }
+
+      for (const stage of ["plan", "review"] as const) {
         const res = runCli([stage, "--json"], dir);
         assert.equal(res.status, 0, `${stage}: ${res.stderr}`);
         const payload = JSON.parse(res.stdout) as {
@@ -57,9 +92,9 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
         }
       }
 
-      const promptRes = runCli(["brainstorm", "--prompt"], dir);
+      const promptRes = runCli(["analyze", "--focus", "brd", "--prompt"], dir);
       assert.equal(promptRes.status, 0, promptRes.stderr);
-      assert.match(promptRes.stdout, /# Zealakit Stage Packet: brainstorm/);
+      assert.match(promptRes.stdout, /# Zealakit Stage Packet: analyze/);
 
       const initRes = runCli(["plan", "--init", "--json"], dir);
       assert.equal(initRes.status, 0, initRes.stderr);
@@ -81,19 +116,33 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
       assert.match(grillText, /2\. Yield/);
       assert.match(grillText, /3\. Continue with analytic artifacts only/);
 
-      const jsonErr = missingSatelliteJson("multimedia", "vid");
+      const jsonErr = missingSatelliteJson("multimedia", "video");
       assert.deepEqual(jsonErr, {
         ok: false,
         error: "satellite_missing",
         satellite: "@zealakit/pack-multimedia",
-        command: "vid",
+        command: "video",
         installHint: "npm i -g @zealakit/pack-multimedia",
-        npxFallback: "npx @zealakit/pack-multimedia vid",
+        npxFallback: "npx -p @zealakit/pack-multimedia zealakit-pack-multimedia video",
       });
 
-      const vidRes = runCli(["vid", "--json"], dir);
-      assert.equal(vidRes.status, 3);
-      const parsed = JSON.parse(vidRes.stdout) as { error: string; satellite: string };
+      const cleanEnv = { ...process.env };
+      delete cleanEnv.NODE_PATH;
+      const videoRes = spawnSync(
+        process.execPath,
+        [path.join(REPO_ROOT, "dist/index.js"), "video", "--json"],
+        {
+          cwd: dir,
+          encoding: "utf-8",
+          env: {
+            ...cleanEnv,
+            XDG_CONFIG_HOME: path.join(dir, ".xdg-cfg"),
+            XDG_DATA_HOME: path.join(dir, ".xdg-data"),
+          },
+        },
+      );
+      assert.equal(videoRes.status, 3, `stdout=${videoRes.stdout} stderr=${videoRes.stderr}`);
+      const parsed = JSON.parse(videoRes.stdout) as { error: string; satellite: string };
       assert.equal(parsed.error, "satellite_missing");
       assert.equal(parsed.satellite, "@zealakit/pack-multimedia");
     });
@@ -120,7 +169,7 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
           version: "1.0.0",
           zealakitPack: {
             protocolVersion: 1,
-            minCoreVersion: "1.0.0",
+            minCoreVersion: "1.0.0-beta.13",
             id: "multimedia",
             entry: "./dist/cli.js",
           },
@@ -131,7 +180,7 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
         "console.log(JSON.stringify({ ok: true, args: process.argv.slice(2) }));\n",
       );
 
-      const second = await dispatchSatelliteCli("multimedia", ["img", "--json"], {
+      const second = await dispatchSatelliteCli("multimedia", ["image", "--json"], {
         userToolsDir: store,
         env: { ...process.env, ZEALAKIT_DEBUG: "satellites" },
       });
@@ -140,7 +189,7 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
         assert.equal(second.result.exitCode, 0);
         const out = JSON.parse(second.result.stdout) as { ok: boolean; args: string[] };
         assert.equal(out.ok, true);
-        assert.deepEqual(out.args, ["img", "--json"]);
+        assert.deepEqual(out.args, ["image", "--json"]);
       }
     });
   });

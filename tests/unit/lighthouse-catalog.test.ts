@@ -16,17 +16,20 @@ import {
 } from "../../internal/core/src/lighthouse/index.js";
 
 describe("Lighthouse external tools catalog", () => {
-  it("includes all 6 curated external tools with required metadata", () => {
+  it("includes the pruned 3 curated external tools with required metadata", () => {
     const tools = listExternalTools();
     const ids = tools.map((t) => t.id);
-    assert.deepEqual(ids, [
+    assert.deepEqual(ids, ["graphify", "archify", "dify"]);
+
+    for (const removed of [
       "open-code-review",
-      "graphify",
       "token-economizer",
       "ponytail",
-      "dify",
       "claude-bughunter",
-    ]);
+      "diffy",
+    ]) {
+      assert.equal(getExternalTool(removed), undefined, `Expected '${removed}' to be removed`);
+    }
 
     for (const tool of BUILTIN_EXTERNAL_TOOLS) {
       assert.ok(tool.name.length > 0);
@@ -42,13 +45,15 @@ describe("Lighthouse external tools catalog", () => {
     const tokenTools = listExternalTools({ category: "token-optimization" });
     assert.deepEqual(
       tokenTools.map((t) => t.id),
-      ["graphify", "token-economizer", "ponytail"],
+      ["graphify"],
     );
-    assert.equal(getExternalTool("open-code-review")?.category, "code-review");
-    assert.equal(
-      getExternalTool("ponytail")?.repoUrl,
-      "https://github.com/DietrichGebert/ponytail",
+    const archTools = listExternalTools({ category: "architecture" });
+    assert.deepEqual(
+      archTools.map((t) => t.id),
+      ["archify"],
     );
+    assert.equal(getExternalTool("archify")?.repoUrl, "https://github.com/tt-a1i/archify");
+    assert.equal(getExternalTool("graphify")?.repoUrl, "https://github.com/Graphify-Labs/graphify");
     assert.equal(getExternalTool("dify")?.category, "ai-platform");
     assert.equal(getExternalTool("dify")?.repoUrl, "https://github.com/langgenius/dify");
     assert.equal(getExternalTool("does-not-exist"), undefined);
@@ -63,13 +68,14 @@ describe("Lighthouse external tools catalog", () => {
       growingArchitecture: true,
     });
     const recIds = new Set(recs.map((r) => r.id));
-    assert.ok(recIds.has("open-code-review"));
-    assert.ok(recIds.has("claude-bughunter"));
     assert.ok(recIds.has("graphify"));
-    assert.ok(recIds.has("token-economizer"));
-    assert.ok(recIds.has("ponytail"));
+    assert.ok(recIds.has("archify"));
     assert.ok(recIds.has("design-patterns"));
     assert.ok(recIds.has("system-design"));
+    assert.equal(recIds.has("open-code-review"), false);
+    assert.equal(recIds.has("claude-bughunter"), false);
+    assert.equal(recIds.has("token-economizer"), false);
+    assert.equal(recIds.has("ponytail"), false);
 
     const custom = createExternalToolCatalog([
       {
@@ -97,7 +103,7 @@ describe("Lighthouse external tools catalog", () => {
     const skills = listProgressiveSkills();
     assert.deepEqual(
       skills.map((s) => s.id),
-      ["design-patterns", "system-design", "grill-me", "brainstorm", "analytic", "plan", "review"],
+      ["design-patterns", "system-design", "grill-me", "analyze", "plan", "review"],
     );
     for (const skill of skills) {
       const dir = resolveBundledProgressiveSkillDir(skill);

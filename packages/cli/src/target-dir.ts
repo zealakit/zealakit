@@ -17,10 +17,11 @@ import type { CliOptions } from "./options.js";
 export async function resolveOverwritePolicy(
   projectName: string,
   cwd: string,
-  options: Pick<CliOptions, "yes" | "force" | "inPlace">,
+  options: Pick<CliOptions, "yes" | "force" | "inPlace" | "here">,
 ): Promise<{ policy: OverwritePolicy; result: ValidationResult }> {
   const ok = { valid: true, errors: [] };
-  if (checkTargetDirectory(projectName, cwd, { inPlace: options.inPlace }).status === "empty") {
+  const inPlace = Boolean(options.inPlace || options.here);
+  if (checkTargetDirectory(projectName, cwd, { inPlace }).status === "empty") {
     return { policy: "refuse", result: ok };
   }
   if (options.force) {

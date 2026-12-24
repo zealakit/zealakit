@@ -82,7 +82,7 @@ Cài đặt agent skill đi kèm của Zealakit (`skills/zealakit/SKILL.md` và 
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
+zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. graphify)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
 zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
@@ -94,11 +94,11 @@ zealakit skill audit --global --json                 # audit ~/.agents, ~/.curso
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-Duyệt các công cụ lập trình bên ngoài được tuyển chọn (`open-code-review`, `graphify`, `token-economizer`, `ponytail`, `claude-bughunter`, `dify`). Việc khám phá công cụ hoàn toàn **tùy chọn và chỉ đọc** (không bao giờ tự động cài vào cấu hình harness của máy chủ): bỏ qua tra cứu chủ động nếu đã có plugin, skill hoặc CLI tương đương, trừ khi được yêu cầu trực tiếp hoặc khi chạy kiểm tra tiền cài đặt. `guide` chạy **cổng bảo mật tiền cài đặt & chống prompt injection** ngoại tuyến kèm đánh dấu dữ liệu không tin cậy, còn `upgrade` theo dõi bản phát hành upstream bằng bộ nhớ đệm TTL cục bộ (`3`/`7`/`30` ngày, mặc định `7`) có dự phòng ngoại tuyến:
+Duyệt các công cụ lập trình bên ngoài được tuyển chọn (`graphify`, `archify`, `dify`). Việc khám phá công cụ hoàn toàn **tùy chọn và chỉ đọc** (không bao giờ tự động cài vào cấu hình harness của máy chủ): bỏ qua tra cứu chủ động nếu đã có plugin, skill hoặc CLI tương đương, trừ khi được yêu cầu trực tiếp hoặc khi chạy kiểm tra tiền cài đặt. `guide` chạy **cổng bảo mật tiền cài đặt & chống prompt injection** ngoại tuyến kèm đánh dấu dữ liệu không tin cậy, còn `upgrade` theo dõi bản phát hành upstream bằng bộ nhớ đệm TTL cục bộ (`3`/`7`/`30` ngày, mặc định `7`) có dự phòng ngoại tuyến:
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review [--path ./local-tool]
+zealakit tools guide archify [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 

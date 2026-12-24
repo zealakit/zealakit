@@ -62,23 +62,25 @@ async function runOrThrow(command: string, args: string[], cwd: string): Promise
   return result.output;
 }
 
-/** Packs with pnpm, matching `pnpm publish` (which runs prepack/postpack dotfile conversion and ships zero symlinks). */
-async function packCli(): Promise<string> {
-  console.log(dim("→ Building + packing CLI..."));
-  await runOrThrow("pnpm", ["run", "build"], PROJECT_ROOT);
-  const output = await runOrThrow(
-    "pnpm",
-    ["pack", "--pack-destination", PROJECT_ROOT],
-    PROJECT_ROOT,
-  );
+async function packPackage(pkgDir: string, destination: string): Promise<string> {
+  const output = await runOrThrow("pnpm", ["pack", "--pack-destination", destination], pkgDir);
   const tarballPath = output
     .split("\n")
     .map((line) => line.trim())
     .find((line) => line.endsWith(".tgz"));
   if (!tarballPath) {
-    throw new Error("Could not determine tarball path from pnpm pack output.");
+    throw new Error(`Could not determine tarball path from pnpm pack output in ${pkgDir}.`);
   }
-  return path.resolve(PROJECT_ROOT, tarballPath);
+  return path.resolve(destination, path.basename(tarballPath));
+}
+
+/** Packs with pnpm, matching `pnpm publish` (which runs prepack/postpack dotfile conversion and ships zero symlinks). */
+async function packCli(): Promise<{ cliTarball: string; sdkTarball: string }> {
+  console.log(dim("→ Building + packing @zealakit/sdk and CLI..."));
+  await runOrThrow("pnpm", ["run", "build"], PROJECT_ROOT);
+  const sdkTarball = await packPackage(path.join(PROJECT_ROOT, "packages/sdk"), WORK_DIR);
+  const cliTarball = await packPackage(PROJECT_ROOT, PROJECT_ROOT);
+  return { cliTarball, sdkTarball };
 }
 
 const NEVER_PACKED_SEGMENTS = new Set([
@@ -525,20 +527,23 @@ export { blockers, kinds };
 
 async function main(): Promise<void> {
   let tarballPath: string | undefined;
+  let sdkTarballPath: string | undefined;
   try {
-    tarballPath = await packCli();
-    console.log(dim(`→ Tarball: ${path.basename(tarballPath)}`));
+    const packed = await packCli();
+    tarballPath = packed.cliTarball;
+    sdkTarballPath = packed.sdkTarball;
+    console.log(dim(`→ Tarball: ${path.basename(tarballPath)} + ${path.basename(sdkTarballPath)}`));
 
     const results: { name: string; errors: string[] }[] = [
       { name: "tarball contents", errors: verifyTarballContents(tarballPath) },
     ];
 
-    console.log(dim("→ Installing tarball once..."));
+    console.log(dim("→ Installing tarballs once..."));
     fs.mkdirSync(INSTALL_DIR, { recursive: true });
     fs.mkdirSync(APPS_DIR, { recursive: true });
     await runOrThrow(
       "npm",
-      ["install", "--prefix", INSTALL_DIR, "--no-audit", "--no-fund", tarballPath],
+      ["install", "--prefix", INSTALL_DIR, "--no-audit", "--no-fund", sdkTarballPath, tarballPath],
       WORK_DIR,
     );
     const bin = path.join(INSTALL_DIR, "node_modules/.bin/zealakit");

@@ -2,6 +2,17 @@
 
 All notable changes. During the beta, contract-affecting changes are listed under **Breaking** (see `docs/guide/stability/stability.en-US.md`).
 
+## 1.0.0-beta.13
+
+### Added
+
+- **Unified `zealakit analyze` (`/zlk-analyze`) Command:** Replaced `brainstorm` (discovery: `brd.md`, `spec.md`, optional `gdd.md`) and `analytic` (business analysis: `prd.md`, `data-events.md`) directly with a single offline zero-LLM command `zealakit analyze --focus <brd|prd|gdd|all>` (default: `all`, or `gdd` when `--domain game`). No deprecated aliases are kept pre-`1.0.0`.
+- **Manifest, Skill & Harness Plugin Alignment:** Moved BA reference guides into `skills/progressive/analyze/references/`, updated `skills/manifest.json` and `skills/progressive/analyze/SKILL.md` to expose `analyze` (`/zlk-analyze`), and exposed the 5 commands (`zlk-analyze`, `zlk-plan`, `zlk-review`, `zlk-uxui`, `zlk-code`) across `plugins/{claude-code,gemini,grok,deepseek}`.
+
+### Changed
+
+- **Coordinated Workspace Version Bump:** Bumped `zealakit`, `packages/*`, `packages/pack-coding/ecosystems/*`, and `internal/*` manifests (including `zealakitPack.minCoreVersion`) from `1.0.0-beta.12` to `1.0.0-beta.13`.
+
 ## 1.0.0-beta.12
 
 ### Security & Prompt-Injection Hardening

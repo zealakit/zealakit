@@ -1,5 +1,11 @@
 {
   "name": "zealakit-gemini",
   "version": "1.0.0",
-  "description": "Thin Zealakit Analytic-First Product Factory extension for Gemini CLI. Delegates to local zealakit CLI and MCP server."
+  "description": "Thin Zealakit Analytic-First Product Factory extension for Gemini CLI. Delegates to local zealakit CLI and MCP server.",
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
 }

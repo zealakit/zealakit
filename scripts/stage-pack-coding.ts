@@ -3,12 +3,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Stage repo-root `templates/`, `recipes/`, and license files into
- * `packages/pack-coding/.staged/` with zero symlinks for `prepack`/`postpack`.
- * Keeps `templates/` and `recipes/` at repo root in git so workspace tests stay untouched.
+ * Stage repo-root `templates/`, `recipes/`, and license files directly into
+ * gitignored package-root paths inside `packages/pack-coding/` with zero symlinks
+ * and `.gitignore` -> `_gitignore` dotfile renaming for `prepack`/`postpack`.
  */
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const STAGED_DIR = path.join(REPO_ROOT, "packages/pack-coding/.staged");
+const PACK_CODING_DIR = path.join(REPO_ROOT, "packages/pack-coding");
+const STAGED_ENTRIES = ["templates", "recipes", "LICENSE", "NOTICE"] as const;
 
 const SKIP_NAMES = new Set([
   "node_modules",
@@ -16,14 +17,16 @@ const SKIP_NAMES = new Set([
   ".next",
   ".svelte-kit",
   "build",
+  "storybook-static",
   "coverage",
   ".cursor",
   "pnpm-lock.yaml",
 ]);
+const SKIP_REL_PATHS = new Set(["recipes/tsconfig.json", "recipes/shims.d.ts"]);
 
 type CopyStats = { files: number; symlinksSkipped: number };
 
-function copyNoSymlinks(src: string, dest: string, stats: CopyStats): void {
+function copyNoSymlinks(src: string, dest: string, relBase: string, stats: CopyStats): void {
   const stat = fs.lstatSync(src);
   if (stat.isSymbolicLink()) {
     stats.symlinksSkipped += 1;
@@ -33,7 +36,10 @@ function copyNoSymlinks(src: string, dest: string, stats: CopyStats): void {
     fs.mkdirSync(dest, { recursive: true });
     for (const entry of fs.readdirSync(src)) {
       if (SKIP_NAMES.has(entry) || entry.endsWith(".tsbuildinfo")) continue;
-      copyNoSymlinks(path.join(src, entry), path.join(dest, entry), stats);
+      const childRel = relBase ? `${relBase}/${entry}` : entry;
+      if (SKIP_REL_PATHS.has(childRel)) continue;
+      const destName = entry === ".gitignore" ? "_gitignore" : entry;
+      copyNoSymlinks(path.join(src, entry), path.join(dest, destName), childRel, stats);
     }
     return;
   }
@@ -46,7 +52,7 @@ function copyNoSymlinks(src: string, dest: string, stats: CopyStats): void {
 
 export function stagePackCoding(
   action: "add" | "remove",
-  stagedDir = STAGED_DIR,
+  stagedDir = PACK_CODING_DIR,
 ): {
   action: "add" | "remove";
   stagedDir: string;
@@ -55,8 +61,10 @@ export function stagePackCoding(
   recipesFiles?: number;
   symlinksSkipped?: number;
 } {
+  for (const name of STAGED_ENTRIES) {
+    fs.rmSync(path.join(stagedDir, name), { recursive: true, force: true });
+  }
   if (action === "remove") {
-    fs.rmSync(stagedDir, { recursive: true, force: true });
     return { action, stagedDir, exists: false };
   }
 
@@ -66,16 +74,21 @@ export function stagePackCoding(
     }
   }
 
-  fs.rmSync(stagedDir, { recursive: true, force: true });
   fs.mkdirSync(stagedDir, { recursive: true });
   const templatesStats: CopyStats = { files: 0, symlinksSkipped: 0 };
   const recipesStats: CopyStats = { files: 0, symlinksSkipped: 0 };
   copyNoSymlinks(
     path.join(REPO_ROOT, "templates"),
     path.join(stagedDir, "templates"),
+    "templates",
     templatesStats,
   );
-  copyNoSymlinks(path.join(REPO_ROOT, "recipes"), path.join(stagedDir, "recipes"), recipesStats);
+  copyNoSymlinks(
+    path.join(REPO_ROOT, "recipes"),
+    path.join(stagedDir, "recipes"),
+    "recipes",
+    recipesStats,
+  );
   for (const file of ["LICENSE", "NOTICE"]) {
     const src = path.join(REPO_ROOT, file);
     if (fs.existsSync(src)) {

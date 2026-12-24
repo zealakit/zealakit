@@ -1,5 +1,12 @@
 **/node_modules
 /dist
+/packages/*/dist
+/internal/*/dist
+/packages/pack-coding/.staged
+/packages/pack-coding/templates
+/packages/pack-coding/recipes
+/packages/pack-coding/LICENSE
+/packages/pack-coding/NOTICE
 *.log
 .DS_Store
 *.tgz

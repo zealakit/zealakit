@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { detectPackageManager } from "../package-manager.js";
+import { detectPackageManager, runScriptCommand } from "../package-manager.js";
 import { sanitizeExcerpt } from "../security/excerpt.js";
 import { FORBIDDEN_KEYS, LIFECYCLE_SCRIPT_KEYS, sanitizeVersion } from "./cache.js";
 import { compareSemver, parseSemver } from "./semver.js";
@@ -259,9 +259,21 @@ export const nodeDepsAdapter: DepsAdapter = {
   },
   parseRegistryResponse: extractNodePackageInfo,
   verificationCommands(projectDir) {
-    const pm = detectPackageManager(projectDir);
-    const run = pm === "npm" ? "npm run" : pm;
-    return [`${run} typecheck`, `${run} test`, `${run} build`];
+    const pm = fs.existsSync(path.join(projectDir, "pnpm-lock.yaml"))
+      ? "pnpm"
+      : fs.existsSync(path.join(projectDir, "yarn.lock"))
+        ? "yarn"
+        : fs.existsSync(path.join(projectDir, "bun.lock")) ||
+            fs.existsSync(path.join(projectDir, "bun.lockb"))
+          ? "bun"
+          : fs.existsSync(path.join(projectDir, "package-lock.json"))
+            ? "npm"
+            : detectPackageManager(process.env.npm_config_user_agent);
+    return [
+      runScriptCommand(pm, "typecheck"),
+      runScriptCommand(pm, "test"),
+      runScriptCommand(pm, "build"),
+    ];
   },
 };
 

@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { assertPathSegmentsSafe, resolveUserToolsDir } from "./fs/paths.js";
 
@@ -68,12 +68,53 @@ export type ResolveSatelliteOptions = {
   allowLocalTools?: boolean;
   /** Explicit CWD used only when `allowLocalTools` is `true`. */
   cwd?: string;
+  /** Running core CLI version used to enforce `manifest.minCoreVersion`. */
+  coreVersion?: string;
 };
+
+function parseSemverTuple(raw: string): {
+  core: [number, number, number];
+  pre: string[];
+} | null {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/.exec(raw.trim());
+  if (!m) return null;
+  return {
+    core: [Number(m[1]), Number(m[2]), Number(m[3])],
+    pre: m[4] ? m[4].split(".") : [],
+  };
+}
+
+function compareSemver(a: string, b: string): number | null {
+  const pa = parseSemverTuple(a);
+  const pb = parseSemverTuple(b);
+  if (!pa || !pb) return null;
+  for (let i = 0; i < 3; i += 1) {
+    if (pa.core[i]! !== pb.core[i]!) return pa.core[i]! < pb.core[i]! ? -1 : 1;
+  }
+  if (pa.pre.length === 0 && pb.pre.length === 0) return 0;
+  if (pa.pre.length === 0) return 1;
+  if (pb.pre.length === 0) return -1;
+  const len = Math.max(pa.pre.length, pb.pre.length);
+  for (let i = 0; i < len; i += 1) {
+    const ai = pa.pre[i];
+    const bi = pb.pre[i];
+    if (ai === undefined) return -1;
+    if (bi === undefined) return 1;
+    if (ai === bi) continue;
+    const aNum = /^\d+$/.test(ai);
+    const bNum = /^\d+$/.test(bi);
+    if (aNum && bNum) return Number(ai) < Number(bi) ? -1 : 1;
+    if (aNum !== bNum) return aNum ? -1 : 1;
+    return ai < bi ? -1 : 1;
+  }
+  return 0;
+}
 
 function isWorldWritablePosix(dirPath: string): boolean {
   if (process.platform === "win32") return false;
   try {
-    const mode = fs.lstatSync(dirPath).mode;
+    const real = fs.realpathSync(dirPath);
+    const mode = fs.statSync(real).mode;
     return (mode & 0o002) !== 0;
   } catch {
     return false;
@@ -109,6 +150,7 @@ function validateSatellitePackage(
   source: ResolvedSatellite["source"],
   checkedRoots: string[],
   trustRootBoundary?: string,
+  coreVersion?: string,
 ): SatelliteResolution {
   let realRoot: string;
   try {
@@ -223,6 +265,22 @@ function validateSatellitePackage(
     entry: toolRec.entry,
   };
 
+  if (coreVersion) {
+    const cmp = compareSemver(coreVersion, manifest.minCoreVersion);
+    if (cmp !== null && cmp < 0) {
+      return {
+        ok: false,
+        id,
+        packageName: expectedPkgName,
+        code: "protocol-mismatch",
+        reason: `Satellite '${expectedPkgName}' requires core >= ${manifest.minCoreVersion}, but running core is ${coreVersion}.`,
+        foundVersion: typeof pkg.data.version === "string" ? pkg.data.version : undefined,
+        foundProtocolVersion: toolRec.protocolVersion,
+        checkedRoots,
+      };
+    }
+  }
+
   return {
     ok: true,
     id,
@@ -237,9 +295,21 @@ function validateSatellitePackage(
 
 function tryResolvePackageRoot(fromUrlOrFile: string, packageName: string): string | undefined {
   try {
-    const req = createRequire(fromUrlOrFile);
-    const pkgJsonPath = req.resolve(`${packageName}/package.json`);
-    return path.dirname(pkgJsonPath);
+    const startPath = fromUrlOrFile.startsWith("file:")
+      ? fileURLToPath(fromUrlOrFile)
+      : fromUrlOrFile;
+    let dir = path.resolve(path.dirname(startPath));
+    // Walk only ancestor node_modules so ambient NODE_PATH (e.g. tsx/.pnpm) cannot leak satellites.
+    for (;;) {
+      const pkgJsonPath = path.join(dir, "node_modules", packageName, "package.json");
+      if (fs.existsSync(pkgJsonPath)) {
+        return path.dirname(pkgJsonPath);
+      }
+      const parent = path.dirname(dir);
+      if (parent === dir) break;
+      dir = parent;
+    }
+    return undefined;
   } catch {
     return undefined;
   }
@@ -272,6 +342,8 @@ export function resolveInstalledSatellite(
         coInstalledRoot,
         "co-installed",
         checkedRoots,
+        undefined,
+        options.coreVersion,
       );
     }
   }
@@ -280,13 +352,21 @@ export function resolveInstalledSatellite(
   const userToolsDir = options.userToolsDir ?? resolveUserToolsDir(options.env ?? process.env);
   checkedRoots.push(userToolsDir);
   if (fs.existsSync(userToolsDir)) {
-    if (isWorldWritablePosix(userToolsDir)) {
+    let isLink = false;
+    try {
+      isLink = fs.lstatSync(userToolsDir).isSymbolicLink();
+    } catch {
+      isLink = false;
+    }
+    if (isLink || isWorldWritablePosix(userToolsDir)) {
       return {
         ok: false,
         id,
         packageName: expectedPkgName,
         code: "insecure-store",
-        reason: `Refusing to load satellites from world-writable directory '${userToolsDir}'.`,
+        reason: isLink
+          ? `Refusing to load satellites from symlinked store directory '${userToolsDir}'.`
+          : `Refusing to load satellites from world-writable directory '${userToolsDir}'.`,
         checkedRoots,
       };
     }
@@ -303,6 +383,7 @@ export function resolveInstalledSatellite(
           "user-store",
           checkedRoots,
           userToolsDir,
+          options.coreVersion,
         );
       }
     }
@@ -321,6 +402,7 @@ export function resolveInstalledSatellite(
         "local-opt-in",
         checkedRoots,
         cwd,
+        options.coreVersion,
       );
     }
   }

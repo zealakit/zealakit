@@ -1362,10 +1362,20 @@ export function createMcpServer(options: McpServerOptions) {
         content: [{ type: "text", text: `Unknown tool '${String(name)}'.` }],
       };
     if (options.readOnly === true && tool.writes) {
-      return {
-        isError: true,
-        content: [{ type: "text", text: `Tool '${tool.name}' is disabled in --read-only mode.` }],
-      };
+      const argObj =
+        typeof args === "object" && args !== null && !Array.isArray(args)
+          ? (args as Record<string, unknown>)
+          : {};
+      const isReadOnlyInvocation =
+        (tool.name === "check" && argObj.fix !== true) ||
+        ((tool.name === "add" || tool.name === "add_skill" || tool.name === "upgrade_skills") &&
+          argObj.dryRun !== false);
+      if (!isReadOnlyInvocation) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: `Tool '${tool.name}' is disabled in --read-only mode.` }],
+        };
+      }
     }
     try {
       const validated = validateInputSchema(args, tool.inputSchema);

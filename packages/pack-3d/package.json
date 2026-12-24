@@ -1,18 +1,33 @@
 {
   "name": "@zealakit/pack-3d",
-  "version": "1.0.0-beta.12",
-  "private": true,
-  "description": "[Deferred Post-MVP] 3D scene & mesh pipeline pack for Zealakit.",
+  "version": "1.0.0-beta.13",
+  "private": false,
+  "description": "Offline-first 3D scene specification, budget audit, PBR/LOD planning, and export profile pack for Zealakit.",
   "license": "Apache-2.0",
   "type": "module",
+  "bin": {
+    "zealakit-pack-3d": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zealakit/zealakit.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "zealakitPack": {
     "protocolVersion": 1,
-    "minCoreVersion": "1.0.0-beta.12",
+    "minCoreVersion": "1.0.0-beta.13",
     "id": "3d",
     "entry": "./dist/cli.js"
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
+    "skills",
     "package.json",
     "README.md"
   ],

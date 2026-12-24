@@ -12,7 +12,7 @@
 
 ## Grounded Codebase Inventory (`v1.0.0-beta.12`)
 
-- **Workspaces & bundling:** `pnpm-workspace.yaml` scopes `.`, `packages/*` (npm-publishable: `cli`, `sdk`, `pack-coding`, `pack-uxui`, plus `[Deferred Post-MVP]` stubs `pack-multimedia`, `pack-3d`), `packages/pack-coding/ecosystems/*`, `internal/*` (private non-published: `core`, `discipline-product`, `api`, `mcp`), `plugins/*`, and `templates/node/*`; `tsup.config.ts` keeps `@zealakit/sdk` and `@zealakit/pack-*` external.
+- **Workspaces & bundling:** `pnpm-workspace.yaml` scopes `.`, `packages/*` (npm-publishable: `cli`, `sdk`, `pack-coding`, `pack-uxui`, `pack-multimedia`, `pack-3d`), `packages/pack-coding/ecosystems/*`, `internal/*` (private non-published: `core`, `discipline-product`, `api`, `mcp`), `plugins/*`, and `templates/node/*`; `tsup.config.ts` keeps `@zealakit/sdk` and `@zealakit/pack-*` external.
 - **Actual CLI commands (11):** `create` (incl. `--stack`, `--mode monorepo|polyrepo`, `--dry-run`), `info`, `doctor`, `check`, `skill` (`install|list|add|upgrade|audit`), `tools` (`list|guide|upgrade`), `deps` (`check|plan`), `add` (incl. `--dry-run` unified diff via `internal/core/src/project/diff.ts`), `outdated`, `recipe` (`init|validate`), `mcp`. Note: `diff` and `stack` are not separate top-level commands in `beta.12`.
 - **Hardcoded root resolution:** `internal/core/src/scaffold/paths.ts` matches `package.json` `"name": "zealakit"` to derive `TEMPLATES_DIR` and `RECIPES_DIR`.
 - **God Registry singleton:** `internal/core/src/registry/catalog.ts` holds coding and analytic maps in one module-level `defaultRegistry` + `AsyncLocalStorage`.
@@ -30,7 +30,7 @@
 
 - **Status:** Accepted `[Planned MVP]`
 - **Context:** Splitting `zealakit` directly into Analytic Core + `@zealakit/pack-coding` + `@zealakit/pack-uxui` hits 7 verified internal dependency edges (`C1`–`C7`) and risks `Registry`/`AsyncLocalStorage` split-brain if core helpers are bundled into multiple packages.
-- **Decision:** Introduce one tiny, zero-domain, Apache-2.0 shared kernel package **`@zealakit/sdk`** (`packages/sdk/`, zero `@zealakit/*` deps, **external runtime dep NEVER matched by `tsup` `noExternal`**). Keep root **`zealakit`** as the lean Analytic Core CLI, Lighthouse router, and Core MCP (`"license": "Apache-2.0"`). Extract **`@zealakit/pack-uxui`** (canary, `"Apache-2.0"`) and **`@zealakit/pack-coding`** (`"Apache-2.0 AND MIT"`, wrapping `ecosystem-{node,go,python,rust}`, `templates/`, `recipes/` via `prepack`/`postpack` staging while keeping `templates/` and `recipes/` at repo root in git). Register **`@zealakit/pack-multimedia`** and **`@zealakit/pack-3d`** as `[Deferred Post-MVP]` satellites. Keep TypeScript/Node `>=22.12.0` as the runtime.
+- **Decision:** Introduce one tiny, zero-domain, Apache-2.0 shared kernel package **`@zealakit/sdk`** (`packages/sdk/`, zero `@zealakit/*` deps, **external runtime dep NEVER matched by `tsup` `noExternal`**). Keep root **`zealakit`** as the lean Analytic Core CLI, Lighthouse router, and Core MCP (`"license": "Apache-2.0"`). Extract **`@zealakit/pack-uxui`** (canary, `"Apache-2.0"`) and **`@zealakit/pack-coding`** (`"Apache-2.0 AND MIT"`, wrapping `ecosystem-{node,go,python,rust}`, `templates/`, `recipes/` via `prepack`/`postpack` staging while keeping `templates/` and `recipes/` at repo root in git). Register **`@zealakit/pack-multimedia`** and **`@zealakit/pack-3d`** as on-demand `[Implemented]` offline spec/plan/QA satellites. Keep TypeScript/Node `>=22.12.0` as the runtime.
 - **Rationale:** Eliminates all circular dependencies, prevents duplicate `Registry` instances, preserves repo-root `templates/`/`recipes/` tests untouched, and isolates heavy media/3D runtimes outside core.
 - **Trade-offs:** Adds multi-package topological publishing (`sdk` -> `pack-uxui` -> `pack-coding` -> `cli`) and a Satellite Protocol v1 contract.
 
@@ -72,7 +72,7 @@
 - **Context:** IDE hosts cache MCP `tools/list` at startup, and exposing 40–60 full satellite tool schemas wastes ~4k–8k tokens per turn even when unused.
 - **Decision:** Ship 4 thin agent harness plugins under `plugins/` — Claude Code (`plugins/claude-code/.claude-plugin/plugin.json` + `/reload-plugins`), Gemini / Antigravity (`plugins/gemini/`), Grok (`plugins/grok/`), and DeepSeek Harness `dsh` (`plugins/deepseek/`) — with **zero duplicated templates/recipes/catalogs**. For editors (Cursor, Zed), do not maintain separate editor plugins; configure the MCP server (`zealakit mcp --root .`) and repo rules (`AGENTS.md`, `CLAUDE.md`, `.agents/rules/zealakit.mdc`). Core MCP keeps a compact fixed tool surface, advertises `capabilities: { tools: { listChanged: true } }`, and **never negatively caches missing packs** — installing `@zealakit/pack-coding` mid-session works on the next call with zero IDE restart. Run unified notify-only update checks via `zealakit doctor --check-tools` (reusing Lighthouse TTL cache).
 - **Rationale:** Zero idle schema token tax, instant mid-session activation, and satellite patch releases require zero plugin updates.
-- **Trade-offs:** Maintain 3 small host-specific manifest wrappers.
+- **Trade-offs:** Maintain 4 small host-specific manifest wrappers.
 
 ### ADR-7: Auditable Installer (`install.sh`) & Staged `beta` -> `rc` -> `v1.0.0` npm Cutover
 
@@ -88,13 +88,13 @@
 
 | Package | Location | License | Runtime Deps | Status | Responsibility |
 | --- | --- | --- | --- | --- | --- |
-| `@zealakit/sdk` | `packages/sdk/` | `Apache-2.0` | `fs-extra` only (zero `@zealakit/*`) | `[Planned MVP]` | Path/symlink containment, `findNamedPackageRoot`, pure security scanner/rules, `preinstall-gate`, `run-process`/`git-safe`, `diagnostics`, `resolveUserConfigDir`, pure `check-types`/`source-utils`, generic frontmatter/markdown parser, Satellite Protocol v1 types |
-| `zealakit` (Analytic Core) | `.` (root pkg) | `Apache-2.0` | `@zealakit/sdk`, `commander`, `@clack/prompts`, `picocolors` | `[Implemented]` -> Refactored `[Planned MVP]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router Safety Kernel, `brainstorm`/`analytic`/`plan`/`review`, `ba`, `grill-me`, `system-design`, Host-First Yielding, Core-tier `check`/MCP (`PlanTokenStore`), `schema/zealakit*.schema.json`, `optionalDependencies` bridge |
-| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | `@zealakit/sdk` (private `ecosystem-*` bundled) | `[Implemented]` -> Extract `[Planned MVP]` | 4 ecosystems, 25 `templates/` + `recipes/` (staged via `prepack`/`postpack`), `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies,autofix}`, `sandbox-verify.ts`, `deps/`, `outdated`, `design-patterns`, coding CLI/API/MCP |
-| `@zealakit/pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | `@zealakit/sdk` | `[Implemented]` -> Extract `[Planned MVP]` | Text-only `uxui` skill (`reference.md`, `ux-system`, `ux-spec`, 3 `surfaceMode`s, Greenfield/Refine), UX/UI check analyzer (decoupled catalog snapshot), `/zlk-uxui` |
-| `@zealakit/pack-multimedia` | `packages/pack-multimedia/` (slot) | `Apache-2.0` | `@zealakit/sdk` + external media SDKs/FFmpeg | `[Deferred Post-MVP]` | `img`/`create-img`, `vid`/`create-vid`, `aud`/`create-aud`, doctor probes, cost/egress/output-path gate |
-| `@zealakit/pack-3d` | `packages/pack-3d/` (slot) | `Apache-2.0` | `@zealakit/sdk` + external 3D/Blender/gltfpack | `[Deferred Post-MVP]` | 3D assets, mesh, scene, shader, render pipelines, doctor probes, cost/egress/output-path gate |
-| Thin Agent Harness Plugins | `plugins/{claude-code,gemini,grok,deepseek}/` | `Apache-2.0` | Zero runtime deps | `[Planned MVP]` | `<= 20`-line `/zlk-*` shims, Host-First Yielding rules, `zealakit info --protocol --json`, `zealakit mcp --root .` wiring (editors use MCP + repo rules) |
+| `@zealakit/sdk` | `packages/sdk/` | `Apache-2.0` | `fs-extra` only (zero `@zealakit/*`) | `[Implemented]` | Path/symlink containment, `findNamedPackageRoot`, pure security scanner/rules, `preinstall-gate`, `run-process`/`git-safe`, `diagnostics`, `resolveUserConfigDir`, pure `check-types`/`source-utils`, generic frontmatter/markdown parser, Satellite Protocol v1 types |
+| `zealakit` (Analytic Core) | `.` (root pkg) | `Apache-2.0` | `@zealakit/sdk`, `commander`, `@clack/prompts`, `picocolors` | `[Implemented]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router Safety Kernel, 5-pillar `analyze` (`ba`, `plan`, `founder`, `arch`, `gdd`), Security-First `review` (6 sections), `grill-me`, `system-design`, Host-First Yielding, Core-tier `check`/MCP (`PlanTokenStore`), `schema/zealakit*.schema.json`, `optionalDependencies` bridge (at `rc.1`) |
+| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | `@zealakit/sdk` (private `ecosystem-*` bundled) | `[Implemented]` | 4 ecosystems, 25 `templates/` + `recipes/` (staged via `prepack`/`postpack`), `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies,autofix}`, `sandbox-verify.ts`, `deps/`, `outdated`, `design-patterns`, coding CLI/API/MCP |
+| `@zealakit/pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | `@zealakit/sdk` | `[Implemented]` | Text-only `uxui` skill, `--target web\|app\|game`, `--page`/`--style`/`--dir`, alpha-composited WCAG contrast, `P0`–`P2` anti-slop linter (`--audit --strict`), `/zlk-uxui` |
+| `@zealakit/pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `@zealakit/sdk` (+ optional external FFmpeg/spleeter/mediapipe) | `[Implemented]` | `image`, `video`, `audio`, `--game-asset`, `host`/`local`/`api` providers, `--execute --yes`, `evaluateMediaQa()`, `doctor`, `validate` |
+| `@zealakit/pack-3d` | `packages/pack-3d/` | `Apache-2.0` | `@zealakit/sdk` (+ optional external Blender/Godot/gltfpack/vork) | `[Implemented]` | `3d plan\|audit\|validate\|doctor`, `--game-asset`, procedural `bpy`, Godot 4/Three.js scaffolds, `handoff.json`, progressive engine refs |
+| Thin Agent Harness Plugins | `plugins/{claude-code,gemini,grok,deepseek}/` | `Apache-2.0` | Zero runtime deps | `[Implemented]` | `<= 20`-line `/zlk-*` shims (9 commands), Host-First Yielding rules, `zealakit info --protocol --json`, `zealakit mcp --root .` wiring (editors use MCP + repo rules) |
 
 ---
 
@@ -195,16 +195,16 @@ Decision Priority:
 Usage: zealakit <command> [options]
 
 Analytic core commands:
-  brainstorm, analytic, plan     Discovery, BA/ERD analysis, phased planning [v1.0.0]
-  review, check, doctor, info    Core audit, artifact review, diagnostics, catalog
+  analyze, plan, review          Unified discovery/BA (--focus brd|prd|gdd|all), planning, audit
+  check, doctor, info            Core audit, diagnostics, catalog
   skill, tools, mcp, setup       Skills, Lighthouse catalog, MCP server, setup
 
 Satellite tools (on-demand; grill before install):
   create, add, deps, outdated    Coding engine      [@zealakit/pack-coding]
   recipe                         Recipe tools       [@zealakit/pack-coding]
   uxui                           Text-only UX/UI    [@zealakit/pack-uxui]
-  img, vid, aud                  Multimedia assets  [@zealakit/pack-multimedia, Post-MVP]
-  3d                             3D scenes & mesh   [@zealakit/pack-3d, Post-MVP]
+  image, video, audio            Multimedia assets  [@zealakit/pack-multimedia]
+  3d                             3D scenes & mesh   [@zealakit/pack-3d]
 ```
 
 ### Example A: Satellite Package Routing & Grilling Prompt
@@ -223,8 +223,8 @@ Under `--json` / non-TTY (`npx` CI), emit a single JSON envelope: `{ "ok": false
 | Concern | `zealakit` Analytic Core | Satellite (`@zealakit/pack-*`) | Thin Host Plugin |
 | --- | --- | --- | --- |
 | `manifest.json`, yielding & grilling rules | `[Planned MVP]` Source of truth | N/A | References core only |
-| Analytic stages & artifact contracts | `[Planned MVP]` `brainstorm`, `analytic`, `plan`, `review` | Domain extensions (`pack-uxui`) | `<= 20`-line `/zlk-*` shims |
-| Templates, recipes, binaries | Never bundled in lean core | `[Implemented]`/`[Deferred Post-MVP]` inside satellite | Never bundled or copied |
+| Analytic stages & artifact contracts | `[Implemented]` `analyze`, `plan`, `review` | Domain extensions (`pack-uxui`) | `<= 20`-line `/zlk-*` shims |
+| Templates, recipes, binaries | Never bundled in lean core | `[Implemented]` inside satellite (external binaries never bundled) | Never bundled or copied |
 | Core MCP security perimeter | `[Implemented]` `PlanTokenStore`, `resolveInsideRoot`, framing | Proxied lazily over subprocess | Connects `zealakit mcp --root .` |
 | Update & reload | `zealakit doctor --check-tools` (TTL cache, notify-only) | Checked alongside core in one command | Zero-restart mid-session dispatch; Claude Code SemVer bump + `/reload-plugins` |
 
@@ -248,8 +248,8 @@ sh install.sh
 | `--yes` | `false` | Non-interactive install of core `zealakit` only (never silently installs satellites or plugins unless paired with `--with-*`) |
 | `--with-coding` | `false` | Installs `@zealakit/pack-coding` |
 | `--with-uxui` | `false` | Installs `@zealakit/pack-uxui` |
-| `--with-multimedia` | `false` | Installs `@zealakit/pack-multimedia` (`[Deferred Post-MVP]`) |
-| `--with-3d` | `false` | Installs `@zealakit/pack-3d` (`[Deferred Post-MVP]`) |
+| `--with-multimedia` | `false` | Installs `@zealakit/pack-multimedia` (`image`, `video`, `audio`) |
+| `--with-3d` | `false` | Installs `@zealakit/pack-3d` (`3d`) |
 | `--with-plugin` | `false` | Configures detected host harness thin plugins after confirmation |
 | `--help` | `false` | Prints usage and exit codes |
 
@@ -266,7 +266,7 @@ User prompt
   ──▶ zealakit / plugin (analytic core) ──▶ brd.md, spec.md, plan.md
   ──▶ check @zealakit/pack-uxui       ──▶ grill if missing; else uxui-spec.md
   ──▶ check @zealakit/pack-coding     ──▶ grill if missing; else scaffold/code
-  ──▶ check @zealakit/pack-multimedia ──▶ grill if missing; else img/vid/aud
+  ──▶ check @zealakit/pack-multimedia ──▶ grill if missing; else image/video/audio
   ──▶ check @zealakit/pack-3d         ──▶ grill if missing; else 3d assets
   ──▶ zealakit / plugin (analytic core) ──▶ review-report.md
 ```
@@ -275,16 +275,15 @@ User prompt
 
 | Command | CLI Mapping | Owner / Satellite | Status | `yields_to` | `artifacts_in` | `artifacts_out` |
 | --- | --- | --- | --- | --- | --- | --- |
-| `/zlk-brainstorm` | `zealakit brainstorm` | `zealakit` (core) | `[Planned MVP]` | `brainstorm`, `product-discovery` | User idea / repo | `brd.md`, `spec.md`, optional `gdd.md` |
-| `/zlk-analytic` | `zealakit analytic` | `zealakit` (core, `ba`) | `[Implemented]` / `[Planned MVP]` | `prd`, `business-analysis` | `brd.md`, idea | `prd.md`, `data-events.md` |
+| `/zlk-analyze` | `zealakit analyze --focus brd\|prd\|gdd\|all` | `zealakit` (core) | `[Implemented]` | `brainstorm`, `prd`, `business-analysis` | User idea / repo | `brd.md`, `spec.md`, `prd.md`, `data-events.md`, optional `gdd.md` |
 | `/zlk-plan` | `zealakit plan` | `zealakit` (core) | `[Planned MVP]` | `planning`, `architecture` | `brd.md`, `spec.md` | `plan.md` |
 | `/zlk-review` | `zealakit review` | `zealakit` (core) | `[Planned MVP]` | `code-review`, `pr-review`, `bughunter` | `spec.md`, `plan.md`, `git diff` | `review-report.md` |
 | `/zlk-uxui` | `zealakit uxui` | `@zealakit/pack-uxui` | `[Implemented]` -> Extract `[Planned MVP]` | `design`, `figma`, `ui-generator` | `brd.md`, `spec.md` | `uxui-spec.md` (+ `design-system.md`, text-only default) |
 | `/zlk-code` | `zealakit create\|add\|stack` | `@zealakit/pack-coding` | `[Implemented]` -> Extract `[Planned MVP]` | `coding-agent` | `plan.md`, `uxui-spec.md` | `src/`, tests, `zealakit.json` |
-| `/zlk-create-img` | `zealakit img` | `@zealakit/pack-multimedia` | `[Deferred Post-MVP]` | `image-gen`, `design` | `brd.md`, `uxui-spec.md` | `media-output/images/` |
-| `/zlk-create-vid` | `zealakit vid` | `@zealakit/pack-multimedia` | `[Deferred Post-MVP]` | `video-editor`, `video-gen` | `brd.md`, `spec.md`, `uxui-spec.md` | `video-output/` |
-| `/zlk-create-aud` | `zealakit aud` | `@zealakit/pack-multimedia` | `[Deferred Post-MVP]` | `audio-gen`, `tts` | `brd.md`, `spec.md`, `gdd.md` | `media-output/audio/` |
-| `/zlk-3d` | `zealakit 3d` | `@zealakit/pack-3d` | `[Deferred Post-MVP]` | `3d-gen`, `blender` | `gdd.md`, `spec.md` | `3d-output/` |
+| `/zlk-create-image` | `zealakit image` | `@zealakit/pack-multimedia` | `[Implemented]` | `image-gen`, `design` | `brd.md`, `uxui-spec.md` | `media-output/images/` |
+| `/zlk-create-video` | `zealakit video` | `@zealakit/pack-multimedia` | `[Implemented]` | `video-editor`, `video-gen` | `brd.md`, `spec.md`, `uxui-spec.md` | `media-output/` |
+| `/zlk-create-audio` | `zealakit audio` | `@zealakit/pack-multimedia` | `[Implemented]` | `audio-gen`, `tts` | `brd.md`, `spec.md`, `gdd.md` | `media-output/audio/` |
+| `/zlk-3d` | `zealakit 3d` | `@zealakit/pack-3d` | `[Implemented]` | `3d-gen`, `blender` | `gdd.md`, `spec.md` | `3d-output/` |
 
 All consumer artifacts reside under `docs/product/` (exempted by `check-docs.mjs` and scanned by `DEFAULT_PRODUCT_SPEC_DIRS`), keeping `prd`, `data-events`, `ux-system`, and `ux-spec` valid under `schemaVersion: 1` while additively adding `brd`, `spec`, `gdd`, `plan`, and `review-report`.
 
@@ -300,6 +299,6 @@ All consumer artifacts reside under `docs/product/` (exempted by `check-docs.mjs
 | Malicious repo tampering with `yield` | User-config-only trust; security checks non-yieldable | `packages/cli/src/config.ts` (`loadYieldPolicy`) |
 | `curl | sh` remote-exec risk | Release-pinned `install.sh` + `SHA256SUMS`; checksum verify first | `rules.ts` + release docs |
 | Protocol/version skew | Pre-spawn `protocolVersion === 1` handshake + split `coreVersion`/`tools.*` tracking | `@zealakit/sdk` + `zealakit doctor --check-tools` |
-| Paid media/3D API spend & secret leaks | Explicit cost + egress + output-path gate; user-scoped env credentials only | `[Deferred Post-MVP]` `pack-multimedia` / `pack-3d` |
+| Paid media/3D API spend & secret leaks | Explicit cost + egress + output-path gate; user-scoped env credentials only | `[Implemented]` `pack-multimedia` / `pack-3d` |
 
 See [plan-v1-satellites.md](./plan-v1-satellites.md) for the exact Phase 0–4 migration sequence, dual-mode `optionalDependencies` / `--omit=optional` compatibility matrix, `beta` -> `rc` -> `v1.0.0` npm `dist-tag` cutover, and rollback plan.

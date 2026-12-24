@@ -61,7 +61,7 @@ describe("Lighthouse pre-install security & prompt-injection gate", () => {
         ),
       );
       const beforeFiles = fs.readdirSync(tmp);
-      const tool = getExternalTool("open-code-review")!;
+      const tool = getExternalTool("archify")!;
       const report = scanExternalToolPreInstall(tool, { localDir: tmp });
 
       assert.equal(report.status, "blocked");

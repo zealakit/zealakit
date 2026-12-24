@@ -82,7 +82,7 @@ Zealakit 同梱のエージェント skill（`skills/zealakit/SKILL.md` と `ref
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
+zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. graphify)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
 zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
@@ -94,11 +94,11 @@ zealakit skill audit --global --json                 # audit ~/.agents, ~/.curso
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-厳選された外部開発者ツール（`open-code-review`、`graphify`、`token-economizer`、`ponytail`、`claude-bughunter`、`dify`）を閲覧します。探索は厳密に **オプトイン・読み取り専用**（ホストのハーネス設定に自動インストールされることはありません）であり、明示的な指定や導入前チェックの実行時を除き、同等のプラグイン・skill・CLI が有効な場合はプロアクティブな照会を省略します。`guide` は非信頼データ境界付きのオフライン **導入前セキュリティ＆プロンプトインジェクションゲート** を実行し、`upgrade` はローカル TTL キャッシュ（`3`/`7`/`30` 日、デフォルト `7`）とオフラインフォールバックでアップストリームのリリースを追跡します:
+厳選された外部開発者ツール（`graphify`、`archify`、`dify`）を閲覧します。探索は厳密に **オプトイン・読み取り専用**（ホストのハーネス設定に自動インストールされることはありません）であり、明示的な指定や導入前チェックの実行時を除き、同等のプラグイン・skill・CLI が有効な場合はプロアクティブな照会を省略します。`guide` は非信頼データ境界付きのオフライン **導入前セキュリティ＆プロンプトインジェクションゲート** を実行し、`upgrade` はローカル TTL キャッシュ（`3`/`7`/`30` 日、デフォルト `7`）とオフラインフォールバックでアップストリームのリリースを追跡します:
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review [--path ./local-tool]
+zealakit tools guide archify [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 

@@ -2,30 +2,20 @@
   "manifestVersion": 1,
   "skills": [
     {
-      "id": "analytic-brainstorm",
-      "command": "/zlk-brainstorm",
-      "owner": "zealakit-core",
-      "status": "planned-mvp",
-      "yields_to": ["brainstorm"],
-      "artifacts_in": ["idea"],
-      "artifacts_out": ["brd.md", "spec.md"],
-      "entry": "skills/progressive/brainstorm/SKILL.md"
-    },
-    {
-      "id": "analytic",
-      "command": "/zlk-analytic",
+      "id": "analyze",
+      "command": "/zlk-analyze",
       "owner": "zealakit-core",
       "status": "implemented",
-      "yields_to": ["prd"],
-      "artifacts_in": ["brd.md"],
-      "artifacts_out": ["prd.md", "data-events.md"],
-      "entry": "skills/progressive/analytic/SKILL.md"
+      "yields_to": ["brainstorm", "prd"],
+      "artifacts_in": ["idea"],
+      "artifacts_out": ["brd.md", "spec.md", "prd.md", "data-events.md"],
+      "entry": "skills/progressive/analyze/SKILL.md"
     },
     {
       "id": "analytic-plan",
       "command": "/zlk-plan",
       "owner": "zealakit-core",
-      "status": "planned-mvp",
+      "status": "implemented",
       "yields_to": ["planning"],
       "artifacts_in": ["brd.md", "spec.md"],
       "artifacts_out": ["plan.md"],
@@ -35,7 +25,7 @@
       "id": "analytic-review",
       "command": "/zlk-review",
       "owner": "zealakit-core",
-      "status": "planned-mvp",
+      "status": "implemented",
       "yields_to": ["code-review"],
       "artifacts_in": ["spec.md", "plan.md"],
       "artifacts_out": ["review-report.md"],
@@ -45,57 +35,57 @@
       "id": "uxui",
       "command": "/zlk-uxui",
       "satellite_package": "@zealakit/pack-uxui",
-      "status": "planned-mvp",
+      "status": "implemented",
       "yields_to": ["design", "figma"],
       "artifacts_in": ["brd.md", "spec.md"],
       "artifacts_out": ["uxui-spec.md"],
-      "entry": "skills/disciplines/product/uxui/SKILL.md"
+      "entry": "skills/uxui/SKILL.md"
     },
     {
       "id": "code-scaffold",
       "command": "/zlk-code",
       "satellite_package": "@zealakit/pack-coding",
-      "status": "planned-mvp",
+      "status": "implemented",
       "yields_to": ["coding-agent"],
       "artifacts_in": ["plan.md", "uxui-spec.md"],
       "artifacts_out": ["src/"],
       "entry": "skills/zealakit/reference.md"
     },
     {
-      "id": "create-img",
-      "command": "/zlk-create-img",
+      "id": "create-image",
+      "command": "/zlk-create-image",
       "satellite_package": "@zealakit/pack-multimedia",
-      "status": "deferred-post-mvp",
+      "status": "implemented",
       "artifacts_in": ["uxui-spec.md"],
       "artifacts_out": ["media-output/images/"],
-      "entry": "skills/zealakit/reference.md"
+      "entry": "skills/media/image/SKILL.md"
     },
     {
-      "id": "create-vid",
-      "command": "/zlk-create-vid",
+      "id": "create-video",
+      "command": "/zlk-create-video",
       "satellite_package": "@zealakit/pack-multimedia",
-      "status": "deferred-post-mvp",
+      "status": "implemented",
       "artifacts_in": ["spec.md"],
-      "artifacts_out": ["video-output/"],
-      "entry": "skills/zealakit/reference.md"
+      "artifacts_out": ["media-output/"],
+      "entry": "skills/media/video/SKILL.md"
     },
     {
-      "id": "create-aud",
-      "command": "/zlk-create-aud",
+      "id": "create-audio",
+      "command": "/zlk-create-audio",
       "satellite_package": "@zealakit/pack-multimedia",
-      "status": "deferred-post-mvp",
+      "status": "implemented",
       "artifacts_in": ["spec.md"],
       "artifacts_out": ["media-output/audio/"],
-      "entry": "skills/zealakit/reference.md"
+      "entry": "skills/media/audio/SKILL.md"
     },
     {
       "id": "create-3d",
       "command": "/zlk-3d",
       "satellite_package": "@zealakit/pack-3d",
-      "status": "deferred-post-mvp",
+      "status": "implemented",
       "artifacts_in": ["gdd.md"],
       "artifacts_out": ["3d-output/"],
-      "entry": "skills/zealakit/reference.md"
+      "entry": "skills/media/3d/SKILL.md"
     }
   ]
 }

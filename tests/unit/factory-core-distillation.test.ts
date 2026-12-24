@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, it } from "node:test";
 
 import {
+  auditSkillDirectory,
   buildStagePacket,
   collectWorkspaceMicroFacts,
   detectFailureLoopHint,
@@ -46,14 +47,14 @@ describe("Plan 08a/08b: analytic core distillation & domain pack schemas", () =>
     assert.equal(detectFailureLoopHint("single error"), null);
   });
 
-  it("supports --domain game adding docs/product/gdd.md to brainstorm StagePacket", () => {
+  it("supports --domain game adding docs/product/gdd.md to analyze StagePacket", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zk-game-"));
     try {
       const packet = buildStagePacket(
-        "brainstorm",
+        "analyze",
         tmp,
-        resolveYieldDecision({ stage: "brainstorm", configMode: "auto" }),
-        { domain: "game" },
+        resolveYieldDecision({ stage: "analyze", configMode: "auto" }),
+        { domain: "game", focus: "all" },
       );
       assert.equal(packet.domain, "game");
       assert.ok(packet.targetArtifacts.includes("docs/product/gdd.md"));
@@ -63,7 +64,7 @@ describe("Plan 08a/08b: analytic core distillation & domain pack schemas", () =>
     }
   });
 
-  it("validates pack-multimedia and pack-3d Post-MVP schemas and stagePackCoding integrity counts", () => {
+  it("validates pack-multimedia and pack-3d schemas and stagePackCoding integrity counts", () => {
     const mediaSchema = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, "schema/pack-multimedia-plan.schema.json"), "utf-8"),
     ) as Record<string, unknown>;
@@ -71,7 +72,7 @@ describe("Plan 08a/08b: analytic core distillation & domain pack schemas", () =>
       validateJsonSchema(
         {
           schemaVersion: 1,
-          kind: "vid",
+          kind: "video",
           approvalRequired: true,
           licenseManifest: "media-output/licenses.json",
           shots: [{ id: "s1", durationSec: 4, description: "Intro title" }],
@@ -111,6 +112,43 @@ describe("Plan 08a/08b: analytic core distillation & domain pack schemas", () =>
       assert.equal(rm.exists, false);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("ships all 5 analytical pillar references and passes security audit on analyze/plan/review", () => {
+    const refsDir = path.join(REPO_ROOT, "skills/progressive/analyze/references");
+    for (const file of [
+      "stakeholder-register.md",
+      "raci-matrix.md",
+      "traceability.md",
+      "founder-feasibility.md",
+      "solution-architecture.md",
+      "game-design.md",
+    ]) {
+      assert.ok(fs.existsSync(path.join(refsDir, file)), `Missing pillar reference ${file}`);
+    }
+    for (const rel of [
+      "skills/progressive/analyze",
+      "skills/progressive/plan",
+      "skills/progressive/review",
+    ]) {
+      const report = auditSkillDirectory(path.join(REPO_ROOT, rel));
+      assert.equal(report.verdict, "pass", `Audit failed for ${rel}`);
+      assert.equal(report.findings.length, 0, JSON.stringify(report.findings));
+    }
+    const reviewSkill = fs.readFileSync(
+      path.join(REPO_ROOT, "skills/progressive/review/SKILL.md"),
+      "utf-8",
+    );
+    for (const section of [
+      "Executive Verdict",
+      "Security Findings",
+      "Doc & Spec Traceability",
+      "Quality & Test Matrix",
+      "Performance Budgets",
+      "Remaining Risks & Unverified Items",
+    ]) {
+      assert.ok(reviewSkill.includes(section), `review/SKILL.md missing section '${section}'`);
     }
   });
 });

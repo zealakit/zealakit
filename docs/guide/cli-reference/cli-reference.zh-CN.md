@@ -82,7 +82,7 @@ zealakit check --json           # structured diagnostics (`schemaVersion: 1`, `c
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
+zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. graphify)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
 zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
@@ -94,11 +94,11 @@ zealakit skill audit --global --json                 # audit ~/.agents, ~/.curso
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-浏览精选的外部开发者工具（`open-code-review`、`graphify`、`token-economizer`、`ponytail`、`claude-bughunter`、`dify`）。工具发现严格保持 **按需且只读**（绝不会自动安装到宿主 harness 配置中）：若当前会话已有同类插件、skill 或 CLI，则跳过主动查询，除非用户明确要求或正在执行安装前检查。`guide` 会离线运行 **安装前安全与提示注入闸门** 并标注不可信数据边界，`upgrade` 则通过本地 TTL 缓存（`3`/`7`/`30` 天，默认 `7`）与离线回退机制跟踪上游发布：
+浏览精选的外部开发者工具（`graphify`、`archify`、`dify`）。工具发现严格保持 **按需且只读**（绝不会自动安装到宿主 harness 配置中）：若当前会话已有同类插件、skill 或 CLI，则跳过主动查询，除非用户明确要求或正在执行安装前检查。`guide` 会离线运行 **安装前安全与提示注入闸门** 并标注不可信数据边界，`upgrade` 则通过本地 TTL 缓存（`3`/`7`/`30` 天，默认 `7`）与离线回退机制跟踪上游发布：
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review [--path ./local-tool]
+zealakit tools guide archify [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 

@@ -43,74 +43,12 @@
     "surfaceMode": {
       "enum": ["operate", "read", "showcase"]
     },
+    "target": {
+      "enum": ["web", "app", "game"]
+    },
     "designSystem": {
       "type": "string",
       "minLength": 1
-    },
-    "designTokens": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "colors": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "tokens": {
-              "type": "object",
-              "additionalProperties": { "type": "string", "pattern": "^#[0-9A-Fa-f]{3,8}$" }
-            },
-            "pairs": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["fg", "bg", "usage"],
-                "properties": {
-                  "fg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{3,8}$" },
-                  "bg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{3,8}$" },
-                  "usage": { "enum": ["body", "large", "ui"] }
-                }
-              }
-            }
-          }
-        },
-        "typography": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "display": { "type": "string" },
-            "body": { "type": "string" },
-            "mono": { "type": "string" },
-            "scale": {
-              "type": "object",
-              "additionalProperties": { "type": "string" }
-            }
-          }
-        },
-        "spacing": {
-          "type": "object",
-          "additionalProperties": { "type": "string" }
-        },
-        "radius": {
-          "type": "object",
-          "additionalProperties": { "type": "string" }
-        },
-        "motion": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "duration": {
-              "type": "object",
-              "additionalProperties": { "type": "string" }
-            },
-            "easing": {
-              "type": "object",
-              "additionalProperties": { "type": "string" }
-            },
-            "reducedMotion": { "enum": ["required", "optional"] }
-          }
-        }
-      }
     }
   },
   "allOf": [
@@ -127,8 +65,8 @@
           "anyOf": [
             { "required": ["primitives"] },
             { "required": ["surfaceMode"] },
-            { "required": ["designSystem"] },
-            { "required": ["designTokens"] }
+            { "required": ["target"] },
+            { "required": ["designSystem"] }
           ]
         }
       }

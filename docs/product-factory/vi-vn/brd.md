@@ -24,7 +24,7 @@ Code `zealakit@1.0.0-beta.12` hiện tại hoạt động ổn định và đư�
 | Analytic engine, Lighthouse & BA | `internal/core/src/lighthouse/`, `internal/discipline-product/src/ba/`, `skills/progressive/{grill-me,system-design}` | `[Implemented]` | Giữ lại trong `zealakit` Analytic Core |
 | Coding scaffolding & 4 ecosystems | `packages/pack-coding/ecosystems/{node,go,python,rust}/`, `templates/`, `recipes/`, `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies}` | `[Implemented]` | Tách vào `@zealakit/pack-coding` (`templates/`/`recipes/` gốc được stage qua `prepack`) |
 | UX/UI discipline & spec thuần text | `internal/discipline-product/src/uxui/` | `[Implemented]` | Tách vào `@zealakit/pack-uxui` (satellite thử nghiệm đầu tiên) |
-| Chuỗi công cụ multimedia & 3D | Chưa triển khai | `[Deferred Post-MVP]` | `@zealakit/pack-multimedia`, `@zealakit/pack-3d` |
+| Gói spec/audit multimedia & 3D | Đã triển khai (offline spec/QA/dry-run) | `[Implemented]` | `@zealakit/pack-multimedia`, `@zealakit/pack-3d` |
 | Lựa chọn runtime | TypeScript / Node.js `>=22.12.0` | `[Implemented]` | Giữ TS/Node cho router, manifest và I/O; không viết lại bằng Rust |
 
 ---
@@ -40,9 +40,9 @@ Code `zealakit@1.0.0-beta.12` hiện tại hoạt động ổn định và đư�
 
 ### Mục tiêu cho `v1.0.0` (MVP)
 
-1. Phát hành `zealakit` dưới dạng **Analytic Core** gọn nhẹ (kèm thin Agent Plugin) sở hữu `brainstorm`, `analytic`, `plan`, `review`, `manifest.json`, Host-First Yielding và hợp đồng artifact trên đĩa (`brd.md`, `spec.md`, `uxui-spec.md`, `plan.md`, `review-report.md`).
+1. Phát hành `zealakit` dưới dạng **Analytic Core** gọn nhẹ (kèm thin Agent Plugin) sở hữu `analyze`, `plan`, `review`, `manifest.json`, Host-First Yielding và hợp đồng artifact trên đĩa (`brd.md`, `spec.md`, `prd.md`, `data-events.md`, `uxui-spec.md`, `plan.md`, `review-report.md`).
 2. Tách `@zealakit/sdk` để cắt toàn bộ vòng lặp phụ thuộc (`C1`–`C7`), sau đó tách `@zealakit/pack-uxui` và `@zealakit/pack-coding` thành satellites gọi theo nhu cầu với đường chuyển tiếp không phá vỡ `beta.12` (cầu nối `optionalDependencies` hoặc cài gọn `--omit=optional`).
-3. Khai báo sẵn `@zealakit/pack-multimedia` và `@zealakit/pack-3d` trong `manifest.json`, `--help` và fallback grilling ở trạng thái `[Deferred Post-MVP]`.
+3. Khai báo sẵn `@zealakit/pack-multimedia` và `@zealakit/pack-3d` trong `manifest.json`, `--help` và fallback grilling ở trạng thái `[Implemented]` theo nhu cầu (spec/plan/QA offline; không đóng gói FFmpeg, Blender hay ML binaries).
 4. Giữ tổng context ban đầu của agent **`<= 1,000 tokens`** (`skills/manifest.json` ~200–300 tokens + Thin Router Safety Kernel ~250–350 tokens + frontmatter tối thiểu của `/zlk-*`).
 5. Tuân thủ **không bao giờ cài ngầm**: khi thiếu satellite phải hiển thị xác nhận 3 lựa chọn với người dùng.
 
@@ -63,8 +63,8 @@ Code `zealakit@1.0.0-beta.12` hiện tại hoạt động ổn định và đư�
 
 Zealakit giữ nguyên 3 chế độ sử dụng qua điểm vào duy nhất `zealakit`:
 
-1. **Manual CLI (`zealakit <command>`):** Một điểm vào chuyển tiếp minh bạch sang các satellite `@zealakit/pack-*` đã cài (không quét `PATH`). Các lệnh phân tích lõi (`brainstorm`, `analytic`, `plan`, `review`) chạy offline tất định không cần LLM key, xuất packet `--json` hoặc `--prompt`.
-2. **Agent Plugin Commands (`/zlk-*`):** Các wrapper mỏng (`/zlk-brainstorm`, `/zlk-analytic`, `/zlk-plan`, `/zlk-review`, `/zlk-uxui`, `/zlk-code`, cùng nhóm Post-MVP `/zlk-create-img`, `/zlk-create-vid`, `/zlk-create-aud`, `/zlk-3d`). Gọi tường minh `/zlk-*` luôn ép chạy Zealakit.
+1. **Manual CLI (`zealakit <command>`):** Một điểm vào chuyển tiếp minh bạch sang các satellite `@zealakit/pack-*` đã cài (không quét `PATH`). Các lệnh phân tích lõi (`analyze --focus brd|prd|gdd|all`, `plan`, `review`) chạy offline tất định không cần LLM key, xuất packet `--json` hoặc `--prompt`.
+2. **Agent Plugin Commands (`/zlk-*`):** Các wrapper mỏng (`/zlk-analyze`, `/zlk-plan`, `/zlk-review`, `/zlk-uxui`, `/zlk-code`, cùng nhóm gọi theo nhu cầu `/zlk-create-image`, `/zlk-create-video`, `/zlk-create-audio`, `/zlk-3d`). Gọi tường minh `/zlk-*` luôn ép chạy Zealakit.
 3. **Natural Prompt Routing:** Agent đọc `manifest.json`, áp dụng Host-First Yielding, kiểm tra satellite `@zealakit/pack-*` tương ứng đã cài chưa và hỏi xác nhận (grill) người dùng nếu còn thiếu.
 
 ### Example A: Prompt Điều phối & Xác nhận Satellite Package
@@ -96,7 +96,7 @@ User prompt
   ──▶ zealakit / plugin (analytic core) ──▶ brd.md, spec.md, plan.md
   ──▶ check @zealakit/pack-uxui       ──▶ grill if missing; else uxui-spec.md
   ──▶ check @zealakit/pack-coding     ──▶ grill if missing; else scaffold/code
-  ──▶ check @zealakit/pack-multimedia ──▶ grill if missing; else img/vid/aud
+  ──▶ check @zealakit/pack-multimedia ──▶ grill if missing; else image/video/audio
   ──▶ check @zealakit/pack-3d         ──▶ grill if missing; else 3d assets
   ──▶ zealakit / plugin (analytic core) ──▶ review-report.md
 ```
@@ -108,7 +108,7 @@ User prompt
 | Khả năng | Gói sở hữu | Trạng thái | Mục tiêu phát hành | Ghi chú |
 | --- | --- | --- | --- | --- |
 | An toàn đường dẫn, security scanner, cô lập tiến trình, parser frontmatter chung & Satellite Protocol v1 | `@zealakit/sdk` | `[Planned MVP]` | `v1.0.0` MVP | Không có dep `@zealakit/*`; cắt vòng lặp `C1`–`C7` |
-| Quy trình Analytic Core (`brainstorm`, `analytic`, `plan`, `review`, `ba`, `grill-me`, `system-design`) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Đưa `ba` vào phát hành + thêm lệnh stage-packet mỏng |
+| Quy trình Analytic Core (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, `ba`, `grill-me`, `system-design`) | `zealakit` (core) | `[Implemented]` | `v1.0.0` MVP | Đưa `ba` vào phát hành + hợp nhất discovery và BA trong `analyze` |
 | Chỉ mục `skills/manifest.json` gọn + Thin Router Safety Kernel + shim `/zlk-*` `<= 20` dòng | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Tách `SKILL.md` 26.6 KB xuống `<= 1,000` tokens tổng ban đầu |
 | Host-First Yielding + chính sách cấu hình không leo thang (`loadYieldPolicy`) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Dùng `packages/cli/src/config.ts`; không tạo `.zealakit/config.json` |
 | Lighthouse router, fallback grilling & Core-tier `check`/MCP (`PlanTokenStore` HMAC) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Điều phối satellite qua subprocess; không cài ngầm |
@@ -116,8 +116,8 @@ User prompt
 | UX/UI specs thuần text, tokens, `ux-system`/`ux-spec`, 3 `surfaceMode`, UX analyzer | `@zealakit/pack-uxui` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Satellite thử nghiệm đầu tiên; mặc định không sinh HTML/ảnh |
 | Thin Agent Harness Plugins tách rời không sao chép tài nguyên (`claude-code`, `gemini`, `grok`, `deepseek`) | `plugins/` | `[Planned MVP]` | `v1.0.0` MVP | Kích hoạt pack giữa phiên không cần khởi động lại + SemVer `/reload-plugins`; editor dùng MCP + repo rules |
 | `install.sh` gắn bản release (`--dry-run`, `--yes`, `SHA256SUMS`) + `zealakit setup` | `scripts/` + `zealakit` | `[Planned MVP]` | `v1.0.0` MVP | Không dùng `curl | sh`; kèm ghi chú PowerShell trên Windows |
-| Pipeline multimedia (`img`, `vid`, `aud`, `/zlk-create-*`) | `@zealakit/pack-multimedia` | `[Deferred Post-MVP]` | Post-MVP | Bắt buộc có cổng xác nhận chi phí + egress + đường dẫn xuất |
-| Pipeline 3D assets, mesh, scene, shader, render (`/zlk-3d`) | `@zealakit/pack-3d` | `[Deferred Post-MVP]` | Post-MVP | Dò Blender/gltfpack + cổng xác nhận chi phí/egress |
+| Pipeline multimedia (`image`, `video`, `audio`, `/zlk-create-*`) | `@zealakit/pack-multimedia` | `[Implemented]` | `v1.0.0` MVP | Spec offline, schema storyboard/cue-sheet, dry-run FFmpeg plan, cổng QA R/Y/G; bắt buộc xác nhận trước khi thực thi |
+| Pipeline 3D scene, PBR/LOD budgets & audit (`/zlk-3d`) | `@zealakit/pack-3d` | `[Implemented]` | `v1.0.0` MVP | Profiles WebGL/glTF/Godot 4, kiểm tra budget, probe chỉ đọc Blender/gltfpack/vork; bắt buộc xác nhận trước khi render |
 | Sinh mockup HTML/hình ảnh trong `@zealakit/pack-uxui` | `@zealakit/pack-uxui` | `[Deferred Post-MVP]` | Post-MVP | Chỉ bật khi người dùng yêu cầu rõ; mặc định luôn thuần text |
 | Phần xử lý nặng local / Wasm cores viết bằng Rust | Extension tương lai | `[Deferred Post-MVP]` | Post-MVP | Giữ router/CLI bằng TypeScript/Node |
 

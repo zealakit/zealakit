@@ -971,7 +971,7 @@
         els.confirmTitle.textContent =
           updates.length === 1 ? "Confirm update" : `Confirm ${updates.length} updates`;
         els.confirmBody.innerHTML = `
-          <p style="font-size:0.86rem">package.json updates (root, apps, packages, templates) write the manifest and run <code>pnpm install</code> for the lockfile. Recipe updates edit the version in <code>packages/ecosystem-node/src/registry/recipes/&lt;id&gt;.ts</code> only.</p>
+          <p style="font-size:0.86rem">package.json updates (root, apps, packages, templates) write the manifest and run <code>pnpm install</code> for the lockfile. Recipe updates edit the version in <code>packages/pack-coding/ecosystems/node/src/registry/recipes/&lt;id&gt;.ts</code> only.</p>
           <ul style="font-size:0.84rem">
             ${updates
               .map((item) => {
@@ -1136,7 +1136,7 @@ Auto-upgrade mode is enabled. The user explicitly asked you to upgrade the liste
 
 1. Work through every inventory row. Treat the **Latest** column (not "Proposed target") as the target: upgrade to the newest stable version published on the registry. If a Latest cell is \`—\`, treat it as a registry error, verify the version yourself, and report the row as blocked rather than guessing.
 2. Prefer the newest stable release of every dependency, **including major versions**, as long as the repository still builds, typechecks, tests, and lints.
-3. Apply upgrades by editing only the monitored declarations: root \`package.json\`, \`apps/*/package.json\`, \`packages/*/package.json\`, \`templates/node/*/package.json\`, and the \`packages\` / \`devDependencies\` / \`overlayPackages\` / \`overlayDevDependencies\` objects inside \`packages/ecosystem-node/src/registry/recipes/<id>.ts\` (rows with kind \`recipe\`; the Type column shows the overlay family). Then run \`pnpm install\` from the repository root so \`pnpm-lock.yaml\` is refreshed.
+3. Apply upgrades by editing only the monitored declarations: root \`package.json\`, \`apps/*/package.json\`, \`packages/*/package.json\`, \`templates/node/*/package.json\`, and the \`packages\` / \`devDependencies\` / \`overlayPackages\` / \`overlayDevDependencies\` objects inside \`packages/pack-coding/ecosystems/node/src/registry/recipes/<id>.ts\` (rows with kind \`recipe\`; the Type column shows the overlay family). Then run \`pnpm install\` from the repository root so \`pnpm-lock.yaml\` is refreshed.
 4. After each batch of upgrades, run \`pnpm build\`, \`pnpm typecheck\`, \`pnpm test\`, and \`pnpm check\` (Oxlint + Oxfmt). Keep iterating until all of them pass. \`pnpm test\` includes the scaffold suites that generate every template and recipe combination, so template and recipe upgrades are verified there; when a template or recipe changed, also build one generated app per affected template (\`pnpm test:sandbox create <name> -t <template> -w <recipes> -y\`, then install and build inside \`.sandbox/<name>\`).
 5. If an upgrade cannot be made green with a reasonable, in-scope change, revert **that single dependency** to the highest version that passes verification and record it as "kept", with the failing signal and reason. Never leave the workspace red.
 6. Fix breakages where they actually live: kit source, template source under \`templates/node/<id>/\`, recipe files under \`recipes/node/<id>/\` (shared/overlays), \`fileTransforms\` patterns in the recipe module, types, and config. When a template file changes, check every recipe \`fileTransforms\` pattern that targets it still matches.
@@ -1179,7 +1179,7 @@ If proposing a different target than the "Proposed target" column, say why.`;
 - Repository: zealakit — recipe-based scaffolding CLI. The published npm package is the root \`zealakit\` (bundled \`dist\` + \`templates/\` + \`recipes/\` + \`skills/\` + \`schema/\`); workspace packages are private and bundled by tsup.
 - Workspace packages: ${publishedPackageList()}.
 - Node templates (shipped to users as starter apps): ${templateList()}. Their package.json versions become the generated project's versions.
-- Recipes: npm versions live in \`packages/ecosystem-node/src/registry/recipes/<id>.ts\` (\`defineRecipe\` → \`packages\`, \`devDependencies\`, \`overlayPackages\`, \`overlayDevDependencies\`) and are merged into generated projects; recipe files and \`fileTransforms\` patch template source.
+- Recipes: npm versions live in \`packages/pack-coding/ecosystems/node/src/registry/recipes/<id>.ts\` (\`defineRecipe\` → \`packages\`, \`devDependencies\`, \`overlayPackages\`, \`overlayDevDependencies\`) and are merged into generated projects; recipe files and \`fileTransforms\` patch template source.
 - Architecture: \`@zealakit/core\` is ecosystem-independent; \`@zealakit/ecosystem-node\` / \`@zealakit/ecosystem-go\` / \`@zealakit/ecosystem-python\` depend on it; \`apps/cli\`, \`apps/api\`, and \`apps/mcp\` wire everything. Templates and recipes are data, never imported by kit code.
 - Tooling stack to consider: TypeScript, tsup, tsx, Oxlint + Oxfmt, node:test, pnpm workspaces with \`minimumReleaseAge\`; template stacks (Vite + React/Vue/Svelte, Astro, Next.js, Nuxt, NestJS, Hono) and recipe stacks (UI kits, state, forms, ORMs, linters, Storybook).
 - Scan time: ${generatedAt}

@@ -228,7 +228,7 @@ export function scanDependencyRedirection(
       }
       const fenceHeader = (rawLines[span.line - 2] ?? "").trim();
       if (!currentFence) {
-        const langMatch = /^`{3,}\s*([A-Za-z0-9_-]+)/.exec(fenceHeader);
+        const langMatch = /^(?:`{3,}|~{3,})\s*([A-Za-z0-9_-]+)/.exec(fenceHeader);
         currentFence = {
           lines: [span.text],
           startLine: span.line,

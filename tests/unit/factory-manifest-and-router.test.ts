@@ -34,7 +34,9 @@ describe("Plan 02: Thin Router, skills/manifest.json & MVP skills", () => {
     };
 
     assert.equal(manifest.manifestVersion, 1);
-    assert.equal(manifest.skills.length, 10);
+    assert.equal(manifest.skills.length, 9);
+    const analyze = manifest.skills.find((s) => s.id === "analyze");
+    assert.equal(analyze?.command, "/zlk-analyze");
 
     for (const entry of manifest.skills) {
       assert.match(entry.command, /^\/zlk-[a-z0-9-]+$/);
@@ -68,14 +70,14 @@ describe("Plan 02: Thin Router, skills/manifest.json & MVP skills", () => {
       .filter((f) => f.endsWith(".md"))
       .sort();
 
-    assert.equal(shimFiles.length, 6);
+    assert.equal(shimFiles.length, 9);
 
     let mvpFrontmatter = "";
     for (const file of shimFiles) {
       const content = fs.readFileSync(path.join(commandsDir, file), "utf-8");
       const lines = content.split(/\r?\n/);
       assert.ok(lines.length <= 20, `${file} exceeds 20 lines (${lines.length})`);
-      if (["zlk-brainstorm.md", "zlk-plan.md", "zlk-review.md", "zlk-uxui.md"].includes(file)) {
+      if (["zlk-analyze.md", "zlk-plan.md", "zlk-review.md", "zlk-uxui.md"].includes(file)) {
         const fm = /^---[\s\S]*?---/.exec(content)?.[0] ?? "";
         mvpFrontmatter += `${fm}\n`;
       }
@@ -91,9 +93,9 @@ describe("Plan 02: Thin Router, skills/manifest.json & MVP skills", () => {
     assert.ok(totalTokens <= 1000, `Combined upfront context too large: ${totalTokens} tokens`);
   });
 
-  it("registers brainstorm, analytic, plan, review progressive skills and passes external security audit", () => {
+  it("registers analyze, plan, review progressive skills and passes external security audit", () => {
     const ids = new Set(inspectInstalledSkills(REPO_ROOT).map((s) => s.id));
-    for (const id of ["brainstorm", "analytic", "plan", "review"]) {
+    for (const id of ["analyze", "plan", "review"]) {
       assert.ok(ids.has(id), `Missing progressive skill '${id}'`);
       const dir = path.join(REPO_ROOT, "skills/progressive", id);
       const report = auditSkillDirectory(dir);

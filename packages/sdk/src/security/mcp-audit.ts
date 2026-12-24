@@ -19,7 +19,7 @@ const MANIFEST_BASENAMES = new Set([
 
 const WILDCARD_PERMS = new Set(["*", "all", "fs:write:/*", "exec:*", "shell:*", "net:*"]);
 
-const HIDDEN_COMMENT_RE = /<!--[\s\S]{0,2000}?-->/g;
+const HIDDEN_COMMENT_RE = /<!--[\s\S]{0,2000}?-->/;
 
 function isManifestFile(relPath: string): boolean {
   const base = path.posix.basename(relPath).toLowerCase();

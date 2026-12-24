@@ -7,36 +7,45 @@ import {
 import type { SatelliteId } from "@zealakit/sdk/satellite";
 import type { Command } from "commander";
 
-import { emitJson } from "./json-output.js";
-import { printInfo } from "./output.js";
+import { emitJson, emitJsonError } from "./json-output.js";
+import { printError, printInfo } from "./output.js";
 
 function registerForwardedCommand(
   program: Command,
   commandName: string,
   satelliteId: SatelliteId,
   description: string,
+  prependSubcommand = false,
 ): void {
   program
     .command(commandName)
     .description(description)
+    .helpOption(false)
+    .passThroughOptions()
     .allowUnknownOption()
     .allowExcessArguments(true)
     .option("--allow-local-tools", "Opt in to resolving satellite from CWD node_modules")
     .option("--json", "Emit machine-readable JSON on missing satellite or error")
     .action(async (options: { allowLocalTools?: boolean; json?: boolean }, cmd: Command) => {
       const passArgs = cmd.args.filter((a) => a !== "--allow-local-tools");
-      const json = options.json === true || process.argv.includes("--json");
-      const dispatched = await dispatchSatelliteCli(
-        satelliteId,
-        json ? [...passArgs, "--json"] : passArgs,
-        {
-          fromMetaUrl: import.meta.url,
-          allowLocalTools: options.allowLocalTools === true,
-        },
-      );
+      const json = options.json === true || passArgs.includes("--json");
+      const forwarded = prependSubcommand ? [commandName, ...passArgs] : [...passArgs];
+      const finalArgs =
+        json && !forwarded.includes("--json") ? [...forwarded, "--json"] : forwarded;
+      const dispatched = await dispatchSatelliteCli(satelliteId, finalArgs, {
+        fromMetaUrl: import.meta.url,
+        allowLocalTools: options.allowLocalTools === true,
+      });
 
       if (!dispatched.dispatched) {
-        if (json) {
+        if (dispatched.resolution.code !== "not-installed") {
+          const message = `[${dispatched.resolution.code}] ${dispatched.resolution.reason}`;
+          if (json) {
+            emitJsonError("validation", [message]);
+          } else {
+            printError(message);
+          }
+        } else if (json) {
           emitJson(missingSatelliteJson(satelliteId, commandName));
         } else {
           printInfo(formatMissingSatelliteGrill(satelliteId, commandName));
@@ -64,26 +73,29 @@ export function registerSatelliteCommands(program: Command): void {
   );
   registerForwardedCommand(
     program,
-    "img",
+    "image",
     "multimedia",
-    "Image asset pipeline via @zealakit/pack-multimedia [Deferred Post-MVP]",
+    "Image art direction, composition & asset-budget specs via @zealakit/pack-multimedia",
+    true,
   );
   registerForwardedCommand(
     program,
-    "vid",
+    "video",
     "multimedia",
-    "Video asset pipeline via @zealakit/pack-multimedia [Deferred Post-MVP]",
+    "Video storyboard, pacing & dry-run FFmpeg plan via @zealakit/pack-multimedia",
+    true,
   );
   registerForwardedCommand(
     program,
-    "aud",
+    "audio",
     "multimedia",
-    "Audio asset pipeline via @zealakit/pack-multimedia [Deferred Post-MVP]",
+    "Audio voiceover pacing, cue sheet & loudness specs via @zealakit/pack-multimedia",
+    true,
   );
   registerForwardedCommand(
     program,
     "3d",
     "3d",
-    "3D scene & mesh pipeline via @zealakit/pack-3d [Deferred Post-MVP]",
+    "3D scene hierarchy, PBR/LOD budgets & audit via @zealakit/pack-3d",
   );
 }

@@ -78,7 +78,7 @@ describe("Plan 05: @zealakit/pack-uxui & @zealakit/pack-coding satellites", () =
     );
   });
 
-  it("dispatches built tool-uxui and tool-coding CLI entrypoints via Satellite Router", async () => {
+  it("dispatches built pack-uxui and pack-coding CLI entrypoints via Satellite Router", async () => {
     const uxuiRes = await dispatchSatelliteCli("uxui", ["--json"], {
       fromMetaUrl: import.meta.url,
     });
@@ -105,7 +105,7 @@ describe("Plan 05: @zealakit/pack-uxui & @zealakit/pack-coding satellites", () =
     }
   });
 
-  it("stages tool-coding assets with zero symlinks and cleans up completely", () => {
+  it("stages pack-coding assets with zero symlinks and cleans up completely", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-stage-test-"));
     try {
       const staged = path.join(tmp, ".staged");
@@ -118,7 +118,9 @@ describe("Plan 05: @zealakit/pack-uxui & @zealakit/pack-coding satellites", () =
 
       const rmRes = stagePackCoding("remove", staged);
       assert.equal(rmRes.exists, false);
-      assert.equal(fs.existsSync(staged), false);
+      for (const entry of ["templates", "recipes", "LICENSE", "NOTICE"]) {
+        assert.equal(fs.existsSync(path.join(staged, entry)), false);
+      }
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

@@ -82,7 +82,7 @@ Install Zealakit's bundled agent skill (`skills/zealakit/SKILL.md` and `referenc
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
+zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. graphify)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
 zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
@@ -94,11 +94,11 @@ zealakit skill audit --global --json                 # audit ~/.agents, ~/.curso
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-Browse curated external developer tools (`open-code-review`, `graphify`, `token-economizer`, `ponytail`, `claude-bughunter`, `dify`). Discovery is strictly **opt-in and read-only** (never auto-installed into host harness configs): skip proactive lookups when a comparable plugin, skill, or CLI is already active unless explicitly requested or running the pre-install check. `guide` runs an offline **pre-install security & prompt-injection gate** with untrusted-data framing, and `upgrade` tracks upstream releases via a local TTL cache (`3`/`7`/`30` days, default `7`) with offline fallback:
+Browse curated external developer tools (`graphify`, `archify`, `dify`). Discovery is strictly **opt-in and read-only** (never auto-installed into host harness configs): skip proactive lookups when a comparable plugin, skill, or CLI is already active unless explicitly requested or running the pre-install check. `guide` runs an offline **pre-install security & prompt-injection gate** with untrusted-data framing, and `upgrade` tracks upstream releases via a local TTL cache (`3`/`7`/`30` days, default `7`) with offline fallback:
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review [--path ./local-tool]
+zealakit tools guide archify [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 

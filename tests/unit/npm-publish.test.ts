@@ -126,6 +126,19 @@ describe("npm:publish:* script helpers", () => {
         ),
       /private/,
     );
+    assert.deepEqual(
+      validateManifestForPublish(
+        {
+          name: "@zealakit/pack-uxui",
+          version: "1.0.0-beta.13",
+          files: ["dist"],
+          license: "Apache-2.0",
+          dependencies: { "@zealakit/sdk": "workspace:^" },
+        },
+        "packages/pack-uxui/package.json",
+      ),
+      { name: "@zealakit/pack-uxui", version: "1.0.0-beta.13" },
+    );
     assert.throws(
       () =>
         validateManifestForPublish(

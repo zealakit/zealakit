@@ -575,8 +575,11 @@ export async function runCreateAction(
   }
 
   const defaultedOptions = applyConfigDefaults(rawOptions);
+  const normalizedInPlace = Boolean(defaultedOptions.inPlace || defaultedOptions.here);
   // JSON mode never prompts: a non-empty target is refused unless --force.
-  const options: CliOptions = json ? { ...defaultedOptions, yes: true } : defaultedOptions;
+  const options: CliOptions = json
+    ? { ...defaultedOptions, inPlace: normalizedInPlace, yes: true }
+    : { ...defaultedOptions, inPlace: normalizedInPlace };
 
   if (rawOptions.stack !== undefined) {
     await runStackCreate(projectName, options);

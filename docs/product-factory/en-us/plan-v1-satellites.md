@@ -1,11 +1,11 @@
 # Migration & Release Plan: Analytic-Core + 4 Satellite Packages (`v1.0.0` MVP)
 
 - **Target Release:** `v1.0.0` (`@latest`) via `1.0.0-rc.1` (`@rc`)
-- **Baseline:** `zealakit@1.0.0-beta.12` (`@beta` frozen)
+- **Baseline:** `zealakit@1.0.0-beta.13` (prior `1.0.0-beta.12` frozen on `@beta`)
 - **Author:** Huy NQ
 - **Date:** 2026-12-24
-- **Status:** Draft for Implementation
-- **Companion Docs:** [brd.md](./brd.md) · [spec.md](./spec.md) · [plans-02/README.md](../../../plans-02/README.md)
+- **Status:** In Progress (ready for `1.0.0-rc.1`)
+- **Companion Docs:** [brd.md](./brd.md) · [spec.md](./spec.md)
 - **Language:** English (`en-us`) · [Tiếng Việt](../vi-vn/plan-v1-satellites.md)
 
 ---
@@ -20,8 +20,8 @@
 | `@zealakit/pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | Target 2 (canary) `[Implemented]` -> Extract `[Planned MVP]` | Text-only `uxui` skill, `ux-system`/`ux-spec` analyzer, `/zlk-uxui` |
 | `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | Target 3 `[Implemented]` -> Extract `[Planned MVP]` | 4 ecosystems (`ecosystems/{go,node,python,rust}/`), staged `templates/` + `recipes/` + MIT `LICENSE` files, coding CLI/API |
 | `zealakit` (Analytic Core) | `.` (root) + `packages/cli/` | `Apache-2.0` | Target 4 `[Planned MVP]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router, `ba`/analytic stages, Host-First Yielding, Core `check`/MCP, `schema/zealakit*.schema.json`, `optionalDependencies` bridge |
-| `@zealakit/pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `[Deferred Post-MVP]` stub | Reserved stub (`img`/`vid`/`aud`); unlinked in MVP `v1.0.0` |
-| `@zealakit/pack-3d` | `packages/pack-3d/` | `Apache-2.0` | `[Deferred Post-MVP]` stub | Reserved stub (`3d`); unlinked in MVP `v1.0.0` |
+| `@zealakit/pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `[Implemented]` | Offline specs, storyboard/cue-sheet schemas, dry-run FFmpeg plans & R/Y/G QA gate (`image`/`video`/`audio`) |
+| `@zealakit/pack-3d` | `packages/pack-3d/` | `Apache-2.0` | `[Implemented]` | Offline 3D scene specs, PBR/UV/LOD budgets, WebGL/glTF/Godot 4 profiles & audit (`3d`) |
 | `@zealakit/core`, `discipline-product`, `api`, `mcp` | `internal/*` | `Apache-2.0` | Private (`"private": true`) | Never published directly to npm; bundled into root `dist/` as needed |
 | Thin harness adapters | `plugins/{claude-code,gemini,grok,deepseek}/` | `Apache-2.0` | Independent host publish | Zero-duplication plugin manifests, `zealakit info --protocol --json`, & `/zlk-*` guidance (editors use MCP + repo rules) |
 
@@ -33,8 +33,8 @@ Because `zealakit@1.0.0-beta.12` bundles coding templates, recipes, 4 ecosystems
 
 | Install Mode | Packages Installed | Behavior |
 | --- | --- | --- |
-| **Default (`npm i -g zealakit` / `npx zealakit`)** | `zealakit` + `@zealakit/sdk` + `optionalDependencies` (`@zealakit/pack-coding`, `@zealakit/pack-uxui`) | 100% `beta.12` parity (`create`, `add`, `stack`, `diff`, `deps`, `uxui`, all 16 MCP tools) while root `zealakit` tarball stays pure Analytic Core |
-| **Lean Analytic Core (`npm i -g zealakit --omit=optional`)** | `zealakit` + `@zealakit/sdk` only | Pure analytic CLI (`brainstorm`, `analytic`, `plan`, `review`, Core `check`/MCP); missing satellites trigger the 3-option grilling prompt (`npm i -g @zealakit/pack-*` / host yield / continue analytic-only) |
+| **Default (`npm i -g zealakit` / `npx zealakit`)** | `zealakit` + `@zealakit/sdk` + `optionalDependencies` (`@zealakit/pack-coding`, `@zealakit/pack-uxui`) | 100% `beta.12` parity (`create`, `add`, `stack`, `diff`, `deps`, `uxui`, all 17 MCP tools) while root `zealakit` tarball stays pure Analytic Core |
+| **Lean Analytic Core (`npm i -g zealakit --omit=optional`)** | `zealakit` + `@zealakit/sdk` only | Pure analytic CLI (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, Core `check`/MCP); missing satellites trigger the 3-option grilling prompt (`npm i -g @zealakit/pack-*` / host yield / continue analytic-only) |
 | **On-demand satellite add** | Add `@zealakit/pack-coding` or `@zealakit/pack-uxui` mid-session | Next dispatch call detects and runs it with zero IDE restart (no negative caching) |
 
 ### Keeping Repo-Root `templates/` & `recipes/` Intact
@@ -61,11 +61,12 @@ Because `zealakit@1.0.0-beta.12` bundles coding templates, recipes, 4 ecosystems
 
 1. **Freeze `beta`:** Leave `zealakit@1.0.0-beta.12` untouched on `@beta` so existing beta users are not broken mid-channel.
 2. **Stage on `rc` (`1.0.0-rc.1`, `--tag rc`):**
-   - Lockstep all 4 publishable manifests (`@zealakit/sdk`, `@zealakit/pack-uxui`, `@zealakit/pack-coding`, `zealakit`) to `1.0.0-rc.1`.
-   - Upgrade `scripts/npm-publish.ts` `PUBLISH_TARGETS` to bottom-up order: `sdk` -> `pack-uxui` -> `pack-coding` -> `cli`, with cohort `dist-tag` verification, `--from <targetId>` resume flag, registry visibility polling between targets, and per-target license checks.
+   - Lockstep all 6 publishable manifests (`@zealakit/sdk`, `@zealakit/pack-uxui`, `@zealakit/pack-coding`, `@zealakit/pack-multimedia`, `@zealakit/pack-3d`, `zealakit`) to `1.0.0-rc.1` with `"private": false` (while `packages/cli` stays `"private": true` and bundled into root `zealakit`).
+   - `PUBLISH_TARGETS` in `scripts/npm-publish.ts` follows bottom-up order: `sdk` -> `pack-uxui` -> `pack-coding` -> `pack-multimedia` -> `pack-3d` -> `cli`, with cohort `dist-tag` verification and per-target license checks.
+   - Populate root `package.json` `optionalDependencies` (`@zealakit/pack-coding`, `@zealakit/pack-uxui`) at `1.0.0-rc.1` cutover only — never pre-declare unpublished versions in root `optionalDependencies` so local installs and dry-runs never 404.
    - Run live registry soak: `npx zealakit@rc create ... --dry-run` (default) AND `npm i --omit=optional zealakit@rc` (lean Analytic Core).
 3. **Cut `v1.0.0` (`@latest`):**
-   - Bump all 4 packages to `1.0.0`, publish atomically bottom-up (`sdk` -> `pack-uxui` -> `pack-coding` -> `cli`) with `--provenance` OIDC in CI.
+   - Bump all 6 publishable packages to `1.0.0`, publish atomically bottom-up (`sdk` -> `pack-uxui` -> `pack-coding` -> `pack-multimedia` -> `pack-3d` -> `cli`) with `--provenance` OIDC in CI.
    - Attach `install.sh` + `SHA256SUMS` to GitHub Release `v1.0.0`.
    - Deprecate pre-split `zealakit@"<1.0.0"` with a clear migration pointer to `zealakit@1.0.0` + `@zealakit/pack-coding`.
    - After `v1.0.0`, compatible `protocolVersion: 1` fixes ship independently as `1.0.x` patches to the affected package without lockstep releases.
@@ -86,7 +87,7 @@ Because `zealakit@1.0.0-beta.12` bundles coding templates, recipes, 4 ecosystems
 | Phase | Plan File | Deliverable | Risk / Rollback |
 | :-: | --- | --- | --- |
 | Phase 0 | `plans-02/01-extract-sdk-kernel-and-satellite-spi.md` | Extract `@zealakit/sdk` (`packages/sdk/`), break cycles `C1`–`C6`, add Satellite Protocol v1 + `findNamedPackageRoot`, additive 9-type `product-doc-frontmatter.schema.json`, narrow `tsup.config.ts` `noExternal`, exempt `plans-02/` | Zero runtime change to `beta.12` CLI/API/MCP; single-commit revert |
-| Phase 1 | `plans-02/02-analytic-core-thin-router-and-manifest.md` | `skills/manifest.json` + `schema/skill-manifest.schema.json`, Thin Router Safety Kernel (`<= 1,000` tokens combined upfront), `ba` graduation, `brainstorm`/`analytic`/`plan`/`review` capsules, `<= 20`-line `/zlk-*` shims | Additive skill split; restores monolithic `SKILL.md` on revert |
+| Phase 1 | `plans-02/02-analytic-core-thin-router-and-manifest.md` | `skills/manifest.json` + `schema/skill-manifest.schema.json`, Thin Router Safety Kernel (`<= 1,000` tokens combined upfront), `ba` graduation, `analyze`/`plan`/`review` capsules, `<= 20`-line `/zlk-*` shims | Additive skill split; restores monolithic `SKILL.md` on revert |
 | Phase 1 | `plans-02/03-host-first-yielding-and-config-policy.md` | `loadYieldPolicy()`, `resolveYieldDecision()`, Plan 30 non-escalation, non-yieldable security gates, symlink/audit-hardened `inspectCompanionHarness()` | Isolated module; revert removes yield layer cleanly |
 | Phase 1 | `plans-02/04-lighthouse-cli-router-and-grilling-dispatch.md` | Zero-LLM Analytic-Core stage commands, Lighthouse `--help`, CWD-immune subprocess Satellite Router, Example A grilling fallback, `ZEALAKIT_DEBUG=satellites`, `info --protocol` | Additive CLI routes; `beta.12` commands remain untouched |
 | Phase 2 | `plans-02/05-extract-pack-uxui-and-pack-coding-satellites.md` | Step 2A canary extract `@zealakit/pack-uxui`; Step 2B extract `@zealakit/pack-coding` (`prepack`/`postpack` staging, `optionalDependencies` bridge, guarded `zealakit/api` & Core MCP proxy, dual-mode offline `test:pack`) | Revert restores single-tarball Phase 1; repo-root `templates/`/`recipes/` never moved |

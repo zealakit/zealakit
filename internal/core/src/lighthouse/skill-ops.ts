@@ -44,14 +44,7 @@ export type CompanionHarnessPlugin = {
 };
 
 const COMPANION_SKILL_IDS = ["design-patterns", "system-design", "grill-me", "ba", "uxui"] as const;
-const COMPANION_TOOL_IDS = [
-  "ponytail",
-  "open-code-review",
-  "graphify",
-  "token-economizer",
-  "claude-bughunter",
-  "dify",
-] as const;
+const COMPANION_TOOL_IDS = ["graphify", "archify", "dify"] as const;
 
 function sha256(content: string): string {
   return crypto.createHash("sha256").update(content, "utf-8").digest("hex");

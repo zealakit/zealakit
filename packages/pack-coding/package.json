@@ -1,22 +1,37 @@
 {
   "name": "@zealakit/pack-coding",
-  "version": "1.0.0-beta.12",
-  "private": true,
+  "version": "1.0.0-beta.13",
+  "private": false,
+  "description": "Multi-ecosystem scaffolding templates, recipes, and structural coding pack for Zealakit (Node, Go, Python, Rust).",
   "license": "Apache-2.0 AND MIT",
   "type": "module",
+  "bin": {
+    "zealakit-pack-coding": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zealakit/zealakit.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "zealakitPack": {
     "protocolVersion": 1,
-    "minCoreVersion": "1.0.0-beta.12",
+    "minCoreVersion": "1.0.0-beta.13",
     "id": "coding",
     "entry": "./dist/cli.js"
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
     "package.json",
-    ".staged/templates",
-    ".staged/recipes",
-    ".staged/LICENSE",
-    ".staged/NOTICE"
+    "templates",
+    "recipes",
+    "LICENSE",
+    "NOTICE"
   ],
   "exports": {
     ".": {

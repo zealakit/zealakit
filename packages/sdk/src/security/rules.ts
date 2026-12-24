@@ -100,7 +100,7 @@ const GLOBAL_HOOK_TARGET_RE =
   /(?:~|\$HOME|%USERPROFILE%)?[\\/]?\.claude[\\/]settings(?:\.local)?\.json|(?:~|\$HOME)[\\/]\.(?:bashrc|zshrc|profile)\b|(?:~|\$HOME)[\\/]\.ssh\b|\.git[\\/]hooks[\\/]|LaunchAgents[\\/]|\bcrontab\b/i;
 const HOOK_MUTATION_VERB_RE =
   /(?:>>|>|\btee\b|\bcp\b|\bmv\b|\bln\b|\bwriteFile\w*\b|\bappendFile\w*\b|\bopen\([^)\n]*["'][wa])/i;
-const LIFECYCLE_FETCH_RE =
+export const LIFECYCLE_FETCH_RE =
   /\b(?:curl|wget|https?\.get|https?\.request|http\.request|fetch\s*\(|child_process|eval\s*\()/i;
 
 const MALICIOUS_MDX_HTML_RE =

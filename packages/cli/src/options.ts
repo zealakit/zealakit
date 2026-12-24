@@ -34,6 +34,8 @@ export type CliOptions = {
   docker?: boolean;
   /** Scaffold directly into the current directory instead of creating `<project-name>/`. */
   inPlace?: boolean;
+  /** Alias for `--in-place` (Commander v15 sets `here` for `--in-place, --here`). */
+  here?: boolean;
   /** Include Turborepo (`turbo.json`) in a monorepo `--stack`. */
   turbo?: boolean;
 };

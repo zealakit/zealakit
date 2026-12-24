@@ -50,15 +50,16 @@ export function inspectGitWorktreeSafe(dir: string): SafeGitWorktreeState {
     }
   }
 
+  const nullDevice = process.platform === "win32" ? "NUL" : "/dev/null";
   const status = runProcessSync(
     "git",
     [
       "-c",
       "core.fsmonitor=false",
       "-c",
-      "core.hooksPath=/dev/null",
+      `core.hooksPath=${nullDevice}`,
       "-c",
-      "core.attributesfile=/dev/null",
+      `core.attributesfile=${nullDevice}`,
       "status",
       "--porcelain",
     ],
@@ -66,10 +67,12 @@ export function inspectGitWorktreeSafe(dir: string): SafeGitWorktreeState {
       cwd: realDir,
       trustTier: "untrusted",
       env: {
+        ...process.env,
         GIT_CEILING_DIRECTORIES: path.dirname(realDir),
         GIT_CONFIG_NOSYSTEM: "1",
-        GIT_CONFIG_GLOBAL: "/dev/null",
+        GIT_CONFIG_GLOBAL: nullDevice,
       },
+      allowExtraEnv: ["GIT_CEILING_DIRECTORIES", "GIT_CONFIG_NOSYSTEM", "GIT_CONFIG_GLOBAL"],
     },
   );
   if (status.spawnError || status.timedOut || status.exitCode !== 0) {

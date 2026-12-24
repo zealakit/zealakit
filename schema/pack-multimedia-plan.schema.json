@@ -1,12 +1,12 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Zealakit @zealakit/pack-multimedia plan [Deferred Post-MVP]",
+  "title": "Zealakit @zealakit/pack-multimedia plan",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "kind", "approvalRequired", "licenseManifest", "shots"],
   "properties": {
     "schemaVersion": { "const": 1 },
-    "kind": { "enum": ["img", "vid", "aud"] },
+    "kind": { "enum": ["image", "video", "audio"] },
     "theme": {
       "type": "object",
       "additionalProperties": false,

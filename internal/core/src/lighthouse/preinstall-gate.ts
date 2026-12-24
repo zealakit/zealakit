@@ -1,13 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { sanitizeExcerpt } from "../security/excerpt.js";
-import { lexMarkdown } from "../security/markdown-lexer.js";
 import {
   normalizeForSecurityScan,
   scanMarkdownContent,
   scanScriptContent,
-} from "../security/rules.js";
+} from "@zealakit/sdk/security";
+
+import { sanitizeExcerpt } from "../security/excerpt.js";
+import { lexMarkdown } from "../security/markdown-lexer.js";
 import { DEFAULT_SECURITY_BUDGET, scanDirectory } from "../security/scanner.js";
 import { hashContentSha256 } from "../security/tree-hash.js";
 import type { SecurityFinding } from "../security/types.js";

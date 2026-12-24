@@ -390,7 +390,7 @@ export function runSkillAudit(target: string | undefined, options: SkillAuditOpt
       const resolvedTarget = path.resolve(cwd, target);
       if (!fs.existsSync(resolvedTarget)) {
         const msg = `Audit target '${target}' does not exist.`;
-        if (json) {
+        if (json || sarif) {
           emitJsonError("validation", [msg]);
         } else {
           printValidationErrors([msg]);
@@ -450,7 +450,7 @@ export function runSkillAudit(target: string | undefined, options: SkillAuditOpt
     process.exit(ok ? ExitCode.OK : ExitCode.VALIDATION);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (json) emitJsonError("internal", [message]);
+    if (json || sarif) emitJsonError("internal", [message]);
     else printError(message);
     process.exit(ExitCode.INTERNAL);
   }

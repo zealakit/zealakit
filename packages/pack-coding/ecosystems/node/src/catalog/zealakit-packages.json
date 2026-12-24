@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "1.0.0-beta.12",
+  "catalogVersion": "1.0.0-beta.13",
   "packages": [
     {
       "name": "@zealakit/chrono",

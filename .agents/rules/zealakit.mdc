@@ -10,16 +10,16 @@ This repository is the **zealakit scaffolding CLI**, not a generated app.
 Before changing structure, recipes, templates, or packages:
 
 1. **Nearest-Scope `.agent` / `.agents` Priority:** Read and follow the `.agent` / `.agents` skills belonging to **that specific `src`/workspace first** before writing code (root rules are baseline only); self-audit every touched file against those local skills before finishing, and keep unrelated repos in the same session strictly isolated (`skills/zealakit/SKILL.md`).
-2. Read [.agents/skills/zealakit-kit/SKILL.md](../skills/zealakit-kit/SKILL.md)
-3. When adding/changing templates or recipes, also read [.agents/skills/zealakit-kit/extending.md](../skills/zealakit-kit/extending.md)
+2. Read [.agents/skills/zealakit/SKILL.md](../skills/zealakit/SKILL.md)
+3. When adding/changing templates or recipes, also read [.agents/skills/zealakit/extending.md](../skills/zealakit/extending.md)
 4. Before creating or editing `README*.md` or `docs/`, read [.agents/skills/repo-docs/SKILL.md](../skills/repo-docs/SKILL.md) and run `pnpm docs:check`
 
 Hard rules:
 
-- Single source for scopes/categories/frameworks/ecosystems: `packages/core/src/constants/` (facade `constants.ts`)
-- Structure & compliance engine lives in `packages/core/src/project/check.ts` (`zealakit check`)
+- Single source for scopes/categories/frameworks/ecosystems: `internal/core/src/constants/` (facade `constants.ts`)
+- Structure & compliance engine lives in `internal/core/src/project/check.ts` (`zealakit check`)
 - Bundled consumer skill lives in `skills/zealakit/` (installed explicitly via `zealakit skill install`)
-- Register Node/Go/Python templates and recipes in `packages/ecosystem-*/src/registry/`
+- Register Node/Go/Python/Rust templates and recipes in `packages/pack-coding/ecosystems/*/src/registry/`
 - Recipe `overlays/<id>/` must match `getTemplateOverlayId(template)`
 - Templates live under `templates/<ecosystem>/`; recipes under `recipes/<ecosystem>/`
 - Agent skills/rules live in **`.agents/`**; **`.cursor` → `.agents`** symlink everywhere (kit root, templates, recipes, generated apps)

@@ -13,11 +13,14 @@
     }
   },
   "commands": [
-    "../../skills/zealakit/commands/zlk-brainstorm.md",
-    "../../skills/zealakit/commands/zlk-analytic.md",
+    "../../skills/zealakit/commands/zlk-analyze.md",
     "../../skills/zealakit/commands/zlk-plan.md",
     "../../skills/zealakit/commands/zlk-review.md",
     "../../skills/zealakit/commands/zlk-uxui.md",
-    "../../skills/zealakit/commands/zlk-code.md"
+    "../../skills/zealakit/commands/zlk-code.md",
+    "../../skills/zealakit/commands/zlk-create-image.md",
+    "../../skills/zealakit/commands/zlk-create-video.md",
+    "../../skills/zealakit/commands/zlk-create-audio.md",
+    "../../skills/zealakit/commands/zlk-3d.md"
   ]
 }

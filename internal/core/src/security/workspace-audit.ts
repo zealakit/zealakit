@@ -1,14 +1,21 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import {
+  scanDependencyRedirection,
+  scanMarkdownContent,
+  scanMcpAndPluginManifest,
+  scanScriptContent,
+} from "@zealakit/sdk/security";
+
 import { readProjectManifest } from "../project-manifest.js";
 import { isPathInsideRoot } from "../scaffold/paths.js";
 import { sanitizeExcerpt } from "./excerpt.js";
 import { applySecurityWaivers, summarizeFindings } from "./policy.js";
-import { scanMarkdownContent, scanScriptContent } from "./rules.js";
 import { DEFAULT_SECURITY_BUDGET, scanDirectory } from "./scanner.js";
 import { computeCanonicalTreeHash, hashContentSha256, streamSha256File } from "./tree-hash.js";
 import type {
+  ScanCompletenessLedger,
   SecurityFinding,
   SecurityPolicy,
   SecurityScanBudget,
@@ -126,10 +133,18 @@ function scanSingleDoc(
   }
 
   const text = buf.toString("utf-8");
-  const findings =
+  const findings: SecurityFinding[] =
     mode === "script"
-      ? scanScriptContent(text, docName, contentHash)
-      : scanMarkdownContent(text, docName, contentHash, { trustTier: "external" });
+      ? [...scanScriptContent(text, docName, contentHash)]
+      : [...scanMarkdownContent(text, docName, contentHash, { trustTier: "external" })];
+  if (mode === "script" && docName.toLowerCase().endsWith(".json")) {
+    findings.push(
+      ...scanMcpAndPluginManifest(text, docName, contentHash, { trustTier: "external" }),
+    );
+  }
+  findings.push(
+    ...scanDependencyRedirection(text, docName, contentHash, { trustTier: "external" }),
+  );
   return { findings, filesScanned: 1, skippedOversized: 0 };
 }
 
@@ -160,6 +175,23 @@ export function auditWorkspaceSkills(
   const rawFindings: SecurityFinding[] = [];
   let filesScanned = 0;
   let skippedOversized = 0;
+  let partialAnalysis = false;
+  const truncatedReasons: string[] = [];
+  let skippedBinaries = 0;
+  let skippedSymlinks = 0;
+  let maxDepthSeen = 0;
+  let maxScanMsSeen = 0;
+  const mergeCompleteness = (ledger?: ScanCompletenessLedger): void => {
+    if (!ledger) return;
+    if (ledger.partialAnalysis) partialAnalysis = true;
+    for (const reason of ledger.truncatedReasons) {
+      if (!truncatedReasons.includes(reason)) truncatedReasons.push(reason);
+    }
+    skippedBinaries += ledger.skippedBinaries;
+    skippedSymlinks += ledger.skippedSymlinks;
+    if (ledger.maxDepth > maxDepthSeen) maxDepthSeen = ledger.maxDepth;
+    if (ledger.maxScanMs > maxScanMsSeen) maxScanMsSeen = ledger.maxScanMs;
+  };
 
   // 1. Audit `.agents/` (including `.agents/skills/` and any symlink inside `.agents/`).
   const agentsDir = path.join(realRoot, ".agents");
@@ -185,6 +217,7 @@ export function auditWorkspaceSkills(
       rawFindings.push(...prefixFindings(agentsReport.findings, ".agents"));
       filesScanned += agentsReport.summary.filesScanned;
       skippedOversized += agentsReport.summary.skippedOversized;
+      mergeCompleteness(agentsReport.completeness);
     }
   }
 
@@ -212,6 +245,7 @@ export function auditWorkspaceSkills(
       rawFindings.push(...prefixFindings(r.findings, relPrefix));
       filesScanned += r.summary.filesScanned;
       skippedOversized += r.summary.skippedOversized;
+      mergeCompleteness(r.completeness);
     }
   };
 
@@ -362,6 +396,18 @@ export function auditWorkspaceSkills(
     targetKind: "workspace-skills",
     targetPath: realRoot,
     verdict,
+    ...(maxDepthSeen > 0 || partialAnalysis
+      ? {
+          completeness: {
+            maxDepth: maxDepthSeen,
+            maxScanMs: maxScanMsSeen,
+            partialAnalysis,
+            truncatedReasons,
+            skippedBinaries,
+            skippedSymlinks,
+          },
+        }
+      : {}),
     summary,
     findings,
   };

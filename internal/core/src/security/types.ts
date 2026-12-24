@@ -72,12 +72,22 @@ export type SecurityScanSummary = {
   skippedOversized: number;
 };
 
+export type ScanCompletenessLedger = {
+  maxDepth: number;
+  maxScanMs: number;
+  partialAnalysis: boolean;
+  truncatedReasons: readonly string[];
+  skippedBinaries: number;
+  skippedSymlinks: number;
+};
+
 export type SecurityScanReport = {
   schemaVersion: 1;
   targetKind: SecurityTargetKind;
   targetPath: string;
   verdict: SecurityVerdict;
   treeHash?: TreeHashResult;
+  completeness?: ScanCompletenessLedger;
   summary: SecurityScanSummary;
   findings: SecurityFinding[];
 };

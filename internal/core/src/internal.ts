@@ -207,6 +207,7 @@ export {
   addProgressiveSkill,
   type AnalyticDomain,
   type AnalyticStageId,
+  type AnalyzeFocus,
   buildStagePacket,
   checkExternalTools,
   collectWorkspaceMicroFacts,

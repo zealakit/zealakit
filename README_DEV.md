@@ -10,7 +10,7 @@ npx zealakit info --json --scope server
 npx zealakit info --json --template nest
 ```
 
-`info` reads the live registry through the shared metadata layer in `packages/core/src/info/` (no duplicated mapping in the CLI). JSON output is one versioned envelope (`schemaVersion: 5`), and stdout contains nothing else — no ANSI, no prompts. Invalid filters in `--json` mode emit `{ "ok": false, "error": { "code": "usage", "messages": [...] } }` on stdout with empty stderr and exit `2`.
+`info` reads the live registry through the shared metadata layer in `internal/core/src/info/` (no duplicated mapping in the CLI). JSON output is one versioned envelope (`schemaVersion: 5`), and stdout contains nothing else — no ANSI, no prompts. Invalid filters in `--json` mode emit `{ "ok": false, "error": { "code": "usage", "messages": [...] } }` on stdout with empty stderr and exit `2`.
 
 ```jsonc
 {
@@ -38,14 +38,14 @@ Without `--json`, `info` prints a human-readable summary that respects the same 
 
 ## Repository layout
 
-This repo is a pnpm monorepo. The published npm package remains **`zealakit`** (root); workspace packages are private and bundled into `dist/`.
+This repo is a pnpm monorepo publishing 6 targets: root **`zealakit`** plus 5 scoped packages under `packages/` (`@zealakit/sdk`, `@zealakit/pack-uxui`, `@zealakit/pack-coding`, `@zealakit/pack-multimedia`, `@zealakit/pack-3d`). Modules under `internal/` and `packages/cli` remain `"private": true`.
 
 ```text
-apps/cli/                         # CLI entry (create, check, add, doctor, outdated, skill, tools, mcp, recipe, info)
-apps/api/                         # Programmatic API surface (published as zealakit/api)
-apps/mcp/                         # Local MCP server over stdio JSON-RPC (16 tools incl. Lighthouse)
+packages/cli/                         # CLI entry (create, check, add, doctor, outdated, skill, tools, mcp, recipe, info)
+internal/api/                         # Programmatic API surface (published as zealakit/api)
+internal/mcp/                         # Local MCP server over stdio JSON-RPC (17 tools incl. Lighthouse)
 monitor/                          # Local dependency monitor dashboard (pnpm monitor)
-packages/core/
+internal/core/
   src/constants/                  # scopes, ecosystems, categories, ui-frameworks
   src/registry/                   # Catalog filled at startup + scoped adapters/detectors
   src/compat.ts                   # recipe × template compatibility
@@ -54,9 +54,9 @@ packages/core/
   src/lighthouse/                 # external tools catalog, progressive skills ops, TTL cache & offline version check
   src/info/                       # shared metadata queries + filters (info --json)
   src/prompts/                    # interactive create step metadata
-packages/ecosystem-node/          # Node templates + recipes + npm adapter
-packages/ecosystem-go/            # Go templates + recipes + go.mod adapter & toolchain detection
-packages/ecosystem-python/        # Python templates + recipes + uv/pyproject.toml adapter
+packages/pack-coding/ecosystems/node/          # Node templates + recipes + npm adapter
+packages/pack-coding/ecosystems/go/            # Go templates + recipes + go.mod adapter & toolchain detection
+packages/pack-coding/ecosystems/python/        # Python templates + recipes + uv/pyproject.toml adapter
 templates/node/<id>/              # Node base templates
 templates/go/<id>/                # Go base templates (stdlib-api, gin-api, stdlib-worker)
 templates/python/<id>/            # Python base templates (fastapi-api, python-worker)
@@ -74,11 +74,11 @@ Metadata ownership is intentional:
 
 | Data                                                | Owner                                |
 | --------------------------------------------------- | ------------------------------------ |
-| Scopes, categories, ui-frameworks, ecosystems       | `packages/core/src/constants/`       |
-| Template/recipe registry entries & `structureRules` | `packages/ecosystem-*`               |
-| Query, normalization, filtering                     | `packages/core/src/info/`            |
-| Compliance diagnostics & safe auto-fixes            | `packages/core/src/project/check.ts` |
-| Human/JSON output, CLI flags, package.json metadata | `apps/cli/src/`                      |
+| Scopes, categories, ui-frameworks, ecosystems       | `internal/core/src/constants/`       |
+| Template/recipe registry entries & `structureRules` | `packages/pack-coding/ecosystems/*`  |
+| Query, normalization, filtering                     | `internal/core/src/info/`            |
+| Compliance diagnostics & safe auto-fixes            | `internal/core/src/project/check.ts` |
+| Human/JSON output, CLI flags, package.json metadata | `packages/cli/src/`                  |
 
 Adding a template or recipe does not require touching `info`: register it in the ecosystem package — the query layer, prompts, structural checker, and `info --json` pick it up automatically.
 
@@ -98,7 +98,7 @@ READMEs and `docs/` follow the `repo-docs` skill ([.agents/skills/repo-docs/SKIL
 
 - `pnpm docs:check` validates the READMEs (H1, required sections and order, absolute links, translation parity, scripts/env tables).
 - `docs/internal/` holds specs (`BRD.md`, `SPEC.md`) and archived audits; reference pages live under `docs/guide/<topic>/<topic>.<locale>.md` (`stability`, `mcp`, `external-recipes`, `programmatic-api`, `release`).
-- The `repo-docs`, `solid`, and `clean-architecture` skills live canonically in `recipes/_shared/`. Run `pnpm sync:skills` after editing them (`pnpm check:skills` verifies all 34 synced targets across the kit, docs recipes, and all 14 templates). Template-specific skills stay business-/pattern-first, version-agnostic, and DDD-preserving.
+- The `repo-docs`, `solid`, and `clean-architecture` skills live canonically in `recipes/_shared/`. Run `pnpm sync:skills` after editing them (`pnpm check:skills` verifies synced copies across the kit, docs recipes, and all 25 templates across Node, Go, Python, and Rust). Template-specific skills stay business-/pattern-first, version-agnostic, and DDD-preserving.
 
 Release artifact flow:
 
@@ -114,11 +114,11 @@ tar -tzf zealakit-*.tgz | grep -E '^package/(README\.md|LICENSE|NOTICE|(dist|sch
 tar -tzf zealakit-*.tgz | grep README_DEV # must be empty
 ```
 
-The package is assembled from the repository root, not from `apps/cli/dist`. Build output is generated; do not edit it by hand.
+The package is assembled from the repository root, not from `packages/cli/dist`. Build output is generated; do not edit it by hand.
 
 ## Working on the metadata layer
 
-- Put retrieval/normalization in `packages/core/src/info/queries.ts`, filter validation in `filters.ts`, and stable types in `types.ts`. Do not special-case ids in `getInfo`.
+- Put retrieval/normalization in `internal/core/src/info/queries.ts`, filter validation in `filters.ts`, and stable types in `types.ts`. Do not special-case ids in `getInfo`.
 - Return snapshots: clone arrays/maps and sort keys deterministically; never expose registry objects by reference.
 - Tests: `tests/unit/info-query.test.ts` (core queries/filters) and `tests/unit/info.test.ts` (CLI + JSON contract).
 - After changing any JSON shape, bump the relevant schema version and update `schema/*.schema.json`, `docs/guide/stability/stability.en-US.md`, and `scripts/test-e2e-pack.ts`.
@@ -134,7 +134,7 @@ The kit lints with **Oxlint** and formats with **Oxfmt**.
 
 ## Programmatic API & MCP
 
-`zealakit/api` (`apps/api/src/index.ts`, re-exporting `@zealakit/core` + ecosystems) is published alongside the CLI in the root `zealakit` tarball with bundled `.d.ts` declarations. See [docs/guide/programmatic-api/programmatic-api.en-US.md](docs/guide/programmatic-api/programmatic-api.en-US.md) and [docs/guide/mcp/mcp.en-US.md](docs/guide/mcp/mcp.en-US.md).
+`zealakit/api` (`internal/api/src/index.ts`, re-exporting `@zealakit/core` + ecosystems) is published alongside the CLI in the root `zealakit` tarball with bundled `.d.ts` declarations. See [docs/guide/programmatic-api/programmatic-api.en-US.md](docs/guide/programmatic-api/programmatic-api.en-US.md) and [docs/guide/mcp/mcp.en-US.md](docs/guide/mcp/mcp.en-US.md).
 
 ## Release
 

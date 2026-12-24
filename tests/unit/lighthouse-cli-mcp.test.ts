@@ -57,9 +57,9 @@ describe("Lighthouse CLI --json & MCP integration", () => {
     assert.equal(listRes.status, 0);
     const listJson = JSON.parse(listRes.stdout) as { ok: boolean; tools: Array<{ id: string }> };
     assert.equal(listJson.ok, true);
-    assert.equal(listJson.tools.length, 6);
+    assert.equal(listJson.tools.length, 3);
 
-    const guideRes = runCli(["tools", "guide", "ponytail", "--json"], workDir, {
+    const guideRes = runCli(["tools", "guide", "archify", "--json"], workDir, {
       ZEALAKIT_CONFIG_DIR: cfgDir,
     });
     assert.equal(guideRes.status, 0);
@@ -67,9 +67,9 @@ describe("Lighthouse CLI --json & MCP integration", () => {
       ok: boolean;
       tool: { id: string; category: string; repoUrl: string };
     };
-    assert.equal(guideJson.tool.id, "ponytail");
-    assert.equal(guideJson.tool.category, "token-optimization");
-    assert.equal(guideJson.tool.repoUrl, "https://github.com/DietrichGebert/ponytail");
+    assert.equal(guideJson.tool.id, "archify");
+    assert.equal(guideJson.tool.category, "architecture");
+    assert.equal(guideJson.tool.repoUrl, "https://github.com/tt-a1i/archify");
 
     const upgradeRes = runCli(["tools", "upgrade", "--offline", "--ttl", "7", "--json"], workDir, {
       ZEALAKIT_CONFIG_DIR: cfgDir,
@@ -135,17 +135,17 @@ describe("Lighthouse CLI --json & MCP integration", () => {
     fs.mkdirSync(mcpRoot, { recursive: true });
     const server = createMcpServer({ root: mcpRoot, version: "0.0.0-test" });
 
-    const toolsRes = await callMcp(server, "list_tools", { category: "code-review" });
+    const toolsRes = await callMcp(server, "list_tools", { category: "architecture" });
     assert.equal(toolsRes.isError, false);
     const tools = toolsRes.json() as Array<{ id: string }>;
     assert.deepEqual(
       tools.map((t) => t.id),
-      ["open-code-review"],
+      ["archify"],
     );
 
-    const guideRes = await callMcp(server, "tool_guide", { id: "claude-bughunter" });
+    const guideRes = await callMcp(server, "tool_guide", { id: "graphify" });
     assert.equal(guideRes.isError, false);
-    assert.equal((guideRes.json() as { id: string }).id, "claude-bughunter");
+    assert.equal((guideRes.json() as { id: string }).id, "graphify");
 
     const upgradeToolsRes = await callMcp(server, "upgrade_tools", {
       offline: true,

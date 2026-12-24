@@ -327,6 +327,16 @@ describe("zealakit create --stack (CLI)", () => {
       projectDir,
     );
     assert.notEqual(refusedNamedDir.status, 0);
+
+    // Regression: --in-place and --here scaffold directly into an empty directory.
+    const emptyInPlace = tmp();
+    const okInPlace = run(
+      ["create", "in-place-app", "-t", "vite-react", "--in-place", "-y", "--json"],
+      emptyInPlace,
+    );
+    assert.equal(okInPlace.status, 0, okInPlace.stdout + okInPlace.stderr);
+    assert.ok(fs.existsSync(path.join(emptyInPlace, "package.json")));
+    assert.equal(fs.existsSync(path.join(emptyInPlace, "in-place-app")), false);
   });
 
   it("supports opt-in --turbo monorepo preset while rejecting --turbo outside monorepo mode", () => {

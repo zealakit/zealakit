@@ -1,6 +1,6 @@
 {
   "name": "zealakit",
-  "version": "1.0.0-beta.12",
+  "version": "1.0.0-beta.13",
   "description": "Recipe-based scaffolding CLI, structural compliance checker, and AI-agent skill hub for multi-ecosystem projects",
   "keywords": [
     "cli",
@@ -104,6 +104,7 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
+    "@zealakit/sdk": "workspace:^",
     "commander": "^15.1.0",
     "fs-extra": "^11.4.1",
     "picocolors": "^1.1.1"
@@ -118,7 +119,6 @@
     "@zealakit/ecosystem-node": "workspace:*",
     "@zealakit/ecosystem-python": "workspace:*",
     "@zealakit/ecosystem-rust": "workspace:*",
-    "@zealakit/sdk": "workspace:^",
     "oxfmt": "~0.84.0",
     "oxlint": "^1.99.0",
     "tsup": "^9.0.0",

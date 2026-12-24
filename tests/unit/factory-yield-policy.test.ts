@@ -105,7 +105,7 @@ describe("Plan 03: Host-First Yielding & Non-Escalating Config Policy", () => {
       const fakeHome = path.join(tmp, "home");
       fs.mkdirSync(path.join(projDir, ".claude/skills"), { recursive: true });
       fs.mkdirSync(outside, { recursive: true });
-      fs.mkdirSync(path.join(fakeHome, ".claude/plugins/ponytail"), { recursive: true });
+      fs.mkdirSync(path.join(fakeHome, ".claude/plugins/graphify"), { recursive: true });
 
       fs.symlinkSync(outside, path.join(projDir, ".claude/skills/uxui"));
       fs.mkdirSync(path.join(projDir, ".agents/skills/ba"), { recursive: true });
@@ -122,9 +122,9 @@ describe("Plan 03: Host-First Yielding & Non-Escalating Config Policy", () => {
       assert.equal(ba?.audited, true);
       assert.equal(ba?.auditVerdict, "pass");
 
-      const ponytail = found.find((p) => p.id === "ponytail");
-      assert.equal(ponytail?.scope, "global-advisory");
-      assert.equal(ponytail?.audited, false);
+      const graphify = found.find((p) => p.id === "graphify");
+      assert.equal(graphify?.scope, "global-advisory");
+      assert.equal(graphify?.audited, false);
     });
   });
 });

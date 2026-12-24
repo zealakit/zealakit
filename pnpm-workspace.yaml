@@ -3,7 +3,6 @@ packages:
   - packages/*
   - packages/pack-coding/ecosystems/*
   - internal/*
-  - plugins/*
   - templates/node/*
 
 allowBuilds:

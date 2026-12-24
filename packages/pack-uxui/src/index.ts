@@ -12,12 +12,14 @@ export {
   type UxSlopFinding,
   type UxSlopPriority,
 } from "./slop-rules.js";
+export { buildStarterUxSpec, type StarterUxSpecOptions } from "./templates.js";
 
 export const UXUI_PACK_META = {
   id: "uxui",
   packageName: "@zealakit/pack-uxui",
   protocolVersion: SATELLITE_PROTOCOL_VERSION,
   textOnlyDefault: true,
+  targets: ["web", "app", "game"] as const,
 } as const;
 
 export const UXUI_TOOL_META = UXUI_PACK_META;

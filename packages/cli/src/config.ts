@@ -380,7 +380,7 @@ export function loadSecurityPolicy(
 
 export type LoadedYieldPolicy = {
   modes: Record<string, YieldMode>;
-  sources: Record<string, "user-config" | "explicit-config">;
+  sources: Record<string, "user-config" | "explicit-config" | "project-config">;
   ignoredProjectEscalation: string[];
   warnings: string[];
 };
@@ -430,15 +430,16 @@ export function loadYieldPolicy(
   const cwdConfigFile = path.resolve(cwd, PROJECT_CONFIG_FILE);
   const explicitFile = explicitConfig ? path.resolve(cwd, explicitConfig) : undefined;
   const modes: Record<string, YieldMode> = Object.create(null);
-  const sources: Record<string, "user-config" | "explicit-config"> = Object.create(null);
+  const sources: Record<string, "user-config" | "explicit-config" | "project-config"> =
+    Object.create(null);
   const ignoredProjectEscalation: string[] = [];
   const warnings: string[] = [];
 
   for (const file of configLayers(cwd, env, explicitConfig)) {
     const raw = readYieldSection(file);
     const isProjectLocal = file === cwdConfigFile && file !== explicitFile;
-    const layerSource: "user-config" | "explicit-config" =
-      file === explicitFile ? "explicit-config" : "user-config";
+    const layerSource: "user-config" | "explicit-config" | "project-config" =
+      file === explicitFile ? "explicit-config" : isProjectLocal ? "project-config" : "user-config";
 
     for (const key of Object.keys(raw)) {
       if (FORBIDDEN_KEYS.has(key)) {
@@ -457,6 +458,13 @@ export function loadYieldPolicy(
         ignoredProjectEscalation.push(key);
         warnings.push(
           `${PROJECT_CONFIG_FILE}: ignoring yield.${key}="host" in project-local config; configure host yielding in user config or --config.`,
+        );
+        continue;
+      }
+      if (isProjectLocal && value === "auto" && modes[key] === "zealakit") {
+        ignoredProjectEscalation.push(key);
+        warnings.push(
+          `${PROJECT_CONFIG_FILE}: ignoring yield.${key}="auto" in project-local config because user config locks it to "zealakit".`,
         );
         continue;
       }

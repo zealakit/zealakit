@@ -82,7 +82,7 @@ Installiert den mitgelieferten Zealakit-Agent-Skill (`skills/zealakit/SKILL.md` 
 ```bash
 zealakit skill install
 zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
+zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. graphify)
 zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
 zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
 zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
@@ -94,11 +94,11 @@ zealakit skill audit --global --json                 # audit ~/.agents, ~/.curso
 
 ## `zealakit tools` (Lighthouse Catalog)
 
-Durchsucht kuratierte externe Entwicklertools (`open-code-review`, `graphify`, `token-economizer`, `ponytail`, `claude-bughunter`, `dify`). Die Erkennung ist strikt **opt-in und schreibgeschützt** (werden niemals automatisch in Host-Harness-Konfigurationen installiert): proaktive Abfragen überspringen, wenn bereits ein vergleichbares Plugin, ein Skill oder eine CLI aktiv ist, sofern nicht explizit angefordert oder die Vorab-Sicherheitsprüfung ausgeführt wird. `guide` führt offline ein **Pre-Install-Sicherheits- und Prompt-Injection-Gate** mit Kennzeichnung nicht vertrauenswürdiger Daten aus, und `upgrade` verfolgt Upstream-Releases über einen lokalen TTL-Cache (`3`/`7`/`30` Tage, Standard `7`) mit Offline-Fallback:
+Durchsucht kuratierte externe Entwicklertools (`graphify`, `archify`, `dify`). Die Erkennung ist strikt **opt-in und schreibgeschützt** (werden niemals automatisch in Host-Harness-Konfigurationen installiert): proaktive Abfragen überspringen, wenn bereits ein vergleichbares Plugin, ein Skill oder eine CLI aktiv ist, sofern nicht explizit angefordert oder die Vorab-Sicherheitsprüfung ausgeführt wird. `guide` führt offline ein **Pre-Install-Sicherheits- und Prompt-Injection-Gate** mit Kennzeichnung nicht vertrauenswürdiger Daten aus, und `upgrade` verfolgt Upstream-Releases über einen lokalen TTL-Cache (`3`/`7`/`30` Tage, Standard `7`) mit Offline-Fallback:
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review [--path ./local-tool]
+zealakit tools guide archify [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
 

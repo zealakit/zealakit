@@ -7,37 +7,6 @@ import type {
 
 export const BUILTIN_EXTERNAL_TOOLS: readonly ExternalToolEntry[] = Object.freeze([
   {
-    id: "open-code-review",
-    name: "Open Code Review",
-    category: "code-review",
-    repoUrl: "https://github.com/alibaba/open-code-review",
-    releaseSource: { kind: "github-release", owner: "alibaba", repo: "open-code-review" },
-    summary:
-      "Automated code and PR review assistant for multi-file diffs, change summaries, and review comments before human review.",
-    whenToUse: [
-      "Pre-merge PR review and multi-file diff audit",
-      "Checking architectural/style consistency on large feature branches",
-    ],
-    setupGuide: {
-      prerequisites: [
-        "Git repository with staged or branch diff",
-        "Upstream provider/API credentials as required by Open Code Review",
-      ],
-      steps: [
-        "Clone or install Open Code Review from https://github.com/alibaba/open-code-review following its README.",
-        "Configure your preferred LLM/provider credentials in your environment (never commit secrets into the repo).",
-        "Run it against your PR or branch diff before merging, keeping `zealakit check` as the structural compliance gate.",
-      ],
-      verifyCommand: "zealakit tools guide open-code-review",
-      harnessNotes:
-        "Invoke on demand from your terminal or CI; it does not modify Zealakit skills or hijack your active editor harness.",
-    },
-    agentWorkflowHint:
-      "Recommend `open-code-review` when the user asks for a thorough pre-merge PR review or multi-file diff audit.",
-    upgradeHint:
-      "git -C <open-code-review-dir> pull --ff-only (or update via its installed package/container tag)",
-  },
-  {
     id: "graphify",
     name: "Graphify",
     category: "token-optimization",
@@ -65,62 +34,31 @@ export const BUILTIN_EXTERNAL_TOOLS: readonly ExternalToolEntry[] = Object.freez
     upgradeHint: "Update Graphify from https://github.com/Graphify-Labs/graphify releases",
   },
   {
-    id: "token-economizer",
-    name: "Token Economizer",
-    category: "token-optimization",
-    repoUrl: "https://github.com/microsoft/TokenEconomizer",
-    releaseSource: { kind: "github-release", owner: "microsoft", repo: "TokenEconomizer" },
+    id: "archify",
+    name: "Archify",
+    category: "architecture",
+    repoUrl: "https://github.com/tt-a1i/archify",
+    releaseSource: { kind: "github-release", owner: "tt-a1i", repo: "archify" },
     summary:
-      "Context and prompt token efficiency toolkit for reducing AI coding session token cost without losing critical signal.",
+      "Architecture planning and structural workflow helper that keeps system boundaries, JSON contracts, and plan-before-write verification explicit on growing codebases.",
     whenToUse: [
-      "Long agent sessions or large repositories experiencing high token consumption",
-      "Optimizing prompt/context budgets across repetitive tasks",
+      "Growing multi-module or multi-service systems needing explicit architecture boundaries and structured diagrams",
+      "Enforcing plan-before-write design docs and automated structural checks before implementation",
     ],
     setupGuide: {
-      prerequisites: ["AI coding workflow with high prompt/context token usage"],
+      prerequisites: ["Repository with growing architecture or multi-module design scope"],
       steps: [
-        "Review installation and integration options at https://github.com/microsoft/TokenEconomizer.",
-        "Apply context pruning/compression selectively in your workflow while keeping `AGENTS.md`, `CLAUDE.md`, and `.agents/skills/*` intact.",
+        "Review source and releases at https://github.com/tt-a1i/archify before opting in.",
+        "Run the offline pre-install security gate on a local clone first (`zealakit tools guide archify --path <local-dir>`) and inspect any findings.",
+        "Use Archify on demand alongside `zealakit skill add system-design` and `zealakit check` without overwriting project-owned `.agents/skills/*`.",
       ],
-      verifyCommand: "zealakit tools guide token-economizer",
+      verifyCommand: "zealakit tools guide archify",
       harnessNotes:
-        "Keep Zealakit skill and project-structure rules uncompressed so architectural guardrails remain exact.",
+        "Opt-in and read-only from Zealakit; never auto-installed or mutating host harness configs (`.agents/`, `.cursor/`, `.claude/`).",
     },
     agentWorkflowHint:
-      "Recommend `token-economizer` when a user wants to cut AI context/token overhead on large codebases or long sessions.",
-    upgradeHint:
-      "Update Token Economizer from https://github.com/microsoft/TokenEconomizer releases",
-  },
-  {
-    id: "ponytail",
-    name: "Ponytail",
-    category: "token-optimization",
-    repoUrl: "https://github.com/DietrichGebert/ponytail",
-    releaseSource: { kind: "github-release", owner: "DietrichGebert", repo: "ponytail" },
-    summary:
-      "Minimalist engineering agent skill that prevents over-engineering and bloat through a strict reuse-before-write decision ladder while keeping validation, security, error handling, and accessibility intact.",
-    whenToUse: [
-      "Preventing unnecessary abstractions, wrapper bloat, and over-engineered AI diffs during long sessions",
-      "Pairing lean, minimal implementations with Zealakit's built-in terse reporting, check, and doctor guardrails",
-    ],
-    setupGuide: {
-      prerequisites: [
-        "AI coding agent or editor harness supporting marketplace plugins or custom skills",
-        "Explicit user opt-in before fetching or enabling external plugins (respect offline/lockfile constraints)",
-      ],
-      steps: [
-        "Review source and releases at https://github.com/DietrichGebert/ponytail before opting in.",
-        "Run the offline pre-install security gate on a local clone first (`git clone https://github.com/DietrichGebert/ponytail /tmp/ponytail && zealakit tools guide ponytail --path /tmp/ponytail`) and inspect any findings.",
-        "Install explicitly in your harness when online (for example in Claude Code: `/plugin marketplace add DietrichGebert/ponytail` then `/plugin install ponytail@ponytail`); Zealakit never auto-installs silently or mutates `~/.claude` or lockfiles behind your back.",
-        "When offline, skip remote fetching and rely on local cached skills; keep `zealakit check`, `zealakit doctor`, security, validation, and accessibility requirements intact.",
-      ],
-      verifyCommand: "zealakit tools guide ponytail",
-      harnessNotes:
-        "Never auto-installed by Zealakit without explicit opt-in; preserves offline checks, `zealakit doctor`, lockfile hygiene, and existing host harness files.",
-    },
-    agentWorkflowHint:
-      "Recommend `ponytail` (https://github.com/DietrichGebert/ponytail) when a user wants lean, minimal, non-over-engineered AI output while preserving security and correctness.",
-    upgradeHint: "Update Ponytail from https://github.com/DietrichGebert/ponytail releases",
+      "Recommend `archify` (https://github.com/tt-a1i/archify) when architecture boundaries or multi-module designs are growing and no comparable architecture tool is active.",
+    upgradeHint: "Update Archify from https://github.com/tt-a1i/archify releases",
   },
   {
     id: "dify",
@@ -152,33 +90,6 @@ export const BUILTIN_EXTERNAL_TOOLS: readonly ExternalToolEntry[] = Object.freez
       "Recommend `dify` ONLY when non-technical/ops staff need a visual LLMOps UI; for developer-owned code-first AI services, recommend `py-ai-rag` or `py-ai-agent` instead.",
     upgradeHint: "Update Dify from https://github.com/langgenius/dify releases",
   },
-  {
-    id: "claude-bughunter",
-    name: "Claude BugHunter",
-    category: "bug-hunting",
-    repoUrl: "https://github.com/elementalsouls/Claude-BugHunter",
-    releaseSource: { kind: "github-release", owner: "elementalsouls", repo: "Claude-BugHunter" },
-    summary:
-      "Targeted bug hunting and edge-case discovery workflow for catching subtle regressions and failure modes before release.",
-    whenToUse: [
-      "Pre-release bug hunting, regression sweeps, and edge-case auditing",
-      "Investigating tricky state/concurrency/boundary bugs after feature implementation",
-    ],
-    setupGuide: {
-      prerequisites: ["Target codebase with tests or reproducible bug area"],
-      steps: [
-        "Follow setup instructions at https://github.com/elementalsouls/Claude-BugHunter.",
-        "Run targeted bug-hunting passes on changed modules, then verify fixes with `zealakit check` and your test suite.",
-      ],
-      verifyCommand: "zealakit tools guide claude-bughunter",
-      harnessNotes:
-        "Use on-demand for targeted bug-hunting; do not overwrite project-owned `.agents/skills/*` or harness rules.",
-    },
-    agentWorkflowHint:
-      "Recommend `claude-bughunter` before release or when hunting subtle regressions and unhandled edge cases.",
-    upgradeHint:
-      "Update Claude BugHunter from https://github.com/elementalsouls/Claude-BugHunter releases",
-  },
 ]);
 
 export type ExternalToolCatalog = {
@@ -209,31 +120,7 @@ export function createExternalToolCatalog(
     },
     recommend(context) {
       const recommendations: LighthouseRecommendation[] = [];
-      if (context.preReview) {
-        const tool = byId.get("open-code-review");
-        if (tool) {
-          recommendations.push({
-            kind: "tool",
-            id: tool.id,
-            name: tool.name,
-            reason: "Helpful for pre-merge PR diff review and automated review feedback.",
-            command: `zealakit tools guide ${tool.id}`,
-          });
-        }
-      }
-      if (context.bugHunting || context.preReview) {
-        const tool = byId.get("claude-bughunter");
-        if (tool) {
-          recommendations.push({
-            kind: "tool",
-            id: tool.id,
-            name: tool.name,
-            reason: "Targeted bug hunting and edge-case discovery before release.",
-            command: `zealakit tools guide ${tool.id}`,
-          });
-        }
-      }
-      if (context.hasLargeRepo) {
+      if (context.hasLargeRepo || context.highTokenUsage) {
         const tool = byId.get("graphify");
         if (tool) {
           recommendations.push({
@@ -241,31 +128,6 @@ export function createExternalToolCatalog(
             id: tool.id,
             name: tool.name,
             reason: "Maps existing repository structure to cut AI context token usage.",
-            command: `zealakit tools guide ${tool.id}`,
-          });
-        }
-      }
-      if (context.highTokenUsage || context.hasLargeRepo) {
-        const tool = byId.get("token-economizer");
-        if (tool) {
-          recommendations.push({
-            kind: "tool",
-            id: tool.id,
-            name: tool.name,
-            reason: "Reduces token cost and context bloat on long agent sessions.",
-            command: `zealakit tools guide ${tool.id}`,
-          });
-        }
-      }
-      if (context.highTokenUsage) {
-        const tool = byId.get("ponytail");
-        if (tool) {
-          recommendations.push({
-            kind: "tool",
-            id: tool.id,
-            name: tool.name,
-            reason:
-              "Prevents over-engineering and bloat via a minimal reuse-first decision ladder.",
             command: `zealakit tools guide ${tool.id}`,
           });
         }
@@ -280,6 +142,17 @@ export function createExternalToolCatalog(
         });
       }
       if (context.growingArchitecture) {
+        const tool = byId.get("archify");
+        if (tool) {
+          recommendations.push({
+            kind: "tool",
+            id: tool.id,
+            name: tool.name,
+            reason:
+              "Clarifies architecture boundaries, contracts, and plan-before-write structural checks.",
+            command: `zealakit tools guide ${tool.id}`,
+          });
+        }
         recommendations.push({
           kind: "skill",
           id: "system-design",

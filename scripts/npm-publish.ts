@@ -30,7 +30,13 @@ import pc from "picocolors";
 export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const VERSION_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
-export type PublishTargetId = "cli";
+export type PublishTargetId =
+  | "sdk"
+  | "pack-uxui"
+  | "pack-coding"
+  | "pack-multimedia"
+  | "pack-3d"
+  | "cli";
 export type PublishCommand = "check" | "all" | PublishTargetId;
 export type PublishAccess = "public" | "restricted";
 
@@ -74,11 +80,78 @@ export type PublishOptions = {
   help: boolean;
 };
 
+const DEFAULT_FORBIDDEN_TARBALL_PATTERNS: readonly RegExp[] = [
+  /\.map$/,
+  /(^|\/)README_DEV\.md$/,
+  /(^|\/)node_modules\//,
+  /(^|\/)\.npmrc$/,
+  /(^|\/)\.env(?:\.(?!example$|sample$|template$).+)?$/,
+  /(^|\/)pnpm-lock\.yaml$/,
+  /(^|\/)\.tsbuildinfo$/,
+  /(^|\/)(CONTRIBUTING|SECURITY)\.md$/,
+  /(^|\/)skills\/disciplines\//,
+  /(^|\/)internal\/discipline-product\//,
+  /(^|\/)packages\/discipline-product\//,
+];
+
 /**
- * Ordered publish targets (topological order).
- * Add future publishable packages here + a matching `npm:publish:<id>` script in package.json.
+ * Ordered publish targets (topological bottom-up order).
+ * `packages/cli` remains private and is bundled into the root `zealakit` facade (`cli`).
  */
 export const PUBLISH_TARGETS: readonly PublishTarget[] = [
+  {
+    id: "sdk",
+    label: "@zealakit/sdk",
+    dir: "packages/sdk",
+    requiredTarballEntries: ["package/package.json", "package/dist/index.js"],
+    forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
+  },
+  {
+    id: "pack-uxui",
+    label: "@zealakit/pack-uxui",
+    dir: "packages/pack-uxui",
+    requiredTarballEntries: [
+      "package/package.json",
+      "package/dist/index.js",
+      "package/dist/cli.js",
+    ],
+    forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
+  },
+  {
+    id: "pack-coding",
+    label: "@zealakit/pack-coding",
+    dir: "packages/pack-coding",
+    requiredTarballEntries: [
+      "package/package.json",
+      "package/dist/index.js",
+      "package/dist/cli.js",
+      "package/templates/LICENSE",
+      "package/recipes/LICENSE",
+    ],
+    forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
+  },
+  {
+    id: "pack-multimedia",
+    label: "@zealakit/pack-multimedia",
+    dir: "packages/pack-multimedia",
+    requiredTarballEntries: [
+      "package/package.json",
+      "package/dist/index.js",
+      "package/dist/cli.js",
+    ],
+    forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
+  },
+  {
+    id: "pack-3d",
+    label: "@zealakit/pack-3d",
+    dir: "packages/pack-3d",
+    requiredTarballEntries: [
+      "package/package.json",
+      "package/dist/index.js",
+      "package/dist/cli.js",
+    ],
+    forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
+  },
   {
     id: "cli",
     label: "Zealakit CLI & API",
@@ -93,24 +166,19 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       "package/templates/LICENSE",
       "package/recipes/LICENSE",
     ],
-    forbiddenTarballPatterns: [
-      /\.map$/,
-      /(^|\/)README_DEV\.md$/,
-      /(^|\/)node_modules\//,
-      /(^|\/)\.npmrc$/,
-      /(^|\/)\.env(?:\.(?!example$|sample$|template$).+)?$/,
-      /(^|\/)pnpm-lock\.yaml$/,
-      /(^|\/)\.tsbuildinfo$/,
-      /(^|\/)(CONTRIBUTING|SECURITY)\.md$/,
-      /(^|\/)skills\/disciplines\//,
-      /(^|\/)internal\/discipline-product\//,
-      /(^|\/)packages\/discipline-product\//,
-    ],
+    forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
   },
 ];
 
 /** Topological bottom-up publish order for the Analytic-Core + Satellites split. */
-export const SATELLITE_PUBLISH_ORDER = ["sdk", "pack-uxui", "pack-coding", "cli"] as const;
+export const SATELLITE_PUBLISH_ORDER = [
+  "sdk",
+  "pack-uxui",
+  "pack-coding",
+  "pack-multimedia",
+  "pack-3d",
+  "cli",
+] as const;
 
 /** Verify all packages in a multi-target publish cohort resolve to the exact same dist-tag. */
 export function assertCohortDistTags(versions: readonly string[]): string {
@@ -353,11 +421,21 @@ export function validateManifestForPublish(
       `${packageJsonPath}: expected "license": "Apache-2.0 AND MIT", got "${manifest.license}".`,
     );
   }
+  const COHORT_RUNTIME_DEPS = new Set([
+    "@zealakit/sdk",
+    "@zealakit/pack-uxui",
+    "@zealakit/pack-coding",
+    "@zealakit/pack-multimedia",
+    "@zealakit/pack-3d",
+  ]);
   for (const [dep, range] of Object.entries(manifest.dependencies ?? {})) {
     if (range.startsWith("workspace:")) {
-      throw new Error(
-        `${packageJsonPath}: runtime dependency "${dep}" uses "${range}" which cannot be published raw.`,
-      );
+      const allowedCohortSpec = range === "workspace:^" && COHORT_RUNTIME_DEPS.has(dep);
+      if (!allowedCohortSpec) {
+        throw new Error(
+          `${packageJsonPath}: runtime dependency "${dep}" uses "${range}" which cannot be published raw.`,
+        );
+      }
     }
   }
   return { name: manifest.name, version: manifest.version };
@@ -420,7 +498,8 @@ function inspectPackedTarball(target: PublishTarget, targetDir: string): void {
     if (tarballs.length !== 1) {
       abort(`Expected 1 packed tarball in ${packDir}, found ${tarballs.length}.`);
     }
-    const listing = capture("tar", ["-tzf", path.join(packDir, tarballs[0]!)], targetDir);
+    const tarballPath = path.join(packDir, tarballs[0]!);
+    const listing = capture("tar", ["-tzf", tarballPath], targetDir);
     if (!listing.ok) {
       abort(`Failed to inspect tarball ${tarballs[0]}: ${listing.stderr}`);
     }
@@ -436,6 +515,12 @@ function inspectPackedTarball(target: PublishTarget, targetDir: string): void {
         abort(`${target.label}: tarball contains forbidden entry "${entry}".`);
       }
     }
+    const pkgJsonExtract = capture("tar", ["-xOf", tarballPath, "package/package.json"], targetDir);
+    if (!pkgJsonExtract.ok || !pkgJsonExtract.stdout) {
+      abort(`${target.label}: could not read package/package.json inside packed tarball.`);
+    }
+    const packedManifest = JSON.parse(pkgJsonExtract.stdout) as PublishManifest;
+    assertPackedNoWorkspaceDeps(packedManifest, target.label);
     console.log(pc.green(`✔ Tarball inspection passed (${entries.length} entries).`));
   } finally {
     fs.rmSync(packDir, { recursive: true, force: true });
@@ -487,6 +572,10 @@ async function main(): Promise<void> {
     const registry = options.registry ?? normalizeRegistryUrl(manifest.publishConfig?.registry);
     return { target, targetDir, manifest, name, version, tag, access, registry };
   });
+
+  if (resolved.length > 1) {
+    assertCohortDistTags(resolved.map((item) => item.version));
+  }
 
   if (!options.skipChecks) {
     step("Lint & format check", "pnpm", ["check"]);

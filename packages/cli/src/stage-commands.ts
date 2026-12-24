@@ -4,16 +4,19 @@ import path from "node:path";
 import {
   type AnalyticDomain,
   type AnalyticStageId,
+  type AnalyzeFocus,
   auditWorkspaceSkills,
   buildStagePacket,
   checkProjectStructure,
   ExitCode,
+  getTemplate,
   inspectGitWorktreeSafe,
   listLoadedSatellites,
   readProjectManifest,
   renderPromptPacket,
   resolveYieldDecision,
   type StagePacket,
+  writeStagedFile,
 } from "@zealakit/core/internal";
 import type { Command } from "commander";
 
@@ -27,6 +30,7 @@ export type StageCommandOptions = {
   init?: boolean;
   cwd?: string;
   domain?: string;
+  focus?: string;
   lastErrors?: string;
   forceZealakit?: boolean;
   hostCapabilities?: string;
@@ -39,12 +43,15 @@ function starterDocBody(stage: AnalyticStageId, targetRel: string): string {
     .toUpperCase()
     .replace(/[^A-Z0-9-]/g, "-");
   const docTypeMap: Record<AnalyticStageId, string> = {
-    brainstorm: targetRel.endsWith("gdd.md")
+    analyze: targetRel.endsWith("gdd.md")
       ? "gdd"
-      : targetRel.endsWith("spec.md")
-        ? "spec"
-        : "brd",
-    analytic: targetRel.endsWith("data-events.md") ? "data-events" : "prd",
+      : targetRel.endsWith("data-events.md")
+        ? "data-events"
+        : targetRel.endsWith("prd.md")
+          ? "prd"
+          : targetRel.endsWith("spec.md")
+            ? "spec"
+            : "brd",
     plan: "plan",
     review: "review-report",
     uxui: "ux-spec",
@@ -71,7 +78,15 @@ function starterDocBody(stage: AnalyticStageId, targetRel: string): string {
       "Facts, Assumptions & Open Questions",
     ],
     plan: ["Executive Contract", "Phases & Tasks"],
-    "review-report": ["Executive Contract", "Verdict"],
+    "review-report": [
+      "Executive Contract",
+      "Executive Verdict",
+      "Security Findings",
+      "Doc & Spec Traceability",
+      "Quality & Test Matrix",
+      "Performance Budgets",
+      "Remaining Risks & Unverified Items",
+    ],
     "ux-spec": [
       "Overview & Surface Context",
       "Component & Slot Map",
@@ -110,7 +125,7 @@ function buildReviewSummary(
   let codeCheck: "ran" | "skipped" = "skipped";
   let checkOk: boolean | undefined;
 
-  if (manifest?.ok && codingSat?.installed) {
+  if (manifest?.ok && (codingSat?.installed || getTemplate(manifest.manifest.template))) {
     const checkReport = checkProjectStructure(cwd, { strict: true });
     commandsRun.push("zealakit check --strict --json");
     codeCheck = "ran";
@@ -146,6 +161,7 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
       .filter(Boolean);
     const yieldDecision = resolveYieldDecision({
       stage,
+      command: `/zlk-${stage}`,
       explicitForceZealakit: options.forceZealakit === true,
       configMode: yieldPolicy.modes[stage],
       configSource: yieldPolicy.sources[stage],
@@ -163,6 +179,19 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
       return;
     }
 
+    const validFocuses = new Set<string>(["brd", "prd", "gdd", "all"]);
+    if (options.focus && !validFocuses.has(options.focus)) {
+      const msg = `Invalid --focus '${options.focus}'. Expected "brd", "prd", "gdd", or "all".`;
+      if (options.json) emitJsonError("usage", [msg]);
+      else printError(msg);
+      process.exitCode = ExitCode.USAGE;
+      return;
+    }
+    const resolvedFocus: AnalyzeFocus | undefined =
+      stage === "analyze"
+        ? ((options.focus as AnalyzeFocus | undefined) ?? (domain === "game" ? "gdd" : "all"))
+        : undefined;
+
     let lastErrorsText: string | undefined;
     if (options.lastErrors) {
       const errPath = path.resolve(cwd, options.lastErrors);
@@ -176,6 +205,7 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
 
     const packet: StagePacket = buildStagePacket(stage, cwd, yieldDecision, {
       domain,
+      focus: resolvedFocus,
       lastErrorsText,
     });
     const writtenFiles: string[] = [];
@@ -183,9 +213,13 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
     if (options.init) {
       for (const rel of packet.targetArtifacts) {
         const abs = path.join(cwd, rel);
-        if (fs.existsSync(abs)) continue;
-        fs.mkdirSync(path.dirname(abs), { recursive: true });
-        fs.writeFileSync(abs, starterDocBody(stage, rel), "utf-8");
+        try {
+          fs.lstatSync(abs);
+          continue;
+        } catch (err) {
+          if ((err as NodeJS.ErrnoException).code !== "ENOENT") continue;
+        }
+        writeStagedFile(cwd, rel, starterDocBody(stage, rel));
         writtenFiles.push(rel);
       }
     }
@@ -232,7 +266,7 @@ function attachStageFlags(cmd: Command): Command {
     .option("--prompt", "Print standalone prompt packet suitable for piping")
     .option("--init", "Create missing starter artifact(s) under docs/product/ without overwriting")
     .option("--cwd <dir>", "Target workspace directory (default: current directory)")
-    .option("--domain <mode>", 'Brainstorm domain profile ("software" or "game")')
+    .option("--domain <mode>", 'Analysis domain profile ("software" or "game")')
     .option("--last-errors <file>", "Read recent error log (<= 64 KiB) for failure-loop detection")
     .option("--force-zealakit", "Force Zealakit even if host capabilities match (like /zlk-*)")
     .option("--host-capabilities <list>", "Comma-separated active host capabilities for auto yield")
@@ -240,14 +274,23 @@ function attachStageFlags(cmd: Command): Command {
 }
 
 export function registerStageCommands(program: Command): void {
-  const descriptions: Record<Exclude<AnalyticStageId, "uxui">, string> = {
-    brainstorm: "Analytic discovery stage packet & starter brd.md/spec.md (offline, zero LLM)",
-    analytic: "Business analysis stage packet & starter prd.md/data-events.md (offline, zero LLM)",
+  attachStageFlags(
+    program
+      .command("analyze")
+      .description(
+        "Unified discovery & business analysis packet (offline, zero LLM; --focus brd|prd|gdd|all)",
+      )
+      .option("--focus <mode>", "Target artifact focus: brd, prd, gdd, or all (default: all)"),
+  ).action((options: StageCommandOptions) => {
+    runStageCommand("analyze", options);
+  });
+
+  const descriptions: Record<"plan" | "review", string> = {
     plan: "Product Factory phased plan packet & starter plan.md (not scaffold --dry-run)",
     review: "Offline review audit combining check, skill audit, and git state (review-report.md)",
   };
 
-  for (const stage of ["brainstorm", "analytic", "plan", "review"] as const) {
+  for (const stage of ["plan", "review"] as const) {
     attachStageFlags(program.command(stage).description(descriptions[stage])).action(
       (options: StageCommandOptions) => {
         runStageCommand(stage, options);

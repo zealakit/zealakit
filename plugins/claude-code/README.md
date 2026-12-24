@@ -4,7 +4,7 @@ Zero-duplication wrapper invoking the local `zealakit` CLI and MCP server (`zeal
 
 ## Install & Reload
 
-- Requires `zealakit` (`>=1.0.0`) on your machine.
+- Requires `zealakit` (`>=1.0.0-beta.13`) on your machine.
 - Default update policy is `notify` (no silent auto-updates).
 - After upgrading this plugin wrapper, run `/reload-plugins` in Claude Code.
 

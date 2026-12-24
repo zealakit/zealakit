@@ -21,7 +21,14 @@ describe("Plan 06: Decoupled Thin Agent Plugins & Auditable install.sh", () => {
     ) as { version: string; updatePolicy: string; commands: string[] };
     assert.equal(claudePlugin.version, "1.0.0");
     assert.equal(claudePlugin.updatePolicy, "notify");
-    assert.equal(claudePlugin.commands.length, 6);
+    assert.equal(claudePlugin.commands.length, 9);
+    for (const cmdPath of claudePlugin.commands) {
+      assert.ok(cmdPath.startsWith("./commands/"), `Expected local plugin command: ${cmdPath}`);
+      assert.ok(
+        fs.existsSync(path.join(REPO_ROOT, "plugins/claude-code", cmdPath)),
+        `Missing plugin command file: ${cmdPath}`,
+      );
+    }
 
     for (const host of ["claude-code", "gemini", "grok", "deepseek"]) {
       const hostDir = path.join(REPO_ROOT, "plugins", host);
@@ -46,7 +53,7 @@ describe("Plan 06: Decoupled Thin Agent Plugins & Auditable install.sh", () => {
       assert.equal(manifest.harness, host);
       assert.equal(manifest.version, "1.0.0");
       assert.equal(manifest.protocolCheck, "zealakit info --protocol --json");
-      assert.equal(manifest.commands.length, 6);
+      assert.equal(manifest.commands.length, 9);
     }
 
     const claudeReadme = fs.readFileSync(
@@ -97,6 +104,13 @@ describe("Plan 06: Decoupled Thin Agent Plugins & Auditable install.sh", () => {
     } finally {
       fs.rmSync(fakeHome, { recursive: true, force: true });
     }
+
+    const nonTty = spawnSync("sh", [installSh], { input: "", encoding: "utf-8" });
+    assert.equal(
+      nonTty.status,
+      2,
+      `Expected non-TTY install without --yes to exit 2: ${nonTty.stderr}`,
+    );
 
     const psNote = fs.readFileSync(path.join(REPO_ROOT, "scripts/install.ps1.md"), "utf-8");
     assert.match(psNote, /Get-FileHash/);

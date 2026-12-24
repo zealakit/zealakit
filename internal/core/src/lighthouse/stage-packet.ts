@@ -13,22 +13,35 @@ import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
 import { readProjectManifest } from "../project-manifest.js";
 import type { YieldDecision } from "./yield.js";
 
-export const ANALYTIC_STAGES = ["brainstorm", "analytic", "plan", "review", "uxui"] as const;
+export const ANALYTIC_STAGES = ["analyze", "plan", "review", "uxui"] as const;
 export type AnalyticStageId = (typeof ANALYTIC_STAGES)[number];
+
+export const ANALYZE_FOCUSES = ["brd", "prd", "gdd", "all"] as const;
+export type AnalyzeFocus = (typeof ANALYZE_FOCUSES)[number];
 
 export const ANALYTIC_DOMAINS = ["software", "game"] as const;
 export type AnalyticDomain = (typeof ANALYTIC_DOMAINS)[number];
+
+export type DiscoveredStageInputs = {
+  analysisDocs: string[];
+  uxSpecs: string[];
+  planDocs: string[];
+  missingInputs: string[];
+};
 
 export type StagePacket = {
   schemaVersion: 1;
   protocolVersion: typeof SATELLITE_PROTOCOL_VERSION;
   stage: AnalyticStageId;
+  focus?: AnalyzeFocus;
   domain?: AnalyticDomain;
   cwd: string;
   isZealakitProject: boolean;
   workspaceFacts: string[];
   workspaceMicroFacts: string[];
   existingDocs: string[];
+  discoveredInputs: DiscoveredStageInputs;
+  assumptions: string[];
   targetArtifacts: string[];
   requiredHeaders: Record<string, readonly string[]>;
   executiveContractMaxLines: number;
@@ -46,15 +59,15 @@ const STAGE_TARGETS: Record<
   AnalyticStageId,
   { artifacts: string[]; docTypes: ProductDocType[]; entry: string }
 > = {
-  brainstorm: {
-    artifacts: ["docs/product/brd.md", "docs/product/spec.md"],
-    docTypes: ["brd", "spec"],
-    entry: "skills/progressive/brainstorm/SKILL.md",
-  },
-  analytic: {
-    artifacts: ["docs/product/prd.md", "docs/product/data-events.md"],
-    docTypes: ["prd", "data-events"],
-    entry: "skills/progressive/analytic/SKILL.md",
+  analyze: {
+    artifacts: [
+      "docs/product/brd.md",
+      "docs/product/spec.md",
+      "docs/product/prd.md",
+      "docs/product/data-events.md",
+    ],
+    docTypes: ["brd", "spec", "prd", "data-events"],
+    entry: "skills/progressive/analyze/SKILL.md",
   },
   plan: {
     artifacts: ["docs/product/plan.md"],
@@ -176,8 +189,90 @@ export function detectFailureLoopHint(errorsText: string): string | null {
 
 export type BuildStagePacketOptions = {
   domain?: AnalyticDomain;
+  focus?: AnalyzeFocus;
   lastErrorsText?: string;
 };
+
+function resolveAnalyzeTargets(
+  focus: AnalyzeFocus,
+  domain: AnalyticDomain,
+): { artifacts: string[]; docTypes: ProductDocType[] } {
+  if (focus === "brd") {
+    return {
+      artifacts: ["docs/product/brd.md", "docs/product/spec.md"],
+      docTypes: ["brd", "spec"],
+    };
+  }
+  if (focus === "prd") {
+    return {
+      artifacts: ["docs/product/prd.md", "docs/product/data-events.md"],
+      docTypes: ["prd", "data-events"],
+    };
+  }
+  if (focus === "gdd") {
+    return {
+      artifacts: ["docs/product/gdd.md", "docs/product/spec.md"],
+      docTypes: ["gdd", "spec"],
+    };
+  }
+  const artifacts = [
+    "docs/product/brd.md",
+    "docs/product/spec.md",
+    "docs/product/prd.md",
+    "docs/product/data-events.md",
+  ];
+  const docTypes: ProductDocType[] = ["brd", "spec", "prd", "data-events"];
+  if (domain === "game") {
+    artifacts.push("docs/product/gdd.md");
+    docTypes.push("gdd");
+  }
+  return { artifacts, docTypes };
+}
+
+function collectProductDocs(root: string, relDir: string, depth = 0, out: string[] = []): void {
+  if (depth > 2) return;
+  const absDir = path.join(root, relDir);
+  if (!fs.existsSync(absDir)) return;
+  try {
+    const dirStat = fs.lstatSync(absDir);
+    if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) return;
+    for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+      if (entry.isSymbolicLink()) continue;
+      const childRel = `${relDir}/${entry.name}`;
+      if (entry.isDirectory()) {
+        collectProductDocs(root, childRel, depth + 1, out);
+      } else if (entry.isFile() && (entry.name.endsWith(".md") || entry.name.endsWith(".mdx"))) {
+        out.push(childRel);
+      }
+    }
+  } catch {
+    // Ignore unreadable directories.
+  }
+}
+
+function classifyDiscoveredInputs(existingDocs: readonly string[]): DiscoveredStageInputs {
+  const analysisDocs: string[] = [];
+  const uxSpecs: string[] = [];
+  const planDocs: string[] = [];
+
+  for (const doc of existingDocs) {
+    const base = path.basename(doc).toLowerCase();
+    const isUxDir = /\/uxui\//i.test(doc);
+    if (isUxDir || /^uxui-spec(?:[-.].+)?\.mdx?$/.test(base) || /^ux-system\.mdx?$/.test(base)) {
+      uxSpecs.push(doc);
+    } else if (/^plan(?:[-.].+)?\.mdx?$/.test(base)) {
+      planDocs.push(doc);
+    } else if (/^(?:brd|spec|prd|data-events|gdd)(?:[-.].+)?\.mdx?$/.test(base)) {
+      analysisDocs.push(doc);
+    }
+  }
+
+  const missingInputs: string[] = [];
+  const hasAnalysis = analysisDocs.length > 0;
+  if (!hasAnalysis) missingInputs.push("analysis-docs (brd.md/spec.md/prd.md/gdd.md)");
+  if (uxSpecs.length === 0) missingInputs.push("uxui-spec (uxui-spec.md or docs/product/uxui/)");
+  return { analysisDocs, uxSpecs, planDocs, missingInputs };
+}
 
 export function buildStagePacket(
   stage: AnalyticStageId,
@@ -188,8 +283,9 @@ export function buildStagePacket(
   const root = path.resolve(cwd);
   const spec = STAGE_TARGETS[stage];
   const domain = options.domain ?? "software";
+  const focus = options.focus;
   const manifestResult = readProjectManifest(root);
-  const isZealakitProject = manifestResult !== null;
+  const isZealakitProject = manifestResult !== undefined;
 
   const workspaceFacts: string[] = [];
   if (manifestResult?.ok) {
@@ -205,25 +301,21 @@ export function buildStagePacket(
 
   const existingDocs: string[] = [];
   for (const relDir of DEFAULT_PRODUCT_SPEC_DIRS) {
-    const absDir = path.join(root, relDir);
-    if (!fs.existsSync(absDir)) continue;
-    try {
-      for (const entry of fs.readdirSync(absDir)) {
-        if (entry.endsWith(".md") || entry.endsWith(".mdx")) {
-          existingDocs.push(`${relDir}/${entry}`);
-        }
-      }
-    } catch {
-      // Ignore unreadable directories.
-    }
+    collectProductDocs(root, relDir, 0, existingDocs);
   }
   existingDocs.sort();
+  const discoveredInputs = classifyDiscoveredInputs(existingDocs);
+  const assumptions = discoveredInputs.missingInputs.map(
+    (m) =>
+      `[ASSUMPTION] Optional input absent: ${m}; proceed from available context and confirm open questions.`,
+  );
 
-  const targetArtifacts = [...spec.artifacts];
-  const docTypes = [...spec.docTypes];
-  if (stage === "brainstorm" && domain === "game") {
-    targetArtifacts.push("docs/product/gdd.md");
-    docTypes.push("gdd");
+  let targetArtifacts = [...spec.artifacts];
+  let docTypes = [...spec.docTypes];
+  if (stage === "analyze") {
+    const resolved = resolveAnalyzeTargets(focus ?? (domain === "game" ? "gdd" : "all"), domain);
+    targetArtifacts = resolved.artifacts;
+    docTypes = resolved.docTypes;
   }
 
   const requiredHeaders: Record<string, readonly string[]> = {};
@@ -243,12 +335,15 @@ export function buildStagePacket(
     schemaVersion: 1,
     protocolVersion: SATELLITE_PROTOCOL_VERSION,
     stage,
+    ...(focus ? { focus } : {}),
     domain,
     cwd: root,
     isZealakitProject,
     workspaceFacts,
     workspaceMicroFacts,
     existingDocs,
+    discoveredInputs,
+    assumptions,
     targetArtifacts,
     requiredHeaders,
     executiveContractMaxLines: DOC_EXECUTIVE_CONTRACT_MAX_LINES,
@@ -273,6 +368,9 @@ export function renderPromptPacket(packet: StagePacket): string {
     "",
     "## Existing Docs",
     ...(packet.existingDocs.length > 0 ? packet.existingDocs.map((d) => `- ${d}`) : ["- (none)"]),
+    ...(packet.assumptions.length > 0
+      ? ["", "## Assumptions", ...packet.assumptions.map((a) => `- ${a}`)]
+      : []),
     "",
     "## Target Artifacts",
     ...packet.targetArtifacts.map((a) => `- ${a}`),

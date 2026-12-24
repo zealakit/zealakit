@@ -10,6 +10,8 @@ import {
   type ProductDocType,
   UX_SURFACE_MODES,
   type UxSurfaceMode,
+  UX_TARGETS,
+  type UxTarget,
 } from "./frontmatter-contract.js";
 
 const MAX_FRONTMATTER_BYTES = 64 * 1024;
@@ -26,6 +28,7 @@ export type ParsedProductFrontmatter = {
   externalRefs?: Record<string, string>;
   primitives?: string[];
   surfaceMode?: UxSurfaceMode;
+  target?: UxTarget;
   designSystem?: string;
 };
 
@@ -265,6 +268,8 @@ export function parseProductFrontmatter(rawContent: string): FrontmatterParseRes
       data[key] = undefined;
       continue;
     }
+    // Single-line scalar or flow-array closes the key so subsequent indented lines cannot mutate it.
+    activeKey = null;
     activeKind = "none";
 
     if (rest.startsWith("[") && rest.endsWith("]")) {
@@ -371,6 +376,14 @@ export function parseProductFrontmatter(rawContent: string): FrontmatterParseRes
       );
     }
   }
+  if (data.target !== undefined) {
+    if (
+      typeof data.target !== "string" ||
+      !(UX_TARGETS as readonly string[]).includes(data.target)
+    ) {
+      errors.push(`Invalid 'target' '${String(data.target)}'. Allowed: ${UX_TARGETS.join(", ")}.`);
+    }
+  }
   if (data.designSystem !== undefined) {
     if (typeof data.designSystem !== "string" || data.designSystem.trim().length === 0) {
       errors.push("Field 'designSystem' must be a non-empty workspace-relative POSIX path.");
@@ -391,6 +404,7 @@ export function parseProductFrontmatter(rawContent: string): FrontmatterParseRes
     ...(data.externalRefs ? { externalRefs: data.externalRefs as Record<string, string> } : {}),
     ...(data.primitives ? { primitives: data.primitives as string[] } : {}),
     ...(data.surfaceMode ? { surfaceMode: data.surfaceMode as UxSurfaceMode } : {}),
+    ...(data.target ? { target: data.target as UxTarget } : {}),
     ...(data.designSystem ? { designSystem: (data.designSystem as string).trim() } : {}),
   };
 

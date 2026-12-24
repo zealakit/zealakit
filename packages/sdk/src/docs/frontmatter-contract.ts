@@ -21,6 +21,9 @@ export type ProductDocType = (typeof PRODUCT_DOC_TYPES)[number];
 export const UX_SURFACE_MODES = ["operate", "read", "showcase"] as const;
 export type UxSurfaceMode = (typeof UX_SURFACE_MODES)[number];
 
+export const UX_TARGETS = ["web", "app", "game"] as const;
+export type UxTarget = (typeof UX_TARGETS)[number];
+
 export const PRODUCT_DOC_STATUSES = [
   "draft",
   "planned",
@@ -46,8 +49,8 @@ export const BASE_REQUIRED_FRONTMATTER_KEYS = [
 export const ALLOWED_OPTIONAL_KEYS_BY_DOC_TYPE: Record<ProductDocType, readonly string[]> = {
   prd: ["contracts", "externalRefs"],
   "data-events": ["contracts", "externalRefs"],
-  "ux-system": ["contracts", "externalRefs", "primitives", "surfaceMode", "designTokens"],
-  "ux-spec": ["contracts", "externalRefs", "primitives", "surfaceMode", "designSystem"],
+  "ux-system": ["contracts", "externalRefs", "primitives", "surfaceMode", "target"],
+  "ux-spec": ["contracts", "externalRefs", "primitives", "surfaceMode", "target", "designSystem"],
   brd: ["contracts", "externalRefs"],
   spec: ["contracts", "externalRefs"],
   gdd: ["contracts", "externalRefs"],
@@ -61,8 +64,8 @@ export const ALL_FRONTMATTER_KEYS = new Set<string>([
   "externalRefs",
   "primitives",
   "surfaceMode",
+  "target",
   "designSystem",
-  "designTokens",
 ]);
 
 /** Normalized lowercase ATX H2 headings required per document type. */
@@ -98,9 +101,9 @@ export const REQUIRED_SECTIONS_BY_DOC_TYPE: Record<ProductDocType, readonly stri
   ],
   brd: ["executive contract", "goals & non-goals"],
   spec: ["executive contract", "architecture"],
-  gdd: ["executive contract", "core loop"],
+  gdd: ["executive contract", "core game loop"],
   plan: ["executive contract", "phases & tasks"],
-  "review-report": ["executive contract", "verdict"],
+  "review-report": ["executive contract", "executive verdict"],
 };
 
 /** Minimum required UX states for `read` and `showcase` surfaces. */

@@ -8,6 +8,8 @@ import {
   type SatelliteResolution,
 } from "@zealakit/sdk/satellite";
 
+import { KIT_VERSION } from "../scaffold/paths.js";
+
 export type LoadedSatelliteSummary = {
   id: SatelliteId;
   packageName: SatellitePackageName;
@@ -67,7 +69,7 @@ export function missingSatelliteJson(id: SatelliteId, command: string): MissingS
     satellite: pkg,
     command,
     installHint: `npm i -g ${pkg}`,
-    npxFallback: `npx ${pkg} ${command}`,
+    npxFallback: `npx -p ${pkg} zealakit-pack-${id} ${command}`,
   };
 }
 
@@ -81,9 +83,10 @@ function debugLog(message: string, env: NodeJS.ProcessEnv = process.env): void {
 export function listLoadedSatellites(
   options: ResolveSatelliteOptions = {},
 ): LoadedSatelliteSummary[] {
+  const resolvedOpts: ResolveSatelliteOptions = { coreVersion: KIT_VERSION, ...options };
   const ids: SatelliteId[] = ["coding", "uxui", "multimedia", "3d"];
   return ids.map((id) => {
-    const res = resolveInstalledSatellite(id, options);
+    const res = resolveInstalledSatellite(id, resolvedOpts);
     if (res.ok) {
       debugLog(
         `resolved ${res.packageName}@${res.version} (${res.source}) -> ${res.packageRoot}`,
@@ -131,7 +134,7 @@ export async function dispatchSatelliteCli(
     allowExtraEnv?: readonly string[];
   } = {},
 ): Promise<DispatchSatelliteResult> {
-  const resolution = resolveInstalledSatellite(id, options);
+  const resolution = resolveInstalledSatellite(id, { coreVersion: KIT_VERSION, ...options });
   if (!resolution.ok) {
     debugLog(`dispatch blocked for ${id}: ${resolution.code} (${resolution.reason})`, options.env);
     return { dispatched: false, resolution };

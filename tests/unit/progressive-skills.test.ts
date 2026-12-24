@@ -34,7 +34,7 @@ describe("Progressive skills & harness non-interference", () => {
     const before = inspectInstalledSkills(projDir);
     assert.deepEqual(
       before.map((s) => s.id),
-      ["design-patterns", "system-design", "grill-me", "brainstorm", "analytic", "plan", "review"],
+      ["design-patterns", "system-design", "grill-me", "analyze", "plan", "review"],
     );
     assert.equal(
       before.every((s) => !s.installed),
@@ -248,11 +248,11 @@ describe("Progressive skills & harness non-interference", () => {
     assert.equal(v1Upgraded.items[0]?.toVersion, "1.1.0");
   });
 
-  it("registers grill-me progressive skill, detects companion harness plugins like ponytail, and routes underspecified prompts", () => {
+  it("registers grill-me progressive skill, detects companion harness plugins like graphify, and routes underspecified prompts", () => {
     const dir = path.join(tmpRoot, "companion-harness");
     const fakeHome = path.join(tmpRoot, "fake-home");
     fs.mkdirSync(path.join(dir, ".claude/skills/grill-me"), { recursive: true });
-    fs.mkdirSync(path.join(fakeHome, ".claude/plugins/ponytail"), { recursive: true });
+    fs.mkdirSync(path.join(fakeHome, ".claude/plugins/graphify"), { recursive: true });
 
     const addedGrill = addProgressiveSkill(dir, "grill-me");
     assert.equal(addedGrill.ok, true);
@@ -261,7 +261,7 @@ describe("Progressive skills & harness non-interference", () => {
 
     const plugins = inspectCompanionHarness(dir, fakeHome);
     assert.ok(plugins.some((p) => p.id === "grill-me" && p.kind === "skill"));
-    assert.ok(plugins.some((p) => p.id === "ponytail" && p.kind === "tool"));
+    assert.ok(plugins.some((p) => p.id === "graphify" && p.kind === "tool"));
 
     const coreSkill = fs.readFileSync(
       path.resolve(import.meta.dirname, "../../skills/zealakit/reference.md"),
@@ -271,5 +271,6 @@ describe("Progressive skills & harness non-interference", () => {
     assert.match(coreSkill, /Step 1 — 1-Turn Adaptive Discovery Router/);
     assert.match(coreSkill, /Step 2 — System Design & Tech Stack Approval/);
     assert.match(coreSkill, /Honor active companion `lighthouse` plugins/);
+    assert.match(coreSkill, /Always-On Token Economy/);
   });
 });

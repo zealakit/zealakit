@@ -87,8 +87,10 @@ export {
 export {
   ANALYTIC_DOMAINS,
   ANALYTIC_STAGES,
+  ANALYZE_FOCUSES,
   type AnalyticDomain,
   type AnalyticStageId,
+  type AnalyzeFocus,
   buildStagePacket,
   type BuildStagePacketOptions,
   collectWorkspaceMicroFacts,

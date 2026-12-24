@@ -5,6 +5,7 @@ export type YieldDecisionSource =
   | "explicit-command"
   | "user-config"
   | "explicit-config"
+  | "project-config"
   | "auto-runtime"
   | "auto-adapter"
   | "default"
@@ -35,7 +36,7 @@ export type ResolveYieldInput = {
   command?: string;
   explicitForceZealakit?: boolean;
   configMode?: YieldMode;
-  configSource?: "user-config" | "explicit-config";
+  configSource?: "user-config" | "explicit-config" | "project-config";
   hostCapabilityMatch?: string;
   hostCapabilitySource?: "auto-runtime" | "auto-adapter";
   ignoredProjectEscalation?: readonly string[];

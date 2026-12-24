@@ -157,6 +157,7 @@ export async function runStackCreate(
     : undefined;
   const packageManager = explicitPm ?? (detectedPm && detectedPm !== "npm" ? detectedPm : "pnpm");
 
+  const inPlace = Boolean(options.inPlace || options.here);
   let plan!: StackPlan;
   try {
     plan = buildStackPlan(projectName as string, spec.members, {
@@ -164,7 +165,7 @@ export async function runStackCreate(
       packageManager,
       mode,
       manifest: options.manifest !== false,
-      inPlace: options.inPlace === true,
+      inPlace,
       turbo: options.turbo === true,
     });
   } catch (error) {
@@ -207,7 +208,7 @@ export async function runStackCreate(
     const overwrite = await resolveOverwritePolicy(plan.projectName, process.cwd(), {
       yes: true,
       force: options.force,
-      inPlace: options.inPlace === true,
+      inPlace,
     });
     if (!overwrite.result.valid) fail(ExitCode.VALIDATION, overwrite.result.errors);
     overwritePolicy = overwrite.policy;

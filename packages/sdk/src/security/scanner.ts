@@ -486,6 +486,16 @@ function scanNpmScripts(recipeJson: Record<string, unknown>): SecurityFinding[] 
     const virtualPath = `recipe.json#npm.scripts.${name}`;
     const contentHash = hashContentSha256(cmd);
     findings.push(...scanScriptContent(cmd, virtualPath, contentHash));
+    if (name === "preinstall" || name === "install" || name === "postinstall") {
+      for (const hit of scanPackageLifecycleScripts(
+        JSON.stringify({ scripts: { [name]: cmd } }),
+        "recipe.json#npm/package.json",
+        contentHash,
+      )) {
+        hit.path = virtualPath;
+        findings.push(hit);
+      }
+    }
   }
   return findings;
 }

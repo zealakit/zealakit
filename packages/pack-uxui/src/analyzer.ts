@@ -5,6 +5,7 @@ import {
   parseProductFrontmatter,
   REQUIRED_SECTIONS_BY_DOC_TYPE,
   scanProductMarkdown,
+  type UxTarget,
 } from "@zealakit/sdk/docs";
 
 import { lintUxSlopRules, type UxDesignTokens, type UxSlopFinding } from "./slop-rules.js";
@@ -12,6 +13,8 @@ import { lintUxSlopRules, type UxDesignTokens, type UxSlopFinding } from "./slop
 export type UxAnalyzeOptions = {
   relativePath: string;
   content: string;
+  /** Optional target override (`web`, `app`, `game`); defaults to frontmatter `target` or `web`. */
+  target?: UxTarget;
   /** Optional static JSON snapshot of known `@zealakit/*` primitives (no coding-pkg import). */
   knownPrimitives?: ReadonlySet<string>;
   /** Optional structured design tokens (overrides embedded `design-tokens` fence). */
@@ -22,6 +25,7 @@ export type UxAnalyzeResult = {
   diagnostics: StructureDiagnostic[];
   slopFindings: UxSlopFinding[];
   docType?: "ux-system" | "ux-spec";
+  target?: UxTarget;
 };
 
 /**
@@ -50,11 +54,15 @@ export function analyzeUxDocument(options: UxAnalyzeOptions): UxAnalyzeResult {
     return { diagnostics, slopFindings: [] };
   }
 
+  const target: UxTarget = options.target ?? fm.target ?? "web";
   const scanned = scanProductMarkdown(parsed.body, parsed.bodyStartLine);
   const headingSet = new Set(scanned.headings);
   const required = [...REQUIRED_SECTIONS_BY_DOC_TYPE[fm.docType]];
   if (fm.docType === "ux-spec" && !fm.designSystem) {
     required.push("design tokens");
+  }
+  if (fm.docType === "ux-spec" && target === "game" && fm.status === "active") {
+    required.push("input & navigation");
   }
   for (const section of required) {
     if (!headingSet.has(section)) {
@@ -122,9 +130,10 @@ export function analyzeUxDocument(options: UxAnalyzeOptions): UxAnalyzeResult {
     content: parsed.body,
     docType: fm.docType,
     status: fm.status,
+    target,
     tokens: options.tokens,
   });
   diagnostics.push(...slopFindings);
 
-  return { diagnostics, slopFindings, docType: fm.docType };
+  return { diagnostics, slopFindings, docType: fm.docType, target };
 }

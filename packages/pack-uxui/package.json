@@ -1,17 +1,33 @@
 {
   "name": "@zealakit/pack-uxui",
-  "version": "1.0.0-beta.12",
-  "private": true,
+  "version": "1.0.0-beta.13",
+  "private": false,
+  "description": "Text-only UX/UI specification, token schema, and P0-P2 anti-slop linter pack for Zealakit (web, app, game).",
   "license": "Apache-2.0",
   "type": "module",
+  "bin": {
+    "zealakit-pack-uxui": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zealakit/zealakit.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "zealakitPack": {
     "protocolVersion": 1,
-    "minCoreVersion": "1.0.0-beta.12",
+    "minCoreVersion": "1.0.0-beta.13",
     "id": "uxui",
     "entry": "./dist/cli.js"
   },
   "files": [
     "dist",
+    "!dist/**/*.map",
+    "skills",
     "package.json"
   ],
   "exports": {

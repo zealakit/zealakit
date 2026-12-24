@@ -17,6 +17,8 @@ export {
   REQUIRED_SECTIONS_BY_DOC_TYPE,
   UX_SURFACE_MODES,
   type UxSurfaceMode,
+  UX_TARGETS,
+  type UxTarget,
 } from "./frontmatter-contract.js";
 export {
   type FrontmatterParseResult,

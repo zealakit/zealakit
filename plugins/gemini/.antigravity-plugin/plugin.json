@@ -7,7 +7,7 @@
   "license": "Apache-2.0",
   "protocolCheck": "zealakit info --protocol --json",
   "suggestedPrompts": [
-    "/zlk-brainstorm Start discovery for a new product",
+    "/zlk-analyze Start discovery and business analysis for a new product",
     "/zlk-plan Create a phased implementation plan from docs/product/"
   ],
   "mcpServers": {

@@ -24,11 +24,15 @@ export {
   scanExternalToolPreInstall,
 } from "./preinstall-gate.js";
 export {
+  LIFECYCLE_FETCH_RE,
+  type MarkdownScanOptions,
   normalizeForSecurityScan,
+  PROSE_OVERRIDE_RE,
   scanMarkdownContent,
   scanPackageLifecycleScripts,
   scanScriptContent,
   scanTextPayload,
+  scanUnicodeStealth,
 } from "./rules.js";
 export {
   formatSecurityReportSarif,
