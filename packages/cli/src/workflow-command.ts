@@ -14,6 +14,8 @@ import {
   UsageValidationError,
   WORKFLOW_BRANCHES,
   type WorkflowBranch,
+  WORKFLOW_GATE_MODES,
+  type WorkflowGateMode,
   type WorkflowPacket,
 } from "@zealakit/core/internal";
 import { readTextInsideRoot } from "@zealakit/sdk/fs";
@@ -26,14 +28,19 @@ import { printError, printInfo } from "./output.js";
 export type WorkflowCommandOptions = {
   branch?: string;
   steps?: string;
+  spec?: string;
   coder?: string;
   model?: string;
   stepModels?: string;
+  reviewDeep?: boolean;
   maxIterations?: string;
   iteration?: string;
   maxAgents?: string;
   taskWeight?: string;
   approve?: string[];
+  gate?: string;
+  approveEachStep?: boolean;
+  userPrompt?: string;
   externalExport?: boolean;
   dryRun?: boolean;
   json?: boolean;
@@ -82,7 +89,7 @@ function parseEnumOption<T extends string>(
   return trimmed as T;
 }
 
-function runWorkflowCommand(options: WorkflowCommandOptions): void {
+function runWorkflowCommand(options: WorkflowCommandOptions, specArgs: string[] = []): void {
   const cwd = path.resolve(options.cwd ?? process.cwd());
   try {
     const branch: WorkflowBranch =
@@ -111,6 +118,9 @@ function runWorkflowCommand(options: WorkflowCommandOptions): void {
       "--task-weight",
       TASK_WEIGHTS,
     ) as TaskWeight | undefined;
+    const gate = parseEnumOption(options.gate?.toLowerCase(), "--gate", WORKFLOW_GATE_MODES) as
+      | WorkflowGateMode
+      | undefined;
 
     let lastErrorsText: string | undefined;
     if (options.lastErrors !== undefined) {
@@ -135,18 +145,27 @@ function runWorkflowCommand(options: WorkflowCommandOptions): void {
       .map((item) => item.trim())
       .filter(Boolean);
 
+    const positionalSpec = specArgs.join(" ").trim();
+    const inlineSpec =
+      [options.spec?.trim(), positionalSpec].filter(Boolean).join("; ") || undefined;
+
     const packet: WorkflowPacket = buildWorkflowPacket(cwd, {
       branch,
       steps: options.steps,
+      spec: inlineSpec,
       coder: options.coder,
       model: options.model,
       stepModels: options.stepModels,
+      reviewDeep: options.reviewDeep === true,
       configPath: options.config,
       maxIterations,
       iteration,
       maxAgents,
       taskWeight,
       approve: options.approve,
+      gate,
+      approveEachStep: options.approveEachStep === true,
+      userPrompt: options.userPrompt,
       externalExport: options.externalExport === true,
       dryRun: options.dryRun === true,
       domain,
@@ -206,6 +225,11 @@ export function registerWorkflowCommand(program: Command): void {
     .description(
       `Shared-analyze gated workflow across software and media/3D branches (read-only, zero-folder default, '${DEFAULT_MODEL_LABEL}' fallback)`,
     )
+    .argument(
+      "[spec...]",
+      "Optional flexible inline step/model shorthand (supports -, ,, ;, |, ->, newlines)",
+    )
+    .option("--spec <text>", "Inline step/model shorthand or natural workflow prompt")
     .option(
       "--branch <mode>",
       'Workflow branch: "software", "media", or "both" (default: software)',
@@ -220,6 +244,7 @@ export function registerWorkflowCommand(program: Command): void {
       `Workflow-level model override (omitted or '${DEFAULT_MODEL_LABEL}' inherits host session)`,
     )
     .option("--step-models <map>", "Per-step model overrides (<step>=<model>,<step2>=<model2>)")
+    .option("--review-deep", "Delegate review step to /zlk-review-deep instead of /zlk-review")
     .option("--max-iterations <n>", "Loop cap for coding/media <-> review (hard ceiling: 5)")
     .option("--iteration <n>", "Current stateless loop iteration (>= 1, default: 1)")
     .option(
@@ -232,9 +257,21 @@ export function registerWorkflowCommand(program: Command): void {
     )
     .option(
       "--approve <gate>",
-      "Explicitly approve a gate (commit or media-export; repeatable or comma-separated)",
+      "Explicitly approve a gate (commit, media-export, or step:<step>; repeatable or comma-separated)",
       collectCsvList,
       [],
+    )
+    .option(
+      "--gate <mode>",
+      'Step approval gate mode: "off" (default, non-stop) or "per-step" (pause after each active step)',
+    )
+    .option(
+      "--approve-each-step",
+      "Opt-in shorthand for --gate per-step (pause after each active step)",
+    )
+    .option(
+      "--user-prompt <text>",
+      "Optional user prompt text to detect explicit per-step confirmation intent",
     )
     .option(
       "--external-export",
@@ -261,7 +298,7 @@ export function registerWorkflowCommand(program: Command): void {
     .option("--force-zealakit", "Force Zealakit even if host capabilities match")
     .option("--host-capabilities <list>", "Comma-separated active host capabilities for auto yield")
     .option("--config <file>", "Explicit config file override")
-    .action((options: WorkflowCommandOptions) => {
-      runWorkflowCommand(options);
+    .action((specArgs: string[], options: WorkflowCommandOptions) => {
+      runWorkflowCommand(options, specArgs);
     });
 }

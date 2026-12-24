@@ -284,7 +284,7 @@ User prompt
 | `/zlk-create-video` | `zealakit video` | `@zealakit/pack-multimedia` | `[Implemented]` | `video-editor`, `video-gen` | `brd.md`, `spec.md`, `uxui-spec.md` | `media-output/` |
 | `/zlk-create-audio` | `zealakit audio` | `@zealakit/pack-multimedia` | `[Implemented]` | `audio-gen`, `tts` | `brd.md`, `spec.md`, `gdd.md` | `media-output/audio/` |
 | `/zlk-3d` | `zealakit 3d` | `@zealakit/pack-3d` | `[Implemented]` | `3d-gen`, `blender` | `gdd.md`, `spec.md` | `3d-output/` |
-| `/zlk-workflow` | `zealakit workflow` | `zealakit` (core) | `[Implemented]` | `workflow` | User idea / `docs/product/` | Shared-analyze packet across Software (`design`, `plan`, `coding`, `review`, `commit`) & Media/3D (`plan`, `media`, `review`) branches; `none` step default, `default model` fallback, zero-folder default, exit `3` gates |
+| `/zlk-workflow` | `zealakit workflow [spec...]` | `zealakit` (core) | `[Implemented]` | `workflow` | User idea / inline spec / `docs/product/` | Thin `/zlk-*` orchestrator (`gate: off` default, opt-in `per-step`, `none` skipped, `default model`, zero-folder, exit `3` safety gates) |
 
 All consumer artifacts reside under `docs/product/` (exempted by `check-docs.mjs` and scanned by `DEFAULT_PRODUCT_SPEC_DIRS`), keeping `prd`, `data-events`, `ux-system`, and `ux-spec` valid under `schemaVersion: 1` while additively adding `brd`, `spec`, `gdd`, `plan`, and `review-report`.
 

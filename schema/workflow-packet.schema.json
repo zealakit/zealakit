@@ -15,7 +15,9 @@
     "activeSteps",
     "skippedSteps",
     "steps",
+    "delegations",
     "loop",
+    "stepGate",
     "gates",
     "config",
     "satellites",
@@ -73,6 +75,7 @@
           "id",
           "state",
           "branch",
+          "command",
           "model",
           "modelSource",
           "hostVerificationRequired",
@@ -84,6 +87,13 @@
           },
           "state": { "enum": ["active", "none"] },
           "branch": { "enum": ["software", "media", "both"] },
+          "command": { "type": ["string", "null"] },
+          "commands": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "invocation": { "type": "string", "minLength": 1 },
           "model": { "type": "string", "minLength": 1 },
           "modelSource": {
             "enum": ["cli", "env", "user-config", "legacy-zlak-flow", "host-default"]
@@ -97,6 +107,29 @@
         }
       }
     },
+    "delegations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["step", "alias", "command", "model", "modelSource", "invocation", "satellite"],
+        "properties": {
+          "step": {
+            "enum": ["analyze", "design", "plan", "coding", "media", "review", "commit"]
+          },
+          "alias": { "type": "string", "minLength": 1 },
+          "command": { "type": "string", "minLength": 1 },
+          "model": { "type": "string", "minLength": 1 },
+          "modelSource": {
+            "enum": ["cli", "env", "user-config", "legacy-zlak-flow", "host-default"]
+          },
+          "invocation": { "type": "string", "minLength": 1 },
+          "satellite": { "enum": ["coding", "uxui", "multimedia", "3d", null] },
+          "satelliteStatus": { "enum": ["ready", "not-installed", "error"] }
+        }
+      }
+    },
+    "reviewDeep": { "type": "boolean" },
     "loop": {
       "type": "object",
       "additionalProperties": false,
@@ -115,6 +148,30 @@
         "exhausted": { "type": "boolean" }
       }
     },
+    "stepGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "source", "pauseAfterSteps", "approvedSteps"],
+      "properties": {
+        "mode": { "enum": ["off", "per-step"] },
+        "source": { "enum": ["default", "cli", "prompt"] },
+        "pauseAfterSteps": {
+          "type": "array",
+          "items": {
+            "enum": ["analyze", "design", "plan", "coding", "media", "review", "commit"]
+          }
+        },
+        "approvedSteps": {
+          "type": "array",
+          "items": {
+            "enum": ["analyze", "design", "plan", "coding", "media", "review", "commit"]
+          }
+        },
+        "pendingStep": {
+          "enum": ["analyze", "design", "plan", "coding", "media", "review", "commit"]
+        }
+      }
+    },
     "gates": {
       "type": "array",
       "items": {
@@ -122,7 +179,7 @@
         "additionalProperties": false,
         "required": ["id", "required", "approved", "status"],
         "properties": {
-          "id": { "enum": ["commit", "media-export"] },
+          "id": { "enum": ["commit", "media-export", "step-approval"] },
           "required": { "type": "boolean" },
           "approved": { "type": "boolean" },
           "status": { "enum": ["open", "blocked", "not-applicable"] },
@@ -155,6 +212,7 @@
         },
         "secretEnvVarNames": { "type": "array", "items": { "type": "string" } },
         "maxIterationsHint": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "maxIterationsSource": { "enum": ["user-config", "legacy-zlak-flow"] },
         "ignoredProjectEscalation": { "type": "array", "items": { "type": "string" } },
         "legacyConfigDetected": { "type": "boolean" }
       }

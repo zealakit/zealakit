@@ -31,14 +31,17 @@ import { registerToolsCommands } from "./tools-commands.js";
 import { registerWorkflowCommand } from "./workflow-command.js";
 
 /** Commander exits directly per command; override nested ones so parse errors map to usage. */
-function overrideCommanderExit(command: Command): void {
+function overrideCommanderExit(command: Command, suppressErr = false): void {
   command.exitOverride();
+  if (suppressErr) {
+    command.configureOutput({ writeErr: () => {} });
+  }
   for (const subcommand of command.commands) {
-    overrideCommanderExit(subcommand);
+    overrideCommanderExit(subcommand, suppressErr);
   }
 }
 
-export function createCliProgram(): Command {
+export function createCliProgram(programOptions: { suppressCommanderErr?: boolean } = {}): Command {
   const program = new Command();
 
   program
@@ -173,21 +176,28 @@ Satellite packs (on-demand; grill before install):
   3d                    3D scenes & meshes       [@zealakit/pack-3d]`,
   );
 
-  overrideCommanderExit(program);
+  overrideCommanderExit(program, programOptions.suppressCommanderErr === true);
   return program;
 }
 
 export async function runCli(argv: readonly string[] = process.argv): Promise<void> {
-  const program = createCliProgram();
+  const wantsJson = argv.includes("--json");
+  const program = createCliProgram({ suppressCommanderErr: wantsJson });
   try {
     await program.parseAsync([...argv]);
   } catch (error) {
     // Commander exits 1 for parse errors by default; the CLI convention is 2.
     if (error instanceof CommanderError) {
-      process.exit(error.exitCode === 0 ? ExitCode.OK : ExitCode.USAGE);
+      if (error.exitCode === 0) {
+        process.exit(ExitCode.OK);
+      }
+      if (wantsJson) {
+        emitJsonError("usage", [error.message.replace(/^error:\s*/i, "")]);
+      }
+      process.exit(ExitCode.USAGE);
     }
     const message = error instanceof Error ? (error.stack ?? error.message) : String(error);
-    if (argv.includes("--json")) {
+    if (wantsJson) {
       emitJsonError("internal", [error instanceof Error ? error.message : String(error)]);
     } else {
       console.error(message);

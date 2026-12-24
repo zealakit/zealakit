@@ -284,7 +284,7 @@ User prompt
 | `/zlk-create-video` | `zealakit video` | `@zealakit/pack-multimedia` | `[Implemented]` | `video-editor`, `video-gen` | `brd.md`, `spec.md`, `uxui-spec.md` | `media-output/` |
 | `/zlk-create-audio` | `zealakit audio` | `@zealakit/pack-multimedia` | `[Implemented]` | `audio-gen`, `tts` | `brd.md`, `spec.md`, `gdd.md` | `media-output/audio/` |
 | `/zlk-3d` | `zealakit 3d` | `@zealakit/pack-3d` | `[Implemented]` | `3d-gen`, `blender` | `gdd.md`, `spec.md` | `3d-output/` |
-| `/zlk-workflow` | `zealakit workflow` | `zealakit` (core) | `[Implemented]` | `workflow` | Ý tưởng / `docs/product/` | Packet dùng chung một `analyze` cho nhánh Software (`design`, `plan`, `coding`, `review`, `commit`) & Media/3D (`plan`, `media`, `review`); mặc định bước `none`, model `default model`, không tự tạo dotfolder, exit `3` khi thiếu xác nhận |
+| `/zlk-workflow` | `zealakit workflow [spec...]` | `zealakit` (core) | `[Implemented]` | `workflow` | Ý tưởng / inline spec / `docs/product/` | Bộ điều phối mỏng `/zlk-*` (`gate: off` mặc định, opt-in `per-step`, bỏ qua `none`, `default model`, không dotfolder, cổng bảo mật exit `3`) |
 
 Toàn bộ artifact tiêu thụ nằm trong `docs/product/` (đã được miễn kiểm tra bởi `check-docs.mjs` và nằm trong `DEFAULT_PRODUCT_SPEC_DIRS`), giữ nguyên `prd`, `data-events`, `ux-system`, `ux-spec` dưới `schemaVersion: 1` và bổ sung `brd`, `spec`, `gdd`, `plan`, `review-report`.
 

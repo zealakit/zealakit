@@ -10,6 +10,8 @@ import {
   auditSkillDirectory,
   buildWorkflowPacket,
   DEFAULT_MODEL_LABEL,
+  detectPerStepGateIntent,
+  parseWorkflowInlineSpec,
   parseWorkflowSteps,
   resolveWorkflowConfig,
   WORKFLOW_BRANCHES,
@@ -449,6 +451,689 @@ describe("Plan 12: /zlk-workflow shared-analyze, selective steps & zero-folder d
         mediaExportPayload.gates.find((g) => g.id === "media-export")?.status,
         "blocked",
       );
+    });
+  });
+
+  it("defaults to non-stop (gate: off), makes per-step approval opt-in via flag or prompt, and preserves P0/loop exit 3", () => {
+    const schema = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "schema/workflow-packet.schema.json"), "utf-8"),
+    ) as Record<string, unknown>;
+
+    // Direct unit checks for prompt-intent detection (EN + VI + negations).
+    assert.equal(detectPerStepGateIntent(undefined), false);
+    assert.equal(detectPerStepGateIntent("Build a todo app with React"), false);
+    assert.equal(detectPerStepGateIntent("Please confirm with me after each step"), true);
+    assert.equal(detectPerStepGateIntent("After every stage, pause and ask for approval"), true);
+    assert.equal(detectPerStepGateIntent("Enable step-by-step confirmation please"), true);
+    assert.equal(detectPerStepGateIntent("Hãy xác nhận sau mỗi bước giúp tôi"), true);
+    assert.equal(detectPerStepGateIntent("Sau từng giai đoạn hãy dừng lại để duyệt"), true);
+    assert.equal(detectPerStepGateIntent("Do not pause after each step"), false);
+    assert.equal(detectPerStepGateIntent("Run non-stop and confirm after each step"), false);
+    assert.equal(detectPerStepGateIntent("Không cần hỏi sau mỗi bước"), false);
+
+    withTempDir((dir) => {
+      // (a) Default run (no --dry-run, no --gate) completes non-stop with gate: off.
+      const defaultRes = runCli(
+        ["workflow", "--steps", "analyze,design,plan,coding,review", "--json"],
+        dir,
+      );
+      assert.equal(defaultRes.status, 0, defaultRes.stderr + defaultRes.stdout);
+      const defaultPayload = JSON.parse(defaultRes.stdout) as {
+        ok: boolean;
+        stepGate: {
+          mode: string;
+          source: string;
+          pauseAfterSteps: string[];
+          approvedSteps: string[];
+          pendingStep?: string;
+        };
+        gates: Array<{ id: string; required: boolean; status: string }>;
+        terseChatBypassGates: string[];
+      };
+      assert.equal(defaultPayload.ok, true);
+      assert.deepEqual(validateJsonSchema(defaultPayload, schema), []);
+      assert.equal(defaultPayload.stepGate.mode, "off");
+      assert.equal(defaultPayload.stepGate.source, "default");
+      assert.deepEqual(defaultPayload.stepGate.pauseAfterSteps, []);
+      assert.deepEqual(defaultPayload.stepGate.approvedSteps, []);
+      assert.equal(defaultPayload.stepGate.pendingStep, undefined);
+      assert.equal(defaultPayload.gates.find((g) => g.id === "step-approval")?.required, false);
+      assert.equal(
+        defaultPayload.gates.find((g) => g.id === "step-approval")?.status,
+        "not-applicable",
+      );
+      assert.equal(fs.existsSync(path.join(dir, ".zlak-flow")), false);
+
+      // (b) Explicit --gate per-step and --approve-each-step pause between steps (exit 3).
+      const perStepRes = runCli(
+        ["workflow", "--steps", "analyze,plan,review", "--gate", "per-step", "--json"],
+        dir,
+      );
+      assert.equal(perStepRes.status, 3, perStepRes.stderr + perStepRes.stdout);
+      const perStepPayload = JSON.parse(perStepRes.stdout) as {
+        ok: boolean;
+        haltReason: string;
+        stepGate: {
+          mode: string;
+          source: string;
+          pauseAfterSteps: string[];
+          approvedSteps: string[];
+          pendingStep?: string;
+        };
+        gates: Array<{ id: string; required: boolean; approved: boolean; status: string }>;
+      };
+      assert.equal(perStepPayload.ok, false);
+      assert.equal(perStepPayload.haltReason, "gate-unapproved");
+      assert.equal(perStepPayload.stepGate.mode, "per-step");
+      assert.equal(perStepPayload.stepGate.source, "cli");
+      assert.deepEqual(perStepPayload.stepGate.pauseAfterSteps, ["analyze", "plan", "review"]);
+      assert.equal(perStepPayload.stepGate.pendingStep, "analyze");
+      assert.equal(perStepPayload.gates.find((g) => g.id === "step-approval")?.status, "blocked");
+
+      // Incremental approval advances pendingStep; approving all opens gate and exits 0.
+      const partialRes = runCli(
+        [
+          "workflow",
+          "--steps",
+          "analyze,plan",
+          "--approve-each-step",
+          "--approve",
+          "step:analyze",
+          "--json",
+        ],
+        dir,
+      );
+      assert.equal(partialRes.status, 3, partialRes.stderr + partialRes.stdout);
+      const partialPayload = JSON.parse(partialRes.stdout) as {
+        stepGate: { approvedSteps: string[]; pendingStep?: string };
+      };
+      assert.deepEqual(partialPayload.stepGate.approvedSteps, ["analyze"]);
+      assert.equal(partialPayload.stepGate.pendingStep, "plan");
+
+      const allApprovedRes = runCli(
+        [
+          "workflow",
+          "--steps",
+          "analyze,plan",
+          "--approve-each-step",
+          "--approve",
+          "step:analyze,step:plan",
+          "--json",
+        ],
+        dir,
+      );
+      assert.equal(allApprovedRes.status, 0, allApprovedRes.stderr + allApprovedRes.stdout);
+      const allApprovedPayload = JSON.parse(allApprovedRes.stdout) as {
+        ok: boolean;
+        gates: Array<{ id: string; status: string }>;
+      };
+      assert.equal(allApprovedPayload.ok, true);
+      assert.equal(allApprovedPayload.gates.find((g) => g.id === "step-approval")?.status, "open");
+
+      // Conflicting and invalid --gate flags exit 2.
+      const conflictRes = runCli(
+        ["workflow", "--steps", "analyze", "--gate", "off", "--approve-each-step", "--json"],
+        dir,
+      );
+      assert.equal(conflictRes.status, 2);
+
+      const invalidGateRes = runCli(
+        ["workflow", "--steps", "analyze", "--gate", "always", "--json"],
+        dir,
+      );
+      assert.equal(invalidGateRes.status, 2);
+
+      // (c) Prompt phrasing enables per-step gating; explicit --gate off overrides prompt.
+      const promptGated = runCli(
+        [
+          "workflow",
+          "--steps",
+          "analyze,plan",
+          "--user-prompt",
+          "Please confirm with me after each step",
+          "--json",
+        ],
+        dir,
+      );
+      assert.equal(promptGated.status, 3, promptGated.stderr + promptGated.stdout);
+      const promptPayload = JSON.parse(promptGated.stdout) as {
+        haltReason: string;
+        stepGate: { mode: string; source: string; pendingStep?: string };
+      };
+      assert.equal(promptPayload.haltReason, "gate-unapproved");
+      assert.equal(promptPayload.stepGate.mode, "per-step");
+      assert.equal(promptPayload.stepGate.source, "prompt");
+      assert.equal(promptPayload.stepGate.pendingStep, "analyze");
+
+      const promptOverridden = runCli(
+        [
+          "workflow",
+          "--steps",
+          "analyze,plan",
+          "--gate",
+          "off",
+          "--user-prompt",
+          "Please confirm after each step",
+          "--json",
+        ],
+        dir,
+      );
+      assert.equal(promptOverridden.status, 0, promptOverridden.stderr + promptOverridden.stdout);
+      const overriddenPayload = JSON.parse(promptOverridden.stdout) as {
+        stepGate: { mode: string; source: string };
+      };
+      assert.equal(overriddenPayload.stepGate.mode, "off");
+      assert.equal(overriddenPayload.stepGate.source, "cli");
+
+      // (d) Hard safety boundaries still fail closed (exit 3) under default gate: off.
+      const loopDefaultOff = runCli(
+        [
+          "workflow",
+          "--steps",
+          "coding,review",
+          "--iteration",
+          "4",
+          "--max-iterations",
+          "3",
+          "--json",
+        ],
+        dir,
+      );
+      assert.equal(loopDefaultOff.status, 3, loopDefaultOff.stderr + loopDefaultOff.stdout);
+      assert.equal(
+        (JSON.parse(loopDefaultOff.stdout) as { haltReason: string }).haltReason,
+        "loop-cap-exceeded",
+      );
+
+      for (const requiredBypass of [
+        "file-writes",
+        "diffs-and-code",
+        "security-warnings",
+        "p0-blockers",
+        "human-approval-prompts",
+      ]) {
+        assert.ok(
+          defaultPayload.terseChatBypassGates.includes(requiredBypass),
+          `Missing terseChatBypassGates entry: ${requiredBypass}`,
+        );
+      }
+
+      fs.mkdirSync(path.join(dir, "docs/product"), { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, "docs/product/spec.md"),
+        "---\nschemaVersion: 1\ndocType: spec\nid: DOC-GATE-P0\ntitle: P0\nstatus: draft\n---\n\n## Executive Contract\n\nHi \u202e\n",
+      );
+      const p0DefaultOff = runCli(["workflow", "--steps", "coding,review", "--json"], dir);
+      assert.equal(p0DefaultOff.status, 3, p0DefaultOff.stderr + p0DefaultOff.stdout);
+      assert.equal(
+        (JSON.parse(p0DefaultOff.stdout) as { haltReason: string }).haltReason,
+        "review-failed",
+      );
+    });
+  });
+
+  it("delegates directly to existing /zlk-* commands and parses flexible inline step/model syntax", () => {
+    const schema = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "schema/workflow-packet.schema.json"), "utf-8"),
+    ) as Record<string, unknown>;
+
+    // All three canonical user shorthand examples resolve identically for analyze/uxui/coding/review.
+    const ex1 = parseWorkflowInlineSpec(
+      "/zlk-workflow analyze model:claude-opus-5.5 - uxui model gemini-neon - coding gemini-helium - review model gemini-neon",
+    );
+    const ex2 = parseWorkflowInlineSpec(
+      "/zlk-workflow analyze claude-opus-5.5, uxui gemini-neon, coding gemini-helium, review gemini-neon",
+    );
+    const ex3 = parseWorkflowInlineSpec(
+      "/zlk-workflow analyze: claude-opus-5.5; coding: gemini-helium; review: gemini-neon",
+    );
+
+    for (const ex of [ex1, ex2]) {
+      assert.equal(ex.matchedAnyStage, true);
+      assert.deepEqual(ex.activeSteps, ["analyze", "design", "coding", "review"]);
+      assert.equal(ex.stepModels.analyze, "claude-opus-5.5");
+      assert.equal(ex.stepModels.design, "gemini-neon");
+      assert.equal(ex.stepModels.coding, "gemini-helium");
+      assert.equal(ex.stepModels.review, "gemini-neon");
+    }
+
+    assert.equal(ex3.matchedAnyStage, true);
+    assert.deepEqual(ex3.activeSteps, ["analyze", "coding", "review"]);
+    assert.equal(ex3.stepModels.analyze, "claude-opus-5.5");
+    assert.equal(ex3.stepModels.design, undefined);
+    assert.equal(ex3.stepModels.coding, "gemini-helium");
+    assert.equal(ex3.stepModels.review, "gemini-neon");
+
+    // Pipe, arrow, newline, and media sub-command delegation + deep review.
+    const mixed = parseWorkflowInlineSpec(
+      "analyze model:claude-opus-5.5 | plan -> code gemini-helium\nimage model:flux-pro -> video gemini-omni | audio: default model\n3d blender-proc | review deep model:gemini-neon",
+    );
+    assert.deepEqual(mixed.activeSteps, ["analyze", "plan", "coding", "media", "review"]);
+    assert.deepEqual(mixed.mediaKinds, ["image", "video", "audio", "3d"]);
+    assert.equal(mixed.mediaModels.image, "flux-pro");
+    assert.equal(mixed.mediaModels.video, "gemini-omni");
+    assert.equal(mixed.mediaModels.audio, DEFAULT_MODEL_LABEL);
+    assert.equal(mixed.mediaModels["3d"], "blender-proc");
+    assert.equal(mixed.deepReview, true);
+
+    // Separator-less natural phrasing with filler words + explicit skip.
+    const natural = parseWorkflowInlineSpec(
+      "please run analyze with model claude-opus-5.5 then design gemini-neon and plan none then review-deep",
+    );
+    assert.deepEqual(natural.activeSteps, ["analyze", "design", "review"]);
+    assert.deepEqual(natural.skippedSteps, ["plan"]);
+    assert.equal(natural.stepModels.analyze, "claude-opus-5.5");
+    assert.equal(natural.stepModels.design, "gemini-neon");
+    assert.equal(natural.deepReview, true);
+
+    // Secret literals inside inline spec fail closed without echoing the secret.
+    assert.throws(
+      () =>
+        parseWorkflowInlineSpec(`analyze model:${["sk", "1234567890abcdef1234567890"].join("-")}`),
+      /raw API key|token literals/i,
+    );
+
+    withTempDir((dir) => {
+      // End-to-end CLI with positional dash-separated shorthand spec (no .zlak-flow created).
+      const cliRes = runCli(
+        [
+          "workflow",
+          "analyze",
+          "model:claude-opus-5.5",
+          "-",
+          "uxui",
+          "model",
+          "gemini-neon",
+          "-",
+          "coding",
+          "gemini-helium",
+          "-",
+          "review",
+          "model",
+          "gemini-neon",
+          "--dry-run",
+          "--json",
+        ],
+        dir,
+      );
+      assert.equal(cliRes.status, 0, cliRes.stderr + cliRes.stdout);
+      const payload = JSON.parse(cliRes.stdout) as {
+        ok: boolean;
+        activeSteps: string[];
+        skippedSteps: string[];
+        steps: Array<{ id: string; state: string; command: string | null; model: string }>;
+        delegations: Array<{
+          step: string;
+          alias: string;
+          command: string;
+          model: string;
+          invocation: string;
+        }>;
+        stepGate: { mode: string; source: string };
+      };
+      assert.equal(payload.ok, true);
+      assert.deepEqual(validateJsonSchema(payload, schema), []);
+      assert.equal(payload.stepGate.mode, "off");
+      assert.equal(payload.stepGate.source, "default");
+      assert.deepEqual(payload.activeSteps, ["analyze", "design", "coding", "review"]);
+      assert.ok(payload.skippedSteps.includes("plan"));
+      assert.equal(payload.steps.find((s) => s.id === "plan")?.state, "none");
+      assert.deepEqual(
+        payload.delegations.map((d) => ({ command: d.command, model: d.model, inv: d.invocation })),
+        [
+          {
+            command: "/zlk-analyze",
+            model: "claude-opus-5.5",
+            inv: "/zlk-analyze --model claude-opus-5.5",
+          },
+          {
+            command: "/zlk-uxui",
+            model: "gemini-neon",
+            inv: "/zlk-uxui --model gemini-neon",
+          },
+          {
+            command: "/zlk-code",
+            model: "gemini-helium",
+            inv: "/zlk-code --model gemini-helium",
+          },
+          {
+            command: "/zlk-review",
+            model: "gemini-neon",
+            inv: "/zlk-review --model gemini-neon",
+          },
+        ],
+      );
+      assert.equal(fs.existsSync(path.join(dir, ".zlak-flow")), false);
+
+      // Media + --review-deep delegation via --spec flag.
+      const mediaRes = runCli(
+        [
+          "workflow",
+          "--spec",
+          "image model:flux-pro | video gemini-omni | audio | 3d | review",
+          "--review-deep",
+          "--dry-run",
+          "--json",
+        ],
+        dir,
+      );
+      assert.equal(mediaRes.status, 0, mediaRes.stderr + mediaRes.stdout);
+      const mediaPayload = JSON.parse(mediaRes.stdout) as {
+        reviewDeep?: boolean;
+        delegations: Array<{ alias: string; command: string; model: string }>;
+      };
+      assert.equal(mediaPayload.reviewDeep, true);
+      assert.deepEqual(
+        mediaPayload.delegations.map((d) => ({
+          alias: d.alias,
+          command: d.command,
+          model: d.model,
+        })),
+        [
+          { alias: "image", command: "/zlk-create-image", model: "flux-pro" },
+          { alias: "video", command: "/zlk-create-video", model: "gemini-omni" },
+          { alias: "audio", command: "/zlk-create-audio", model: DEFAULT_MODEL_LABEL },
+          { alias: "3d", command: "/zlk-3d", model: DEFAULT_MODEL_LABEL },
+          { alias: "review", command: "/zlk-review-deep", model: DEFAULT_MODEL_LABEL },
+        ],
+      );
+      assert.equal(fs.existsSync(path.join(dir, ".zlak-flow")), false);
+
+      // Inline spec containing explicit confirmation request enables stepGate (exit 3).
+      const inlineGated = runCli(
+        [
+          "workflow",
+          "--spec",
+          "analyze model:claude-opus-5.5, coding gemini-helium, confirm after each step",
+          "--json",
+        ],
+        dir,
+      );
+      assert.equal(inlineGated.status, 3, inlineGated.stderr + inlineGated.stdout);
+      const inlineGatedPayload = JSON.parse(inlineGated.stdout) as {
+        haltReason: string;
+        stepGate: { mode: string; source: string; pendingStep?: string };
+      };
+      assert.equal(inlineGatedPayload.haltReason, "gate-unapproved");
+      assert.equal(inlineGatedPayload.stepGate.mode, "per-step");
+      assert.equal(inlineGatedPayload.stepGate.source, "prompt");
+      assert.equal(inlineGatedPayload.stepGate.pendingStep, "analyze");
+    });
+  });
+
+  it("blocks injection, Plan 30 escalation, secret smuggling, skip/media/order bugs, and CLI edge cases", () => {
+    const schema = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "schema/workflow-packet.schema.json"), "utf-8"),
+    ) as Record<string, unknown>;
+
+    // B4: skip <stage>, single media sub-step removal, and stale state cleanup.
+    const skippedPlan = parseWorkflowInlineSpec("analyze, skip plan, coding");
+    assert.deepEqual(skippedPlan.activeSteps, ["analyze", "coding"]);
+    assert.deepEqual(skippedPlan.skippedSteps, ["plan"]);
+
+    const dropOneMedia = parseWorkflowInlineSpec("image flux-pro, video gemini-omni, image none");
+    assert.deepEqual(dropOneMedia.activeSteps, ["media"]);
+    assert.deepEqual(dropOneMedia.mediaKinds, ["video"]);
+    assert.equal(dropOneMedia.mediaModels.image, undefined);
+    assert.equal(dropOneMedia.mediaModels.video, "gemini-omni");
+
+    const dropAnalyze = parseWorkflowInlineSpec("analyze reason-1, uxui design-1, analyze none");
+    assert.deepEqual(dropAnalyze.activeSteps, ["design"]);
+    assert.deepEqual(dropAnalyze.skippedSteps, ["analyze"]);
+    assert.equal(dropAnalyze.stepModels.analyze, undefined);
+
+    const dropAllMedia = parseWorkflowInlineSpec("image flux-pro, media none");
+    assert.deepEqual(dropAllMedia.activeSteps, []);
+    assert.deepEqual(dropAllMedia.mediaKinds, []);
+    assert.equal(dropAllMedia.mediaModels.image, undefined);
+
+    // M3: syntax variants + natural-language word capture guard.
+    assert.equal(
+      parseWorkflowInlineSpec("coding llama-3.3:70b").stepModels.coding,
+      "llama-3.3:70b",
+    );
+    assert.equal(
+      parseWorkflowInlineSpec("analyze anthropic/claude-opus-5.5").stepModels.analyze,
+      "anthropic/claude-opus-5.5",
+    );
+    assert.equal(
+      parseWorkflowInlineSpec("analyze model : reasoning-1").stepModels.analyze,
+      "reasoning-1",
+    );
+    assert.equal(
+      parseWorkflowInlineSpec("analyze model = reasoning-1").stepModels.analyze,
+      "reasoning-1",
+    );
+    assert.equal(
+      parseWorkflowInlineSpec("analyze model:default").stepModels.analyze,
+      DEFAULT_MODEL_LABEL,
+    );
+    assert.equal(
+      parseWorkflowInlineSpec("analyze model default").stepModels.analyze,
+      DEFAULT_MODEL_LABEL,
+    );
+    assert.equal(
+      parseWorkflowInlineSpec('analyze model:"default model"').stepModels.analyze,
+      DEFAULT_MODEL_LABEL,
+    );
+    assert.equal(
+      parseWorkflowInlineSpec("analyze --model=reasoning-1").stepModels.analyze,
+      "reasoning-1",
+    );
+    assert.equal(parseWorkflowInlineSpec("coding model: code:7b").stepModels.coding, "code:7b");
+    const noSwallow = parseWorkflowInlineSpec("analyze model uxui design-1");
+    assert.deepEqual(noSwallow.activeSteps, ["analyze", "design"]);
+    assert.equal(noSwallow.stepModels.analyze, undefined);
+    assert.equal(noSwallow.stepModels.design, "design-1");
+
+    const proseOnly = parseWorkflowInlineSpec("analyze billing app, review auth PR");
+    assert.deepEqual(proseOnly.activeSteps, ["analyze", "review"]);
+    assert.equal(proseOnly.stepModels.analyze, undefined);
+    assert.equal(proseOnly.stepModels.review, undefined);
+
+    // M5: deepReview does not leak when review is absent or skipped; deep-review alias works.
+    assert.equal(parseWorkflowInlineSpec("analyze deep model:reasoning-1").deepReview, false);
+    assert.equal(parseWorkflowInlineSpec("analyze reason-1, review-deep none").deepReview, false);
+    const deepAlias = parseWorkflowInlineSpec("analyze reason-1, deep-review review-1");
+    assert.deepEqual(deepAlias.activeSteps, ["analyze", "review"]);
+    assert.equal(deepAlias.deepReview, true);
+    assert.equal(deepAlias.stepModels.review, "review-1");
+
+    // B3: multi-token and unattached secret literals throw without leaking secrets.
+    for (const secretSpec of [
+      "analyze model: Bearer abcdef1234567890abcd",
+      "analyze OPENAI_API_KEY = supersecret123",
+      "analyze reason-1, OPENAI_API_KEY=supersecret123",
+      `analyze model:[${["sk", "1234567890abcdef1234567890"].join("-")}]`,
+    ]) {
+      assert.throws(() => parseWorkflowInlineSpec(secretSpec), /raw API key|token literals/i);
+    }
+
+    // M4: detectPerStepGateIntent scoping, EN/VI negations, curly quotes, and NFD Vietnamese.
+    assert.equal(
+      detectPerStepGateIntent(
+        "Do not stop the background worker on idle; pause and confirm after each step",
+      ),
+      true,
+    );
+    assert.equal(detectPerStepGateIntent("no approval after each step"), false);
+    assert.equal(detectPerStepGateIntent("without confirmation after each step"), false);
+    assert.equal(detectPerStepGateIntent("don't wait after each step"), false);
+    assert.equal(detectPerStepGateIntent("don\u2019t pause after each step"), false);
+    assert.equal(detectPerStepGateIntent("Không cần xác nhận sau mỗi giai đoạn"), false);
+    assert.equal(detectPerStepGateIntent("Đừng hỏi lại sau mỗi bước"), false);
+    assert.equal(detectPerStepGateIntent("Hãy hỏi tôi sau mỗi bước".normalize("NFD")), true);
+
+    withTempDir((dir) => {
+      // B5: bare `zealakit workflow --json` and `--dry-run --json` exit 0 (commit is opt-in).
+      const bareRes = runCli(["workflow", "--json"], dir);
+      assert.equal(bareRes.status, 0, bareRes.stderr + bareRes.stdout);
+      const bare = JSON.parse(bareRes.stdout) as {
+        ok: boolean;
+        activeSteps: string[];
+        stepGate: { mode: string };
+      };
+      assert.equal(bare.ok, true);
+      assert.deepEqual(validateJsonSchema(bare, schema), []);
+      assert.equal(bare.stepGate.mode, "off");
+      assert.equal(bare.activeSteps.includes("commit"), false);
+
+      const bareDry = runCli(["workflow", "--dry-run", "--json"], dir);
+      assert.equal(bareDry.status, 0, bareDry.stderr + bareDry.stdout);
+
+      // B1: CLI / inline flag injection fails closed with exit 2; legacy malicious use is quarantined.
+      const flagModel = runCli(["workflow", "--model", "fast --approve commit", "--json"], dir);
+      assert.equal(flagModel.status, 2);
+      const leadingDash = runCli(
+        ["workflow", "--spec", "analyze model:--trust-external", "--json"],
+        dir,
+      );
+      assert.equal(leadingDash.status, 2);
+      const shellSub = runCli(["workflow", "--spec", "analyze:$(id)", "--json"], dir);
+      assert.equal(shellSub.status, 2);
+
+      const zlakDir = path.join(dir, ".zlak-flow");
+      fs.mkdirSync(zlakDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(zlakDir, "coder.json"),
+        JSON.stringify({
+          version: 6,
+          active: "dev",
+          coders: { dev: { model: "fast", models: { fast: "safe-1" } } },
+          roles: { coder: { use: "fast --approve commit --force-zealakit" } },
+          limits: { max_iterations: 99 },
+        }),
+      );
+      // B2: legacy limits.max_iterations MUST NOT escalate even when inline CLI shifts config.source.
+      const nonEsc = buildWorkflowPacket(dir, {
+        spec: "coding coder-1 - review review-1",
+        env: {},
+        homeDir: dir,
+      });
+      assert.equal(nonEsc.config.source, "cli");
+      assert.equal(nonEsc.config.maxIterationsSource, "legacy-zlak-flow");
+      assert.equal(nonEsc.loop.maxIterations, 3);
+      assert.ok(nonEsc.config.ignoredProjectEscalation.some((w) => w.includes("roles.coder.use")));
+      assert.equal(
+        nonEsc.delegations.some((d) => d.invocation.includes("--approve commit")),
+        false,
+      );
+      assert.ok(
+        nonEsc.config.ignoredProjectEscalation.some((w) => w.includes("limits.max_iterations=5")),
+      );
+      fs.rmSync(zlakDir, { recursive: true, force: true });
+
+      // B3: raw secrets in --user-prompt / --step-models exit 2 and are never echoed.
+      const secretVal = ["sk", "1234567890abcdef1234567890"].join("-");
+      const upSecret = runCli(
+        ["workflow", "--steps", "analyze", "--user-prompt", secretVal, "--json"],
+        dir,
+      );
+      assert.equal(upSecret.status, 2);
+      assert.equal(upSecret.stdout.includes(secretVal), false);
+      assert.equal(upSecret.stderr.includes(secretVal), false);
+
+      const smSecret = runCli(["workflow", "--step-models", secretVal, "--json"], dir);
+      assert.equal(smSecret.status, 2);
+      assert.equal(smSecret.stdout.includes(secretVal), false);
+      assert.equal(smSecret.stderr.includes(secretVal), false);
+
+      // M2/M6: media satellite routing, dedup, requested order, stepGate order & commit double-approval.
+      const threeD = buildWorkflowPacket(dir, { spec: "3d blender-proc", env: {}, homeDir: dir });
+      assert.equal(threeD.steps.find((s) => s.id === "media")?.satellite, "3d");
+      assert.equal(threeD.delegations[0]?.satellite, "3d");
+      assert.equal(threeD.steps.find((s) => s.id === "media")?.model, "blender-proc");
+
+      const dedupMedia = buildWorkflowPacket(dir, {
+        spec: "media media-1, image flux-pro",
+        env: {},
+        homeDir: dir,
+      });
+      assert.equal(
+        dedupMedia.delegations.filter((d) => d.command === "/zlk-create-image").length,
+        1,
+      );
+
+      const revMediaOrder = buildWorkflowPacket(dir, {
+        spec: "video gemini-omni -> image flux-pro",
+        env: {},
+        homeDir: dir,
+      });
+      assert.deepEqual(
+        revMediaOrder.delegations.map((d) => d.command),
+        ["/zlk-create-video", "/zlk-create-image"],
+      );
+      assert.deepEqual(revMediaOrder.steps.find((s) => s.id === "media")?.commands, [
+        "/zlk-create-video",
+        "/zlk-create-image",
+      ]);
+
+      const alignedOrder = buildWorkflowPacket(dir, {
+        spec: "coding coder-1 -> analyze reason-1 -> review review-1",
+        gate: "per-step",
+        env: {},
+        homeDir: dir,
+      });
+      assert.deepEqual(alignedOrder.activeSteps, ["coding", "analyze", "review"]);
+      assert.deepEqual(alignedOrder.stepGate.pauseAfterSteps, ["coding", "analyze", "review"]);
+      assert.equal(alignedOrder.stepGate.pendingStep, "coding");
+      assert.equal(alignedOrder.delegations[0]?.step, "coding");
+
+      // --approve commit satisfies step:commit under --gate per-step.
+      const commitStepOk = runCli(
+        [
+          "workflow",
+          "--steps",
+          "coding,commit",
+          "--gate",
+          "per-step",
+          "--approve",
+          "step:coding,commit",
+          "--json",
+        ],
+        dir,
+      );
+      assert.equal(commitStepOk.status, 0, commitStepOk.stderr + commitStepOk.stdout);
+
+      // M7: empty --steps / --approve exit 2; --spec + positional join cleanly; -uxui --json emits JSON envelope.
+      assert.equal(runCli(["workflow", "--steps", "", "--json"], dir).status, 2);
+      assert.equal(
+        runCli(["workflow", "--steps", "coding,commit", "--approve", "", "--json"], dir).status,
+        2,
+      );
+      const specPlusPos = buildWorkflowPacket(dir, {
+        spec: "analyze model; coding",
+        env: {},
+        homeDir: dir,
+      });
+      assert.deepEqual(specPlusPos.activeSteps, ["analyze", "coding"]);
+      assert.equal(specPlusPos.steps.find((s) => s.id === "analyze")?.model, DEFAULT_MODEL_LABEL);
+
+      const unknownShortJson = runCli(["workflow", "analyze", "-uxui", "--json"], dir);
+      assert.equal(unknownShortJson.status, 2);
+      assert.equal(unknownShortJson.stderr, "");
+      const parsedErr = JSON.parse(unknownShortJson.stdout) as {
+        ok: boolean;
+        error: { code: string };
+      };
+      assert.equal(parsedErr.ok, false);
+      assert.equal(parsedErr.error.code, "usage");
+
+      // Schema check on empty delegations (--steps none) and skipped command === null.
+      const nonePacket = buildWorkflowPacket(dir, { steps: "none", env: {}, homeDir: dir });
+      assert.deepEqual(nonePacket.delegations, []);
+      assert.ok(nonePacket.steps.every((s) => s.command === null));
+      assert.deepEqual(validateJsonSchema(nonePacket, schema), []);
+
+      // Empty --user-prompt "" must not shadow gate intent in --spec.
+      const nonShadowed = buildWorkflowPacket(dir, {
+        spec: "analyze, confirm after each step",
+        userPrompt: "",
+        env: {},
+        homeDir: dir,
+      });
+      assert.equal(nonShadowed.stepGate.mode, "per-step");
+      assert.equal(nonShadowed.stepGate.source, "prompt");
     });
   });
 
