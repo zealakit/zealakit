@@ -17,7 +17,7 @@ config/features=PackedStringArray("4.4", "Forward Plus")
 [internationalization]
 
 locale/fallback="en_US"
-locale/translations=PackedStringArray("res://locales/en_US.po")
+locale/translations=PackedStringArray("res://locales/en-us.po", "res://locales/vi-vn.po")
 
 [rendering]
 

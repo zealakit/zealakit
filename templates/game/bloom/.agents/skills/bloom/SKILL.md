@@ -29,6 +29,8 @@ description: Bloom Engine (TypeScript + native FFI) invariants, version guardrai
 - Retain `THIRD_PARTY_NOTICES.md` in distributed builds (Noto Sans SIL OFL-1.1, `ltc-sheen` Apache-2.0, ICU Unicode-3.0).
 
 ## Localization
+- Use canonical lowercase BCP 47 tags (`en-us`, `vi-vn`) for `locales/l10n.json`, namespace directories (`locales/<tag>/{common,action,field,message,status,dialogue}.json`; optional `dialogue/<chapter>.json` shards on demand — declare shard paths such as `"dialogue/ch01"` in `text.namespaces` for deterministic runtime loading), and media directories; normalize incoming OS tags via `getPreferredLanguages()` (`vi_VN` / `vi-VN` -> `vi-vn`).
+- Enforce Rule 9 of `.agents/skills/game-architecture/SKILL.md`: place each key in its owning namespace (`field` for form/column/stat labels — never dump `field` keys into `common`; keep `common` for shared cross-surface primitives such as app/brand chrome, `ok`, `cancel`, `loading`, `back`, `yes`, `no`; omit `field` when none exist rather than adding empty stubs or stuffing `common`). Do not reintroduce the fixed legacy FE "everything in `common`" regression.
 - Keep `src/core/l10n/` pure and headless (zero `@bloomengine/*`, zero `Intl.*`, zero `node:*`) so `pnpm test` runs on Node and Perry AOT stays safe.
 - Resolve one concrete `Font` handle per draw call via `FontRegistry` (`src/core/l10n/fonts.ts`); do not assume a native `Font.fallbacks` array. Bloom `0.5.x` shapes Vietnamese/CJK/RTL via `rustybuzz`, `unicode-bidi`, and `drawTextWrappedEx`.
 - Bloom has no native video decoder: build cutscenes as scripted in-engine sequences with VO (`loadMusicRaw`/`loadSound`) and external `.vtt`/`.srt` cues (`src/core/l10n/subtitles.ts`).

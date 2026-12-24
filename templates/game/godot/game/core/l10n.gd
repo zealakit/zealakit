@@ -2,33 +2,59 @@ class_name L10n
 extends RefCounted
 
 # Minimal localization controller:
-# - Text switches live through TranslationServer (NOTIFICATION_TRANSLATION_CHANGED).
-# - Voice-over (audio_locale) resolves explicitly so it stays independent of translation_remaps.
+# - Canonical lowercase BCP 47 tags (`en-us`, `vi-vn`) for manifests, filenames, and media paths.
+# - Incoming OS tags (`vi_VN`, `vi-VN`) normalize via to_bcp47(); TranslationServer receives vi_VN.
 # - Missing VO assets return "" cleanly so callers fall back to subtitle-only playback.
 
 const MANIFEST_PATH: String = "res://locales/l10n.json"
 const DEFAULT_SETTINGS_PATH: String = "user://settings.cfg"
 
-var default_locale: String = "en-US"
-var supported_locales: PackedStringArray = PackedStringArray(["en-US"])
+var default_locale: String = "en-us"
+var supported_locales: PackedStringArray = PackedStringArray(["en-us", "vi-vn"])
 var fallback_chains: Dictionary = {}
 var vo_dir: String = "res://locales/audio"
 var subtitle_dir: String = "res://locales/subtitles"
 
-var text_locale: String = "en-US"
-var audio_locale: String = "en-US"
+var text_locale: String = "en-us"
+var audio_locale: String = "en-us"
 
 var _bcp47_re: RegEx = RegEx.new()
 
 func _init(manifest_path: String = MANIFEST_PATH) -> void:
-	_bcp47_re.compile("^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
+	_bcp47_re.compile("^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$")
 	load_manifest(manifest_path)
 
 static func to_bcp47(locale: String) -> String:
-	return locale.strip_edges().replace("_", "-")
+	return locale.strip_edges().replace("_", "-").to_lower()
+
+static func _is_ascii_alpha(value: String) -> bool:
+	if value.is_empty():
+		return false
+	for i in range(value.length()):
+		var code: int = value.unicode_at(i)
+		var is_upper: bool = code >= 65 and code <= 90
+		var is_lower: bool = code >= 97 and code <= 122
+		if not is_upper and not is_lower:
+			return false
+	return true
 
 static func to_godot_locale(locale: String) -> String:
-	return locale.strip_edges().replace("-", "_")
+	var normalized: String = to_bcp47(locale)
+	var parts: PackedStringArray = normalized.split("-")
+	if parts.size() <= 1:
+		return normalized
+	var formatted: PackedStringArray = PackedStringArray([parts[0]])
+	var has_script: bool = false
+	for i in range(1, parts.size()):
+		var part: String = parts[i]
+		if i == 1 and part.length() == 4 and _is_ascii_alpha(part):
+			formatted.append(part.substr(0, 1).to_upper() + part.substr(1))
+			has_script = true
+		elif (i == 1 or (i == 2 and has_script)) and part.length() == 2 and _is_ascii_alpha(part):
+			formatted.append(part.to_upper())
+		else:
+			formatted.append(part)
+	return "_".join(formatted)
 
 func is_valid_locale(locale: String) -> bool:
 	var normalized: String = to_bcp47(locale)
@@ -37,7 +63,7 @@ func is_valid_locale(locale: String) -> bool:
 static func is_safe_rel_path(rel_path: String) -> bool:
 	if rel_path.is_empty() or rel_path.begins_with("/") or rel_path.contains("\\") or rel_path.contains(":"):
 		return false
-	if rel_path.contains("\n") or rel_path.contains("\r"):
+	if rel_path.contains(String.chr(0)) or rel_path.contains("\n") or rel_path.contains("\r"):
 		return false
 	for seg in rel_path.split("/"):
 		if seg == "..":
@@ -46,9 +72,12 @@ static func is_safe_rel_path(rel_path: String) -> bool:
 
 static func _to_res_dir(raw_dir: String, fallback_dir: String) -> String:
 	var cleaned: String = raw_dir.strip_edges().replace("\\", "/")
-	if cleaned.is_empty() or cleaned.contains(":") and not cleaned.begins_with("res://"):
+	if cleaned.is_empty() or (cleaned.contains(":") and not cleaned.begins_with("res://")):
 		return fallback_dir
 	if cleaned.begins_with("res://"):
+		var suffix: String = cleaned.substr(6)
+		if not is_safe_rel_path(suffix):
+			return fallback_dir
 		return cleaned.trim_suffix("/")
 	if not is_safe_rel_path(cleaned):
 		return fallback_dir
@@ -101,6 +130,8 @@ func load_manifest(manifest_path: String = MANIFEST_PATH) -> bool:
 			subtitle_dir = _to_res_dir(media["subtitleDir"], subtitle_dir)
 	text_locale = default_locale
 	audio_locale = default_locale
+	if not text_locale.is_empty():
+		TranslationServer.set_locale(to_godot_locale(text_locale))
 	return true
 
 func _visit_fallback(current: String, result: PackedStringArray, visited: Dictionary) -> void:
@@ -144,18 +175,11 @@ func _resolve_localized_path(base_dir: String, locale: String, relative_path: St
 		return ""
 	var clean_base: String = base_dir.trim_suffix("/")
 	for candidate in build_fallback_chain(locale):
-		var primary: String = "%s/%s/%s" % [clean_base, candidate, relative_path]
-		if use_resource_loader and ResourceLoader.exists(primary):
-			return primary
-		if not use_resource_loader and FileAccess.file_exists(primary):
-			return primary
-		var godot_tag: String = to_godot_locale(candidate)
-		if godot_tag != candidate:
-			var alt: String = "%s/%s/%s" % [clean_base, godot_tag, relative_path]
-			if use_resource_loader and ResourceLoader.exists(alt):
-				return alt
-			if not use_resource_loader and FileAccess.file_exists(alt):
-				return alt
+		var full_path: String = "%s/%s/%s" % [clean_base, candidate, relative_path]
+		if use_resource_loader and ResourceLoader.exists(full_path):
+			return full_path
+		if not use_resource_loader and FileAccess.file_exists(full_path):
+			return full_path
 	return ""
 
 func resolve_vo_path(relative_audio_path: String) -> String:

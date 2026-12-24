@@ -321,6 +321,7 @@ _views/<surface>/<page>/_handlers/index.ts
 | `i18n/locales/<lang>/*.json` | Namespaces: `common`, `action`, `field`, `message` |
 
 Keys use `namespace:PATH.TO.KEY` (e.g. `common:SITE.NAV.HOME`). Add every new key to **all** languages.
+**Namespace boundary (hard gate):** Do **NOT** dump `field` keys (form labels, placeholders, column headers, filter/attribute names, entity/stat labels) into `common` to "save files" or "keep things flat." Keep `common` strictly for shared cross-surface primitives (app/brand chrome, `ok`, `cancel`, `loading`, `back`, `yes`, `no`); if a project has zero fields yet, omit `field` (create-on-demand, no empty `.gitkeep` stubs). The legacy FE "everything in `common`" regression is already fixed — do not reintroduce it.
 
 ---
 

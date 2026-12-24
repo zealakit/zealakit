@@ -1,16 +1,17 @@
 {
   "schemaVersion": 1,
-  "defaultLocale": "en-US",
-  "supportedLocales": ["en-US"],
+  "defaultLocale": "en-us",
+  "supportedLocales": ["en-us", "vi-vn"],
   "fallbackChains": {
-    "vi-VN": ["vi", "en-US"]
+    "vi-vn": ["vi", "en-us"]
   },
   "separateAudioLocale": true,
   "keyNamespacePattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$",
   "text": {
     "format": "json",
     "dir": "locales",
-    "requiredKeys": ["ui.title", "hud.tick"]
+    "namespaces": ["common", "action", "field", "message", "status", "dialogue"],
+    "requiredKeys": ["common.title", "field.tick", "status.poison.name", "dialogue.intro.greet"]
   },
   "fonts": {
     "default": {

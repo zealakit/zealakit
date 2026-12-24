@@ -6,6 +6,8 @@ import { lstatOrUndefined, type StructureDiagnostic } from "./check-types.js";
 
 const MAX_L10N_FILE_BYTES = 1024 * 1024;
 const MAX_TOTAL_CATALOG_BYTES = 16 * 1024 * 1024;
+const MAX_CATALOG_FILES = 512;
+const MAX_SHARD_FILES_PER_NS = 256;
 const MAX_SUPPORTED_LOCALES = 64;
 const MAX_FALLBACK_ENTRIES = 128;
 const MAX_CUES = 2000;
@@ -13,7 +15,15 @@ const MAX_MEDIA_CHECKS = 4000;
 const MAX_KEY_PATTERN_LENGTH = 256;
 const MAX_REPORTED_KEYS = 20;
 
-const BCP47_RE = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
+const BCP47_RE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/;
+const BCP47_LOOSE_RE = /^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*$/;
+const BCP47_REGION_OR_SCRIPT_LOOSE_RE =
+  /^[A-Za-z]{2,3}(?:[-_][A-Za-z]{4})?(?:[-_](?:[A-Za-z]{2}|\d{3}))(?:[-_][A-Za-z0-9]{4,8})*$/;
+const NAMESPACE_RE = /^[a-z][a-z0-9_]*(?:\/[a-z0-9_]+)*$/;
+const SHARD_NAME_RE = /^[a-z0-9_]+$/;
+const MAX_NAMESPACES = 64;
+const RESERVED_LOCALE_FILES = new Set(["l10n.json", "messages.pot", "cues.json", ".gitattributes"]);
+const RESERVED_LOCALE_DIRS = new Set(["audio", "subtitles", "video", "textures", "fonts"]);
 const PACK_ID_RE = /^[a-z0-9][a-z0-9_-]*$/;
 const DEFAULT_KEY_PATTERN_SRC = "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$";
 const DEFAULT_KEY_PATTERN = new RegExp(DEFAULT_KEY_PATTERN_SRC);
@@ -63,6 +73,7 @@ type L10nManifest = {
     format: "po" | "json";
     dir: string;
     templateFile?: string;
+    namespaces?: string[];
     requiredKeys?: string[];
   };
   fonts?: Record<
@@ -114,7 +125,15 @@ type ReadResult =
 
 function isSafeRelativePath(rel: string, allowEmpty = false): boolean {
   if (rel.length === 0) return allowEmpty;
-  if (rel.includes("\0") || rel.includes("\r") || rel.includes("\n")) return false;
+  if (
+    rel.includes("\0") ||
+    rel.includes("\r") ||
+    rel.includes("\n") ||
+    rel.includes("\u2028") ||
+    rel.includes("\u2029")
+  ) {
+    return false;
+  }
   if (rel.startsWith("/") || rel.startsWith("\\") || rel.includes("\\")) return false;
   if (URI_SCHEME_RE.test(rel)) return false;
   return rel.split("/").every((part) => part !== "..");
@@ -608,8 +627,23 @@ function validateManifest(
   if (raw.schemaVersion !== 1) {
     return fail(`Unsupported schemaVersion '${String(raw.schemaVersion)}' (expected 1).`);
   }
+  const failTag = (
+    field: string,
+    tag: unknown,
+    fallbackCode = "GAME_L10N_MANIFEST_INVALID",
+  ): null => {
+    if (typeof tag === "string" && BCP47_LOOSE_RE.test(tag)) {
+      const canonical = tag.toLowerCase().replace(/_/g, "-");
+      return fail(
+        `Non-canonical locale tag '${tag}' in ${field}; use lowercase hyphenated BCP 47 tag '${canonical}'.`,
+        "GAME_L10N_LOCALE_TAG_CASE",
+      );
+    }
+    return fail(`Invalid BCP 47 tag '${String(tag)}' in ${field}.`, fallbackCode);
+  };
+
   if (typeof raw.defaultLocale !== "string" || !BCP47_RE.test(raw.defaultLocale)) {
-    return fail(`Invalid BCP 47 defaultLocale '${String(raw.defaultLocale)}'.`);
+    return failTag("defaultLocale", raw.defaultLocale);
   }
   if (
     !Array.isArray(raw.supportedLocales) ||
@@ -623,7 +657,7 @@ function validateManifest(
   }
   const seenLocales = new Set<string>();
   for (const tag of raw.supportedLocales) {
-    if (!BCP47_RE.test(tag)) return fail(`Invalid BCP 47 tag '${tag}' in supportedLocales.`);
+    if (!BCP47_RE.test(tag)) return failTag("supportedLocales", tag);
     if (seenLocales.has(tag)) return fail(`Duplicate locale '${tag}' in supportedLocales.`);
     seenLocales.add(tag);
   }
@@ -664,7 +698,7 @@ function validateManifest(
     }
     for (const [locale, chain] of entries) {
       if (!BCP47_RE.test(locale)) {
-        return fail(`Invalid BCP 47 key '${locale}' in fallbackChains.`);
+        return failTag("fallbackChains", locale);
       }
       if (!Array.isArray(chain) || !chain.every((c): c is string => typeof c === "string")) {
         return fail(`fallbackChains['${locale}'] must be an array of BCP 47 strings.`);
@@ -676,10 +710,7 @@ function validateManifest(
       }
       for (const target of chain) {
         if (!BCP47_RE.test(target)) {
-          return fail(
-            `Invalid BCP 47 tag '${target}' in fallbackChains['${locale}'].`,
-            "GAME_L10N_FALLBACK_INVALID",
-          );
+          return failTag(`fallbackChains['${locale}']`, target, "GAME_L10N_FALLBACK_INVALID");
         }
         if (target === locale) {
           return fail(
@@ -694,7 +725,7 @@ function validateManifest(
   if (!isStringRecord(raw.text)) return fail("text section must be an object.");
   const unexpectedText = hasOnlyAllowedKeys(
     raw.text,
-    new Set(["format", "dir", "templateFile", "requiredKeys"]),
+    new Set(["format", "dir", "templateFile", "namespaces", "requiredKeys"]),
   );
   if (unexpectedText)
     return fail(`Unexpected property 'text.${unexpectedText}' in ${manifestRel}.`);
@@ -715,6 +746,28 @@ function validateManifest(
       );
     }
   }
+  if (raw.text.namespaces !== undefined) {
+    if (
+      !Array.isArray(raw.text.namespaces) ||
+      raw.text.namespaces.length === 0 ||
+      raw.text.namespaces.length > MAX_NAMESPACES ||
+      !raw.text.namespaces.every((ns): ns is string => typeof ns === "string")
+    ) {
+      return fail(
+        `text.namespaces must be a non-empty array of up to ${MAX_NAMESPACES} namespace strings.`,
+      );
+    }
+    const seenNs = new Set<string>();
+    for (const ns of raw.text.namespaces) {
+      if (!NAMESPACE_RE.test(ns) || !isSafeRelativePath(ns)) {
+        return fail(
+          `Invalid namespace '${ns}' in text.namespaces (use lowercase path like 'common' or 'dialogue/ch01').`,
+        );
+      }
+      if (seenNs.has(ns)) return fail(`Duplicate namespace '${ns}' in text.namespaces.`);
+      seenNs.add(ns);
+    }
+  }
   if (
     raw.text.requiredKeys !== undefined &&
     (!Array.isArray(raw.text.requiredKeys) ||
@@ -729,6 +782,9 @@ function validateManifest(
     for (const [locale, spec] of Object.entries(raw.fonts)) {
       if (FORBIDDEN_OBJECT_KEYS.has(locale)) {
         return fail(`Forbidden key '${locale}' in fonts.`);
+      }
+      if (locale !== "default" && !BCP47_RE.test(locale)) {
+        return failTag("fonts", locale);
       }
       if (!isStringRecord(spec)) return fail(`fonts['${locale}'] must be an object.`);
       const extraFontKey = hasOnlyAllowedKeys(spec, fontKeys);
@@ -810,9 +866,14 @@ function validateManifest(
       if (
         !Array.isArray(pack.locales) ||
         pack.locales.length === 0 ||
-        !pack.locales.every((l): l is string => typeof l === "string" && BCP47_RE.test(l))
+        !pack.locales.every((l): l is string => typeof l === "string")
       ) {
         return fail(`packs['${pack.id}'].locales must be a non-empty array of BCP 47 tags.`);
+      }
+      for (const packLocale of pack.locales) {
+        if (!BCP47_RE.test(packLocale)) {
+          return failTag(`packs['${pack.id}'].locales`, packLocale);
+        }
       }
       if (
         pack.kind !== "vo" &&
@@ -913,15 +974,8 @@ function resolveCatalogPath(
   format: "po" | "json",
 ): { rel: string; full: string } {
   const ext = format === "po" ? ".po" : ".json";
-  const primaryName = format === "po" ? `${locale.replace(/-/g, "_")}${ext}` : `${locale}${ext}`;
-  const altName = format === "po" ? `${locale}${ext}` : `${locale.replace(/-/g, "_")}${ext}`;
-  const primaryRel = path.posix.join(dirRel, primaryName);
-  const primaryFull = path.join(root, primaryRel);
-  if (lstatOrUndefined(primaryFull)) return { rel: primaryRel, full: primaryFull };
-  const altRel = path.posix.join(dirRel, altName);
-  const altFull = path.join(root, altRel);
-  if (lstatOrUndefined(altFull)) return { rel: altRel, full: altFull };
-  return { rel: primaryRel, full: primaryFull };
+  const rel = path.posix.join(dirRel, `${locale}${ext}`);
+  return { rel, full: path.join(root, rel) };
 }
 
 function loadJsonCatalog(
@@ -972,6 +1026,18 @@ function loadJsonCatalog(
   const keys = new Set<string>();
   const translated = new Set<string>();
   for (const [k, v] of Object.entries(parsed)) {
+    if (FORBIDDEN_OBJECT_KEYS.has(k)) {
+      pushDiag(
+        diagnostics,
+        "GAME_L10N_MANIFEST_INVALID",
+        "error",
+        "game-l10n-catalog-valid",
+        relPath,
+        `Forbidden key '${k}' in locale catalog '${relPath}'.`,
+        "Remove prototype-polluting keys ('__proto__', 'constructor', 'prototype') from locale catalogs.",
+      );
+      return { kind: "invalid" };
+    }
     rawIds.add(k);
     keys.add(k);
     if (typeof v === "string") {
@@ -1016,12 +1082,360 @@ function loadPoCatalog(
   const fuzzy = new Set<string>();
   for (const entry of entries) {
     const key = canonicalPoKey(entry);
-    rawIds.add(entry.msgid);
+    const fullKey = entry.context
+      ? `${entry.context.replace(/\//g, ".")}.${entry.msgid}`
+      : entry.msgid;
+    rawIds.add(fullKey);
     keys.add(key);
     if (entry.translated) translated.add(key);
     if (entry.fuzzy) fuzzy.add(key);
   }
   return { kind: "ok", catalog: { rawIds, keys, translated, fuzzy }, bytes: res.bytes };
+}
+
+type CatalogBudget = {
+  bytes: number;
+  files: number;
+};
+
+function readExactCaseEntry(
+  dirAbs: string,
+  expectedName: string,
+):
+  | { status: "exact"; entry: fs.Dirent }
+  | { status: "mismatch"; actualName: string }
+  | { status: "missing" } {
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(dirAbs, { withFileTypes: true });
+  } catch {
+    return { status: "missing" };
+  }
+  const exact = entries.find((e) => e.name === expectedName);
+  if (exact) return { status: "exact", entry: exact };
+  const lower = expectedName.toLowerCase();
+  const ci = entries.find((e) => e.name.toLowerCase() === lower);
+  if (ci) return { status: "mismatch", actualName: ci.name };
+  return { status: "missing" };
+}
+
+function checkExactSegmentChain(
+  root: string,
+  baseDirRel: string,
+  segments: readonly string[],
+  diagnostics: StructureDiagnostic[],
+): { status: "exact" } | { status: "missing" } | { status: "invalid" } {
+  let curRel = baseDirRel;
+  for (const seg of segments) {
+    const curAbs = path.join(root, curRel);
+    const res = readExactCaseEntry(curAbs, seg);
+    if (res.status === "missing") return { status: "missing" };
+    if (res.status === "mismatch") {
+      const actualRel = path.posix.join(curRel, res.actualName);
+      pushDiag(
+        diagnostics,
+        "GAME_L10N_LOCALE_TAG_CASE",
+        "error",
+        "game-l10n-lowercase-bcp47",
+        actualRel,
+        `Non-canonical casing '${res.actualName}' (expected '${seg}').`,
+        `Rename '${actualRel}' to match '${path.posix.join(curRel, seg)}' exactly.`,
+      );
+      return { status: "invalid" };
+    }
+    const segRel = path.posix.join(curRel, res.entry.name);
+    if (res.entry.isSymbolicLink()) {
+      pushSymlink(diagnostics, segRel);
+      return { status: "invalid" };
+    }
+    curRel = segRel;
+  }
+  return { status: "exact" };
+}
+
+function loadJsonNamespaceCatalog(
+  root: string,
+  dirRel: string,
+  locale: string,
+  namespaces: readonly string[],
+  diagnostics: StructureDiagnostic[],
+  isDefault: boolean,
+  budget: CatalogBudget,
+): CatalogLoadResult {
+  const dirAbs = path.join(root, dirRel);
+  const localeCheck = readExactCaseEntry(dirAbs, locale);
+  if (localeCheck.status === "missing") return { kind: "missing" };
+  if (localeCheck.status === "mismatch") {
+    const actualRel = path.posix.join(dirRel, localeCheck.actualName);
+    pushDiag(
+      diagnostics,
+      "GAME_L10N_LOCALE_TAG_CASE",
+      "error",
+      "game-l10n-lowercase-bcp47",
+      actualRel,
+      `Non-canonical locale directory '${localeCheck.actualName}'; rename to lowercase hyphenated '${locale}'.`,
+      `Rename '${actualRel}/' to '${path.posix.join(dirRel, locale)}/'.`,
+    );
+    return { kind: "invalid" };
+  }
+  const localeDirRel = path.posix.join(dirRel, locale);
+  if (localeCheck.entry.isSymbolicLink()) {
+    pushSymlink(diagnostics, localeDirRel);
+    return { kind: "invalid" };
+  }
+  const localeDirAbs = path.join(root, localeDirRel);
+  if (!localeCheck.entry.isDirectory()) return { kind: "missing" };
+
+  // Flag any symlink directly inside locales/<locale>/ upfront.
+  try {
+    const topEntries = fs.readdirSync(localeDirAbs, { withFileTypes: true });
+    topEntries.sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of topEntries) {
+      if (entry.isSymbolicLink()) {
+        pushSymlink(diagnostics, path.posix.join(localeDirRel, entry.name));
+        return { kind: "invalid" };
+      }
+    }
+  } catch {
+    return { kind: "missing" };
+  }
+
+  const rawIds = new Set<string>();
+  const keys = new Set<string>();
+  const translated = new Set<string>();
+  const loadedFiles = new Set<string>();
+  let totalBytes = 0;
+  let loadedCount = 0;
+  const missingNamespaces: string[] = [];
+
+  const mergeNsFile = (nsDot: string, fileRel: string): boolean => {
+    if (loadedFiles.has(fileRel)) return true;
+    if (budget.files >= MAX_CATALOG_FILES || budget.bytes >= MAX_TOTAL_CATALOG_BYTES) {
+      pushTruncated(
+        diagnostics,
+        fileRel,
+        `Localization catalog scan truncated (budget: ${MAX_CATALOG_FILES} files / ${MAX_TOTAL_CATALOG_BYTES} bytes).`,
+      );
+      return false;
+    }
+    const load = loadJsonCatalog(root, fileRel, diagnostics);
+    if (load.kind === "invalid") return false;
+    if (load.kind === "missing") return true;
+    loadedFiles.add(fileRel);
+    budget.files += 1;
+    budget.bytes += load.bytes;
+    if (budget.bytes > MAX_TOTAL_CATALOG_BYTES) {
+      pushTruncated(
+        diagnostics,
+        fileRel,
+        `Localization catalog scan truncated after exceeding ${MAX_TOTAL_CATALOG_BYTES} total bytes.`,
+      );
+      return false;
+    }
+    totalBytes += load.bytes;
+    loadedCount += 1;
+    const prefix = `${nsDot}.`;
+    for (const k of load.catalog.rawIds) {
+      const fullKey = k.startsWith(prefix) ? k : `${prefix}${k}`;
+      rawIds.add(fullKey);
+      keys.add(fullKey);
+      if (load.catalog.translated.has(k)) translated.add(fullKey);
+      else translated.delete(fullKey);
+    }
+    return true;
+  };
+
+  for (const ns of namespaces) {
+    const nsDot = ns.replace(/\//g, ".");
+    const nsSegments = ns.split("/");
+    const fileSegments = [...nsSegments.slice(0, -1), `${nsSegments[nsSegments.length - 1]}.json`];
+    const nsFileRel = path.posix.join(localeDirRel, `${ns}.json`);
+    let nsLoadedFile = false;
+    let nsLoadedShard = false;
+
+    const fileCase = checkExactSegmentChain(root, localeDirRel, fileSegments, diagnostics);
+    if (fileCase.status === "invalid") return { kind: "invalid" };
+    if (fileCase.status === "exact") {
+      const fileStat = lstatOrUndefined(path.join(root, nsFileRel));
+      if (fileStat?.isSymbolicLink()) {
+        pushSymlink(diagnostics, nsFileRel);
+        return { kind: "invalid" };
+      }
+      if (fileStat?.isFile()) {
+        if (!mergeNsFile(nsDot, nsFileRel)) return { kind: "invalid" };
+        nsLoadedFile = true;
+      }
+    }
+
+    // Optional shard directory on demand (e.g. locales/en-us/dialogue/ch01.json).
+    const shardDirRel = path.posix.join(localeDirRel, ns);
+    const shardCase = checkExactSegmentChain(root, localeDirRel, nsSegments, diagnostics);
+    if (shardCase.status === "invalid") return { kind: "invalid" };
+    if (shardCase.status === "exact") {
+      const shardDirAbs = path.join(root, shardDirRel);
+      if (lstatOrUndefined(shardDirAbs)?.isDirectory()) {
+        let shardEntries: fs.Dirent[];
+        try {
+          shardEntries = fs.readdirSync(shardDirAbs, { withFileTypes: true });
+        } catch {
+          continue;
+        }
+        if (shardEntries.length > MAX_SHARD_FILES_PER_NS) {
+          pushTruncated(
+            diagnostics,
+            shardDirRel,
+            `Shard directory '${shardDirRel}' exceeds maximum of ${MAX_SHARD_FILES_PER_NS} entries.`,
+          );
+          return { kind: "invalid" };
+        }
+        shardEntries.sort((a, b) => a.name.localeCompare(b.name));
+        for (const entry of shardEntries) {
+          const shardRel = path.posix.join(shardDirRel, entry.name);
+          if (entry.isSymbolicLink()) {
+            pushSymlink(diagnostics, shardRel);
+            return { kind: "invalid" };
+          }
+          if (!entry.isFile()) continue;
+          if (!entry.name.toLowerCase().endsWith(".json")) continue;
+          const shardName = entry.name.slice(0, -".json".length);
+          if (
+            !entry.name.endsWith(".json") ||
+            shardName.length === 0 ||
+            !SHARD_NAME_RE.test(shardName)
+          ) {
+            pushDiag(
+              diagnostics,
+              "GAME_L10N_LOCALE_TAG_CASE",
+              "error",
+              "game-l10n-lowercase-bcp47",
+              shardRel,
+              `Non-canonical shard filename '${entry.name}'; use lowercase alphanumeric/underscore stem with '.json' extension.`,
+              `Rename '${shardRel}' to lowercase (e.g. '${shardName.toLowerCase().replace(/[^a-z0-9_]/g, "_") || "part"}.json').`,
+            );
+            continue;
+          }
+          if (!mergeNsFile(`${nsDot}.${shardName}`, shardRel)) return { kind: "invalid" };
+          nsLoadedShard = true;
+        }
+      }
+    }
+
+    if (!nsLoadedFile && !nsLoadedShard) {
+      missingNamespaces.push(nsFileRel);
+    }
+  }
+
+  if (missingNamespaces.length > 0 && loadedCount > 0) {
+    pushDiag(
+      diagnostics,
+      isDefault ? "GAME_L10N_DEFAULT_KEY_MISSING" : "GAME_L10N_LOCALE_KEY_MISSING",
+      isDefault ? "error" : "warn",
+      isDefault ? "game-l10n-default-locale-complete" : "game-l10n-secondary-locale-parity",
+      localeDirRel,
+      `Locale '${locale}' is missing namespace file(s): ${formatKeyList(missingNamespaces)}.`,
+      `Create the missing namespace JSON file(s) under '${localeDirRel}/'.`,
+    );
+  }
+
+  if (loadedCount === 0) return { kind: "missing" };
+  return {
+    kind: "ok",
+    catalog: { rawIds, keys, translated, fuzzy: new Set<string>() },
+    bytes: totalBytes,
+  };
+}
+
+function collectDeclaredLocaleTags(manifest: L10nManifest): Set<string> {
+  const tags = new Set<string>();
+  tags.add(manifest.defaultLocale.toLowerCase());
+  for (const loc of manifest.supportedLocales) tags.add(loc.toLowerCase());
+  if (manifest.fallbackChains) {
+    for (const [k, targets] of Object.entries(manifest.fallbackChains)) {
+      tags.add(k.toLowerCase());
+      for (const t of targets) tags.add(t.toLowerCase());
+    }
+  }
+  return tags;
+}
+
+function checkLocaleFilenamesCase(
+  root: string,
+  dirRel: string,
+  format: "po" | "json",
+  manifest: L10nManifest,
+  diagnostics: StructureDiagnostic[],
+  dirsOnly = false,
+): void {
+  const dirAbs = path.join(root, dirRel);
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(dirAbs, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  const ext = format === "po" ? ".po" : ".json";
+  const declaredLocales = collectDeclaredLocaleTags(manifest);
+  const cuesRel = manifest.media?.cuesManifest;
+  const cuesBasename =
+    typeof cuesRel === "string" && path.posix.dirname(cuesRel) === dirRel
+      ? path.posix.basename(cuesRel)
+      : null;
+
+  const isNonCanonicalLocaleTag = (rawName: string): boolean => {
+    if (BCP47_RE.test(rawName)) return false;
+    const normalized = rawName.toLowerCase().replace(/_/g, "-");
+    return declaredLocales.has(normalized) || BCP47_REGION_OR_SCRIPT_LOOSE_RE.test(rawName);
+  };
+
+  for (const entry of entries) {
+    const entryRel = path.posix.join(dirRel, entry.name);
+    if (entry.isSymbolicLink()) {
+      pushSymlink(diagnostics, entryRel);
+      continue;
+    }
+    if (!dirsOnly && entry.isFile()) {
+      const lowerName = entry.name.toLowerCase();
+      if (!lowerName.endsWith(ext)) continue;
+      if (RESERVED_LOCALE_FILES.has(lowerName) || entry.name === cuesBasename) continue;
+      const stem = entry.name.slice(0, -ext.length);
+      const actualExt = entry.name.slice(-ext.length);
+      if (isNonCanonicalLocaleTag(stem) || (BCP47_RE.test(stem) && actualExt !== ext)) {
+        const canonical = `${stem.toLowerCase().replace(/_/g, "-")}${ext}`;
+        pushDiag(
+          diagnostics,
+          "GAME_L10N_LOCALE_TAG_CASE",
+          "error",
+          "game-l10n-lowercase-bcp47",
+          entryRel,
+          `Non-canonical locale filename '${entry.name}'; rename to lowercase hyphenated '${canonical}'.`,
+          `Rename '${entry.name}' to '${canonical}'.`,
+        );
+      }
+    } else if (entry.isDirectory() && !RESERVED_LOCALE_DIRS.has(entry.name.toLowerCase())) {
+      if (isNonCanonicalLocaleTag(entry.name)) {
+        const canonical = entry.name.toLowerCase().replace(/_/g, "-");
+        pushDiag(
+          diagnostics,
+          "GAME_L10N_LOCALE_TAG_CASE",
+          "error",
+          "game-l10n-lowercase-bcp47",
+          entryRel,
+          `Non-canonical locale directory '${entry.name}'; rename to lowercase hyphenated '${canonical}'.`,
+          `Rename '${entry.name}/' to '${canonical}/'.`,
+        );
+      }
+    }
+  }
+}
+
+function normalizeRequiredKey(key: string, format: "po" | "json"): string {
+  if (format !== "po" || key.includes("\u0004")) return key;
+  const colonIdx = key.indexOf(":");
+  if (colonIdx > 0 && colonIdx < key.length - 1) {
+    return `${key.slice(0, colonIdx)}\u0004${key.slice(colonIdx + 1)}`;
+  }
+  return key;
 }
 
 function formatDisplayKey(key: string): string {
@@ -1055,8 +1469,28 @@ function checkCatalogs(
     return;
   }
 
-  let totalBytes = 0;
-  const requiredKeys = new Set<string>(manifest.text.requiredKeys ?? []);
+  checkLocaleFilenamesCase(root, manifest.text.dir, manifest.text.format, manifest, diagnostics);
+
+  if (manifest.media) {
+    for (const mediaDir of [
+      manifest.media.voDir,
+      manifest.media.subtitleDir,
+      manifest.media.textureDir,
+    ]) {
+      const mediaSymlink = hasSymlinkSegment(root, mediaDir);
+      if (mediaSymlink) {
+        pushSymlink(diagnostics, mediaSymlink);
+        continue;
+      }
+      const absMedia = path.join(root, mediaDir);
+      if (lstatOrUndefined(absMedia)?.isDirectory() && isSafeDirectoryInsideRoot(root, absMedia)) {
+        checkLocaleFilenamesCase(root, mediaDir, manifest.text.format, manifest, diagnostics, true);
+      }
+    }
+  }
+
+  const budget: CatalogBudget = { bytes: 0, files: 0 };
+  const requiredKeys = manifest.text.requiredKeys ?? [];
   const potKeys = new Set<string>();
 
   if (manifest.text.format === "po" && manifest.text.templateFile) {
@@ -1076,21 +1510,36 @@ function checkCatalogs(
         "Create the declared .pot file or remove text.templateFile from l10n.json.",
       );
     } else {
-      totalBytes += potRes.bytes;
+      budget.bytes += potRes.bytes;
+      budget.files += 1;
       for (const entry of parseGettextPo(potRes.text)) {
         potKeys.add(canonicalPoKey(entry));
       }
     }
   }
 
-  const defaultTarget = resolveCatalogPath(
-    root,
-    manifest.text.dir,
-    manifest.defaultLocale,
-    manifest.text.format,
-  );
-  const defaultLoad =
-    manifest.text.format === "po"
+  const useJsonNamespaces =
+    manifest.text.format === "json" &&
+    Array.isArray(manifest.text.namespaces) &&
+    manifest.text.namespaces.length > 0;
+
+  const defaultTarget = useJsonNamespaces
+    ? {
+        rel: path.posix.join(manifest.text.dir, manifest.defaultLocale),
+        full: path.join(root, manifest.text.dir, manifest.defaultLocale),
+      }
+    : resolveCatalogPath(root, manifest.text.dir, manifest.defaultLocale, manifest.text.format);
+  const defaultLoad = useJsonNamespaces
+    ? loadJsonNamespaceCatalog(
+        root,
+        manifest.text.dir,
+        manifest.defaultLocale,
+        manifest.text.namespaces!,
+        diagnostics,
+        true,
+        budget,
+      )
+    : manifest.text.format === "po"
       ? loadPoCatalog(root, defaultTarget.rel, diagnostics)
       : loadJsonCatalog(root, defaultTarget.rel, diagnostics);
 
@@ -1108,13 +1557,18 @@ function checkCatalogs(
     return;
   }
 
-  totalBytes += defaultLoad.bytes;
+  if (!useJsonNamespaces) {
+    budget.bytes += defaultLoad.bytes;
+    budget.files += 1;
+  }
   const defaultCatalog = defaultLoad.catalog;
   const missingDefaultSet = new Set<string>();
   for (const reqKey of requiredKeys) {
-    if (defaultCatalog.translated.has(reqKey)) continue;
-    // Allow contextless requiredKeys to match only when a single contextless entry exists.
-    missingDefaultSet.add(reqKey);
+    const normalized = normalizeRequiredKey(reqKey, manifest.text.format);
+    if (defaultCatalog.translated.has(reqKey) || defaultCatalog.translated.has(normalized)) {
+      continue;
+    }
+    missingDefaultSet.add(normalized);
   }
   for (const pKey of potKeys) {
     if (!defaultCatalog.translated.has(pKey)) {
@@ -1154,18 +1608,32 @@ function checkCatalogs(
 
   for (const locale of manifest.supportedLocales) {
     if (locale === manifest.defaultLocale) continue;
-    if (totalBytes >= MAX_TOTAL_CATALOG_BYTES) {
+    if (budget.bytes >= MAX_TOTAL_CATALOG_BYTES || budget.files >= MAX_CATALOG_FILES) {
       pushTruncated(
         diagnostics,
         manifest.text.dir,
-        `Localization catalog scan truncated after exceeding ${MAX_TOTAL_CATALOG_BYTES} total bytes.`,
+        `Localization catalog scan truncated (budget: ${MAX_CATALOG_FILES} files / ${MAX_TOTAL_CATALOG_BYTES} bytes).`,
       );
       return;
     }
 
-    const target = resolveCatalogPath(root, manifest.text.dir, locale, manifest.text.format);
-    const load =
-      manifest.text.format === "po"
+    const target = useJsonNamespaces
+      ? {
+          rel: path.posix.join(manifest.text.dir, locale),
+          full: path.join(root, manifest.text.dir, locale),
+        }
+      : resolveCatalogPath(root, manifest.text.dir, locale, manifest.text.format);
+    const load = useJsonNamespaces
+      ? loadJsonNamespaceCatalog(
+          root,
+          manifest.text.dir,
+          locale,
+          manifest.text.namespaces!,
+          diagnostics,
+          false,
+          budget,
+        )
+      : manifest.text.format === "po"
         ? loadPoCatalog(root, target.rel, diagnostics)
         : loadJsonCatalog(root, target.rel, diagnostics);
 
@@ -1183,7 +1651,10 @@ function checkCatalogs(
       continue;
     }
 
-    totalBytes += load.bytes;
+    if (!useJsonNamespaces) {
+      budget.bytes += load.bytes;
+      budget.files += 1;
+    }
     const catalog = load.catalog;
     const missing = baselineKeys.filter((k) => !catalog.translated.has(k)).map(formatDisplayKey);
     if (missing.length > 0) {
@@ -1214,7 +1685,6 @@ function checkCatalogs(
 function checkOptionalCuesManifest(
   root: string,
   manifest: L10nManifest,
-  isGodot: boolean,
   diagnostics: StructureDiagnostic[],
 ): void {
   const cuesRel = manifest.media?.cuesManifest;
@@ -1337,19 +1807,7 @@ function checkOptionalCuesManifest(
           pushSymlink(diagnostics, symlinkSeg);
           continue;
         }
-        let found = lstatOrUndefined(path.join(root, localizedRel))?.isFile() ?? false;
-        if (!found && isGodot) {
-          const underscoreLocale = locale.replace(/-/g, "_");
-          if (underscoreLocale !== locale) {
-            const altRel = path.posix.join(baseDir, underscoreLocale, relMedia);
-            const altSymlink = hasSymlinkSegment(root, altRel);
-            if (altSymlink) {
-              pushSymlink(diagnostics, altSymlink);
-              continue;
-            }
-            found = lstatOrUndefined(path.join(root, altRel))?.isFile() ?? false;
-          }
-        }
+        const found = lstatOrUndefined(path.join(root, localizedRel))?.isFile() ?? false;
         if (!found) {
           pushDiag(
             diagnostics,
@@ -1487,6 +1945,6 @@ export function analyzeGameLocalization(
 
   checkFallbackCycles(manifest, manifestRel, diagnostics);
   checkCatalogs(root, manifest, keyPattern, diagnostics);
-  checkOptionalCuesManifest(root, manifest, isGodot, diagnostics);
+  checkOptionalCuesManifest(root, manifest, diagnostics);
   if (isGodot) checkGodotAudioRemapFootgun(root, manifest, diagnostics);
 }

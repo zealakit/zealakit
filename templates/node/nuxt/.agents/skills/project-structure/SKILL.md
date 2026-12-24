@@ -39,6 +39,8 @@ project/
 
 Use `$t('common.…')` / `useI18n()`, and `useLocalePath()` for in-app links. See the `nuxt` skill.
 
+**Namespace boundary (hard gate):** Do **NOT** dump `field` keys (form labels, placeholders, column headers, filter/attribute names, entity/stat labels) into `common` to "save files" or "keep things flat." Keep `common` strictly for shared cross-surface primitives (app/brand chrome, `ok`, `cancel`, `loading`, `back`, `yes`, `no`), `action` for verbs/buttons, and `message` for validation errors, toasts, and confirmations; omit `field` (create-on-demand, no `.gitkeep`) when zero fields exist. Do not reintroduce the fixed legacy FE "everything in `common`" regression.
+
 ## `app/` tree
 
 ```

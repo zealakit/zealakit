@@ -1,0 +1,36 @@
+# Vietnamese (VN) translation catalog (msgctxt domain namespaces)
+msgid ""
+msgstr ""
+"Language: vi_VN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"MIME-Version: 1.0\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgctxt "common"
+msgid "title"
+msgstr "Khởi đầu Godot"
+
+msgctxt "action"
+msgid "play"
+msgstr "Chơi"
+
+msgctxt "field"
+msgid "score"
+msgid_plural "score_plural"
+msgstr[0] "Điểm: %d"
+
+msgctxt "message"
+msgid "ready"
+msgstr "Sẵn sàng"
+
+msgctxt "status"
+msgid "poison.name"
+msgstr "Trúng độc"
+
+msgctxt "status"
+msgid "poison.hud"
+msgstr "Đang trúng độc"
+
+msgctxt "dialogue"
+msgid "intro.greet"
+msgstr "Chào mừng."

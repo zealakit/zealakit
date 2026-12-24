@@ -24,8 +24,8 @@ export function resolveFontSpec(
 ): FontSpec {
   if (!registry) return DEFAULT_FONT_SPEC;
   for (const tag of fallbackChain) {
+    const normalized = tag.trim().replace(/_/g, "-").toLowerCase();
     if (Object.hasOwn(registry, tag) && registry[tag]) return registry[tag];
-    const normalized = tag.replace(/_/g, "-");
     if (Object.hasOwn(registry, normalized) && registry[normalized]) return registry[normalized];
   }
   return Object.hasOwn(registry, "default") && registry.default

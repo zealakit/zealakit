@@ -37,8 +37,10 @@ Complete catalog of bundled templates, recipes, stacks, and examples.
 | `esp-app` | Infra | Rust ESP32 baseline (`no_std` `esp-hal` / `std` `esp-idf`) | `cargo test --lib` |
 | `edge-linux` | Infra | Rust `std` Linux edge/gateway baseline (ports & adapters) | `cargo test` |
 | `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
-| `godot` | Game | Text-only Godot 4 starter (`game/project.godot`, `game/core/l10n.gd`, GNU gettext `.po`/`.pot`; `zealakit check` enforces LFS/manifest/default-key rules) | `godot --path game` |
-| `bloom` | Game | Bloom Engine + TypeScript starter (`~0.4.16`, pure `src/sim/` + `src/core/l10n/`; `zealakit check` enforces LFS/manifest/default-key rules, `oxc`/`biome` opt-in) | `pnpm dev` |
+| `godot` | Game | Text-only Godot 4 starter (`game/project.godot`, `game/core/l10n.gd`, lowercase `en-us`/`vi-vn` `.po`/`.pot` with `msgctxt` domains; `zealakit check` enforces LFS/manifest/default-key rules) | `godot --path game` |
+| `bloom` | Game | Bloom Engine + TypeScript starter (`~0.4.16`, pure `src/sim/` + `src/core/l10n/`, sharded `en-us`/`vi-vn` namespaces; `zealakit check` enforces LFS/manifest/default-key rules, `oxc`/`biome` opt-in) | `pnpm dev` |
+
+> **Localization namespace boundary:** Across FE (`en`/`vi` or lowercase BCP 47) and `scope: game` (canonical lowercase BCP 47 such as `en-us`, `vi-vn`), keep `field` (form labels, placeholders, column headers, filter/attribute/stat labels) separate from `common` (shared cross-surface primitives: app/brand chrome, `ok`, `cancel`, `loading`, `back`, `yes`, `no`), `action` (verbs/buttons), `message` (errors/toasts/notices), and game-only `status` / `dialogue`. Do not dump `field` into `common` (create `field` on demand with no empty `.gitkeep` stubs).
 
 ---
 

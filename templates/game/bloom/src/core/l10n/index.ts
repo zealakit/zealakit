@@ -31,6 +31,7 @@ export type L10nManifest = {
     format: "po" | "json";
     dir: string;
     templateFile?: string;
+    namespaces?: string[];
     requiredKeys?: string[];
   };
   fonts?: FontRegistry;
@@ -62,11 +63,22 @@ export type L10nMediaKind = "audio" | "subtitles" | "textures";
 export const STORAGE_KEY_TEXT_LOCALE = "l10n.textLocale";
 export const STORAGE_KEY_AUDIO_LOCALE = "l10n.audioLocale";
 
-const BCP47_RE = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
+const BCP47_RE = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/;
 const URI_SCHEME_RE = /^[A-Za-z][A-Za-z0-9+.-]*:/;
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isValidCatalogEntry(entry: unknown): entry is string | PluralEntry {
+  if (typeof entry === "string") return entry.trim().length > 0;
+  if (!isPlainRecord(entry) || !Object.hasOwn(entry, "other")) return false;
+  return typeof entry.other === "string" && entry.other.trim().length > 0;
+}
 
 function normalizeLocale(tag: string): string {
-  return tag.trim().replace(/_/g, "-");
+  return tag.trim().replace(/_/g, "-").toLowerCase();
 }
 
 function isValidLocale(tag: string): boolean {
@@ -146,14 +158,54 @@ function pickInitialLocale(
   manifest: L10nManifest,
   preferred: readonly string[] | undefined,
 ): string {
-  if (!preferred) return manifest.defaultLocale;
+  const defaultLocale = normalizeLocale(manifest.defaultLocale);
+  if (!preferred) return defaultLocale;
   const supportedSet = new Set(manifest.supportedLocales.map(normalizeLocale));
   for (const raw of preferred) {
     for (const candidate of buildFallbackChain(raw, manifest, false)) {
       if (supportedSet.has(candidate)) return candidate;
     }
   }
-  return manifest.defaultLocale;
+  return defaultLocale;
+}
+
+/**
+ * Merge a single namespace JSON object into flat dot-qualified keys
+ * (e.g. `{ "poison.name": "Poison" }` under `"status"` -> `{ "status.poison.name": "Poison" }`).
+ */
+export function mergeNamespaceCatalog(
+  namespace: string,
+  entries: LocaleCatalog,
+  target: LocaleCatalog = Object.create(null) as LocaleCatalog,
+): LocaleCatalog {
+  if (!isPlainRecord(entries) || !isPlainRecord(target)) return target;
+  const nsDot = namespace
+    .trim()
+    .replace(/\/+/g, ".")
+    .replace(/^\.+|\.+$/g, "")
+    .replace(/\.{2,}/g, ".");
+  if (FORBIDDEN_KEYS.has(nsDot)) return target;
+  const prefix = nsDot.length > 0 ? `${nsDot}.` : "";
+  for (const key of Object.keys(entries)) {
+    if (!Object.hasOwn(entries, key) || FORBIDDEN_KEYS.has(key)) continue;
+    const value = entries[key];
+    if (value === undefined || value === null) continue;
+    const fullKey = prefix.length > 0 && !key.startsWith(prefix) ? `${prefix}${key}` : key;
+    if (FORBIDDEN_KEYS.has(fullKey)) continue;
+    target[fullKey] = value as string | PluralEntry;
+  }
+  return target;
+}
+
+export function mergeLocaleNamespaces(nsCatalogs: Record<string, LocaleCatalog>): LocaleCatalog {
+  const merged = Object.create(null) as LocaleCatalog;
+  if (!isPlainRecord(nsCatalogs)) return merged;
+  for (const ns of Object.keys(nsCatalogs)) {
+    if (!Object.hasOwn(nsCatalogs, ns) || FORBIDDEN_KEYS.has(ns)) continue;
+    const entries = nsCatalogs[ns];
+    if (isPlainRecord(entries)) mergeNamespaceCatalog(ns, entries as LocaleCatalog, merged);
+  }
+  return merged;
 }
 
 export function createMemoryStoragePort(): LocaleStoragePort {
@@ -188,6 +240,7 @@ export type L10nRuntime = {
 export function createL10n(options: L10nOptions): L10nRuntime {
   const { manifest, catalogs, onMissingKey } = options;
   const storage = options.storage ?? createMemoryStoragePort();
+  const defaultLocale = normalizeLocale(manifest.defaultLocale);
 
   const savedText = normalizeLocale(storage.get(STORAGE_KEY_TEXT_LOCALE));
   const savedAudio = normalizeLocale(storage.get(STORAGE_KEY_AUDIO_LOCALE));
@@ -197,12 +250,13 @@ export function createL10n(options: L10nOptions): L10nRuntime {
   let audioLocale = isValidLocale(savedAudio) ? savedAudio : detected;
 
   const lookupEntry = (key: string): { locale: string; entry: string | PluralEntry } | undefined => {
+    if (FORBIDDEN_KEYS.has(key)) return undefined;
     for (const candidate of buildFallbackChain(textLocale, manifest)) {
       if (!Object.hasOwn(catalogs, candidate)) continue;
       const catalog = catalogs[candidate];
-      if (!catalog || !Object.hasOwn(catalog, key)) continue;
+      if (!isPlainRecord(catalog) || !Object.hasOwn(catalog, key)) continue;
       const entry = catalog[key];
-      if (entry !== undefined) return { locale: candidate, entry };
+      if (isValidCatalogEntry(entry)) return { locale: candidate, entry };
     }
     return undefined;
   };
@@ -213,7 +267,7 @@ export function createL10n(options: L10nOptions): L10nRuntime {
     },
     setTextLocale(locale: string): string {
       const normalized = normalizeLocale(locale);
-      textLocale = isValidLocale(normalized) ? normalized : manifest.defaultLocale;
+      textLocale = isValidLocale(normalized) ? normalized : defaultLocale;
       storage.set(STORAGE_KEY_TEXT_LOCALE, textLocale);
       return textLocale;
     },
@@ -222,7 +276,7 @@ export function createL10n(options: L10nOptions): L10nRuntime {
     },
     setAudioLocale(locale: string): string {
       const normalized = normalizeLocale(locale);
-      audioLocale = isValidLocale(normalized) ? normalized : manifest.defaultLocale;
+      audioLocale = isValidLocale(normalized) ? normalized : defaultLocale;
       storage.set(STORAGE_KEY_AUDIO_LOCALE, audioLocale);
       return audioLocale;
     },

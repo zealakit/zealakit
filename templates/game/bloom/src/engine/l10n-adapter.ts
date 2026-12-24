@@ -11,9 +11,11 @@ const api = bloom as unknown as Record<string, unknown>;
 
 type BloomFontHandle = unknown;
 
-function isSafeFontPath(relPath: string): boolean {
+function isSafeAssetPath(relPath: string): boolean {
   if (relPath.length === 0 || relPath.startsWith("/") || relPath.includes("\\")) return false;
-  if (relPath.includes("\0") || relPath.includes(":") || /[\r\n]/.test(relPath)) return false;
+  if (relPath.includes("\0") || relPath.includes(":") || /[\r\n\u2028\u2029]/.test(relPath)) {
+    return false;
+  }
   return relPath.split("/").every((seg) => seg !== "..");
 }
 
@@ -51,16 +53,19 @@ export function detectPreferredLocales(): string[] {
         Array.isArray(result) &&
         result.every((item): item is string => typeof item === "string")
       ) {
-        return result;
+        return result
+          .map((item) => item.trim().replace(/_/g, "-").toLowerCase())
+          .filter((item) => item.length > 0);
       }
     } catch {
-      return ["en-US"];
+      return ["en-us"];
     }
   }
-  return ["en-US"];
+  return ["en-us"];
 }
 
 export function loadBloomJsonFile<T>(relPath: string): T | null {
+  if (!isSafeAssetPath(relPath)) return null;
   const fileExists = api.fileExists;
   const readFile = api.readFile;
   if (typeof fileExists !== "function" || typeof readFile !== "function") return null;
@@ -103,7 +108,7 @@ export function createFontHandleCache(): {
 
   return {
     resolve(spec: FontSpec, baseSize: number): BloomFontHandle | null {
-      if (!spec.path || !isSafeFontPath(spec.path) || typeof loadFont !== "function") return null;
+      if (!spec.path || !isSafeAssetPath(spec.path) || typeof loadFont !== "function") return null;
       const scaledSize = Math.max(1, Math.round(baseSize * spec.sizeScale));
       const cacheKey = `${spec.path}@${scaledSize}`;
       const existing = cache.get(cacheKey);

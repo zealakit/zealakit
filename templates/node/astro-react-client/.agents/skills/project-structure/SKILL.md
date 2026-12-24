@@ -122,7 +122,7 @@ Split helpers in the same folder as the component grows. `components/ui/` stays 
 2. **Auth / onboarding?** → `pages/<locale>/auth/…` + `EntryLayout`
 3. **Signed-in product UI?** → `pages/<locale>/console/…` + `ConsoleLayout`
 4. **Interactive island?** → `components/<name>/index.tsx` + `client:*`
-5. **Translated copy?** → `i18n/locales/<locale>/` + `getTranslations`
+5. **Translated copy?** → `i18n/locales/<locale>/` + `getTranslations` (namespace boundary hard gate: keep `common` for shared primitives app/brand chrome/`ok`/`cancel`/`loading`/`back`/`yes`/`no`, `action` for verbs/buttons, `field` for form/column/filter/entity labels, and `message` for errors/toasts/notices — **never** dump `field` keys into `common`; omit `field` until fields exist with no `.gitkeep` stubs; do not reintroduce the fixed legacy FE "everything in `common`" regression).
 6. **Locale links?** → `getRelativeLocaleUrl` from `astro:i18n`
 7. **Remote call?** → `lib/apis/`
 8. **Landing Markdown?** → `content/landing/` + `astro:content`

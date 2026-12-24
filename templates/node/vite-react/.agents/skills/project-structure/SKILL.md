@@ -214,12 +214,13 @@ Same filenames in **every** language folder:
 
 | File | Role |
 | --- | --- |
-| `common.json` | Shared UI copy (generic nouns, layout labels) |
+| `common.json` | Shared cross-surface primitives (app/brand chrome, `ok`, `cancel`, `loading`, `back`, `yes`, `no`) |
 | `action.json` | Buttons / verbs |
 | `field.json` | Form labels / placeholders |
 | `message.json` | Success / error / confirm / info |
 
 Add a new key to **every** language. Reference as `namespace:KEY.PATH` (e.g. `field:NAME.LABEL`, `message:ERROR.REQUIRED`). Prefer an existing namespace over a fifth file.
+**Namespace boundary (hard gate):** Do **NOT** dump `field` keys (form labels, placeholders, column headers, filter/attribute names, entity/stat labels) into `common` to "save files" or "keep things flat." Keep `common` strictly for shared cross-surface primitives (app/brand chrome, `ok`, `cancel`, `loading`, `back`, `yes`, `no`); if a project has zero fields yet, omit `field` (create-on-demand, no empty `.gitkeep` stubs). The legacy FE "everything in `common`" regression is already fixed — do not reintroduce it.
 
 ### `src/styles/`
 

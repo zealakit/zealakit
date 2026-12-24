@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "defaultLocale": "en-US",
-  "supportedLocales": ["en-US"],
+  "defaultLocale": "en-us",
+  "supportedLocales": ["en-us", "vi-vn"],
   "fallbackChains": {
-    "vi-VN": ["vi", "en-US"]
+    "vi-vn": ["vi", "en-us"]
   },
   "separateAudioLocale": true,
   "keyNamespacePattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$",
@@ -11,7 +11,15 @@
     "format": "po",
     "dir": "game/locales",
     "templateFile": "game/locales/messages.pot",
-    "requiredKeys": ["ui.title", "ui.menu.play", "hud.score"]
+    "namespaces": ["common", "action", "field", "message", "status", "dialogue"],
+    "requiredKeys": [
+      "common:title",
+      "action:play",
+      "field:score",
+      "message:ready",
+      "status:poison.name",
+      "dialogue:intro.greet"
+    ]
   },
   "media": {
     "voDir": "game/locales/audio",

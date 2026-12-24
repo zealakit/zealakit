@@ -11,7 +11,7 @@ export function renderFrame(state: GameState, l10n?: L10nRuntime): void {
     24,
     Colors.White,
   );
-  const label = l10n ? l10n.tn("hud.tick", state.tick) : `Tick: ${state.tick}`;
+  const label = l10n ? l10n.tn("field.tick", state.tick) : `Tick: ${state.tick}`;
   const size = l10n ? Math.max(1, Math.round(18 * l10n.getFontSpec().sizeScale)) : 18;
   drawText(label, 16, 16, size, Colors.White);
 }

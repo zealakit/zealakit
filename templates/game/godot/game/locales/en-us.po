@@ -1,0 +1,37 @@
+# English (US) default translation catalog (msgctxt domain namespaces)
+msgid ""
+msgstr ""
+"Language: en_US\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"MIME-Version: 1.0\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "common"
+msgid "title"
+msgstr "Godot Starter"
+
+msgctxt "action"
+msgid "play"
+msgstr "Play"
+
+msgctxt "field"
+msgid "score"
+msgid_plural "score_plural"
+msgstr[0] "Point: %d"
+msgstr[1] "Points: %d"
+
+msgctxt "message"
+msgid "ready"
+msgstr "Ready"
+
+msgctxt "status"
+msgid "poison.name"
+msgstr "Poison"
+
+msgctxt "status"
+msgid "poison.hud"
+msgstr "Poisoned"
+
+msgctxt "dialogue"
+msgid "intro.greet"
+msgstr "Welcome."

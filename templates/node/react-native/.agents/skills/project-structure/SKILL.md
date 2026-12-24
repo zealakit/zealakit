@@ -198,12 +198,13 @@ Same filenames and key trees in **every** language folder:
 
 | File | Role |
 | --- | --- |
-| `common.json` | Shared UI copy (app title, generic nouns, tab labels) |
+| `common.json` | Shared cross-surface primitives (app/brand chrome, `ok`, `cancel`, `loading`, `back`, `yes`, `no`) |
 | `action.json` | Buttons / verbs |
 | `field.json` | Form labels / placeholders |
 | `message.json` | Success / error / empty / confirm messages |
 
 Add every new key to **all** locales (`en`, `vi`, …). Reference as `namespace:KEY` (e.g. `field:API_URL`, `action:SWITCH_LANGUAGE`).
+**Namespace boundary (hard gate):** Do **NOT** dump `field` keys (form labels, placeholders, column headers, filter/attribute names, entity/stat labels) into `common` to "save files" or "keep things flat." Keep `common` strictly for shared cross-surface primitives (app/brand chrome, `ok`, `cancel`, `loading`, `back`, `yes`, `no`); if a project has zero fields yet, omit `field` (create-on-demand, no empty `.gitkeep` stubs). The legacy FE "everything in `common`" regression is already fixed — do not reintroduce it.
 
 ---
 

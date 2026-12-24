@@ -1,17 +1,36 @@
-# Godot 4 localization template (GNU gettext)
+# Godot 4 localization template (GNU gettext, msgctxt domain namespaces)
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "MIME-Version: 1.0\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "ui.title"
+msgctxt "common"
+msgid "title"
 msgstr ""
 
-msgid "ui.menu.play"
+msgctxt "action"
+msgid "play"
 msgstr ""
 
-msgid "hud.score"
-msgid_plural "hud.score_plural"
+msgctxt "field"
+msgid "score"
+msgid_plural "score_plural"
 msgstr[0] ""
 msgstr[1] ""
+
+msgctxt "message"
+msgid "ready"
+msgstr ""
+
+msgctxt "status"
+msgid "poison.name"
+msgstr ""
+
+msgctxt "status"
+msgid "poison.hud"
+msgstr ""
+
+msgctxt "dialogue"
+msgid "intro.greet"
+msgstr ""
