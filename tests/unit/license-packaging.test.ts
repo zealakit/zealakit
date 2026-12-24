@@ -74,7 +74,7 @@ describe("Apache-2.0 core license & MIT template/recipe carve-out", () => {
       { templateId: "nest", recipeIds: ["oxc"] },
       { templateId: "gin-api", recipeIds: ["postgres"] },
       { templateId: "fastapi-api", recipeIds: ["sqlalchemy"] },
-      { templateId: "rust-axum-api", recipeIds: ["sqlx"] },
+      { templateId: "axum-api", recipeIds: ["sqlx"] },
     ];
 
     for (const item of cases) {

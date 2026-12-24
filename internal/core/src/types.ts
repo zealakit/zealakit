@@ -110,11 +110,18 @@ export type RustRecipeManifest = {
   devCrates: Record<string, string>;
 };
 
+/** Godot 4 addon requirements (addon id → version constraint) for Godot recipes. */
+export type GodotRecipeManifest = {
+  ecosystem: "godot";
+  addons: Record<string, string>;
+};
+
 export type RecipeManifest =
   | NpmRecipeManifest
   | GoRecipeManifest
   | PythonRecipeManifest
-  | RustRecipeManifest;
+  | RustRecipeManifest
+  | GodotRecipeManifest;
 
 /** What a recipe `finalize` hook can see besides the staging directory. */
 export type FinalizeContext = {

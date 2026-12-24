@@ -5,22 +5,22 @@ Print kit metadata: templates, recipes, ecosystems, categories
 Options:
   --json                        Print only machine-readable JSON (stdout
                                 contains nothing else)
-  --ecosystem <ecosystem>       Filter by ecosystem: node, go, python, rust
+  --ecosystem <ecosystem>       Filter by ecosystem: node, go, python, rust,
+                                godot
   --discipline <discipline>     Filter by discipline: product
   --scope <scope>               Filter by template scope: client, server,
-                                hybrid, infrastructure, mobile
+                                hybrid, infrastructure, mobile, game
   --ui-framework <uiFramework>  Filter by UI framework: react, vue, svelte,
                                 react-native
   --template <templateId>       Filter by template id: vite-react, vite-vue,
                                 vite-svelte, astro-react-client,
                                 astro-react-hybrid, next, nuxt, nest, hono,
-                                react-native, fastapi-api, python-worker,
-                                py-analytics, py-ai-rag, py-ai-agent,
-                                py-ml-inference, stdlib-api, gin-api,
-                                stdlib-worker, rust-file-io, rust-cli-worker,
-                                rust-axum-api, rust-actix-api, rust-wasm-core,
-                                rust-tauri-app, rust-gpui-app,
-                                rust-embedded-mcu, rust-esp-app, rust-edge-linux
+                                react-native, bloom, fastapi-api, worker,
+                                analytics, ai-rag, ai-agent, ml-inference,
+                                stdlib-api, gin-api, stdlib-worker, file-io,
+                                cli-worker, axum-api, actix-api, wasm-core,
+                                tauri-app, gpui-app, embedded-mcu, esp-app,
+                                edge-linux, godot
   --recipe <recipeId>           Filter by recipe id: oxc, biome, eslint,
                                 zustand, pinia, nanostores,
                                 client-shared-pieces, lodash, hookform-zod,

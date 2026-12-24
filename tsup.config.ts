@@ -13,6 +13,7 @@ const shared = {
     "@zealakit/core",
     "@zealakit/discipline-product",
     "@zealakit/ecosystem-go",
+    "@zealakit/ecosystem-godot",
     "@zealakit/ecosystem-node",
     "@zealakit/ecosystem-python",
     "@zealakit/ecosystem-rust",

@@ -82,7 +82,7 @@ describe("Plan 16 engine protocol foundation", () => {
       schemaVersion: 1,
       kitVersion: "1.0.0-beta.6",
       ecosystem: "rust",
-      template: "rust-axum-api",
+      template: "axum-api",
       recipes: ["grpc-rust", "eventbus-rust"],
       requestedRecipes: ["grpc-rust", "eventbus-rust"],
       createdAt: "2026-12-15T00:00:00.000Z",

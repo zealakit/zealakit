@@ -104,7 +104,7 @@ export function assertScaffoldInvariants(app: ScaffoldedApp): void {
   const overlayId = getTemplateOverlayId(app.templateId);
   const pkg = template.ecosystem === "rust" ? undefined : app.pkg();
   if (template.ecosystem === "rust") {
-    const cargoPath = app.templateId === "rust-tauri-app" ? "src-tauri/Cargo.toml" : "Cargo.toml";
+    const cargoPath = app.templateId === "tauri-app" ? "src-tauri/Cargo.toml" : "Cargo.toml";
     assert.match(
       app.read(cargoPath),
       new RegExp(`name = "${path.basename(app.dir)}"`),

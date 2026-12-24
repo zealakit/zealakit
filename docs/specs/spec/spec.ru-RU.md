@@ -98,7 +98,7 @@ flowchart TD
    - Удалить свойства `discovery: { ... }` / `discoverable: false` из:
      - `packages/ecosystem-node/src/registry/templates.ts` (9 шаблонов) + 28 файлов рецептов в `packages/ecosystem-node/src/registry/recipes/*.ts` (сохранить `hint` в `oxc.ts`, `hookform-zod.ts`, `vee-validate-zod.ts` и `writeDocsProfile` в `docs.ts`).
      - `packages/ecosystem-go/src/registry/templates.ts` (3 шаблона) + 9 файлов рецептов в `packages/ecosystem-go/src/registry/recipes/*.ts` (сохранить `writeDocsProfile` в `docs-go.ts`).
-     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` в `fastapi-api` и `python-worker`) + 6 файлов рецептов в `packages/ecosystem-python/src/registry/recipes/*.ts` (сохранить `writeDocsProfile` в `docs-python.ts`).
+     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` в `fastapi-api` и `worker`) + 6 файлов рецептов в `packages/ecosystem-python/src/registry/recipes/*.ts` (сохранить `writeDocsProfile` в `docs-python.ts`).
 7. **CLI (`apps/cli/src/`):**
    - `index.ts`: удалить стартовый блок `validateProfiles()`, `registerDiscoveryCommands`, `--discover`, `--project-type`, `--capability` и обновить описания root/create/info.
    - `create.ts`: удалить `--discover`, `runDiscoveryQuery`, `DiscoverySessionDraft`, `recordDiscoverySession` и `session.feedback`. Сохранить явный отказ при передаче `--discover` или задокументировать удаление в `CHANGELOG.md`.
@@ -625,7 +625,7 @@ export function emitJsonError(code: JsonErrorCode, messages: string[]): void {
   - Добавить `pnpm check:exports`, `pnpm check:skills`, `pnpm docs:check`, `pnpm test:go` и `pnpm test:python` перед публикацией; удалить 3 избыточных запуска `pnpm build`; зафиксировать SHA экшенов.
 - **Тестовая обвязка и покрытие Python:**
   - Изолировать `HOME` и `XDG_CONFIG_HOME` в модульных тестах CLI (и передавать явный `--config` / временное окружение в `contract-cli.test.ts`, чтобы снимки `preset --help` никогда не зависели от `XDG_CONFIG_HOME` хоста).
-  - Добавить шаблоны/рецепты Python (`fastapi-api`, `python-worker`) в `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (включая `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs` и `tests/fixtures/projects/`.
+  - Добавить шаблоны/рецепты Python (`fastapi-api`, `worker`) в `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (включая `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs` и `tests/fixtures/projects/`.
   - Добавить новые тестовые файлы `[NEW]`: `tests/unit/project-check.test.ts` (движок структуры + `--strict` + `--fix`), `tests/unit/external-trust-gate.test.ts` (проверяет отсутствие вызовов сети/tar до подтверждения), `tests/unit/python-toml.test.ts` (многострочный `]`, `#`-комментарии, extras, CRLF) и `tests/unit/registry-isolation.test.ts`.
 - **Чек-лист синхронизации документации:** Обновить `README.md`, `README_VI.md`, `README_CN.md`, `README_DEV.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/mcp.md`, `docs/programmatic-api.md`, `docs/release.md`, `docs/stability.md`, `.agents/rules/zealakit.mdc` и `.agents/skills/zealakit-kit/{SKILL,extending}.md` `[NEW]`.
 

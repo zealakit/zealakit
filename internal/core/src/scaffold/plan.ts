@@ -95,6 +95,7 @@ export function buildScaffoldPlan(
   const config: ScaffoldConfig = template
     ? {
         ...rawConfig,
+        templateId: template.id,
         recipeIds: normalizeEcosystemRecipeAliases(
           rawConfig.recipeIds,
           resolveTemplateEcosystem(template.id),

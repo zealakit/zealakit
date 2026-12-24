@@ -10,6 +10,7 @@ import {
   statOrUndefined,
   type StructureDiagnostic,
 } from "./check-types.js";
+import { analyzeGodotSecurity, analyzeBloomProject } from "./game-security.js";
 import { analyzeNextjsWidgets } from "./nextjs-widgets.js";
 import { stripCStyleComments } from "./source-utils.js";
 
@@ -65,6 +66,8 @@ export function analyzeLayout(
     ".rspeedy",
     ".turbo",
     ".vite",
+    ".godot",
+    ".perry-cache",
     "coverage",
     "storybook-static",
     "__pycache__",
@@ -199,6 +202,14 @@ export function analyzeLayout(
     }
   }
 
+  if (template?.scope === "game") {
+    if (template.id === "godot") {
+      analyzeGodotSecurity(root, diagnostics);
+    } else if (template.id === "bloom") {
+      analyzeBloomProject(root, diagnostics);
+    }
+  }
+
   if (template?.scope === "server") {
     const httpLifecycleDirs: Readonly<Record<string, readonly string[]>> = {
       nest: [
@@ -223,8 +234,8 @@ export function analyzeLayout(
         "src/app/presentation/http/errors",
         "src/app/presentation/http/dependencies",
       ],
-      "rust-axum-api": ["src/presentation/http"],
-      "rust-actix-api": ["src/presentation/http"],
+      "axum-api": ["src/presentation/http"],
+      "actix-api": ["src/presentation/http"],
     };
 
     const dirsToCheck = httpLifecycleDirs[template.id] ?? [];
@@ -252,7 +263,7 @@ export function analyzeLayout(
         template.scope === "hybrid" ||
         template.scope === "mobile" ||
         template.scope === "server")) ||
-      template.id === "rust-tauri-app")
+      template.id === "tauri-app")
   ) {
     const srcDir = template.srcDir ?? "src";
     const strippedSourceCache = new Map<string, string>();
@@ -498,9 +509,7 @@ export function analyzeLayout(
     }
 
     const isWebDomTemplate =
-      template.scope === "client" ||
-      template.scope === "hybrid" ||
-      template.id === "rust-tauri-app";
+      template.scope === "client" || template.scope === "hybrid" || template.id === "tauri-app";
     if (isWebDomTemplate || template.scope === "mobile") {
       const featureRoots =
         template.id === "nuxt"
@@ -555,7 +564,7 @@ export function analyzeLayout(
       if (
         (template.id === "vite-react" ||
           template.id === "vite-vue" ||
-          template.id === "rust-tauri-app" ||
+          template.id === "tauri-app" ||
           template.scope === "mobile") &&
         lstatOrUndefined(path.join(root, `${srcDir}/features`))?.isDirectory()
       ) {
@@ -574,7 +583,7 @@ export function analyzeLayout(
       if (
         template.id === "vite-react" ||
         template.id === "vite-vue" ||
-        template.id === "rust-tauri-app" ||
+        template.id === "tauri-app" ||
         template.scope === "mobile"
       ) {
         const libsPrefix = template.scope === "mobile" ? `${srcDir}/libs` : `${srcDir}/lib`;
@@ -1546,7 +1555,7 @@ export function analyzeLayout(
       }
     }
 
-    if ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-app") {
+    if ((template.ecosystem ?? "node") === "node" || template.id === "tauri-app") {
       const localhostUrlRe = /https?:\/\/(?:localhost|127\.0\.0\.1):\d+/;
       const scanLocalhostUrls = (dir: string): void => {
         let entries: fs.Dirent[];
@@ -1599,7 +1608,7 @@ export function analyzeLayout(
     }
 
     if (
-      ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-app") &&
+      ((template.ecosystem ?? "node") === "node" || template.id === "tauri-app") &&
       (template.scope === "client" || template.scope === "hybrid" || template.scope === "mobile")
     ) {
       const publicSecretEnvRe =

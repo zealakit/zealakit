@@ -29,9 +29,9 @@ let counter = 0;
 
 async function generateRust(templateId: string): Promise<string> {
   const scope =
-    templateId === "rust-axum-api" || templateId === "rust-actix-api"
+    templateId === "axum-api" || templateId === "actix-api"
       ? "server"
-      : templateId === "rust-tauri-app" || templateId === "rust-gpui-app"
+      : templateId === "tauri-app" || templateId === "gpui-app"
         ? "client"
         : "infrastructure";
   return scaffoldProject(
@@ -50,62 +50,62 @@ describe("Rust ecosystem", () => {
     assert.deepEqual(
       templateList.map((t) => t.id),
       [
-        "rust-file-io",
-        "rust-cli-worker",
-        "rust-axum-api",
-        "rust-actix-api",
-        "rust-wasm-core",
-        "rust-tauri-app",
-        "rust-gpui-app",
-        "rust-embedded-mcu",
-        "rust-esp-app",
-        "rust-edge-linux",
+        "file-io",
+        "cli-worker",
+        "axum-api",
+        "actix-api",
+        "wasm-core",
+        "tauri-app",
+        "gpui-app",
+        "embedded-mcu",
+        "esp-app",
+        "edge-linux",
       ],
     );
     assert.equal(
       templateList.some((t) => t.id === "rust-tauri-desktop"),
       false,
     );
-    assert.equal(isValidRustProjectName("rust-file-io"), true);
-    assert.equal(isValidRustProjectName("rust-tauri-app"), true);
-    assert.equal(isValidRustProjectName("rust-gpui-app"), true);
-    assert.equal(isValidRustProjectName("rust-embedded-mcu"), true);
-    assert.equal(isValidRustProjectName("rust-esp-app"), true);
-    assert.equal(isValidRustProjectName("rust-edge-linux"), true);
+    assert.equal(isValidRustProjectName("file-io"), true);
+    assert.equal(isValidRustProjectName("tauri-app"), true);
+    assert.equal(isValidRustProjectName("gpui-app"), true);
+    assert.equal(isValidRustProjectName("embedded-mcu"), true);
+    assert.equal(isValidRustProjectName("esp-app"), true);
+    assert.equal(isValidRustProjectName("edge-linux"), true);
     assert.equal(isValidRustProjectName("123bad"), false);
 
     const info = getInfo({ ecosystem: "rust" });
     const byId = new Map(info.data.templates.map((t) => [t.id, t]));
-    assert.equal(byId.get("rust-file-io")?.runtime, "std");
-    assert.equal(byId.get("rust-cli-worker")?.runtime, "std");
-    assert.equal(byId.get("rust-axum-api")?.runtime, "std");
-    assert.equal(byId.get("rust-actix-api")?.runtime, "std");
-    assert.equal(byId.get("rust-wasm-core")?.runtime, "no_std+std");
-    assert.equal(byId.get("rust-tauri-app")?.runtime, "std");
-    assert.equal(byId.get("rust-gpui-app")?.runtime, "std");
-    assert.equal(byId.get("rust-embedded-mcu")?.scope, "infrastructure");
-    assert.equal(byId.get("rust-embedded-mcu")?.runtime, "no_std");
-    assert.equal(byId.get("rust-esp-app")?.scope, "infrastructure");
-    assert.equal(byId.get("rust-esp-app")?.runtime, "no_std+std");
-    assert.equal(byId.get("rust-edge-linux")?.scope, "infrastructure");
-    assert.equal(byId.get("rust-edge-linux")?.runtime, "std");
-    assert.equal(getTemplate("rust-tauri-desktop")?.id, "rust-tauri-app");
+    assert.equal(byId.get("file-io")?.runtime, "std");
+    assert.equal(byId.get("cli-worker")?.runtime, "std");
+    assert.equal(byId.get("axum-api")?.runtime, "std");
+    assert.equal(byId.get("actix-api")?.runtime, "std");
+    assert.equal(byId.get("wasm-core")?.runtime, "no_std+std");
+    assert.equal(byId.get("tauri-app")?.runtime, "std");
+    assert.equal(byId.get("gpui-app")?.runtime, "std");
+    assert.equal(byId.get("embedded-mcu")?.scope, "infrastructure");
+    assert.equal(byId.get("embedded-mcu")?.runtime, "no_std");
+    assert.equal(byId.get("esp-app")?.scope, "infrastructure");
+    assert.equal(byId.get("esp-app")?.runtime, "no_std+std");
+    assert.equal(byId.get("edge-linux")?.scope, "infrastructure");
+    assert.equal(byId.get("edge-linux")?.runtime, "std");
+    assert.equal(getTemplate("rust-tauri-desktop")?.id, "tauri-app");
   });
 
   it("scaffolds all 10 lean Rust templates with native snake_case files and non-DDD structure skills", async () => {
     const cases: Array<[string, string[], string]> = [
       [
-        "rust-file-io",
+        "file-io",
         ["Cargo.toml", "src/lib.rs", "src/error.rs", "src/guards.rs", "src/stream.rs"],
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-cli-worker",
+        "cli-worker",
         ["Cargo.toml", "src/main.rs", "src/cli.rs", "src/core.rs", "src/adapters.rs"],
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-axum-api",
+        "axum-api",
         [
           "Cargo.toml",
           "src/lib.rs",
@@ -126,7 +126,7 @@ describe("Rust ecosystem", () => {
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-actix-api",
+        "actix-api",
         [
           "Cargo.toml",
           "src/lib.rs",
@@ -147,12 +147,12 @@ describe("Rust ecosystem", () => {
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-wasm-core",
+        "wasm-core",
         ["Cargo.toml", "src/lib.rs", "src/core.rs", "src/bindings.rs"],
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-tauri-app",
+        "tauri-app",
         [
           "src-tauri/Cargo.toml",
           "src-tauri/tauri.conf.json",
@@ -165,12 +165,12 @@ describe("Rust ecosystem", () => {
         ".agents/skills/desktop-structure/SKILL.md",
       ],
       [
-        "rust-gpui-app",
+        "gpui-app",
         ["Cargo.toml", "src/main.rs", "README.md", "AGENTS.md", ".env.example"],
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-embedded-mcu",
+        "embedded-mcu",
         [
           "Cargo.toml",
           "README.md",
@@ -186,7 +186,7 @@ describe("Rust ecosystem", () => {
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-esp-app",
+        "esp-app",
         [
           "Cargo.toml",
           "README.md",
@@ -200,7 +200,7 @@ describe("Rust ecosystem", () => {
         ".agents/skills/structure/SKILL.md",
       ],
       [
-        "rust-edge-linux",
+        "edge-linux",
         [
           "Cargo.toml",
           "README.md",
@@ -250,7 +250,7 @@ describe("Rust ecosystem", () => {
         0,
         `${templateId}: ${JSON.stringify(structReport.diagnostics)}`,
       );
-      if (templateId === "rust-gpui-app") {
+      if (templateId === "gpui-app") {
         const cargoToml = fs.readFileSync(path.join(dir, "Cargo.toml"), "utf-8");
         assert.match(cargoToml, /\bgpui\s*=/);
         assert.match(cargoToml, /\bgpui_platform\s*=/);
@@ -272,9 +272,9 @@ describe("Rust ecosystem", () => {
         assert.match(readme, /rustup update stable/);
       }
       if (
-        templateId === "rust-embedded-mcu" ||
-        templateId === "rust-esp-app" ||
-        templateId === "rust-edge-linux"
+        templateId === "embedded-mcu" ||
+        templateId === "esp-app" ||
+        templateId === "edge-linux"
       ) {
         assert.equal(
           fs.existsSync(path.join(dir, "recipe.json")),
@@ -283,15 +283,15 @@ describe("Rust ecosystem", () => {
         );
         const cargoToml = fs.readFileSync(path.join(dir, "Cargo.toml"), "utf-8");
         const expectedLib =
-          templateId === "rust-embedded-mcu"
+          templateId === "embedded-mcu"
             ? "embedded_core"
-            : templateId === "rust-esp-app"
+            : templateId === "esp-app"
               ? "esp_core"
               : "edge_core";
         assert.match(cargoToml, new RegExp(`\\[lib\\][\\s\\S]*name\\s*=\\s*"${expectedLib}"`));
         const mainRs = fs.readFileSync(path.join(dir, "src/main.rs"), "utf-8");
         assert.match(mainRs, new RegExp(`use\\s+${expectedLib}::`));
-        if (templateId !== "rust-edge-linux") {
+        if (templateId !== "edge-linux") {
           assert.match(
             cargoToml,
             new RegExp(`\\[\\[bin\\]\\][\\s\\S]*name\\s*=\\s*"${path.basename(dir)}"`),
@@ -302,7 +302,7 @@ describe("Rust ecosystem", () => {
   });
 
   it("passes zealakit check and ships populated HTTP lifecycle primitives on both Axum and Actix Web", async () => {
-    for (const templateId of ["rust-axum-api", "rust-actix-api"] as const) {
+    for (const templateId of ["axum-api", "actix-api"] as const) {
       const dir = await generateRust(templateId);
       const report = checkProjectStructure(dir);
       assert.equal(
@@ -312,7 +312,7 @@ describe("Rust ecosystem", () => {
       );
       assert.equal(fs.existsSync(path.join(dir, "src/presentation/http/.gitkeep")), false);
       const cargoToml = fs.readFileSync(path.join(dir, "Cargo.toml"), "utf-8");
-      if (templateId === "rust-axum-api") {
+      if (templateId === "axum-api") {
         assert.match(cargoToml, /\baxum\b/);
         assert.match(cargoToml, /\btower-http\b/);
       } else {
@@ -325,8 +325,8 @@ describe("Rust ecosystem", () => {
     }
   });
 
-  it("scaffolds sqlx and sea-orm on both rust-axum-api and rust-actix-api with DDD boundaries and passes zealakit check", async () => {
-    for (const templateId of ["rust-axum-api", "rust-actix-api"] as const) {
+  it("scaffolds sqlx and sea-orm on both axum-api and actix-api with DDD boundaries and passes zealakit check", async () => {
+    for (const templateId of ["axum-api", "actix-api"] as const) {
       for (const recipeId of ["sqlx", "sea-orm"] as const) {
         const dir = await scaffoldProject(
           {
@@ -365,8 +365,8 @@ describe("Rust ecosystem", () => {
     }
   });
 
-  it("scaffolds rust-auth on both rust-axum-api and rust-actix-api with DDD auth boundaries and passes zealakit check", async () => {
-    for (const templateId of ["rust-axum-api", "rust-actix-api"] as const) {
+  it("scaffolds rust-auth on both axum-api and actix-api with DDD auth boundaries and passes zealakit check", async () => {
+    for (const templateId of ["axum-api", "actix-api"] as const) {
       const dir = await scaffoldProject(
         {
           projectName: `auth_${templateId}`.replace(/-/g, "_"),

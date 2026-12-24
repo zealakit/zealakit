@@ -62,6 +62,7 @@ export {
   type DependencyStatus,
   emptyPackagePlan,
   type ManifestAdapter,
+  type ManifestDiagnostic,
   type ManifestFieldConflict,
   type NextSteps,
   type NextStepsOptions,
@@ -77,6 +78,7 @@ export { appendEnvSection, writeStagedFile } from "./scaffold/staged-files.js";
 export type {
   EcosystemId,
   FinalizeContext,
+  GodotRecipeManifest,
   GoRecipeManifest,
   NpmRecipeManifest,
   PythonRecipeManifest,

@@ -175,7 +175,7 @@ describe("Isolated Review Regressions (beta.8..HEAD)", () => {
     await kit.scaffold.create(
       {
         projectName: "svc",
-        templateId: "rust-axum-api",
+        templateId: "axum-api",
         recipeIds: ["rust-auth", "sqlx", "realtime-rust", "graphql-rust"],
       },
       { cwd: parent },
@@ -190,7 +190,7 @@ describe("Isolated Review Regressions (beta.8..HEAD)", () => {
 
     const addDir = path.join(makeTempDir("zk-rust-add-"), "base");
     await kit.scaffold.create(
-      { projectName: "base", templateId: "rust-axum-api", recipeIds: [] },
+      { projectName: "base", templateId: "axum-api", recipeIds: [] },
       { cwd: path.dirname(addDir) },
     );
     const plan = kit.project.planAdd(addDir, ["realtime-rust"]);
@@ -222,7 +222,7 @@ describe("Isolated Review Regressions (beta.8..HEAD)", () => {
       projectName: "plat",
       mode: "polyrepo",
       members: [
-        { name: "api", templateId: "rust-axum-api", recipeIds: ["grpc", "eventbus", "graphql"] },
+        { name: "api", templateId: "axum-api", recipeIds: ["grpc", "eventbus", "graphql"] },
       ],
     });
     const contracts = stackPlan.members[0]?.contractFiles ?? [];

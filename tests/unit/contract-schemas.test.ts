@@ -215,6 +215,18 @@ describe("JSON output contracts", () => {
     assert.equal(nodeCheck.status, 0, nodeCheck.stderr);
     expectValid("check", JSON.parse(nodeCheck.stdout));
 
+    for (const [dirName, tpl] of [
+      ["chk-godot", "godot"],
+      ["chk-bloom", "bloom"],
+    ] as const) {
+      const gameApp = run(["create", dirName, "-t", tpl, "-y"]);
+      assert.equal(gameApp.status, 0, gameApp.stderr);
+      const gameCheck = run(["check", "--json"], { cwd: path.join(gameApp.cwd, dirName) });
+      assert.equal(gameCheck.status, 0, gameCheck.stderr);
+      expectValid("check", JSON.parse(gameCheck.stdout));
+    }
+    expectValid("check", JSON.parse(nodeCheck.stdout));
+
     const goApp = run(["create", "chk-go", "-t", "stdlib-api", "-y"]);
     assert.equal(goApp.status, 0, goApp.stderr);
     const goCheck = run(["check", "--json"], { cwd: path.join(goApp.cwd, "chk-go") });

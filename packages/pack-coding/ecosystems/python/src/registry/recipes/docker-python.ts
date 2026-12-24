@@ -3,11 +3,11 @@ import { defineRecipe } from "./define.js";
 
 const PORTS: Record<string, number | undefined> = {
   "fastapi-api": 8000,
-  "python-worker": undefined,
-  "py-analytics": undefined,
-  "py-ai-rag": undefined,
-  "py-ai-agent": undefined,
-  "py-ml-inference": undefined,
+  worker: undefined,
+  analytics: undefined,
+  "ai-rag": undefined,
+  "ai-agent": undefined,
+  "ml-inference": undefined,
 };
 
 /** compose.yaml for a template, with a Postgres `db` service when `postgres-python` is selected. */

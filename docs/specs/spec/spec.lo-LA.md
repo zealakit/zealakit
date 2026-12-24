@@ -98,7 +98,7 @@ flowchart TD
    - ຕັດຄຸນສົມບັດ `discovery: { ... }` / `discoverable: false` ອອກຈາກ:
      - `packages/ecosystem-node/src/registry/templates.ts` (9 templates) + 28 ໄຟລ໌ recipe ໃນ `packages/ecosystem-node/src/registry/recipes/*.ts` (ຮັກສາ `hint` ໃນ `oxc.ts`, `hookform-zod.ts`, `vee-validate-zod.ts`, ແລະ `writeDocsProfile` ໃນ `docs.ts`).
      - `packages/ecosystem-go/src/registry/templates.ts` (3 templates) + 9 ໄຟລ໌ recipe ໃນ `packages/ecosystem-go/src/registry/recipes/*.ts` (ຮັກສາ `writeDocsProfile` ໃນ `docs-go.ts`).
-     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` ໃນ `fastapi-api` & `python-worker`) + 6 ໄຟລ໌ recipe ໃນ `packages/ecosystem-python/src/registry/recipes/*.ts` (ຮັກສາ `writeDocsProfile` ໃນ `docs-python.ts`).
+     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` ໃນ `fastapi-api` & `worker`) + 6 ໄຟລ໌ recipe ໃນ `packages/ecosystem-python/src/registry/recipes/*.ts` (ຮັກສາ `writeDocsProfile` ໃນ `docs-python.ts`).
 7. **CLI (`apps/cli/src/`):**
    - `index.ts`: ລຶບບລັອກເລີ່ມຕົ້ນ `validateProfiles()`, `registerDiscoveryCommands`, `--discover`, `--project-type`, `--capability`, ແລະ ອັບເດດຄຳອະທິບາຍ root/create/info.
    - `create.ts`: ລຶບ `--discover`, `runDiscoveryQuery`, `DiscoverySessionDraft`, `recordDiscoverySession`, ແລະ `session.feedback`. ຮັກສາການປະຕິເສດຢ່າງຊັດເຈນຫາກມີຜູ້ສົ່ງ `--discover` ຫຼື ບັນທຶກການລຶບໃນ `CHANGELOG.md`.
@@ -625,7 +625,7 @@ Export primitives ທີ່ໃຊ້ຮ່ວມກັນເຫຼົ່ານ�
   - ເພີ່ມ `pnpm check:exports`, `pnpm check:skills`, `pnpm docs:check`, `pnpm test:go`, ແລະ `pnpm test:python` ກ່ອນເຜີຍແຜ່; ລຶບການຣັນ `pnpm build` ທີ່ເກີນຄວາມຈຳເປັນ 3 ຄັ້ງ; ປັກໝຸດ action SHAs.
 - **Test Harness & ຄວາມຄອບຄຸມ Python:**
   - ແຍກ `HOME` ແລະ `XDG_CONFIG_HOME` ໃນ CLI unit tests (ແລະ ສົ່ງ `--config` / temp env ຢ່າງຊັດເຈນໃນ `contract-cli.test.ts` ເພື່ອໃຫ້ snapshot `preset --help` ບໍ່ຂຶ້ນກັບ `XDG_CONFIG_HOME` ຂອງເຄື່ອງ host ເດັດຂາດ).
-  - ເພີ່ມ templates/recipes ຂອງ Python (`fastapi-api`, `python-worker`) ໃສ່ `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (ລວມທັງ `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs`, ແລະ `tests/fixtures/projects/`.
+  - ເພີ່ມ templates/recipes ຂອງ Python (`fastapi-api`, `worker`) ໃສ່ `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (ລວມທັງ `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs`, ແລະ `tests/fixtures/projects/`.
   - ເພີ່ມໄຟລ໌ test ໃໝ່ `[NEW]`: `tests/unit/project-check.test.ts` (structure engine + `--strict` + `--fix`), `tests/unit/external-trust-gate.test.ts` (ຢືນຢັນວ່າບໍ່ມີການເອີ້ນ network/tar ກ່ອນການຢືນຢັນ), `tests/unit/python-toml.test.ts` (`]` ຫຼາຍບັນທັດ, `#` comments, extras, CRLF), ແລະ `tests/unit/registry-isolation.test.ts`.
 - **ລາຍການກວດສອບການ Sync ເອກະສານ:** ອັບເດດ `README.md`, `README_VI.md`, `README_CN.md`, `README_DEV.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/mcp.md`, `docs/programmatic-api.md`, `docs/release.md`, `docs/stability.md`, `.agents/rules/zealakit.mdc`, ແລະ `.agents/skills/zealakit-kit/{SKILL,extending}.md` `[NEW]`.
 

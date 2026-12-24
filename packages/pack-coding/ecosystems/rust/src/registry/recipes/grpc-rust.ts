@@ -14,7 +14,7 @@ export default defineRustRecipe({
     prost: "0.13",
   },
   fileTransforms: {
-    "rust-axum-api": [
+    "axum-api": [
       { file: "src/presentation/mod.rs", append: "\npub mod grpc;\n" },
     ],
   },

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+builds/
+.perry-cache/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log

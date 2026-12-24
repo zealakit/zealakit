@@ -176,8 +176,9 @@ export function analyzeAgentSkills(
   const templateMeta = getTemplate(templateId);
   if (
     agentsDirValid &&
-    (templateMeta?.scope === "client" || templateMeta?.scope === "mobile") &&
-    (templateMeta.ecosystem ?? "node") === "node" &&
+    (((templateMeta?.scope === "client" || templateMeta?.scope === "mobile") &&
+      (templateMeta.ecosystem ?? "node") === "node") ||
+      templateMeta?.scope === "game") &&
     lstatOrUndefined(path.join(root, ".agents/skills/clean-architecture"))
   ) {
     diagnostics.push({
@@ -187,9 +188,11 @@ export function analyzeAgentSkills(
       rule: "no-backend-clean-architecture-in-client",
       path: ".agents/skills/clean-architecture",
       message:
-        "Backend-oriented 'clean-architecture' skill should not be placed in frontend client or mobile scaffolds.",
+        "Backend-oriented 'clean-architecture' skill should not be placed in frontend client, mobile, or game scaffolds.",
       fixHint:
-        "Remove '.agents/skills/clean-architecture' and rely on '.agents/skills/project-structure/SKILL.md'.",
+        templateMeta?.scope === "game"
+          ? "Remove '.agents/skills/clean-architecture' and rely on '.agents/skills/game-architecture/SKILL.md'."
+          : "Remove '.agents/skills/clean-architecture' and rely on '.agents/skills/project-structure/SKILL.md'.",
       autoFixable: false,
     });
   }

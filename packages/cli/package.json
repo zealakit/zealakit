@@ -11,6 +11,7 @@
     "@clack/prompts": "^1.9.0",
     "@zealakit/core": "workspace:*",
     "@zealakit/ecosystem-go": "workspace:*",
+    "@zealakit/ecosystem-godot": "workspace:*",
     "@zealakit/ecosystem-node": "workspace:*",
     "@zealakit/ecosystem-python": "workspace:*",
     "@zealakit/ecosystem-rust": "workspace:*",

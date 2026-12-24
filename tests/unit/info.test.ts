@@ -162,6 +162,7 @@ describe("buildInfoResponse", () => {
         "chart-ui-kit-overlap",
         "rn-primitives-encapsulation",
         "no-duplicate-lib-libs",
+        "game-scope-boundaries",
       ],
     );
 

@@ -28,7 +28,7 @@ export default defineRecipe({
   name: "Biome",
   hint: "Fast, all-in-one",
   category: "linter",
-  supportedScopes: ["client", "server", "hybrid", "mobile"],
+  supportedScopes: ["client", "server", "hybrid", "mobile", "game"],
   exclusive: true,
   packages: {},
   devDependencies: {

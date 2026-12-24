@@ -20,10 +20,10 @@ const BACKEND_WORKER_TEMPLATES = [
   "templates/go/gin-api",
   "templates/go/stdlib-worker",
   "templates/python/fastapi-api",
-  "templates/python/python-worker",
-  "templates/rust/rust-axum-api",
-  "templates/rust/rust-actix-api",
-  "templates/rust/rust-cli-worker",
+  "templates/python/worker",
+  "templates/rust/axum-api",
+  "templates/rust/actix-api",
+  "templates/rust/cli-worker",
 ] as const;
 
 const PROMPT_TEMPLATE_LOCALES = [

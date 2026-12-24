@@ -105,4 +105,24 @@ export const templateList: TemplateConfig[] = [
       requiredEnvKeys: ["EXPO_PUBLIC_API_URL"],
     },
   },
+  {
+    id: "bloom",
+    name: "Bloom Engine (Experimental)",
+    label: "Bloom Engine + TypeScript (pre-1.0, ~0.4.16)",
+    scope: "game",
+    description:
+      "Experimental Bloom Engine TS starter (~0.4.16) with pure src/sim/ and thin src/engine/ seam",
+    path: "game/bloom",
+    devCommand: "pnpm dev",
+    structure: {
+      requiredFiles: [
+        "package.json",
+        "tsconfig.json",
+        "src/main.ts",
+        "src/sim/game-state.ts",
+        "src/engine/renderer.ts",
+        "THIRD_PARTY_NOTICES.md",
+      ],
+    },
+  },
 ];

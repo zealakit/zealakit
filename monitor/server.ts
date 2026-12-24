@@ -59,7 +59,7 @@ export class HttpError extends Error {
 
 /** Workspace folders scanned one level deep (explicit, never a recursive walk). */
 const WORKSPACE_DIRS = ["apps", "packages"] as const;
-const TEMPLATE_DIRS = ["templates/node"] as const;
+const TEMPLATE_DIRS = ["templates/node", "templates/game"] as const;
 
 type DepType = "dependencies" | "devDependencies" | "peerDependencies" | "optionalDependencies";
 

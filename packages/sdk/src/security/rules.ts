@@ -340,6 +340,25 @@ export function scanScriptContent(
     });
   }
 
+  if (relPath.toLowerCase().endsWith(".gd")) {
+    const godotToolRe = /(?:^|[ \t])@tool\b/m;
+    const godotSinkRe =
+      /\b(?:OS\.(?:execute|execute_with_pipe|create_process|shell_open|get_environment)|HTTPRequest|HTTPClient|JavaScriptBridge\.eval|ProjectSettings\.load_resource_pack)\b/;
+    if (godotToolRe.test(normalizedText) && godotSinkRe.test(normalizedText)) {
+      findings.push({
+        ruleId: "SEC_SCRIPT_REMOTE_EXEC",
+        severity: "block",
+        path: relPath,
+        line: 1,
+        column: 1,
+        rationale:
+          "Godot '@tool' script pairs editor-time execution with privileged OS/env/network/pack APIs.",
+        excerpt: sanitizeExcerpt(lines.find((line) => godotSinkRe.test(line)) ?? relPath),
+        contentHash,
+      });
+    }
+  }
+
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? "";
     if (GLOBAL_HOOK_TARGET_RE.test(line) && HOOK_MUTATION_VERB_RE.test(line)) {

@@ -37,7 +37,7 @@ export default defineRustRecipe({
     requiredEnvKeys: ["DATABASE_URL"],
   },
   fileTransforms: {
-    "rust-axum-api": [
+    "axum-api": [
       {
         file: "src/infrastructure/mod.rs",
         append: "\npub mod database;\npub mod entity;\npub use database::connect_and_migrate;\n",
@@ -63,7 +63,7 @@ export default defineRustRecipe({
         replacement: "health_repo,",
       },
     ],
-    "rust-actix-api": [
+    "actix-api": [
       {
         file: "src/infrastructure/mod.rs",
         append: "\npub mod database;\npub mod entity;\npub use database::connect_and_migrate;\n",

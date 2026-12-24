@@ -23,10 +23,14 @@ const CLIENT_TEMPLATE_DIRS = new Set([
   "templates/node/vite-vue",
 ]);
 
+const GAME_TEMPLATE_DIRS = new Set(["templates/game/godot", "templates/game/bloom"]);
+
 const TEMPLATE_DIRS = [
   "templates/go/gin-api",
   "templates/go/stdlib-api",
   "templates/go/stdlib-worker",
+  "templates/game/godot",
+  "templates/game/bloom",
   "templates/node/astro-react-client",
   "templates/node/astro-react-hybrid",
   "templates/node/hono",
@@ -38,26 +42,28 @@ const TEMPLATE_DIRS = [
   "templates/node/vite-svelte",
   "templates/node/vite-vue",
   "templates/python/fastapi-api",
-  "templates/python/python-worker",
-  "templates/python/py-analytics",
-  "templates/python/py-ai-rag",
-  "templates/python/py-ai-agent",
-  "templates/python/py-ml-inference",
-  "templates/rust/rust-file-io",
-  "templates/rust/rust-cli-worker",
-  "templates/rust/rust-axum-api",
-  "templates/rust/rust-actix-api",
-  "templates/rust/rust-wasm-core",
-  "templates/rust/rust-tauri-app",
-  "templates/rust/rust-gpui-app",
-  "templates/rust/rust-embedded-mcu",
-  "templates/rust/rust-esp-app",
-  "templates/rust/rust-edge-linux",
+  "templates/python/worker",
+  "templates/python/analytics",
+  "templates/python/ai-rag",
+  "templates/python/ai-agent",
+  "templates/python/ml-inference",
+  "templates/rust/file-io",
+  "templates/rust/cli-worker",
+  "templates/rust/axum-api",
+  "templates/rust/actix-api",
+  "templates/rust/wasm-core",
+  "templates/rust/tauri-app",
+  "templates/rust/gpui-app",
+  "templates/rust/embedded-mcu",
+  "templates/rust/esp-app",
+  "templates/rust/edge-linux",
 ] as const;
 
 const BACKEND_AND_HYBRID_TEMPLATE_DIRS = TEMPLATE_DIRS.filter(
-  (rel) => !CLIENT_TEMPLATE_DIRS.has(rel),
+  (rel) => !CLIENT_TEMPLATE_DIRS.has(rel) && !GAME_TEMPLATE_DIRS.has(rel),
 );
+
+const GAME_TEMPLATE_DIR_LIST = TEMPLATE_DIRS.filter((rel) => GAME_TEMPLATE_DIRS.has(rel));
 
 type Target = {
   /** Directory that owns the skill folder. */
@@ -141,6 +147,15 @@ const GROUPS: SharedSkillGroup[] = [
     name: "clean-architecture",
     source: path.join(ROOT, "recipes/_shared/clean-architecture"),
     targets: templateSkillTargets("clean-architecture", BACKEND_AND_HYBRID_TEMPLATE_DIRS),
+  },
+  {
+    name: "game-architecture",
+    source: path.join(ROOT, "recipes/_shared/game-architecture"),
+    targets: GAME_TEMPLATE_DIR_LIST.map((rel) => ({
+      dir: path.join(ROOT, rel),
+      skillPath: ".agents/skills/game-architecture",
+      preserve: [],
+    })),
   },
   {
     name: "sql-schema",

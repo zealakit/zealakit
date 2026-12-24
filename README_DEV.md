@@ -54,12 +54,16 @@ internal/core/
   src/lighthouse/                 # external tools catalog, progressive skills ops, TTL cache & offline version check
   src/info/                       # shared metadata queries + filters (info --json)
   src/prompts/                    # interactive create step metadata
-packages/pack-coding/ecosystems/node/          # Node templates + recipes + npm adapter
+packages/pack-coding/ecosystems/node/          # Node templates + bloom (scope: game) + recipes + npm adapter
 packages/pack-coding/ecosystems/go/            # Go templates + recipes + go.mod adapter & toolchain detection
 packages/pack-coding/ecosystems/python/        # Python templates + recipes + uv/pyproject.toml adapter
+packages/pack-coding/ecosystems/rust/          # Rust templates + recipes + Cargo.toml adapter
+packages/pack-coding/ecosystems/godot/         # Godot 4 template (scope: game) + project.godot adapter
 templates/node/<id>/              # Node base templates
 templates/go/<id>/                # Go base templates (stdlib-api, gin-api, stdlib-worker)
-templates/python/<id>/            # Python base templates (fastapi-api, python-worker)
+templates/python/<id>/            # Python base templates (fastapi-api, worker, analytics, ai-rag, ai-agent, ml-inference)
+templates/rust/<id>/              # Rust base templates (file-io, cli-worker, axum-api, actix-api, wasm-core, tauri-app, gpui-app, embedded-mcu, esp-app, edge-linux)
+templates/game/<id>/              # Game base templates (godot, bloom)
 recipes/node/<id>/                # Node recipes
 recipes/go/<id>/                  # Go recipes (postgres, mysql, mongodb, redis, goose, sqlc, docker-go, docs-go, ...)
 recipes/python/<id>/              # Python recipes (sqlalchemy, alembic, postgres-python, docker-python, docs-python, ...)
@@ -98,7 +102,7 @@ READMEs and `docs/` follow the `repo-docs` skill ([.agents/skills/repo-docs/SKIL
 
 - `pnpm docs:check` validates the READMEs (H1, required sections and order, absolute links, translation parity, scripts/env tables).
 - `docs/internal/` holds specs (`BRD.md`, `SPEC.md`) and archived audits; reference pages live under `docs/guide/<topic>/<topic>.<locale>.md` (`stability`, `mcp`, `external-recipes`, `programmatic-api`, `release`).
-- The `repo-docs`, `solid`, and `clean-architecture` skills live canonically in `recipes/_shared/`. Run `pnpm sync:skills` after editing them (`pnpm check:skills` verifies synced copies across the kit, docs recipes, and all 25 templates across Node, Go, Python, and Rust). Template-specific skills stay business-/pattern-first, version-agnostic, and DDD-preserving.
+- The `repo-docs`, `solid`, `clean-architecture`, `game-architecture`, and `sql-schema` skills live canonically in `recipes/_shared/`. Run `pnpm sync:skills` after editing them (`pnpm check:skills` verifies synced copies across the kit, docs recipes, and all 31 templates across Node, Go, Python, Rust, and Game). Template-specific skills stay business-/pattern-first, version-agnostic, and DDD-preserving.
 
 Release artifact flow:
 

@@ -98,7 +98,7 @@ flowchart TD
    - Strip `discovery: { ... }` / `discoverable: false` properties from:
      - `packages/ecosystem-node/src/registry/templates.ts` (9 templates) + 28 recipe files in `packages/ecosystem-node/src/registry/recipes/*.ts` (keep `hint` on `oxc.ts`, `hookform-zod.ts`, `vee-validate-zod.ts`, and `writeDocsProfile` on `docs.ts`).
      - `packages/ecosystem-go/src/registry/templates.ts` (3 templates) + 9 recipe files in `packages/ecosystem-go/src/registry/recipes/*.ts` (keep `writeDocsProfile` on `docs-go.ts`).
-     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` on `fastapi-api` & `python-worker`) + 6 recipe files in `packages/ecosystem-python/src/registry/recipes/*.ts` (keep `writeDocsProfile` on `docs-python.ts`).
+     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` on `fastapi-api` & `worker`) + 6 recipe files in `packages/ecosystem-python/src/registry/recipes/*.ts` (keep `writeDocsProfile` on `docs-python.ts`).
 7. **CLI (`apps/cli/src/`):**
    - `index.ts`: remove `validateProfiles()` startup block, `registerDiscoveryCommands`, `--discover`, `--project-type`, `--capability`, and update root/create/info descriptions.
    - `create.ts`: remove `--discover`, `runDiscoveryQuery`, `DiscoverySessionDraft`, `recordDiscoverySession`, and `session.feedback`. Keep explicit rejection if someone passes `--discover` or document removal in `CHANGELOG.md`.
@@ -625,7 +625,7 @@ Export these shared primitives from [packages/core/src/ecosystem.ts](../../../pa
   - Add `pnpm check:exports`, `pnpm check:skills`, `pnpm docs:check`, `pnpm test:go`, and `pnpm test:python` before publishing; remove 3 redundant `pnpm build` executions; pin action SHAs.
 - **Test Harness & Python Coverage:**
   - Isolate `HOME` and `XDG_CONFIG_HOME` in CLI unit tests (and pass explicit `--config` / temp env in `contract-cli.test.ts` so `preset --help` snapshots never depend on host `XDG_CONFIG_HOME`).
-  - Add Python templates/recipes (`fastapi-api`, `python-worker`) to `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (including `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs`, and `tests/fixtures/projects/`.
+  - Add Python templates/recipes (`fastapi-api`, `worker`) to `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (including `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs`, and `tests/fixtures/projects/`.
   - Add new test files `[NEW]`: `tests/unit/project-check.test.ts` (structure engine + `--strict` + `--fix`), `tests/unit/external-trust-gate.test.ts` (verifies zero network/tar calls before confirmation), `tests/unit/python-toml.test.ts` (multi-line `]`, `#` comments, extras, CRLF), and `tests/unit/registry-isolation.test.ts`.
 - **Documentation Sync Checklist:** Update `README.md`, `README_VI.md`, `README_CN.md`, `README_DEV.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/mcp.md`, `docs/programmatic-api.md`, `docs/release.md`, `docs/stability.md`, `.agents/rules/zealakit.mdc`, and `.agents/skills/zealakit-kit/{SKILL,extending}.md` `[NEW]`.
 

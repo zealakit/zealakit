@@ -37,6 +37,7 @@ export const SOURCE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".go",
   ".py",
   ".rs",
+  ".gd",
 ]);
 
 export const IGNORED_SOURCE_DIRS: ReadonlySet<string> = new Set([
@@ -50,6 +51,8 @@ export const IGNORED_SOURCE_DIRS: ReadonlySet<string> = new Set([
   ".svelte-kit",
   ".output",
   ".venv",
+  ".godot",
+  ".perry-cache",
   "target",
   "vendor",
   "coverage",
@@ -255,7 +258,7 @@ export function stripSfcStyleBlocks(content: string): string {
 
 export function stripSourceComments(content: string, ext: string): string {
   const normalized = ext.toLowerCase();
-  if (normalized === ".py") {
+  if (normalized === ".py" || normalized === ".gd") {
     return stripPythonComments(content);
   }
   if (normalized === ".vue" || normalized === ".svelte" || normalized === ".astro") {

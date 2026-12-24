@@ -21,21 +21,21 @@
 | `gin-api` | Server | Go HTTP API (Gin) | `make run` |
 | `stdlib-worker` | Infra | Go background worker (stdlib) | `make run` |
 | `fastapi-api` | Server | FastAPI + uv + pytest + ruff | `uv run uvicorn app.main:app --reload --app-dir src` |
-| `python-worker` | Infra | Python asyncio worker (uv) | `uv run python -m app.main` |
-| `py-analytics` | Infra | Python ETL / analytics pipeline (uv) | `uv run python -m app.main` |
-| `py-ai-rag` | Server | Python AI / RAG workflow (uv) | `uv run python -m app.main` |
-| `py-ai-agent` | Server | Python AI agent & tool-use (uv) | `uv run python -m app.main` |
-| `py-ml-inference` | Server | Python tabular / batch inference (uv) | `uv run python -m app.main` |
-| `rust-file-io` | Infra | Rust bounded-memory file/stream I/O | `cargo test` |
-| `rust-cli-worker` | Infra | Rust CLI & local worker | `cargo run` |
-| `rust-axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
-| `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
-| `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
-| `rust-tauri-app` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
-| `rust-gpui-app` | Client | Rust 原生 GPU 桌面应用（GPUI，1.0 前可选） | `cargo run` |
-| `rust-embedded-mcu` | Infra | Rust `no_std` MCU 基线（STM32 / RP2040-RP2350 / nRF / RISC-V） | `cargo test --lib` |
-| `rust-esp-app` | Infra | Rust ESP32 基线（`no_std` `esp-hal` / `std` `esp-idf`） | `cargo test --lib` |
-| `rust-edge-linux` | Infra | Rust `std` Linux 边缘/网关基线（端口与适配器） | `cargo test` |
+| `worker` | Infra | Python asyncio worker (uv) | `uv run python -m app.main` |
+| `analytics` | Infra | Python ETL / analytics pipeline (uv) | `uv run python -m app.main` |
+| `ai-rag` | Server | Python AI / RAG workflow (uv) | `uv run python -m app.main` |
+| `ai-agent` | Server | Python AI agent & tool-use (uv) | `uv run python -m app.main` |
+| `ml-inference` | Server | Python tabular / batch inference (uv) | `uv run python -m app.main` |
+| `file-io` | Infra | Rust bounded-memory file/stream I/O | `cargo test` |
+| `cli-worker` | Infra | Rust CLI & local worker | `cargo run` |
+| `axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
+| `actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
+| `wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
+| `tauri-app` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `gpui-app` | Client | Rust 原生 GPU 桌面应用（GPUI，1.0 前可选） | `cargo run` |
+| `embedded-mcu` | Infra | Rust `no_std` MCU 基线（STM32 / RP2040-RP2350 / nRF / RISC-V） | `cargo test --lib` |
+| `esp-app` | Infra | Rust ESP32 基线（`no_std` `esp-hal` / `std` `esp-idf`） | `cargo test --lib` |
+| `edge-linux` | Infra | Rust `std` Linux 边缘/网关基线（端口与适配器） | `cargo test` |
 | `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
@@ -70,7 +70,7 @@
 | `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt, React Native | Query provider + 示例 hook |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better Auth 服务端 + 客户端 + 路由处理程序 |
 | `nest-auth` | Auth | Nest | JWT 登录接口 + bearer-token 守卫 |
-| `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
+| `rust-auth` | Auth | `axum-api`, `actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
 | `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
 | `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | 多阶段非 root `Dockerfile` + `.dockerignore`（仅当存在 DB/Redis 时生成 `compose.yaml`） |
@@ -79,7 +79,7 @@
 | `postgres` / `mysql` / `mongodb` | Database | Go 模板 | pgx / MySQL / MongoDB v2 驱动 |
 | `goose` / `sqlc` / `redis` | Go DB & Cache | Go 模板 | 嵌入式 SQL 迁移、`sqlc.yaml` 或 `go-redis` |
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python 模板 | SQLAlchemy 2、Alembic 迁移或 `psycopg` |
-| `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
+| `sqlx` / `sea-orm` | ORM | `axum-api`, `actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/样式（`tailwindcss` 自动配置 `@tailwindcss/vite` 或 `@tailwindcss/postcss` + `@import "tailwindcss";`） |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | `utils/common.ts` 中的辅助函数，通过 `utils/index.ts` 重新导出 |

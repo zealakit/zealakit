@@ -164,7 +164,24 @@ export class Registry {
 
 /** Process-wide registry that ecosystem packages register into by default. */
 const LEGACY_TEMPLATE_ALIASES: Record<string, string> = {
-  "rust-tauri-desktop": "rust-tauri-app",
+  "rust-tauri-desktop": "tauri-app",
+  "game-godot": "godot",
+  "game-bloom": "bloom",
+  "py-ai-agent": "ai-agent",
+  "py-ai-rag": "ai-rag",
+  "py-analytics": "analytics",
+  "py-ml-inference": "ml-inference",
+  "python-worker": "worker",
+  "rust-actix-api": "actix-api",
+  "rust-axum-api": "axum-api",
+  "rust-cli-worker": "cli-worker",
+  "rust-edge-linux": "edge-linux",
+  "rust-embedded-mcu": "embedded-mcu",
+  "rust-esp-app": "esp-app",
+  "rust-file-io": "file-io",
+  "rust-gpui-app": "gpui-app",
+  "rust-tauri-app": "tauri-app",
+  "rust-wasm-core": "wasm-core",
 };
 
 const defaultRegistry = new Registry();
@@ -357,7 +374,7 @@ export function getTemplateDevCommand(template: TemplateConfig): string {
 /** Overlay folder name for recipe overlays under recipes/<recipe>/overlays. */
 export function getTemplateOverlayId(templateId: string): string {
   const template = getTemplate(templateId);
-  return template?.overlay ?? templateId;
+  return template?.overlay ?? template?.id ?? templateId;
 }
 
 /** The npm manifest branch of a recipe, or `undefined` for other ecosystems. */

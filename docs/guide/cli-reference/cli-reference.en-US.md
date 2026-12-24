@@ -10,6 +10,7 @@ Full command reference, configuration rules, and exit codes for `zealakit`.
 - **Go 1.22+** for Go templates (optional for other ecosystems).
 - **Python 3.11+ & [uv](https://docs.astral.sh/uv/)** for Python templates (optional for other ecosystems).
 - **Rust (`rustup` / `cargo`)** for Rust templates and `tauri-shell` (optional for other ecosystems).
+- **Godot 4.x (`godot`)** for the `godot` game template and **Perry / Rust** for native `bloom` builds (optional for other ecosystems).
 
 ---
 

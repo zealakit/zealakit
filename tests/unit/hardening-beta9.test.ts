@@ -361,7 +361,7 @@ describe("P0.5, P0.6, P1.3 Rust ecosystem e2e & Cargo.toml helpers", () => {
   it("runs Rust create, check (with target/ & .venv/ symlinks < 500ms), recipe init/validate, and doctor", async () => {
     const ws = tmp("rust-e2e");
     const createRes = runCli(
-      ["create", "rust-app", "-t", "rust-cli-worker", "-y", "--no-install", "--no-git"],
+      ["create", "rust-app", "-t", "cli-worker", "-y", "--no-install", "--no-git"],
       ws,
     );
     assert.equal(createRes.status, 0, createRes.stderr);

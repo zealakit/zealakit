@@ -90,5 +90,15 @@ export function getRuleMetadata(visibleRecipeIds?: ReadonlySet<string>): RuleMet
         ),
       ),
     },
+    {
+      id: "game-scope-boundaries",
+      description:
+        "Game projects (scope: game — godot, bloom) are polyrepo-only (blocked in monorepo mode), keep simulation logic engine-free, skip web/DDD rules, and run game-specific static security and cache hygiene checks.",
+      recipes: ids(
+        all.filter(
+          (recipe) => recipe.supportedScopes === "all" || recipe.supportedScopes.includes("game"),
+        ),
+      ),
+    },
   ];
 }

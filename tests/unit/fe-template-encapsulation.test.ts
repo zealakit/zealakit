@@ -26,7 +26,7 @@ const FE_TEMPLATES = [
   "templates/node/astro-react-client",
   "templates/node/astro-react-hybrid",
   "templates/node/react-native",
-  "templates/rust/rust-tauri-app",
+  "templates/rust/tauri-app",
 ] as const;
 
 const FORBIDDEN_DIRECT_RE =

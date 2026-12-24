@@ -4,10 +4,17 @@
 
 Zealakit can be used from TypeScript without invoking the CLI. The API is a thin façade over the same registry, metadata query layer, scaffold pipeline, and structural compliance checker used by the CLI.
 
-**Distribution:** the npm package `zealakit` ships the API as the `zealakit/api` subpath (ESM, with bundled types) next to the CLI. Inside this repo the same code is `@zealakit/core` plus `@zealakit/ecosystem-node` / `@zealakit/ecosystem-go` / `@zealakit/ecosystem-python`.
+**Distribution:** the npm package `zealakit` ships the API as the `zealakit/api` subpath (ESM, with bundled types) next to the CLI. Inside this repo the same code is `@zealakit/core` plus `@zealakit/ecosystem-node` / `@zealakit/ecosystem-go` / `@zealakit/ecosystem-python` / `@zealakit/ecosystem-rust` / `@zealakit/ecosystem-godot`.
 
 ```ts
-import { createZealakit, goEcosystem, nodeEcosystem, pythonEcosystem } from "zealakit/api";
+import {
+  createZealakit,
+  goEcosystem,
+  godotEcosystem,
+  nodeEcosystem,
+  pythonEcosystem,
+  rustEcosystem,
+} from "zealakit/api";
 ```
 
 ## Requirements
@@ -25,11 +32,11 @@ import { createZealakit, nodeEcosystem } from "zealakit/api";
 const zealakit = createZealakit({ ecosystems: [nodeEcosystem] });
 ```
 
-All three ecosystems:
+All five ecosystems:
 
 ```ts
 const zealakit = createZealakit({
-  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem],
+  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem, rustEcosystem, godotEcosystem],
 });
 ```
 

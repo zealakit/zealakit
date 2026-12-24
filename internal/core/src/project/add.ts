@@ -94,6 +94,17 @@ export function inferProjectName(projectDir: string, ecosystem: EcosystemId): st
       const name = pkgSection ? /^\s*name\s*=\s*(?:"([^"]+)"|'([^']+)')/m.exec(pkgSection) : null;
       const value = name?.[1] ?? name?.[2];
       if (value) return value;
+    } else if (ecosystem === "godot") {
+      const projectGodot =
+        readTextInsideRoot(projectDir, "game/project.godot") ??
+        readTextInsideRoot(projectDir, "project.godot");
+      const appSection = projectGodot
+        ? /^\s*\[\s*application\s*\][^\r\n]*\r?\n([\s\S]*?)(?=^\s*\[|(?![\s\S]))/m.exec(
+            projectGodot,
+          )?.[1]
+        : undefined;
+      const nameMatch = appSection ? /^\s*config\/name\s*=\s*"([^"]+)"/m.exec(appSection) : null;
+      if (nameMatch?.[1]) return nameMatch[1];
     } else {
       const rawPkg = readTextInsideRoot(projectDir, "package.json");
       if (rawPkg) {

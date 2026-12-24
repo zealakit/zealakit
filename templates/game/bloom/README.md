@@ -1,0 +1,36 @@
+# Bloom Engine Game Starter (`bloom`)
+
+Text-only TypeScript game starter for Bloom Engine (`@bloomengine/engine`, pre-1.0, MIT) with pure headless simulation (`src/sim/`) separated from the thin native engine adapter (`src/engine/`).
+
+## Prerequisites
+- Node.js 22+ and `pnpm`
+- Optional native toolchain for `pnpm dev` / `pnpm build`: Perry compiler + platform graphics drivers (check with `zealakit doctor`)
+
+## Install, Run & Verify
+```bash
+# Install dependencies (review native FFI / prebuilt notices first)
+pnpm install
+
+# Headless simulation tests (no GPU or Perry required)
+pnpm test
+
+# Typecheck
+pnpm typecheck
+
+# Launch / build with Bloom / Perry toolchain
+pnpm dev
+pnpm build
+```
+
+## Upgrade & Cache Hygiene
+- `@bloomengine/engine` is pre-1.0; minor bumps (`0.4.x` -> `0.5.x`) can carry breaking changes.
+- Always run `rm -rf .perry-cache` before rebuilding after any `@bloomengine/*` upgrade so stale cached FFI bindings do not silently no-op.
+- Check `node_modules/@bloomengine/engine/package.json` and exports before writing engine calls.
+- Keep `THIRD_PARTY_NOTICES.md` with distributed builds to preserve bundled font/data license notices.
+- Web exports are POSIX-oriented and may require manual review before running any build script inside `node_modules/`.
+
+## Optional Conventions (Create on Demand)
+- `raw-assets/` — uncompiled DCC source files (Blender, PSD, Krita, raw WAV).
+- `tools/` — project-specific export or asset validation helpers.
+- `builds/` — exported executables (gitignored).
+- `docs/` — GDD (`docs/product/gdd.md`), UX/UI spec, asset budgets, and `licenses.json`.

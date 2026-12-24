@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "node": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "dist",
+    "builds",
+    ".perry-cache",
+    "raw-assets",
+    "coverage",
+    "node_modules",
+    ".agents",
+    "zealakit.json",
+    "package-lock.json",
+    "pnpm-lock.yaml"
+  ],
+  "rules": {
+    "import/no-unassigned-import": "off",
+    "unicorn/no-empty-file": "off"
+  }
+}

@@ -8,7 +8,7 @@ export default defineRustRecipe({
   supportedScopes: ["server", "infrastructure"],
   exclusive: false,
   fileTransforms: {
-    "rust-axum-api": [
+    "axum-api": [
       { file: "src/domain/mod.rs", append: "\npub mod events;\n" },
       { file: "src/infrastructure/mod.rs", append: "\npub mod messaging;\n" },
     ],

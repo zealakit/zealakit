@@ -98,7 +98,7 @@ flowchart TD
    - 以下のファイルから `discovery: { ... }` / `discoverable: false` プロパティを削除します:
      - `packages/ecosystem-node/src/registry/templates.ts`（9 テンプレート）+ `packages/ecosystem-node/src/registry/recipes/*.ts` の 28 レシピファイル（`oxc.ts`、`hookform-zod.ts`、`vee-validate-zod.ts` の `hint` と、`docs.ts` の `writeDocsProfile` は保持）。
      - `packages/ecosystem-go/src/registry/templates.ts`（3 テンプレート）+ `packages/ecosystem-go/src/registry/recipes/*.ts` の 9 レシピファイル（`docs-go.ts` の `writeDocsProfile` は保持）。
-     - `packages/ecosystem-python/src/registry/templates.ts`（`fastapi-api` と `python-worker` の `discoverable: false`）+ `packages/ecosystem-python/src/registry/recipes/*.ts` の 6 レシピファイル（`docs-python.ts` の `writeDocsProfile` は保持）。
+     - `packages/ecosystem-python/src/registry/templates.ts`（`fastapi-api` と `worker` の `discoverable: false`）+ `packages/ecosystem-python/src/registry/recipes/*.ts` の 6 レシピファイル（`docs-python.ts` の `writeDocsProfile` は保持）。
 7. **CLI（`apps/cli/src/`）:**
    - `index.ts`: `validateProfiles()` 起動ブロック、`registerDiscoveryCommands`、`--discover`、`--project-type`、`--capability` を削除し、root/create/info の説明を更新します。
    - `create.ts`: `--discover`、`runDiscoveryQuery`、`DiscoverySessionDraft`、`recordDiscoverySession`、および `session.feedback` を削除します。`--discover` が渡された場合の明示的な拒否を維持するか、`CHANGELOG.md` に削除を記録します。
@@ -625,7 +625,7 @@ export function emitJsonError(code: JsonErrorCode, messages: string[]): void {
   - パブリッシュ前に `pnpm check:exports`、`pnpm check:skills`、`pnpm docs:check`、`pnpm test:go`、および `pnpm test:python` を追加し、3 つの冗長な `pnpm build` 実行を削除し、アクションの SHA を固定します。
 - **テストハーネスと Python カバレッジ:**
   - CLI ユニットテストで `HOME` と `XDG_CONFIG_HOME` を分離します（また、`preset --help` スナップショットがホストの `XDG_CONFIG_HOME` に依存しないよう、`contract-cli.test.ts` で明示的な `--config` / 一時環境を渡します）。
-  - `tests/scaffold/matrix.test.ts`、`tests/unit/api-public-exports.test.ts`、`tests/unit/contract-schemas.test.ts`（`outdated`、`check`、`doctor`、`recipe.json` を含む）、`scripts/test-e2e-pack.ts`、`tests/integration/external-consumer/consumer.mjs`、および `tests/fixtures/projects/` に Python テンプレート/レシピ（`fastapi-api`、`python-worker`）を追加します。
+  - `tests/scaffold/matrix.test.ts`、`tests/unit/api-public-exports.test.ts`、`tests/unit/contract-schemas.test.ts`（`outdated`、`check`、`doctor`、`recipe.json` を含む）、`scripts/test-e2e-pack.ts`、`tests/integration/external-consumer/consumer.mjs`、および `tests/fixtures/projects/` に Python テンプレート/レシピ（`fastapi-api`、`worker`）を追加します。
   - 新規テストファイル `[NEW]` を追加: `tests/unit/project-check.test.ts`（構造エンジン + `--strict` + `--fix`）、`tests/unit/external-trust-gate.test.ts`（確認前のネットワーク/tar 呼び出しゼロを検証）、`tests/unit/python-toml.test.ts`（複数行 `]`、`#` コメント、extras、CRLF）、および `tests/unit/registry-isolation.test.ts`。
 - **ドキュメント同期チェックリスト:** `README.md`、`README_VI.md`、`README_CN.md`、`README_DEV.md`、`AGENTS.md`、`CHANGELOG.md`、`docs/mcp.md`、`docs/programmatic-api.md`、`docs/release.md`、`docs/stability.md`、`.agents/rules/zealakit.mdc`、および `.agents/skills/zealakit-kit/{SKILL,extending}.md` `[NEW]` を更新します。
 

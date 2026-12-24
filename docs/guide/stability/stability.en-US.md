@@ -16,7 +16,7 @@ zealakit is still a beta: nothing here is final, and no stable release is planne
 | `zealakit.json` for stacks, `schemaVersion` 2 (`schema/zealakit-stack.schema.json`); `recipe.json` (`schema/recipe.schema.json`); `create --stack --json` (`schema/stack-result.schema.json`) | `tests/unit/stack.test.ts`, `tests/unit/external-recipes.test.ts` | v1 project manifests stay readable; v2 only appears at a stack root |
 | MCP tool names and protocol handshake (`zealakit mcp` — 10 tools incl. `plan_stack`, `create_stack`, `check`) | `tests/unit/mcp.test.ts`, `tests/unit/agent-workflow.test.ts` | New tools are additive; renaming/removing one is breaking |
 | `zealakit/api` types and runtime in the packed tarball | `pnpm test:pack` (runs and type-checks it) | — |
-| Ecosystem ids (`node`, `go`, `python`) in `zealakit.json`, `info --ecosystem`, and the schemas | `schema/*.json`, `tests/unit/ecosystem-parity.test.ts`, `tests/unit/python-ecosystem.test.ts` | New ecosystems are additive |
+| Ecosystem ids (`node`, `go`, `python`, `rust`, `godot`) in `zealakit.json`, `info --ecosystem`, and the schemas | `schema/*.json`, `tests/unit/ecosystem-parity.test.ts`, `tests/unit/python-ecosystem.test.ts`, `tests/unit/rust-ecosystem.test.ts`, `tests/unit/game-scope-templates.test.ts` | New ecosystems are additive |
 | Upgrade path: projects made by an earlier beta keep working with `check`, `add`, `doctor`, `outdated` | `tests/unit/contract-fixtures.test.ts` | Regenerate fixtures only to add a new beta, never to hide a break |
 
 The schemas validate the _envelope_ of each output (required keys, enums, types). Fields inside `info` metadata payloads may grow.

@@ -15,7 +15,7 @@ export default defineRustRecipe({
     "tokio-stream": "0.1",
   },
   fileTransforms: {
-    "rust-axum-api": [
+    "axum-api": [
       {
         file: "src/presentation/mod.rs",
         append: "\npub mod realtime;\n",

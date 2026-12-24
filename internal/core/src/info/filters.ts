@@ -83,8 +83,9 @@ export function normalizeInfoFilter(input: InfoFilterInput = {}): NormalizeInfoF
   }
 
   if (input.templateId !== undefined) {
-    if (getTemplate(input.templateId)) {
-      filter.templateId = input.templateId;
+    const resolvedTemplate = getTemplate(input.templateId);
+    if (resolvedTemplate) {
+      filter.templateId = resolvedTemplate.id;
     } else {
       errors.push(
         `Unknown template '${input.templateId}'. Use \`zealakit info --json\` to list templates.`,
@@ -155,8 +156,11 @@ export function matchesTemplateFilter(template: TemplateConfig, filter: InfoFilt
   if (filter.scope && template.scope !== filter.scope) {
     return false;
   }
-  if (filter.templateId && template.id !== filter.templateId) {
-    return false;
+  if (filter.templateId) {
+    const targetId = getTemplate(filter.templateId)?.id ?? filter.templateId;
+    if (template.id !== targetId) {
+      return false;
+    }
   }
   if (filter.uiFramework && template.uiFramework !== filter.uiFramework) {
     return false;

@@ -22,7 +22,7 @@ Existing `zealakit@1.0.0-beta.12` code is working and is preserved rather than r
 | --- | --- | --- | --- |
 | Shared safety & contract primitives | `internal/core/src/{security,process,scaffold/paths.ts}` | `[Implemented]` | Extract into `@zealakit/sdk` (`packages/sdk/`) |
 | Analytic engine, Lighthouse & BA | `internal/core/src/lighthouse/`, `internal/discipline-product/src/ba/`, `skills/progressive/{grill-me,system-design}` | `[Implemented]` | Stay in `zealakit` Analytic Core |
-| Coding scaffolding & 4 ecosystems | `packages/pack-coding/ecosystems/{node,go,python,rust}/`, `templates/`, `recipes/`, `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies}` | `[Implemented]` | Extract into `@zealakit/pack-coding` (root `templates/`/`recipes/` staged via `prepack`) |
+| Coding scaffolding & 5 ecosystems | `packages/pack-coding/ecosystems/{node,go,python,rust,godot}/`, `templates/`, `recipes/`, `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies}` | `[Implemented]` | Extract into `@zealakit/pack-coding` (root `templates/`/`recipes/` staged via `prepack`) |
 | UX/UI discipline & text-only specs | `internal/discipline-product/src/uxui/` | `[Implemented]` | Extract into `@zealakit/pack-uxui` (canary satellite) |
 | Multimedia & 3D spec/audit packs | Implemented (offline spec/QA/dry-run) | `[Implemented]` | `@zealakit/pack-multimedia`, `@zealakit/pack-3d` |
 | Runtime choice | TypeScript / Node.js `>=22.12.0` | `[Implemented]` | Keep TS/Node for router, manifest, and I/O; no Rust rewrite |
@@ -112,7 +112,7 @@ User prompt
 | Compact `skills/manifest.json` + Thin Router Safety Kernel + `<= 20`-line `/zlk-*` shims | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Splits 26.6 KB `SKILL.md` to `<= 1,000` tokens combined upfront |
 | Host-First Yielding + non-escalating config policy (`loadYieldPolicy`) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Layered in `packages/cli/src/config.ts`; no `.zealakit/config.json` |
 | Lighthouse router, grilling fallback & core-tier `check`/MCP (`PlanTokenStore` HMAC) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Subprocess dispatch to satellites; never silent install |
-| Coding scaffolding, 29 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 4 ecosystems | `@zealakit/pack-coding` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | `optionalDependencies` bridge preserves `beta.12` default UX |
+| Coding scaffolding, 31 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 5 ecosystems (incl. `scope: "game"` — `godot`, `bloom`) | `@zealakit/pack-coding` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | `optionalDependencies` bridge preserves `beta.12` default UX |
 | Text-only UX/UI specs, tokens, `ux-system`/`ux-spec`, 3 `surfaceMode`s, UX analyzer | `@zealakit/pack-uxui` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | Canary satellite extraction; no HTML/image mockups by default |
 | Decoupled zero-duplication thin Agent Harness Plugins (`claude-code`, `gemini`, `grok`, `deepseek`) | `plugins/` | `[Planned MVP]` | `v1.0.0` MVP | Zero-restart mid-session pack discovery + SemVer `/reload-plugins`; editors use MCP + repo rules |
 | Auditable release-pinned `install.sh` (`--dry-run`, `--yes`, `SHA256SUMS`) + `zealakit setup` | `scripts/` + `zealakit` | `[Planned MVP]` | `v1.0.0` MVP | No `curl | sh`; includes Windows PowerShell note |

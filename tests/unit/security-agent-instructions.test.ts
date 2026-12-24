@@ -55,8 +55,8 @@ describe("Plan 30-4: agent instructions, skill gates & AI templates", () => {
     assert.match(skill, /untrusted data/i);
   });
 
-  it("hardens py-ai-rag and py-ai-agent templates against prompt injection and unvalidated tools", () => {
-    const ragDir = getTemplateDir("py-ai-rag");
+  it("hardens ai-rag and ai-agent templates against prompt injection and unvalidated tools", () => {
+    const ragDir = getTemplateDir("ai-rag");
     const ragPrompts = fs.readFileSync(path.join(ragDir, "src/app/prompts.py"), "utf-8");
     const ragRetrieval = fs.readFileSync(path.join(ragDir, "src/app/retrieval.py"), "utf-8");
     const ragProviders = fs.readFileSync(path.join(ragDir, "src/app/providers.py"), "utf-8");
@@ -64,7 +64,7 @@ describe("Plan 30-4: agent instructions, skill gates & AI templates", () => {
     assert.match(ragRetrieval, /<retrieved_context>/);
     assert.match(ragPrompts, /untrusted reference data/);
 
-    const agentDir = getTemplateDir("py-ai-agent");
+    const agentDir = getTemplateDir("ai-agent");
     const agentState = fs.readFileSync(path.join(agentDir, "src/app/state.py"), "utf-8");
     const agentTools = fs.readFileSync(path.join(agentDir, "src/app/tools.py"), "utf-8");
     const agentGuardrails = fs.readFileSync(path.join(agentDir, "src/app/guardrails.py"), "utf-8");

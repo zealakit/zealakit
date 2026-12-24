@@ -9,6 +9,7 @@ import {
   createZealakit,
   type EcosystemId,
   goEcosystem,
+  godotEcosystem,
   type InfoFilter,
   nodeEcosystem,
   pythonEcosystem,
@@ -304,7 +305,9 @@ export function createMcpServer(options: McpServerOptions) {
   const root = path.resolve(options.root);
   const zealakit =
     options.zealakit ??
-    createZealakit({ ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem, rustEcosystem] });
+    createZealakit({
+      ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem, rustEcosystem, godotEcosystem],
+    });
   const tokens = new PlanTokenStore();
 
   const relativizePath = (absOrRel: string): string => {
@@ -442,7 +445,7 @@ export function createMcpServer(options: McpServerOptions) {
       inputSchema: {
         type: "object",
         properties: {
-          ecosystem: { enum: ["node", "go", "python", "rust"] },
+          ecosystem: { enum: ["node", "go", "python", "rust", "godot"] },
           scope: str,
         },
         additionalProperties: false,
@@ -458,7 +461,7 @@ export function createMcpServer(options: McpServerOptions) {
         type: "object",
         properties: {
           templateId: str,
-          ecosystem: { enum: ["node", "go", "python", "rust"] },
+          ecosystem: { enum: ["node", "go", "python", "rust", "godot"] },
           category: str,
           recipeId: str,
           uiFramework: { enum: ["react", "vue", "svelte", "react-native", "lynx"] },

@@ -8,6 +8,7 @@ export {
 export { DISCIPLINES, ECOSYSTEMS, RECIPE_CATEGORIES, SCOPES, UI_FRAMEWORKS } from "./constants.js";
 export { inspectGitWorktreeSafe, type SafeGitWorktreeState } from "./process/git-safe.js";
 export {
+  resolveExecutable,
   runProcess,
   runProcessSync,
   type ToolchainIssue,

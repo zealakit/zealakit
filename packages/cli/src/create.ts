@@ -640,7 +640,9 @@ export async function runCreateAction(
                   ? "uv"
                   : getTemplate(plan.config.templateId)?.ecosystem === "rust"
                     ? "cargo"
-                    : post.packageManager,
+                    : getTemplate(plan.config.templateId)?.ecosystem === "godot"
+                      ? null
+                      : post.packageManager,
             install: post.install,
             git: post.git,
           },

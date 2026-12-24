@@ -98,7 +98,7 @@ flowchart TD
    - Eigenschaften `discovery: { ... }` / `discoverable: false` entfernen aus:
      - `packages/ecosystem-node/src/registry/templates.ts` (9 Templates) + 28 Recipe-Dateien in `packages/ecosystem-node/src/registry/recipes/*.ts` (`hint` in `oxc.ts`, `hookform-zod.ts`, `vee-validate-zod.ts` und `writeDocsProfile` in `docs.ts` beibehalten).
      - `packages/ecosystem-go/src/registry/templates.ts` (3 Templates) + 9 Recipe-Dateien in `packages/ecosystem-go/src/registry/recipes/*.ts` (`writeDocsProfile` in `docs-go.ts` beibehalten).
-     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` in `fastapi-api` & `python-worker`) + 6 Recipe-Dateien in `packages/ecosystem-python/src/registry/recipes/*.ts` (`writeDocsProfile` in `docs-python.ts` beibehalten).
+     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` in `fastapi-api` & `worker`) + 6 Recipe-Dateien in `packages/ecosystem-python/src/registry/recipes/*.ts` (`writeDocsProfile` in `docs-python.ts` beibehalten).
 7. **CLI (`apps/cli/src/`):**
    - `index.ts`: Startblock `validateProfiles()`, `registerDiscoveryCommands`, `--discover`, `--project-type`, `--capability` entfernen und Root-/Create-/Info-Beschreibungen aktualisieren.
    - `create.ts`: `--discover`, `runDiscoveryQuery`, `DiscoverySessionDraft`, `recordDiscoverySession` und `session.feedback` entfernen. Explizite Ablehnung beibehalten, falls jemand `--discover` übergibt, oder die Entfernung in `CHANGELOG.md` dokumentieren.
@@ -625,7 +625,7 @@ Diese gemeinsamen Primitive aus [packages/core/src/ecosystem.ts](../../../packag
   - `pnpm check:exports`, `pnpm check:skills`, `pnpm docs:check`, `pnpm test:go` und `pnpm test:python` vor dem Veröffentlichen hinzufügen; 3 redundante `pnpm build`-Ausführungen entfernen; Action-SHAs pinnen.
 - **Test-Harness & Python-Abdeckung:**
   - `HOME` und `XDG_CONFIG_HOME` in CLI-Unit-Tests isolieren (und explizites `--config` / Temp-Env in `contract-cli.test.ts` übergeben, sodass `preset --help`-Snapshots niemals von hostseitigem `XDG_CONFIG_HOME` abhängen).
-  - Python-Templates/-Recipes (`fastapi-api`, `python-worker`) zu `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (einschließlich `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs` und `tests/fixtures/projects/` hinzufügen.
+  - Python-Templates/-Recipes (`fastapi-api`, `worker`) zu `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (einschließlich `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs` und `tests/fixtures/projects/` hinzufügen.
   - Neue Testdateien `[NEW]` hinzufügen: `tests/unit/project-check.test.ts` (Structure-Engine + `--strict` + `--fix`), `tests/unit/external-trust-gate.test.ts` (verifiziert null Netzwerk-/Tar-Aufrufe vor Bestätigung), `tests/unit/python-toml.test.ts` (mehrzeiliges `]`, `#`-Kommentare, Extras, CRLF) und `tests/unit/registry-isolation.test.ts`.
 - **Dokumentations-Sync-Checkliste:** `README.md`, `README_VI.md`, `README_CN.md`, `README_DEV.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/mcp.md`, `docs/programmatic-api.md`, `docs/release.md`, `docs/stability.md`, `.agents/rules/zealakit.mdc` und `.agents/skills/zealakit-kit/{SKILL,extending}.md` `[NEW]` aktualisieren.
 

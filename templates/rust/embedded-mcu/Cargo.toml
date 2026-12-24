@@ -1,0 +1,34 @@
+[package]
+name = "embedded-mcu"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "embedded_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "embedded-mcu"
+path = "src/main.rs"
+# Host `cargo test --lib` runs pure `core` logic; disable bin test harness on bare-metal target.
+test = false
+bench = false
+
+[features]
+default = []
+# Enable one MCU target family only after explicit user confirmation and toolchain install:
+# stm32 = []     # e.g. embassy-stm32 / stm32f4xx-hal + cortex-m-rt
+# rp2040 = []    # e.g. embassy-rp / rp2040-hal + cortex-m-rt
+# rp2350 = []    # e.g. embassy-rp (rp235xa) + cortex-m-rt
+# nrf = []       # e.g. embassy-nrf / nrf52840-hal + cortex-m-rt
+# riscv = []     # e.g. riscv-rt + target PAC/HAL
+
+[dependencies]
+# Zero mandatory HAL crates baked in by default so host unit tests stay fast and offline.
+# Uncomment and pin exact versions matching your target chip and runner:
+# cortex-m = "0.7"
+# cortex-m-rt = "0.7"
+# panic-halt = "1.0"
+# defmt = "0.3"
+# defmt-rtt = "0.4"
+# embedded-hal = "1.0"

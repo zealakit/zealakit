@@ -160,7 +160,7 @@ describe("Plan 37: sql-schema shared skill & topology verification", () => {
       { templateId: "gin-api", recipeIds: ["postgres", "goose", "sqlc"] },
       { templateId: "fastapi-api", recipeIds: ["sqlalchemy", "alembic", "postgres-python"] },
       { templateId: "hono", recipeIds: ["drizzle-orm"] },
-      { templateId: "rust-axum-api", recipeIds: ["sqlx"] },
+      { templateId: "axum-api", recipeIds: ["sqlx"] },
     ];
 
     for (const tc of createCases) {
@@ -262,7 +262,7 @@ describe("Plan 37: sql-schema shared skill & topology verification", () => {
       { templateId: "gin-api", recipeIds: ["mongodb"] },
       { templateId: "gin-api", recipeIds: ["redis"] },
       { templateId: "fastapi-api", recipeIds: [] },
-      { templateId: "rust-axum-api", recipeIds: [] },
+      { templateId: "axum-api", recipeIds: [] },
     ];
 
     for (const tc of excludedCases) {

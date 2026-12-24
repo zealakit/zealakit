@@ -15,7 +15,7 @@ export default defineRustRecipe({
     tokio: '{ version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }',
   },
   fileTransforms: {
-    "rust-axum-api": [
+    "axum-api": [
       {
         file: "src/infrastructure/messaging.rs",
         append: "\npub mod redis_streams;\npub use redis_streams::RedisStreamsEventBus;\n",

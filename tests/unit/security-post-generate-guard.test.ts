@@ -13,7 +13,7 @@ describe("post-generate guards & temp-workspace verification", () => {
     try {
       const rustRes = await getManifestAdapter("rust").postGenerate!(
         tmp,
-        { projectName: "r", templateId: "rust-axum-api", recipeIds: [] },
+        { projectName: "r", templateId: "axum-api", recipeIds: [] },
         { packageManager: "npm", install: true, trustTier: "untrusted" },
       );
       assert.equal(rustRes.install, "skipped");

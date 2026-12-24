@@ -75,7 +75,7 @@ export function unknownRecipesDiagnostic(ids: string[]): Diagnostic {
 export function unknownTemplateDiagnostic(templateId: string, available: string[]): Diagnostic {
   const renameHint =
     templateId === "rust-tauri-desktop"
-      ? " Template 'rust-tauri-desktop' was renamed to 'rust-tauri-app'."
+      ? " Template 'rust-tauri-desktop' was renamed to 'tauri-app'."
       : "";
   return {
     title: "Unknown template",

@@ -87,6 +87,7 @@ export {
 
 import type { EcosystemRegistration } from "../../../internal/core/src/index.js";
 import { goEcosystem as goRegistration } from "../../../packages/pack-coding/ecosystems/go/src/index.js";
+import { godotEcosystem as godotRegistration } from "../../../packages/pack-coding/ecosystems/godot/src/index.js";
 import { nodeEcosystem as nodeRegistration } from "../../../packages/pack-coding/ecosystems/node/src/index.js";
 import { pythonEcosystem as pythonRegistration } from "../../../packages/pack-coding/ecosystems/python/src/index.js";
 import { rustEcosystem as rustRegistration } from "../../../packages/pack-coding/ecosystems/rust/src/index.js";
@@ -94,5 +95,6 @@ import { rustEcosystem as rustRegistration } from "../../../packages/pack-coding
 // Typed through core so the emitted declarations do not depend on ecosystem internals.
 export const nodeEcosystem: EcosystemRegistration = nodeRegistration;
 export const goEcosystem: EcosystemRegistration = goRegistration;
+export const godotEcosystem: EcosystemRegistration = godotRegistration;
 export const pythonEcosystem: EcosystemRegistration = pythonRegistration;
 export const rustEcosystem: EcosystemRegistration = rustRegistration;

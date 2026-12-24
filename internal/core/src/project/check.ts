@@ -225,18 +225,19 @@ function runReadOnlyAnalysis(
     });
   }
 
-  if (manifest.template === "rust-tauri-desktop") {
+  const resolvedTemplate = getTemplate(manifest.template);
+  if (resolvedTemplate && resolvedTemplate.id !== manifest.template) {
     state.diagnostics.push({
       code: "MANIFEST_TEMPLATE_UNKNOWN",
       category: "manifest",
       severity: "info",
       rule: "template-renamed",
       path: PROJECT_MANIFEST_FILE,
-      message: `Template 'rust-tauri-desktop' was renamed to 'rust-tauri-app' (resolved via deprecated alias).`,
-      fixHint: `Update "template" in ${PROJECT_MANIFEST_FILE} from "rust-tauri-desktop" to "rust-tauri-app".`,
+      message: `Template '${manifest.template}' was renamed to '${resolvedTemplate.id}' (resolved via deprecated alias).`,
+      fixHint: `Update "template" in ${PROJECT_MANIFEST_FILE} from "${manifest.template}" to "${resolvedTemplate.id}".`,
       autoFixable: false,
     });
-  } else if (!getTemplate(manifest.template)) {
+  } else if (!resolvedTemplate) {
     state.diagnostics.push({
       code: "MANIFEST_TEMPLATE_UNKNOWN",
       category: "manifest",

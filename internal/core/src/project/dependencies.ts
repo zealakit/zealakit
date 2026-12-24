@@ -21,7 +21,9 @@ function manifestFileForEcosystem(ecosystem: EcosystemId): string {
       ? "pyproject.toml"
       : ecosystem === "rust"
         ? "Cargo.toml"
-        : "package.json";
+        : ecosystem === "godot"
+          ? "game/project.godot"
+          : "package.json";
 }
 
 export function analyzeDependencies(
@@ -32,7 +34,8 @@ export function analyzeDependencies(
   diagnostics: StructureDiagnostic[],
   installCommand?: string,
 ): void {
-  const manifestRel = manifestFileForEcosystem(ecosystem);
+  const adapter = tryAdapter(ecosystem);
+  const manifestRel = adapter?.manifestFile?.(root) ?? manifestFileForEcosystem(ecosystem);
   const directPath = path.join(root, manifestRel);
   const tauriPath = path.join(root, "src-tauri", "Cargo.toml");
   const effectiveRel =
@@ -72,7 +75,6 @@ export function analyzeDependencies(
     return;
   }
 
-  const adapter = tryAdapter(ecosystem);
   const template = getTemplate(templateId);
 
   if (template && adapter) {
@@ -84,7 +86,34 @@ export function analyzeDependencies(
       });
       const actualDeps: ProjectDependency[] = adapter.readDependencies?.(root) ?? [];
 
-      if (ecosystem === "python") {
+      if (adapter.validateManifest) {
+        for (const diag of adapter.validateManifest(root, planned, actualDeps)) {
+          diagnostics.push({
+            code: diag.code,
+            category: "dependencies",
+            severity: diag.severity,
+            rule: diag.rule,
+            ...(diag.path ? { path: diag.path } : {}),
+            message: diag.message,
+            ...(diag.fixHint ? { fixHint: diag.fixHint } : {}),
+            autoFixable: diag.autoFixable,
+          });
+        }
+      } else if (ecosystem === "godot") {
+        const text = readTextInsideRoot(root, effectiveRel) ?? "";
+        if (!/^\s*config_version\s*=\s*5\b/m.test(text)) {
+          diagnostics.push({
+            code: "GAME_GODOT_CONFIG_VERSION",
+            category: "dependencies",
+            severity: "error",
+            rule: "godot-config-version-5",
+            path: effectiveRel,
+            message: `Godot manifest '${effectiveRel}' must declare config_version=5 for Godot 4.`,
+            fixHint: `Set 'config_version=5' in '${effectiveRel}'.`,
+            autoFixable: false,
+          });
+        }
+      } else if (ecosystem === "python") {
         const haveDeps = new Set(
           actualDeps
             .filter((d) => d.field === "dependencies")
@@ -287,6 +316,7 @@ export function analyzeDependencies(
     }
   }
 
+  if (ecosystem === "godot") return;
   const status = adapter?.dependencyStatus?.(root);
   if (status && !status.ok) {
     diagnostics.push({

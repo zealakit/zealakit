@@ -81,12 +81,30 @@ export type ProjectFileMerge = {
   changed: { dependencies: string[]; devDependencies: string[]; scripts: string[] };
 };
 
+export type ManifestDiagnostic = {
+  code: string;
+  severity: "error" | "warn" | "info";
+  rule: string;
+  path?: string;
+  message: string;
+  fixHint?: string;
+  autoFixable: boolean;
+};
+
 export type ManifestAdapter = {
   planMerges(config: ScaffoldConfig): PackagePlan;
   applyMerges(targetDir: string, config: ScaffoldConfig): void;
   validateProjectName(name: string): ValidationResult;
   /** Ecosystem-specific structural checks on the generated project; returns error messages. */
   validateOutput(targetDir: string, config: ScaffoldConfig): string[];
+  /** Relative manifest file path (e.g. "package.json", "game/project.godot"). */
+  manifestFile?(projectDir: string): string;
+  /** Optional ecosystem-specific manifest validation diagnostics. */
+  validateManifest?(
+    projectDir: string,
+    planned: PackagePlan,
+    actual: ProjectDependency[],
+  ): ManifestDiagnostic[];
   /**
    * Optional steps after the project is committed (set `packageManager`,
    * install). Must not throw for expected failures: report `failed` instead.

@@ -14,7 +14,7 @@ export default defineRustRecipe({
     "async-graphql-axum": "7",
   },
   fileTransforms: {
-    "rust-axum-api": [
+    "axum-api": [
       {
         file: "src/presentation/mod.rs",
         append: "\npub mod graphql;\n",

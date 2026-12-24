@@ -11,6 +11,7 @@
     { "path": "./packages/pack-multimedia" },
     { "path": "./packages/pack-3d" },
     { "path": "./packages/pack-coding/ecosystems/go" },
+    { "path": "./packages/pack-coding/ecosystems/godot" },
     { "path": "./packages/pack-coding/ecosystems/node" },
     { "path": "./packages/pack-coding/ecosystems/python" },
     { "path": "./packages/pack-coding/ecosystems/rust" },

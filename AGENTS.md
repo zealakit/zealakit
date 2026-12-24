@@ -15,8 +15,8 @@ Maintains **zealakit** (multi-language scaffolding & architecture guardrails). N
 | CLI / API / MCP | `packages/cli/` (`zealakit`), `internal/api/` (`zealakit/api`), `internal/mcp/` (17 tools) |
 | Core / SDK / Monitor | `internal/core/`, `packages/sdk/` (`@zealakit/sdk`), `monitor/` (`pnpm monitor`) |
 | Domain packs | `packages/pack-{coding,uxui,multimedia,3d}/` |
-| Ecosystems | `packages/pack-coding/ecosystems/{node,go,python,rust}/` |
-| Templates (29) / Recipes (100) | `templates/{node,go,python,rust}/`, `recipes/{node,go,python,rust,_shared}/` (`pnpm sync:skills` / `pnpm check:skills`) |
+| Ecosystems | `packages/pack-coding/ecosystems/{node,go,python,rust,godot}/` |
+| Templates (31) / Recipes (100) | `templates/{node,go,python,rust,game}/`, `recipes/{node,go,python,rust,_shared}/` (`pnpm sync:skills` / `pnpm check:skills`) |
 | Schemas (26) | `schema/` (`zealakit*`, `info`, `check`, `doctor`, `outdated`, `recipe`, `create-*`, `add-*`, `stack-*`, `workflow-packet`, `pack-*`, `skill-*`, `tools-*`) |
 | Skills | `skills/zealakit/` + `skills/progressive/{analyze,design-patterns,grill-me,plan,review,system-design,terse-chat,workflow}/` |
 | Lighthouse & Guard | `internal/core/src/lighthouse/` (opt-in tools, skills, TTL cache, `workflow`, `resource-guard`; skip proactive tool lookups if covered) |

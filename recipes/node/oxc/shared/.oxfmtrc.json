@@ -10,6 +10,9 @@
   "ignorePatterns": [
     "dist",
     "build",
+    "builds",
+    ".perry-cache",
+    "raw-assets",
     ".next",
     ".nuxt",
     ".output",

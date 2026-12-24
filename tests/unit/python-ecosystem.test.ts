@@ -31,8 +31,7 @@ after(() => fs.rmSync(workRoot, { recursive: true, force: true }));
 let counter = 0;
 
 async function generate(template: string, recipes: string[] = []): Promise<string> {
-  const scope =
-    template === "python-worker" || template === "py-analytics" ? "infrastructure" : "server";
+  const scope = template === "worker" || template === "analytics" ? "infrastructure" : "server";
   return scaffoldProject(
     {
       projectName: `py-${++counter}`,
@@ -137,7 +136,7 @@ describe("python adapter", () => {
   it("rejects recipes on the wrong template", () => {
     const bad = validateScaffoldConfig({
       projectName: "x",
-      templateId: "python-worker",
+      templateId: "worker",
       recipeIds: ["sqlalchemy"],
     });
     assert.equal(bad.valid, false);
@@ -160,7 +159,7 @@ describe("generators", () => {
     const withDb = composeFor("fastapi-api", ["docker-python", "postgres-python"]);
     assert.match(withDb, /image: postgres:/);
     assert.match(withDb, /service_healthy/);
-    assert.doesNotMatch(composeFor("python-worker", []), /ports:/);
+    assert.doesNotMatch(composeFor("worker", []), /ports:/);
   });
 });
 
@@ -208,7 +207,7 @@ describe("add / doctor / outdated for Python projects", () => {
   it("scaffolds lean Python Analytics & AI templates with per-repo zealakit.json and no progressive skill bloat", async () => {
     const cases: Array<[string, string[]]> = [
       [
-        "py-analytics",
+        "analytics",
         [
           "src/app/ingest.py",
           "src/app/validate.py",
@@ -218,7 +217,7 @@ describe("add / doctor / outdated for Python projects", () => {
         ],
       ],
       [
-        "py-ai-rag",
+        "ai-rag",
         [
           "src/app/providers.py",
           "src/app/ingestion.py",
@@ -229,7 +228,7 @@ describe("add / doctor / outdated for Python projects", () => {
         ],
       ],
       [
-        "py-ai-agent",
+        "ai-agent",
         [
           "src/app/providers.py",
           "src/app/tools.py",
@@ -241,7 +240,7 @@ describe("add / doctor / outdated for Python projects", () => {
         ],
       ],
       [
-        "py-ml-inference",
+        "ml-inference",
         [
           "src/app/features.py",
           "src/app/artifacts.py",
@@ -279,7 +278,7 @@ describe("add / doctor / outdated for Python projects", () => {
       }
     }
 
-    const workerDir = await generate("python-worker");
+    const workerDir = await generate("worker");
     assert.ok(fs.existsSync(path.join(workerDir, ".agents/skills/structure/SKILL.md")));
     assert.equal(fs.existsSync(path.join(workerDir, ".agents/skills/structure-ddd")), false);
 

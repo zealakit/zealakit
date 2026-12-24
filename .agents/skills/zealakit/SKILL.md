@@ -34,9 +34,12 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 | `packages/pack-coding/ecosystems/go/`   | Go templates + recipes registry + toolchain detection                        |
 | `packages/pack-coding/ecosystems/python/` | Python templates + recipes registry + `uv`/Python toolchain detection      |
 | `packages/pack-coding/ecosystems/rust/` | Rust templates + recipes registry + `rustc`/`cargo` toolchain detection    |
+| `packages/pack-coding/ecosystems/godot/` | Godot 4 template (`scope: "game"`) + `project.godot` manifest adapter       |
 | `templates/node/<id>/`     | Base Node apps shipped with the kit                                          |
 | `templates/go/<id>/`       | Go base templates (`stdlib-api`, `gin-api`, `stdlib-worker`)                 |
-| `templates/python/<id>/`   | Python base templates (`fastapi-api`, `python-worker`)                       |
+| `templates/python/<id>/`   | Python base templates (`fastapi-api`, `worker`, `analytics`, `ai-rag`, `ai-agent`, `ml-inference`) |
+| `templates/rust/<id>/`     | Rust base templates (`file-io`, `cli-worker`, `axum-api`, `actix-api`, `wasm-core`, `tauri-app`, `gpui-app`, `embedded-mcu`, `esp-app`, `edge-linux`) |
+| `templates/game/<id>/`     | Game base templates (`godot`, `bloom`)                                       |
 | `recipes/node/<id>/`       | Optional Node layers applied on top of a template                            |
 | `recipes/go/<id>/`         | 13 Go recipes (`postgres`, `mysql`, `mongodb`, `sqlc`, `goose`, `redis`, `eventbus-go`, `eventbus-redis-go`, `grpc-go`, `realtime-go`, `go-auth`, `docker-go`, `docs-go`) |
 | `recipes/python/<id>/`     | 10 Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, `eventbus-python`, `eventbus-redis-python`, `grpc-python`, `realtime-python`, `graphql-python`, `docker-python`, `docs-python`) |
@@ -48,7 +51,7 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 | `monitor/` | Internal dependency dashboard (`pnpm monitor`) |
 | `dist/` | Built CLI + API (`tsup` + `tsc`) — do not hand-edit |
 
-Published packages (6 targets): root `zealakit` (`dist` + `templates` + `recipes` + `skills` + `schema`) plus `packages/{sdk,pack-uxui,pack-coding,pack-multimedia,pack-3d}`. `internal/*` and `packages/cli` remain `"private": true`. 29 templates span Node (10), Go (3), Python (6), and Rust (10).
+Published packages (6 targets): root `zealakit` (`dist` + `templates` + `recipes` + `skills` + `schema`) plus `packages/{sdk,pack-uxui,pack-coding,pack-multimedia,pack-3d}`. `internal/*` and `packages/cli` remain `"private": true`. 31 templates span Node (10), Go (3), Python (6), Rust (10), and Game (2: `godot`, `bloom`).
 
 ## Packages
 
@@ -110,11 +113,11 @@ Imports use ESM `.js` extensions in TypeScript source (`from "./types.js"`).
 
 ## Templates
 
-- Registered in `packages/pack-coding/ecosystems/{node,go,python,rust}/src/registry/templates.ts`.
-- Folder: `templates/<path>/` where `path` is `<ecosystem>/<id>`.
+- Registered in `packages/pack-coding/ecosystems/{node,go,python,rust,godot}/src/registry/templates.ts`.
+- Folder: `templates/<path>/` where `path` is `<ecosystem>/<id>` (or `game/<id>` for `scope: "game"` templates).
 - `overlay` defaults to `id` via `getTemplateOverlayId()` — recipe overlay folder under `recipes/<ecosystem>/*/overlays/<overlay>/`.
-- Current templates: Node (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`, `astro-react-hybrid`, `next`, `nuxt`, `nest`, `hono`), Go (`stdlib-api`, `gin-api`, `stdlib-worker`), Python (`fastapi-api`, `python-worker`).
-- Template-owned agent docs live under that template (`.agents/`, `AGENTS.md`) and ship into generated apps — **do not confuse with this kit’s root skills**. All 14 templates receive synced `solid` and `clean-architecture` skills from `recipes/_shared/`, and template-specific skills follow business-/pattern-first, version-agnostic, DDD-preserving conventions.
+- Current templates: Node (`vite-react`, `vite-vue`, `vite-svelte`, `astro-react-client`, `astro-react-hybrid`, `next`, `nuxt`, `nest`, `hono`, `react-native`), Go (`stdlib-api`, `gin-api`, `stdlib-worker`), Python (`fastapi-api`, `worker`, `analytics`, `ai-rag`, `ai-agent`, `ml-inference`), Rust (`file-io`, `cli-worker`, `axum-api`, `actix-api`, `wasm-core`, `tauri-app`, `gpui-app`, `embedded-mcu`, `esp-app`, `edge-linux`), Game (`godot`, `bloom`).
+- Template-owned agent docs live under that template (`.agents/`, `AGENTS.md`) and ship into generated apps — **do not confuse with this kit’s root skills**. All 31 templates receive synced `solid` skills from `recipes/_shared/` (`clean-architecture` for backend/hybrid/Python/Rust; `game-architecture` for `scope: "game"`), and template-specific skills follow business-/pattern-first, version-agnostic, DDD-preserving conventions.
 - Everywhere agent skills/rules live in **`.agents/`**. **`.cursor`** is always a **symlink → `.agents`** (Cursor IDE compatibility).
 
 ## Recipes

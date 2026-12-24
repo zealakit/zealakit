@@ -130,6 +130,10 @@ export function parseStackSpec(
     const template = getTemplate(member.templateId);
     if (!template) {
       errors.push(`Unknown template '${member.templateId}' for member '${member.name}'.`);
+    } else if (mode === "monorepo" && template.scope === "game") {
+      errors.push(
+        `Member '${member.name}': game templates ('${template.id}') cannot be placed in a monorepo stack; use --mode polyrepo to isolate game assets, native toolchains, and API contracts.`,
+      );
     } else if (mode === "monorepo" && (template.ecosystem ?? "node") !== "node") {
       errors.push(
         `Member '${member.name}': monorepo stacks support Node templates only (got ${template.id}); use --mode polyrepo to mix ecosystems.`,
@@ -314,7 +318,11 @@ export function buildStackPlan(
     if (plan.warnings.length > 0) {
       result.warnings.push(...plan.warnings.map((warning) => `[${spec.name}] ${warning}`));
     }
-    if (mode === "monorepo" && ecosystem !== "node") {
+    if (mode === "monorepo" && template.scope === "game") {
+      result.blockers.push(
+        `[${spec.name}] Game templates ('${template.id}') cannot be placed in a monorepo stack; use --mode polyrepo.`,
+      );
+    } else if (mode === "monorepo" && ecosystem !== "node") {
       result.blockers.push(
         `[${spec.name}] Monorepo stacks support Node templates only (got ${template.id}); use --mode polyrepo to mix ecosystems.`,
       );

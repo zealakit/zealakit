@@ -30,6 +30,7 @@ export type ProjectCheck = {
     | "env"
     | "dependencies"
     | "grpc-codegen"
+    | "game-toolchain"
     | "product-docs";
   status: ProjectCheckStatus;
   message: string;
@@ -184,7 +185,10 @@ export function toLegacyProjectReport(
 
   const depIssues = report.diagnostics.filter((d) => d.category === "dependencies");
   const manifestFatal = depIssues.find(
-    (d) => d.code === "DEP_MANIFEST_MISSING" || d.code === "DEP_MANIFEST_INVALID",
+    (d) =>
+      d.code === "DEP_MANIFEST_MISSING" ||
+      d.code === "DEP_MANIFEST_INVALID" ||
+      d.severity === "error",
   );
   const depWarn = depIssues.filter(
     (d) => d.code === "DEP_PACKAGE_MISSING" || d.code === "DEP_SCRIPT_MISSING",
@@ -219,7 +223,9 @@ export function toLegacyProjectReport(
           ? ".venv present."
           : manifest?.ecosystem === "rust"
             ? "Cargo.lock present."
-            : "node_modules present.";
+            : manifest?.ecosystem === "godot"
+              ? "game/project.godot present."
+              : "node_modules present.";
     checks.push({ id: "dependencies", status: "ok", message: installedMsg });
   }
 

@@ -81,7 +81,7 @@ describe("visualization recipes registry & visibility", () => {
       "react-native",
       "gin-api",
       "fastapi-api",
-      "rust-axum-api",
+      "axum-api",
     ]) {
       const template = getTemplate(badTemplateId)!;
       for (const id of VIZ_IDS) {

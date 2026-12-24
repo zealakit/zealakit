@@ -42,7 +42,7 @@ const HTML_WAIVER_RE = /<!--\s*zealakit-ignore\s+file-size:\s*(.+?)\s*-->/;
 
 const UI_EXTENSIONS = new Set([".tsx", ".jsx", ".vue", ".svelte", ".astro"]);
 const UI_NON_COMPONENT_SEGMENT_RE = /(?:^|\/)(?:hooks|composables|stores|services|lib)\//i;
-const SERVICE_ROOT_PREFIXES = ["src/", "app/", "cmd/", "internal/", "pkg/"];
+const SERVICE_ROOT_PREFIXES = ["src/", "app/", "cmd/", "internal/", "pkg/", "game/"];
 const PURE_DATA_EXTENSIONS = new Set([".ts", ".js", ".mjs", ".cjs"]);
 
 function escapeRegExp(value: string): string {
@@ -64,6 +64,7 @@ export function isModularityExempt(relative: string, rawContent: string, ext: st
   if (PY_TEST_FILE_RE.test(normalized)) return true;
   if (EXEMPT_SEGMENT_RE.test(normalized)) return true;
   if (I18N_LOCALE_PATH_RE.test(normalized)) return true;
+  if (/(?:^|\/)game\/addons\//i.test(normalized)) return true;
 
   const firstLines = rawContent.split(/\r?\n/, 10).join("\n");
   if (GENERATED_HEADER_RE.test(firstLines)) return true;
@@ -82,7 +83,7 @@ export function parseModularityWaiver(
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? "";
     let match: RegExpExecArray | null = null;
-    if (normalized === ".py") {
+    if (normalized === ".py" || normalized === ".gd") {
       match = PY_WAIVER_RE.exec(line);
     } else if (normalized === ".vue" || normalized === ".svelte" || normalized === ".astro") {
       match = HTML_WAIVER_RE.exec(line) ?? JS_WAIVER_RE.exec(line);
@@ -106,6 +107,7 @@ export function classifyModularityRole(
   const normalized = relative.replace(/\\/g, "/");
   const lowerExt = ext.toLowerCase();
   if (!SOURCE_EXTENSIONS.has(lowerExt)) return undefined;
+  if (lowerExt === ".gd") return "service-module";
 
   const escapedSrc = escapeRegExp(srcDir.replace(/\/+$/, ""));
   const uiFolderRe = new RegExp(
@@ -131,10 +133,10 @@ export function classifyModularityRole(
 }
 
 function fixHintForRole(role: FileModularityRole, ecosystem: EcosystemId): string {
+  const commentPrefix = ecosystem === "python" || ecosystem === "godot" ? "#" : "//";
   if (role === "ui-component") {
-    return "Split into focused sub-components, hooks/composables (use-*.ts), and pure data/types (*.data.ts, *.types.ts), or add '// zealakit-ignore file-size: <reason>' in the first 10 lines if cohesive.";
+    return `Split into focused sub-components, hooks/composables (use-*.ts), and pure data/types (*.data.ts, *.types.ts), or add '${commentPrefix} zealakit-ignore file-size: <reason>' in the first 10 lines if cohesive.`;
   }
-  const commentPrefix = ecosystem === "python" ? "#" : "//";
   return `Extract cohesive helpers, mappers, or sub-services into sibling modules, or add '${commentPrefix} zealakit-ignore file-size: <reason>' in the first 10 lines if cohesive.`;
 }
 

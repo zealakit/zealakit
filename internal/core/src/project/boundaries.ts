@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { getTemplate } from "../registry/index.js";
 import { isSafeDirectoryInsideRoot } from "../scaffold/paths.js";
 import { sanitizeExcerpt } from "../security/excerpt.js";
 import type { EcosystemId } from "../types.js";
@@ -40,6 +41,7 @@ const BANNED_FRAMEWORK_SDKS: Readonly<Record<EcosystemId, readonly string[]>> = 
   ],
   python: ["fastapi", "sqlalchemy", "grpc", "strawberry", "redis"],
   rust: ["axum", "actix_web", "tonic", "sqlx", "sea_orm", "async_graphql"],
+  godot: [],
 };
 
 function layoutForProject(ecosystem: EcosystemId, templateId: string): LayerLayout | null {
@@ -69,11 +71,11 @@ function layoutForProject(ecosystem: EcosystemId, templateId: string): LayerLayo
   }
   if (ecosystem === "rust") {
     if (
-      templateId === "rust-cli-worker" ||
-      templateId === "rust-gpui-app" ||
-      templateId === "rust-embedded-mcu" ||
-      templateId === "rust-esp-app" ||
-      templateId === "rust-edge-linux"
+      templateId === "cli-worker" ||
+      templateId === "gpui-app" ||
+      templateId === "embedded-mcu" ||
+      templateId === "esp-app" ||
+      templateId === "edge-linux"
     ) {
       return {
         domainPrefixes: ["src/core/"],
@@ -109,11 +111,14 @@ function extractImports(
 
   if (ecosystem === "node") {
     for (const m of cleaned.matchAll(
-      /(?:^|[;\r\n])\s*(?:import|export)\s+(?:type\s+)?(?:(?:\{[^}]*\}|[^\r\n;='"()])*\bfrom\s+)?["']([^"'\r\n]{1,256})["']/g,
+      /(?:^|[;\r\n])\s*(?:import|export)\s+(?:type\s+)?(?:(?:\{[^}]*\}|[\s\S]*?)\bfrom\s+)?["']([^"'\r\n]{1,256})["']/g,
     )) {
       if (m[1]) imports.push({ spec: m[1], line: lineAtOffset(cleaned, m.index ?? 0) });
     }
-    for (const m of cleaned.matchAll(/\brequire\s*\(\s*["']([^"'\r\n]{1,256})["']\s*\)/g)) {
+    for (const m of cleaned.matchAll(/\bimport\s*\(\s*["'`]([^"'`\r\n]{1,256})["'`]\s*\)/g)) {
+      if (m[1]) imports.push({ spec: m[1], line: lineAtOffset(cleaned, m.index ?? 0) });
+    }
+    for (const m of cleaned.matchAll(/\brequire\s*\(\s*["'`]([^"'`\r\n]{1,256})["'`]\s*\)/g)) {
       if (m[1]) imports.push({ spec: m[1], line: lineAtOffset(cleaned, m.index ?? 0) });
     }
     return imports;
@@ -334,7 +339,75 @@ export function analyzeBoundaries(
   templateId: string,
   diagnostics: StructureDiagnostic[],
 ): void {
-  const layout = layoutForProject(ecosystem, templateId);
+  const resolvedTemplate = getTemplate(templateId);
+  const resolvedTemplateId = resolvedTemplate?.id ?? templateId;
+  const templateScope = resolvedTemplate?.scope;
+  if (templateScope === "game") {
+    if (resolvedTemplateId === "bloom") {
+      const simDir = path.join(root, "src/sim");
+      const visitSim = (current: string): void => {
+        let entries: fs.Dirent[];
+        try {
+          entries = fs.readdirSync(current, { withFileTypes: true });
+        } catch {
+          return;
+        }
+        entries.sort((a, b) => a.name.localeCompare(b.name));
+        for (const entry of entries) {
+          const fullPath = path.join(current, entry.name);
+          const relPosix = path.relative(root, fullPath).split(path.sep).join("/");
+          if (entry.isSymbolicLink()) {
+            diagnostics.push({
+              code: "SEC_GAME_SYMLINK",
+              category: "security",
+              severity: "error",
+              rule: "game-no-symlinks",
+              path: relPosix,
+              message: `Symbolic link '${relPosix}' is not permitted inside 'src/sim/'.`,
+              fixHint: "Replace the symlink with a regular file inside 'src/sim/'.",
+              autoFixable: false,
+            });
+            continue;
+          }
+          if (entry.isDirectory()) {
+            visitSim(fullPath);
+            continue;
+          }
+          if (!entry.isFile() || !/\.(?:[mc]?[jt]sx?)$/.test(entry.name)) continue;
+          let source: string;
+          try {
+            source = fs.readFileSync(fullPath, "utf-8");
+          } catch {
+            continue;
+          }
+          for (const imp of extractImports(source, "node")) {
+            const spec = imp.spec.replace(/\\/g, "/");
+            const leaksEngine =
+              spec === "@bloomengine/engine" ||
+              spec.startsWith("@bloomengine/") ||
+              /(?:^|\/)engine(?:\/|$)/.test(spec) ||
+              /(?:^|\/)main(?:\.[mc]?[jt]s)?$/.test(spec);
+            if (!leaksEngine) continue;
+            diagnostics.push({
+              code: "GAME_SIM_IMPORTS_ENGINE",
+              category: "architecture",
+              severity: "error",
+              rule: "game-sim-no-engine-imports",
+              path: relPosix,
+              message: `Headless simulation file '${relPosix}:${imp.line}' imports engine layer '${sanitizeExcerpt(imp.spec, 120)}'.`,
+              fixHint:
+                "Keep 'src/sim/' pure and engine-free; move rendering and @bloomengine/* calls into 'src/engine/' or 'src/main.ts'.",
+              autoFixable: false,
+            });
+          }
+        }
+      };
+      if (isSafeDirectoryInsideRoot(root, simDir)) visitSim(simDir);
+    }
+    return;
+  }
+
+  const layout = layoutForProject(ecosystem, resolvedTemplateId);
   if (!layout) return;
 
   const scanRoots = [...layout.domainPrefixes, ...layout.applicationPrefixes];

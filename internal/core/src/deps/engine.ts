@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 
 import {
@@ -18,7 +19,7 @@ import {
 } from "./cache.js";
 import { readBoundedJson } from "./http-cache.js";
 import { checkReactNativeDirectory } from "./rn-directory.js";
-import { classifyUpdate, DEFAULT_DEPS_TTL_MS } from "./semver.js";
+import { classifyUpdate, DEFAULT_DEPS_TTL_MS, parseSemver } from "./semver.js";
 import type {
   DependencyRecord,
   DepsCacheEntry,
@@ -53,6 +54,7 @@ const LOCKSTEP_SCOPES = new Set([
   "@tanstack",
   "@vitest",
   "@testing-library",
+  "@bloomengine",
 ]);
 
 const KNOWN_LOCKSTEP_PAIRS: readonly (readonly [string, readonly string[]])[] = [
@@ -398,9 +400,48 @@ async function resolvePackageInfo(
   }
 }
 
+const PERRY_CACHE_CLEAR_CMD =
+  "node -e \"import('node:fs').then(f=>f.rmSync('.perry-cache',{recursive:true,force:true}))\"";
+
+function isBloomPackage(name: string): boolean {
+  return name.startsWith("@bloomengine/");
+}
+
+function isBloomPreOneMinorBreak(item: DepUpdateItem): boolean {
+  if (!isBloomPackage(item.dependency)) return false;
+  const from = parseSemver(item.currentVersion ?? item.declared);
+  const to = parseSemver(item.latestVersion);
+  return Boolean(from && to && from.major === 0 && to.major === 0 && to.minor > from.minor);
+}
+
+function readPerryNativeAllowlist(projectDir: string): string[] {
+  try {
+    const pkgPath = path.join(projectDir, "package.json");
+    const stat = fs.lstatSync(pkgPath);
+    if (stat.isSymbolicLink() || !stat.isFile() || stat.size > 1024 * 1024) return [];
+    const parsed = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as {
+      perry?: { allow?: { nativeLibrary?: unknown } };
+    };
+    const allow = parsed.perry?.allow?.nativeLibrary;
+    if (!Array.isArray(allow)) return [];
+    return allow.filter((item): item is string => typeof item === "string" && item.length > 0);
+  } catch {
+    return [];
+  }
+}
+
+function matchesNativeAllowlist(dep: string, patterns: readonly string[]): boolean {
+  for (const pat of patterns) {
+    if (pat === "*" || pat === dep) return true;
+    if (pat.endsWith("/*") && dep.startsWith(pat.slice(0, -1))) return true;
+  }
+  return false;
+}
+
 function scanLifecyclePreInstall(
   items: readonly DepUpdateItem[],
   rawByKey: ReadonlyMap<string, RawMetadataPayload>,
+  perryAllowlist: readonly string[] = [],
 ): PreInstallFinding[] {
   const findings: PreInstallFinding[] = [];
   for (const item of items) {
@@ -414,6 +455,23 @@ function scanLifecyclePreInstall(
       for (const hit of depHits) {
         findings.push(hit);
       }
+    }
+
+    const isNativeToolchainPkg =
+      item.ecosystem === "node" &&
+      (isBloomPackage(item.dependency) || matchesNativeAllowlist(item.dependency, perryAllowlist));
+
+    // Flag native FFI / Perry-allowed packages even when freshly scaffolded (resolved === null).
+    if (isNativeToolchainPkg && (item.resolved === null || item.updateKind !== "up-to-date")) {
+      findings.push({
+        severity: "high",
+        category: "lifecycle-script",
+        file: `${item.dependency}@${item.latestVersion ?? "latest"}#native-ffi-toolchain`,
+        reason: `native-ffi-toolchain: '${item.dependency}' ships native FFI / prebuilt bindings (perry.nativeLibrary); review release notes and clear .perry-cache/ before installing or upgrading.`,
+        excerpt: sanitizeExcerpt(
+          `${item.dependency}: ${item.currentVersion ?? item.declared} -> ${item.latestVersion ?? "latest"}`,
+        ),
+      });
     }
 
     // Skip lifecycle script checks only when the installed version is already up-to-date.
@@ -627,7 +685,9 @@ export async function checkProjectDeps(
     ),
   );
 
-  const items = onlyMajor ? allItems.filter((item) => item.updateKind === "major") : allItems;
+  const items = onlyMajor
+    ? allItems.filter((item) => item.updateKind === "major" || isBloomPreOneMinorBreak(item))
+    : allItems;
   const activeGroupIds = new Set(
     items.map((item) => item.lockstepGroup).filter((g): g is string => g !== null),
   );
@@ -672,7 +732,8 @@ export async function checkProjectDeps(
       )
     : undefined;
 
-  const combinedFindings = scanLifecyclePreInstall(items, rawByKey);
+  const perryAllowlist = readPerryNativeAllowlist(dir);
+  const combinedFindings = scanLifecyclePreInstall(items, rawByKey, perryAllowlist);
   if (rnDirectory) {
     combinedFindings.push(...rnDirectory.preInstallGate.findings);
   }
@@ -730,6 +791,8 @@ export function planProjectDepsUpgrade(report: DepsCheckReport): DepsPlanReport 
     );
   }
 
+  const isPreOneMinorBreak = isBloomPreOneMinorBreak;
+
   let stageNum = 1;
   const pushStage = (
     id: string,
@@ -740,6 +803,10 @@ export function planProjectDepsUpgrade(report: DepsCheckReport): DepsPlanReport 
     items: DepUpdateItem[],
   ): void => {
     if (items.length === 0) return;
+    const baseCommands = getDepsAdapter(ecosystem).verificationCommands(report.dir);
+    const verificationCommands = items.some((i) => isBloomPackage(i.dependency))
+      ? [PERRY_CACHE_CLEAR_CMD, ...baseCommands]
+      : baseCommands;
     stages.push({
       stage: stageNum++,
       id,
@@ -748,7 +815,7 @@ export function planProjectDepsUpgrade(report: DepsCheckReport): DepsPlanReport 
       ecosystem,
       rationale,
       items,
-      verificationCommands: getDepsAdapter(ecosystem).verificationCommands(report.dir),
+      verificationCommands,
       requiresExplicitApproval: true,
     });
   };
@@ -756,7 +823,10 @@ export function planProjectDepsUpgrade(report: DepsCheckReport): DepsPlanReport 
   for (const eco of report.scopes) {
     const ecoItems = actionable.filter((i) => i.ecosystem === eco);
     const safeItems = ecoItems.filter(
-      (i) => (i.updateKind === "patch" || i.updateKind === "minor") && !i.lockstepGroup,
+      (i) =>
+        (i.updateKind === "patch" || i.updateKind === "minor") &&
+        !i.lockstepGroup &&
+        !isPreOneMinorBreak(i),
     );
     pushStage(
       `${eco}-safe-patch-minor`,
@@ -782,18 +852,20 @@ export function planProjectDepsUpgrade(report: DepsCheckReport): DepsPlanReport 
     for (const [groupId, items] of [...groupedByLockstep.entries()].sort(([a], [b]) =>
       a.localeCompare(b),
     )) {
-      const hasMajor = items.some((i) => i.updateKind === "major");
+      const hasHighRisk = items.some((i) => i.updateKind === "major" || isPreOneMinorBreak(i));
       pushStage(
         `${eco}-${groupId}`,
         `Lockstep group: ${groupId} (${eco})`,
-        hasMajor ? "high" : "medium",
+        hasHighRisk ? "high" : "medium",
         eco,
         "Grouped together so sibling packages / scoped families upgrade atomically without peer skew.",
         items,
       );
     }
 
-    const isolatedMajors = ecoItems.filter((i) => i.updateKind === "major" && !i.lockstepGroup);
+    const isolatedMajors = ecoItems.filter(
+      (i) => (i.updateKind === "major" || isPreOneMinorBreak(i)) && !i.lockstepGroup,
+    );
     for (const major of isolatedMajors) {
       pushStage(
         `${eco}-major-${major.dependency}`,

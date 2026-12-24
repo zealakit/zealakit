@@ -1,6 +1,6 @@
 ---
 name: grpc-rust
-description: Offline-safe Tonic gRPC adapter for rust-axum-api with checked-in stubs (no unconditional protoc in build.rs).
+description: Offline-safe Tonic gRPC adapter for axum-api with checked-in stubs (no unconditional protoc in build.rs).
 ---
 
 # gRPC (Rust / Axum)

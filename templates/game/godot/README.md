@@ -1,0 +1,23 @@
+# Godot 4 Game Starter (`godot`)
+
+Text-only Godot 4 starter with an isolated `game/` root (`game/project.godot`), feature-based layout, and a headless smoke test.
+
+## Prerequisites
+- Godot 4.x (`godot --version`)
+
+## Run & Verify
+```bash
+# Headless smoke test
+godot --headless --path game -s res://tests/test_smoke.gd
+
+# Launch game window
+godot --path game
+```
+
+Open `<project>/game/project.godot` in Godot 4 Editor so `res://` stays isolated from repo root metadata, `.agents/`, and future `raw-assets/` / `builds/` folders.
+
+## Optional Conventions (Create on Demand)
+- `raw-assets/` — uncompiled DCC source files (Blender, PSD, Krita, raw WAV).
+- `tools/` — project-specific export or asset validation helpers.
+- `builds/` — exported executables (gitignored).
+- `docs/` — GDD (`docs/product/gdd.md`), UX/UI spec, asset budgets, and `licenses.json`.

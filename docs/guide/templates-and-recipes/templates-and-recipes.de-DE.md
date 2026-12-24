@@ -21,21 +21,21 @@ Vollständiger Katalog der mitgelieferten Templates, Recipes, Stacks und Beispie
 | `gin-api` | Server | Go HTTP API (Gin) | `make run` |
 | `stdlib-worker` | Infra | Go background worker (stdlib) | `make run` |
 | `fastapi-api` | Server | FastAPI + uv + pytest + ruff | `uv run uvicorn app.main:app --reload --app-dir src` |
-| `python-worker` | Infra | Python asyncio worker (uv) | `uv run python -m app.main` |
-| `py-analytics` | Infra | Python ETL / analytics pipeline (uv) | `uv run python -m app.main` |
-| `py-ai-rag` | Server | Python AI / RAG workflow (uv) | `uv run python -m app.main` |
-| `py-ai-agent` | Server | Python AI agent & tool-use (uv) | `uv run python -m app.main` |
-| `py-ml-inference` | Server | Python tabular / batch inference (uv) | `uv run python -m app.main` |
-| `rust-file-io` | Infra | Rust bounded-memory file/stream I/O | `cargo test` |
-| `rust-cli-worker` | Infra | Rust CLI & local worker | `cargo run` |
-| `rust-axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
-| `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
-| `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
-| `rust-tauri-app` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
-| `rust-gpui-app` | Client | Native Rust-GPU-Desktop-App (GPUI, opt-in vor 1.0) | `cargo run` |
-| `rust-embedded-mcu` | Infra | Rust `no_std`-MCU-Basis (STM32 / RP2040-RP2350 / nRF / RISC-V) | `cargo test --lib` |
-| `rust-esp-app` | Infra | Rust-ESP32-Basis (`no_std` `esp-hal` / `std` `esp-idf`) | `cargo test --lib` |
-| `rust-edge-linux` | Infra | Rust `std` Linux-Edge/Gateway-Basis (Ports & Adapter) | `cargo test` |
+| `worker` | Infra | Python asyncio worker (uv) | `uv run python -m app.main` |
+| `analytics` | Infra | Python ETL / analytics pipeline (uv) | `uv run python -m app.main` |
+| `ai-rag` | Server | Python AI / RAG workflow (uv) | `uv run python -m app.main` |
+| `ai-agent` | Server | Python AI agent & tool-use (uv) | `uv run python -m app.main` |
+| `ml-inference` | Server | Python tabular / batch inference (uv) | `uv run python -m app.main` |
+| `file-io` | Infra | Rust bounded-memory file/stream I/O | `cargo test` |
+| `cli-worker` | Infra | Rust CLI & local worker | `cargo run` |
+| `axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
+| `actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
+| `wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
+| `tauri-app` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `gpui-app` | Client | Native Rust-GPU-Desktop-App (GPUI, opt-in vor 1.0) | `cargo run` |
+| `embedded-mcu` | Infra | Rust `no_std`-MCU-Basis (STM32 / RP2040-RP2350 / nRF / RISC-V) | `cargo test --lib` |
+| `esp-app` | Infra | Rust-ESP32-Basis (`no_std` `esp-hal` / `std` `esp-idf`) | `cargo test --lib` |
+| `edge-linux` | Infra | Rust `std` Linux-Edge/Gateway-Basis (Ports & Adapter) | `cargo test` |
 | `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
@@ -70,7 +70,7 @@ Nicht-exklusive Recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-sh
 | `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt, React Native | Query-Provider + Beispiel-Hook |
 | `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Better-Auth-Server + -Client + Route-Handler |
 | `nest-auth` | Auth | Nest | JWT-Login-Endpunkt + Bearer-Token-Guard |
-| `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
+| `rust-auth` | Auth | `axum-api`, `actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
 | `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
 | `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
 | `docker*` | Infrastructure | Node / Go / Python / Rust | Multi-Stage-Non-Root-`Dockerfile` + `.dockerignore` (`compose.yaml` nur bei vorhandener DB/Redis) |
@@ -79,7 +79,7 @@ Nicht-exklusive Recipes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-sh
 | `postgres` / `mysql` / `mongodb` | Database | Go-Templates | pgx- / MySQL- / MongoDB-v2-Treiber |
 | `goose` / `sqlc` / `redis` | Go DB & Cache | Go-Templates | Eingebettete SQL-Migrationen, `sqlc.yaml` oder `go-redis` |
 | `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Python-Templates | SQLAlchemy 2, Alembic-Migrationen oder `psycopg` |
-| `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
+| `sqlx` / `sea-orm` | ORM | `axum-api`, `actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/Styling (`tailwindcss` bindet automatisch `@tailwindcss/vite` oder `@tailwindcss/postcss` + `@import "tailwindcss";` ein) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Hilfsfunktionen in `utils/common.ts`, re-exportiert über `utils/index.ts` |

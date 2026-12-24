@@ -72,6 +72,11 @@ describe("template registry", () => {
             fs.existsSync(path.join(dir, "src-tauri", "Cargo.toml")),
           `Cargo.toml missing for ${template.id}`,
         );
+      } else if (ecosystem === "godot") {
+        assert.ok(
+          fs.existsSync(path.join(dir, "game/project.godot")),
+          `game/project.godot missing for ${template.id}`,
+        );
       } else {
         assert.ok(
           fs.existsSync(path.join(dir, "package.json")),

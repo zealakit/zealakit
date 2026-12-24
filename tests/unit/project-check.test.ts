@@ -274,7 +274,7 @@ describe("checkProjectStructure compliance engine", () => {
     const report = checkProjectStructure(fastapiDir);
     assert.ok(report.diagnostics.some((d) => d.rule === "no-empty-http-gitkeep"));
 
-    for (const rustTemplate of ["rust-axum-api", "rust-actix-api"] as const) {
+    for (const rustTemplate of ["axum-api", "actix-api"] as const) {
       const rustDir = await createCase(rustTemplate, "server");
       assert.equal(checkProjectStructure(rustDir).summary.errors, 0);
       fs.writeFileSync(path.join(rustDir, "src/presentation/http/.gitkeep"), "");

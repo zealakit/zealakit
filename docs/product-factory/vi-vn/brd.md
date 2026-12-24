@@ -22,7 +22,7 @@ Code `zealakit@1.0.0-beta.12` hiện tại hoạt động ổn định và đư�
 | --- | --- | --- | --- |
 | Nguyên thủy an toàn & hợp đồng dùng chung | `internal/core/src/{security,process,scaffold/paths.ts}` | `[Implemented]` | Tách vào `@zealakit/sdk` (`packages/sdk/`) |
 | Analytic engine, Lighthouse & BA | `internal/core/src/lighthouse/`, `internal/discipline-product/src/ba/`, `skills/progressive/{grill-me,system-design}` | `[Implemented]` | Giữ lại trong `zealakit` Analytic Core |
-| Coding scaffolding & 4 ecosystems | `packages/pack-coding/ecosystems/{node,go,python,rust}/`, `templates/`, `recipes/`, `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies}` | `[Implemented]` | Tách vào `@zealakit/pack-coding` (`templates/`/`recipes/` gốc được stage qua `prepack`) |
+| Coding scaffolding & 5 ecosystems | `packages/pack-coding/ecosystems/{node,go,python,rust,godot}/`, `templates/`, `recipes/`, `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies}` | `[Implemented]` | Tách vào `@zealakit/pack-coding` (`templates/`/`recipes/` gốc được stage qua `prepack`) |
 | UX/UI discipline & spec thuần text | `internal/discipline-product/src/uxui/` | `[Implemented]` | Tách vào `@zealakit/pack-uxui` (satellite thử nghiệm đầu tiên) |
 | Gói spec/audit multimedia & 3D | Đã triển khai (offline spec/QA/dry-run) | `[Implemented]` | `@zealakit/pack-multimedia`, `@zealakit/pack-3d` |
 | Lựa chọn runtime | TypeScript / Node.js `>=22.12.0` | `[Implemented]` | Giữ TS/Node cho router, manifest và I/O; không viết lại bằng Rust |
@@ -112,7 +112,7 @@ User prompt
 | Chỉ mục `skills/manifest.json` gọn + Thin Router Safety Kernel + shim `/zlk-*` `<= 20` dòng | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Tách `SKILL.md` 26.6 KB xuống `<= 1,000` tokens tổng ban đầu |
 | Host-First Yielding + chính sách cấu hình không leo thang (`loadYieldPolicy`) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Dùng `packages/cli/src/config.ts`; không tạo `.zealakit/config.json` |
 | Lighthouse router, fallback grilling & Core-tier `check`/MCP (`PlanTokenStore` HMAC) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Điều phối satellite qua subprocess; không cài ngầm |
-| Coding scaffolding, 29 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 4 ecosystems | `@zealakit/pack-coding` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Cầu nối `optionalDependencies` giữ nguyên trải nghiệm `beta.12` |
+| Coding scaffolding, 31 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 5 ecosystems (gồm `scope: "game"` — `godot`, `bloom`) | `@zealakit/pack-coding` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Cầu nối `optionalDependencies` giữ nguyên trải nghiệm `beta.12` |
 | UX/UI specs thuần text, tokens, `ux-system`/`ux-spec`, 3 `surfaceMode`, UX analyzer | `@zealakit/pack-uxui` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Satellite thử nghiệm đầu tiên; mặc định không sinh HTML/ảnh |
 | Thin Agent Harness Plugins tách rời không sao chép tài nguyên (`claude-code`, `gemini`, `grok`, `deepseek`) | `plugins/` | `[Planned MVP]` | `v1.0.0` MVP | Kích hoạt pack giữa phiên không cần khởi động lại + SemVer `/reload-plugins`; editor dùng MCP + repo rules |
 | `install.sh` gắn bản release (`--dry-run`, `--yes`, `SHA256SUMS`) + `zealakit setup` | `scripts/` + `zealakit` | `[Planned MVP]` | `v1.0.0` MVP | Không dùng `curl | sh`; kèm ghi chú PowerShell trên Windows |

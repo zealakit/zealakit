@@ -92,7 +92,7 @@ export default defineRecipe({
   name: "Oxlint + Oxfmt",
   hint: "Fast lint + format — recommended",
   category: "linter",
-  supportedScopes: ["client", "server", "hybrid", "mobile"],
+  supportedScopes: ["client", "server", "hybrid", "mobile", "game"],
   exclusive: true,
   devDependencies: {
     oxlint: "^1.99.0",

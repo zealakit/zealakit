@@ -59,7 +59,7 @@ describe("parseStackSpec", () => {
 
   it("allows cross-ecosystem templates in polyrepo mode", () => {
     const parsed = parseStackSpec(
-      "web=next,api=gin-api,worker=python-worker",
+      "web=next,api=gin-api,worker=worker",
       ["web:oxc", "api:postgres", "worker:docker-python"],
       { mode: "polyrepo" },
     );
@@ -67,7 +67,7 @@ describe("parseStackSpec", () => {
     assert.deepEqual(parsed.members, [
       { name: "web", templateId: "next", recipeIds: ["oxc"] },
       { name: "api", templateId: "gin-api", recipeIds: ["postgres"] },
-      { name: "worker", templateId: "python-worker", recipeIds: ["docker-python"] },
+      { name: "worker", templateId: "worker", recipeIds: ["docker-python"] },
     ]);
   });
 });
@@ -483,7 +483,7 @@ describe("zealakit create --stack --mode polyrepo", () => {
         "create",
         "shop",
         "--stack",
-        "web=vite-react,api=gin-api,jobs=python-worker",
+        "web=vite-react,api=gin-api,jobs=worker",
         "--mode",
         "polyrepo",
         "--dry-run",

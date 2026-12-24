@@ -13,7 +13,7 @@ description: Build and run Rust server, CLI/worker, or sidecar services in conta
 
 - `Dockerfile` — caches `Cargo.toml` / `Cargo.lock` dependency compilation before copying `src/`, builds `--release`, strips the binary, and copies it into `cgr.dev/chainguard/glibc-dynamic:latest` (`USER nonroot`).
 - `.dockerignore` — excludes `target/`, `.git`, `.agents`, `.claude`, `.cursor`, and `.env*` from the build context.
-- For `rust-tauri-app`, Tauri GUI installers are packaged natively via Tauri; this `Dockerfile` targets backend/sidecar Rust binaries under `src-tauri/`.
+- For `tauri-app`, Tauri GUI installers are packaged natively via Tauri; this `Dockerfile` targets backend/sidecar Rust binaries under `src-tauri/`.
 
 ## Conventions
 

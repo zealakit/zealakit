@@ -26,7 +26,7 @@ Or run on demand without installing globally:
 npx zealakit create
 ```
 
-Requires **Node.js 22.12+** (see [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) for Go, Python, and Rust toolchains).
+Requires **Node.js 22.12+** (see [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) for Go, Python, Rust, Godot 4, and Bloom toolchains).
 
 ---
 
@@ -106,7 +106,7 @@ Every generated project records `kitVersion`, `template`, `recipes`, and `create
 
 **Can I pick multiple linters, state libraries, or UI kits?** Exclusive categories allow one choice (`oxc`, `biome`, `eslint`; UI kits; state libraries). Non-exclusive recipes (`vitest`, `tanstack-query`, `storybook`, `docker`, `tauri-shell`, `lodash`, `zealakit-*`) combine freely.
 
-**Does Zealakit support monorepos and multi-language stacks?** Yes — use `--stack web=next,api=hono` (`monorepo` default using `pnpm` workspaces, with opt-in `--turbo`, or `--mode polyrepo` for Node/Go/Python/Rust sibling repos).
+**Does Zealakit support monorepos and multi-language stacks?** Yes — use `--stack web=next,api=hono` (`monorepo` default using `pnpm` workspaces, with opt-in `--turbo`, or `--mode polyrepo` for Node/Go/Python/Rust/Game sibling repos).
 
 ---
 

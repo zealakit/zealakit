@@ -99,7 +99,9 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
         ? { python: { dependencies: {}, devDependencies: {} } }
         : ecosystem === "rust"
           ? { rust: { dependencies: {}, devDependencies: {} } }
-          : { npm: { dependencies: {}, devDependencies: {}, scripts: {} } };
+          : ecosystem === "godot"
+            ? { godot: { addons: {} } }
+            : { npm: { dependencies: {}, devDependencies: {}, scripts: {} } };
 
   const recipe = {
     $schema: "https://unpkg.com/zealakit/schema/recipe.schema.json",
@@ -108,7 +110,12 @@ function initRecipe(name: string, options: { dir?: string; ecosystem?: string })
     name,
     hint: "Describe what this recipe adds",
     category: "utils",
-    supportedScopes: ecosystem === "node" ? ["client", "hybrid"] : ["server", "infrastructure"],
+    supportedScopes:
+      ecosystem === "node"
+        ? ["client", "hybrid"]
+        : ecosystem === "godot"
+          ? ["game"]
+          : ["server", "infrastructure"],
     ecosystem,
     exclusive: false,
     ...branch,

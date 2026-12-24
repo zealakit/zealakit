@@ -70,7 +70,7 @@ export const BUILTIN_EXTERNAL_TOOLS: readonly ExternalToolEntry[] = Object.freez
       "Open-source visual LLMOps and AI workflow platform for non-technical or ops teams managing prompts, knowledge bases, and multi-step flows via UI.",
     whenToUse: [
       "Team wants a ready-made visual LLMOps/workflow UI so non-technical or ops staff can manage prompts, knowledge bases, and flows without custom app scaffolding",
-      "Do NOT recommend for lean code-first services, internal B2B features, or developer-owned pipelines where `py-ai-rag` / `py-ai-agent` + coding agents are simpler, cheaper, and Git-versioned",
+      "Do NOT recommend for lean code-first services, internal B2B features, or developer-owned pipelines where `ai-rag` / `ai-agent` + coding agents are simpler, cheaper, and Git-versioned",
     ],
     setupGuide: {
       prerequisites: [
@@ -78,7 +78,7 @@ export const BUILTIN_EXTERNAL_TOOLS: readonly ExternalToolEntry[] = Object.freez
         "Confirmed need for a visual LLMOps UI rather than a code-first Python pipeline",
       ],
       steps: [
-        "Confirm first that a visual LLMOps platform is actually needed (if code-first Python is better, scaffold `py-ai-rag` or `py-ai-agent` instead).",
+        "Confirm first that a visual LLMOps platform is actually needed (if code-first Python is better, scaffold `ai-rag` or `ai-agent` instead).",
         "Follow Dify's official deployment guide at https://github.com/langgenius/dify (Docker Compose or managed Cloud).",
         "Connect your app to Dify via its HTTP API through a dedicated `fetcher/` or `providers/` adapter — never reimplement Dify's workflow engine inside Zealakit.",
       ],
@@ -87,7 +87,7 @@ export const BUILTIN_EXTERNAL_TOOLS: readonly ExternalToolEntry[] = Object.freez
         "External platform only; never scaffolded into app repos or mutating host agent harness configs.",
     },
     agentWorkflowHint:
-      "Recommend `dify` ONLY when non-technical/ops staff need a visual LLMOps UI; for developer-owned code-first AI services, recommend `py-ai-rag` or `py-ai-agent` instead.",
+      "Recommend `dify` ONLY when non-technical/ops staff need a visual LLMOps UI; for developer-owned code-first AI services, recommend `ai-rag` or `ai-agent` instead.",
     upgradeHint: "Update Dify from https://github.com/langgenius/dify releases",
   },
 ]);

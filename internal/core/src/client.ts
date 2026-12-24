@@ -318,7 +318,7 @@ export function createZealakit(options: ZealakitOptions = {}): Zealakit {
           return {
             outputDirectory,
             projectName: config.projectName,
-            templateId: config.templateId,
+            templateId: plan.config.templateId,
             recipeIds: [...plan.config.recipeIds],
           };
         });

@@ -27,7 +27,7 @@
       "type": ["string", "array"]
     },
     "ecosystem": {
-      "enum": ["node", "go", "python", "rust"]
+      "enum": ["node", "go", "python", "rust", "godot"]
     },
     "uiFrameworks": {
       "type": "array",

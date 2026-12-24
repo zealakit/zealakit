@@ -85,6 +85,7 @@ export function docsLayoutForTemplate(template: TemplateConfig): DocsLayout {
     case "client":
     case "hybrid":
     case "mobile":
+    case "game":
       return "app";
     case "server":
       return "service";

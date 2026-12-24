@@ -16,9 +16,22 @@ describe("Plan 08a/08b: distillation provenance & copyright gate", () => {
       assert.match(ledger, /### 2\.1 Distillation & Provenance Ledger/);
     }
 
-    const scanRoots = ["packages", "internal", "plugins", "skills", "docs"];
+    const scanRoots = [
+      "packages",
+      "internal",
+      "plugins",
+      "skills",
+      "docs",
+      "templates",
+      "recipes",
+      "schema",
+    ];
+    const rootFiles = ["README.md", "NOTICE", "package.json"];
     const forbiddenMentions = [
       "zzz-temp-refs",
+      "zzz-temp-game-refs",
+      "godot-master",
+      "bloom-engine-main",
       "sculta-main",
       "anything2explainer-main",
       "PolyForm Noncommercial",
@@ -28,39 +41,57 @@ describe("Plan 08a/08b: distillation provenance & copyright gate", () => {
       "Business Source License",
     ];
     const localHomePathRe = /(?:\/Users\/|\/home\/[a-z0-9._-]+\/|[A-Za-z]:\\Users\\)/i;
-    const forbiddenTokenRe = /(?:\/egm\b|\bAGPL\b)/i;
+    const forbiddenTokenRe = /(?:\/egm\b|\bAGPL\b|\bgoldfish\b|\belephant\b|\begm\b)/i;
 
     const walk = (dir: string, out: string[] = []): string[] => {
       if (!fs.existsSync(dir)) return out;
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (entry.name === "node_modules" || entry.name === "dist" || entry.name === ".staged") {
+        if (
+          entry.name === "node_modules" ||
+          entry.name === "dist" ||
+          entry.name === ".staged" ||
+          entry.name === ".nuxt" ||
+          entry.name === ".next" ||
+          entry.name === ".svelte-kit" ||
+          entry.name === ".godot" ||
+          entry.name === ".perry-cache"
+        ) {
           continue;
         }
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full, out);
-        else if (/\.(?:ts|js|json|md|sh)$/i.test(entry.name)) out.push(full);
+        else if (
+          /\.(?:ts|tsx|js|jsx|mjs|cjs|json|md|sh|gd|tscn|tres|godot|cfg|gdextension|py|go|rs|toml|yaml|yml|vue|svelte|astro)$/i.test(
+            entry.name,
+          ) ||
+          entry.name === ".gitattributes"
+        ) {
+          out.push(full);
+        }
       }
       return out;
     };
 
-    for (const root of scanRoots) {
-      for (const file of walk(path.join(REPO_ROOT, root))) {
-        const rel = path.relative(REPO_ROOT, file);
-        const text = fs.readFileSync(file, "utf-8");
-        for (const needle of forbiddenMentions) {
-          assert.equal(
-            text.toLowerCase().includes(needle.toLowerCase()),
-            false,
-            `Forbidden reference '${needle}' found in ${rel}`,
-          );
-        }
-        assert.equal(localHomePathRe.test(text), false, `Local home path leak found in ${rel}`);
+    const filesToScan = [
+      ...rootFiles.map((f) => path.join(REPO_ROOT, f)).filter((p) => fs.existsSync(p)),
+      ...scanRoots.flatMap((root) => walk(path.join(REPO_ROOT, root))),
+    ];
+    for (const file of filesToScan) {
+      const rel = path.relative(REPO_ROOT, file);
+      const text = fs.readFileSync(file, "utf-8");
+      for (const needle of forbiddenMentions) {
         assert.equal(
-          forbiddenTokenRe.test(text),
+          text.toLowerCase().includes(needle.toLowerCase()),
           false,
-          `Forbidden command/license token found in ${rel}`,
+          `Forbidden reference '${needle}' found in ${rel}`,
         );
       }
+      assert.equal(localHomePathRe.test(text), false, `Local home path leak found in ${rel}`);
+      assert.equal(
+        forbiddenTokenRe.test(text),
+        false,
+        `Forbidden command/license token found in ${rel}`,
+      );
     }
   });
 
@@ -76,6 +107,7 @@ describe("Plan 08a/08b: distillation provenance & copyright gate", () => {
       "internal/core/package.json": "Apache-2.0",
       "internal/discipline-product/package.json": "Apache-2.0",
       "packages/pack-coding/ecosystems/go/package.json": "Apache-2.0",
+      "packages/pack-coding/ecosystems/godot/package.json": "Apache-2.0",
       "packages/pack-coding/ecosystems/node/package.json": "Apache-2.0",
       "packages/pack-coding/ecosystems/python/package.json": "Apache-2.0",
       "packages/pack-coding/ecosystems/rust/package.json": "Apache-2.0",

@@ -51,7 +51,7 @@ describe("docs recipes", () => {
     assert.equal(layout("nest"), "service");
     assert.equal(layout("fastapi-api"), "service");
     assert.equal(layout("stdlib-worker"), "worker");
-    assert.equal(layout("python-worker"), "worker");
+    assert.equal(layout("worker"), "worker");
   });
 
   it("derives recipe sections in layout order", () => {

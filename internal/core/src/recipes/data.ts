@@ -104,6 +104,8 @@ const UNSAFE_EXTERNAL_FILE_NAMES = new Set([
   "gnumakefile",
   "justfile",
   "tauri.conf.json",
+  "project.godot",
+  "export_presets.cfg",
   "agents.md",
   "claude.md",
 ]);
@@ -160,7 +162,8 @@ export function isUnsafeExternalRecipePath(
   if (
     UNSAFE_EXTERNAL_FILE_NAMES.has(base) ||
     base.startsWith("dockerfile.") ||
-    base.endsWith(".pth")
+    base.endsWith(".pth") ||
+    base.endsWith(".gdextension")
   ) {
     return true;
   }
@@ -457,6 +460,9 @@ export function parseRecipeData(
   if (ecosystem === "rust" && (npm || go || py)) {
     errors.push("a rust recipe cannot declare npm, go, or python dependencies.");
   }
+  if (ecosystem === "godot" && (npm || go || py || rust)) {
+    errors.push("a godot recipe cannot declare npm, go, python, or rust dependencies.");
+  }
 
   const fileTransforms: Record<string, RecipeFileTransform[]> = {};
   if (json.transforms !== undefined) {
@@ -598,7 +604,9 @@ export function parseRecipeData(
         ? ({ ecosystem: "go", goModules } as const)
         : ecosystem === "rust"
           ? ({ ecosystem: "rust", crates: rustCrates, devCrates: rustDevCrates } as const)
-          : ({
+          : ecosystem === "godot"
+            ? ({ ecosystem: "godot", addons: {} } as const)
+            : ({
             ecosystem: "node",
             packages: npmDependencies,
             devDependencies: npmDevDependencies,

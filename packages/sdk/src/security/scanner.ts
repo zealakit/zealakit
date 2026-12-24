@@ -36,6 +36,7 @@ const SCRIPT_EXTENSIONS = new Set([
   ".ts",
   ".mts",
   ".cts",
+  ".gd",
 ]);
 
 const MARKDOWN_EXTENSIONS = new Set([".md", ".mdx", ".markdown", ".mdc"]);

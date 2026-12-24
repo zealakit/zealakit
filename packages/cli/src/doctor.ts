@@ -1,9 +1,11 @@
+import os from "node:os";
 import path from "node:path";
 
 import {
   checkExternalTools,
   checkProjectStructure,
   ExitCode,
+  getTemplate,
   getToolchainDetector,
   type LighthouseDoctorSummary,
   listExternalTools,
@@ -12,7 +14,9 @@ import {
   type ProjectReport,
   readDoctorLighthouseSummary,
   readStackManifest,
+  resolveExecutable,
   runProcessSync,
+  sanitizeExcerpt,
   stackMemberDir,
   type StructureDiagnostic,
   toLegacyProjectReport,
@@ -337,11 +341,100 @@ function probeGrpcCodegenTools(): { available: boolean; message: string } {
   };
 }
 
+function probeGameToolchain(templateId: string): { available: boolean; message: string } {
+  const bins = templateId === "godot" ? ["godot"] : ["perry", "rustc", "wasm-pack"];
+  const found: string[] = [];
+  const missing: string[] = [];
+  let godotVersion: string | undefined;
+  let hasPerry = false;
+  for (const bin of bins) {
+    const exe = resolveExecutable(bin);
+    if (!exe) {
+      missing.push(bin);
+      continue;
+    }
+    const res = runProcessSync(exe, ["--version"], {
+      cwd: os.tmpdir(),
+      trustTier: "untrusted",
+      timeoutMs: 3000,
+    });
+    if (!res.spawnError && !res.timedOut && res.exitCode === 0 && res.stdout.trim()) {
+      const cleanLine = sanitizeExcerpt(res.stdout.trim().split(/\r?\n/)[0] ?? "", 120);
+      found.push(`${bin} (${cleanLine})`);
+      if (bin === "godot") godotVersion = cleanLine;
+      if (bin === "perry") hasPerry = true;
+    } else {
+      missing.push(bin);
+    }
+  }
+  if (templateId === "godot") {
+    const isGodot4 = godotVersion ? godotVersion.startsWith("4.") : false;
+    if (isGodot4) {
+      return { available: true, message: `Game toolchain ready: ${found.join(", ")}.` };
+    }
+    return {
+      available: false,
+      message: godotVersion
+        ? `Detected Godot '${godotVersion}'; Godot 4.x is required.`
+        : "Optional game tool(s) not found (godot); static checks remain available.",
+    };
+  }
+  if (missing.length === 0) {
+    return {
+      available: true,
+      message: `Game toolchain ready: ${found.join(", ")}.`,
+    };
+  }
+  return {
+    available: hasPerry,
+    message:
+      found.length > 0
+        ? hasPerry
+          ? `Game toolchain ready: ${found.join(", ")}; optional missing: ${missing.join(", ")}.`
+          : `Optional game tool(s) detected: ${found.join(", ")}; required 'perry' compiler missing (also missing: ${missing.join(", ")}).`
+        : `Optional game tool(s) not found (${missing.join(", ")}); static checks and headless tests remain available.`,
+  };
+}
+
 function inspectDoctorProject(dir: string, extErrors: readonly string[]): DoctorProjectSection {
   const checked = checkProjectStructure(dir);
   const legacy = toLegacyProjectReport(checked);
   const diagnostics = [...checked.diagnostics];
   const checks = [...legacy.checks];
+
+  if (legacy.isZealakitProject && checked.manifest?.template) {
+    const tpl = getTemplate(checked.manifest.template);
+    if (tpl?.scope === "game") {
+      const probe = probeGameToolchain(tpl.id);
+      checks.push({
+        id: "game-toolchain",
+        status: probe.available ? "ok" : "info",
+        message: probe.message,
+        ...(probe.available
+          ? {}
+          : {
+              fix:
+                tpl.id === "godot"
+                  ? "Install Godot 4.x to run the project or headless smoke test."
+                  : "Install Perry / Rust toolchain when building native Bloom Engine binaries.",
+            }),
+      });
+      if (!probe.available) {
+        diagnostics.push({
+          code: "GAME_TOOLCHAIN_MISSING",
+          category: "toolchain",
+          severity: "info",
+          rule: "game-toolchain-optional",
+          message: probe.message,
+          fixHint:
+            tpl.id === "godot"
+              ? "Install Godot 4.x manually if you want to run or export the game."
+              : "Install Perry / Rust manually if you want to compile native builds.",
+          autoFixable: false,
+        });
+      }
+    }
+  }
 
   if (legacy.isZealakitProject && checked.manifest?.recipes.some((id) => GRPC_RECIPE_IDS.has(id))) {
     const probe = probeGrpcCodegenTools();

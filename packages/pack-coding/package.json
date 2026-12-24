@@ -2,7 +2,7 @@
   "name": "@zealakit/pack-coding",
   "version": "1.0.0-beta.13",
   "private": false,
-  "description": "Multi-ecosystem scaffolding templates, recipes, and structural coding pack for Zealakit (Node, Go, Python, Rust).",
+  "description": "Multi-ecosystem scaffolding templates, recipes, and structural coding pack for Zealakit (Node, Go, Python, Rust, Godot).",
   "license": "Apache-2.0 AND MIT",
   "type": "module",
   "bin": {

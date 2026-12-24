@@ -270,7 +270,7 @@ describe("zealakit-web-showcase audit fixes", () => {
       { templateId: "vite-react", markerFile: "package.json" },
       { templateId: "stdlib-api", markerFile: "go.mod" },
       { templateId: "fastapi-api", markerFile: "pyproject.toml" },
-      { templateId: "rust-cli-worker", markerFile: "Cargo.toml" },
+      { templateId: "cli-worker", markerFile: "Cargo.toml" },
     ];
 
     for (const entry of cases) {

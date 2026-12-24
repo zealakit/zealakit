@@ -38,9 +38,9 @@ describe("Protocol & messaging recipes (Plans 17–20)", () => {
       { templateId: "gin-api", expectedFile: "internal/domain/events/event_bus.go" },
       { templateId: "stdlib-worker", expectedFile: "internal/domain/events/event_bus.go" },
       { templateId: "fastapi-api", expectedFile: "src/app/infrastructure/messaging/__init__.py" },
-      { templateId: "python-worker", expectedFile: "src/app/infrastructure/messaging/__init__.py" },
-      { templateId: "rust-axum-api", expectedFile: "src/domain/events.rs" },
-      { templateId: "rust-cli-worker", expectedFile: "src/event_bus.rs" },
+      { templateId: "worker", expectedFile: "src/app/infrastructure/messaging/__init__.py" },
+      { templateId: "axum-api", expectedFile: "src/domain/events.rs" },
+      { templateId: "cli-worker", expectedFile: "src/event_bus.rs" },
     ] as const;
 
     for (const target of targets) {
@@ -63,12 +63,12 @@ describe("Protocol & messaging recipes (Plans 17–20)", () => {
     }
   });
 
-  it("scaffolds offline-safe gRPC across nest, gin-api, fastapi-api, and rust-axum-api", async () => {
+  it("scaffolds offline-safe gRPC across nest, gin-api, fastapi-api, and axum-api", async () => {
     const targets = [
       { templateId: "nest", expectedFile: "proto/health.proto" },
       { templateId: "gin-api", expectedFile: "proto/health.proto" },
       { templateId: "fastapi-api", expectedFile: "proto/health.proto" },
-      { templateId: "rust-axum-api", expectedFile: "proto/health.proto" },
+      { templateId: "axum-api", expectedFile: "proto/health.proto" },
     ] as const;
 
     for (const target of targets) {
@@ -94,7 +94,7 @@ describe("Protocol & messaging recipes (Plans 17–20)", () => {
       { templateId: "hono", expectedFile: "src/presentation/realtime/realtime.routes.ts" },
       { templateId: "gin-api", expectedFile: "internal/presentation/realtime/handler.go" },
       { templateId: "fastapi-api", expectedFile: "src/app/presentation/realtime/router.py" },
-      { templateId: "rust-axum-api", expectedFile: "src/presentation/realtime/mod.rs" },
+      { templateId: "axum-api", expectedFile: "src/presentation/realtime/mod.rs" },
     ] as const;
 
     for (const target of targets) {
@@ -109,7 +109,7 @@ describe("Protocol & messaging recipes (Plans 17–20)", () => {
         { cwd: parent },
       );
       assert.ok(fs.existsSync(path.join(outDir, target.expectedFile)));
-      if (target.templateId === "rust-axum-api") {
+      if (target.templateId === "axum-api") {
         const cargo = fs.readFileSync(path.join(outDir, "Cargo.toml"), "utf-8");
         assert.ok(cargo.includes('features = ["ws"]'), "axum ws feature should be merged");
       }
@@ -118,11 +118,11 @@ describe("Protocol & messaging recipes (Plans 17–20)", () => {
     }
   });
 
-  it("scaffolds GraphQL across nest, fastapi-api, and rust-axum-api", async () => {
+  it("scaffolds GraphQL across nest, fastapi-api, and axum-api", async () => {
     const targets = [
       { templateId: "nest", expectedFile: "src/presentation/graphql/graphql.controller.ts" },
       { templateId: "fastapi-api", expectedFile: "src/app/presentation/graphql/schema.py" },
-      { templateId: "rust-axum-api", expectedFile: "src/presentation/graphql/mod.rs" },
+      { templateId: "axum-api", expectedFile: "src/presentation/graphql/mod.rs" },
     ] as const;
 
     for (const target of targets) {
@@ -143,7 +143,7 @@ describe("Protocol & messaging recipes (Plans 17–20)", () => {
   });
 
   it("composes all protocols together via create and add without conflicts or check errors", async () => {
-    for (const templateId of ["nest", "fastapi-api", "rust-axum-api"] as const) {
+    for (const templateId of ["nest", "fastapi-api", "axum-api"] as const) {
       const parent = makeTempDir(`zk-full-${templateId}-`);
       const outDir = path.join(parent, "app");
       await kit.scaffold.create(
@@ -184,7 +184,7 @@ describe("Protocol & messaging recipes (Plans 17–20)", () => {
         members: [
           {
             name: "api",
-            templateId: "rust-axum-api",
+            templateId: "axum-api",
             recipeIds: ["eventbus-redis", "grpc", "graphql"],
           },
           {

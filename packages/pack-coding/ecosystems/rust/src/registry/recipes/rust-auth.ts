@@ -41,7 +41,7 @@ export default defineRustRecipe({
     requiredEnvKeys: ["JWT_SECRET"],
   },
   fileTransforms: {
-    "rust-axum-api": [
+    "axum-api": [
       { file: "src/domain/mod.rs", append: DOMAIN_MOD_APPEND },
       { file: "src/application/mod.rs", append: APP_MOD_APPEND },
       { file: "src/infrastructure/mod.rs", append: INFRA_MOD_APPEND },
@@ -115,7 +115,7 @@ export default defineRustRecipe({
         auth_service,`,
       },
     ],
-    "rust-actix-api": [
+    "actix-api": [
       { file: "src/domain/mod.rs", append: DOMAIN_MOD_APPEND },
       { file: "src/application/mod.rs", append: APP_MOD_APPEND },
       { file: "src/infrastructure/mod.rs", append: INFRA_MOD_APPEND },

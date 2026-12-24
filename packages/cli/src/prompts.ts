@@ -94,7 +94,7 @@ async function runStep(step: PromptStep, template: TemplateConfig): Promise<stri
 async function promptRecipes(template: TemplateConfig): Promise<string[] | null> {
   const defaults = defaultRecipeIdsForScope(
     template.scope,
-    template.ecosystem,
+    template.ecosystem ?? "node",
     template.uiFramework ?? null,
   );
   if (defaults.length > 0) {
@@ -193,7 +193,7 @@ export async function runInteractivePrompts(
   const withDefaults = withDefaultRecipes(
     template.scope,
     picked,
-    template.ecosystem,
+    template.ecosystem ?? "node",
     template.uiFramework ?? null,
   );
   const resolved = resolveRecipeDependencies(withDefaults);

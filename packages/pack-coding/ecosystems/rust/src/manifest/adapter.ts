@@ -200,7 +200,7 @@ export const rustManifestAdapter: ManifestAdapter = {
     const dev = template ? getTemplateDevCommand(template) : "cargo test";
     const isNoStd = template?.runtime === "no_std" || template?.runtime === "no_std+std";
     const checkCmd =
-      template?.id === "rust-tauri-app"
+      template?.id === "tauri-app"
         ? "cargo check --manifest-path src-tauri/Cargo.toml"
         : isNoStd
           ? "cargo check --lib"

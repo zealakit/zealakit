@@ -98,7 +98,7 @@ flowchart TD
    - 从以下文件中剥离 `discovery: { ... }` / `discoverable: false` 属性：
      - `packages/ecosystem-node/src/registry/templates.ts`（9 个模板）+ `packages/ecosystem-node/src/registry/recipes/*.ts` 中的 28 个 recipe 文件（保留 `oxc.ts`、`hookform-zod.ts`、`vee-validate-zod.ts` 上的 `hint`，以及 `docs.ts` 上的 `writeDocsProfile`）。
      - `packages/ecosystem-go/src/registry/templates.ts`（3 个模板）+ `packages/ecosystem-go/src/registry/recipes/*.ts` 中的 9 个 recipe 文件（保留 `docs-go.ts` 上的 `writeDocsProfile`）。
-     - `packages/ecosystem-python/src/registry/templates.ts`（`fastapi-api` 和 `python-worker` 上的 `discoverable: false`）+ `packages/ecosystem-python/src/registry/recipes/*.ts` 中的 6 个 recipe 文件（保留 `docs-python.ts` 上的 `writeDocsProfile`）。
+     - `packages/ecosystem-python/src/registry/templates.ts`（`fastapi-api` 和 `worker` 上的 `discoverable: false`）+ `packages/ecosystem-python/src/registry/recipes/*.ts` 中的 6 个 recipe 文件（保留 `docs-python.ts` 上的 `writeDocsProfile`）。
 7. **CLI（`apps/cli/src/`）：**
    - `index.ts`：移除 `validateProfiles()` 启动块、`registerDiscoveryCommands`、`--discover`、`--project-type`、`--capability`，并更新 root/create/info 描述。
    - `create.ts`：移除 `--discover`、`runDiscoveryQuery`、`DiscoverySessionDraft`、`recordDiscoverySession` 和 `session.feedback`。如果有人传入 `--discover` 则保留显式拒绝提示，或在 `CHANGELOG.md` 中记录该移除项。
@@ -625,7 +625,7 @@ export function emitJsonError(code: JsonErrorCode, messages: string[]): void {
   - 在发布前添加 `pnpm check:exports`、`pnpm check:skills`、`pnpm docs:check`、`pnpm test:go` 和 `pnpm test:python`；移除 3 次多余的 `pnpm build` 执行；固定 action SHA。
 - **测试套件与 Python 覆盖率：**
   - 在 CLI 单元测试中隔离 `HOME` 和 `XDG_CONFIG_HOME`（并在 `contract-cli.test.ts` 中显式传递 `--config` / 临时环境，使 `preset --help` 快照永远不依赖宿主机的 `XDG_CONFIG_HOME`）。
-  - 将 Python 模板/recipe（`fastapi-api`、`python-worker`）添加到 `tests/scaffold/matrix.test.ts`、`tests/unit/api-public-exports.test.ts`、`tests/unit/contract-schemas.test.ts`（包括 `outdated`、`check`、`doctor`、`recipe.json`）、`scripts/test-e2e-pack.ts`、`tests/integration/external-consumer/consumer.mjs` 和 `tests/fixtures/projects/`。
+  - 将 Python 模板/recipe（`fastapi-api`、`worker`）添加到 `tests/scaffold/matrix.test.ts`、`tests/unit/api-public-exports.test.ts`、`tests/unit/contract-schemas.test.ts`（包括 `outdated`、`check`、`doctor`、`recipe.json`）、`scripts/test-e2e-pack.ts`、`tests/integration/external-consumer/consumer.mjs` 和 `tests/fixtures/projects/`。
   - 添加新测试文件 `[NEW]`：`tests/unit/project-check.test.ts`（结构引擎 + `--strict` + `--fix`）、`tests/unit/external-trust-gate.test.ts`（验证确认前零网络/tar 调用）、`tests/unit/python-toml.test.ts`（多行 `]`、`#` 注释、extras、CRLF）和 `tests/unit/registry-isolation.test.ts`。
 - **文档同步清单：** 更新 `README.md`、`README_VI.md`、`README_CN.md`、`README_DEV.md`、`AGENTS.md`、`CHANGELOG.md`、`docs/mcp.md`、`docs/programmatic-api.md`、`docs/release.md`、`docs/stability.md`、`.agents/rules/zealakit.mdc` 和 `.agents/skills/zealakit-kit/{SKILL,extending}.md` `[NEW]`。
 

@@ -11,6 +11,7 @@
     "../packages/pack-coding/ecosystems/go/src/**/*.ts",
     "../packages/pack-coding/ecosystems/python/src/**/*.ts",
     "../packages/pack-coding/ecosystems/rust/src/**/*.ts",
+    "../packages/pack-coding/ecosystems/godot/src/**/*.ts",
     "../packages/cli/src/**/*.ts"
   ],
   "exclude": ["./fixtures/**"]

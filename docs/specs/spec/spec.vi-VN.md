@@ -98,7 +98,7 @@ flowchart TD
    - Loại bỏ các thuộc tính `discovery: { ... }` / `discoverable: false` khỏi:
      - `packages/ecosystem-node/src/registry/templates.ts` (9 template) + 28 tệp recipe trong `packages/ecosystem-node/src/registry/recipes/*.ts` (giữ `hint` trên `oxc.ts`, `hookform-zod.ts`, `vee-validate-zod.ts`, và `writeDocsProfile` trên `docs.ts`).
      - `packages/ecosystem-go/src/registry/templates.ts` (3 template) + 9 tệp recipe trong `packages/ecosystem-go/src/registry/recipes/*.ts` (giữ `writeDocsProfile` trên `docs-go.ts`).
-     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` trên `fastapi-api` & `python-worker`) + 6 tệp recipe trong `packages/ecosystem-python/src/registry/recipes/*.ts` (giữ `writeDocsProfile` trên `docs-python.ts`).
+     - `packages/ecosystem-python/src/registry/templates.ts` (`discoverable: false` trên `fastapi-api` & `worker`) + 6 tệp recipe trong `packages/ecosystem-python/src/registry/recipes/*.ts` (giữ `writeDocsProfile` trên `docs-python.ts`).
 7. **CLI (`apps/cli/src/`):**
    - `index.ts`: gỡ bỏ khối khởi động `validateProfiles()`, `registerDiscoveryCommands`, `--discover`, `--project-type`, `--capability`, và cập nhật mô tả root/create/info.
    - `create.ts`: gỡ bỏ `--discover`, `runDiscoveryQuery`, `DiscoverySessionDraft`, `recordDiscoverySession`, và `session.feedback`. Giữ thông báo từ chối rõ ràng nếu ai đó truyền `--discover` hoặc ghi lại việc gỡ bỏ trong `CHANGELOG.md`.
@@ -625,7 +625,7 @@ Export các primitive dùng chung này từ [packages/core/src/ecosystem.ts](../
   - Thêm `pnpm check:exports`, `pnpm check:skills`, `pnpm docs:check`, `pnpm test:go`, và `pnpm test:python` trước khi publish; gỡ bỏ 3 lần chạy `pnpm build` dư thừa; ghim SHA các action.
 - **Test Harness & Độ phủ Python:**
   - Cô lập `HOME` và `XDG_CONFIG_HOME` trong các unit test CLI (và truyền `--config` / temp env tường minh trong `contract-cli.test.ts` để snapshot `preset --help` không bao giờ phụ thuộc `XDG_CONFIG_HOME` của máy host).
-  - Thêm các template/recipe Python (`fastapi-api`, `python-worker`) vào `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (bao gồm `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs`, và `tests/fixtures/projects/`.
+  - Thêm các template/recipe Python (`fastapi-api`, `worker`) vào `tests/scaffold/matrix.test.ts`, `tests/unit/api-public-exports.test.ts`, `tests/unit/contract-schemas.test.ts` (bao gồm `outdated`, `check`, `doctor`, `recipe.json`), `scripts/test-e2e-pack.ts`, `tests/integration/external-consumer/consumer.mjs`, và `tests/fixtures/projects/`.
   - Thêm các tệp test mới `[NEW]`: `tests/unit/project-check.test.ts` (structure engine + `--strict` + `--fix`), `tests/unit/external-trust-gate.test.ts` (xác minh không có lời gọi mạng/tar nào trước khi xác nhận), `tests/unit/python-toml.test.ts` (nhiều dòng `]`, comment `#`, extras, CRLF), và `tests/unit/registry-isolation.test.ts`.
 - **Danh sách kiểm tra đồng bộ tài liệu:** Cập nhật `README.md`, `README_VI.md`, `README_CN.md`, `README_DEV.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/mcp.md`, `docs/programmatic-api.md`, `docs/release.md`, `docs/stability.md`, `.agents/rules/zealakit.mdc`, và `.agents/skills/zealakit-kit/{SKILL,extending}.md` `[NEW]`.
 

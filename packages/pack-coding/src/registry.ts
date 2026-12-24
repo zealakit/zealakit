@@ -1,4 +1,4 @@
-export type CodingEcosystemId = "node" | "go" | "python" | "rust";
+export type CodingEcosystemId = "node" | "go" | "python" | "rust" | "godot";
 
 export type CodingRegistryEntry = {
   ecosystem: CodingEcosystemId;
@@ -31,5 +31,6 @@ export function createDefaultCodingRegistry(): CodingRegistry {
   reg.register({ ecosystem: "go", packageName: "@zealakit/ecosystem-go" });
   reg.register({ ecosystem: "python", packageName: "@zealakit/ecosystem-python" });
   reg.register({ ecosystem: "rust", packageName: "@zealakit/ecosystem-rust" });
+  reg.register({ ecosystem: "godot", packageName: "@zealakit/ecosystem-godot" });
   return reg;
 }

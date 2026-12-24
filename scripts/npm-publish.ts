@@ -89,6 +89,12 @@ const DEFAULT_FORBIDDEN_TARBALL_PATTERNS: readonly RegExp[] = [
   /(^|\/)\.env(?:\.(?!example$|sample$|template$).+)?$/,
   /(^|\/)pnpm-lock\.yaml$/,
   /(^|\/)\.tsbuildinfo$/,
+  /(^|\/)\.godot\//,
+  /(^|\/)\.perry-cache\//,
+  /(^|\/)\.nuxt\//,
+  /(^|\/)builds\//,
+  /(^|\/)export_presets\.cfg$/,
+  /^package\/(?:templates|recipes)\/.*\.(?:exe|dll|so|dylib|pck|wasm|node)$/i,
   /(^|\/)(CONTRIBUTING|SECURITY)\.md$/,
   /(^|\/)skills\/disciplines\//,
   /(^|\/)internal\/discipline-product\//,
@@ -135,6 +141,8 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       "package/dist/cli.js",
       "package/templates/LICENSE",
       "package/recipes/LICENSE",
+      "package/LICENSE",
+      "package/NOTICE",
     ],
     forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
   },
@@ -521,9 +529,24 @@ function inspectPackedTarball(target: PublishTarget, targetDir: string): void {
       abort(`Expected 1 packed tarball in ${packDir}, found ${tarballs.length}.`);
     }
     const tarballPath = path.join(packDir, tarballs[0]!);
+    const MAX_TARBALL_BYTES = 50 * 1024 * 1024;
+    const tarballSize = fs.statSync(tarballPath).size;
+    if (tarballSize > MAX_TARBALL_BYTES) {
+      abort(
+        `${target.label}: packed tarball exceeds size ceiling (${tarballSize} > ${MAX_TARBALL_BYTES} bytes).`,
+      );
+    }
     const listing = capture("tar", ["-tzf", tarballPath], targetDir);
     if (!listing.ok) {
       abort(`Failed to inspect tarball ${tarballs[0]}: ${listing.stderr}`);
+    }
+    const verboseListing = capture("tar", ["-tvzf", tarballPath], targetDir);
+    if (!verboseListing.ok) {
+      abort(`Failed to inspect tarball modes for ${tarballs[0]}: ${verboseListing.stderr}`);
+    }
+    const symlinkLine = verboseListing.stdout.split(/\r?\n/).find((line) => line.startsWith("l"));
+    if (symlinkLine) {
+      abort(`${target.label}: tarball contains forbidden symlink entry "${symlinkLine}".`);
     }
     const entries = listing.stdout.split(/\r?\n/).filter(Boolean);
     for (const required of target.requiredTarballEntries) {

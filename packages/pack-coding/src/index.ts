@@ -12,7 +12,7 @@ export const CODING_PACK_META = {
   id: "coding",
   packageName: "@zealakit/pack-coding",
   protocolVersion: SATELLITE_PROTOCOL_VERSION,
-  ecosystems: ["node", "go", "python", "rust"] as const,
+  ecosystems: ["node", "go", "python", "rust", "godot"] as const,
 } as const;
 
 export const CODING_TOOL_META = CODING_PACK_META;

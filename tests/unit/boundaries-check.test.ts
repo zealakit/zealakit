@@ -80,7 +80,7 @@ describe("polyglot architecture boundary checker (zealakit check)", () => {
       // 4. Rust: flags src/domain importing axum or crate::infrastructure
       const rsDir = path.join(tmp, "rs-app");
       await scaffoldProject(
-        { projectName: "rs-app", templateId: "rust-axum-api", recipeIds: [] },
+        { projectName: "rs-app", templateId: "axum-api", recipeIds: [] },
         rsDir,
       );
       fs.writeFileSync(

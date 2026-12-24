@@ -97,14 +97,14 @@ describe("docker-go", () => {
 
 describe("docker-python", () => {
   it("supports fastapi-api and AI/analytics templates without compose.yaml unless postgres-python is selected", async () => {
-    const ragDir = await generate("py-ai-rag", ["docker-python"]);
+    const ragDir = await generate("ai-rag", ["docker-python"]);
     assert.ok(fs.existsSync(path.join(ragDir, "Dockerfile")));
     assert.ok(fs.existsSync(path.join(ragDir, ".dockerignore")));
     assert.equal(fs.existsSync(path.join(ragDir, "compose.yaml")), false);
     assert.match(read(ragDir, "Dockerfile"), /USER nonroot/);
     assert.match(read(ragDir, ".dockerignore"), /models/);
 
-    const mlDir = await generate("py-ml-inference", ["docker-python"]);
+    const mlDir = await generate("ml-inference", ["docker-python"]);
     assert.match(read(mlDir, "Dockerfile"), /uv sync/);
 
     const apiDbDir = await generate("fastapi-api", ["docker-python", "postgres-python"]);
@@ -115,24 +115,18 @@ describe("docker-python", () => {
 });
 
 describe("docker-rust & cross-ecosystem add", () => {
-  it("generates multi-stage Cargo release Dockerfile for rust-axum-api, rust-cli-worker, and rust-tauri-app", async () => {
-    const svcDir = await generate("rust-axum-api", ["docker-rust"]);
+  it("generates multi-stage Cargo release Dockerfile for axum-api, cli-worker, and tauri-app", async () => {
+    const svcDir = await generate("axum-api", ["docker-rust"]);
     assert.match(read(svcDir, "Dockerfile"), /cargo build --release/);
     assert.match(read(svcDir, "Dockerfile"), /USER nonroot/);
     assert.equal(fs.existsSync(path.join(svcDir, "compose.yaml")), false);
 
-    const desktopDir = await generate("rust-tauri-app", ["docker-rust"]);
+    const desktopDir = await generate("tauri-app", ["docker-rust"]);
     assert.match(read(desktopDir, "Dockerfile"), /src-tauri\/Cargo\.toml/);
   });
 
-  it("rejects docker-rust on rust-wasm-core, rust-gpui-app, and embedded/edge templates", () => {
-    for (const templateId of [
-      "rust-wasm-core",
-      "rust-gpui-app",
-      "rust-embedded-mcu",
-      "rust-esp-app",
-      "rust-edge-linux",
-    ]) {
+  it("rejects docker-rust on wasm-core, gpui-app, and embedded/edge templates", () => {
+    for (const templateId of ["wasm-core", "gpui-app", "embedded-mcu", "esp-app", "edge-linux"]) {
       const check = validateScaffoldConfig({
         projectName: "non-container-app",
         templateId,
@@ -148,13 +142,13 @@ describe("docker-rust & cross-ecosystem add", () => {
     assert.deepEqual(goPlan.added, ["docker-go"]);
     assert.equal(goPlan.blockers.length, 0);
 
-    const rustDir = await generate("rust-axum-api", []);
+    const rustDir = await generate("axum-api", []);
     const rustPlan = planAddRecipes(rustDir, ["docker"]);
     assert.deepEqual(rustPlan.added, ["docker-rust"]);
     assert.equal(rustPlan.blockers.length, 0);
   });
 
-  it("supports `--docker` on `zealakit create` across ecosystems and rejects rust-wasm-core", () => {
+  it("supports `--docker` on `zealakit create` across ecosystems and rejects wasm-core", () => {
     const repoRoot = path.resolve(import.meta.dirname, "../..");
     const tsxBin = path.join(repoRoot, "node_modules/.bin/tsx");
     const cliEntry = path.join(repoRoot, "packages/cli/src/index.ts");
@@ -172,8 +166,8 @@ describe("docker-rust & cross-ecosystem add", () => {
     for (const [template, expectedRecipe] of [
       ["hono", "docker"],
       ["stdlib-api", "docker-go"],
-      ["py-ai-rag", "docker-python"],
-      ["rust-axum-api", "docker-rust"],
+      ["ai-rag", "docker-python"],
+      ["axum-api", "docker-rust"],
     ] as const) {
       const res = runCreate(`cli-docker-${template}`, template);
       assert.equal(res.status, 0, res.stderr || res.stdout);
@@ -185,7 +179,7 @@ describe("docker-rust & cross-ecosystem add", () => {
       );
     }
 
-    const wasmRes = runCreate("cli-docker-wasm", "rust-wasm-core");
+    const wasmRes = runCreate("cli-docker-wasm", "wasm-core");
     assert.equal(wasmRes.status, 3);
   });
 

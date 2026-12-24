@@ -204,6 +204,8 @@ const MOBILE_STEPS: PromptStep[] = [
   ...DOCS_STEPS,
 ];
 
+const GAME_STEPS: PromptStep[] = [LINTER_STEP, ...DOCS_STEPS];
+
 /** Interactive flow per template scope (also exported by `zealakit info`). */
 export const STEPS_BY_SCOPE: Record<Scope, PromptStep[]> = {
   client: CLIENT_STEPS,
@@ -211,6 +213,7 @@ export const STEPS_BY_SCOPE: Record<Scope, PromptStep[]> = {
   server: SERVER_STEPS,
   infrastructure: [...DOCS_STEPS],
   mobile: MOBILE_STEPS,
+  game: GAME_STEPS,
 };
 
 /** Recipes the step offers on `template`; an empty list means the step is skipped. */
