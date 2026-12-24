@@ -225,7 +225,18 @@ function runReadOnlyAnalysis(
     });
   }
 
-  if (!getTemplate(manifest.template)) {
+  if (manifest.template === "rust-tauri-desktop") {
+    state.diagnostics.push({
+      code: "MANIFEST_TEMPLATE_UNKNOWN",
+      category: "manifest",
+      severity: "info",
+      rule: "template-renamed",
+      path: PROJECT_MANIFEST_FILE,
+      message: `Template 'rust-tauri-desktop' was renamed to 'rust-tauri-app' (resolved via deprecated alias).`,
+      fixHint: `Update "template" in ${PROJECT_MANIFEST_FILE} from "rust-tauri-desktop" to "rust-tauri-app".`,
+      autoFixable: false,
+    });
+  } else if (!getTemplate(manifest.template)) {
     state.diagnostics.push({
       code: "MANIFEST_TEMPLATE_UNKNOWN",
       category: "manifest",

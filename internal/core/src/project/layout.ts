@@ -252,7 +252,7 @@ export function analyzeLayout(
         template.scope === "hybrid" ||
         template.scope === "mobile" ||
         template.scope === "server")) ||
-      template.id === "rust-tauri-desktop")
+      template.id === "rust-tauri-app")
   ) {
     const srcDir = template.srcDir ?? "src";
     const strippedSourceCache = new Map<string, string>();
@@ -500,7 +500,7 @@ export function analyzeLayout(
     const isWebDomTemplate =
       template.scope === "client" ||
       template.scope === "hybrid" ||
-      template.id === "rust-tauri-desktop";
+      template.id === "rust-tauri-app";
     if (isWebDomTemplate || template.scope === "mobile") {
       const featureRoots =
         template.id === "nuxt"
@@ -555,7 +555,7 @@ export function analyzeLayout(
       if (
         (template.id === "vite-react" ||
           template.id === "vite-vue" ||
-          template.id === "rust-tauri-desktop" ||
+          template.id === "rust-tauri-app" ||
           template.scope === "mobile") &&
         lstatOrUndefined(path.join(root, `${srcDir}/features`))?.isDirectory()
       ) {
@@ -574,7 +574,7 @@ export function analyzeLayout(
       if (
         template.id === "vite-react" ||
         template.id === "vite-vue" ||
-        template.id === "rust-tauri-desktop" ||
+        template.id === "rust-tauri-app" ||
         template.scope === "mobile"
       ) {
         const libsPrefix = template.scope === "mobile" ? `${srcDir}/libs` : `${srcDir}/lib`;
@@ -1546,7 +1546,7 @@ export function analyzeLayout(
       }
     }
 
-    if ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-desktop") {
+    if ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-app") {
       const localhostUrlRe = /https?:\/\/(?:localhost|127\.0\.0\.1):\d+/;
       const scanLocalhostUrls = (dir: string): void => {
         let entries: fs.Dirent[];
@@ -1599,7 +1599,7 @@ export function analyzeLayout(
     }
 
     if (
-      ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-desktop") &&
+      ((template.ecosystem ?? "node") === "node" || template.id === "rust-tauri-app") &&
       (template.scope === "client" || template.scope === "hybrid" || template.scope === "mobile")
     ) {
       const publicSecretEnvRe =

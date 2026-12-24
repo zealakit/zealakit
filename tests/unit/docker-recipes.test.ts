@@ -115,23 +115,31 @@ describe("docker-python", () => {
 });
 
 describe("docker-rust & cross-ecosystem add", () => {
-  it("generates multi-stage Cargo release Dockerfile for rust-axum-api, rust-cli-worker, and rust-tauri-desktop", async () => {
+  it("generates multi-stage Cargo release Dockerfile for rust-axum-api, rust-cli-worker, and rust-tauri-app", async () => {
     const svcDir = await generate("rust-axum-api", ["docker-rust"]);
     assert.match(read(svcDir, "Dockerfile"), /cargo build --release/);
     assert.match(read(svcDir, "Dockerfile"), /USER nonroot/);
     assert.equal(fs.existsSync(path.join(svcDir, "compose.yaml")), false);
 
-    const desktopDir = await generate("rust-tauri-desktop", ["docker-rust"]);
+    const desktopDir = await generate("rust-tauri-app", ["docker-rust"]);
     assert.match(read(desktopDir, "Dockerfile"), /src-tauri\/Cargo\.toml/);
   });
 
-  it("rejects docker-rust on rust-wasm-core", () => {
-    const check = validateScaffoldConfig({
-      projectName: "wasm-lib",
-      templateId: "rust-wasm-core",
-      recipeIds: ["docker-rust"],
-    });
-    assert.equal(check.valid, false);
+  it("rejects docker-rust on rust-wasm-core, rust-gpui-app, and embedded/edge templates", () => {
+    for (const templateId of [
+      "rust-wasm-core",
+      "rust-gpui-app",
+      "rust-embedded-mcu",
+      "rust-esp-app",
+      "rust-edge-linux",
+    ]) {
+      const check = validateScaffoldConfig({
+        projectName: "non-container-app",
+        templateId,
+        recipeIds: ["docker-rust"],
+      });
+      assert.equal(check.valid, false, `docker-rust should reject ${templateId}`);
+    }
   });
 
   it("maps `zealakit add docker` to the project's ecosystem docker recipe", async () => {

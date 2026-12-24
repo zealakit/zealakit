@@ -11,6 +11,7 @@ All notable changes. During the beta, contract-affecting changes are listed unde
 
 ### Changed
 
+- **Template Rename (`rust-tauri-desktop` → `rust-tauri-app`):** Renamed the Tauri v2 desktop template directory and ID to `rust-tauri-app`. Existing projects with `"template": "rust-tauri-desktop"` in `zealakit.json` continue to resolve via a deprecated alias with a non-blocking `info` migration hint in `zealakit check`.
 - **Coordinated Workspace Version Bump:** Bumped `zealakit`, `packages/*`, `packages/pack-coding/ecosystems/*`, and `internal/*` manifests (including `zealakitPack.minCoreVersion`) from `1.0.0-beta.12` to `1.0.0-beta.13`.
 
 ## 1.0.0-beta.12

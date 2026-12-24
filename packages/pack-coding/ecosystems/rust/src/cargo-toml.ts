@@ -27,12 +27,21 @@ function formatTomlKey(key: string): string {
 
 export function setCargoPackageName(source: string, projectName: string): string {
   const eol = source.includes("\r\n") ? "\r\n" : "\n";
-  return source
-    .replace(
-      /^(\s*\[\s*package\s*\][^\r\n]*\r?\n[\s\S]*?^\s*name\s*=\s*)(?:"[^"]*"|'[^']*')/m,
-      (_match, prefix: string) => `${prefix}${formatTomlString(projectName)}`,
-    )
-    .replace(/\r?\n/g, eol);
+  const previousName = readCargoPackageName(source);
+  let next = source.replace(
+    /^(\s*\[\s*package\s*\][^\r\n]*\r?\n[\s\S]*?^\s*name\s*=\s*)(?:"[^"]*"|'[^']*')/m,
+    (_match, prefix: string) => `${prefix}${formatTomlString(projectName)}`,
+  );
+  if (previousName && previousName !== projectName) {
+    next = next.replace(
+      /^(\s*\[\[\s*bin\s*\]\][^\r\n]*\r?\n[\s\S]*?^\s*name\s*=\s*)(?:"([^"]*)"|'([^']*)')/gm,
+      (full, prefix: string, dq?: string, sq?: string) => {
+        const binName = dq ?? sq;
+        return binName === previousName ? `${prefix}${formatTomlString(projectName)}` : full;
+      },
+    );
+  }
+  return next.replace(/\r?\n/g, eol);
 }
 
 function stripTomlLineComment(raw: string): string {

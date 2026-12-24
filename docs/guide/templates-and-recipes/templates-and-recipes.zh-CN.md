@@ -31,7 +31,11 @@
 | `rust-axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
 | `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
 | `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
-| `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `rust-tauri-app` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `rust-gpui-app` | Client | Rust 原生 GPU 桌面应用（GPUI，1.0 前可选） | `cargo run` |
+| `rust-embedded-mcu` | Infra | Rust `no_std` MCU 基线（STM32 / RP2040-RP2350 / nRF / RISC-V） | `cargo test --lib` |
+| `rust-esp-app` | Infra | Rust ESP32 基线（`no_std` `esp-hal` / `std` `esp-idf`） | `cargo test --lib` |
+| `rust-edge-linux` | Infra | Rust `std` Linux 边缘/网关基线（端口与适配器） | `cargo test` |
 | `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
@@ -79,6 +83,7 @@
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/样式（`tailwindcss` 自动配置 `@tailwindcss/vite` 或 `@tailwindcss/postcss` + `@import "tailwindcss";`） |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | `utils/common.ts` 中的辅助函数，通过 `utils/index.ts` 重新导出 |
+| `react-native-compat` | 文档（可选） | `react-native` | 零依赖原生/Expo Go/New Arch 兼容性指南（`zealakit deps check --rn-compat`） |
 | `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation`（`<OverlayProvider>` 根包装组件、WebView 桥接、键盘、尺寸测量、视口、无障碍播报、应用状态） |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`**（`zealakit-headless-kit`：10 个无头原语 + `ui-engine` + Lucide 图标）+ 15 个独立的 `-w`/`add` 配方 |
 | `xyflow` / `tanstack-charts` / `unovis` | 可视化（可选） | Web（`vite-*`、`next`、`nuxt`、`astro-*`） | 封装于 `components/diagrams/` 与 `components/charts/` 的包装组件、SSR/客户端边界与规范（数据表仍统一使用 `@zealakit/datagrid`） |
@@ -109,5 +114,5 @@ zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y
 zealakit create api-py -t fastapi-api -w sqlalchemy,alembic -y
 
 # React Native (Expo CNG): React Native Reusables (auto-includes NativeWind) + Ky
-zealakit create mobile -t react-native --ui react-native-reusables -w oxc,ky -y
+zealakit create mobile -t react-native --ui react-native-reusables -w oxc,kyjs -y
 ```

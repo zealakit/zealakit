@@ -102,7 +102,9 @@ function formatInfo(response: InfoResponse): string {
     lines.push(`  ${pc.dim("(none)")}`);
   }
   for (const template of data.templates) {
-    const tags = [template.scope, template.uiFramework].filter(Boolean).join(", ");
+    const tags = [template.scope, template.uiFramework, template.runtime]
+      .filter(Boolean)
+      .join(", ");
     const flags = template.isDefault ? pc.dim(" [default]") : "";
     lines.push(
       `  ${pc.cyan(template.id.padEnd(20))} ${template.label} ${pc.dim(`(${tags})`)}${flags}`,

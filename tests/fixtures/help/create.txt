@@ -15,7 +15,8 @@ Options:
                              py-ml-inference, stdlib-api, gin-api,
                              stdlib-worker, rust-file-io, rust-cli-worker,
                              rust-axum-api, rust-actix-api, rust-wasm-core,
-                             rust-tauri-desktop
+                             rust-tauri-app, rust-gpui-app, rust-embedded-mcu,
+                             rust-esp-app, rust-edge-linux
   -w, --with <recipes>       Recipes to apply, comma-separated (e.g. oxc).
                              Available: oxc, biome, eslint, zustand, pinia,
                              nanostores, client-shared-pieces, lodash,
@@ -35,17 +36,17 @@ Options:
                              zealakit-datagrid, zealakit-css-doctor,
                              zealakit-media, zealakit-pdf, zealakit-quill,
                              zealakit-quill-viewer, zealakit-rn-foundation,
-                             xyflow, tanstack-charts, unovis, nativewind,
-                             react-native-reusables, sqlalchemy, alembic,
-                             postgres-python, eventbus-python,
-                             eventbus-redis-python, grpc-python,
-                             realtime-python, graphql-python, docker-python,
-                             docs-python, postgres, mysql, mongodb, docker-go,
-                             docs-go, goose, sqlc, redis, eventbus-go,
-                             eventbus-redis-go, grpc-go, realtime-go, go-auth,
-                             sqlx, sea-orm, rust-auth, eventbus-rust,
-                             eventbus-redis-rust, grpc-rust, realtime-rust,
-                             graphql-rust, docker-rust
+                             react-native-compat, xyflow, tanstack-charts,
+                             unovis, nativewind, react-native-reusables,
+                             sqlalchemy, alembic, postgres-python,
+                             eventbus-python, eventbus-redis-python,
+                             grpc-python, realtime-python, graphql-python,
+                             docker-python, docs-python, postgres, mysql,
+                             mongodb, docker-go, docs-go, goose, sqlc, redis,
+                             eventbus-go, eventbus-redis-go, grpc-go,
+                             realtime-go, go-auth, sqlx, sea-orm, rust-auth,
+                             eventbus-rust, eventbus-redis-rust, grpc-rust,
+                             realtime-rust, graphql-rust, docker-rust
   --ui <recipe>              UI library recipe id (or none)
   --styling <recipe>         Styling system recipe id (or none)
   -y, --yes                  Non-interactive: never prompt; refuses a non-empty

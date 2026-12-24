@@ -1,4 +1,4 @@
-# rust-tauri-desktop
+# rust-tauri-app
 
 Lean **Tauri v2** desktop starter pairing React + Vite with a decoupled Rust core:
 
@@ -9,8 +9,12 @@ Lean **Tauri v2** desktop starter pairing React + Vite with a decoupled Rust cor
 
 > Note: Because business logic lives in `src-tauri/src/core/`, pure-Rust UI shells (`iced`, `egui`, `dioxus`) can swap in at the shell layer later if needed.
 
-## Verify
+## Run & Verify
 
 ```bash
+# Launch the Tauri v2 desktop app:
+pnpm tauri:dev
+
+# Run pure-Rust core tests without opening a GUI window:
 cargo test --manifest-path src-tauri/Cargo.toml
 ```

@@ -153,7 +153,7 @@ export const rustManifestAdapter: ManifestAdapter = {
 
   async postGenerate(
     targetDir: string,
-    _config: ScaffoldConfig,
+    config: ScaffoldConfig,
     options: PostGenerateOptions,
   ): Promise<PostGenerateResult> {
     if (!options.install) return { install: "skipped" };
@@ -164,8 +164,12 @@ export const rustManifestAdapter: ManifestAdapter = {
           "Skipped automatic `cargo check` while an external recipe is active. Review Cargo.toml and run `cargo check` manually.",
       };
     }
+    const template = getTemplate(config.templateId);
+    const isNoStd = template?.runtime === "no_std" || template?.runtime === "no_std+std";
     const manifestArgs = fs.existsSync(path.join(targetDir, "Cargo.toml"))
-      ? ["check"]
+      ? isNoStd
+        ? ["check", "--lib"]
+        : ["check"]
       : ["check", "--manifest-path", "src-tauri/Cargo.toml"];
     const result = await runProcess("cargo", manifestArgs, {
       cwd: targetDir,
@@ -194,9 +198,18 @@ export const rustManifestAdapter: ManifestAdapter = {
   nextSteps(config: ScaffoldConfig, options: NextStepsOptions): NextSteps {
     const template = getTemplate(config.templateId);
     const dev = template ? getTemplateDevCommand(template) : "cargo test";
+    const isNoStd = template?.runtime === "no_std" || template?.runtime === "no_std+std";
+    const checkCmd =
+      template?.id === "rust-tauri-app"
+        ? "cargo check --manifest-path src-tauri/Cargo.toml"
+        : isNoStd
+          ? "cargo check --lib"
+          : "cargo check";
     return {
-      commands: options.installed ? [dev] : ["cargo check", dev],
-      tip: "Rust projects use Cargo (https://rustup.rs/); run `cargo clippy --all-targets -- -D warnings` and `cargo test`.",
+      commands: options.installed ? [dev] : [checkCmd, dev],
+      tip: isNoStd
+        ? "Host checks run pure library logic (`cargo test --lib`); confirm before installing targets or flashing hardware."
+        : "Rust projects use Cargo (https://rustup.rs/); run `cargo clippy --all-targets -- -D warnings` and `cargo test`.",
     };
   },
 

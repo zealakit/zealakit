@@ -1,4 +1,5 @@
 import type { PreInstallGateReport } from "../lighthouse/preinstall-gate.js";
+import type { RnDirectoryCheckReport } from "./rn-directory.js";
 
 export const DEPS_ECOSYSTEMS = ["node", "go", "python", "rust"] as const;
 export type DepsEcosystem = (typeof DEPS_ECOSYSTEMS)[number];
@@ -99,6 +100,7 @@ export type DepsCheckReport = {
   lockstepGroups: LockstepGroup[];
   preInstallGate: PreInstallGateReport;
   items: DepUpdateItem[];
+  rnDirectory?: RnDirectoryCheckReport;
 };
 
 export type UpgradeStageRisk = "low" | "medium" | "high" | "review";
@@ -184,4 +186,7 @@ export type DepsCheckOptions = {
   persistCache?: boolean;
   timeoutMs?: number;
   now?: () => number;
+  rnCompat?: boolean;
+  includeOutOfTree?: boolean;
+  rnDirectoryCachePath?: string;
 };

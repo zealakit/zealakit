@@ -11,6 +11,7 @@ import {
   ExitCode,
   parseTtlDuration,
   planProjectDepsUpgrade,
+  type RnDirectoryCheckReport,
   sanitizeExcerpt,
 } from "@zealakit/core/internal";
 import type { Command } from "commander";
@@ -26,6 +27,8 @@ export type DepsCommandOptions = {
   ttl?: string;
   force?: boolean;
   json?: boolean;
+  rnCompat?: boolean;
+  outOfTree?: boolean;
 };
 
 function failCli(json: boolean, code: ExitCode, messages: string[]): never {
@@ -162,12 +165,80 @@ function printPlanReport(plan: DepsPlanReport): void {
   }
 }
 
+function printRnDirectoryReport(report: RnDirectoryCheckReport): void {
+  printInfo("");
+  printInfo(
+    pc.bold(
+      `React Native Directory Compatibility (read-only · opt-in${report.offline ? " · offline" : ""}):`,
+    ),
+  );
+  printInfo(
+    `  found=${report.summary.found}/${report.summary.total} newArch=${report.summary.newArchCompatible} ok/${report.summary.newArchIncompatible} blocked expoGo=${report.summary.expoGoCompatible} ok/${report.summary.expoGoIncompatible} dev-client configPlugin=${report.summary.withConfigPlugin} swiftPM=${report.summary.swiftPmReady} unmaintained=${report.summary.unmaintained}`,
+  );
+  if (report.preInstallGate.status !== "pass") {
+    printInfo(
+      pc.yellow(
+        `  RN Directory pre-install gate: ${report.preInstallGate.status.toUpperCase()} (${report.preInstallGate.summary.total} finding(s)) — review before installing.`,
+      ),
+    );
+  }
+  for (const pkg of report.packages) {
+    if (!pkg.found) {
+      printInfo(
+        `  ${pc.dim(sanitizeExcerpt(pkg.packageName, 120))} (${pkg.source})${pkg.error ? ` — ${sanitizeExcerpt(pkg.error, 160)}` : ""}`,
+      );
+      continue;
+    }
+    const platforms = [
+      pkg.platforms.ios ? "ios" : null,
+      pkg.platforms.android ? "android" : null,
+      pkg.platforms.web ? "web" : null,
+      ...(report.includeOutOfTree && pkg.platforms.outOfTree
+        ? Object.entries(pkg.platforms.outOfTree)
+            .filter(([, supported]) => supported)
+            .map(([name]) => name)
+        : []),
+    ]
+      .filter(Boolean)
+      .join(",");
+    const newArch =
+      pkg.compatibility.newArchitecture === null
+        ? "unknown"
+        : String(pkg.compatibility.newArchitecture);
+    const expoGo =
+      pkg.compatibility.expoGo === null
+        ? "unknown"
+        : pkg.compatibility.expoGo
+          ? "yes"
+          : "dev-client";
+    const plugin =
+      pkg.compatibility.configPlugin === null
+        ? "unknown"
+        : pkg.compatibility.configPlugin
+          ? "yes"
+          : "no";
+    const swift =
+      pkg.compatibility.swiftPM === null ? "unknown" : pkg.compatibility.swiftPM ? "yes" : "no";
+    const unmaintainedFlag = pkg.maintenance.unmaintained ? pc.red(" [unmaintained]") : "";
+    const altFlag =
+      pkg.maintenance.alternatives.length > 0
+        ? pc.yellow(` [alt: ${sanitizeExcerpt(pkg.maintenance.alternatives.join(", "), 120)}]`)
+        : "";
+    printInfo(
+      `  ${pc.cyan(sanitizeExcerpt(pkg.packageName, 120))} [${platforms || "none"}] newArch=${newArch} expoGo=${expoGo} configPlugin=${plugin} swiftPM=${swift}${unmaintainedFlag}${altFlag} ${pc.dim(`(${pkg.source})`)}`,
+    );
+  }
+}
+
 async function executeDepsCommand(
   mode: "check" | "plan",
   dir: string | undefined,
   options: DepsCommandOptions,
 ): Promise<void> {
   const json = options.json === true;
+  if (mode === "check" && options.outOfTree && !options.rnCompat) {
+    failCli(json, ExitCode.USAGE, ["--out-of-tree requires --rn-compat."]);
+  }
   const targetDir = resolveTargetDir(dir, json);
   const scopes = parseScopes(options.scope, json);
   const ttlMs = resolveTtlMs(options.ttl, json);
@@ -177,11 +248,17 @@ async function executeDepsCommand(
     offline: options.offline === true,
     ttlMs,
     force: options.force === true,
+    rnCompat: mode === "check" && options.rnCompat === true,
+    includeOutOfTree: mode === "check" && options.outOfTree === true,
   });
 
   if (mode === "check") {
-    if (json) emitJson(report);
-    else printCheckReport(report);
+    if (json) {
+      emitJson(report);
+    } else {
+      printCheckReport(report);
+      if (report.rnDirectory) printRnDirectoryReport(report.rnDirectory);
+    }
   } else {
     const plan = planProjectDepsUpgrade(report);
     if (json) emitJson(plan);
@@ -215,6 +292,14 @@ export function registerDepsCommands(program: Command): void {
       .command("check [dir]")
       .description(
         "Scan manifests/lockfiles and classify available updates (patch/minor/major/prerelease)",
+      )
+      .option(
+        "--rn-compat",
+        "Opt-in read-only React Native Directory compatibility check for Node dependencies",
+      )
+      .option(
+        "--out-of-tree",
+        "With --rn-compat: include out-of-tree platforms (macos, windows, tvos, visionos, fireos)",
       ),
   ).action(async (dir: string | undefined, options: DepsCommandOptions) => {
     await executeDepsCommand("check", dir, options);

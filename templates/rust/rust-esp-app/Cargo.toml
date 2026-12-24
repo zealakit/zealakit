@@ -1,0 +1,29 @@
+[package]
+name = "rust-esp-app"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "esp_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rust-esp-app"
+path = "src/main.rs"
+test = false
+bench = false
+
+[features]
+# Default stays dependency-free so pure `core` tests run on host via `cargo test --lib`.
+default = []
+# Bare-metal `no_std` mode (smaller binary, direct peripheral access, Embassy async friendly).
+esp-no-std = []
+# Full `std` mode (FreeRTOS + ESP-IDF Wi-Fi/TLS/filesystem; uses `sdkconfig.defaults`).
+std = []
+
+[dependencies]
+# Uncomment and pin matching ESP crate versions ONLY after explicit user confirmation.
+# `no_std` (`esp-rs/esp-hal`):
+# esp-hal = { version = "1", optional = true }
+# `std` (`esp-rs/esp-idf-svc`):
+# esp-idf-svc = { version = "0.51", optional = true }

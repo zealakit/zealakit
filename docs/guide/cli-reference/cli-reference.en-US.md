@@ -104,6 +104,20 @@ zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 
 ---
 
+## `zealakit deps`
+
+Read-only, opt-in dependency update audit and staged upgrade planning across Node, Go, Python, and Rust:
+
+```bash
+zealakit deps check [dir] [--scope node,go,python,rust] [--only-major] [--offline] [--ttl 7d] [--force] [--json]
+zealakit deps check [dir] --rn-compat [--out-of-tree] [--offline] [--json]
+zealakit deps plan [dir] [--scope node,go,python,rust] [--only-major] [--offline] [--ttl 7d] [--force] [--json]
+```
+
+Never mutates manifests, lockfiles, or runs installs; routes lifecycle scripts and external metadata through `preInstallGate` and requires explicit user confirmation before executing any upgrade command.
+
+---
+
 ## `zealakit add`
 
 Add recipes to an existing project (requires `zealakit.json`):

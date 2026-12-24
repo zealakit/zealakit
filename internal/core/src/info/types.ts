@@ -9,6 +9,7 @@ import type {
 } from "../constants.js";
 import type { DisciplineId } from "../constants/disciplines.js";
 import type { PromptStepCondition } from "../prompts/steps.js";
+import type { RuntimeMode } from "../types.js";
 
 /**
  * Public metadata contract for `zealakit info` / `getInfo()`.
@@ -131,6 +132,8 @@ export type TemplateMetadata = {
   /** `null` for server / infrastructure templates. */
   uiFramework: UiFramework | null;
   ecosystem: EcosystemId;
+  /** Optional runtime mode (`std` | `no_std` | `no_std+std`) for systems/embedded templates. */
+  runtime?: RuntimeMode;
   /** Registry-relative template path (`node/<id>`); part of the v3 contract. */
   path: string;
   overlay: string;

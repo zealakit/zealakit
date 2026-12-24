@@ -143,7 +143,10 @@ export class Registry {
   }
 
   getTemplate(id: string): TemplateConfig | undefined {
-    return this.templateMap.get(id);
+    const direct = this.templateMap.get(id);
+    if (direct) return direct;
+    const alias = LEGACY_TEMPLATE_ALIASES[id];
+    return alias ? this.templateMap.get(alias) : undefined;
   }
 
   getRecipe(id: string): RecipeConfig | undefined {
@@ -160,6 +163,10 @@ export class Registry {
 }
 
 /** Process-wide registry that ecosystem packages register into by default. */
+const LEGACY_TEMPLATE_ALIASES: Record<string, string> = {
+  "rust-tauri-desktop": "rust-tauri-app",
+};
+
 const defaultRegistry = new Registry();
 const registryStorage = new AsyncLocalStorage<Registry>();
 

@@ -16,6 +16,8 @@ import {
   sanitizeVersion,
   writeDepsCache,
 } from "./cache.js";
+import { readBoundedJson } from "./http-cache.js";
+import { checkReactNativeDirectory } from "./rn-directory.js";
 import { classifyUpdate, DEFAULT_DEPS_TTL_MS } from "./semver.js";
 import type {
   DependencyRecord,
@@ -58,42 +60,6 @@ const KNOWN_LOCKSTEP_PAIRS: readonly (readonly [string, readonly string[]])[] = 
   ["prisma", ["prisma", "@prisma/client"]],
   ["vue", ["vue", "@vue/server-renderer"]],
 ];
-
-async function readBoundedJson(response: Response, maxBytes: number): Promise<unknown> {
-  const contentLength = Number(response.headers.get("content-length") ?? "");
-  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
-    throw new Error(`Registry response exceeded size cap (${maxBytes} bytes).`);
-  }
-  let rawText: string;
-  if (response.body && typeof response.body.getReader === "function") {
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    const chunks: string[] = [];
-    let totalBytes = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      totalBytes += value.byteLength;
-      if (totalBytes > maxBytes) {
-        try {
-          await reader.cancel();
-        } catch {
-          // Ignore stream cancel errors.
-        }
-        throw new Error(`Registry response exceeded size cap (${maxBytes} bytes).`);
-      }
-      chunks.push(decoder.decode(value, { stream: true }));
-    }
-    chunks.push(decoder.decode());
-    rawText = chunks.join("");
-  } else {
-    rawText = await response.text();
-    if (Buffer.byteLength(rawText, "utf8") > maxBytes) {
-      throw new Error(`Registry response exceeded size cap (${maxBytes} bytes).`);
-    }
-  }
-  return JSON.parse(rawText) as unknown;
-}
 
 type RawMetadataPayload = {
   rawDeprecated?: string | null;
@@ -686,10 +652,31 @@ export async function checkProjectDeps(
     ).length,
   };
 
-  const preInstallGate = buildPreInstallReport(
-    scanLifecyclePreInstall(items, rawByKey),
-    "deps-check",
-  );
+  const rnDirectory = options.rnCompat
+    ? await checkReactNativeDirectory(
+        allItems
+          .filter((item) => item.ecosystem === "node" && item.section === "dependencies")
+          .map((item) => item.dependency),
+        {
+          offline,
+          ttlMs,
+          force,
+          timeoutMs,
+          fetchImpl,
+          persistCache,
+          now: () => nowMs,
+          env: options.env,
+          cachePath: options.rnDirectoryCachePath,
+          includeOutOfTree: options.includeOutOfTree === true,
+        },
+      )
+    : undefined;
+
+  const combinedFindings = scanLifecyclePreInstall(items, rawByKey);
+  if (rnDirectory) {
+    combinedFindings.push(...rnDirectory.preInstallGate.findings);
+  }
+  const preInstallGate = buildPreInstallReport(combinedFindings, "deps-check");
 
   return {
     schemaVersion: 1,
@@ -709,6 +696,7 @@ export async function checkProjectDeps(
     lockstepGroups,
     preInstallGate,
     items,
+    ...(rnDirectory ? { rnDirectory } : {}),
   };
 }
 

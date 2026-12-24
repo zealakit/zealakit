@@ -194,6 +194,7 @@ export {
 export { computeOutdated, type OutdatedReport } from "./versions/outdated.js";
 export {
   checkProjectDeps,
+  checkReactNativeDirectory,
   classifyUpdate,
   DEFAULT_DEPS_TTL_MS,
   DEPS_ECOSYSTEMS,
@@ -202,6 +203,8 @@ export {
   type DepsPlanReport,
   parseTtlDuration,
   planProjectDepsUpgrade,
+  resolveRnDirectoryCachePath,
+  type RnDirectoryCheckReport,
 } from "./deps/index.js";
 export {
   addProgressiveSkill,

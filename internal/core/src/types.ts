@@ -9,6 +9,9 @@ import type { PackageManager } from "./package-manager.js";
 
 export type { EcosystemId, RecipeCategory, RecipePromptGroup, Scope, UiFramework };
 
+/** Target runtime model for systems / embedded templates (e.g. Rust `no_std` vs. `std`). */
+export type RuntimeMode = "std" | "no_std" | "no_std+std";
+
 export type StructureRuleSet = {
   requiredFiles?: string[];
   requiredDirs?: string[];
@@ -44,6 +47,8 @@ export type TemplateConfig = {
    * Selects the ManifestAdapter used during scaffold.
    */
   ecosystem?: EcosystemId;
+  /** Optional runtime mode metadata (e.g. `no_std`, `no_std+std`, `std` for Rust embedded). */
+  runtime?: RuntimeMode;
   /** Optional structural verification rules beyond generated file inventory. */
   structure?: StructureRuleSet;
 };

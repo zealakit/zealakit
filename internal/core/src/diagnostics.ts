@@ -73,10 +73,14 @@ export function unknownRecipesDiagnostic(ids: string[]): Diagnostic {
 }
 
 export function unknownTemplateDiagnostic(templateId: string, available: string[]): Diagnostic {
+  const renameHint =
+    templateId === "rust-tauri-desktop"
+      ? " Template 'rust-tauri-desktop' was renamed to 'rust-tauri-app'."
+      : "";
   return {
     title: "Unknown template",
     selected: [templateId],
-    reason: `Template '${templateId}' does not exist.`,
+    reason: `Template '${templateId}' does not exist.${renameHint}`,
     resolution: `Use one of: ${available.join(", ")}.`,
   };
 }

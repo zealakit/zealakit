@@ -33,6 +33,7 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 | `packages/pack-coding/ecosystems/node/` | Node (TS/JS) templates+recipes registry, npm manifest adapter                |
 | `packages/pack-coding/ecosystems/go/`   | Go templates + recipes registry + toolchain detection                        |
 | `packages/pack-coding/ecosystems/python/` | Python templates + recipes registry + `uv`/Python toolchain detection      |
+| `packages/pack-coding/ecosystems/rust/` | Rust templates + recipes registry + `rustc`/`cargo` toolchain detection    |
 | `templates/node/<id>/`     | Base Node apps shipped with the kit                                          |
 | `templates/go/<id>/`       | Go base templates (`stdlib-api`, `gin-api`, `stdlib-worker`)                 |
 | `templates/python/<id>/`   | Python base templates (`fastapi-api`, `python-worker`)                       |
@@ -47,7 +48,7 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 | `monitor/` | Internal dependency dashboard (`pnpm monitor`) |
 | `dist/` | Built CLI + API (`tsup` + `tsc`) — do not hand-edit |
 
-Published packages (6 targets): root `zealakit` (`dist` + `templates` + `recipes` + `skills` + `schema`) plus `packages/{sdk,pack-uxui,pack-coding,pack-multimedia,pack-3d}`. `internal/*` and `packages/cli` remain `"private": true`. 25 templates span Node, Go, Python, and Rust.
+Published packages (6 targets): root `zealakit` (`dist` + `templates` + `recipes` + `skills` + `schema`) plus `packages/{sdk,pack-uxui,pack-coding,pack-multimedia,pack-3d}`. `internal/*` and `packages/cli` remain `"private": true`. 29 templates span Node (10), Go (3), Python (6), and Rust (10).
 
 ## Packages
 

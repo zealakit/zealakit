@@ -269,6 +269,7 @@ function buildTemplateMetadata(template: TemplateConfig, state: SelectionState):
     scope: template.scope,
     uiFramework: template.uiFramework ?? null,
     ecosystem: getTemplateEcosystem(template),
+    ...(template.runtime ? { runtime: template.runtime } : {}),
     path: template.path,
     overlay: getTemplateOverlayId(template.id),
     srcDir: template.srcDir ?? "src",

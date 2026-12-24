@@ -27,16 +27,16 @@ This repo builds and maintains **zealakit** — lean multi-language project scaf
 | Node ecosystem | `packages/pack-coding/ecosystems/node/` |
 | Go ecosystem | `packages/pack-coding/ecosystems/go/` |
 | Python ecosystem | `packages/pack-coding/ecosystems/python/` |
-| Rust ecosystem | `packages/pack-coding/ecosystems/rust/` (`rust-file-io`, `rust-cli-worker`, `rust-axum-api`, `rust-actix-api`, `rust-wasm-core`, `rust-tauri-desktop` + `tauri-shell` recipe on Node web apps) |
+| Rust ecosystem | `packages/pack-coding/ecosystems/rust/` (`rust-file-io`, `rust-cli-worker`, `rust-axum-api`, `rust-actix-api`, `rust-wasm-core`, `rust-tauri-app`, `rust-gpui-app`, `rust-embedded-mcu`, `rust-esp-app`, `rust-edge-linux` + `tauri-shell` recipe on Node web apps) |
 | Templates | `templates/node/` + `templates/go/` + `templates/python/` + `templates/rust/` |
-| Recipes | `recipes/node/` + `recipes/go/` (13 recipes incl. `goose`, `sqlc`, `redis`) + `recipes/python/` (10 recipes incl. `docs-python`) + `recipes/_shared/` (`repo-docs`, `solid`, `clean-architecture`, synced via `pnpm sync:skills` / `pnpm check:skills`) |
+| Recipes | `recipes/node/` + `recipes/go/` (13 recipes incl. `goose`, `sqlc`, `redis`) + `recipes/python/` (10 recipes incl. `docs-python`) + `recipes/rust/` (9 recipes) + `recipes/_shared/` (`repo-docs`, `solid`, `clean-architecture`, synced via `pnpm sync:skills` / `pnpm check:skills`) |
 | JSON Schemas | `schema/` (`zealakit`, `zealakit-stack`, `info`, `check`, `doctor`, `outdated`, `recipe`, `create-result`, `create-plan`, `add-result`, `stack-result`) |
 | Bundled agent skill | `skills/zealakit/` (installed via `zealakit skill install`) + `skills/progressive/` (`design-patterns`, `system-design` `SKILL.md` + `reference.md` via `zealakit skill add`) |
 | Tests | `tests/` (`pnpm test`), pack smoke `scripts/test-e2e-pack.ts` |
 | Scopes / categories / frameworks | `internal/core/src/constants/` (facade `constants.ts`) |
 | Lighthouse core | `internal/core/src/lighthouse/` (opt-in, read-only external tools catalog; progressive skills ops; TTL cache & offline version check — skip proactive external-tool lookups when a comparable plugin, skill, or CLI is already active unless explicitly requested) |
 | Compliance engine | `internal/core/src/project/check.ts` (`zealakit check`) |
-| Dependency audits | `internal/core/src/deps/` (`zealakit deps check\|plan` — strictly read-only, opt-in) |
+| Dependency audits | `internal/core/src/deps/` (`zealakit deps check\|plan`, opt-in `--rn-compat` / `--out-of-tree` read-only React Native Directory check — strictly read-only, opt-in) |
 
 Published packages live under root `zealakit` (`dist` + `templates` + `recipes` + `schema` + `skills`) plus the 5 scoped packages under `packages/` (`@zealakit/sdk`, `@zealakit/pack-uxui`, `@zealakit/pack-coding`, `@zealakit/pack-multimedia`, `@zealakit/pack-3d`; 6 publishable targets total). Modules under `internal/` and `packages/cli` stay `"private": true`.
 

@@ -31,7 +31,11 @@
 | `rust-axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
 | `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
 | `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
-| `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `rust-tauri-app` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `rust-gpui-app` | Client | Нативное GPU-десктоп приложение на Rust (GPUI, opt-in до 1.0) | `cargo run` |
+| `rust-embedded-mcu` | Infra | Базовый шаблон MCU `no_std` на Rust (STM32 / RP2040-RP2350 / nRF / RISC-V) | `cargo test --lib` |
+| `rust-esp-app` | Infra | Базовый шаблон ESP32 на Rust (`no_std` `esp-hal` / `std` `esp-idf`) | `cargo test --lib` |
+| `rust-edge-linux` | Infra | Базовый шаблон Linux edge/gateway `std` на Rust (порты и адаптеры) | `cargo test` |
 | `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
@@ -79,6 +83,7 @@
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/стилизация (`tailwindcss` автоматически подключает `@tailwindcss/vite` или `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Вспомогательные функции в `utils/common.ts`, реэкспортируемые через `utils/index.ts` |
+| `react-native-compat` | Документация (opt-in) | `react-native` | Руководство по совместимости native/Expo Go/New Arch без зависимостей (`zealakit deps check --rn-compat`) |
 | `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (корневая обёртка `<OverlayProvider>`, мост WebView, клавиатура, измерения, viewport, озвучивание для доступности, состояние приложения) |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless-примитивов + `ui-engine` + иконки Lucide) + 15 отдельных рецептов `-w`/`add` |
 | `xyflow` / `tanstack-charts` / `unovis` | Визуализация (опционально) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Инкапсулированные обёртки в `components/diagrams/` и `components/charts/`, SSR/client-границы и гайдлайны (таблицы остаются на `@zealakit/datagrid`) |
@@ -109,5 +114,5 @@ zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y
 zealakit create api-py -t fastapi-api -w sqlalchemy,alembic -y
 
 # React Native (Expo CNG): React Native Reusables (auto-includes NativeWind) + Ky
-zealakit create mobile -t react-native --ui react-native-reusables -w oxc,ky -y
+zealakit create mobile -t react-native --ui react-native-reusables -w oxc,kyjs -y
 ```

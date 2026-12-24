@@ -102,6 +102,7 @@ export type { DisciplineId } from "./constants/disciplines.js";
 export type {
   EcosystemId,
   RecipeCategory,
+  RuntimeMode,
   ScaffoldConfig,
   Scope,
   StructureRuleSet,

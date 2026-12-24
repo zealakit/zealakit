@@ -83,6 +83,7 @@ export type {
   RecipeConfig,
   RecipeFileTransform,
   RecipeManifest,
+  RuntimeMode,
   ScaffoldConfig,
   TemplateConfig,
   ValidationResult,

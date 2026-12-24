@@ -48,7 +48,11 @@ const TEMPLATE_DIRS = [
   "templates/rust/rust-axum-api",
   "templates/rust/rust-actix-api",
   "templates/rust/rust-wasm-core",
-  "templates/rust/rust-tauri-desktop",
+  "templates/rust/rust-tauri-app",
+  "templates/rust/rust-gpui-app",
+  "templates/rust/rust-embedded-mcu",
+  "templates/rust/rust-esp-app",
+  "templates/rust/rust-edge-linux",
 ] as const;
 
 const BACKEND_AND_HYBRID_TEMPLATE_DIRS = TEMPLATE_DIRS.filter(

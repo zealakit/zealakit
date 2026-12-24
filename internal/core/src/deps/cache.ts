@@ -1,15 +1,19 @@
-import crypto from "node:crypto";
-import fs from "node:fs";
 import path from "node:path";
 
 import { resolveUserConfigDir } from "../lighthouse/cache.js";
 import { sanitizeExcerpt } from "../security/excerpt.js";
+import {
+  FORBIDDEN_KEYS,
+  isPlainObject,
+  isTimestampFresh,
+  readVersionedJsonCache,
+  writeAtomicJsonCache,
+} from "./http-cache.js";
 import { DEFAULT_DEPS_TTL_MS } from "./semver.js";
 import type { DepsCacheEntry, DepsCacheFile, DepsEcosystem } from "./types.js";
 
 const DEPS_CACHE_FILE = "deps-cache.json";
-const MAX_CACHE_BYTES = 4 * 1024 * 1024;
-export const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+export { FORBIDDEN_KEYS };
 export const SAFE_VERSION_RE = /^[A-Za-z0-9._+-]{1,64}$/;
 export const LIFECYCLE_SCRIPT_KEYS = new Set([
   "preinstall",
@@ -26,14 +30,6 @@ export function resolveDepsCachePath(env: NodeJS.ProcessEnv = process.env): stri
 
 export function depsCacheKey(ecosystem: DepsEcosystem, name: string): string {
   return `${ecosystem}:${name}`;
-}
-
-function emptyDepsCache(): DepsCacheFile {
-  return { schemaVersion: 1, entries: {} };
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function sanitizeVersion(value: unknown): string | null {
@@ -83,53 +79,11 @@ function sanitizeEntry(key: string, raw: unknown): DepsCacheEntry | null {
 }
 
 export function readDepsCache(cachePath: string = resolveDepsCachePath()): DepsCacheFile {
-  let raw: string;
-  try {
-    const stat = fs.lstatSync(cachePath);
-    if (stat.isSymbolicLink() || !stat.isFile() || stat.size > MAX_CACHE_BYTES) {
-      return emptyDepsCache();
-    }
-    raw = fs.readFileSync(cachePath, "utf-8");
-  } catch {
-    return emptyDepsCache();
-  }
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return emptyDepsCache();
-  }
-  if (!isPlainObject(parsed) || parsed.schemaVersion !== 1 || !isPlainObject(parsed.entries)) {
-    return emptyDepsCache();
-  }
-  const entries: Record<string, DepsCacheEntry> = {};
-  for (const [key, value] of Object.entries(parsed.entries)) {
-    if (FORBIDDEN_KEYS.has(key)) continue;
-    const entry = sanitizeEntry(key, value);
-    if (entry) entries[key] = entry;
-  }
-  return { schemaVersion: 1, entries };
+  return readVersionedJsonCache(cachePath, sanitizeEntry);
 }
 
 export function writeDepsCache(cachePath: string, cache: DepsCacheFile): void {
-  const dir = path.dirname(cachePath);
-  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const tmpPath = `${cachePath}.tmp.${process.pid}.${crypto.randomBytes(12).toString("hex")}`;
-  try {
-    fs.writeFileSync(tmpPath, `${JSON.stringify(cache, null, 2)}\n`, {
-      encoding: "utf-8",
-      flag: "wx",
-      mode: 0o600,
-    });
-    fs.renameSync(tmpPath, cachePath);
-  } catch (error) {
-    try {
-      fs.rmSync(tmpPath, { force: true });
-    } catch {
-      // Best-effort cleanup
-    }
-    throw error;
-  }
+  writeAtomicJsonCache(cachePath, cache);
 }
 
 export function isDepsCacheEntryFresh(
@@ -138,8 +92,5 @@ export function isDepsCacheEntryFresh(
   nowMs: number = Date.now(),
 ): boolean {
   if (!entry || entry.status !== "ok") return false;
-  const checkedMs = Date.parse(entry.checkedAt);
-  if (!Number.isFinite(checkedMs)) return false;
-  const age = nowMs - checkedMs;
-  return age >= -60_000 && age < ttlMs;
+  return isTimestampFresh(entry.checkedAt, ttlMs, nowMs);
 }

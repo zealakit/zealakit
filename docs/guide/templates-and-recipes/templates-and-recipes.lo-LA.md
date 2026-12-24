@@ -31,7 +31,11 @@
 | `rust-axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
 | `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
 | `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
-| `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `rust-tauri-app` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `rust-gpui-app` | Client | ແອັບເດສທັອບ GPU native ດ້ວຍ Rust (GPUI, opt-in ກ່ອນ 1.0) | `cargo run` |
+| `rust-embedded-mcu` | Infra | ພື້ນຖານ MCU `no_std` ດ້ວຍ Rust (STM32 / RP2040-RP2350 / nRF / RISC-V) | `cargo test --lib` |
+| `rust-esp-app` | Infra | ພື້ນຖານ ESP32 ດ້ວຍ Rust (`no_std` `esp-hal` / `std` `esp-idf`) | `cargo test --lib` |
+| `rust-edge-linux` | Infra | ພື້ນຖານ Linux edge/gateway `std` ດ້ວຍ Rust (ports & adapters) | `cargo test` |
 | `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
@@ -79,6 +83,7 @@ recipe ທີ່ບໍ່ຈຳກັດການໃຊ້ຮ່ວມກັນ 
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styling (`tailwindcss` ຕັ້ງຄ່າ `@tailwindcss/vite` ຫຼື `@tailwindcss/postcss` + `@import "tailwindcss";` ໂດຍອັດຕະໂນມັດ) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | ຟັງຊັນຊ່ວຍໃນ `utils/common.ts`, ຖືກ re-export ຜ່ານ `utils/index.ts` |
+| `react-native-compat` | ເອກະສານ (opt-in) | `react-native` | ຄູ່ມືຄວາມເຂົ້າກັນໄດ້ native/Expo Go/New Arch ແບບບໍ່ເພີ່ມ dep (`zealakit deps check --rn-compat`) |
 | `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (wrapper ຫຼັກ `<OverlayProvider>`, ຂົວເຊື່ອມ WebView, ແປ້ນພິມ, ການວັດແທກ, viewport, ຕົວອ່ານໜ້າຈໍ, ສະຖານະແອັບ) |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless primitives + `ui-engine` + Lucide icons) + 15 recipe ແຍກສຳລັບ `-w`/`add` |
 | `xyflow` / `tanstack-charts` / `unovis` | Visualization (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Wrapper ທີ່ຫໍ່ໄວ້ໃນ `components/diagrams/` & `components/charts/`, ຂອບເຂດ SSR/client ແລະ guardrails (ຕາຕະລາງຍັງໃຊ້ `@zealakit/datagrid`) |
@@ -109,5 +114,5 @@ zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y
 zealakit create api-py -t fastapi-api -w sqlalchemy,alembic -y
 
 # React Native (Expo CNG): React Native Reusables (auto-includes NativeWind) + Ky
-zealakit create mobile -t react-native --ui react-native-reusables -w oxc,ky -y
+zealakit create mobile -t react-native --ui react-native-reusables -w oxc,kyjs -y
 ```

@@ -1,5 +1,5 @@
 {
-  "productName": "rust-tauri-desktop",
+  "productName": "rust-tauri-app",
   "version": "0.1.0",
   "identifier": "com.zealakit.desktop",
   "build": {

@@ -43,6 +43,7 @@ export {
   type ProjectTopologySibling,
   type RecipeMetadata,
   type ReleaseSource,
+  type RuntimeMode,
   type ScaffoldClient,
   ScaffoldCommitError,
   type ScaffoldConfig,

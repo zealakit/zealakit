@@ -4,13 +4,13 @@ import path from "node:path";
 import { detectPackageManager, runScriptCommand } from "../package-manager.js";
 import { sanitizeExcerpt } from "../security/excerpt.js";
 import { FORBIDDEN_KEYS, LIFECYCLE_SCRIPT_KEYS, sanitizeVersion } from "./cache.js";
+import { isPlainObject, SAFE_NODE_PACKAGE_RE } from "./http-cache.js";
 import { compareSemver, parseSemver } from "./semver.js";
 import type { DependencyRecord, DependencySection, DepsAdapter, DepsEcosystem } from "./types.js";
 
 const MAX_RAW_DEPRECATED_CHARS = 16 * 1024;
 const MAX_RAW_SCRIPT_CHARS = 32 * 1024;
 const GO_MODULE_PATH_RE = /^[A-Za-z0-9._~/-]+$/;
-const SAFE_NODE_PACKAGE_RE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/i;
 
 function readTextSafe(filePath: string): string | null {
   try {
@@ -20,10 +20,6 @@ function readTextSafe(filePath: string): string | null {
   } catch {
     return null;
   }
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function parsePnpmLockResolved(lockRaw: string): Map<string, Map<string, string>> {

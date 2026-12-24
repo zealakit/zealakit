@@ -47,7 +47,9 @@ describe("deps semver classification & TTL parsing", () => {
     assert.equal(classifyUpdate("^1.2.3", "1.2.4"), "patch");
     assert.equal(classifyUpdate("~1.2.3", "1.3.0"), "minor");
     assert.equal(classifyUpdate("1.2.3", "2.0.0"), "major");
+    assert.equal(classifyUpdate("1.2.3", "1.3.0-alpha.1"), "prerelease");
     assert.equal(classifyUpdate("1.2.3", "1.3.0-beta.1"), "prerelease");
+    assert.equal(classifyUpdate("1.2.3", "2.0.0-rc.1"), "prerelease");
     assert.equal(classifyUpdate("1.0.0-beta.4", "1.0.0"), "patch");
     assert.equal(classifyUpdate("2.0.0", "1.9.9"), "up-to-date");
     assert.equal(classifyUpdate("1.0.0", "1.0.0"), "up-to-date");

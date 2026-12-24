@@ -31,7 +31,11 @@ Danh mục đầy đủ các template, recipe, stack và ví dụ đi kèm.
 | `rust-axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
 | `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
 | `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
-| `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `rust-tauri-app` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
+| `rust-gpui-app` | Client | Ứng dụng desktop GPU native bằng Rust (GPUI, opt-in trước 1.0) | `cargo run` |
+| `rust-embedded-mcu` | Infra | Nền tảng MCU `no_std` bằng Rust (STM32 / RP2040-RP2350 / nRF / RISC-V) | `cargo test --lib` |
+| `rust-esp-app` | Infra | Nền tảng ESP32 bằng Rust (`no_std` `esp-hal` / `std` `esp-idf`) | `cargo test --lib` |
+| `rust-edge-linux` | Infra | Nền tảng Linux edge/gateway `std` bằng Rust (ports & adapters) | `cargo test` |
 | `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
 
 ---
@@ -79,6 +83,7 @@ Các recipe không loại trừ (`storybook`, `zealakit-css-doctor`, `lodash`, `
 | `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/styling (`tailwindcss` tự động cấu hình `@tailwindcss/vite` hoặc `@tailwindcss/postcss` + `@import "tailwindcss";`) |
 | `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
 | `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Các hàm trợ giúp trong `utils/common.ts`, được re-export qua `utils/index.ts` |
+| `react-native-compat` | Tài liệu (opt-in) | `react-native` | Hướng dẫn tương thích native/Expo Go/New Arch không thêm dep (`zealakit deps check --rn-compat`) |
 | `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (wrapper gốc `<OverlayProvider>`, cầu nối WebView, bàn phím, đo kích thước, viewport, trình đọc màn hình, trạng thái ứng dụng) |
 | `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 headless primitives + `ui-engine` + Lucide icons) + 15 recipe riêng lẻ cho `-w`/`add` |
 | `xyflow` / `tanstack-charts` / `unovis` | Visualization (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Wrapper đóng gói trong `components/diagrams/` & `components/charts/`, ranh giới SSR/client & guardrail (bảng dữ liệu giữ nguyên `@zealakit/datagrid`) |
@@ -109,5 +114,5 @@ zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y
 zealakit create api-py -t fastapi-api -w sqlalchemy,alembic -y
 
 # React Native (Expo CNG): React Native Reusables (auto-includes NativeWind) + Ky
-zealakit create mobile -t react-native --ui react-native-reusables -w oxc,ky -y
+zealakit create mobile -t react-native --ui react-native-reusables -w oxc,kyjs -y
 ```

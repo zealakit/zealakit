@@ -68,11 +68,17 @@ function layoutForProject(ecosystem: EcosystemId, templateId: string): LayerLayo
     };
   }
   if (ecosystem === "rust") {
-    if (templateId === "rust-cli-worker") {
+    if (
+      templateId === "rust-cli-worker" ||
+      templateId === "rust-gpui-app" ||
+      templateId === "rust-embedded-mcu" ||
+      templateId === "rust-esp-app" ||
+      templateId === "rust-edge-linux"
+    ) {
       return {
         domainPrefixes: ["src/core/"],
         applicationPrefixes: [],
-        outerPrefixes: ["src/adapters/", "src/cli/"],
+        outerPrefixes: ["src/adapters/", "src/cli/", "src/views/", "src/bsp/", "src/board/"],
         extensions: [".rs"],
       };
     }

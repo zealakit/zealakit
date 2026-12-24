@@ -15,6 +15,17 @@ export {
 } from "./cache.js";
 export { checkProjectDeps, planProjectDepsUpgrade } from "./engine.js";
 export {
+  checkReactNativeDirectory,
+  resolveRnDirectoryCachePath,
+  type RnDirectoryCacheEntry,
+  type RnDirectoryCheckOptions,
+  type RnDirectoryCheckReport,
+  type RnDirectoryPackageResult,
+  type RnDirectorySource,
+  type RnNewArchStatus,
+  type RnOutOfTreePlatform,
+} from "./rn-directory.js";
+export {
   classifyUpdate,
   compareSemver,
   DEFAULT_DEPS_TTL_MS,

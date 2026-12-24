@@ -26,6 +26,7 @@ import nuxtUi from "./nuxt-ui.js";
 import oxc from "./oxc.js";
 import pinia from "./pinia.js";
 import prisma from "./prisma.js";
+import reactNativeCompat from "./react-native-compat.js";
 import reactNativeReusables from "./react-native-reusables.js";
 import realtimeNode from "./realtime-node.js";
 import sass from "./sass.js";
@@ -123,6 +124,7 @@ export const RECIPE_LIST: RecipeConfig[] = [
   zealakitQuill,
   zealakitQuillViewer,
   zealakitRnFoundation,
+  reactNativeCompat,
   xyflow,
   tanstackCharts,
   unovis,
