@@ -51,7 +51,7 @@
     "!templates/**/pnpm-lock.yaml"
   ],
   "scripts": {
-    "build": "tsup && tsc -p apps/api/tsconfig.build.json",
+    "build": "tsc -p packages/sdk/tsconfig.build.json && tsc -p packages/pack-uxui/tsconfig.build.json && tsc -p packages/pack-coding/tsconfig.build.json && tsc -p packages/pack-multimedia/tsconfig.build.json && tsc -p packages/pack-3d/tsconfig.build.json && tsup && tsc -p internal/api/tsconfig.build.json",
     "dev": "tsup --watch",
     "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --fix",
@@ -65,10 +65,10 @@
     "catalog:sync": "tsx scripts/sync-ecosystem-catalog.ts --write",
     "catalog:check": "tsx scripts/sync-ecosystem-catalog.ts --check",
     "docs:check": "node .agents/skills/repo-docs/check-docs.mjs",
-    "zealakit:dev": "tsx packages/discipline-product/src/cli-dev.ts",
+    "zealakit:dev": "tsx internal/discipline-product/src/cli-dev.ts",
     "check:test-gate": "tsx scripts/check-test-gate.ts",
     "test:security": "tsx --test tests/unit/security-*.test.ts",
-    "typecheck": "tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/ecosystem-node/tsconfig.json && tsc --noEmit -p packages/ecosystem-go/tsconfig.json && tsc --noEmit -p packages/ecosystem-python/tsconfig.json && tsc --noEmit -p packages/ecosystem-rust/tsconfig.json && tsc --noEmit -p packages/discipline-product/tsconfig.json && tsc --noEmit -p apps/cli/tsconfig.json && tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/mcp/tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p monitor/tsconfig.json",
+    "typecheck": "tsc --noEmit -p packages/sdk/tsconfig.json && tsc --noEmit -p packages/pack-uxui/tsconfig.json && tsc --noEmit -p packages/pack-coding/tsconfig.json && tsc --noEmit -p packages/pack-multimedia/tsconfig.json && tsc --noEmit -p packages/pack-3d/tsconfig.json && tsc --noEmit -p internal/core/tsconfig.json && tsc --noEmit -p packages/pack-coding/ecosystems/node/tsconfig.json && tsc --noEmit -p packages/pack-coding/ecosystems/go/tsconfig.json && tsc --noEmit -p packages/pack-coding/ecosystems/python/tsconfig.json && tsc --noEmit -p packages/pack-coding/ecosystems/rust/tsconfig.json && tsc --noEmit -p internal/discipline-product/tsconfig.json && tsc --noEmit -p packages/cli/tsconfig.json && tsc --noEmit -p internal/api/tsconfig.json && tsc --noEmit -p internal/mcp/tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p monitor/tsconfig.json",
     "test": "tsx scripts/test.ts",
     "test:unit": "tsx scripts/test.ts --unit",
     "test:scaffold": "tsx scripts/test.ts --scaffold",
@@ -84,7 +84,7 @@
     "npm:publish:cli": "tsx scripts/npm-publish.ts cli",
     "npm:publish:all": "tsx scripts/npm-publish.ts all",
     "npm:publish:dry": "tsx scripts/npm-publish.ts all --dry-run",
-    "test:sandbox": "rm -rf .sandbox/*/ && mkdir -p .sandbox && cd .sandbox && tsx ../apps/cli/src/index.ts"
+    "test:sandbox": "rm -rf .sandbox/*/ && mkdir -p .sandbox && cd .sandbox && tsx ../packages/cli/src/index.ts"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -118,6 +118,7 @@
     "@zealakit/ecosystem-node": "workspace:*",
     "@zealakit/ecosystem-python": "workspace:*",
     "@zealakit/ecosystem-rust": "workspace:*",
+    "@zealakit/sdk": "workspace:^",
     "oxfmt": "~0.84.0",
     "oxlint": "^1.99.0",
     "tsup": "^9.0.0",
@@ -127,7 +128,7 @@
   "exports": {
     ".": "./dist/index.js",
     "./api": {
-      "types": "./dist/types/apps/api/src/index.d.ts",
+      "types": "./dist/types/internal/api/src/index.d.ts",
       "import": "./dist/api.js",
       "default": "./dist/api.js"
     },

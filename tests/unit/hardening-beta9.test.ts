@@ -19,18 +19,18 @@ import {
   unsafeArchiveEntries,
 } from "@zealakit/core/internal";
 
-import { buildDoctorReport } from "../../apps/cli/src/doctor.js";
-import { createMcpServer, resolveInsideRoot } from "../../apps/mcp/src/server.js";
+import { createMcpServer, resolveInsideRoot } from "../../internal/mcp/src/server.js";
+import { buildDoctorReport } from "../../packages/cli/src/doctor.js";
 import {
   addCargoDependencies,
   readCargoDependencies,
   setCargoPackageName,
-} from "../../packages/ecosystem-rust/src/cargo-toml.js";
+} from "../../packages/pack-coding/ecosystems/rust/src/cargo-toml.js";
 import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-beta9-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

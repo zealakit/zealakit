@@ -9,16 +9,16 @@ import {
   goEcosystem,
   nodeEcosystem,
   pythonEcosystem,
-} from "../../apps/api/src/index.js";
-import { registerRecipe, withDefaultRecipes } from "../../packages/core/src/internal.js";
-import { Registry, runWithRegistry } from "../../packages/core/src/registry/index.js";
-import { insertAgentEntry } from "../../packages/core/src/scaffold/agent-docs.js";
-import { commitStagedDirectory } from "../../packages/core/src/scaffold/commit.js";
+} from "../../internal/api/src/index.js";
+import { registerRecipe, withDefaultRecipes } from "../../internal/core/src/internal.js";
+import { Registry, runWithRegistry } from "../../internal/core/src/registry/index.js";
+import { insertAgentEntry } from "../../internal/core/src/scaffold/agent-docs.js";
+import { commitStagedDirectory } from "../../internal/core/src/scaffold/commit.js";
 import {
   stringifyJsonDocument,
   transformSource,
-} from "../../packages/core/src/scaffold/transforms.js";
-import { directoryHasFiles } from "../../packages/core/src/validation/target-dir.js";
+} from "../../internal/core/src/scaffold/transforms.js";
+import { directoryHasFiles } from "../../internal/core/src/validation/target-dir.js";
 
 const tempDirs: string[] = [];
 after(() => {

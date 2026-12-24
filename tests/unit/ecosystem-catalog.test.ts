@@ -18,7 +18,7 @@ import { RECIPE_LIST, registerNodeEcosystem } from "@zealakit/ecosystem-node";
 import { registerPythonEcosystem } from "@zealakit/ecosystem-python";
 import { registerRustEcosystem } from "@zealakit/ecosystem-rust";
 
-import { createMcpServer } from "../../apps/mcp/src/server.js";
+import { createMcpServer } from "../../internal/mcp/src/server.js";
 
 registerNodeEcosystem();
 registerGoEcosystem();

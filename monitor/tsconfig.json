@@ -4,5 +4,9 @@
     "noEmit": true,
     "rootDir": ".."
   },
-  "include": ["./**/*.ts", "../packages/core/src/**/*.ts", "../packages/ecosystem-node/src/**/*.ts"]
+  "include": [
+    "./**/*.ts",
+    "../internal/core/src/**/*.ts",
+    "../packages/pack-coding/ecosystems/node/src/**/*.ts"
+  ]
 }

@@ -23,21 +23,21 @@ import {
   writeStagedFile,
 } from "@zealakit/core/internal";
 
-import { resolveInsideRoot } from "../../apps/mcp/src/server.js";
-import { copyRecipe } from "../../packages/core/src/scaffold/copy.js";
+import { copyRecipe } from "../../internal/core/src/scaffold/copy.js";
 import {
   copyDocsChecker,
   writeDocsProfile,
-} from "../../packages/core/src/scaffold/docs-profile.js";
-import { listRecipeFiles } from "../../packages/core/src/scaffold/inventory.js";
-import { isValidGoProjectName } from "../../packages/ecosystem-go/src/validation/project-name.js";
-import { isValidNpmPackageName } from "../../packages/ecosystem-node/src/validation/project-name.js";
-import { isValidPythonProjectName } from "../../packages/ecosystem-python/src/validation/project-name.js";
+} from "../../internal/core/src/scaffold/docs-profile.js";
+import { listRecipeFiles } from "../../internal/core/src/scaffold/inventory.js";
+import { resolveInsideRoot } from "../../internal/mcp/src/server.js";
+import { isValidGoProjectName } from "../../packages/pack-coding/ecosystems/go/src/validation/project-name.js";
+import { isValidNpmPackageName } from "../../packages/pack-coding/ecosystems/node/src/validation/project-name.js";
+import { isValidPythonProjectName } from "../../packages/pack-coding/ecosystems/python/src/validation/project-name.js";
 import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-edge-fs-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

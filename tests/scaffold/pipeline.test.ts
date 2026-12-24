@@ -25,9 +25,9 @@ import {
   withDefaultRecipes,
 } from "@zealakit/core/internal";
 
-import { ScaffoldCommitError } from "../../packages/core/src/scaffold/commit.js";
-import { listRecipeFiles, listTemplateFiles } from "../../packages/core/src/scaffold/inventory.js";
-import { planPackageMerges } from "../../packages/ecosystem-node/src/manifest/package-plan.js";
+import { ScaffoldCommitError } from "../../internal/core/src/scaffold/commit.js";
+import { listRecipeFiles, listTemplateFiles } from "../../internal/core/src/scaffold/inventory.js";
+import { planPackageMerges } from "../../packages/pack-coding/ecosystems/node/src/manifest/package-plan.js";
 
 const testRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-pipeline-test-"));
 const stageRoot = path.join(testRoot, "stages");

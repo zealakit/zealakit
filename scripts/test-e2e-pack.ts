@@ -165,7 +165,10 @@ function verifyTarballContents(tarballPath: string): string[] {
       errors.push(`tarball must not ship ${file}`);
     if (file.startsWith("skills/disciplines/"))
       errors.push(`tarball must not ship release-gated discipline skill ${file}`);
-    if (file.startsWith("packages/discipline-product/"))
+    if (
+      file.startsWith("internal/discipline-product/") ||
+      file.startsWith("packages/discipline-product/")
+    )
       errors.push(`tarball must not ship release-gated package ${file}`);
     if (/^dist\/.*\.map$/.test(file)) errors.push(`tarball must not ship sourcemap ${file}`);
     if (/(^|\/)\.npmrc$/.test(file)) errors.push(`tarball must not ship .npmrc: ${file}`);

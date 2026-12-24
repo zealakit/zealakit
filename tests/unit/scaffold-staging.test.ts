@@ -21,8 +21,8 @@ import {
 } from "@zealakit/core/internal";
 import { goManifestAdapter } from "@zealakit/ecosystem-go";
 
-import { walkFiles } from "../../packages/core/src/scaffold/inventory.js";
-import { mergePackageJson } from "../../packages/ecosystem-node/src/manifest/package-json.js";
+import { walkFiles } from "../../internal/core/src/scaffold/inventory.js";
+import { mergePackageJson } from "../../packages/pack-coding/ecosystems/node/src/manifest/package-json.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-staging-test-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

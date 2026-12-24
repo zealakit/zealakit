@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import { loadConfigDefaults } from "../../apps/cli/src/config.js";
+import { loadConfigDefaults } from "../../packages/cli/src/config.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-edge-cfg-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

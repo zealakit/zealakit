@@ -15,32 +15,32 @@ import {
   scaffoldProject,
 } from "@zealakit/core/internal";
 
-import { createMcpServer } from "../../apps/mcp/src/server.js";
-import { goDepsAdapter } from "../../packages/core/src/deps/adapters.js";
-import { classifyUpdate, stripRangePrefix } from "../../packages/core/src/deps/semver.js";
+import { goDepsAdapter } from "../../internal/core/src/deps/adapters.js";
+import { classifyUpdate, stripRangePrefix } from "../../internal/core/src/deps/semver.js";
 import {
   scanExternalToolPreInstall,
   scanPreInstallText,
-} from "../../packages/core/src/lighthouse/preinstall-gate.js";
-import { getExternalTool } from "../../packages/core/src/lighthouse/tools-catalog.js";
-import { lexMarkdown } from "../../packages/core/src/security/markdown-lexer.js";
+} from "../../internal/core/src/lighthouse/preinstall-gate.js";
+import { getExternalTool } from "../../internal/core/src/lighthouse/tools-catalog.js";
+import { lexMarkdown } from "../../internal/core/src/security/markdown-lexer.js";
 import {
   applySecurityWaivers,
   isExternalSourceAllowed,
-} from "../../packages/core/src/security/policy.js";
+} from "../../internal/core/src/security/policy.js";
 import {
   normalizeForSecurityScan,
   scanMarkdownContent,
   scanScriptContent,
-} from "../../packages/core/src/security/rules.js";
+} from "../../internal/core/src/security/rules.js";
 import {
   scanDirectory,
   scanExternalRecipeDirectory,
-} from "../../packages/core/src/security/scanner.js";
+} from "../../internal/core/src/security/scanner.js";
 import {
   directoryHasFiles,
   directoryHasGit,
-} from "../../packages/core/src/validation/target-dir.js";
+} from "../../internal/core/src/validation/target-dir.js";
+import { createMcpServer } from "../../internal/mcp/src/server.js";
 
 function withTempDir(prefix: string, fn: (dir: string) => void | Promise<void>): Promise<void> {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));

@@ -1,0 +1,47 @@
+{
+  "name": "@zealakit/sdk",
+  "version": "1.0.0-beta.12",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "package.json"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fs": {
+      "types": "./dist/fs/index.d.ts",
+      "default": "./dist/fs/index.js"
+    },
+    "./security": {
+      "types": "./dist/security/index.d.ts",
+      "default": "./dist/security/index.js"
+    },
+    "./process": {
+      "types": "./dist/process/index.d.ts",
+      "default": "./dist/process/index.js"
+    },
+    "./docs": {
+      "types": "./dist/docs/index.d.ts",
+      "default": "./dist/docs/index.js"
+    },
+    "./satellite": {
+      "types": "./dist/satellite.d.ts",
+      "default": "./dist/satellite.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "fs-extra": "^11.4.1"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

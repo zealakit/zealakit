@@ -18,7 +18,7 @@ import {
   withDefaultRecipes,
 } from "@zealakit/core/internal";
 
-import { listRecipeFiles, listTemplateFiles } from "../../packages/core/src/scaffold/inventory.js";
+import { listRecipeFiles, listTemplateFiles } from "../../internal/core/src/scaffold/inventory.js";
 
 /**
  * Static compatibility matrix for recipe file transforms. Every template ×

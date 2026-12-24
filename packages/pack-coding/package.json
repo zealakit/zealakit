@@ -1,0 +1,43 @@
+{
+  "name": "@zealakit/pack-coding",
+  "version": "1.0.0-beta.12",
+  "private": true,
+  "license": "Apache-2.0 AND MIT",
+  "type": "module",
+  "zealakitPack": {
+    "protocolVersion": 1,
+    "minCoreVersion": "1.0.0-beta.12",
+    "id": "coding",
+    "entry": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "package.json",
+    ".staged/templates",
+    ".staged/recipes",
+    ".staged/LICENSE",
+    ".staged/NOTICE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "default": "./dist/api.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "prepack": "tsx ../../scripts/stage-pack-coding.ts add",
+    "postpack": "tsx ../../scripts/stage-pack-coding.ts remove"
+  },
+  "dependencies": {
+    "@zealakit/sdk": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

@@ -14,8 +14,8 @@ import {
   verifyExternalRecipeInTempWorkspace,
 } from "@zealakit/core/internal";
 
-import { sanitizeDiffLine } from "../../packages/core/src/security/excerpt.js";
-import { scanMarkdownContent } from "../../packages/core/src/security/rules.js";
+import { sanitizeDiffLine } from "../../internal/core/src/security/excerpt.js";
+import { scanMarkdownContent } from "../../internal/core/src/security/rules.js";
 
 function mkTempDir(prefix: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));

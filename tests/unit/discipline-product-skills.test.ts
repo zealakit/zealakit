@@ -12,25 +12,25 @@ import {
   nodeEcosystem,
   pythonEcosystem,
   rustEcosystem,
-} from "../../apps/api/src/index.js";
-import { createMcpServer } from "../../apps/mcp/src/server.js";
-import { getInfo, INFO_SCHEMA_VERSION } from "../../packages/core/src/info/index.js";
+} from "../../internal/api/src/index.js";
+import { getInfo, INFO_SCHEMA_VERSION } from "../../internal/core/src/info/index.js";
 import {
   getProgressiveSkill,
   listBundledSkillFiles,
   listProgressiveSkills,
-} from "../../packages/core/src/lighthouse/index.js";
+} from "../../internal/core/src/lighthouse/index.js";
 import {
   clearRegistry,
   Registry,
   runWithRegistry,
-} from "../../packages/core/src/registry/index.js";
-import { auditSkillDirectory } from "../../packages/core/src/security/index.js";
+} from "../../internal/core/src/registry/index.js";
+import { auditSkillDirectory } from "../../internal/core/src/security/index.js";
 import {
   BA_SKILL,
   productDiscipline,
   UXUI_SKILL,
-} from "../../packages/discipline-product/src/index.js";
+} from "../../internal/discipline-product/src/index.js";
+import { createMcpServer } from "../../internal/mcp/src/server.js";
 import { PUBLISH_TARGETS } from "../../scripts/npm-publish.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -324,7 +324,7 @@ describe("Plan 34-1: discipline-product core isolation and skills", () => {
   });
 
   it("enforces monorepo-first private boundary and zero pm/po stubs", () => {
-    const pkgDir = path.join(REPO_ROOT, "packages/discipline-product");
+    const pkgDir = path.join(REPO_ROOT, "internal/discipline-product");
     const pkgJson = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf-8")) as {
       private?: boolean;
     };
@@ -341,7 +341,7 @@ describe("Plan 34-1: discipline-product core isolation and skills", () => {
     );
     assert.ok(
       cliTarget.forbiddenTarballPatterns.some((re) =>
-        re.test("package/packages/discipline-product/package.json"),
+        re.test("package/internal/discipline-product/package.json"),
       ),
     );
 

@@ -45,7 +45,7 @@ describe("npm:publish:* script helpers", () => {
         "--access",
         "public",
         "--target-dir",
-        "packages/core",
+        "internal/core",
         "--dry-run",
         "--no-provenance",
         "--otp",
@@ -58,7 +58,7 @@ describe("npm:publish:* script helpers", () => {
     assert.equal(fromCli.tag, "next");
     assert.equal(fromCli.registry, "https://registry.example.com");
     assert.equal(fromCli.access, "public");
-    assert.equal(fromCli.targetDir, "packages/core");
+    assert.equal(fromCli.targetDir, "internal/core");
     assert.equal(fromCli.dryRun, true);
     assert.equal(fromCli.provenance, false);
     assert.equal(fromCli.otp, "123456");
@@ -66,7 +66,7 @@ describe("npm:publish:* script helpers", () => {
 
     const targets = resolvePublishTargets(fromCli);
     assert.equal(targets.length, 1);
-    assert.equal(targets[0]?.dir, "packages/core");
+    assert.equal(targets[0]?.dir, "internal/core");
   });
 
   it("builds pnpm publish args cleanly with optional overrides", () => {

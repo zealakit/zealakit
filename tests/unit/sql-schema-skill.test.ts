@@ -12,8 +12,8 @@ import {
   nodeEcosystem,
   pythonEcosystem,
   rustEcosystem,
-} from "../../apps/api/src/index.js";
-import { auditSkillDirectory } from "../../packages/core/src/security/index.js";
+} from "../../internal/api/src/index.js";
+import { auditSkillDirectory } from "../../internal/core/src/security/index.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SHARED_SQL_DIR = path.join(REPO_ROOT, "recipes/_shared/sql-schema");
@@ -117,7 +117,7 @@ describe("Plan 37: sql-schema shared skill & topology verification", () => {
 
   it("aligns outbox/idempotency contracts across data-events, sql-schema, redis, mongodb, and system-design", () => {
     const dataEvents = fs.readFileSync(
-      path.join(REPO_ROOT, "packages/discipline-product/skills/ba/templates/data-events.md"),
+      path.join(REPO_ROOT, "internal/discipline-product/skills/ba/templates/data-events.md"),
       "utf-8",
     );
     const sqlSchema = fs.readFileSync(SHARED_SQL_FILE, "utf-8");

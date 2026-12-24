@@ -14,7 +14,7 @@ import {
   parseRecipeData,
 } from "@zealakit/core/internal";
 
-import { isUnsafeExternalRecipePath } from "../../packages/core/src/recipes/data.js";
+import { isUnsafeExternalRecipePath } from "../../internal/core/src/recipes/data.js";
 
 function mkTempDir(prefix: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));

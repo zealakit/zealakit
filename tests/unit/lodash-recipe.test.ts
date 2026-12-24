@@ -39,7 +39,10 @@ describe("lodash recipe (opt-in common.ts wrapper + utils/index.ts barrel enforc
 
     // Monitor literal-bucket compatibility
     const source = fs.readFileSync(
-      path.join(PACKAGE_ROOT, "packages/ecosystem-node/src/registry/recipes/lodash.ts"),
+      path.join(
+        PACKAGE_ROOT,
+        "packages/pack-coding/ecosystems/node/src/registry/recipes/lodash.ts",
+      ),
       "utf-8",
     );
     const range = findRecipeBlockRange(source, "lodash");

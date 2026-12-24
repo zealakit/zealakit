@@ -20,7 +20,7 @@ const tmp = () => fs.mkdtempSync(path.join(workRoot, `case-${++counter}-`));
 describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)", () => {
   it("documents mandatory project-structure reading, cleanup, and anti-monolith rules in skills", () => {
     const consumerSkill = fs.readFileSync(
-      path.join(PACKAGE_ROOT, "skills/zealakit/SKILL.md"),
+      path.join(PACKAGE_ROOT, "skills/zealakit/reference.md"),
       "utf-8",
     );
     assert.match(consumerSkill, /project-structure\/SKILL\.md/);

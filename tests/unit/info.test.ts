@@ -15,11 +15,11 @@ import {
   RECIPE_CATEGORIES,
 } from "@zealakit/core/internal";
 
-import { buildInfoResponse, type InfoResponse } from "../../apps/cli/src/info.js";
-import { readKitManifest } from "../../apps/cli/src/manifest.js";
+import { buildInfoResponse, type InfoResponse } from "../../packages/cli/src/info.js";
+import { readKitManifest } from "../../packages/cli/src/manifest.js";
 import { forceColorEnv, noColorEnv } from "../helpers/env.js";
 
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 /** Colors are forced on to prove the JSON path never emits them. */
 function runCli(args: string[]) {

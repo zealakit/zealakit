@@ -3,7 +3,7 @@
  *
  * Scope: root + apps/* + packages/* + templates/node/* package.json files, plus
  * the npm versions declared in recipe registry modules
- * (packages/ecosystem-node/src/registry/recipes/<id>.ts).
+ * (packages/pack-coding/ecosystems/node/src/registry/recipes/<id>.ts).
  *
  *   pnpm monitor
  *   → http://127.0.0.1:4177
@@ -42,7 +42,7 @@ const REGISTRY_TIMEOUT_MS = 10_000;
 const STRICT_SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/;
 const NPM_PACKAGE_NAME = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 const INDEX_HTML = path.join(moduleDir, "index.html");
-const RECIPES_REGISTRY_DIR = "packages/ecosystem-node/src/registry/recipes";
+const RECIPES_REGISTRY_DIR = "packages/pack-coding/ecosystems/node/src/registry/recipes";
 const HTML_CSP =
   "default-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:";
 

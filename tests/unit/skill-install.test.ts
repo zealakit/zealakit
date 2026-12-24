@@ -13,7 +13,7 @@ import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-skill-install-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));
@@ -49,6 +49,7 @@ describe("zealakit skill install", () => {
     assert.deepEqual(payload.files, [
       ".agents/skills/zealakit/SKILL.md",
       ".agents/skills/zealakit/reference.md",
+      ".agents/skills/zealakit/manifest.json",
     ]);
     assert.ok(fs.existsSync(path.join(projectDir, ".agents/skills/zealakit/SKILL.md")));
     assert.ok(fs.existsSync(path.join(projectDir, ".agents/skills/zealakit/reference.md")));
@@ -96,7 +97,7 @@ describe("zealakit skill install", () => {
     assert.equal(res.status, 0, res.stderr);
 
     const skillMd = fs.readFileSync(
-      path.join(projectDir, ".agents/skills/zealakit/SKILL.md"),
+      path.join(projectDir, ".agents/skills/zealakit/reference.md"),
       "utf-8",
     );
     const referenceMd = fs.readFileSync(

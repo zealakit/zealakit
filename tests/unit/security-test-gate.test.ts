@@ -6,7 +6,7 @@ import { evaluateTestGate } from "../../scripts/check-test-gate.js";
 describe("scripts/check-test-gate", () => {
   it("passes when production change has a matching unit test", () => {
     const res = evaluateTestGate([
-      "packages/core/src/info/filters.ts",
+      "internal/core/src/info/filters.ts",
       "tests/unit/discipline-product-skills.test.ts",
     ]);
     assert.equal(res.ok, true);
@@ -14,24 +14,24 @@ describe("scripts/check-test-gate", () => {
   });
 
   it("fails when production code changes without tests or waiver", () => {
-    const res = evaluateTestGate(["packages/core/src/project/check.ts"]);
+    const res = evaluateTestGate(["internal/core/src/project/check.ts"]);
     assert.equal(res.ok, false);
-    assert.deepEqual(res.requiredFiles, ["packages/core/src/project/check.ts"]);
+    assert.deepEqual(res.requiredFiles, ["internal/core/src/project/check.ts"]);
   });
 
   it("passes with a valid Security-Test-Waiver commit trailer", () => {
     const res = evaluateTestGate(
-      ["packages/core/src/info/types.ts"],
-      "docs: clarify comment\n\nSecurity-Test-Waiver: comment-only edit in packages/core/src/info/types.ts",
+      ["internal/core/src/info/types.ts"],
+      "docs: clarify comment\n\nSecurity-Test-Waiver: comment-only edit in internal/core/src/info/types.ts",
     );
     assert.equal(res.ok, true);
     assert.equal(res.waived, true);
-    assert.equal(res.waiverReason, "comment-only edit in packages/core/src/info/types.ts");
+    assert.equal(res.waiverReason, "comment-only edit in internal/core/src/info/types.ts");
   });
 
   it("passes with a valid Security-Test-Waiver in PR body", () => {
     const res = evaluateTestGate(
-      ["apps/cli/src/info.ts"],
+      ["packages/cli/src/info.ts"],
       "chore: typo",
       "Security-Test-Waiver: typo fix in help output string only",
     );
@@ -41,13 +41,13 @@ describe("scripts/check-test-gate", () => {
 
   it("rejects short or placeholder waivers", () => {
     const shortRes = evaluateTestGate(
-      ["packages/core/src/client.ts"],
+      ["internal/core/src/client.ts"],
       "Security-Test-Waiver: skip",
     );
     assert.equal(shortRes.ok, false);
 
     const placeholderRes = evaluateTestGate(
-      ["packages/core/src/client.ts"],
+      ["internal/core/src/client.ts"],
       "Security-Test-Waiver: n/a",
     );
     assert.equal(placeholderRes.ok, false);

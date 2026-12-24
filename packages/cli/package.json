@@ -1,0 +1,25 @@
+{
+  "name": "@zealakit/cli",
+  "version": "1.0.0-beta.12",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "@zealakit/core": "workspace:*",
+    "@zealakit/ecosystem-go": "workspace:*",
+    "@zealakit/ecosystem-node": "workspace:*",
+    "@zealakit/ecosystem-python": "workspace:*",
+    "@zealakit/ecosystem-rust": "workspace:*",
+    "@zealakit/sdk": "workspace:^",
+    "commander": "^15.1.0",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

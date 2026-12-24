@@ -32,3 +32,28 @@ Commands:
                                    with recipe.json)
   mcp [options]                    Run an MCP server on stdio so AI agents can
                                    plan, create, add and check projects
+  brainstorm [options]             Analytic discovery stage packet & starter
+                                   brd.md/spec.md (offline, zero LLM)
+  analytic [options]               Business analysis stage packet & starter
+                                   prd.md/data-events.md (offline, zero LLM)
+  plan [options]                   Product Factory phased plan packet & starter
+                                   plan.md (not scaffold --dry-run)
+  review [options]                 Offline review audit combining check, skill
+                                   audit, and git state (review-report.md)
+  uxui [options]                   Text-only UX/UI specs via @zealakit/pack-uxui
+                                   (grills if not installed)
+  img [options]                    Image asset pipeline via
+                                   @zealakit/pack-multimedia [Deferred Post-MVP]
+  vid [options]                    Video asset pipeline via
+                                   @zealakit/pack-multimedia [Deferred Post-MVP]
+  aud [options]                    Audio asset pipeline via
+                                   @zealakit/pack-multimedia [Deferred Post-MVP]
+  3d [options]                     3D scene & mesh pipeline via
+                                   @zealakit/pack-3d [Deferred Post-MVP]
+  setup [options]                  Cross-platform setup summary, harness
+                                   detection, and satellite check
+
+Satellite packs (on-demand; grill before install):
+  uxui            Text-only UX/UI specs    [@zealakit/pack-uxui]
+  img, vid, aud   Multimedia pipelines     [@zealakit/pack-multimedia, Post-MVP]
+  3d              3D scenes & meshes       [@zealakit/pack-3d, Post-MVP]

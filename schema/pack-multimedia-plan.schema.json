@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Zealakit @zealakit/pack-multimedia plan [Deferred Post-MVP]",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "kind", "approvalRequired", "licenseManifest", "shots"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "kind": { "enum": ["img", "vid", "aud"] },
+    "theme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "primary": { "type": "string" },
+        "background": { "type": "string" },
+        "accent": { "type": "string" }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "durationSec", "description"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "durationSec": { "type": "number", "exclusiveMinimum": 0 },
+          "description": { "type": "string", "minLength": 1 },
+          "transition": { "type": "string" }
+        }
+      }
+    },
+    "cuts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["startSec", "endSec", "reason"],
+        "properties": {
+          "startSec": { "type": "number", "minimum": 0 },
+          "endSec": { "type": "number", "minimum": 0 },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "audioTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lufs", "truePeakDb"],
+      "properties": {
+        "lufs": { "type": "number" },
+        "truePeakDb": { "type": "number" }
+      }
+    },
+    "licenseManifest": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approvalRequired": { "const": true }
+  }
+}

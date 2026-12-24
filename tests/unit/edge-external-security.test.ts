@@ -21,7 +21,7 @@ import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-edge-sec-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

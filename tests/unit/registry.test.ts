@@ -21,9 +21,12 @@ import {
 
 const NODE_RECIPE_MODULES_DIR = path.join(
   PACKAGE_ROOT,
-  "packages/ecosystem-node/src/registry/recipes",
+  "packages/pack-coding/ecosystems/node/src/registry/recipes",
 );
-const GO_RECIPE_MODULES_DIR = path.join(PACKAGE_ROOT, "packages/ecosystem-go/src/registry/recipes");
+const GO_RECIPE_MODULES_DIR = path.join(
+  PACKAGE_ROOT,
+  "packages/pack-coding/ecosystems/go/src/registry/recipes",
+);
 const NON_RECIPE_MODULES = new Set(["index.ts", "define.ts", "shared.ts"]);
 
 const familyKeys = new Set([

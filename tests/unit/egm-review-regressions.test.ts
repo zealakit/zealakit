@@ -11,13 +11,13 @@ import { nodeEcosystem } from "@zealakit/ecosystem-node";
 import { pythonEcosystem } from "@zealakit/ecosystem-python";
 import { rustEcosystem } from "@zealakit/ecosystem-rust";
 
-import { createZealakit } from "../../apps/api/src/index.js";
-import { resolveInsideRoot } from "../../apps/mcp/src/server.js";
-import { analyzeBoundaries } from "../../packages/core/src/project/boundaries.js";
-import { loadRecipeDirectory } from "../../packages/core/src/recipes/data.js";
-import { lexMarkdown } from "../../packages/core/src/security/markdown-lexer.js";
-import { isExternalSourceAllowed } from "../../packages/core/src/security/policy.js";
-import { scanDirectory } from "../../packages/core/src/security/scanner.js";
+import { createZealakit } from "../../internal/api/src/index.js";
+import { analyzeBoundaries } from "../../internal/core/src/project/boundaries.js";
+import { loadRecipeDirectory } from "../../internal/core/src/recipes/data.js";
+import { lexMarkdown } from "../../internal/core/src/security/markdown-lexer.js";
+import { isExternalSourceAllowed } from "../../internal/core/src/security/policy.js";
+import { scanDirectory } from "../../internal/core/src/security/scanner.js";
+import { resolveInsideRoot } from "../../internal/mcp/src/server.js";
 
 const tmpRoots: string[] = [];
 

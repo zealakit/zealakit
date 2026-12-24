@@ -22,7 +22,7 @@ import {
   STEPS_BY_SCOPE,
 } from "@zealakit/core/internal";
 
-import { createMcpServer } from "../../apps/mcp/src/server.js";
+import { createMcpServer } from "../../internal/mcp/src/server.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-viz-recipes-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));
@@ -190,7 +190,10 @@ describe("visualization wrappers, encapsulation & layout compliance", () => {
       assert.ok(agentsMd.includes("lib/utils/"));
     }
 
-    const rootSkill = fs.readFileSync(path.join(PACKAGE_ROOT, "skills/zealakit/SKILL.md"), "utf-8");
+    const rootSkill = fs.readFileSync(
+      path.join(PACKAGE_ROOT, "skills/zealakit/reference.md"),
+      "utf-8",
+    );
     assert.ok(rootSkill.includes("components/charts/*"));
     assert.ok(rootSkill.includes("components/diagrams/*"));
     assert.ok(rootSkill.includes("hooks/"));

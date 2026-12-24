@@ -7,7 +7,7 @@ import { after, describe, it } from "node:test";
 
 import { buildScaffoldPlan, executeScaffoldPlan } from "@zealakit/core/internal";
 
-import { createMcpServer, resolveInsideRoot } from "../../apps/mcp/src/server.js";
+import { createMcpServer, resolveInsideRoot } from "../../internal/mcp/src/server.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zk-sec-mcp-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

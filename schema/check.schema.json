@@ -53,6 +53,7 @@
             "scannedFiles": { "type": "integer", "minimum": 0 },
             "exemptedFiles": { "type": "integer", "minimum": 0 },
             "byDocType": { "type": "object" },
+            "searchedPaths": { "type": "array", "items": { "type": "string" } },
             "truncated": { "type": "boolean" },
             "skippedOversized": { "type": "integer", "minimum": 0 }
           }

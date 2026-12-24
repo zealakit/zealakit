@@ -11,8 +11,8 @@ import {
   resolveEcosystemRecipeAlias,
 } from "@zealakit/core/internal";
 
-import { addGoRequires } from "../../packages/ecosystem-go/src/registry/recipes/shared.js";
-import { mergeCargoCrateFeatures } from "../../packages/ecosystem-rust/src/cargo-toml.js";
+import { addGoRequires } from "../../packages/pack-coding/ecosystems/go/src/registry/recipes/shared.js";
+import { mergeCargoCrateFeatures } from "../../packages/pack-coding/ecosystems/rust/src/cargo-toml.js";
 
 describe("Plan 16 engine protocol foundation", () => {
   it("merges Cargo crate features onto existing string and inline-table dependencies", () => {

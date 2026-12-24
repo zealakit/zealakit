@@ -19,7 +19,7 @@ import {
   isValidRustProjectName,
   rustManifestAdapter,
   templateList,
-} from "../../packages/ecosystem-rust/src/index.js";
+} from "../../packages/pack-coding/ecosystems/rust/src/index.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-rust-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

@@ -5,14 +5,14 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import { createZealakit } from "../../packages/core/src/index.js";
+import { createZealakit } from "../../internal/core/src/index.js";
 import {
   addProgressiveSkill,
   inspectCompanionHarness,
   inspectInstalledSkills,
   upgradeInstalledSkills,
-} from "../../packages/core/src/lighthouse/index.js";
-import { nodeEcosystem } from "../../packages/ecosystem-node/src/index.js";
+} from "../../internal/core/src/lighthouse/index.js";
+import { nodeEcosystem } from "../../packages/pack-coding/ecosystems/node/src/index.js";
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-prog-skills-"));
 after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));
@@ -34,7 +34,7 @@ describe("Progressive skills & harness non-interference", () => {
     const before = inspectInstalledSkills(projDir);
     assert.deepEqual(
       before.map((s) => s.id),
-      ["design-patterns", "system-design", "grill-me"],
+      ["design-patterns", "system-design", "grill-me", "brainstorm", "analytic", "plan", "review"],
     );
     assert.equal(
       before.every((s) => !s.installed),
@@ -176,7 +176,7 @@ describe("Progressive skills & harness non-interference", () => {
     assert.ok(sdSkill.includes("Changed:"));
 
     const coreSkill = fs.readFileSync(
-      path.resolve(import.meta.dirname, "../../skills/zealakit/SKILL.md"),
+      path.resolve(import.meta.dirname, "../../skills/zealakit/reference.md"),
       "utf-8",
     );
     assert.ok(coreSkill.includes("Two-Phase Discovery Gate"));
@@ -264,7 +264,7 @@ describe("Progressive skills & harness non-interference", () => {
     assert.ok(plugins.some((p) => p.id === "ponytail" && p.kind === "tool"));
 
     const coreSkill = fs.readFileSync(
-      path.resolve(import.meta.dirname, "../../skills/zealakit/SKILL.md"),
+      path.resolve(import.meta.dirname, "../../skills/zealakit/reference.md"),
       "utf-8",
     );
     assert.match(coreSkill, /No Silent Default Bypass/);

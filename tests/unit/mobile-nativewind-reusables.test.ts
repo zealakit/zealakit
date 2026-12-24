@@ -239,7 +239,7 @@ describe("mobile nativewind and react-native-reusables recipes", () => {
       "node_modules/.bin",
       process.platform === "win32" ? "tsx.cmd" : "tsx",
     );
-    const cliEntry = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+    const cliEntry = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
     const runCli = (args: string[]) =>
       spawnSync(tsxBin, [cliEntry, ...args], {
         cwd: workRoot,

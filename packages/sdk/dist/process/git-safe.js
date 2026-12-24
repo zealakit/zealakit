@@ -1,0 +1,68 @@
+import fs from "node:fs";
+import path from "node:path";
+import { runProcessSync } from "./run-process.js";
+const MAX_GIT_CONFIG_BYTES = 256 * 1024;
+const UNSAFE_GIT_CONFIG_RE = /(?:^\s*\[\s*(?:filter|diff|merge|textconv|credential|include|includeif)\b|^\s*(?:fsmonitor|hookspath|sshcommand|editor|pager|askpass|attributesfile)\s*=)/im;
+/**
+ * Inspect git worktree cleanliness without executing untrusted `.git/config`
+ * hooks, fsmonitor daemons, or clean/smudge filter drivers.
+ */
+export function inspectGitWorktreeSafe(dir) {
+    let realDir;
+    try {
+        realDir = fs.realpathSync(path.resolve(dir));
+    }
+    catch {
+        return "none";
+    }
+    const gitEntry = path.join(realDir, ".git");
+    let gitStat;
+    try {
+        gitStat = fs.lstatSync(gitEntry);
+    }
+    catch {
+        return "none";
+    }
+    // Symlinked `.git` or gitfile (`gitdir: ...`) can point outside the workspace.
+    if (gitStat.isSymbolicLink() || !gitStat.isDirectory()) {
+        return "unsafe";
+    }
+    const gitConfigPath = path.join(gitEntry, "config");
+    try {
+        const cfgStat = fs.lstatSync(gitConfigPath);
+        if (cfgStat.isSymbolicLink() || !cfgStat.isFile() || cfgStat.size > MAX_GIT_CONFIG_BYTES) {
+            return "unsafe";
+        }
+        const rawConfig = fs.readFileSync(gitConfigPath, "utf-8");
+        if (UNSAFE_GIT_CONFIG_RE.test(rawConfig)) {
+            return "unsafe";
+        }
+    }
+    catch (error) {
+        if (error.code !== "ENOENT") {
+            return "unsafe";
+        }
+    }
+    const status = runProcessSync("git", [
+        "-c",
+        "core.fsmonitor=false",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-c",
+        "core.attributesfile=/dev/null",
+        "status",
+        "--porcelain",
+    ], {
+        cwd: realDir,
+        trustTier: "untrusted",
+        env: {
+            GIT_CEILING_DIRECTORIES: path.dirname(realDir),
+            GIT_CONFIG_NOSYSTEM: "1",
+            GIT_CONFIG_GLOBAL: "/dev/null",
+        },
+    });
+    if (status.spawnError || status.timedOut || status.exitCode !== 0) {
+        return "dirty";
+    }
+    return status.stdout.trim() === "" ? "clean" : "dirty";
+}

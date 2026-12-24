@@ -10,8 +10,8 @@ import { nodeEcosystem } from "@zealakit/ecosystem-node";
 import { pythonEcosystem } from "@zealakit/ecosystem-python";
 import { rustEcosystem } from "@zealakit/ecosystem-rust";
 
-import { createZealakit } from "../../apps/api/src/index.js";
-import { scanDirectory } from "../../packages/core/src/security/scanner.js";
+import { createZealakit } from "../../internal/api/src/index.js";
+import { scanDirectory } from "../../internal/core/src/security/scanner.js";
 
 const tmpRoots: string[] = [];
 

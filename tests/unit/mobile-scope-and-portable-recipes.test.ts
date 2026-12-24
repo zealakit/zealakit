@@ -14,7 +14,7 @@ import {
   UI_FRAMEWORKS,
 } from "@zealakit/core/internal";
 
-import { docsLayoutForTemplate } from "../../packages/core/src/scaffold/docs-profile.js";
+import { docsLayoutForTemplate } from "../../internal/core/src/scaffold/docs-profile.js";
 
 describe("mobile scope and portable recipes foundation", () => {
   it("registers mobile scope and react-native UI framework", () => {

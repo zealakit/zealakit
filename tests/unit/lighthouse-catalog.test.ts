@@ -13,7 +13,7 @@ import {
   listProgressiveSkills,
   recommendLighthouse,
   resolveBundledProgressiveSkillDir,
-} from "../../packages/core/src/lighthouse/index.js";
+} from "../../internal/core/src/lighthouse/index.js";
 
 describe("Lighthouse external tools catalog", () => {
   it("includes all 6 curated external tools with required metadata", () => {
@@ -93,17 +93,21 @@ describe("Lighthouse external tools catalog", () => {
     assert.equal(getExternalTool("custom-tool"), undefined);
   });
 
-  it("registers progressive skills at 1.1.0 with rubric metadata and bundled files on disk", () => {
+  it("registers progressive skills with rubric metadata and bundled files on disk", () => {
     const skills = listProgressiveSkills();
     assert.deepEqual(
       skills.map((s) => s.id),
-      ["design-patterns", "system-design", "grill-me"],
+      ["design-patterns", "system-design", "grill-me", "brainstorm", "analytic", "plan", "review"],
     );
     for (const skill of skills) {
-      assert.equal(skill.version, "1.1.0");
       const dir = resolveBundledProgressiveSkillDir(skill);
       assert.ok(fs.existsSync(path.join(dir, "SKILL.md")));
-      assert.ok(fs.existsSync(path.join(dir, "reference.md")));
+      if (["design-patterns", "system-design", "grill-me"].includes(skill.id)) {
+        assert.equal(skill.version, "1.1.0");
+        assert.ok(fs.existsSync(path.join(dir, "reference.md")));
+      } else {
+        assert.equal(skill.version, "1.0.0");
+      }
     }
     const sd = getProgressiveSkill("system-design");
     assert.ok(sd);

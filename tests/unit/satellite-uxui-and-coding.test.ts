@@ -1,0 +1,146 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, it } from "node:test";
+
+import { dispatchSatelliteCli } from "@zealakit/core/internal";
+import { analyzeUxDocument } from "@zealakit/pack-uxui";
+
+import { createMcpServer } from "../../internal/mcp/src/server.js";
+import { stagePackCoding } from "../../scripts/stage-pack-coding.js";
+
+const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
+
+describe("Plan 05: @zealakit/pack-uxui & @zealakit/pack-coding satellites", () => {
+  it("enforces zero cross-satellite deps and keeps @zealakit/sdk external", () => {
+    const uxuiPkg = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "packages/pack-uxui/package.json"), "utf-8"),
+    ) as {
+      license: string;
+      dependencies: Record<string, string>;
+      zealakitPack: { protocolVersion: number; id: string };
+    };
+    assert.equal(uxuiPkg.license, "Apache-2.0");
+    assert.equal(uxuiPkg.zealakitPack.protocolVersion, 1);
+    assert.equal(uxuiPkg.zealakitPack.id, "uxui");
+    assert.deepEqual(Object.keys(uxuiPkg.dependencies), ["@zealakit/sdk"]);
+
+    const codingPkg = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "packages/pack-coding/package.json"), "utf-8"),
+    ) as {
+      license: string;
+      dependencies: Record<string, string>;
+      zealakitPack: { protocolVersion: number; id: string };
+    };
+    assert.equal(codingPkg.license, "Apache-2.0 AND MIT");
+    assert.equal(codingPkg.zealakitPack.protocolVersion, 1);
+    assert.equal(codingPkg.zealakitPack.id, "coding");
+    assert.deepEqual(Object.keys(codingPkg.dependencies), ["@zealakit/sdk"]);
+  });
+
+  it("emits DOC_UX_CATALOG_UNAVAILABLE when no catalog snapshot is passed to @zealakit/pack-uxui", () => {
+    const doc = [
+      "---",
+      "schemaVersion: 1",
+      "docType: ux-spec",
+      "id: UX-01",
+      "title: Demo",
+      "status: active",
+      "surfaceMode: read",
+      "primitives: [@zealakit/datagrid]",
+      "---",
+      "",
+      "## Overview & Surface Context",
+      "## Design Tokens",
+      "## Component & Slot Map",
+      "## State Matrix",
+      "- default, loading, error, responsive",
+      "## Accessibility & Keyboard",
+      "## Microcopy & Flows",
+    ].join("\n");
+
+    const withoutCatalog = analyzeUxDocument({ relativePath: "docs/product/ux.md", content: doc });
+    assert.ok(withoutCatalog.diagnostics.some((d) => d.code === "DOC_UX_CATALOG_UNAVAILABLE"));
+
+    const withCatalog = analyzeUxDocument({
+      relativePath: "docs/product/ux.md",
+      content: doc,
+      knownPrimitives: new Set(["@zealakit/datagrid"]),
+    });
+    assert.equal(
+      withCatalog.diagnostics.some((d) => d.code === "DOC_UX_CATALOG_UNAVAILABLE"),
+      false,
+    );
+    assert.equal(
+      withCatalog.diagnostics.some((d) => d.code === "DOC_UX_PRIMITIVE_UNKNOWN"),
+      false,
+    );
+  });
+
+  it("dispatches built tool-uxui and tool-coding CLI entrypoints via Satellite Router", async () => {
+    const uxuiRes = await dispatchSatelliteCli("uxui", ["--json"], {
+      fromMetaUrl: import.meta.url,
+    });
+    assert.equal(uxuiRes.dispatched, true);
+    if (uxuiRes.dispatched) {
+      assert.equal(uxuiRes.result.exitCode, 0);
+      const body = JSON.parse(uxuiRes.result.stdout) as { ok: boolean; mode: string };
+      assert.equal(body.ok, true);
+      assert.equal(body.mode, "text-only");
+    }
+
+    const codingRes = await dispatchSatelliteCli("coding", ["--json"], {
+      fromMetaUrl: import.meta.url,
+    });
+    assert.equal(codingRes.dispatched, true);
+    if (codingRes.dispatched) {
+      assert.equal(codingRes.result.exitCode, 0);
+      const body = JSON.parse(codingRes.result.stdout) as {
+        ok: boolean;
+        tool: { ecosystems: string[] };
+      };
+      assert.equal(body.ok, true);
+      assert.deepEqual(body.tool.ecosystems, ["node", "go", "python", "rust"]);
+    }
+  });
+
+  it("stages tool-coding assets with zero symlinks and cleans up completely", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-stage-test-"));
+    try {
+      const staged = path.join(tmp, ".staged");
+      const addRes = stagePackCoding("add", staged);
+      assert.equal(addRes.exists, true);
+      assert.ok(fs.existsSync(path.join(staged, "templates/LICENSE")));
+      assert.ok(fs.existsSync(path.join(staged, "recipes/LICENSE")));
+      assert.ok(fs.existsSync(path.join(staged, "LICENSE")));
+      assert.ok(fs.existsSync(path.join(staged, "NOTICE")));
+
+      const rmRes = stagePackCoding("remove", staged);
+      assert.equal(rmRes.exists, false);
+      assert.equal(fs.existsSync(staged), false);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("advertises MCP capabilities.tools.listChanged: true", async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-mcp-cap-"));
+    try {
+      const server = createMcpServer({ root: tmp, version: "1.0.0-beta.12" });
+      const res = (await server.handle({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-03-26",
+          capabilities: {},
+          clientInfo: { name: "test", version: "1" },
+        },
+      })) as { result: { capabilities: { tools: { listChanged?: boolean } } } };
+      assert.equal(res.result.capabilities.tools.listChanged, true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});

@@ -4,20 +4,22 @@ import path from "node:path";
 /**
  * Dead-export check for `@zealakit/core/internal`.
  *
- * Every name re-exported from `packages/core/src/internal.ts` must be imported
+ * Every name re-exported from `internal/core/src/internal.ts` must be imported
  * by something outside core (CLI, ecosystems, tests, scripts, monitor).
  * `pnpm check:exports` fails on dead names; `pnpm check:exports --fix` prunes them.
  */
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const INTERNAL = path.join(ROOT, "packages/core/src/internal.ts");
+const INTERNAL = path.join(ROOT, "internal/core/src/internal.ts");
 const CONSUMER_DIRS = [
-  "apps",
-  "packages/ecosystem-node",
-  "packages/ecosystem-go",
-  "packages/ecosystem-python",
-  "packages/ecosystem-rust",
-  "packages/discipline-product",
+  "packages/cli",
+  "internal/api",
+  "internal/mcp",
+  "packages/pack-coding/ecosystems/node",
+  "packages/pack-coding/ecosystems/go",
+  "packages/pack-coding/ecosystems/python",
+  "packages/pack-coding/ecosystems/rust",
+  "internal/discipline-product",
   "tests",
   "scripts",
   "monitor",
@@ -110,7 +112,7 @@ if (process.argv.includes("--fix")) {
   fs.writeFileSync(INTERNAL, pruned);
   console.log(`Pruned ${dead.length} dead export(s) from internal.ts.`);
 } else if (dead.length > 0) {
-  console.error(`Dead exports in packages/core/src/internal.ts (${dead.length}):`);
+  console.error(`Dead exports in internal/core/src/internal.ts (${dead.length}):`);
   for (const name of dead.sort()) console.error(`  - ${name}`);
   console.error("Run `pnpm check:exports --fix` to prune them.");
   process.exit(1);

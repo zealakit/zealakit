@@ -5,7 +5,6 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import { loadLighthousePolicy } from "../../apps/cli/src/config.js";
 import {
   checkExternalTools,
   getExternalTool,
@@ -14,7 +13,8 @@ import {
   readToolCache,
   resolveToolCachePath,
   writeToolCache,
-} from "../../packages/core/src/lighthouse/index.js";
+} from "../../internal/core/src/lighthouse/index.js";
+import { loadLighthousePolicy } from "../../packages/cli/src/config.js";
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-lh-cache-"));
 after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));

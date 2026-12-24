@@ -6,8 +6,8 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { createZealakit, nodeEcosystem } from "../../apps/api/src/index.js";
-import { productDiscipline } from "../../packages/discipline-product/src/index.js";
+import { createZealakit, nodeEcosystem } from "../../internal/api/src/index.js";
+import { productDiscipline } from "../../internal/discipline-product/src/index.js";
 import { SYSTEM_LEAK_PATTERNS } from "../helpers/security-payloads.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");

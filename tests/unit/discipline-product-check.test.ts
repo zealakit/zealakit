@@ -7,12 +7,12 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { createZealakit, nodeEcosystem } from "../../apps/api/src/index.js";
-import { createMcpServer } from "../../apps/mcp/src/server.js";
-import { walkProjectSourceFilesWithStats } from "../../packages/core/src/project/source-utils.js";
-import { productDiscipline } from "../../packages/discipline-product/src/index.js";
-import { parseProductFrontmatter } from "../../packages/discipline-product/src/shared/frontmatter-parser.js";
-import { scanProductMarkdown } from "../../packages/discipline-product/src/shared/markdown-scanner.js";
+import { createZealakit, nodeEcosystem } from "../../internal/api/src/index.js";
+import { walkProjectSourceFilesWithStats } from "../../internal/core/src/project/source-utils.js";
+import { productDiscipline } from "../../internal/discipline-product/src/index.js";
+import { parseProductFrontmatter } from "../../internal/discipline-product/src/shared/frontmatter-parser.js";
+import { scanProductMarkdown } from "../../internal/discipline-product/src/shared/markdown-scanner.js";
+import { createMcpServer } from "../../internal/mcp/src/server.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -227,6 +227,11 @@ describe("Plan 34-2: discipline-product check linter", () => {
       "data-events",
       "ux-system",
       "ux-spec",
+      "brd",
+      "spec",
+      "gdd",
+      "plan",
+      "review-report",
     ]);
 
     // Code fence & inline code stripping
@@ -633,7 +638,7 @@ Copy.
   it("validates Plan 36 ba/templates/data-events.md cleanly under parseProductFrontmatter and productDocCheckAnalyzer", () => {
     const tplPath = path.join(
       REPO_ROOT,
-      "packages/discipline-product/skills/ba/templates/data-events.md",
+      "internal/discipline-product/skills/ba/templates/data-events.md",
     );
     const tplContent = fs.readFileSync(tplPath, "utf-8");
     const parsed = parseProductFrontmatter(tplContent);

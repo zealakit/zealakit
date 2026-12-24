@@ -330,7 +330,7 @@ describe("serialization and architecture", () => {
   });
 
   it("keeps core independent from ecosystem packages", () => {
-    const sourceRoot = path.join(PACKAGE_ROOT, "packages/core/src");
+    const sourceRoot = path.join(PACKAGE_ROOT, "internal/core/src");
     const offenders: string[] = [];
     const visit = (dir: string): void => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

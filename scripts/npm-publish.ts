@@ -103,10 +103,39 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       /(^|\/)\.tsbuildinfo$/,
       /(^|\/)(CONTRIBUTING|SECURITY)\.md$/,
       /(^|\/)skills\/disciplines\//,
+      /(^|\/)internal\/discipline-product\//,
       /(^|\/)packages\/discipline-product\//,
     ],
   },
 ];
+
+/** Topological bottom-up publish order for the Analytic-Core + Satellites split. */
+export const SATELLITE_PUBLISH_ORDER = ["sdk", "pack-uxui", "pack-coding", "cli"] as const;
+
+/** Verify all packages in a multi-target publish cohort resolve to the exact same dist-tag. */
+export function assertCohortDistTags(versions: readonly string[]): string {
+  if (versions.length === 0) {
+    throw new Error("Publish cohort must contain at least one package version.");
+  }
+  const tags = new Set(versions.map((v) => defaultDistTag(v)));
+  if (tags.size > 1) {
+    throw new Error(
+      `Mixed dist-tags detected in publish cohort: ${[...tags].sort().join(", ")}. Align all versions before publishing.`,
+    );
+  }
+  return [...tags][0]!;
+}
+
+/** Assert zero raw `workspace:` specifiers remain inside a packed tarball's `package/package.json`. */
+export function assertPackedNoWorkspaceDeps(manifest: PublishManifest, label: string): void {
+  for (const [dep, range] of Object.entries(manifest.dependencies ?? {})) {
+    if (range.startsWith("workspace:")) {
+      throw new Error(
+        `${label}: packed tarball still contains raw workspace specifier "${dep}": "${range}".`,
+      );
+    }
+  }
+}
 
 export function formatHelp(): string {
   const targetList = PUBLISH_TARGETS.map((target) => target.id).join("|");

@@ -6,11 +6,11 @@
   },
   "include": [
     "./**/*.ts",
-    "../packages/core/src/**/*.ts",
-    "../packages/ecosystem-node/src/**/*.ts",
-    "../packages/ecosystem-go/src/**/*.ts",
-    "../packages/ecosystem-python/src/**/*.ts",
-    "../apps/cli/src/**/*.ts"
+    "../internal/core/src/**/*.ts",
+    "../packages/pack-coding/ecosystems/node/src/**/*.ts",
+    "../packages/pack-coding/ecosystems/go/src/**/*.ts",
+    "../packages/pack-coding/ecosystems/python/src/**/*.ts",
+    "../packages/cli/src/**/*.ts"
   ],
   "exclude": ["./fixtures/**"]
 }

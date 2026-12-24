@@ -1,13 +1,25 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Zealakit product discipline document frontmatter",
-  "description": "Closed YAML frontmatter envelope for prd, data-events, ux-system, and ux-spec documents.",
+  "description": "Closed YAML frontmatter envelope for prd, data-events, ux-system, ux-spec, brd, spec, gdd, plan, and review-report documents.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "docType", "id", "title", "status"],
   "properties": {
     "schemaVersion": { "const": 1 },
-    "docType": { "enum": ["prd", "data-events", "ux-system", "ux-spec"] },
+    "docType": {
+      "enum": [
+        "prd",
+        "data-events",
+        "ux-system",
+        "ux-spec",
+        "brd",
+        "spec",
+        "gdd",
+        "plan",
+        "review-report"
+      ]
+    },
     "id": {
       "type": "string",
       "pattern": "^(?:[A-Z][A-Z0-9-]{1,31}|[a-z][a-z0-9-]{1,63})$"
@@ -34,17 +46,89 @@
     "designSystem": {
       "type": "string",
       "minLength": 1
+    },
+    "designTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tokens": {
+              "type": "object",
+              "additionalProperties": { "type": "string", "pattern": "^#[0-9A-Fa-f]{3,8}$" }
+            },
+            "pairs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["fg", "bg", "usage"],
+                "properties": {
+                  "fg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{3,8}$" },
+                  "bg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{3,8}$" },
+                  "usage": { "enum": ["body", "large", "ui"] }
+                }
+              }
+            }
+          }
+        },
+        "typography": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "display": { "type": "string" },
+            "body": { "type": "string" },
+            "mono": { "type": "string" },
+            "scale": {
+              "type": "object",
+              "additionalProperties": { "type": "string" }
+            }
+          }
+        },
+        "spacing": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "radius": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "duration": {
+              "type": "object",
+              "additionalProperties": { "type": "string" }
+            },
+            "easing": {
+              "type": "object",
+              "additionalProperties": { "type": "string" }
+            },
+            "reducedMotion": { "enum": ["required", "optional"] }
+          }
+        }
+      }
     }
   },
   "allOf": [
     {
-      "if": { "properties": { "docType": { "enum": ["prd", "data-events"] } } },
+      "if": {
+        "properties": {
+          "docType": {
+            "enum": ["prd", "data-events", "brd", "spec", "gdd", "plan", "review-report"]
+          }
+        }
+      },
       "then": {
         "not": {
           "anyOf": [
             { "required": ["primitives"] },
             { "required": ["surfaceMode"] },
-            { "required": ["designSystem"] }
+            { "required": ["designSystem"] },
+            { "required": ["designTokens"] }
           ]
         }
       }

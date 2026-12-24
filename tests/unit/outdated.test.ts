@@ -7,7 +7,7 @@ import { after, describe, it } from "node:test";
 
 import { computeOutdated, scaffoldProject, withDefaultRecipes } from "@zealakit/core/internal";
 
-import { parseGoRequires } from "../../packages/core/src/versions/outdated.js";
+import { parseGoRequires } from "../../internal/core/src/versions/outdated.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-outdated-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

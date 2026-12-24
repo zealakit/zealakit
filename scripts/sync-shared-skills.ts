@@ -145,12 +145,12 @@ const GROUPS: SharedSkillGroup[] = [
   },
   {
     name: "discipline-product-ba",
-    source: path.join(ROOT, "packages/discipline-product/skills/ba"),
+    source: path.join(ROOT, "internal/discipline-product/skills/ba"),
     targets: [{ dir: ROOT, skillPath: "skills/disciplines/product/ba", preserve: [] }],
   },
   {
     name: "discipline-product-uxui",
-    source: path.join(ROOT, "packages/discipline-product/skills/uxui"),
+    source: path.join(ROOT, "internal/discipline-product/skills/uxui"),
     targets: [{ dir: ROOT, skillPath: "skills/disciplines/product/uxui", preserve: [] }],
   },
 ];

@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 
-import { createZealakit, nodeEcosystem } from "../../apps/api/src/index.js";
-import { createMcpServer } from "../../apps/mcp/src/server.js";
-import { productDiscipline } from "../../packages/discipline-product/src/index.js";
+import { createZealakit, nodeEcosystem } from "../../internal/api/src/index.js";
+import { productDiscipline } from "../../internal/discipline-product/src/index.js";
+import { createMcpServer } from "../../internal/mcp/src/server.js";
 import { buildApiPayloads } from "../helpers/security-payloads.js";
 
 async function callMcp(

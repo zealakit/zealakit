@@ -93,7 +93,7 @@ describe("zealakit --dry-run", () => {
   function runDryRun(args: string[]) {
     return spawnSync(
       process.execPath,
-      ["--import", "tsx", path.join(PACKAGE_ROOT, "apps/cli/src/index.ts"), ...args],
+      ["--import", "tsx", path.join(PACKAGE_ROOT, "packages/cli/src/index.ts"), ...args],
       {
         cwd: PACKAGE_ROOT,
         encoding: "utf-8",

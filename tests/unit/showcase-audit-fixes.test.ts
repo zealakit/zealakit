@@ -11,8 +11,8 @@ import { buildScaffoldPlan, checkProjectStructure, scaffoldProject } from "@zeal
 import {
   getExternalTool,
   inspectCompanionHarness,
-} from "../../packages/core/src/lighthouse/index.js";
-import { directoryHasFiles } from "../../packages/core/src/validation/target-dir.js";
+} from "../../internal/core/src/lighthouse/index.js";
+import { directoryHasFiles } from "../../internal/core/src/validation/target-dir.js";
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-showcase-audit-"));
 after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));

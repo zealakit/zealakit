@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 
-import { createZealakit, nodeEcosystem } from "../../apps/api/src/index.js";
+import { createZealakit, nodeEcosystem } from "../../internal/api/src/index.js";
 import { UI_UNSAFE_SINKS, UI_UNSAFE_URL_SCHEMES } from "../helpers/security-payloads.js";
 
 function collectSourceFiles(

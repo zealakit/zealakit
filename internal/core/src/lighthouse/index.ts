@@ -1,0 +1,108 @@
+export {
+  DEFAULT_LIGHTHOUSE_POLICY,
+  formatTtlPresets,
+  isCacheEntryFresh,
+  isUpgradePolicyMode,
+  isValidTtlDays,
+  readToolCache,
+  resolveToolCachePath,
+  resolveUserConfigDir,
+  writeToolCache,
+} from "./cache.js";
+export {
+  buildPreInstallReport,
+  PREINSTALL_UNTRUSTED_NOTICE,
+  type PreInstallCategory,
+  type PreInstallFinding,
+  type PreInstallGateReport,
+  type PreInstallGateStatus,
+  type PreInstallSeverity,
+  scanExternalToolPreInstall,
+  scanPreInstallText,
+} from "./preinstall-gate.js";
+export {
+  addProgressiveSkill,
+  type CompanionHarnessPlugin,
+  inspectCompanionHarness,
+  inspectInstalledSkills,
+  listBundledSkillFiles,
+  upgradeInstalledSkills,
+} from "./skill-ops.js";
+export {
+  BUILTIN_PROGRESSIVE_SKILLS,
+  getProgressiveSkill,
+  listProgressiveSkills,
+  resolveBundledProgressiveSkillDir,
+  resolveKitSkillsRoot,
+} from "./skills-catalog.js";
+export {
+  BUILTIN_EXTERNAL_TOOLS,
+  createExternalToolCatalog,
+  type ExternalToolCatalog,
+  getExternalTool,
+  listExternalTools,
+  recommendLighthouse,
+} from "./tools-catalog.js";
+export {
+  type ExternalToolEntry,
+  type InstalledSkillStatus,
+  LIGHTHOUSE_TTL_PRESETS,
+  type LighthouseDoctorSummary,
+  type LighthousePolicy,
+  type LighthouseRecommendation,
+  type LighthouseRecommendationContext,
+  type LighthouseTtlPreset,
+  type ProgressiveSkillEntry,
+  type ReleaseSource,
+  type SkillAddResult,
+  type SkillListFilter,
+  type SkillManagedMarker,
+  type SkillUpgradeItem,
+  type SkillUpgradeReport,
+  TOOL_CATEGORIES,
+  type ToolCacheEntry,
+  type ToolCacheFile,
+  type ToolCategory,
+  type ToolSetupGuide,
+  type ToolUpgradeReport,
+  type ToolVersionCheckResult,
+  UPGRADE_POLICY_MODES,
+  type UpgradePolicyMode,
+} from "./types.js";
+export {
+  checkExternalTools,
+  checkExternalToolVersion,
+  readDoctorLighthouseSummary,
+  type VersionCheckOptions,
+} from "./version-check.js";
+export {
+  dispatchSatelliteCli,
+  type DispatchSatelliteResult,
+  formatMissingSatelliteGrill,
+  listLoadedSatellites,
+  type LoadedSatelliteSummary,
+  missingSatelliteJson,
+  type MissingSatellitePayload,
+} from "./satellite-router.js";
+export {
+  ANALYTIC_DOMAINS,
+  ANALYTIC_STAGES,
+  type AnalyticDomain,
+  type AnalyticStageId,
+  buildStagePacket,
+  type BuildStagePacketOptions,
+  collectWorkspaceMicroFacts,
+  detectFailureLoopHint,
+  renderPromptPacket,
+  type StagePacket,
+} from "./stage-packet.js";
+export {
+  isYieldMode,
+  NON_YIELDABLE_STAGES,
+  resolveYieldDecision,
+  type ResolveYieldInput,
+  YIELD_MODES,
+  type YieldDecision,
+  type YieldDecisionSource,
+  type YieldMode,
+} from "./yield.js";

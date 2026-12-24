@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Zealakit @zealakit/pack-3d scene specification [Deferred Post-MVP]",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "renderer", "units", "budget", "assets", "approvalRequired"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "renderer": { "enum": ["blender", "vork", "gltf-only"] },
+    "units": { "enum": ["meters", "centimeters"] },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxTriangles", "maxTexturePx", "maxFileBytes"],
+      "properties": {
+        "maxTriangles": { "type": "integer", "minimum": 1 },
+        "maxTexturePx": { "type": "integer", "minimum": 64 },
+        "maxFileBytes": { "type": "integer", "minimum": 1024 }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fov": { "type": "number", "exclusiveMinimum": 0, "maximum": 170 },
+        "position": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "lights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "intensity"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "type": { "enum": ["sun", "point", "spot", "area", "hdri"] },
+          "intensity": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "format"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "path": { "type": "string", "minLength": 1 },
+          "format": { "enum": ["gltf", "glb", "usd", "obj", "fbx"] }
+        }
+      }
+    },
+    "renderTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "integer", "minimum": 64 },
+        "height": { "type": "integer", "minimum": 64 },
+        "mode": { "enum": ["gpu", "cpu-fallback"] }
+      }
+    },
+    "approvalRequired": { "const": true }
+  }
+}

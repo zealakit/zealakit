@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "zealakit",
+  "description": "Analytic-First Product Factory thin plugin for Claude Code. Zero duplicated templates, recipes, or binaries.",
+  "owner": {
+    "name": "Zealakit"
+  },
+  "plugins": [
+    {
+      "name": "zealakit",
+      "description": "Thin wrapper delegating to local zealakit CLI, info --protocol --json, and MCP server.",
+      "version": "1.0.0",
+      "source": "./"
+    }
+  ]
+}

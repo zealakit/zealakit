@@ -4,6 +4,7 @@
 # Source & tooling (published surface is dist + templates + recipes only)
 dist/**/*.map
 apps/
+internal/
 packages/
 scripts/
 monitor/

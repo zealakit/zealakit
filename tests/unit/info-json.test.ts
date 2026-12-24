@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import { INFO_SCHEMA_VERSION } from "@zealakit/core/internal";
 
-import { buildInfoResponse } from "../../apps/cli/src/info.js";
+import { buildInfoResponse } from "../../packages/cli/src/info.js";
 
 function containsFunction(value: unknown): boolean {
   if (typeof value === "function") return true;

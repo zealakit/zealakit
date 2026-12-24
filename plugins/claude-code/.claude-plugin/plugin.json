@@ -1,0 +1,22 @@
+{
+  "name": "zealakit",
+  "version": "1.0.0",
+  "description": "Thin Zealakit Analytic-First Product Factory plugin. Zero duplicated templates, recipes, or binaries.",
+  "license": "Apache-2.0",
+  "updatePolicy": "notify",
+  "protocolCheck": "zealakit info --protocol --json",
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  },
+  "commands": [
+    "../../skills/zealakit/commands/zlk-brainstorm.md",
+    "../../skills/zealakit/commands/zlk-analytic.md",
+    "../../skills/zealakit/commands/zlk-plan.md",
+    "../../skills/zealakit/commands/zlk-review.md",
+    "../../skills/zealakit/commands/zlk-uxui.md",
+    "../../skills/zealakit/commands/zlk-code.md"
+  ]
+}

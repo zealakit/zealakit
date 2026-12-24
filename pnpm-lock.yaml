@@ -231,6 +231,9 @@ importers:
       '@zealakit/ecosystem-rust':
         specifier: workspace:*
         version: link:packages/ecosystem-rust
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:packages/sdk
       oxfmt:
         specifier: ~0.84.0
         version: 0.84.0(@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.72.1))(svelte@5.63.0(@typescript-eslint/types@8.72.1))
@@ -283,6 +286,9 @@ importers:
 
   packages/core:
     dependencies:
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../sdk
       fs-extra:
         specifier: ^11.4.1
         version: 11.4.1
@@ -299,9 +305,9 @@ importers:
 
   packages/discipline-product:
     dependencies:
-      '@zealakit/core':
-        specifier: workspace:*
-        version: link:../core
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../sdk
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -354,6 +360,48 @@ importers:
       '@zealakit/core':
         specifier: workspace:*
         version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/sdk:
+    dependencies:
+      fs-extra:
+        specifier: ^11.4.1
+        version: 11.4.1
+    devDependencies:
+      '@types/fs-extra':
+        specifier: ^11.0.4
+        version: 11.0.4
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/tool-coding:
+    dependencies:
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../sdk
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/tool-uxui:
+    dependencies:
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../sdk
     devDependencies:
       '@types/node':
         specifier: ^26.6.12

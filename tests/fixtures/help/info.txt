@@ -59,4 +59,6 @@ Options:
                                 component name, or package name
   --include-catalog             Include companion @zealakit/* packages, plugins,
                                 viewers, and subpath exports
+  --protocol                    Print Satellite Protocol v1 handshake and loaded
+                                satellite status
   -h, --help                    display help for command

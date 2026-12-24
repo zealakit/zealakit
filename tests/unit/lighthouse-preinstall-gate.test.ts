@@ -15,12 +15,12 @@ import {
   scanPreInstallText,
 } from "@zealakit/core/internal";
 
-import { createMcpServer } from "../../apps/mcp/src/server.js";
+import { createMcpServer } from "../../internal/mcp/src/server.js";
 import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 function runCli(args: string[], cwd: string) {
   return spawnSync(process.execPath, ["--import", TSX_LOADER, CLI_ENTRY, ...args], {

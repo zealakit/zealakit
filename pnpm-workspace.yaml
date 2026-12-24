@@ -1,15 +1,17 @@
 packages:
   - .
-  - apps/cli
   - packages/*
+  - packages/pack-coding/ecosystems/*
+  - internal/*
+  - plugins/*
   - templates/node/*
 
 allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
-  core-js: set this to true or false
+  core-js: false
   esbuild: true
-  unrs-resolver: set this to true or false
+  unrs-resolver: false
 
 minimumReleaseAgeExclude:
   - "@next/env@16.4.0 || 16.5.2"

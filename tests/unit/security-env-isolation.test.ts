@@ -6,7 +6,7 @@ import { describe, it } from "node:test";
 
 import { buildChildEnv } from "@zealakit/core/internal";
 
-import { loadSecurityPolicy } from "../../apps/cli/src/config.js";
+import { loadSecurityPolicy } from "../../packages/cli/src/config.js";
 
 describe("trust-tiered child-process env isolation", () => {
   it("strips ambient secrets in untrusted tier while keeping base OS + proxy + explicit allowExtraEnv", () => {

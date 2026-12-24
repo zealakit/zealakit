@@ -28,6 +28,7 @@ export type TestGateEvaluation = {
 export function requiresTestCoverage(filePath: string): boolean {
   const normalized = filePath.replace(/\\/g, "/");
   if (normalized.startsWith("plans/")) return false;
+  if (normalized.startsWith("plans-02/")) return false;
   if (normalized.startsWith("docs/")) return false;
   if (/^README[^/]*\.md$/i.test(normalized)) return false;
   if (normalized === "CHANGELOG.md") return false;
@@ -41,8 +42,10 @@ export function requiresTestCoverage(filePath: string): boolean {
   }
 
   if (/^packages\/[^/]+\/src\/.+\.ts$/.test(normalized)) return true;
+  if (/^packages\/pack-coding\/ecosystems\/[^/]+\/src\/.+\.ts$/.test(normalized)) return true;
+  if (/^internal\/[^/]+\/src\/.+\.ts$/.test(normalized)) return true;
   if (/^apps\/[^/]+\/src\/.+\.ts$/.test(normalized)) return true;
-  if (normalized.startsWith("packages/discipline-product/skills/")) return true;
+  if (normalized.startsWith("internal/discipline-product/skills/")) return true;
   if (/^recipes\/.+\/scaffold\//.test(normalized)) return true;
   if (normalized.startsWith("skills/")) return true;
   if (/^schema\/.+\.json$/.test(normalized)) return true;

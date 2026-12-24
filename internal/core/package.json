@@ -1,0 +1,22 @@
+{
+  "name": "@zealakit/core",
+  "version": "1.0.0-beta.12",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./discipline": "./src/discipline.ts",
+    "./ecosystem": "./src/ecosystem.ts",
+    "./internal": "./src/internal.ts"
+  },
+  "dependencies": {
+    "@zealakit/sdk": "workspace:^",
+    "fs-extra": "^11.4.1"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

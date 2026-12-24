@@ -19,7 +19,7 @@ import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 const FIXTURES = path.join(PACKAGE_ROOT, "tests/fixtures/help");
 // Use a fixed short config dir so Commander wraps help text identically on macOS, Linux, and Windows.
 const CONTRACT_CONFIG_DIR = "/tmp/zk-cfg";

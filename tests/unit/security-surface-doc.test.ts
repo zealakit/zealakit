@@ -6,9 +6,9 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { auditSkillDirectory, sanitizeExcerpt } from "../../packages/core/src/security/index.js";
-import { parseProductFrontmatter } from "../../packages/discipline-product/src/shared/frontmatter-parser.js";
-import { scanProductMarkdown } from "../../packages/discipline-product/src/shared/markdown-scanner.js";
+import { auditSkillDirectory, sanitizeExcerpt } from "../../internal/core/src/security/index.js";
+import { parseProductFrontmatter } from "../../internal/discipline-product/src/shared/frontmatter-parser.js";
+import { scanProductMarkdown } from "../../internal/discipline-product/src/shared/markdown-scanner.js";
 import { buildDocPayloads } from "../helpers/security-payloads.js";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -35,7 +35,7 @@ describe("Plan 35: security surface — doc", () => {
   it("blocks indirect prompt injection, overrides, and stealth smuggling in external skill audits", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zk-sec-doc-"));
     try {
-      const baSrc = path.join(REPO_ROOT, "packages/discipline-product/skills/ba");
+      const baSrc = path.join(REPO_ROOT, "internal/discipline-product/skills/ba");
       const attacks = [
         payloads.indirectPromptInjection.multilineComment,
         payloads.indirectPromptInjection.hiddenDiv,
@@ -96,7 +96,7 @@ describe("Plan 35: security surface — doc", () => {
   it("blocks malicious MDX/HTML script tags and unsafe link schemes in skill audits", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zk-sec-mdx-"));
     try {
-      const uxSrc = path.join(REPO_ROOT, "packages/discipline-product/skills/uxui");
+      const uxSrc = path.join(REPO_ROOT, "internal/discipline-product/skills/uxui");
       const copyDir = path.join(tmp, "uxui-mdx");
       fs.cpSync(uxSrc, copyDir, { recursive: true });
       fs.appendFileSync(
@@ -118,8 +118,8 @@ describe("Plan 35: security surface — doc", () => {
   it("passes all bundled Zealakit and discipline-product skills with zero false-positive blocks", () => {
     const dirs = [
       ...collectSkillDirs(path.join(REPO_ROOT, "skills")),
-      path.join(REPO_ROOT, "packages/discipline-product/skills/ba"),
-      path.join(REPO_ROOT, "packages/discipline-product/skills/uxui"),
+      path.join(REPO_ROOT, "internal/discipline-product/skills/ba"),
+      path.join(REPO_ROOT, "internal/discipline-product/skills/uxui"),
     ];
     assert.ok(dirs.length >= 2);
     for (const dir of dirs) {

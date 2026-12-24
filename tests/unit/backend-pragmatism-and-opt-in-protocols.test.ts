@@ -11,7 +11,7 @@ import {
   STEPS_BY_SCOPE,
 } from "@zealakit/core/internal";
 
-import { RECIPE_PROMPT_GROUPS } from "../../packages/core/src/constants/prompt-groups.js";
+import { RECIPE_PROMPT_GROUPS } from "../../internal/core/src/constants/prompt-groups.js";
 
 const BACKEND_WORKER_TEMPLATES = [
   "templates/node/hono",

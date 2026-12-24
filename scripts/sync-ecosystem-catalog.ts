@@ -12,10 +12,10 @@ import {
   ECOSYSTEM_FAMILIES,
   type EcosystemFamily,
   resolveCuratedMeta,
-} from "../packages/ecosystem-node/src/catalog/curated-meta.js";
+} from "../packages/pack-coding/ecosystems/node/src/catalog/curated-meta.js";
 
 /**
- * Generates or verifies `packages/ecosystem-node/src/catalog/zealakit-packages.json`
+ * Generates or verifies `packages/pack-coding/ecosystems/node/src/catalog/zealakit-packages.json`
  * from sibling `@zealakit/*` repositories inside the local workspace.
  *
  *   pnpm catalog:sync                  write updated catalog snapshot
@@ -26,7 +26,10 @@ import {
  */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CATALOG_PATH = path.join(ROOT, "packages/ecosystem-node/src/catalog/zealakit-packages.json");
+const CATALOG_PATH = path.join(
+  ROOT,
+  "packages/pack-coding/ecosystems/node/src/catalog/zealakit-packages.json",
+);
 
 type RawPkgJson = {
   name?: string;

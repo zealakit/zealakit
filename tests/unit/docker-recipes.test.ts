@@ -13,8 +13,8 @@ import {
   validateScaffoldConfig,
 } from "@zealakit/core/internal";
 
-import { composeFor } from "../../packages/ecosystem-go/src/registry/recipes/docker-go.js";
-import { hasOrmRecipe } from "../../packages/ecosystem-node/src/registry/recipes/docker.js";
+import { composeFor } from "../../packages/pack-coding/ecosystems/go/src/registry/recipes/docker-go.js";
+import { hasOrmRecipe } from "../../packages/pack-coding/ecosystems/node/src/registry/recipes/docker.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-docker-test-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));
@@ -149,7 +149,7 @@ describe("docker-rust & cross-ecosystem add", () => {
   it("supports `--docker` on `zealakit create` across ecosystems and rejects rust-wasm-core", () => {
     const repoRoot = path.resolve(import.meta.dirname, "../..");
     const tsxBin = path.join(repoRoot, "node_modules/.bin/tsx");
-    const cliEntry = path.join(repoRoot, "apps/cli/src/index.ts");
+    const cliEntry = path.join(repoRoot, "packages/cli/src/index.ts");
     const runCreate = (name: string, template: string) =>
       spawnSync(
         tsxBin,

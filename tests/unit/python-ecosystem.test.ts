@@ -16,7 +16,7 @@ import {
   withDefaultRecipes,
 } from "@zealakit/core/internal";
 
-import { composeFor } from "../../packages/ecosystem-python/src/registry/recipes/docker-python.js";
+import { composeFor } from "../../packages/pack-coding/ecosystems/python/src/registry/recipes/docker-python.js";
 import {
   mergeRequirements,
   parseRequirement,
@@ -24,7 +24,7 @@ import {
   readStringArray,
   setProjectName,
   writeStringArray,
-} from "../../packages/ecosystem-python/src/toml.js";
+} from "../../packages/pack-coding/ecosystems/python/src/toml.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-python-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

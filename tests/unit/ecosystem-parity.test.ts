@@ -10,15 +10,18 @@ import { getManifestAdapter, registerRecipe, scaffoldProject } from "@zealakit/c
 import {
   goManifestAdapter,
   modulePathForProject,
-} from "../../packages/ecosystem-go/src/manifest/adapter.js";
-import { validateGoOutput } from "../../packages/ecosystem-go/src/validation/output.js";
-import { isValidGoProjectName } from "../../packages/ecosystem-go/src/validation/project-name.js";
-import { extractGoVersionLabel, parseGoVersion } from "../../packages/ecosystem-go/src/version.js";
-import { detectNodeEnvironment } from "../../packages/ecosystem-node/src/detect.js";
-import { planPackageMerges } from "../../packages/ecosystem-node/src/manifest/package-plan.js";
-import { isValidNpmPackageName } from "../../packages/ecosystem-node/src/validation/project-name.js";
-import { detectPythonEnvironment } from "../../packages/ecosystem-python/src/detect.js";
-import { isValidPythonProjectName } from "../../packages/ecosystem-python/src/validation/project-name.js";
+} from "../../packages/pack-coding/ecosystems/go/src/manifest/adapter.js";
+import { validateGoOutput } from "../../packages/pack-coding/ecosystems/go/src/validation/output.js";
+import { isValidGoProjectName } from "../../packages/pack-coding/ecosystems/go/src/validation/project-name.js";
+import {
+  extractGoVersionLabel,
+  parseGoVersion,
+} from "../../packages/pack-coding/ecosystems/go/src/version.js";
+import { detectNodeEnvironment } from "../../packages/pack-coding/ecosystems/node/src/detect.js";
+import { planPackageMerges } from "../../packages/pack-coding/ecosystems/node/src/manifest/package-plan.js";
+import { isValidNpmPackageName } from "../../packages/pack-coding/ecosystems/node/src/validation/project-name.js";
+import { detectPythonEnvironment } from "../../packages/pack-coding/ecosystems/python/src/detect.js";
+import { isValidPythonProjectName } from "../../packages/pack-coding/ecosystems/python/src/validation/project-name.js";
 
 const tempDirs: string[] = [];
 after(() => {
