@@ -1,29 +1,27 @@
-# Release checklist
+# Release Checklist
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.de-DE.md)
 
-Quy trình thủ công, có thể lặp lại để phát hành `zealakit` lên npm.
+Quy trình thủ công, lặp lại được để phát hành 6 gói npm của Zealakit theo đúng thứ tự phụ thuộc: **`@zealakit/sdk` → `@zealakit/pack-uxui` → `@zealakit/pack-coding` → `@zealakit/pack-multimedia` → `@zealakit/pack-3d` → `zealakit`**.
 
-## 1. Prepare
+## 1. Chuẩn bị
 
-1. Tăng `version` trong `package.json` (semver; các định danh bản phát hành trước như `beta` đều được hỗ trợ).
-2. Cập nhật `CHANGELOG.md`, `README*.md`, và tài liệu tham chiếu trong `docs/` cho các thay đổi hiển thị với người dùng.
-3. Xác nhận các yêu cầu runtime được hỗ trợ:
-   - Node.js 22.12+ cho CLI
-   - Template Nuxt: Node.js 22.22+
-   - Template Go: Go 1.22+
-   - Template Python: Python 3.11+ và `uv`
-4. Chạy `pnpm install --frozen-lockfile` và commit lockfile nếu các dependency thay đổi.
+1. Tăng `version` trên cả 6 manifest phát hành và các gói nội bộ lockstep.
+2. Cập nhật `CHANGELOG.md` và các tài liệu EN/VI bị ảnh hưởng trong `README.md` / `docs/`.
+3. Xác nhận phiên bản runtime: Node.js `22.12+` (Nuxt `22.22+`), Go `1.22+`, Python `3.11+` + `uv`, Rust (`rustup`/`cargo`), Godot `4.x`.
+4. Chạy `pnpm install --frozen-lockfile` và commit lockfile nếu thay đổi.
 
-## 2. Validate
+## 2. Kiểm tra
 
 ```bash
-pnpm check
-pnpm typecheck
-pnpm build
+pnpm check                  # oxlint --deny-warnings && oxfmt --check
+pnpm typecheck              # đủ 18 dự án tsconfig
+pnpm build                  # sdk, các pack, bundle tsup CLI/API
 pnpm check:exports
 pnpm check:skills
+pnpm catalog:check
 pnpm docs:check
+pnpm test:security
 pnpm test
 pnpm test:go --require-toolchain
 pnpm test:python --require-toolchain
@@ -31,25 +29,23 @@ pnpm test:pack
 pnpm test:integration
 ```
 
-`test:go` và `test:python` sẽ bỏ qua một cách sạch sẽ ở môi trường local trừ khi truyền `--require-toolchain`. `test:pack` và `test:integration` cài đặt tarball đã đóng gói bên ngoài workspace.
+`test:go` và `test:python` tự bỏ qua nếu không truyền `--require-toolchain`.
 
-## 3. Inspect the artifact
+## 3. Kiểm tra tarball
 
 ```bash
 pnpm pack --pack-destination /tmp/zealakit-release
 tar -tzf /tmp/zealakit-release/zealakit-*.tgz | head
 ```
 
-Kiểm tra:
+Xác nhận:
 
-- `dist/index.js` tồn tại và có quyền thực thi; `dist/api.js` và `dist/types/` có mặt.
-- `README.md`, `LICENSE`, `NOTICE`, `templates/LICENSE`, `recipes/LICENSE`, `templates/`, `recipes/`, `schema/`, và `skills/` có mặt.
-- `apps/`, `packages/`, `tests/`, `scripts/`, `monitor/`, và `*.map` không có mặt.
-- Không có symlink `.cursor` hoặc `node_modules` được đóng gói.
-- `bin` trong `package.json` trỏ tới `./dist/index.js`.
-- Không có runtime dependency nào trỏ tới `workspace:*`.
+- `dist/index.js` thực thi được; có mặt `dist/api.js` và `dist/types/`.
+- Có mặt `README.md`, `LICENSE`, `NOTICE`, `templates/LICENSE`, `recipes/LICENSE`, `templates/`, `recipes/`, `schema/`, và `skills/`.
+- Không có `packages/`, `internal/`, `tests/`, `scripts/`, `monitor/`, `*.map`, symlink `.cursor` hay `node_modules`.
+- `package.json` `bin` trỏ tới `./dist/index.js` và không có dependency nào dùng `workspace:*`.
 
-## 4. Clean install
+## 4. Cài đặt sạch thử nghiệm
 
 ```bash
 mkdir /tmp/zealakit-install && cd /tmp/zealakit-install
@@ -60,20 +56,18 @@ npm install /tmp/zealakit-release/zealakit-*.tgz
 ./node_modules/.bin/zealakit create smoke -t vite-react -w oxc -y
 ```
 
-`pnpm test:integration` tự động hóa quy trình tương tự trong một thư mục tạm thời.
+`pnpm test:integration` tự động hóa bước này trong thư mục tạm.
 
-## 5. Publish
+## 5. Phát hành
 
 ```bash
-pnpm npm:publish:check       # lint, docs/skills/exports, typecheck, build, unit tests, pack & tarball inspection (no login)
-pnpm npm:publish:dry         # full preflight + pnpm publish --dry-run
-pnpm npm:publish:cli         # asks for confirmation; publishes `zealakit` and prints the git tag command
-pnpm npm:publish:all         # preflights and publishes all configured targets in order
+pnpm npm:publish:check       # preflight đầy đủ + kiểm tra tarball (không cần đăng nhập)
+pnpm npm:publish:dry         # preflight + pnpm publish --dry-run
+pnpm npm:publish:cli         # xác nhận & publish gói gốc `zealakit`
+pnpm npm:publish:all         # preflight & publish đủ 6 gói theo thứ tự
 ```
 
-Ghi đè dist-tag, registry, access, hoặc thư mục package thông qua các cờ CLI (`--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes`) hoặc biến môi trường (`NPM_PUBLISH_TAG`, `NPM_PUBLISH_REGISTRY`, `NPM_PUBLISH_ACCESS`, `NPM_PUBLISH_TARGET_DIR`, `NPM_PUBLISH_ALLOW_DIRTY`). Không bao giờ commit token; hãy xác thực qua `npm login`.
-
-Các script phát hành sẽ từ chối worktree bẩn (trừ khi dùng `--allow-dirty`), các phiên bản đã được sử dụng, runtime dependency `workspace:*`, và khi thiếu xác thực npm.
+Ghi đè: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (hoặc biến môi trường `NPM_PUBLISH_*`). Không bao giờ commit token — đăng nhập qua `npm login`. Script từ chối worktree bẩn (trừ khi dùng `--allow-dirty`), phiên bản trùng, runtime dep `workspace:*` và thiếu xác thực.
 
 Sau khi phát hành:
 

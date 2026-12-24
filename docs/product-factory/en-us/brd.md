@@ -1,140 +1,94 @@
 # Business Requirements Document (BRD): Zealakit Product Factory (`v1.0.0` MVP)
 
 - **Target Release:** `v1.0.0` (MVP — first official release)
-- **Baseline:** `zealakit@1.0.0-beta.12` (`feat/discipline-product-and-security-plans-34-35`)
+- **Current Baseline:** `zealakit@1.0.0-beta.13`
 - **Author:** Huy NQ
 - **Date:** 2026-12-24
-- **Status:** Draft for Implementation
+- **Status:** In Progress (ready for `1.0.0-rc.1`)
 - **Companion Docs:** [spec.md](./spec.md) · [plan-v1-satellites.md](./plan-v1-satellites.md)
 - **Language:** English (`en-us`) · [Tiếng Việt](../vi-vn/brd.md)
 
 ---
 
-## 1. Product Positioning & Architecture Shift
+## 1. Product Positioning
 
-Zealakit is an **Analytic-First Product Factory** built on a lean **Analytic Core (`zealakit`)**, a tiny shared contract kernel (`@zealakit/sdk`), and **4 Satellite Tool Packages** dispatched on demand (`@zealakit/pack-coding`, `@zealakit/pack-uxui`, `@zealakit/pack-multimedia`, `@zealakit/pack-3d`). Zealakit is **not** a replacement orchestrator for host coding harnesses (Claude Code, Gemini / Antigravity, Grok, DeepSeek Harness `dsh`); it operates alongside them to handle discovery, analysis, planning, review, and domain dispatch while keeping prompt token cost low. Editors (Cursor, Zed) connect directly via `zealakit mcp --root .` and repo rules (`AGENTS.md` / `CLAUDE.md` / `.agents/rules/zealakit.mdc`).
+Zealakit is an **Analytic-First Product Factory** built on a lean **Analytic Core (`zealakit`)**, a shared contract kernel (`@zealakit/sdk`), and **4 on-demand Satellite Tool Packages** (`@zealakit/pack-coding`, `@zealakit/pack-uxui`, `@zealakit/pack-multimedia`, `@zealakit/pack-3d`).
 
-### Preservation Principle
+It works **alongside** host coding harnesses (Claude Code, Gemini / Antigravity, Grok, DeepSeek Harness `dsh`) rather than replacing them. Editors (Cursor, Zed) connect directly via `zealakit mcp --root .` and repo rules (`AGENTS.md`, `CLAUDE.md`, `.agents/rules/zealakit.mdc`).
 
-Existing `zealakit@1.0.0-beta.12` code is working and is preserved rather than rewritten from scratch:
-
-| Layer | Current Path (`beta.12`) | Status | Target Home (`v1.0.0` MVP) |
-| --- | --- | --- | --- |
-| Shared safety & contract primitives | `internal/core/src/{security,process,scaffold/paths.ts}` | `[Implemented]` | Extract into `@zealakit/sdk` (`packages/sdk/`) |
-| Analytic engine, Lighthouse & BA | `internal/core/src/lighthouse/`, `internal/discipline-product/src/ba/`, `skills/progressive/{grill-me,system-design}` | `[Implemented]` | Stay in `zealakit` Analytic Core |
-| Coding scaffolding & 5 ecosystems | `packages/pack-coding/ecosystems/{node,go,python,rust,godot}/`, `templates/`, `recipes/`, `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies}` | `[Implemented]` | Extract into `@zealakit/pack-coding` (root `templates/`/`recipes/` staged via `prepack`) |
-| UX/UI discipline & text-only specs | `internal/discipline-product/src/uxui/` | `[Implemented]` | Extract into `@zealakit/pack-uxui` (canary satellite) |
-| Multimedia & 3D spec/audit packs | Implemented (offline spec/QA/dry-run) | `[Implemented]` | `@zealakit/pack-multimedia`, `@zealakit/pack-3d` |
-| Runtime choice | TypeScript / Node.js `>=22.12.0` | `[Implemented]` | Keep TS/Node for router, manifest, and I/O; no Rust rewrite |
+Technical architecture, CLI protocol examples, and command catalogs live in [spec.md](./spec.md); release cutover details live in [plan-v1-satellites.md](./plan-v1-satellites.md).
 
 ---
 
 ## 2. Problem Statement & Business Goals
 
-### Current Pain Points (`v1.0.0-beta.12`)
+### Pain Points Solved from `beta.12`
 
-1. **Analytic and execution concerns are fused:** Core scaffolding (`templates/`, `recipes/`, 4 language ecosystems), BA analysis, UX/UI specs, and Lighthouse routing ship inside one monolithic bundle (`zealakit`), forcing non-coding or analytic-only sessions to install coding assets they do not need.
-2. **Upfront context bloat:** `skills/zealakit/SKILL.md` is **26.6 KB (~6,500+ tokens)** loaded eagerly at session start.
-3. **Unwired product discipline:** `internal/discipline-product` (`ba`, `uxui`, 12 `DOC_*` rules) is implemented but excluded from the published CLI (`cli-dev.ts` only; `!skills/disciplines/**`).
-4. **No explicit missing-tool grilling contract:** Adding future media and 3D pipelines without an on-demand satellite dispatch + grilling protocol risks silent installs, plugin bloat, and host-tool collisions.
+1. **Coupled concerns:** Coding templates/recipes, BA analysis, UX/UI specs, and Lighthouse routing previously shipped inside one monolithic bundle, forcing analytic-only sessions to install coding assets.
+2. **Upfront context bloat:** Monolithic `skills/zealakit/SKILL.md` cost **~6,500+ tokens (26.6 KB)** eagerly at session start.
+3. **Unwired product discipline:** `internal/discipline-product` (`ba`, `uxui`, 12 `DOC_*` rules) was excluded from the published CLI (`cli-dev.ts` only).
+4. **Missing install-confirmation contract:** Adding media and 3D packs without explicit missing-pack prompting risked silent installs and host-tool collisions.
 
 ### Goals for `v1.0.0` (MVP)
 
-1. Ship `zealakit` as a lean **Analytic Core** (plus thin Agent Plugin) owning `analyze`, `plan`, `review`, `manifest.json`, Host-First Yielding, and disk-based artifact contracts (`brd.md`, `spec.md`, `prd.md`, `data-events.md`, `uxui-spec.md`, `plan.md`, `review-report.md`).
-2. Extract `@zealakit/sdk` to eliminate circular dependencies (`C1`–`C7`), then extract `@zealakit/pack-uxui` and `@zealakit/pack-coding` as on-demand satellites with zero-breakage `beta.12` migration (`optionalDependencies` transition bridge or lean `--omit=optional`).
-3. Keep `@zealakit/pack-multimedia` and `@zealakit/pack-3d` wired in `manifest.json`, `--help`, and grilling fallbacks as on-demand `[Implemented]` offline spec/planning/QA packs (never bundling FFmpeg, Blender, or ML binaries).
-4. Keep combined upfront agent context **`<= 1,000 tokens`** (`skills/manifest.json` ~200–300 tokens + Thin Router Safety Kernel ~250–350 tokens + minimal `/zlk-*` frontmatter).
-5. Enforce **never silently install**: missing satellites trigger an explicit 3-option user grilling confirmation.
+1. Ship `zealakit` as a lean **Analytic Core** owning `analyze`, `plan`, `review`, `workflow`, `manifest.json`, Host-First Yielding, and `docs/product/` artifact contracts.
+2. Eliminate all 7 internal dependency cycles (`C1`–`C7`) via `@zealakit/sdk` and publish `@zealakit/pack-uxui` and `@zealakit/pack-coding` with zero-breakage `beta.12` parity (`optionalDependencies` default; `--omit=optional` lean core).
+3. Offer `@zealakit/pack-multimedia` and `@zealakit/pack-3d` as opt-in, offline-first spec/planning/QA packs (never bundling FFmpeg, Blender, or ML runtimes).
+4. Keep combined upfront agent context **`<= 1,000 tokens`** (~85% reduction).
+5. Enforce **zero silent installs**: missing satellites trigger an explicit 3-option confirmation prompt.
 
 ---
 
 ## 3. Target Personas
 
-| Persona | Primary Environment | Core Need | Primary Mode |
+| Persona | Environment | Core Need | Mode |
 | --- | --- | --- | --- |
-| Solo Builder / Product Creator | Terminal + Claude Code / Gemini / Grok / DeepSeek | Start from an idea, get `brd.md`/`spec.md`/`plan.md`, pull coding/UX/media/3D satellites only when needed | Natural prompt routing & `/zlk-*` |
-| Software Engineer / Tech Lead | Multi-repo / team workspace | Deterministic scaffolding (`@zealakit/pack-coding`), spec-grounded `review-report.md`, zero hidden installs | `/zlk-*` + `zealakit check --strict` |
-| Terminal / CI User | Shell / CI pipeline (no IDE plugin) | Offline deterministic `--json` / `--prompt` packets and predictable exit codes | Manual CLI |
-| AI Coding Agent | MCP stdio / shell CLI | Compact `manifest.json`, clear satellite routing, structured missing-tool prompts | `manifest.json` + lazy-loaded skills |
+| Solo Builder / Product Creator | Terminal + Claude Code / Gemini / Grok / DeepSeek | Idea → `brd.md`/`spec.md`/`plan.md`, pull coding/UX/media/3D packs only when needed | Natural routing & `/zlk-*` |
+| Software Engineer / Tech Lead | Multi-repo / team workspace | Deterministic scaffolding, spec-grounded `review-report.md`, zero hidden installs | `/zlk-*` + `zealakit check --strict` |
+| Terminal / CI User | Shell / CI (no IDE plugin) | Offline deterministic `--json` / `--prompt` packets and predictable exit codes | Manual CLI |
+| AI Coding Agent | MCP stdio / CLI | Compact `manifest.json`, clear routing, structured missing-tool prompts | `manifest.json` + lazy skills |
 
 ---
 
-## 4. Usage Modes, Dispatch & Concrete Flows
+## 4. Usage Modes
 
-Zealakit preserves all 3 usage modes across the single `zealakit` entrypoint:
-
-1. **Manual CLI (`zealakit <command>`):** Single entry point forwarding transparently to installed `@zealakit/pack-*` satellites (never scanning `PATH`). Core analytic commands (`analyze --focus brd|prd|gdd|all`, `plan`, `review`) run deterministically offline with zero LLM keys, emitting `--json` or `--prompt` packets.
-2. **Agent Plugin Commands (`/zlk-*`):** Thin host wrappers (`/zlk-analyze`, `/zlk-plan`, `/zlk-review`, `/zlk-workflow`, `/zlk-uxui`, `/zlk-code`, plus on-demand `/zlk-create-image`, `/zlk-create-video`, `/zlk-create-audio`, `/zlk-3d`). Explicit `/zlk-*` always forces Zealakit.
-3. **Natural Prompt Routing:** The agent reads `manifest.json`, applies Host-First Yielding, checks whether the required `@zealakit/pack-*` satellite is installed, and grills the user before proceeding if missing.
-
-### Example A: Satellite Package Routing & Grilling Prompt
-
-```text
-[Zealakit] Missing pack @zealakit/pack-multimedia for multimedia asset pipelines.
-Run: npm i -g @zealakit/pack-multimedia
-```
-
-Protocol handshake (`zealakit info --protocol --json`):
-
-```json
-{
-  "protocolVersion": 1,
-  "capabilities": ["analytic", "stage-packet", "host-yield", "satellite-router"],
-  "packs": {
-    "@zealakit/pack-coding": "1.0.0-rc.1",
-    "@zealakit/pack-uxui": "1.0.0-rc.1",
-    "@zealakit/pack-multimedia": "not-installed",
-    "@zealakit/pack-3d": "not-installed"
-  }
-}
-```
-
-### Example B: End-to-End Handoff Chain
-
-```text
-User prompt
-  ──▶ zealakit / plugin (analytic core) ──▶ brd.md, spec.md, plan.md
-  ──▶ check @zealakit/pack-uxui       ──▶ grill if missing; else uxui-spec.md
-  ──▶ check @zealakit/pack-coding     ──▶ grill if missing; else scaffold/code
-  ──▶ check @zealakit/pack-multimedia ──▶ grill if missing; else image/video/audio
-  ──▶ check @zealakit/pack-3d         ──▶ grill if missing; else 3d assets
-  ──▶ zealakit / plugin (analytic core) ──▶ review-report.md
-```
+1. **Manual CLI (`zealakit <command>`):** Single entrypoint forwarding to installed `@zealakit/pack-*` satellites (no `PATH` scan). Analytic commands (`analyze`, `plan`, `review`, `workflow`) run offline with zero LLM keys.
+2. **Agent Plugin Commands (`/zlk-*`):** Thin wrappers (`/zlk-analyze`, `/zlk-plan`, `/zlk-review`, `/zlk-workflow`, `/zlk-uxui`, `/zlk-code`, `/zlk-create-image`, `/zlk-create-video`, `/zlk-create-audio`, `/zlk-3d`). Explicit `/zlk-*` forces Zealakit.
+3. **Natural Prompt Routing:** Reads `manifest.json`, applies Host-First Yielding, checks satellite availability, and prompts before installing missing packs.
 
 ---
 
-## 5. Release Scope Matrix (`v1.0.0` MVP vs. Post-MVP)
+## 5. Release Scope Matrix
 
-| Capability | Owner Package | Status | Release Target | Notes |
-| --- | --- | --- | --- | --- |
-| Shared path safety, security scanner, process isolation, generic frontmatter parser & Satellite Protocol v1 | `@zealakit/sdk` | `[Planned MVP]` | `v1.0.0` MVP | Zero `@zealakit/*` deps; breaks cycles `C1`–`C7` |
-| Analytic Core workflows (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, `workflow`, `ba`, `grill-me`, `system-design`) | `zealakit` (core) | `[Implemented]` | `v1.0.0` MVP | Graduates existing `ba` + unifies discovery and BA in `analyze` |
-| Compact `skills/manifest.json` + Thin Router Safety Kernel + `<= 20`-line `/zlk-*` shims | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Splits 26.6 KB `SKILL.md` to `<= 1,000` tokens combined upfront |
-| Host-First Yielding + non-escalating config policy (`loadYieldPolicy`) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Layered in `packages/cli/src/config.ts`; no `.zealakit/config.json` |
-| Lighthouse router, grilling fallback & core-tier `check`/MCP (`PlanTokenStore` HMAC) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Subprocess dispatch to satellites; never silent install |
-| Coding scaffolding, 31 templates, recipes, `create --stack`/`add --dry-run`/`check`, `deps`, `outdated`, 5 ecosystems (incl. `scope: "game"` — `godot`, `bloom`) | `@zealakit/pack-coding` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | `optionalDependencies` bridge preserves `beta.12` default UX |
-| Text-only UX/UI specs, tokens, `ux-system`/`ux-spec`, 3 `surfaceMode`s, UX analyzer | `@zealakit/pack-uxui` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | Canary satellite extraction; no HTML/image mockups by default |
-| Decoupled zero-duplication thin Agent Harness Plugins (`claude-code`, `gemini`, `grok`, `deepseek`) | `plugins/` | `[Planned MVP]` | `v1.0.0` MVP | Zero-restart mid-session pack discovery + SemVer `/reload-plugins`; editors use MCP + repo rules |
-| Auditable release-pinned `install.sh` (`--dry-run`, `--yes`, `SHA256SUMS`) + `zealakit setup` | `scripts/` + `zealakit` | `[Planned MVP]` | `v1.0.0` MVP | No `curl | sh`; includes Windows PowerShell note |
-| Multimedia pipelines (`image`, `video`, `audio`, `/zlk-create-*`) | `@zealakit/pack-multimedia` | `[Implemented]` | `v1.0.0` MVP | Offline specs, storyboard/cue-sheet schemas, dry-run FFmpeg plans, R/Y/G QA gate; approval required before execution |
-| 3D scene, PBR/LOD budgets & audit (`/zlk-3d`) | `@zealakit/pack-3d` | `[Implemented]` | `v1.0.0` MVP | WebGL/glTF/Godot 4 profiles, budget audit, read-only Blender/gltfpack/vork probes; approval required before render |
-| HTML/image mockup generation inside `@zealakit/pack-uxui` | `@zealakit/pack-uxui` | `[Deferred Post-MVP]` | Post-MVP | Explicit opt-in only; text-only default stays mandatory |
-| Heavy local compute / Wasm cores written in Rust | Future extension | `[Deferred Post-MVP]` | Post-MVP | Keep router/CLI in TypeScript/Node |
+| Capability | Owner | Status | Target |
+| --- | --- | --- | --- |
+| Shared path safety, security scanner, process runner, frontmatter parser & Satellite Protocol v1 | `@zealakit/sdk` | `[Implemented]` | `v1.0.0` |
+| Analytic Core workflows (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, `workflow`, `ba`, `grill-me`, `system-design`) | `zealakit` | `[Implemented]` | `v1.0.0` |
+| Compact `skills/manifest.json` + Thin Router + `<= 20`-line `/zlk-*` shims | `zealakit` | `[Implemented]` | `v1.0.0` |
+| Host-First Yielding + non-escalating `loadYieldPolicy` | `zealakit` | `[Implemented]` | `v1.0.0` |
+| Lighthouse router, grilling fallback & Core-tier `check`/MCP (`PlanTokenStore`) | `zealakit` | `[Implemented]` | `v1.0.0` |
+| Coding scaffolding (31 templates, 96 recipes, `create --stack`, `add`, `check`, `deps`, `outdated`, 5 ecosystems incl. `godot`/`bloom`) | `@zealakit/pack-coding` | `[Implemented]` (cutover pending) | `v1.0.0` |
+| Text-only UX/UI specs, tokens, `web\|app\|game` targets, WCAG & anti-slop linter | `@zealakit/pack-uxui` | `[Implemented]` (cutover pending) | `v1.0.0` |
+| Thin harness plugins (`claude-code`, `gemini`, `grok`, `deepseek`) | `plugins/` | `[Implemented]` | `v1.0.0` |
+| Release-pinned `scripts/install.sh` (`--dry-run`, `--yes`, `SHA256SUMS`) + `zealakit setup` | `scripts/` + `zealakit` | `[Implemented]` | `v1.0.0` |
+| Offline multimedia (`image`, `video`, `audio`) & 3D (`3d`) spec/QA packs | `@zealakit/pack-multimedia`, `@zealakit/pack-3d` | `[Implemented]` | `v1.0.0` |
+| Visual HTML/image mockup generation inside `@zealakit/pack-uxui` | `@zealakit/pack-uxui` | `[Deferred Post-MVP]` | Post-MVP |
+| Heavy local compute / Wasm cores in Rust | Future extension | `[Deferred Post-MVP]` | Post-MVP |
 
 ---
 
 ## 6. Key Performance Indicators (KPIs)
 
-| KPI | `v1.0.0-beta.12` Baseline | `v1.0.0` MVP Target | Measurement Method |
+| KPI | `beta.12` Baseline | `v1.0.0` Target | Measurement |
 | --- | --- | --- | --- |
-| `manifest.json` index size | N/A (monolithic `SKILL.md`) | `200–300` tokens | Automated token-estimate unit test |
-| Combined upfront agent context (router + manifest + slash frontmatter) | ~6,500 tokens (26.6 KB `SKILL.md`) | `<= 1,000` tokens (~85% reduction) | CI budget check across router & shims |
-| Lean Analytic-Core tarball (`--omit=optional`) | Includes all templates/recipes | Zero `templates/`, `recipes/`, media, or 3D assets | `pnpm test:pack` lean-install smoke |
-| Circular dependencies across published packages | 7 coupled internal edges (`C1`–`C7`) | `0` cycles (strict DAG over `@zealakit/sdk`) | Package boundary & export checks |
-| Silent satellite/plugin installs | `0` | `0` | Security unit tests & installer `--dry-run` |
-| Mid-session satellite activation | N/A | Works on next call without IDE restart | Core MCP uncached dispatch test |
-| `beta.12` default-install compatibility | 100% | 100% parity with `@zealakit/pack-coding` bridge | Dual-mode `test:pack` + `factory-backward-compat.test.ts` |
-| Pre-flight `skill audit` findings (`trustTier: "external"`) | `0` findings | `0` block / `0` warn findings | `auditSkillDirectory` in CI |
+| `manifest.json` size | N/A | `200–300` tokens | Unit test budget check |
+| Combined upfront context (router + manifest + slash frontmatter) | ~6,500 tokens (26.6 KB) | `<= 1,000` tokens (~85% cut) | CI budget check |
+| Lean Core tarball (`--omit=optional`) | Includes templates/recipes | Zero templates/recipes/media/3D | Dual-mode `pnpm test:pack` |
+| Internal circular edges | 7 (`C1`–`C7`) | `0` (DAG over `@zealakit/sdk`) | Boundary & export checks |
+| Silent satellite/plugin installs | `0` | `0` | Security tests & `--dry-run` |
+| Mid-session satellite activation | N/A | Next call, zero restart | Core MCP dispatch test |
+| `beta.12` default-install parity | 100% | 100% via `optionalDependencies` | `test:pack` + compat tests |
+| Pre-flight `skill audit` findings (`external`) | `0` | `0` block / `0` warn | `auditSkillDirectory` |
 
 ---
 
@@ -142,18 +96,18 @@ User prompt
 
 ### Hard Constraints
 
-- **Zero background daemons & zero LLM API keys in core:** Analytic Core commands run offline and exit deterministically (`ExitCode` `0/1/2/3`).
-- **Zero silent installations or privilege escalations:** Missing satellites always grill/confirm with the user; project-local config never overrides user security or auto-yield policy.
-- **Zero unprefixed `bin` collisions:** Only root `zealakit` owns `bin.zealakit`.
-- **Zero vendor lock-in:** Generated repos stay standalone standard projects (`pnpm`, `go`, `uv`, `cargo`).
-- **License split preserved:** Current `zealakit` root ships `"Apache-2.0 AND MIT"` while bundling `templates/`/`recipes/`; post-extraction target is `Apache-2.0` on `@zealakit/sdk`, `zealakit`, `@zealakit/pack-uxui`, `@zealakit/pack-multimedia`, and `@zealakit/pack-3d`, and `Apache-2.0 AND MIT` on `@zealakit/pack-coding` (preserving `templates/LICENSE` and `recipes/LICENSE` MIT carve-out).
-- **Security parity:** Comply with `rules.ts` (including blocking `curl | sh` `remote-exec` chains in skills and docs).
+- **Offline-first & zero daemons:** Core analytic commands require zero LLM API keys and exit deterministically (`0`/`1`/`2`/`3`).
+- **No silent installs or privilege escalation:** Missing packs prompt first; project-local config never overrides user security or auto-yield policy.
+- **Single `bin` owner:** Only root `zealakit` owns `bin.zealakit`.
+- **Zero vendor lock-in:** Generated repos stay standalone standard projects (`pnpm`, `go`, `uv`, `cargo`, `godot`).
+- **License split:** Core/SDK/satellites/plugins are `Apache-2.0`; `templates/` & `recipes/` carry MIT (`Apache-2.0 AND MIT` on root while bundled and on `@zealakit/pack-coding`).
+- **Security parity:** Comply with `rules.ts` (including no `curl | sh` `remote-exec` chains in skills or docs).
 
 ### Non-Goals
 
 - Replacing host harnesses, editors, or multi-agent orchestrators.
-- Rewriting the CLI router, `@zealakit/sdk`, or Analytic Core in Rust.
+- Rewriting the CLI router, SDK, or Analytic Core in Rust.
 - Moving `templates/` or `recipes/` out of repo root in git.
-- Bundling image, video, audio, or 3D generation runtimes into `zealakit` core or thin Agent Plugins.
-- Implementing PM/PO sprint ceremonies, story points, ticket tracking, or Jira/Linear write sync.
+- Bundling FFmpeg, Blender, or ML runtimes inside core or thin plugins.
+- Sprint ceremonies, story points, ticket tracking, or Jira/Linear write sync.
 - Generating visual HTML/image mockups by default from `/zlk-uxui`.

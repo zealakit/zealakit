@@ -2,110 +2,95 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md)
 
-Tài liệu tham chiếu đầy đủ về lệnh, quy tắc cấu hình và mã thoát cho `zealakit`.
+Tài liệu tham chiếu đầy đủ về lệnh, quy tắc cấu hình và mã thoát cho `zealakit` (`v1.0.0-beta.13`).
 
-## Requirements
+## Yêu cầu
 
 - **Node.js 22.12+** cho CLI (template `nuxt` yêu cầu Node.js 22.22+).
-- **Go 1.22+** cho các template Go (tùy chọn đối với các hệ sinh thái khác).
-- **Python 3.11+ & [uv](https://docs.astral.sh/uv/)** cho các template Python (tùy chọn đối với các hệ sinh thái khác).
-- **Rust (`rustup` / `cargo`)** cho các template Rust và `tauri-shell` (tùy chọn đối với các hệ sinh thái khác).
-- **Godot 4.x (`godot`)** cho template game `godot` và **Perry / Rust** cho build native `bloom` (tùy chọn đối với các hệ sinh thái khác).
+- **Toolchain tùy chọn theo hệ sinh thái:** Go 1.22+ · Python 3.11+ & [uv](https://docs.astral.sh/uv/) · Rust (`rustup`/`cargo`) · Godot 4.x (`godot`) · Perry / Rust cho build native `bloom`.
+
+## Bản đồ lệnh
+
+| Nhóm                     | Lệnh                                             |
+| ------------------------ | ------------------------------------------------ |
+| Khởi tạo                 | `create`, `add`, `recipe`                        |
+| Kiểm tra & bảo trì       | `check`, `deps`, `outdated`, `doctor`            |
+| Phân tích & workflow     | `analyze`, `plan`, `review`, `workflow`          |
+| Satellite & thiết lập    | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
+| Skills, tools & tích hợp | `skill`, `tools`, `mcp`, `info`                  |
 
 ---
 
-## `zealakit create [project-name] [options]`
+## Khởi tạo
+
+### `zealakit create [project-name] [options]`
 
 ```bash
-# Interactive setup
-zealakit create
-
-# Non-interactive with explicit template & recipes
-zealakit create my-app -t next -w oxc,shadcn-ui,storybook -y
+zealakit create                                                 # hướng dẫn tương tác
+zealakit create my-app -t next -w oxc,shadcn-ui,storybook -y    # không tương tác
 zealakit create api -t nest -w oxc,drizzle-orm --docker -y
-
-# Preview the exact plan without writing files
-zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
+zealakit create shop --stack web=next,api=hono -y               # pnpm monorepo
+zealakit create my-app -t next -w oxc,shadcn-ui --dry-run       # chỉ xem trước
 ```
 
 | Tùy chọn | Mô tả |
 | --- | --- |
-| `-t, --template <id>` | Tự chọn base template (mặc định: `vite-react`) |
-| `-w, --with <recipes>` | Danh sách recipe ID phân tách bằng dấu phẩy (ví dụ: `oxc,zustand`) |
-| `--ui <recipe>` | Recipe ID thư viện UI (hoặc `none`; ví dụ `react-native-reusables` tự động bao gồm `nativewind`) |
-| `--styling <recipe>` | Recipe ID hệ thống styling (hoặc `none`; ví dụ `nativewind`) |
-| `-y, --yes` | Chế độ không tương tác; từ chối thư mục đích không trống (cần tên dự án) |
-| `--force` | Ghi đè thư mục đích không trống mà không hỏi |
-| `--pm <manager>` | `npm`, `pnpm`, `yarn` hoặc `bun` cho bước cài đặt và các bước tiếp theo (mặc định: tự phát hiện; monorepo mặc định là `pnpm`) |
-| `--install` / `--no-install` | Cài đặt dependencies sau khi tạo (`go mod tidy` / `uv sync`). Hỏi khi chạy tương tác; tắt khi dùng `-y` |
-| `--git` / `--no-git` | Chạy `git init` và tạo commit đầu tiên. Hỏi khi chạy tương tác; tắt khi dùng `-y` |
-| `--no-manifest` | Không ghi `zealakit.json` vào dự án |
-| `--config <file>` | Nạp `defaults` từ một tệp JSON cấu hình chỉ định |
-| `--stack <members>` | Cấu trúc liên kết đa ứng dụng (ví dụ: `web=next,api=hono`) |
-| `--mode <mode>` | Cấu trúc liên kết đa ứng dụng cho `--stack`: `monorepo` (mặc định, Node workspace) hoặc `polyrepo` (các repo ngang hàng đa hệ sinh thái) |
-| `--turbo` | Bật Turborepo (`turbo.json`) cho các bản khởi tạo monorepo |
-| `--in-place` / `--here` | Khởi tạo trực tiếp vào thư mục hiện tại thay vì tạo `<project-name>/` |
-| `--trust-external` | Tin cậy và tải các recipe ngoài qua path/`github:` ở chế độ không tương tác |
-| `--json` | Chỉ dùng ở chế độ không tương tác (cần `-y`, `-w`, `--ui`, `--styling`, `--dry-run`, hoặc `--stack`): một kết quả JSON hoặc gói `{ ok: false, error }` trên stdout, stderr trống |
-| `--dry-run` | Xem trước kế hoạch mà không ghi tệp |
-| `-h, --help` | Hiển thị trợ giúp |
-| `-V, --version` | Hiển thị phiên bản |
+| `-t, --template <id>` | Base template id (mặc định: `vite-react`) |
+| `-w, --with <recipes>` | Danh sách recipe ID phân tách dấu phẩy (ví dụ: `oxc,zustand`) |
+| `--ui <recipe>` | Recipe ID thư viện UI (hoặc `none`; `react-native-reusables` tự kèm `nativewind`) |
+| `--styling <recipe>` | Recipe ID hệ thống styling (hoặc `none`) |
+| `-y, --yes` | Không tương tác; từ chối thư mục đích không trống (cần tên dự án) |
+| `--force` | Ghi đè thư mục đích không trống |
+| `--pm <manager>` | `npm`, `pnpm`, `yarn` hoặc `bun` (monorepo mặc định `pnpm`) |
+| `--install` / `--no-install` | Cài dependencies (`go mod tidy` / `uv sync`); tắt với `-y` trừ khi truyền `--install` |
+| `--git` / `--no-git` | Chạy `git init` và commit đầu tiên; tắt với `-y` trừ khi truyền `--git` |
+| `--no-manifest` | Không ghi `zealakit.json` |
+| `--config <file>` | Đọc `defaults` từ tệp JSON chỉ định |
+| `--stack <members>` | Cấu trúc đa ứng dụng (ví dụ: `web=next,api=hono`) |
+| `--mode <mode>` | `monorepo` (mặc định, Node workspace) hoặc `polyrepo` (repo ngang hàng đa hệ sinh thái) |
+| `--turbo` | Bật Turborepo (`turbo.json`) cho monorepo |
+| `--in-place` / `--here` | Khởi tạo tại thư mục hiện tại thay vì `<project-name>/` |
+| `--trust-external` | Cho phép tải external recipe qua path/`github:` không tương tác |
+| `--dry-run` | Xem trước không ghi tệp (`0` sẵn sàng, `3` bị chặn) |
+| `--json` | Xuất đúng một JSON trên stdout, stderr trống (cần `-y`, `-w`, `--ui`, `--styling`, `--dry-run`, hoặc `--stack`) |
+| `-h, --help` / `-V, --version` | Hiển thị trợ giúp hoặc phiên bản |
 
-### Rules
+**Hành vi:** Tên dự án theo chuẩn npm (chữ thường, không khoảng trắng). Recipe sai/xung đột bị chặn trước khi ghi file. Dữ liệu được stage ở thư mục tạm, kiểm tra rồi mới commit nguyên tử.
 
-- Tên dự án tuân theo quy tắc đặt tên npm (chữ thường, không khoảng trắng) và không được dùng các tên module dành riêng của Windows hoặc hệ sinh thái.
-- Thư mục đã tồn tại và không trống sẽ hỏi trước khi ghi đè; với `-y` sẽ bị từ chối trừ khi có `--force`.
-- Các recipe không hợp lệ hoặc xung đột sẽ bị từ chối **trước khi** bất kỳ tệp nào được ghi.
-- Quá trình tạo sẽ chuẩn bị trong thư mục tạm, kiểm tra kết quả rồi mới commit — một lần chạy thất bại sẽ không để lại dự án mới bị ghi dở dang.
-- `--dry-run` sử dụng cùng quy trình phân giải và kiểm tra như lần chạy thật, in ra bản xem trước và thoát với mã `0` khi sẵn sàng hoặc `3` khi bị chặn.
+### `zealakit add <recipes...> [options]`
 
----
-
-## `zealakit check`
-
-Kiểm tra sự tuân thủ về cấu trúc, manifest, dependency, `.env` / `.env.example` chỉ chứa khóa, i18n, layout shell và skill/tài liệu AI agent đối chiếu với `zealakit.json` (mặc định chạy ngoại tuyến):
+Thêm recipe vào dự án đã có (yêu cầu `zealakit.json`):
 
 ```bash
-zealakit check                  # verify project structure & compliance rules
-zealakit check --strict         # promote warnings (e.g. optional agent docs) to errors
-zealakit check --fix            # repair missing .cursor links, agent-entry sections, skills (requires clean git tree or --force)
-zealakit check --json           # structured diagnostics (`schemaVersion: 1`, `code`, `severity`, `fixHint`)
+zealakit add zustand tanstack-query     # xem diff trước khi xác nhận
+zealakit add vitest --dry-run           # chỉ xem trước
+zealakit add docker -y --json           # không tương tác, xuất JSON
 ```
 
-Thoát `0` khi tuân thủ và `3` khi có lỗi tuân thủ hoặc thiếu `zealakit.json`. Cũng kiểm tra từng thành viên stack workspace hoặc `--app <name>`.
+Không bao giờ ghi đè âm thầm tệp đã chỉnh sửa — xung đột hiển thị bản vá thủ công (hoặc dùng `--overwrite-files`). Từ chối git tree bẩn trừ khi truyền `--force`. Cờ: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
+
+### `zealakit recipe`
+
+Tạo và kiểm tra external recipe thuần dữ liệu (không thực thi mã). Xem [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.vi-VN.md).
 
 ---
 
-## `zealakit skill`
+## Kiểm tra & Bảo trì
 
-Cài đặt agent skill đi kèm của Zealakit (`skills/zealakit/SKILL.md` và `reference.md`) vào `.agents/skills/zealakit/` (và symlink `.cursor -> .agents`) đồng thời quản lý các progressive skill (`grill-me`, `design-patterns`, `system-design`):
+### `zealakit check [dir]`
+
+Kiểm tra tuân thủ ngoại tuyến gồm cấu trúc, `zealakit.json`, dependencies, `.env` / `.env.example` chỉ chứa khóa, namespace/LFS bản địa hóa (với `scope: game`) và agent skills:
 
 ```bash
-zealakit skill install
-zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. graphify)
-zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
-zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
-zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
-zealakit skill audit ./path/to/skill --strict        # audit a skill directory (--strict fails on WARN; --acknowledge-finding <hash> to waive)
-zealakit skill audit --global --json                 # audit ~/.agents, ~/.cursor, and ~/.claude
+zealakit check               # kiểm tra cấu trúc & quy chuẩn
+zealakit check --strict      # nâng cảnh báo thành lỗi
+zealakit check --fix         # tự sửa mục auto-fixable (git sạch hoặc --force)
+zealakit check --json        # chẩn đoán có cấu trúc (`schemaVersion: 1`)
 ```
 
----
+Kiểm tra cả các thành viên stack workspace (hoặc `--app <name>`). Thoát `0` khi đạt, `3` khi có lỗi hoặc thiếu `zealakit.json`.
 
-## `zealakit tools` (Lighthouse Catalog)
-
-Duyệt các công cụ lập trình bên ngoài được tuyển chọn (`graphify`, `archify`, `dify`). Việc khám phá công cụ hoàn toàn **tùy chọn và chỉ đọc** (không bao giờ tự động cài vào cấu hình harness của máy chủ): bỏ qua tra cứu chủ động nếu đã có plugin, skill hoặc CLI tương đương, trừ khi được yêu cầu trực tiếp hoặc khi chạy kiểm tra tiền cài đặt. `guide` chạy **cổng bảo mật tiền cài đặt & chống prompt injection** ngoại tuyến kèm đánh dấu dữ liệu không tin cậy, còn `upgrade` theo dõi bản phát hành upstream bằng bộ nhớ đệm TTL cục bộ (`3`/`7`/`30` ngày, mặc định `7`) có dự phòng ngoại tuyến:
-
-```bash
-zealakit tools list
-zealakit tools guide archify [--path ./local-tool]
-zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
-```
-
----
-
-## `zealakit deps`
+### `zealakit deps`
 
 Kiểm tra cập nhật phụ thuộc chỉ đọc, tùy chọn và lập kế hoạch nâng cấp theo giai đoạn cho Node, Go, Python và Rust:
 
@@ -115,38 +100,122 @@ zealakit deps check [dir] --rn-compat [--out-of-tree] [--offline] [--json]
 zealakit deps plan [dir] [--scope node,go,python,rust] [--only-major] [--offline] [--ttl 7d] [--force] [--json]
 ```
 
-Không bao giờ tự chỉnh sửa manifest, lockfile hay chạy lệnh cài đặt; định tuyến lifecycle scripts và metadata bên ngoài qua `preInstallGate` và yêu cầu xác nhận rõ ràng từ người dùng trước khi chạy bất kỳ lệnh nâng cấp nào.
+Không sửa manifest/lockfile hay chạy lệnh cài đặt; định tuyến lifecycle scripts và metadata ngoài qua `preInstallGate`, bắt buộc người dùng xác nhận trước khi nâng cấp.
+
+### `zealakit outdated` & `zealakit doctor`
+
+- **`zealakit outdated`**: So sánh dải dependency khai báo với kit hiện tại mà không sửa file (`--cwd`, `--json`).
+- **`zealakit doctor`**: Kiểm tra toolchain Node/Go/Python (`uv`); bên trong dự án đã tạo, kèm `diagnostics[]`, kiểm tra `.env`, `.cursor -> .agents` và deps đã cài. Thoát `3` khi lỗi.
 
 ---
 
-## `zealakit add`
+## Phân tích & Workflow
 
-Thêm recipe vào một dự án hiện có (yêu cầu `zealakit.json`):
+Các lệnh offline không cần LLM, xuất packet `--json` hoặc `--prompt` tất định (`--cwd`, `--domain software|game`, `--last-errors <file>`, `--force-zealakit`, `--host-capabilities <list>`, `--config <file>`).
+
+### `zealakit analyze`
+
+Packet khám phá và phân tích nghiệp vụ hợp nhất:
 
 ```bash
-zealakit add zustand tanstack-query          # preview the diff, then confirm
-zealakit add vitest --dry-run                # preview only
-zealakit add docker -y --json                # non-interactive, machine-readable
+zealakit analyze --focus brd|prd|gdd|all [--domain software|game] [--init] [--json|--prompt]
 ```
 
-`add` tạo lại dự án có và không có các recipe mới rồi chỉ áp dụng phần khác biệt. Các tệp bạn đã chỉnh sửa không bao giờ bị ghi đè âm thầm: các xung đột được liệt kê kèm bản vá để áp dụng thủ công (hoặc truyền `--overwrite-files`). Từ chối git tree chưa sạch trừ khi truyền `--force`. Tùy chọn: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
+`--init` tạo các tài liệu khởi đầu còn thiếu trong `docs/product/` mà không ghi đè tệp hiện có.
+
+### `zealakit plan`
+
+Packet lập kế hoạch theo giai đoạn Product Factory (khác với `create --dry-run`):
+
+```bash
+zealakit plan [--split] [--init] [--json|--prompt]
+```
+
+`--split` tạo tệp gốc `docs/product/plan.md` cùng `docs/product/plans/01-foundation.md`.
+
+### `zealakit review`
+
+Kiểm toán cô lập ngoại tuyến kết hợp bảo mật, manifest/license, doc/drift, `zealakit check` và trạng thái git (`review-report.md`):
+
+```bash
+zealakit review [--target <path>]... [--mode full|lite] [--isolation auto|subagent|fallback] [--max-agents <n>] [--json|--prompt]
+```
+
+Fail-closed với mã thoát `3` khi gặp `P0`/lỗi bảo mật. Xuất kèm `resourceBudget` tính từ RAM/CPU máy.
+
+### `zealakit workflow [spec...]`
+
+Bộ điều phối mỏng ủy quyền trực tiếp sang `/zlk-*` cho nhánh phần mềm và media/3D với một gốc `analyze` dùng chung, không tự tạo dotfolder (không tạo `.zlak-flow/`), mặc định `none` cho bước không gọi và `default model` khi bỏ trống model:
+
+```bash
+zealakit workflow --steps analyze,design,plan,coding,review --dry-run --json
+zealakit workflow "analyze model:claude-opus-5.5 - uxui gemini-neon - coding gemini-helium - review gemini-neon" --json
+```
+
+Cú pháp rút gọn chấp nhận `-`, `,`, `;`, `|`, `->` và xuống dòng. Các cờ chính:
+
+| Tùy chọn | Mô tả |
+| --- | --- |
+| `--spec <text>` | Chuỗi rút gọn bước/model hoặc prompt |
+| `--branch <mode>` | `software` (mặc định), `media`, hoặc `both` |
+| `--steps <list>` | Danh sách bước kích hoạt (`analyze,design,plan,coding,media,review,commit`), `all`, hoặc `none` |
+| `--coder <profile>` / `--model <id>` | Ghi đè coder hoặc model toàn workflow |
+| `--step-models <map>` | Ghi đè model theo từng bước (`step=model,step2=model2`) |
+| `--review-deep` | Ủy quyền bước review sang `/zlk-review-deep` |
+| `--max-iterations <n>` / `--iteration <n>` | Trần vòng lặp (tối đa: `5`) và vòng hiện tại (`>= 1`) |
+| `--max-agents <n>` / `--task-weight <tier>` | Giới hạn sub-agent và trọng số (`light`, `standard`, `heavy`) |
+| `--gate <off\|per-step>` / `--approve-each-step` | Mặc định `off` (chạy thẳng); `per-step` dừng sau mỗi bước |
+| `--approve <gate>` | Duyệt cổng `commit`, `media-export`, hoặc `step:<step>` (lặp được) |
+| `--external-export` / `--user-prompt <text>` | Yêu cầu duyệt xuất ngoài / dò ý định xác nhận từng bước |
+| `--dry-run` / `--json` / `--prompt` | Xem trước không ghi đĩa hoặc xuất packet có cấu trúc |
 
 ---
 
-## `zealakit outdated`, `doctor` & `info`
+## Satellite & Thiết lập
 
-- **`zealakit outdated`**: So sánh các dải dependency đã khai báo với kit hiện tại (`package | project | kit | source | status`, hoặc `--json`) mà không sửa đổi tệp.
-- **`zealakit doctor`**: Kiểm tra toolchain Node/Go/Python (`uv`); bên trong một dự án đã tạo, đính kèm `diagnostics[]` tuân thủ, `.env` so với `.env.example`, `.cursor -> .agents` và các dependency đã cài đặt. Lỗi thoát với mã `3`.
-- **`zealakit info --json`**: In ra templates, recipes, ecosystems, categories và quy tắc tương thích (`schemaVersion: 5`). Các bộ lọc (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) kết hợp theo ngữ nghĩa AND.
-- **`zealakit mcp --root <dir>`**: Chạy máy chủ MCP qua stdio giới hạn trong `--root` (`--read-only`, `--allow-network`, `--allow-destructive`) — xem [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.vi-VN.md).
+Các gói satellite gọi theo nhu cầu sẽ in prompt xác nhận 3 lựa chọn (thoát `3`) khi chưa cài — không bao giờ tự cài đặt:
+
+- **`zealakit uxui`** — spec UX/UI thuần text (`@zealakit/pack-uxui`)
+- **`zealakit image` / `video` / `audio`** — spec offline, storyboard, cue sheet & QA (`@zealakit/pack-multimedia`)
+- **`zealakit 3d`** — cấu trúc scene 3D, ngân sách PBR/LOD & kiểm toán (`@zealakit/pack-3d`)
+- **`zealakit setup [--dry-run] [--yes] [--json]`** — tóm tắt runtime, phát hiện harness và trạng thái satellite
 
 ---
 
-## Configuration (`zealakit.json` & Defaults)
+## Skills, Tools, MCP & Info
 
-Mỗi dự án được tạo đều ghi lại `kitVersion`, `template`, `recipes`, `requestedRecipes` và `createdAt` trong `zealakit.json`. `$schema` trỏ tới `./node_modules/zealakit/schema/zealakit.schema.json` khi có sẵn cục bộ, hoặc quay về URL schema gắn với `kitVersion`. Tắt bằng `--no-manifest`.
+### `zealakit skill`
 
-Các giá trị mặc định được nạp từ `~/.config/zealakit/config.json` (`$ZEALAKIT_CONFIG_DIR`), `./zealakit.config.json` và `--config <file>`:
+Cài skill định tuyến đi kèm vào `.agents/skills/zealakit/` (symlink `.cursor -> .agents`) và quản lý 8 progressive skills tùy chọn (`analyze`, `design-patterns`, `grill-me`, `plan`, `review`, `system-design`, `terse-chat`, `workflow`):
+
+```bash
+zealakit skill install [--dir ./my-app] [--force] [--json]
+zealakit skill list [--dir ./my-app] [--json]
+zealakit skill add <id>
+zealakit skill upgrade [--policy notify]
+zealakit skill audit [target] [--strict] [--global] [--acknowledge-finding <hash>] [--json]
+```
+
+### `zealakit tools` (Lighthouse Catalog)
+
+Khám phá công cụ ngoài tuyển chọn (`graphify`, `archify`, `dify`), hoàn toàn tùy chọn và chỉ đọc. Bỏ qua tra cứu chủ động nếu đã có công cụ/skill tương đương, trừ khi được yêu cầu hoặc khi chạy cổng bảo mật tiền cài đặt:
+
+```bash
+zealakit tools list
+zealakit tools guide <id> [--path ./local-tool]
+zealakit tools upgrade [--ttl 7] [--policy notify] [--offline] [--force]
+```
+
+### `zealakit mcp` & `zealakit info`
+
+- **`zealakit mcp --root <dir>`**: Chạy máy chủ MCP stdio giới hạn trong `--root` (`--read-only`, `--allow-network`, `--allow-destructive`). Xem [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.vi-VN.md).
+- **`zealakit info --json`**: Xuất templates, recipes, ecosystems, categories và quy tắc tương thích (`schemaVersion: 5`). Bộ lọc (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) kết hợp theo AND. Truyền `--protocol --json` để xem trạng thái Satellite Protocol v1.
+
+---
+
+## Cấu hình (`zealakit.json` & Mặc định)
+
+Dự án sinh ra ghi `kitVersion`, `template`, `recipes`, `requestedRecipes` và `createdAt` trong `zealakit.json` (tắt bằng `--no-manifest`). Mặc định CLI đọc từ `~/.config/zealakit/config.json` (`$ZEALAKIT_CONFIG_DIR`), `./zealakit.config.json`, hoặc `--config <file>`:
 
 ```json
 {
@@ -154,15 +223,13 @@ Các giá trị mặc định được nạp từ `~/.config/zealakit/config.jso
 }
 ```
 
----
+## Mã thoát
 
-## Exit Codes
+| Mã  | Ý nghĩa                                                     |
+| --- | ----------------------------------------------------------- |
+| `0` | Thành công, hoặc người dùng hủy lời nhắc tương tác          |
+| `1` | Lỗi nội bộ không mong muốn                                  |
+| `2` | Sai cú pháp (cờ lạ, giá trị lỗi, recipe xung đột)           |
+| `3` | Lỗi kiểm tra hợp lệ, tương thích, cổng bảo mật hoặc `check` |
 
-| Mã  | Ý nghĩa                                                                  |
-| --- | ------------------------------------------------------------------------ |
-| `0` | Thành công, hoặc người dùng đã hủy lời nhắc tương tác                    |
-| `1` | Lỗi nội bộ không mong muốn                                               |
-| `2` | Cách dùng không hợp lệ (cờ không xác định, giá trị sai, recipe xung đột) |
-| `3` | Lỗi kiểm tra hợp lệ, tương thích hoặc kiểm tra dự án                     |
-
-Mã thoát là một phần của cam kết ổn định — xem [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md).
+Mã thoát thuộc hợp đồng ổn định — xem [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md).

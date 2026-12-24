@@ -1,42 +1,35 @@
-# Stability contract (draft)
+# Stability Contract (Draft)
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md)
 
-zealakit is still a beta: nothing here is final, and no stable release is planned in this cycle. This page lists what a future stable release intends to keep, and the tests that pin each item **today**. Until then the contract may change — but only deliberately: a change that breaks a contract test needs a `CHANGELOG.md` **Breaking** entry in the same pull request.
+Zealakit is in beta (`v1.0.0-beta.13`). This page lists what the stable `1.0.0` contract intends to preserve and the tests that pin each item today. Any breaking change requires a `CHANGELOG.md` **Breaking** entry in the same PR.
 
-## What is covered
+## Covered Contracts
 
 | Contract | Pinned by | Update path |
 | --- | --- | --- |
-| CLI commands and flags (`create`, `check`, `add`, `info`, `doctor`, `outdated`, `recipe`, `skill`, `mcp`) | `tests/unit/contract-cli.test.ts` compares each `--help` with `tests/fixtures/help/*.txt` | `UPDATE_SNAPSHOTS=1 pnpm test:unit` and review the diff |
-| Exit codes `0` ok · `1` internal · `2` usage · `3` validation/check failure | `tests/unit/cli-exit-codes.test.ts` | — |
-| `zealakit.json`, `schemaVersion` 1 | `schema/zealakit.schema.json`, `tests/unit/project-manifest.test.ts`, fixtures `tests/fixtures/projects/*-beta4` and `*-beta6` | New fields are additive; a different shape needs `schemaVersion` 2 |
-| `info --json` (`schemaVersion: 5`), `create --json`, `create --dry-run --json`, `check --json`, `add --json`, `doctor --json`, `outdated --json` | `schema/*.schema.json`, `tests/unit/contract-schemas.test.ts` | Additive fields are fine; removing/renaming a required field is breaking |
-| Programmatic API: `@zealakit/core` and `@zealakit/core/ecosystem` | `tests/unit/api-public-exports.test.ts` locks the runtime exports | `./internal` has **no** stability promise |
-| `zealakit.json` for stacks, `schemaVersion` 2 (`schema/zealakit-stack.schema.json`); `recipe.json` (`schema/recipe.schema.json`); `create --stack --json` (`schema/stack-result.schema.json`) | `tests/unit/stack.test.ts`, `tests/unit/external-recipes.test.ts` | v1 project manifests stay readable; v2 only appears at a stack root |
-| MCP tool names and protocol handshake (`zealakit mcp` — 17 tools incl. `plan_stack`, `create_stack`, `check`, `audit_skills`, `tool_guide`, `add_skill`) | `tests/unit/mcp.test.ts`, `tests/unit/agent-workflow.test.ts` | New tools are additive; renaming/removing one is breaking |
-| `zealakit/api` types and runtime in the packed tarball | `pnpm test:pack` (runs and type-checks it) | — |
-| Ecosystem ids (`node`, `go`, `python`, `rust`, `godot`) in `zealakit.json`, `info --ecosystem`, and the schemas | `schema/*.json`, `tests/unit/ecosystem-parity.test.ts`, `tests/unit/python-ecosystem.test.ts`, `tests/unit/rust-ecosystem.test.ts`, `tests/unit/game-scope-templates.test.ts` | New ecosystems are additive |
-| Upgrade path: projects made by an earlier beta keep working with `check`, `add`, `doctor`, `outdated` | `tests/unit/contract-fixtures.test.ts` | Regenerate fixtures only to add a new beta, never to hide a break |
+| CLI commands & flags (`create`, `check`, `add`, `deps`, `info`, `doctor`, `outdated`, `recipe`, `skill`, `tools`, `mcp`, `analyze`, `plan`, `review`, `workflow`, `uxui`, `image`, `video`, `audio`, `3d`, `setup`) | `tests/unit/contract-cli.test.ts` (`tests/fixtures/help/*.txt`) | `UPDATE_SNAPSHOTS=1 pnpm test:unit` |
+| Exit codes (`0` ok · `1` internal · `2` usage · `3` validation/security/check failure) | `tests/unit/cli-exit-codes.test.ts` | — |
+| `zealakit.json` (`schemaVersion: 1`) | `schema/zealakit.schema.json`, `tests/unit/project-manifest.test.ts`, `*-beta4` / `*-beta6` fixtures | Additive fields ok; new shape needs `schemaVersion: 2` |
+| JSON envelopes (`info` v5, `create`, `create --dry-run`, `check`, `add`, `doctor`, `outdated`, `workflow`) | `schema/*.schema.json`, `tests/unit/contract-schemas.test.ts` | Additive fields ok; removing/renaming required fields is breaking |
+| Stack manifest (`schemaVersion: 2`), `recipe.json`, `create --stack --json` | `tests/unit/stack.test.ts`, `tests/unit/external-recipes.test.ts` | v1 manifests stay readable |
+| Programmatic API (`zealakit/api`, `@zealakit/core`, `@zealakit/core/ecosystem`) | `tests/unit/api-public-exports.test.ts`, `pnpm test:pack` | `./internal` has **no** stability promise |
+| MCP server (`zealakit mcp` — 17 tools) | `tests/unit/mcp.test.ts`, `tests/unit/agent-workflow.test.ts` | New tools are additive; renaming/removing is breaking |
+| Ecosystem ids (`node`, `go`, `python`, `rust`, `godot`) | `schema/*.json`, `tests/unit/*ecosystem*.test.ts`, `tests/unit/game-scope-templates.test.ts` | New ecosystems are additive |
+| Earlier beta project compatibility (`check`, `add`, `doctor`, `outdated`) | `tests/unit/contract-fixtures.test.ts` | Never regenerate fixtures to hide a break |
 
-The schemas validate the _envelope_ of each output (required keys, enums, types). Fields inside `info` metadata payloads may grow.
+Schemas validate each output _envelope_ (required keys, enums, types); `info` metadata payloads may grow additively.
 
 ## Rules
 
-1. **Additive is free.** New commands, flags, optional JSON fields, recipes and templates need no contract change.
-2. **Breaking needs a note.** Removing or renaming a command, flag, required JSON field, exit code or `zealakit.json` field requires a `CHANGELOG.md` "Breaking" entry and updated snapshots/schemas in the same change.
-3. **Deprecate before removing.** A deprecated command or flag prints a warning and is documented as deprecated for at least one beta before it is removed.
-4. **The generated project is not covered.** Template and recipe _contents_ change between releases; use `zealakit outdated` / `zealakit add` to see and apply differences.
+1. **Additive is free:** New commands, flags, optional JSON fields, recipes, and templates need no contract bump.
+2. **Breaking needs a note:** Removing or renaming a command, flag, required field, exit code, or manifest field requires a `CHANGELOG.md` **Breaking** entry plus updated snapshots/schemas.
+3. **Deprecate first:** Print a warning and document deprecated commands/flags for at least one prerelease before removal.
+4. **Generated code is unpinned:** Template and recipe _contents_ evolve between releases; compare via `zealakit outdated` / `zealakit add`.
 
-## Removed
+## Removed / Deprecated / Experimental
 
-- **Project Discovery subsystem (`1.0.0-beta.6`):** removed `zealakit discovery`, `create --discover`, `info --discover`, MCP `recommend`, `zealakit.discovery`, `schema/discovery-response.schema.json`, `INFO_SCHEMA_VERSION` 4 fields (`projectTypes`, `capabilities`, `discovery`), and `ZealakitApiError`.
-- `zealakit [name] -t … -w …` (the root scaffold form) — removed; it exits `2` with a pointer to `zealakit create`. `zealakit --info` remains an alias of `zealakit info`.
-
-## Currently deprecated
-
-Nothing.
-
-## Experimental
-
-Nothing is marked experimental right now.
+- **Removed (`1.0.0-beta.6`):** Project Discovery subsystem (`zealakit discovery`, `create --discover`, `info --discover`, MCP `recommend`, `schema/discovery-response.schema.json`, `INFO_SCHEMA_VERSION` 4 fields, `ZealakitApiError`) and root `zealakit [name] -t ... -w ...` form (exits `2`, pointing to `zealakit create`). `zealakit --info` remains an alias of `zealakit info`.
+- **Removed (Product Factory pivot):** `brainstorm` / `analytic` aliases (exit `2`, pointing to `zealakit analyze --focus brd|prd`).
+- **Currently deprecated:** None.
+- **Experimental:** None (optional `gpui-app` tracks pre-1.0 upstream GPUI; `bloom` tracks `~0.4.16`).
