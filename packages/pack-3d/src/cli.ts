@@ -2,6 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { assertPathSegmentsSafe, readTextInsideRoot } from "@zealakit/sdk/fs";
+
 import {
   audit3dBudget,
   build3dScenePacket,
@@ -18,6 +20,7 @@ import {
   render3dSceneMarkdown,
   resolveConfined3dOutDir,
   validate3dSceneSpec,
+  validateLicenseManifest,
 } from "./index.js";
 
 const rawArgs = process.argv.slice(2);
@@ -138,9 +141,18 @@ async function main(): Promise<void> {
       return;
     }
     const abs = path.resolve(process.cwd(), fileArg);
-    if (!fs.existsSync(abs)) {
+    let absStat: fs.Stats;
+    try {
+      absStat = fs.lstatSync(abs);
+    } catch {
       const msg = `File not found: ${abs}`;
       console.log(json ? JSON.stringify({ ok: false, error: "not_found", message: msg }) : msg);
+      process.exitCode = 3;
+      return;
+    }
+    if (absStat.isSymbolicLink() || !absStat.isFile() || absStat.size > 512 * 1024) {
+      const msg = `Scene spec must be a regular non-symlink file <= 512 KiB: ${abs}`;
+      console.log(json ? JSON.stringify({ ok: false, error: "unsafe_path", message: msg }) : msg);
       process.exitCode = 3;
       return;
     }
@@ -148,8 +160,39 @@ async function main(): Promise<void> {
       const parsed = JSON.parse(fs.readFileSync(abs, "utf-8")) as unknown;
       if (subcommand === "validate") {
         const errors = validate3dSceneSpec(parsed);
-        if (requireLicenses && !fs.existsSync(path.join(path.dirname(abs), "licenses.json"))) {
-          errors.push("Missing sibling licenses.json required by --require-licenses.");
+        if (requireLicenses) {
+          const specDir = path.dirname(abs);
+          const licPath = path.join(specDir, "licenses.json");
+          let licExists = false;
+          try {
+            fs.lstatSync(licPath);
+            licExists = true;
+          } catch {
+            licExists = false;
+          }
+          if (!licExists) {
+            errors.push("Missing sibling licenses.json required by --require-licenses.");
+          } else {
+            try {
+              assertPathSegmentsSafe(specDir, licPath, {
+                refuseLeafSymlink: true,
+                label: "licenses.json",
+              });
+              const licRaw = readTextInsideRoot(specDir, "licenses.json", {
+                maxBytes: 512 * 1024,
+              });
+              if (licRaw === undefined) {
+                errors.push("Sibling licenses.json is unreadable, symlinked, or exceeds 512 KiB.");
+              } else {
+                const licErrors = validateLicenseManifest(JSON.parse(licRaw));
+                errors.push(...licErrors.map((e) => `licenses.json: ${e}`));
+              }
+            } catch (licErr) {
+              errors.push(
+                `licenses.json invalid: ${licErr instanceof Error ? licErr.message : String(licErr)}`,
+              );
+            }
+          }
         }
         const ok = errors.length === 0;
         if (json) {

@@ -36,8 +36,9 @@ Commands:
                                    (offline, zero LLM; --focus brd|prd|gdd|all)
   plan [options]                   Product Factory phased plan packet & starter
                                    plan.md (not scaffold --dry-run)
-  review [options]                 Offline review audit combining check, skill
-                                   audit, and git state (review-report.md)
+  review [options]                 Offline review audit combining security,
+                                   manifest/license, doc/drift, check, and git
+                                   state (review-report.md)
   uxui [options]                   Text-only UX/UI specs via @zealakit/pack-uxui
                                    (grills if not installed)
   image [options]                  Image art direction, composition &

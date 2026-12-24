@@ -87,9 +87,10 @@ export const BUILTIN_PROGRESSIVE_SKILLS: readonly ProgressiveSkillEntry[] = Obje
     version: "1.0.0",
     sourceRelPath: "progressive/plan",
     targetDirName: "plan",
-    summary: "Produce phased docs/product/plan.md using system-design rubric and dry-run preview.",
+    summary:
+      "Produce single docs/product/plan.md or split docs/product/plans/<order>-<workstream>.md plans using system-design rubric and dry-run preview.",
     whenToUse: ["Translating approved brd.md/spec.md into executable phases before scaffolding"],
-    agentWorkflowHint: "Run `/zlk-plan` or `zealakit plan --json`.",
+    agentWorkflowHint: "Run `/zlk-plan` or `zealakit plan --init --split --json`.",
     tags: ["plan", "architecture", "phases", "workflow"],
   },
   {
@@ -104,6 +105,23 @@ export const BUILTIN_PROGRESSIVE_SKILLS: readonly ProgressiveSkillEntry[] = Obje
     whenToUse: ["Auditing completed changes before shipping or merging"],
     agentWorkflowHint: "Run `/zlk-review` or `zealakit review --json`.",
     tags: ["review", "audit", "quality", "diff", "report"],
+  },
+  {
+    id: "terse-chat",
+    name: "Terse Chat",
+    category: "workflow",
+    version: "1.0.0",
+    sourceRelPath: "progressive/terse-chat",
+    targetDirName: "terse-chat",
+    summary:
+      "Chat-only concise response rules preserving verbatim file writes, negations, literals, and full-prose bypass on warnings, gates, and detail requests.",
+    whenToUse: [
+      "Reducing conversational output tokens without compressing code, docs, specs, plans, or commits",
+      "Keeping security warnings, confirmation prompts, and detailed explanations in full prose",
+    ],
+    agentWorkflowHint:
+      "Install via `zealakit skill add terse-chat` when opting into standalone chat-only conciseness guidance.",
+    tags: ["terse", "concise", "brief", "chat", "tokens", "communication"],
   },
 ]);
 

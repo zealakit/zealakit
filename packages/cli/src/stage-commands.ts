@@ -5,19 +5,19 @@ import {
   type AnalyticDomain,
   type AnalyticStageId,
   type AnalyzeFocus,
-  auditWorkspaceSkills,
   buildStagePacket,
-  checkProjectStructure,
   ExitCode,
-  getTemplate,
-  inspectGitWorktreeSafe,
-  listLoadedSatellites,
-  readProjectManifest,
   renderPromptPacket,
   resolveYieldDecision,
+  type ReviewDispatchSummary,
+  type ReviewIsolationMode,
+  type ReviewMode,
+  runDeterministicReview,
   type StagePacket,
+  UsageValidationError,
   writeStagedFile,
 } from "@zealakit/core/internal";
+import { readTextInsideRoot } from "@zealakit/sdk/fs";
 import type { Command } from "commander";
 
 import { loadYieldPolicy } from "./config.js";
@@ -28,6 +28,7 @@ export type StageCommandOptions = {
   json?: boolean;
   prompt?: boolean;
   init?: boolean;
+  split?: boolean;
   cwd?: string;
   domain?: string;
   focus?: string;
@@ -35,9 +36,16 @@ export type StageCommandOptions = {
   forceZealakit?: boolean;
   hostCapabilities?: string;
   config?: string;
+  target?: string[];
+  mode?: string;
+  isolation?: string;
 };
 
-function starterDocBody(stage: AnalyticStageId, targetRel: string): string {
+function starterDocBody(
+  stage: AnalyticStageId,
+  targetRel: string,
+  isolationStamp = "Context Isolation: Fallback (Single-Pass)",
+): string {
   const idBase = path
     .basename(targetRel, ".md")
     .toUpperCase()
@@ -96,59 +104,100 @@ function starterDocBody(stage: AnalyticStageId, targetRel: string): string {
     ],
   };
   const body = (sections[docType] ?? ["Executive Contract"])
-    .map((h) => `## ${h}\n\nTBD(@owner)\n`)
+    .map((h) => {
+      if (docType === "review-report" && h === "Executive Contract") {
+        return `## ${h}\n\n${isolationStamp}\nTBD(@owner)\n`;
+      }
+      return `## ${h}\n\nTBD(@owner)\n`;
+    })
     .join("\n");
   return `---\nschemaVersion: 1\ndocType: ${docType}\nid: DOC-${idBase}\ntitle: ${title}\nstatus: draft\n---\n\n${body}`;
 }
 
-function buildReviewSummary(
-  cwd: string,
-  failureLoopHint?: string,
-): {
-  verdict: "Pass" | "Warn" | "Fail";
-  codeCheck: "ran" | "skipped";
-  skillAuditVerdict: string;
-  gitState: string;
-  commandsRun: string[];
-  missingPacks: string[];
-  yagniCheckRequired: true;
-  failureLoopHint?: string;
-  checkOk?: boolean;
-} {
-  const skillAudit = auditWorkspaceSkills(cwd);
-  const gitState = inspectGitWorktreeSafe(cwd);
-  const allSats = listLoadedSatellites({ fromMetaUrl: import.meta.url });
-  const codingSat = allSats.find((s) => s.id === "coding");
-  const missingPacks = allSats.filter((s) => !s.installed).map((s) => s.packageName);
-  const manifest = readProjectManifest(cwd);
-  const commandsRun = ["zealakit skill audit --json"];
-  let codeCheck: "ran" | "skipped" = "skipped";
-  let checkOk: boolean | undefined;
+function starterSplitMasterPlanBody(): string {
+  return [
+    "---",
+    "schemaVersion: 1",
+    "docType: plan",
+    "id: DOC-PLAN-MASTER",
+    "title: Master Implementation Plan",
+    "status: draft",
+    "---",
+    "",
+    "## Executive Contract",
+    "",
+    "TBD(@owner)",
+    "",
+    "## Dependency Graph",
+    "",
+    "```mermaid",
+    "flowchart LR",
+    '    P01["01: Foundation"] --> P02["02: Next Workstream"]',
+    "```",
+    "",
+    "## Child Plans",
+    "",
+    "| Order | File | Owner | Dependencies | Status |",
+    "| :-: | :-- | :-- | :-- | :-: |",
+    "| `01` | [01-foundation.md](./plans/01-foundation.md) | TBD(@owner) | — | `draft` |",
+    "",
+    "## Phases & Tasks",
+    "",
+    "See child plans under `docs/product/plans/`.",
+    "",
+  ].join("\n");
+}
 
-  if (manifest?.ok && (codingSat?.installed || getTemplate(manifest.manifest.template))) {
-    const checkReport = checkProjectStructure(cwd, { strict: true });
-    commandsRun.push("zealakit check --strict --json");
-    codeCheck = "ran";
-    checkOk = checkReport.ok;
-  }
+function starterSplitChildPlanBody(): string {
+  return [
+    "---",
+    "schemaVersion: 1",
+    "docType: plan",
+    "id: DOC-PLAN-01-FOUNDATION",
+    "title: Foundation Workstream",
+    "status: draft",
+    "---",
+    "",
+    "- **Owner:** TBD(@owner)",
+    "- **Dependencies:** —",
+    "- **File Boundaries:** TBD(@owner)",
+    "- **Master Plan:** [../plan.md](../plan.md)",
+    "",
+    "## Phases & Tasks",
+    "",
+    "TBD(@owner)",
+    "",
+    "## Verification & Exit Gate",
+    "",
+    "TBD(@owner)",
+    "",
+  ].join("\n");
+}
 
-  let verdict: "Pass" | "Warn" | "Fail" = "Pass";
-  if (skillAudit.verdict === "block" || checkOk === false) verdict = "Fail";
-  else if (skillAudit.verdict === "warn" || (manifest?.ok && codeCheck === "skipped")) {
-    verdict = "Warn";
-  }
-
+function compactAssuranceSummary(review: ReviewDispatchSummary) {
   return {
-    verdict,
-    codeCheck,
-    skillAuditVerdict: skillAudit.verdict,
-    gitState,
-    commandsRun,
-    missingPacks,
-    yagniCheckRequired: true,
-    ...(failureLoopHint ? { failureLoopHint } : {}),
-    ...(checkOk !== undefined ? { checkOk } : {}),
+    verdict: review.verdict,
+    codeCheck: review.codeCheck,
+    skillAuditVerdict: review.skillAuditVerdict,
+    gitState: review.gitState,
+    commandsRun: review.commandsRun,
+    missingPacks: review.missingPacks,
+    yagniCheckRequired: review.yagniCheckRequired,
+    ...(review.failureLoopHint ? { failureLoopHint: review.failureLoopHint } : {}),
+    ...(review.checkOk !== undefined ? { checkOk: review.checkOk } : {}),
   };
+}
+
+function writeIfMissing(cwd: string, rel: string, content: string, writtenFiles: string[]): void {
+  const abs = path.join(cwd, rel);
+  try {
+    fs.lstatSync(abs);
+    return;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") return;
+  }
+  writeStagedFile(cwd, rel, content);
+  writtenFiles.push(rel);
 }
 
 function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): void {
@@ -192,15 +241,35 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
         ? ((options.focus as AnalyzeFocus | undefined) ?? (domain === "game" ? "gdd" : "all"))
         : undefined;
 
+    let reviewMode: ReviewMode = "full";
+    let reviewIsolation: ReviewIsolationMode = "auto";
+    if (stage === "review") {
+      if (options.mode && options.mode !== "full" && options.mode !== "lite") {
+        const msg = `Invalid --mode '${options.mode}'. Expected "full" or "lite".`;
+        if (options.json) emitJsonError("usage", [msg]);
+        else printError(msg);
+        process.exitCode = ExitCode.USAGE;
+        return;
+      }
+      if (
+        options.isolation &&
+        options.isolation !== "auto" &&
+        options.isolation !== "subagent" &&
+        options.isolation !== "fallback"
+      ) {
+        const msg = `Invalid --isolation '${options.isolation}'. Expected "auto", "subagent", or "fallback".`;
+        if (options.json) emitJsonError("usage", [msg]);
+        else printError(msg);
+        process.exitCode = ExitCode.USAGE;
+        return;
+      }
+      reviewMode = (options.mode as ReviewMode | undefined) ?? "full";
+      reviewIsolation = (options.isolation as ReviewIsolationMode | undefined) ?? "auto";
+    }
+
     let lastErrorsText: string | undefined;
     if (options.lastErrors) {
-      const errPath = path.resolve(cwd, options.lastErrors);
-      if (fs.existsSync(errPath)) {
-        const stat = fs.lstatSync(errPath);
-        if (!stat.isSymbolicLink() && stat.isFile() && stat.size <= 64 * 1024) {
-          lastErrorsText = fs.readFileSync(errPath, "utf-8");
-        }
-      }
+      lastErrorsText = readTextInsideRoot(cwd, options.lastErrors, { maxBytes: 64 * 1024 });
     }
 
     const packet: StagePacket = buildStagePacket(stage, cwd, yieldDecision, {
@@ -210,54 +279,109 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
     });
     const writtenFiles: string[] = [];
 
+    // Run review validation before --init writes so invalid --target exits 2 with zero side effects.
+    // Layer 0 security/manifest/license gates run unconditionally inside `review` (non-yieldable).
+    const review =
+      stage === "review"
+        ? runDeterministicReview(cwd, {
+            targets: options.target,
+            mode: reviewMode,
+            isolation: reviewIsolation,
+            failureLoopHint: packet.failureLoopHint,
+            fromMetaUrl: import.meta.url,
+          })
+        : undefined;
+
     if (options.init) {
-      for (const rel of packet.targetArtifacts) {
-        const abs = path.join(cwd, rel);
-        try {
-          fs.lstatSync(abs);
-          continue;
-        } catch (err) {
-          if ((err as NodeJS.ErrnoException).code !== "ENOENT") continue;
+      if (stage === "plan" && options.split) {
+        writeIfMissing(cwd, "docs/product/plan.md", starterSplitMasterPlanBody(), writtenFiles);
+        writeIfMissing(
+          cwd,
+          "docs/product/plans/01-foundation.md",
+          starterSplitChildPlanBody(),
+          writtenFiles,
+        );
+      } else {
+        for (const rel of packet.targetArtifacts) {
+          writeIfMissing(
+            cwd,
+            rel,
+            starterDocBody(stage, rel, review?.isolation.stamp),
+            writtenFiles,
+          );
         }
-        writeStagedFile(cwd, rel, starterDocBody(stage, rel));
-        writtenFiles.push(rel);
       }
     }
 
-    const review = stage === "review" ? buildReviewSummary(cwd, packet.failureLoopHint) : undefined;
+    if (review?.verdict === "Fail") {
+      process.exitCode = ExitCode.VALIDATION;
+    }
 
     if (options.json) {
       emitJson({
         ...packet,
         ...(writtenFiles.length > 0 ? { writtenFiles } : {}),
-        ...(review ? { review, assuranceSummary: review } : {}),
+        ...(review ? { review, assuranceSummary: compactAssuranceSummary(review) } : {}),
       });
       return;
     }
 
     if (options.prompt) {
-      process.stdout.write(renderPromptPacket(packet));
+      process.stdout.write(
+        renderPromptPacket(
+          packet,
+          review
+            ? { isolationStamp: review.isolation.stamp, isolatedInputs: review.isolatedInputs }
+            : undefined,
+        ),
+      );
       return;
     }
 
     if (yieldDecision.notice) {
       printInfo(yieldDecision.notice);
     }
-    printInfo(renderPromptPacket(packet).trimEnd());
+    printInfo(
+      renderPromptPacket(
+        packet,
+        review
+          ? { isolationStamp: review.isolation.stamp, isolatedInputs: review.isolatedInputs }
+          : undefined,
+      ).trimEnd(),
+    );
     if (review) {
+      const modeNote = review.modeEscalated
+        ? `mode=${review.effectiveMode} (escalated: ${review.escalationReason})`
+        : `mode=${review.effectiveMode}`;
       printInfo(
-        `Review verdict: ${review.verdict} (codeCheck=${review.codeCheck}, skillAudit=${review.skillAuditVerdict}, git=${review.gitState})`,
+        `Review verdict: ${review.verdict} (${modeNote}, codeCheck=${review.codeCheck}, skillAudit=${review.skillAuditVerdict}, git=${review.gitState})`,
       );
+      if (review.isolation.note) {
+        printInfo(review.isolation.note);
+      }
+      for (const f of review.findings.filter((item) => item.severity !== "P2").slice(0, 10)) {
+        printInfo(`  [${f.severity}] ${f.symbolOrRuleId} ${f.file}: ${f.evidence}`);
+      }
     }
     if (writtenFiles.length > 0) {
       printInfo(`Created starter artifact(s): ${writtenFiles.join(", ")}`);
     }
   } catch (error) {
+    if (error instanceof UsageValidationError) {
+      if (options.json) emitJsonError("usage", [error.message]);
+      else printError(error.message);
+      process.exitCode = ExitCode.USAGE;
+      return;
+    }
     const message = error instanceof Error ? error.message : String(error);
     if (options.json) emitJsonError("internal", [message]);
     else printError(message);
     process.exitCode = ExitCode.INTERNAL;
   }
+}
+
+function collectTargets(value: string, previous: string[]): string[] {
+  return [...previous, value];
 }
 
 function attachStageFlags(cmd: Command): Command {
@@ -285,16 +409,36 @@ export function registerStageCommands(program: Command): void {
     runStageCommand("analyze", options);
   });
 
-  const descriptions: Record<"plan" | "review", string> = {
-    plan: "Product Factory phased plan packet & starter plan.md (not scaffold --dry-run)",
-    review: "Offline review audit combining check, skill audit, and git state (review-report.md)",
-  };
+  attachStageFlags(
+    program
+      .command("plan")
+      .description("Product Factory phased plan packet & starter plan.md (not scaffold --dry-run)")
+      .option(
+        "--split",
+        "With --init: scaffold master docs/product/plan.md + docs/product/plans/01-foundation.md",
+      ),
+  ).action((options: StageCommandOptions) => {
+    runStageCommand("plan", options);
+  });
 
-  for (const stage of ["plan", "review"] as const) {
-    attachStageFlags(program.command(stage).description(descriptions[stage])).action(
-      (options: StageCommandOptions) => {
-        runStageCommand(stage, options);
-      },
-    );
-  }
+  attachStageFlags(
+    program
+      .command("review")
+      .description(
+        "Offline review audit combining security, manifest/license, doc/drift, check, and git state (review-report.md)",
+      )
+      .option(
+        "--target <path>",
+        "Explicit workspace-relative target path (repeatable)",
+        collectTargets,
+        [],
+      )
+      .option("--mode <mode>", 'Review depth: "full" or "lite" (default: full)')
+      .option(
+        "--isolation <mode>",
+        'Context isolation attestation: "auto", "subagent", or "fallback" (default: auto)',
+      ),
+  ).action((options: StageCommandOptions) => {
+    runStageCommand("review", options);
+  });
 }

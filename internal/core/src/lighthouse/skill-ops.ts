@@ -43,7 +43,14 @@ export type CompanionHarnessPlugin = {
   auditVerdict?: "pass" | "warn" | "block";
 };
 
-const COMPANION_SKILL_IDS = ["design-patterns", "system-design", "grill-me", "ba", "uxui"] as const;
+const COMPANION_SKILL_IDS = [
+  "design-patterns",
+  "system-design",
+  "grill-me",
+  "ba",
+  "uxui",
+  "terse-chat",
+] as const;
 const COMPANION_TOOL_IDS = ["graphify", "archify", "dify"] as const;
 
 function sha256(content: string): string {

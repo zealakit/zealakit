@@ -28,6 +28,8 @@
     "dist",
     "!dist/**/*.map",
     "skills",
+    "LICENSE",
+    "NOTICE",
     "package.json"
   ],
   "exports": {

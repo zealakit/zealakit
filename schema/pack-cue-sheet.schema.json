@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Zealakit @zealakit/pack-multimedia audio cue sheet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "cues", "loudnessTarget"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "track", "startSec", "endSec", "notes"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "track": { "enum": ["bgm", "sfx", "vo", "ambience", "voiceover"] },
+          "startSec": { "type": "number", "minimum": 0 },
+          "endSec": { "type": "number", "minimum": 0 },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "loudnessTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lufs",
+        "truePeakDb",
+        "sampleRateHz",
+        "bitDepth",
+        "masterFormat",
+        "deliveryFormat"
+      ],
+      "properties": {
+        "lufs": { "type": "number" },
+        "truePeakDb": { "type": "number" },
+        "sampleRateHz": { "type": "integer", "minimum": 1 },
+        "bitDepth": { "type": "integer", "minimum": 1 },
+        "masterFormat": { "type": "string", "minLength": 1 },
+        "deliveryFormat": { "type": "string", "minLength": 1 }
+      }
+    },
+    "gameAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "engineFolder": { "type": "string" },
+        "stemCategory": { "enum": ["bgm", "sfx", "vo", "ambience"] },
+        "loopable": { "type": "boolean" },
+        "bpm": { "type": "number", "exclusiveMinimum": 0 },
+        "musicalKey": { "type": "string" },
+        "fadeInMs": { "type": "number", "minimum": 0 },
+        "fadeOutMs": { "type": "number", "minimum": 0 },
+        "importNotes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,11 +1,25 @@
 import { spawnSync } from "node:child_process";
 
+import {
+  audit3dBudget,
+  type Scene3dAuditFinding,
+  type Scene3dAuditReport,
+  validate3dSceneSpec,
+  validateLicenseManifest,
+} from "@zealakit/sdk/artifacts";
 import { findNamedPackageRoot } from "@zealakit/sdk/fs";
 import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
 
 import type { ExportTarget3d, Safe3dCommandSpec } from "./providers/types.js";
 
 export * from "./providers/index.js";
+export {
+  audit3dBudget,
+  type Scene3dAuditFinding,
+  type Scene3dAuditReport,
+  validate3dSceneSpec,
+  validateLicenseManifest,
+};
 
 export const PACK_3D_META = {
   id: "3d",
@@ -86,18 +100,6 @@ export type ScenePacket3d = {
   approvalRequired: true;
   targetArtifacts: string[];
   untrustedDataNotice: string;
-};
-
-export type Scene3dAuditFinding = {
-  severity: "error" | "warn" | "info";
-  code: string;
-  message: string;
-};
-
-export type Scene3dAuditReport = {
-  verdict: "Pass" | "Warn" | "Fail";
-  errors: string[];
-  findings: Scene3dAuditFinding[];
 };
 
 export type Toolchain3dProbe = {
@@ -208,210 +210,6 @@ function normalizeOutPrefix(outDir?: string): string {
   return (outDir?.trim() || "3d-output").replace(/\\/g, "/").replace(/\/+$/, "");
 }
 
-function hasForbiddenPrototypeKey(obj: Record<string, unknown>): boolean {
-  return (
-    Object.hasOwn(obj, "__proto__") ||
-    Object.hasOwn(obj, "constructor") ||
-    Object.hasOwn(obj, "prototype")
-  );
-}
-
-/** Strict runtime validator matching `schema/pack-3d-scene.schema.json`. */
-export function validate3dSceneSpec(input: unknown): string[] {
-  const errors: string[] = [];
-  if (!input || typeof input !== "object" || Array.isArray(input)) {
-    return ["Scene spec must be a JSON object."];
-  }
-  const obj = input as Record<string, unknown>;
-  if (hasForbiddenPrototypeKey(obj)) {
-    return ["Scene spec contains forbidden prototype key."];
-  }
-
-  const allowedRoot = new Set([
-    "schemaVersion",
-    "renderer",
-    "units",
-    "budget",
-    "camera",
-    "lights",
-    "assets",
-    "renderTarget",
-    "approvalRequired",
-  ]);
-  for (const key of Object.keys(obj)) {
-    if (!allowedRoot.has(key)) errors.push(`Unexpected property '${key}'.`);
-  }
-
-  if (obj.schemaVersion !== 1) errors.push("schemaVersion must equal 1.");
-  if (obj.renderer !== "blender" && obj.renderer !== "vork" && obj.renderer !== "gltf-only") {
-    errors.push("renderer must be 'blender', 'vork', or 'gltf-only'.");
-  }
-  if (obj.units !== "meters" && obj.units !== "centimeters") {
-    errors.push("units must be 'meters' or 'centimeters'.");
-  }
-  if (obj.approvalRequired !== true) errors.push("approvalRequired must be true.");
-
-  const allowedBudgetKeys = new Set(["maxTriangles", "maxTexturePx", "maxFileBytes"]);
-  const allowedAssetKeys = new Set(["id", "path", "format"]);
-  const allowedLightKeys = new Set(["id", "type", "intensity"]);
-  const allowedCameraKeys = new Set(["fov", "position"]);
-  const allowedRenderTargetKeys = new Set(["width", "height", "mode"]);
-
-  const budget = obj.budget as Record<string, unknown> | undefined;
-  if (!budget || typeof budget !== "object" || Array.isArray(budget)) {
-    errors.push("budget must be an object.");
-  } else if (hasForbiddenPrototypeKey(budget)) {
-    errors.push("budget contains forbidden prototype key.");
-  } else {
-    for (const k of Object.keys(budget)) {
-      if (!allowedBudgetKeys.has(k)) errors.push(`Unexpected property 'budget.${k}'.`);
-    }
-    if (
-      typeof budget.maxTriangles !== "number" ||
-      !Number.isInteger(budget.maxTriangles) ||
-      budget.maxTriangles < 1
-    ) {
-      errors.push("budget.maxTriangles must be an integer >= 1.");
-    }
-    if (
-      typeof budget.maxTexturePx !== "number" ||
-      !Number.isInteger(budget.maxTexturePx) ||
-      budget.maxTexturePx < 64
-    ) {
-      errors.push("budget.maxTexturePx must be an integer >= 64.");
-    }
-    if (
-      typeof budget.maxFileBytes !== "number" ||
-      !Number.isInteger(budget.maxFileBytes) ||
-      budget.maxFileBytes < 1024
-    ) {
-      errors.push("budget.maxFileBytes must be an integer >= 1024.");
-    }
-  }
-
-  if (obj.camera !== undefined) {
-    const cam = obj.camera as Record<string, unknown>;
-    if (!cam || typeof cam !== "object" || Array.isArray(cam)) {
-      errors.push("camera must be an object.");
-    } else if (hasForbiddenPrototypeKey(cam)) {
-      errors.push("camera contains forbidden prototype key.");
-    } else {
-      for (const k of Object.keys(cam)) {
-        if (!allowedCameraKeys.has(k)) errors.push(`Unexpected property 'camera.${k}'.`);
-      }
-      if (
-        cam.fov !== undefined &&
-        (typeof cam.fov !== "number" || !Number.isFinite(cam.fov) || cam.fov <= 0 || cam.fov > 170)
-      ) {
-        errors.push("camera.fov must be a finite number in (0, 170].");
-      }
-      if (
-        cam.position !== undefined &&
-        (!Array.isArray(cam.position) ||
-          cam.position.length !== 3 ||
-          !cam.position.every((n) => typeof n === "number" && Number.isFinite(n)))
-      ) {
-        errors.push("camera.position must be an array of 3 finite numbers.");
-      }
-    }
-  }
-
-  if (obj.renderTarget !== undefined) {
-    const rt = obj.renderTarget as Record<string, unknown>;
-    if (!rt || typeof rt !== "object" || Array.isArray(rt)) {
-      errors.push("renderTarget must be an object.");
-    } else if (hasForbiddenPrototypeKey(rt)) {
-      errors.push("renderTarget contains forbidden prototype key.");
-    } else {
-      for (const k of Object.keys(rt)) {
-        if (!allowedRenderTargetKeys.has(k)) {
-          errors.push(`Unexpected property 'renderTarget.${k}'.`);
-        }
-      }
-      if (
-        rt.width !== undefined &&
-        (typeof rt.width !== "number" || !Number.isInteger(rt.width) || rt.width < 64)
-      ) {
-        errors.push("renderTarget.width must be an integer >= 64.");
-      }
-      if (
-        rt.height !== undefined &&
-        (typeof rt.height !== "number" || !Number.isInteger(rt.height) || rt.height < 64)
-      ) {
-        errors.push("renderTarget.height must be an integer >= 64.");
-      }
-      if (rt.mode !== undefined && rt.mode !== "gpu" && rt.mode !== "cpu-fallback") {
-        errors.push("renderTarget.mode must be 'gpu' or 'cpu-fallback'.");
-      }
-    }
-  }
-
-  if (!Array.isArray(obj.assets)) {
-    errors.push("assets must be an array.");
-  } else {
-    const validFormats = new Set(["gltf", "glb", "usd", "obj", "fbx"]);
-    for (let i = 0; i < obj.assets.length; i += 1) {
-      const a = obj.assets[i] as Record<string, unknown> | undefined;
-      if (!a || typeof a !== "object" || Array.isArray(a)) {
-        errors.push(`assets[${i}] must be an object.`);
-        continue;
-      }
-      if (hasForbiddenPrototypeKey(a)) {
-        errors.push(`assets[${i}] contains forbidden prototype key.`);
-        continue;
-      }
-      for (const k of Object.keys(a)) {
-        if (!allowedAssetKeys.has(k)) errors.push(`Unexpected property 'assets[${i}].${k}'.`);
-      }
-      if (typeof a.id !== "string" || a.id.trim().length === 0) {
-        errors.push(`assets[${i}].id must be a non-empty string.`);
-      }
-      if (typeof a.path !== "string" || a.path.trim().length === 0) {
-        errors.push(`assets[${i}].path must be a non-empty string.`);
-      } else if (a.path.includes("..")) {
-        errors.push(`assets[${i}].path must not contain path traversal ('..').`);
-      }
-      if (typeof a.format !== "string" || !validFormats.has(a.format)) {
-        errors.push(`assets[${i}].format must be one of gltf, glb, usd, obj, fbx.`);
-      }
-    }
-  }
-
-  if (obj.lights !== undefined) {
-    if (!Array.isArray(obj.lights)) {
-      errors.push("lights must be an array.");
-    } else {
-      const validTypes = new Set(["sun", "point", "spot", "area", "hdri"]);
-      for (let i = 0; i < obj.lights.length; i += 1) {
-        const l = obj.lights[i] as Record<string, unknown> | undefined;
-        if (!l || typeof l !== "object" || Array.isArray(l)) {
-          errors.push(`lights[${i}] must be an object.`);
-          continue;
-        }
-        if (hasForbiddenPrototypeKey(l)) {
-          errors.push(`lights[${i}] contains forbidden prototype key.`);
-          continue;
-        }
-        for (const k of Object.keys(l)) {
-          if (!allowedLightKeys.has(k)) errors.push(`Unexpected property 'lights[${i}].${k}'.`);
-        }
-        if (
-          typeof l.id !== "string" ||
-          l.id.trim().length === 0 ||
-          !validTypes.has(String(l.type)) ||
-          typeof l.intensity !== "number" ||
-          !Number.isFinite(l.intensity) ||
-          l.intensity < 0
-        ) {
-          errors.push(`lights[${i}] is invalid.`);
-        }
-      }
-    }
-  }
-
-  return errors;
-}
-
 export function build3dScenePacket(
   options: {
     title?: string;
@@ -503,52 +301,6 @@ export function build3dScenePacket(
     targetArtifacts,
     untrustedDataNotice: UNTRUSTED_DATA_NOTICE,
   };
-}
-
-/** Deterministic static audit of a 3D scene specification against export budgets. */
-export function audit3dBudget(input: unknown): Scene3dAuditReport {
-  const errors = validate3dSceneSpec(input);
-  const findings: Scene3dAuditFinding[] = errors.map((message) => ({
-    severity: "error",
-    code: "SCENE_3D_SCHEMA_INVALID",
-    message,
-  }));
-  if (errors.length > 0) {
-    return { verdict: "Fail", errors, findings };
-  }
-
-  const spec = input as SceneSpec3d;
-  if (spec.budget.maxTriangles > 150_000) {
-    findings.push({
-      severity: "warn",
-      code: "SCENE_3D_HIGH_POLY_BUDGET",
-      message: `maxTriangles (${spec.budget.maxTriangles}) exceeds recommended real-time ceiling (150,000).`,
-    });
-  }
-  if (spec.budget.maxTexturePx > 4096) {
-    findings.push({
-      severity: "warn",
-      code: "SCENE_3D_HIGH_TEX_BUDGET",
-      message: `maxTexturePx (${spec.budget.maxTexturePx}) exceeds 4096px; consider KTX2/2K atlasing.`,
-    });
-  }
-  if (!spec.lights || spec.lights.length === 0) {
-    findings.push({
-      severity: "info",
-      code: "SCENE_3D_NO_LIGHTS",
-      message: "No explicit lights declared; viewer will fall back to default lighting.",
-    });
-  }
-  if (!spec.camera) {
-    findings.push({
-      severity: "info",
-      code: "SCENE_3D_NO_CAMERA",
-      message: "No camera declared; turntable/preview framing may vary across tools.",
-    });
-  }
-
-  const hasWarn = findings.some((f) => f.severity === "warn");
-  return { verdict: hasWarn ? "Warn" : "Pass", errors: [], findings };
 }
 
 function probeBinary(tool: string, args: string[], installHint: string): Toolchain3dProbe {

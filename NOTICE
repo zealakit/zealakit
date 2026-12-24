@@ -17,3 +17,8 @@ Trademarks:
 of Huy Edward Nguyen (@nqhed, Nguyen Quang Huy). The Apache License 2.0 does
 not grant permission to use these names, logos, or branding to imply official
 endorsement (see Apache-2.0 Section 6).
+
+Clean-Room Notes:
+Context-isolation handoff rules (`analyze`/`review`) and chat-only concise
+response guidance (`terse-chat`) are independent clean-room implementations
+inspired by Apache-2.0 community workflows, with no upstream endorsement implied.

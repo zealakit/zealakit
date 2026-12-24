@@ -85,17 +85,33 @@ export {
   type MissingSatellitePayload,
 } from "./satellite-router.js";
 export {
+  type ReviewDispatchSummary,
+  type ReviewFinding,
+  type ReviewIsolationMetadata,
+  type ReviewIsolationMode,
+  type ReviewMode,
+  type ReviewSeverity,
+  type ReviewTargetKind,
+  type ReviewValidatorRecord,
+  runDeterministicReview,
+  type RunDeterministicReviewOptions,
+  UsageValidationError,
+} from "./review-dispatch.js";
+export {
   ANALYTIC_DOMAINS,
   ANALYTIC_STAGES,
   ANALYZE_FOCUSES,
   type AnalyticDomain,
   type AnalyticStageId,
   type AnalyzeFocus,
+  buildGoldfishChallengePacket,
   buildStagePacket,
   type BuildStagePacketOptions,
   collectWorkspaceMicroFacts,
   detectFailureLoopHint,
+  type GoldfishChallengePacket,
   renderPromptPacket,
+  type SplitPlanLayout,
   type StagePacket,
 } from "./stage-packet.js";
 export {

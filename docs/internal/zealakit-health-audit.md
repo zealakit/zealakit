@@ -137,7 +137,7 @@ Host-First Yielding is verified by `tests/unit/security-factory-adversarial.test
 
 ## 5. Verification Gate Matrix
 
-> **Sandbox note:** `pnpm` fails inside the sandbox with `EPERM` reading `/Users/huynguyen/Library/Preferences/pnpm/config.yaml`, so binaries were executed directly via `./node_modules/.bin/*` and `node`.
+> **Sandbox note:** `pnpm` fails inside the sandbox with `EPERM` reading `~/Library/Preferences/pnpm/config.yaml`, so binaries were executed directly via `./node_modules/.bin/*` and `node`.
 
 | Command | Status | Result / Exact Output |
 | --- | --- | --- |

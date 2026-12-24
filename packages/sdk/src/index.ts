@@ -18,6 +18,7 @@ export {
   unknownRecipesDiagnostic,
   unknownTemplateDiagnostic,
 } from "./diagnostics.js";
+export * from "./artifacts/index.js";
 export * from "./docs/index.js";
 export * from "./fs/index.js";
 export * from "./process/index.js";

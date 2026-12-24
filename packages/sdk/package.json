@@ -18,12 +18,18 @@
   "files": [
     "dist",
     "!dist/**/*.map",
+    "LICENSE",
+    "NOTICE",
     "package.json"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./artifacts": {
+      "types": "./dist/artifacts/index.d.ts",
+      "default": "./dist/artifacts/index.js"
     },
     "./fs": {
       "types": "./dist/fs/index.d.ts",

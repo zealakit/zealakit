@@ -58,6 +58,7 @@ export type PublishManifest = {
   exports?: unknown;
   license?: string;
   dependencies?: Record<string, string>;
+  optionalDependencies?: Record<string, string>;
   publishConfig?: {
     access?: string;
     registry?: string;
@@ -103,7 +104,12 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
     id: "sdk",
     label: "@zealakit/sdk",
     dir: "packages/sdk",
-    requiredTarballEntries: ["package/package.json", "package/dist/index.js"],
+    requiredTarballEntries: [
+      "package/package.json",
+      "package/dist/index.js",
+      "package/LICENSE",
+      "package/NOTICE",
+    ],
     forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
   },
   {
@@ -114,6 +120,8 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       "package/package.json",
       "package/dist/index.js",
       "package/dist/cli.js",
+      "package/LICENSE",
+      "package/NOTICE",
     ],
     forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
   },
@@ -138,6 +146,8 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       "package/package.json",
       "package/dist/index.js",
       "package/dist/cli.js",
+      "package/LICENSE",
+      "package/NOTICE",
     ],
     forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
   },
@@ -149,6 +159,8 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
       "package/package.json",
       "package/dist/index.js",
       "package/dist/cli.js",
+      "package/LICENSE",
+      "package/NOTICE",
     ],
     forbiddenTarballPatterns: DEFAULT_FORBIDDEN_TARBALL_PATTERNS,
   },
@@ -194,13 +206,20 @@ export function assertCohortDistTags(versions: readonly string[]): string {
   return [...tags][0]!;
 }
 
-/** Assert zero raw `workspace:` specifiers remain inside a packed tarball's `package/package.json`. */
+/**
+ * Assert zero raw `workspace:` specifiers remain inside a packed tarball's `package/package.json`.
+ * Covers both `dependencies` and `optionalDependencies` (root `optionalDependencies` for
+ * `@zealakit/pack-coding` / `@zealakit/pack-uxui` are added only during the `1.0.0-rc.1` cohort publish
+ * after `sdk`, `pack-uxui`, and `pack-coding` are published bottom-up).
+ */
 export function assertPackedNoWorkspaceDeps(manifest: PublishManifest, label: string): void {
-  for (const [dep, range] of Object.entries(manifest.dependencies ?? {})) {
-    if (range.startsWith("workspace:")) {
-      throw new Error(
-        `${label}: packed tarball still contains raw workspace specifier "${dep}": "${range}".`,
-      );
+  for (const field of ["dependencies", "optionalDependencies"] as const) {
+    for (const [dep, range] of Object.entries(manifest[field] ?? {})) {
+      if (range.startsWith("workspace:")) {
+        throw new Error(
+          `${label}: packed tarball still contains raw workspace specifier in ${field} "${dep}": "${range}".`,
+        );
+      }
     }
   }
 }
@@ -232,11 +251,12 @@ Options:
 Publishing requires \`npm login\` (or registry auth in user ~/.npmrc). Never commit tokens.`;
 }
 
-/** `1.0.0-beta.6` → `beta`; other prereleases → `next`; stable → `latest`. */
+/** `1.0.0-beta.6` → `beta`; other prereleases → `next`; stable (incl. build metadata) → `latest`. */
 export function defaultDistTag(version: string): string {
-  const match = /-(alpha|beta|rc|next)\./i.exec(version);
+  const core = version.split("+", 1)[0] ?? version;
+  const match = /-(alpha|beta|rc|next)\./i.exec(core);
   if (match?.[1]) return match[1].toLowerCase();
-  return version.includes("-") ? "next" : "latest";
+  return core.includes("-") ? "next" : "latest";
 }
 
 function parseAccess(value: string | undefined): PublishAccess | undefined {
@@ -428,13 +448,15 @@ export function validateManifestForPublish(
     "@zealakit/pack-multimedia",
     "@zealakit/pack-3d",
   ]);
-  for (const [dep, range] of Object.entries(manifest.dependencies ?? {})) {
-    if (range.startsWith("workspace:")) {
-      const allowedCohortSpec = range === "workspace:^" && COHORT_RUNTIME_DEPS.has(dep);
-      if (!allowedCohortSpec) {
-        throw new Error(
-          `${packageJsonPath}: runtime dependency "${dep}" uses "${range}" which cannot be published raw.`,
-        );
+  for (const field of ["dependencies", "optionalDependencies"] as const) {
+    for (const [dep, range] of Object.entries(manifest[field] ?? {})) {
+      if (range.startsWith("workspace:")) {
+        const allowedCohortSpec = range === "workspace:^" && COHORT_RUNTIME_DEPS.has(dep);
+        if (!allowedCohortSpec) {
+          throw new Error(
+            `${packageJsonPath}: ${field} entry "${dep}" uses "${range}" which cannot be published raw.`,
+          );
+        }
       }
     }
   }

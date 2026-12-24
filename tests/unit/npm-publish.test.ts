@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  assertPackedNoWorkspaceDeps,
   buildPublishCommandArgs,
   defaultDistTag,
   formatHelp,
@@ -18,6 +19,7 @@ describe("npm:publish:* script helpers", () => {
     assert.equal(defaultDistTag("1.0.0-alpha.1"), "alpha");
     assert.equal(defaultDistTag("1.0.0-rc.2"), "rc");
     assert.equal(defaultDistTag("1.0.0-canary.0"), "next");
+    assert.equal(defaultDistTag("1.0.0+2026-12-24"), "latest");
   });
 
   it("parses CLI flags and NPM_PUBLISH_* env overrides without hardcoded destinations", () => {
@@ -162,5 +164,44 @@ describe("npm:publish:* script helpers", () => {
     assert.equal(isForbidden("package/templates/go/gin-api/.env.example"), false);
     assert.equal(isForbidden("package/.env"), true);
     assert.equal(isForbidden("package/templates/go/gin-api/.env.local"), true);
+
+    assert.throws(
+      () =>
+        validateManifestForPublish(
+          {
+            name: "bad-opt-dep",
+            version: "1.0.0",
+            files: ["dist"],
+            license: "Apache-2.0",
+            optionalDependencies: { "@zealakit/core": "workspace:*" },
+          },
+          "package.json",
+        ),
+      /optionalDependencies/,
+    );
+    assert.throws(
+      () =>
+        assertPackedNoWorkspaceDeps(
+          {
+            name: "packed-bad-opt",
+            version: "1.0.0",
+            optionalDependencies: { "@zealakit/pack-coding": "workspace:^" },
+          },
+          "zealakit",
+        ),
+      /optionalDependencies/,
+    );
+    assert.throws(
+      () =>
+        assertPackedNoWorkspaceDeps(
+          {
+            name: "packed-bad-dep",
+            version: "1.0.0",
+            dependencies: { "@zealakit/sdk": "workspace:^" },
+          },
+          "zealakit",
+        ),
+      /dependencies/,
+    );
   });
 });

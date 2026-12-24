@@ -181,6 +181,7 @@ export async function execute3dRequest(
   try {
     const response = await fetchImpl(apiCfg.endpointUrl, {
       method: "POST",
+      redirect: "error",
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${env[apiCfg.apiKeyEnvName] ?? ""}`,

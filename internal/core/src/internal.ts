@@ -235,6 +235,10 @@ export {
   readDoctorLighthouseSummary,
   renderPromptPacket,
   resolveYieldDecision,
+  type ReviewDispatchSummary,
+  type ReviewIsolationMode,
+  type ReviewMode,
+  runDeterministicReview,
   scanExternalToolPreInstall,
   scanPreInstallText,
   type StagePacket,
@@ -242,6 +246,7 @@ export {
   type ToolCategory,
   upgradeInstalledSkills,
   type UpgradePolicyMode,
+  UsageValidationError,
   type YieldMode,
 } from "./lighthouse/index.js";
 export { sanitizeExcerpt } from "./security/excerpt.js";

@@ -1,4 +1,11 @@
 export {
+  auditProductDocs,
+  type AuditProductDocsOptions,
+  type AuditProductDocsResult,
+  countExecutiveContractLines,
+  isSplitChildPlanPath,
+} from "./doc-audit.js";
+export {
   ALL_FRONTMATTER_KEYS,
   ALLOWED_OPTIONAL_KEYS_BY_DOC_TYPE,
   BASE_REQUIRED_FRONTMATTER_KEYS,

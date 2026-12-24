@@ -73,7 +73,7 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `zealakit outdated --json` | `--cwd`, `--trust-external` | Compare project ranges against installed kit |
 | `zealakit recipe validate <dir> --json` |  | Validate `recipe.json` and stage against compatible templates |
 | `zealakit skill install --json` | `--dir`, `--force` | Install this skill into `.agents/skills/zealakit/` |
-| `zealakit skill list --json` | `--dir` | List progressive skills (`grill-me`, `design-patterns`, `system-design`) and active companion plugins |
+| `zealakit skill list --json` | `--dir` | List progressive skills (`grill-me`, `design-patterns`, `system-design`, `analyze`, `plan`, `review`, `terse-chat`) and active companion plugins |
 | `zealakit skill add <id> --json` | `--dir`, `--force` | Install a progressive skill into `.agents/skills/<id>/` without touching foreign harness skills |
 | `zealakit skill upgrade [id] --json` | `--dir`, `--policy`, `--force` | Check or upgrade Zealakit-managed progressive skills (skips user-modified files unless `--force`) |
 | `zealakit skill audit [target] [--global] --json` | `--dir`, `--global` | Static security audit of project, target, or global skill directories |
@@ -82,6 +82,9 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `zealakit tools upgrade [id] --json` | `--ttl`, `--policy`, `--force`, `--offline` | Check upstream releases with local TTL cache (`3`/`7`/`30`d, default `7`) and offline fallback |
 | `zealakit deps check [dir] --json` | `--scope`, `--only-major`, `--offline`, `--ttl`, `--force`, `--rn-compat`, `--out-of-tree` | Read-only dependency audit (`patch`/`minor`/`major`/`prerelease`, deprecations, lockstep groups, `preInstallGate`, optional RN Directory compat) |
 | `zealakit deps plan [dir] --json` | `--scope`, `--only-major`, `--offline`, `--ttl`, `--force` | Read-only risk-ordered staged upgrade plan with post-upgrade verification commands |
+| `zealakit analyze --json` | `--focus <brd | prd | gdd | all>`, `--domain`, `--init`, `--prompt` | Offline 5-pillar stage packet + bounded `goldfishChallengePacket` |
+| `zealakit plan --json` | `--init`, `--split`, `--prompt`, `--domain`, `--last-errors` | Phased plan packet (`docs/product/plan.md` + split `docs/product/plans/<order>-<workstream>.md`) |
+| `zealakit review --json` | `--target <path>` (repeat), `--mode <full | lite>`, `--isolation <auto | subagent | fallback>` | Blind-eye Goldfish review (security, manifest/license, doc/drift, check; exit `3` on `P0`) |
 
 ## Post-Scaffold Static Verification & User Run Handoff
 
@@ -97,7 +100,7 @@ JSON-RPC 2.0 over newline-delimited stdio, confined to `--root`:
 | `2` | `"usage"` | Invalid CLI flags, missing arguments, or unapproved `--trust-external` |
 | `3` | `"validation"` | Plan blockers, dirty git tree without `--force`, `check` failure, or `strict` warnings |
 
-All `--json` failures emit on `stdout` (with empty `stderr`):
+All `--json` usage/internal/validation failures emit on `stdout` (with empty `stderr`) — note that `zealakit review --json` exits `3` on `Fail` while still emitting the full structured `StagePacket + review` JSON payload:
 
 ```json
 {
@@ -193,7 +196,7 @@ Run **Once per Session** before invoking any `zealakit` command (see `#pre-fligh
   - **Lean Zealakit UI composition:** Use `zealakit-ui-base` (8 zero-primitive base components + wrappers strictly for installed primitives; exports isolated in `components/ui/zealakit.generated.ts`, omitted on Nuxt) with only the needed `zealakit-*` primitives instead of pulling all 10 via `zealakit-headless-kit`. For read-only Quill/Markdown/MDX rendering, use `zealakit-quill-viewer` (zero `ui-engine` / editor deps).
   - Honor active companion `lighthouse` plugins installed in `.agents/skills/`, `.cursor/skills/`, or `.claude/` (always audit them with `zealakit skill audit --json` or MCP `audit_skills` before enabling/following, such as `graphify` or `archify`). Never overwrite foreign harness configs (`.cursor/rules/*`, `.claude/*`).
   - **Lighthouse Deduplication (Opt-In & Read-Only):** Skip proactive Lighthouse external-tool discovery (`list_tools` / `tool_guide` or `zealakit tools list|guide`) whenever the active environment already has a comparable plugin, skill, or CLI tool for the task (e.g., repo/symbol mapping, architecture diagrams, or visual LLMOps UI) — unless the user explicitly asks to browse Lighthouse, names a tool ID, or triggers the Section 7 pre-install security gate (active companion plugins still follow the audit rule above). For proactive lookups, fetch at most the single most relevant tool guide.
-  - Recommend progressive skills (`grill-me`, `design-patterns`, `system-design`) via `zealakit skill add <id>` and external tools (`graphify`, `archify`, `dify`) via `zealakit tools guide <id>` only when complexity warrants them and no comparable skill or tool is already active.
+  - Recommend progressive skills (`grill-me`, `design-patterns`, `system-design`, `terse-chat`) via `zealakit skill add <id>` and external tools (`graphify`, `archify`, `dify`) via `zealakit tools guide <id>` only when complexity warrants them and no comparable skill or tool is already active.
   - **Always-On Token Economy (Built-In Defaults):**
     - **Progressive context loading:** Keep `SKILL.md` concise; load deep references and modules only on demand.
     - **Targeted/bounded reads:** Prefer symbol, section, or diff slices over full-file dumps; cap output previews and verbose logs unless `--verbose` or `--json` is explicitly requested.
@@ -259,7 +262,15 @@ Zealakit enforces hard security gates inside its own CLI, MCP server (`audit_ski
 
 ## 8. Terse Reporting Discipline
 
-- Strip filler prose while keeping file paths, exact commands, diagnostics, clarifying questions, and trade-offs precise.
+Chat-only concise output rules (also installable standalone via `zealakit skill add terse-chat`):
+
+- **Channel A — Ephemeral chat narration only:** Answer first. Strip greetings, hedging, pleasantries, filler words, and closing recaps. Keep it stateless across sessions and compaction (never assume sticky mode).
+- **Channel B — Durable artifacts & tool payloads (0% compression):** Keep file writes, code, comments, docs, specs, plans, commit messages, PR/issue bodies, and CLI/JSON payloads verbatim. Never compress prose inside files.
+- **Channel C — Polarity, literals & mandatory full-prose bypass:**
+  - Never rewrite the user's input prompt.
+  - Keep `not`, `never`, `no`, `only`, numbers, units, file paths, commands, code spans, and error strings exact.
+  - Preserve the user's reply language and native grammar, particles, and polarity markers (do not force English article deletion).
+  - Switch automatically to full prose for: (1) explicit user requests for detailed or thorough explanations, (2) any file writes, code, comments, docs, specs, plans, commits, or PR/issue bodies, (3) security warnings, P0/blocking findings, and `preinstall-gate` halts, (4) irreversible actions and Section 7 confirmation prompts (exact command, path, diff, URL, rationale), (5) `grill-me` / `ba` / `uxui` MCQs and the Pre-Scaffold Approval Gate table plus approval question, and (6) ambiguity, repeated questions, or signs of user confusion.
 - Compact post-task format:
   - `Changed:` comma-separated modified/created paths
   - `Verified:` compact pass/fail status (`check`, `oxlint`, `oxfmt`, `typecheck`, `build`, `test:unit`)

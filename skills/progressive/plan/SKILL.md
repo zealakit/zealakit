@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Produce a phased implementation plan (docs/product/plan.md) combining system-design readiness rubric and dry-run blueprint.
+description: Produce a single or split implementation plan (docs/product/plan.md + docs/product/plans/<order>-<workstream>.md) with system-design rubric and dry-run blueprint.
 ---
 
 # Analytic Planning (`plan`)
@@ -10,7 +10,11 @@ Compose `system-design` (6-dimension readiness rubric) with dry-run scaffolding 
 ## Inputs & Outputs
 
 - **Inputs (adaptive discovery):** Discover available docs under `docs/product/` (`brd.md`, `spec.md`, optional `prd.md`, `data-events.md`, `gdd.md`) and 0, 1, or multiple UX/UI specs (`uxui-spec.md`, `uxui-spec-*.md`, `docs/product/uxui/*.md`). Record missing inputs as explicit `[ASSUMPTION]` items instead of failing.
-- **Outputs:** Primary `docs/product/plan.md` (`docType: plan`) — `## Executive Contract` (`<= 30` lines) + `## Phases & Tasks` — plus optional `docs/product/plan-<workstream>.md` breakdowns when scope warrants splitting.
+- **Single-file mode (small tasks only):** One `docs/product/plan.md` (`docType: plan`) when the entire change fits in one subsystem and one pass (`## Executive Contract` `<= 30` lines + `## Phases & Tasks`).
+- **Split mode (default for multi-workstream / production plans):**
+  - `docs/product/plan.md` — master index (`docType: plan`) with `## Executive Contract` (`<= 30` lines), dependency graph, and links to child plans.
+  - `docs/product/plans/<order>-<workstream>.md` (kebab-case, e.g. `01-architecture.md`, `02-backend.md`, `03-frontend.md`, `04-assets-3d.md`, `05-security-qa.md`; further split as `<order>-<workstream>-<part>.md` when large). Each child plan declares owner, dependencies, file boundaries, verify commands, and exit gate without duplicating the master `## Executive Contract`.
+  - Starter command: `zealakit plan --init --split --json`. Templates: [references/split-plan-template.md](references/split-plan-template.md).
 
 ## Rules
 

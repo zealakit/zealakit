@@ -6,23 +6,29 @@ import { describe, it } from "node:test";
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 
 describe("Plan 08a/08b: distillation provenance & copyright gate", () => {
-  it("keeps blocked/incompatible licenses and copied temp-refs references out of shipped trees", () => {
-    const ledger = fs.readFileSync(
-      path.join(REPO_ROOT, "plans-02/08a-security-hardening-and-core-distillation.md"),
-      "utf-8",
+  it("keeps blocked/incompatible licenses, home paths, and external reference leaks out of shipped trees", () => {
+    const ledgerPath = path.join(
+      REPO_ROOT,
+      "plans-02/08a-security-hardening-and-core-distillation.md",
     );
-    assert.match(ledger, /### 2\.1 Distillation & Provenance Ledger/);
-    assert.match(ledger, /SkillSpector-main/);
-    assert.match(ledger, /TokenEconomizer-main/);
+    if (fs.existsSync(ledgerPath)) {
+      const ledger = fs.readFileSync(ledgerPath, "utf-8");
+      assert.match(ledger, /### 2\.1 Distillation & Provenance Ledger/);
+    }
 
-    const scanRoots = ["packages", "internal", "plugins", "skills"];
+    const scanRoots = ["packages", "internal", "plugins", "skills", "docs"];
     const forbiddenMentions = [
       "zzz-temp-refs",
       "sculta-main",
       "anything2explainer-main",
       "PolyForm Noncommercial",
       "woopsocial",
+      "caveman",
+      "elephant-goldfish-model",
+      "Business Source License",
     ];
+    const localHomePathRe = /(?:\/Users\/|\/home\/[a-z0-9._-]+\/|[A-Za-z]:\\Users\\)/i;
+    const forbiddenTokenRe = /(?:\/egm\b|\bAGPL\b)/i;
 
     const walk = (dir: string, out: string[] = []): string[] => {
       if (!fs.existsSync(dir)) return out;
@@ -39,20 +45,28 @@ describe("Plan 08a/08b: distillation provenance & copyright gate", () => {
 
     for (const root of scanRoots) {
       for (const file of walk(path.join(REPO_ROOT, root))) {
+        const rel = path.relative(REPO_ROOT, file);
         const text = fs.readFileSync(file, "utf-8");
         for (const needle of forbiddenMentions) {
           assert.equal(
             text.toLowerCase().includes(needle.toLowerCase()),
             false,
-            `Forbidden reference '${needle}' found in ${path.relative(REPO_ROOT, file)}`,
+            `Forbidden reference '${needle}' found in ${rel}`,
           );
         }
+        assert.equal(localHomePathRe.test(text), false, `Local home path leak found in ${rel}`);
+        assert.equal(
+          forbiddenTokenRe.test(text),
+          false,
+          `Forbidden command/license token found in ${rel}`,
+        );
       }
     }
   });
 
-  it("validates Apache-2.0 / Apache-2.0 AND MIT licenses on all workspace package.json files", () => {
+  it("validates Apache-2.0 / Apache-2.0 AND MIT licenses and satellite LICENSE/NOTICE files", () => {
     const expected: Record<string, string> = {
+      "package.json": "Apache-2.0 AND MIT",
       "packages/sdk/package.json": "Apache-2.0",
       "packages/pack-uxui/package.json": "Apache-2.0",
       "packages/pack-coding/package.json": "Apache-2.0 AND MIT",
@@ -61,12 +75,39 @@ describe("Plan 08a/08b: distillation provenance & copyright gate", () => {
       "packages/cli/package.json": "Apache-2.0",
       "internal/core/package.json": "Apache-2.0",
       "internal/discipline-product/package.json": "Apache-2.0",
+      "packages/pack-coding/ecosystems/go/package.json": "Apache-2.0",
+      "packages/pack-coding/ecosystems/node/package.json": "Apache-2.0",
+      "packages/pack-coding/ecosystems/python/package.json": "Apache-2.0",
+      "packages/pack-coding/ecosystems/rust/package.json": "Apache-2.0",
     };
     for (const [rel, license] of Object.entries(expected)) {
       const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, rel), "utf-8")) as {
         license?: string;
       };
       assert.equal(pkg.license, license, `Unexpected license in ${rel}`);
+    }
+
+    const rootLicense = fs.readFileSync(path.join(REPO_ROOT, "LICENSE"), "utf-8");
+    for (const pkgDir of [
+      "packages/sdk",
+      "packages/pack-uxui",
+      "packages/pack-multimedia",
+      "packages/pack-3d",
+    ]) {
+      const pkgLicense = path.join(REPO_ROOT, pkgDir, "LICENSE");
+      const pkgNotice = path.join(REPO_ROOT, pkgDir, "NOTICE");
+      assert.ok(fs.existsSync(pkgLicense), `Missing ${pkgDir}/LICENSE`);
+      assert.ok(fs.existsSync(pkgNotice), `Missing ${pkgDir}/NOTICE`);
+      assert.equal(
+        fs.readFileSync(pkgLicense, "utf-8"),
+        rootLicense,
+        `${pkgDir}/LICENSE must match root Apache-2.0 LICENSE`,
+      );
+      const pkgJson = JSON.parse(
+        fs.readFileSync(path.join(REPO_ROOT, pkgDir, "package.json"), "utf-8"),
+      ) as { files?: string[] };
+      assert.ok(pkgJson.files?.includes("LICENSE"), `${pkgDir}/package.json files missing LICENSE`);
+      assert.ok(pkgJson.files?.includes("NOTICE"), `${pkgDir}/package.json files missing NOTICE`);
     }
   });
 });

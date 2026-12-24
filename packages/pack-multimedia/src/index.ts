@@ -1,5 +1,10 @@
 import { spawnSync } from "node:child_process";
 
+import {
+  validateCueSheet,
+  validateLicenseManifest,
+  validateMultimediaPlan,
+} from "@zealakit/sdk/artifacts";
 import { findNamedPackageRoot } from "@zealakit/sdk/fs";
 import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
 
@@ -7,6 +12,7 @@ import { formatCommandPreview } from "./providers/safe-runner.js";
 import type { SafeCommandSpec } from "./providers/types.js";
 
 export * from "./providers/index.js";
+export { validateCueSheet, validateLicenseManifest, validateMultimediaPlan };
 
 export const MULTIMEDIA_PACK_META = {
   id: "multimedia",
@@ -248,169 +254,6 @@ export function parseSpriteGrid(value?: string): SpriteGridSpec | undefined {
 
 function normalizeOutPrefix(outDir?: string): string {
   return (outDir?.trim() || "media-output").replace(/\\/g, "/").replace(/\/+$/, "");
-}
-
-function hasForbiddenPrototypeKey(obj: Record<string, unknown>): boolean {
-  return (
-    Object.hasOwn(obj, "__proto__") ||
-    Object.hasOwn(obj, "constructor") ||
-    Object.hasOwn(obj, "prototype")
-  );
-}
-
-/** Strict runtime validation matching `schema/pack-multimedia-plan.schema.json`. */
-export function validateMultimediaPlan(input: unknown): string[] {
-  const errors: string[] = [];
-  if (!input || typeof input !== "object" || Array.isArray(input)) {
-    return ["Plan must be a JSON object."];
-  }
-  const obj = input as Record<string, unknown>;
-  if (hasForbiddenPrototypeKey(obj)) {
-    return ["Plan contains forbidden prototype key."];
-  }
-
-  const allowedRoot = new Set([
-    "schemaVersion",
-    "kind",
-    "theme",
-    "shots",
-    "cuts",
-    "audioTarget",
-    "licenseManifest",
-    "approvalRequired",
-  ]);
-  for (const key of Object.keys(obj)) {
-    if (!allowedRoot.has(key)) errors.push(`Unexpected property '${key}'.`);
-  }
-
-  if (obj.schemaVersion !== 1) errors.push("schemaVersion must equal 1.");
-  if (obj.kind !== "image" && obj.kind !== "video" && obj.kind !== "audio") {
-    errors.push("kind must be 'image', 'video', or 'audio'.");
-  }
-  if (obj.approvalRequired !== true) errors.push("approvalRequired must be true.");
-  if (typeof obj.licenseManifest !== "string" || obj.licenseManifest.trim().length === 0) {
-    errors.push("licenseManifest must be a non-empty string.");
-  }
-
-  const allowedShotKeys = new Set(["id", "durationSec", "description", "transition"]);
-  const allowedCutKeys = new Set(["startSec", "endSec", "reason"]);
-  const allowedAudioTargetKeys = new Set(["lufs", "truePeakDb"]);
-  const allowedThemeKeys = new Set(["primary", "background", "accent"]);
-
-  if (!Array.isArray(obj.shots)) {
-    errors.push("shots must be an array.");
-  } else {
-    for (let i = 0; i < obj.shots.length; i += 1) {
-      const shot = obj.shots[i];
-      if (!shot || typeof shot !== "object" || Array.isArray(shot)) {
-        errors.push(`shots[${i}] must be an object.`);
-        continue;
-      }
-      const s = shot as Record<string, unknown>;
-      if (hasForbiddenPrototypeKey(s)) {
-        errors.push(`shots[${i}] contains forbidden prototype key.`);
-        continue;
-      }
-      for (const k of Object.keys(s)) {
-        if (!allowedShotKeys.has(k)) errors.push(`Unexpected property 'shots[${i}].${k}'.`);
-      }
-      if (typeof s.id !== "string" || s.id.trim().length === 0) {
-        errors.push(`shots[${i}].id must be a non-empty string.`);
-      }
-      if (
-        typeof s.durationSec !== "number" ||
-        !Number.isFinite(s.durationSec) ||
-        s.durationSec <= 0
-      ) {
-        errors.push(`shots[${i}].durationSec must be a positive finite number.`);
-      }
-      if (typeof s.description !== "string" || s.description.trim().length === 0) {
-        errors.push(`shots[${i}].description must be a non-empty string.`);
-      }
-      if (s.transition !== undefined && typeof s.transition !== "string") {
-        errors.push(`shots[${i}].transition must be a string.`);
-      }
-    }
-  }
-
-  if (obj.cuts !== undefined) {
-    if (!Array.isArray(obj.cuts)) {
-      errors.push("cuts must be an array.");
-    } else {
-      for (let i = 0; i < obj.cuts.length; i += 1) {
-        const cut = obj.cuts[i];
-        if (!cut || typeof cut !== "object" || Array.isArray(cut)) {
-          errors.push(`cuts[${i}] must be an object.`);
-          continue;
-        }
-        const c = cut as Record<string, unknown>;
-        if (hasForbiddenPrototypeKey(c)) {
-          errors.push(`cuts[${i}] contains forbidden prototype key.`);
-          continue;
-        }
-        for (const k of Object.keys(c)) {
-          if (!allowedCutKeys.has(k)) errors.push(`Unexpected property 'cuts[${i}].${k}'.`);
-        }
-        if (typeof c.startSec !== "number" || !Number.isFinite(c.startSec) || c.startSec < 0) {
-          errors.push(`cuts[${i}].startSec must be a finite number >= 0.`);
-        }
-        if (typeof c.endSec !== "number" || !Number.isFinite(c.endSec) || c.endSec < 0) {
-          errors.push(`cuts[${i}].endSec must be a finite number >= 0.`);
-        }
-        if (
-          typeof c.startSec === "number" &&
-          typeof c.endSec === "number" &&
-          Number.isFinite(c.startSec) &&
-          Number.isFinite(c.endSec) &&
-          c.endSec < c.startSec
-        ) {
-          errors.push(`cuts[${i}].endSec must be >= startSec.`);
-        }
-        if (typeof c.reason !== "string" || c.reason.trim().length === 0) {
-          errors.push(`cuts[${i}].reason must be a non-empty string.`);
-        }
-      }
-    }
-  }
-
-  if (obj.audioTarget !== undefined) {
-    const a = obj.audioTarget as Record<string, unknown>;
-    if (!a || typeof a !== "object" || Array.isArray(a)) {
-      errors.push("audioTarget must be an object.");
-    } else if (hasForbiddenPrototypeKey(a)) {
-      errors.push("audioTarget contains forbidden prototype key.");
-    } else {
-      for (const k of Object.keys(a)) {
-        if (!allowedAudioTargetKeys.has(k)) errors.push(`Unexpected property 'audioTarget.${k}'.`);
-      }
-      if (
-        typeof a.lufs !== "number" ||
-        !Number.isFinite(a.lufs) ||
-        typeof a.truePeakDb !== "number" ||
-        !Number.isFinite(a.truePeakDb)
-      ) {
-        errors.push("audioTarget must specify finite numeric lufs and truePeakDb.");
-      }
-    }
-  }
-
-  if (obj.theme !== undefined) {
-    const t = obj.theme as Record<string, unknown>;
-    if (!t || typeof t !== "object" || Array.isArray(t)) {
-      errors.push("theme must be an object.");
-    } else if (hasForbiddenPrototypeKey(t)) {
-      errors.push("theme contains forbidden prototype key.");
-    } else {
-      for (const k of Object.keys(t)) {
-        if (!allowedThemeKeys.has(k)) errors.push(`Unexpected property 'theme.${k}'.`);
-        else if (t[k] !== undefined && typeof t[k] !== "string") {
-          errors.push(`theme.${k} must be a string.`);
-        }
-      }
-    }
-  }
-
-  return errors;
 }
 
 export function buildImageSpecPacket(

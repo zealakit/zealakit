@@ -23,6 +23,11 @@ export {
   registerProgressiveSkill,
 } from "./registry/catalog.js";
 export {
+  auditProductDocs,
+  type AuditProductDocsOptions,
+  type AuditProductDocsResult,
+} from "@zealakit/sdk/docs";
+export {
   assertPathSegmentsSafe,
   readTextInsideRoot,
   resolveStagingPath,
