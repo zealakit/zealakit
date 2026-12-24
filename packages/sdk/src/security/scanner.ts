@@ -30,13 +30,25 @@ const SCRIPT_EXTENSIONS = new Set([
   ".cmd",
   ".bat",
   ".py",
+  ".rb",
+  ".php",
+  ".pl",
+  ".go",
+  ".rs",
   ".js",
   ".mjs",
   ".cjs",
+  ".jsx",
   ".ts",
   ".mts",
   ".cts",
+  ".tsx",
+  ".vue",
+  ".svelte",
+  ".astro",
   ".gd",
+  ".tscn",
+  ".tres",
 ]);
 
 const MARKDOWN_EXTENSIONS = new Set([".md", ".mdx", ".markdown", ".mdc"]);
@@ -51,7 +63,18 @@ const SCRIPT_BASENAMES = new Set([
   "settings.local.json",
 ]);
 
-const SKILL_PROSE_EXTENSIONS = new Set([".txt", ".prompt", ".yaml", ".yml", ".json"]);
+const SKILL_PROSE_EXTENSIONS = new Set([
+  ".txt",
+  ".prompt",
+  ".yaml",
+  ".yml",
+  ".json",
+  ".toml",
+  ".html",
+  ".htm",
+  ".xml",
+  ".rst",
+]);
 
 function isVerifiedBundledSkillScript(
   relPath: string,
@@ -397,10 +420,11 @@ export function scanDirectory(
     skippedBinaries,
     skippedSymlinks,
   };
+  const isExternalScan = (options.trustTier ?? "external") !== "first-party";
   if (completeness.partialAnalysis) {
     rawFindings.push({
       ruleId: "SEC_SCAN_TRUNCATED",
-      severity: "warn",
+      severity: isExternalScan ? "block" : "warn",
       path: ".",
       rationale: `Scan completed partially (${truncatedReasons.join(", ")}); verdict escalated fail-closed.`,
       excerpt: sanitizeExcerpt(truncatedReasons.join(", ")),
@@ -409,8 +433,13 @@ export function scanDirectory(
   }
   const findings = applySecurityWaivers(rawFindings, treeHash?.treeHash, options.policy);
   const summarized = summarizeFindings(findings, filesScanned, skippedOversized);
-  const verdict =
-    completeness.partialAnalysis && summarized.verdict === "pass" ? "warn" : summarized.verdict;
+  const verdict = completeness.partialAnalysis
+    ? isExternalScan
+      ? "block"
+      : summarized.verdict === "pass"
+        ? "warn"
+        : summarized.verdict
+    : summarized.verdict;
 
   return {
     schemaVersion: 1,
@@ -448,6 +477,7 @@ function scanTransformPayloads(recipeJson: Record<string, unknown>): SecurityFin
         const lowerTarget = targetFile.replace(/\\/g, "/").toLowerCase();
         const ext = path.posix.extname(lowerTarget);
         const base = path.posix.basename(lowerTarget);
+        const classifiedMode = classifyScanMode(lowerTarget, "external-recipe").mode;
         const mode =
           MARKDOWN_EXTENSIONS.has(ext) ||
           base === "agents.md" ||
@@ -458,7 +488,9 @@ function scanTransformPayloads(recipeJson: Record<string, unknown>): SecurityFin
           base === ".cursorrules" ||
           base === ".windsurfrules"
             ? "markdown"
-            : classifyScanMode(lowerTarget, "external-recipe").mode;
+            : classifiedMode === "generic"
+              ? "script"
+              : classifiedMode;
         const hits = scanTextPayload(payload, virtualPath, contentHash, mode, {
           trustTier: "external",
         });
@@ -521,11 +553,12 @@ export function scanExternalRecipeDirectory(
   const extraRaw = [...scanTransformPayloads(recipeJson), ...scanNpmScripts(recipeJson)];
   const extraWaived = applySecurityWaivers(extraRaw, baseReport.treeHash?.treeHash, policy);
   const allFindings = [...baseReport.findings, ...extraWaived];
-  const { summary, verdict } = summarizeFindings(
+  const { summary, verdict: rawVerdict } = summarizeFindings(
     allFindings,
     baseReport.summary.filesScanned,
     baseReport.summary.skippedOversized,
   );
+  const verdict = baseReport.completeness?.partialAnalysis ? "block" : rawVerdict;
 
   return {
     ...baseReport,

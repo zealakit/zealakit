@@ -9,6 +9,7 @@ import type {
 function isSafeApiEndpoint(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
+    if (parsed.username || parsed.password) return false;
     if (parsed.protocol === "https:") return true;
     if (
       parsed.protocol === "http:" &&

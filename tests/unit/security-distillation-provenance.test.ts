@@ -21,12 +21,14 @@ describe("Plan 08a/08b: distillation provenance & copyright gate", () => {
       "internal",
       "plugins",
       "skills",
+      ".agents",
+      "scripts",
       "docs",
       "templates",
       "recipes",
       "schema",
     ];
-    const rootFiles = ["README.md", "NOTICE", "package.json"];
+    const rootFiles = ["README.md", "README_DEV.md", "AGENTS.md", "NOTICE", "package.json"];
     const forbiddenMentions = [
       "zzz-temp-refs",
       "zzz-temp-game-refs",

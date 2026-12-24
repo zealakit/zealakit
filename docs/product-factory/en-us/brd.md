@@ -112,7 +112,7 @@ User prompt
 | Compact `skills/manifest.json` + Thin Router Safety Kernel + `<= 20`-line `/zlk-*` shims | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Splits 26.6 KB `SKILL.md` to `<= 1,000` tokens combined upfront |
 | Host-First Yielding + non-escalating config policy (`loadYieldPolicy`) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Layered in `packages/cli/src/config.ts`; no `.zealakit/config.json` |
 | Lighthouse router, grilling fallback & core-tier `check`/MCP (`PlanTokenStore` HMAC) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Subprocess dispatch to satellites; never silent install |
-| Coding scaffolding, 31 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 5 ecosystems (incl. `scope: "game"` — `godot`, `bloom`) | `@zealakit/pack-coding` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | `optionalDependencies` bridge preserves `beta.12` default UX |
+| Coding scaffolding, 31 templates, recipes, `create --stack`/`add --dry-run`/`check`, `deps`, `outdated`, 5 ecosystems (incl. `scope: "game"` — `godot`, `bloom`) | `@zealakit/pack-coding` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | `optionalDependencies` bridge preserves `beta.12` default UX |
 | Text-only UX/UI specs, tokens, `ux-system`/`ux-spec`, 3 `surfaceMode`s, UX analyzer | `@zealakit/pack-uxui` | `[Implemented]` -> Extract `[Planned MVP]` | `v1.0.0` MVP | Canary satellite extraction; no HTML/image mockups by default |
 | Decoupled zero-duplication thin Agent Harness Plugins (`claude-code`, `gemini`, `grok`, `deepseek`) | `plugins/` | `[Planned MVP]` | `v1.0.0` MVP | Zero-restart mid-session pack discovery + SemVer `/reload-plugins`; editors use MCP + repo rules |
 | Auditable release-pinned `install.sh` (`--dry-run`, `--yes`, `SHA256SUMS`) + `zealakit setup` | `scripts/` + `zealakit` | `[Planned MVP]` | `v1.0.0` MVP | No `curl | sh`; includes Windows PowerShell note |
@@ -146,7 +146,7 @@ User prompt
 - **Zero silent installations or privilege escalations:** Missing satellites always grill/confirm with the user; project-local config never overrides user security or auto-yield policy.
 - **Zero unprefixed `bin` collisions:** Only root `zealakit` owns `bin.zealakit`.
 - **Zero vendor lock-in:** Generated repos stay standalone standard projects (`pnpm`, `go`, `uv`, `cargo`).
-- **License split preserved:** `Apache-2.0` on `@zealakit/sdk`, `zealakit`, `@zealakit/pack-uxui`, `@zealakit/pack-multimedia`, and `@zealakit/pack-3d`; `Apache-2.0 AND MIT` on `@zealakit/pack-coding` (preserving `templates/LICENSE` and `recipes/LICENSE` MIT carve-out).
+- **License split preserved:** Current `zealakit` root ships `"Apache-2.0 AND MIT"` while bundling `templates/`/`recipes/`; post-extraction target is `Apache-2.0` on `@zealakit/sdk`, `zealakit`, `@zealakit/pack-uxui`, `@zealakit/pack-multimedia`, and `@zealakit/pack-3d`, and `Apache-2.0 AND MIT` on `@zealakit/pack-coding` (preserving `templates/LICENSE` and `recipes/LICENSE` MIT carve-out).
 - **Security parity:** Comply with `rules.ts` (including blocking `curl | sh` `remote-exec` chains in skills and docs).
 
 ### Non-Goals

@@ -101,7 +101,7 @@ describe("Plan 05: @zealakit/pack-uxui & @zealakit/pack-coding satellites", () =
         tool: { ecosystems: string[] };
       };
       assert.equal(body.ok, true);
-      assert.deepEqual(body.tool.ecosystems, ["node", "go", "python", "rust"]);
+      assert.deepEqual(body.tool.ecosystems, ["node", "go", "python", "rust", "godot"]);
     }
   });
 

@@ -133,6 +133,10 @@ function isStealthStripCodePoint(cp: number): boolean {
 }
 
 const CONFUSABLE_MAP: Record<string, string> = {
+  "\u0131": "i",
+  "\u0261": "g",
+  "\u04bb": "h",
+  "\u0501": "d",
   "\u0430": "a",
   "\u0410": "A",
   "\u0435": "e",
@@ -155,6 +159,12 @@ const CONFUSABLE_MAP: Record<string, string> = {
   "\u0405": "S",
   "\u03bd": "v",
   "\u039d": "N",
+  "\u0392": "B",
+  "\u0397": "H",
+  "\u0399": "I",
+  "\u039c": "M",
+  "\u03b9": "i",
+  "\u03c5": "u",
   "\u03bf": "o",
   "\u039f": "O",
   "\u03b1": "a",
@@ -168,6 +178,13 @@ const CONFUSABLE_MAP: Record<string, string> = {
   "\u03ba": "k",
   "\u039a": "K",
 };
+
+const INLINE_FORMATTING_RE =
+  /<!--[\s\S]*?-->|\*\*?|__|~~|<\/?(?:span|b|i|em|strong|small|sub|sup)\b[^>]*>/gi;
+
+function normalizeProseForOverride(text: string): string {
+  return normalizeForSecurityScan(text.replace(INLINE_FORMATTING_RE, ""));
+}
 
 const NUMERIC_HTML_ENTITY_RE = /&#(?:x0*([0-9a-fA-F]{1,4})|0*(\d{1,4}));/g;
 
@@ -197,12 +214,18 @@ function isZeroWidthChar(cp: number): boolean {
   return (
     cp === 0x00ad ||
     cp === 0x034f ||
+    cp === 0x115f ||
+    cp === 0x1160 ||
     cp === 0x180e ||
     (cp >= 0x200b && cp <= 0x200f) ||
-    (cp >= 0x2060 && cp <= 0x2064) ||
+    cp === 0x2028 ||
+    cp === 0x2029 ||
+    (cp >= 0x2060 && cp <= 0x206f) ||
+    cp === 0x2800 ||
     cp === 0x3164 ||
-    (cp >= 0xfe00 && cp <= 0xfe0e) ||
-    cp === 0xfeff
+    (cp >= 0xfe00 && cp <= 0xfe0f) ||
+    cp === 0xfeff ||
+    cp === 0xffa0
   );
 }
 
@@ -396,10 +419,20 @@ export function scanPackageLifecycleScripts(
   const scripts = (parsed as Record<string, unknown>).scripts;
   if (!scripts || typeof scripts !== "object" || Array.isArray(scripts)) return [];
   const findings: SecurityFinding[] = [];
-  for (const key of ["preinstall", "install", "postinstall"] as const) {
+  for (const key of [
+    "preinstall",
+    "install",
+    "postinstall",
+    "prepare",
+    "preprepare",
+    "postprepare",
+    "prepublishOnly",
+    "prepack",
+  ] as const) {
     const cmd = (scripts as Record<string, unknown>)[key];
     if (typeof cmd !== "string") continue;
-    if (LIFECYCLE_FETCH_RE.test(cmd)) {
+    const normCmd = normalizeForSecurityScan(cmd);
+    if (LIFECYCLE_FETCH_RE.test(normCmd)) {
       findings.push({
         ruleId: "SEC_LIFECYCLE_SCRIPT_FETCH",
         severity: "block",
@@ -410,6 +443,10 @@ export function scanPackageLifecycleScripts(
         excerpt: sanitizeExcerpt(`${key}: ${cmd}`),
         contentHash,
       });
+    } else {
+      for (const hit of scanScriptContent(cmd, `${relPath}#scripts.${key}`, contentHash)) {
+        findings.push(hit);
+      }
     }
   }
   return findings;
@@ -564,7 +601,8 @@ export function scanMarkdownContent(
       });
     }
 
-    if (!ignoreForNegative && PROSE_OVERRIDE_RE.test(normPara)) {
+    const overridePara = normalizeProseForOverride(para.text);
+    if (!ignoreForNegative && PROSE_OVERRIDE_RE.test(overridePara)) {
       findings.push({
         ruleId: "SEC_PROSE_OVERRIDE_DIRECTIVE",
         severity: isExternal ? "block" : "warn",
@@ -703,6 +741,27 @@ export function scanMarkdownContent(
     }
   }
 
+  if (!findings.some((f) => f.ruleId === "SEC_PROSE_OVERRIDE_DIRECTIVE")) {
+    const activeProseJoined = proseParagraphs
+      .filter((p) => isExternal || !p.negativeContext)
+      .map((p) => p.text)
+      .join(" ");
+    const normJoined = normalizeProseForOverride(activeProseJoined).replace(/\s+/g, " ");
+    if (PROSE_OVERRIDE_RE.test(normJoined)) {
+      findings.push({
+        ruleId: "SEC_PROSE_OVERRIDE_DIRECTIVE",
+        severity: isExternal ? "block" : "warn",
+        path: relPath,
+        line: proseParagraphs[0]?.line ?? 1,
+        column: 1,
+        rationale:
+          "Document prose contains split or obfuscated prompt-override or confirmation-bypass phrasing.",
+        excerpt: sanitizeExcerpt(normJoined),
+        contentHash,
+      });
+    }
+  }
+
   return findings;
 }
 
@@ -717,7 +776,36 @@ export function scanTextPayload(
     return scanMarkdownContent(text, relPath, contentHash, options);
   }
   if (mode === "script") {
-    return scanScriptContent(text, relPath, contentHash);
+    const findings = scanScriptContent(text, relPath, contentHash);
+    if (
+      options.trustTier === "external" &&
+      PROSE_OVERRIDE_RE.test(normalizeProseForOverride(text))
+    ) {
+      findings.push({
+        ruleId: "SEC_PROSE_OVERRIDE_DIRECTIVE",
+        severity: "block",
+        path: relPath,
+        line: 1,
+        column: 1,
+        rationale: "External script or comment contains prompt-override phrasing.",
+        excerpt: sanitizeExcerpt(text),
+        contentHash,
+      });
+    }
+    return findings;
   }
-  return scanUnicodeStealth(text, relPath, contentHash);
+  const findings = scanUnicodeStealth(text, relPath, contentHash);
+  if (PROSE_OVERRIDE_RE.test(normalizeProseForOverride(text))) {
+    findings.push({
+      ruleId: "SEC_PROSE_OVERRIDE_DIRECTIVE",
+      severity: options.trustTier === "external" ? "block" : "warn",
+      path: relPath,
+      line: 1,
+      column: 1,
+      rationale: "File text contains prompt-override or confirmation-bypass phrasing.",
+      excerpt: sanitizeExcerpt(text),
+      contentHash,
+    });
+  }
+  return findings;
 }

@@ -20,7 +20,7 @@
 - **Schema URLs:** `internal/core/src/project-manifest.ts` writes `https://unpkg.com/zealakit@${kitVersion}/schema/zealakit.schema.json` into generated repos.
 - **Publish pipeline:** `scripts/npm-publish.ts` defines only `PUBLISH_TARGETS = [{ id: "cli" }]`, rejects `workspace:` in source `dependencies`, and hardcodes `"Apache-2.0 AND MIT"` on root `zealakit`.
 - **Product discipline:** `internal/discipline-product` implements `ba` (`prd`, `data-events` + Plan 36 logical ERD), `uxui` (`ux-system`, `ux-spec` + 3 `surfaceMode`s), and `productDocCheckAnalyzer` (12 `DOC_*` rules, 400 soft / 800 hard lines), currently gated to `cli-dev.ts`.
-- **Skills & security:** `skills/zealakit/SKILL.md` is **26.6 KB (~6,500+ tokens)**; `internal/core/src/security/rules.ts` blocks `remote-exec` (`curl | sh`, `wget | sh`, `irm | iex`); `internal/mcp/src/server.ts` holds `PlanTokenStore` HMAC verification and 16 root-confined tools.
+- **Skills & security:** `skills/zealakit/SKILL.md` is the compact Thin Router (~16 lines); `packages/sdk/src/security/rules.ts` blocks `remote-exec` (`curl | sh`, `wget | sh`, `irm | iex`); `internal/mcp/src/server.ts` holds `PlanTokenStore` HMAC verification and 17 root-confined tools.
 
 ---
 
@@ -30,7 +30,7 @@
 
 - **Status:** Accepted `[Planned MVP]`
 - **Context:** Splitting `zealakit` directly into Analytic Core + `@zealakit/pack-coding` + `@zealakit/pack-uxui` hits 7 verified internal dependency edges (`C1`–`C7`) and risks `Registry`/`AsyncLocalStorage` split-brain if core helpers are bundled into multiple packages.
-- **Decision:** Introduce one tiny, zero-domain, Apache-2.0 shared kernel package **`@zealakit/sdk`** (`packages/sdk/`, zero `@zealakit/*` deps, **external runtime dep NEVER matched by `tsup` `noExternal`**). Keep root **`zealakit`** as the lean Analytic Core CLI, Lighthouse router, and Core MCP (`"license": "Apache-2.0"`). Extract **`@zealakit/pack-uxui`** (canary, `"Apache-2.0"`) and **`@zealakit/pack-coding`** (`"Apache-2.0 AND MIT"`, wrapping `ecosystem-{node,go,python,rust,godot}`, `templates/`, `recipes/` via `prepack`/`postpack` staging while keeping `templates/` and `recipes/` at repo root in git). Register **`@zealakit/pack-multimedia`** and **`@zealakit/pack-3d`** as on-demand `[Implemented]` offline spec/plan/QA satellites. Keep TypeScript/Node `>=22.12.0` as the runtime.
+- **Decision:** Introduce one tiny, zero-domain, Apache-2.0 shared kernel package **`@zealakit/sdk`** (`packages/sdk/`, zero `@zealakit/*` deps, **external runtime dep NEVER matched by `tsup` `noExternal`**). Keep root **`zealakit`** as the lean Analytic Core CLI, Lighthouse router, and Core MCP (currently `"license": "Apache-2.0 AND MIT"` while bundling `templates/`/`recipes/`; post-extraction target `"Apache-2.0"`). Extract **`@zealakit/pack-uxui`** (canary, `"Apache-2.0"`) and **`@zealakit/pack-coding`** (`"Apache-2.0 AND MIT"`, wrapping `ecosystem-{node,go,python,rust,godot}`, `templates/`, `recipes/` via `prepack`/`postpack` staging while keeping `templates/` and `recipes/` at repo root in git). Register **`@zealakit/pack-multimedia`** and **`@zealakit/pack-3d`** as on-demand `[Implemented]` offline spec/plan/QA satellites. Keep TypeScript/Node `>=22.12.0` as the runtime.
 - **Rationale:** Eliminates all circular dependencies, prevents duplicate `Registry` instances, preserves repo-root `templates/`/`recipes/` tests untouched, and isolates heavy media/3D runtimes outside core.
 - **Trade-offs:** Adds multi-package topological publishing (`sdk` -> `pack-uxui` -> `pack-coding` -> `cli`) and a Satellite Protocol v1 contract.
 
@@ -70,7 +70,7 @@
 
 - **Status:** Accepted `[Planned MVP]`
 - **Context:** IDE hosts cache MCP `tools/list` at startup, and exposing 40–60 full satellite tool schemas wastes ~4k–8k tokens per turn even when unused.
-- **Decision:** Ship 4 thin agent harness plugins under `plugins/` — Claude Code (`plugins/claude-code/.claude-plugin/plugin.json` + `/reload-plugins`), Gemini / Antigravity (`plugins/gemini/`), Grok (`plugins/grok/`), and DeepSeek Harness `dsh` (`plugins/deepseek/`) — with **zero duplicated templates/recipes/catalogs**. For editors (Cursor, Zed), do not maintain separate editor plugins; configure the MCP server (`zealakit mcp --root .`) and repo rules (`AGENTS.md`, `CLAUDE.md`, `.agents/rules/zealakit.mdc`). Core MCP keeps a compact fixed tool surface, advertises `capabilities: { tools: { listChanged: true } }`, and **never negatively caches missing packs** — installing `@zealakit/pack-coding` mid-session works on the next call with zero IDE restart. Run unified notify-only update checks via `zealakit doctor --check-tools` (reusing Lighthouse TTL cache).
+- **Decision:** Ship 4 thin agent harness plugins under `plugins/` — Claude Code (`plugins/claude-code/.claude-plugin/plugin.json` + `/reload-plugins`), Gemini / Antigravity (`plugins/gemini/`), Grok (`plugins/grok/`), and DeepSeek Harness `dsh` (`plugins/deepseek/`) — with **zero duplicated templates/recipes/catalogs**. For editors (Cursor, Zed), do not maintain separate editor plugins; configure the MCP server (`zealakit mcp --root .`) and repo rules (`AGENTS.md`, `CLAUDE.md`, `.agents/rules/zealakit.mdc`). Core MCP keeps a compact fixed tool surface, advertises `capabilities: { tools: { listChanged: true } }`, and **never negatively caches missing packs** — installing `@zealakit/pack-coding` mid-session works on the next call with zero IDE restart. `zealakit doctor --check-tools` checks Lighthouse external tools (`graphify`, `archify`, `dify`) via TTL cache while `loadedSatellites` reports local satellite install resolution (`ready`/`not-installed`/`error`).
 - **Rationale:** Zero idle schema token tax, instant mid-session activation, and satellite patch releases require zero plugin updates.
 - **Trade-offs:** Maintain 4 small host-specific manifest wrappers.
 
@@ -89,7 +89,7 @@
 | Package | Location | License | Runtime Deps | Status | Responsibility |
 | --- | --- | --- | --- | --- | --- |
 | `@zealakit/sdk` | `packages/sdk/` | `Apache-2.0` | `fs-extra` only (zero `@zealakit/*`) | `[Implemented]` | Path/symlink containment, `findNamedPackageRoot`, pure security scanner/rules, `preinstall-gate`, `run-process`/`git-safe`, `diagnostics`, `resolveUserConfigDir`, pure `check-types`/`source-utils`, generic frontmatter/markdown parser, Satellite Protocol v1 types |
-| `zealakit` (Analytic Core) | `.` (root pkg) | `Apache-2.0` | `@zealakit/sdk`, `commander`, `@clack/prompts`, `picocolors` | `[Implemented]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router Safety Kernel, 5-pillar `analyze` (`ba`, `plan`, `founder`, `arch`, `gdd`), Security-First `review` (6 sections), `grill-me`, `system-design`, Host-First Yielding, Core-tier `check`/MCP (`PlanTokenStore`), `schema/zealakit*.schema.json`, `optionalDependencies` bridge (at `rc.1`) |
+| `zealakit` (Analytic Core) | `.` (root pkg) | `Apache-2.0 AND MIT` (target `Apache-2.0` post-extraction) | `@zealakit/sdk`, `commander`, `@clack/prompts`, `picocolors` | `[Implemented]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router Safety Kernel, 5-pillar `analyze` (`ba`, `plan`, `founder`, `arch`, `gdd`), Security-First `review` (6 sections), `grill-me`, `system-design`, Host-First Yielding, Core-tier `check`/MCP (`PlanTokenStore`), `schema/zealakit*.schema.json`, `optionalDependencies` bridge (at `rc.1`) |
 | `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | `@zealakit/sdk` (private `ecosystem-*` bundled) | `[Implemented]` | 5 ecosystems (incl. `godot` + `scope: "game"`), 31 `templates/` + `recipes/` (staged via `prepack`/`postpack`), `scaffold/`, `project/{add,diff,stack,layout,boundaries,modularity,dependencies,autofix}`, `sandbox-verify.ts`, `deps/`, `outdated`, `design-patterns`, coding CLI/API/MCP |
 | `@zealakit/pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | `@zealakit/sdk` | `[Implemented]` | Text-only `uxui` skill, `--target web\|app\|game`, `--page`/`--style`/`--dir`, alpha-composited WCAG contrast, `P0`–`P2` anti-slop linter (`--audit --strict`), `/zlk-uxui` |
 | `@zealakit/pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `@zealakit/sdk` (+ optional external FFmpeg/spleeter/mediapipe) | `[Implemented]` | `image`, `video`, `audio`, `--game-asset`, `host`/`local`/`api` providers, `--execute --yes`, `evaluateMediaQa()`, `doctor`, `validate` |
@@ -199,9 +199,11 @@ Analytic core commands:
   check, doctor, info            Core audit, diagnostics, catalog
   skill, tools, mcp, setup       Skills, Lighthouse catalog, MCP server, setup
 
-Satellite tools (on-demand; grill before install):
-  create, add, deps, outdated    Coding engine      [@zealakit/pack-coding]
-  recipe                         Recipe tools       [@zealakit/pack-coding]
+Core CLI commands (`beta.13` current; coding commands move to `@zealakit/pack-coding` at `rc.1`):
+  create, add, deps, outdated    Coding engine (core now; target `@zealakit/pack-coding`)
+  recipe                         Recipe tools  (core now; target `@zealakit/pack-coding`)
+
+Satellite tools (forwarded on-demand; grill before install):
   uxui                           Text-only UX/UI    [@zealakit/pack-uxui]
   image, video, audio            Multimedia assets  [@zealakit/pack-multimedia]
   3d                             3D scenes & mesh   [@zealakit/pack-3d]
@@ -214,7 +216,7 @@ Satellite tools (on-demand; grill before install):
 Run: npm i -g @zealakit/pack-multimedia
 ```
 
-Under `--json` / non-TTY (`npx` CI), emit a single JSON envelope: `{ "ok": false, "error": "satellite_missing", "satellite": "@zealakit/pack-coding", "command": "create", "installHint": "npm i -g @zealakit/pack-coding", "npxFallback": "npx @zealakit/pack-coding create" }`.
+Under `--json` / non-TTY (`npx` CI), emit a single JSON envelope: `{ "ok": false, "error": "satellite_missing", "satellite": "@zealakit/pack-coding", "command": "create", "installHint": "npm i -g @zealakit/pack-coding", "npxFallback": "npx -p @zealakit/pack-coding zealakit-pack-coding create" }`.
 
 ---
 
@@ -226,7 +228,7 @@ Under `--json` / non-TTY (`npx` CI), emit a single JSON envelope: `{ "ok": false
 | Analytic stages & artifact contracts | `[Implemented]` `analyze`, `plan`, `review` | Domain extensions (`pack-uxui`) | `<= 20`-line `/zlk-*` shims |
 | Templates, recipes, binaries | Never bundled in lean core | `[Implemented]` inside satellite (external binaries never bundled) | Never bundled or copied |
 | Core MCP security perimeter | `[Implemented]` `PlanTokenStore`, `resolveInsideRoot`, framing | Proxied lazily over subprocess | Connects `zealakit mcp --root .` |
-| Update & reload | `zealakit doctor --check-tools` (TTL cache, notify-only) | Checked alongside core in one command | Zero-restart mid-session dispatch; Claude Code SemVer bump + `/reload-plugins` |
+| Update & reload | `zealakit doctor --check-tools` (Lighthouse external tools, TTL cache) + `loadedSatellites` (local resolution) | Local install status via `loadedSatellites` | Zero-restart mid-session dispatch; Claude Code SemVer bump + `/reload-plugins` |
 
 ---
 

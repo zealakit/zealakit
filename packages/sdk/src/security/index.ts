@@ -4,7 +4,7 @@ export {
   type BuildChildEnvOptions,
   type ProcessTrustTier,
 } from "./env-isolation.js";
-export { sanitizeExcerpt } from "./excerpt.js";
+export { sanitizeDiffLine, sanitizeExcerpt } from "./excerpt.js";
 export { lexMarkdown, type MarkdownSpan, type MarkdownSpanKind } from "./markdown-lexer.js";
 export { type McpAuditOptions, scanMcpAndPluginManifest } from "./mcp-audit.js";
 export {
@@ -14,6 +14,7 @@ export {
   summarizeFindings,
 } from "./policy.js";
 export {
+  buildPreInstallReport,
   PREINSTALL_UNTRUSTED_NOTICE,
   type PreInstallCategory,
   type PreInstallFinding,
@@ -22,6 +23,7 @@ export {
   type PreInstallSeverity,
   type PreInstallToolRef,
   scanExternalToolPreInstall,
+  scanPreInstallText,
 } from "./preinstall-gate.js";
 export {
   LIFECYCLE_FETCH_RE,

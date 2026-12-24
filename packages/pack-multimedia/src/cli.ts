@@ -2,7 +2,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { assertPathSegmentsSafe, resolveStagingPath } from "@zealakit/sdk/fs";
+import {
+  assertPathSegmentsSafe,
+  readTextInsideRoot,
+  resolveStagingPath,
+  writeStagedFile,
+} from "@zealakit/sdk/fs";
 
 import {
   type AudioStemCategory,
@@ -92,10 +97,15 @@ const isDoctor = positional.includes("doctor");
 const isValidate = positional.includes("validate");
 
 function writeIfMissing(absPath: string, content: string, written: string[], cwd: string): void {
-  if (fs.existsSync(absPath)) return;
-  fs.mkdirSync(path.dirname(absPath), { recursive: true });
-  fs.writeFileSync(absPath, content, "utf-8");
-  written.push(path.relative(cwd, absPath));
+  try {
+    fs.lstatSync(absPath);
+    return;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") return;
+  }
+  const rel = path.relative(cwd, absPath);
+  writeStagedFile(cwd, rel, content);
+  written.push(rel);
 }
 
 async function main(): Promise<void> {
@@ -169,15 +179,19 @@ async function main(): Promise<void> {
       return;
     }
     const abs = path.resolve(process.cwd(), fileArg);
-    if (!fs.existsSync(abs)) {
-      const msg = `File not found: ${abs}`;
-      console.log(json ? JSON.stringify({ ok: false, error: "not_found", message: msg }) : msg);
-      process.exitCode = 3;
-      return;
-    }
     let errors: string[] = [];
     try {
-      errors = validateMultimediaPlan(JSON.parse(fs.readFileSync(abs, "utf-8")));
+      const text = readTextInsideRoot(process.cwd(), fileArg, {
+        maxBytes: 512 * 1024,
+        throwOnEscape: true,
+      });
+      if (text === undefined) {
+        const msg = `Plan file not found, symlinked, or > 512 KiB: ${fileArg}`;
+        console.log(json ? JSON.stringify({ ok: false, error: "unsafe_path", message: msg }) : msg);
+        process.exitCode = 3;
+        return;
+      }
+      errors = validateMultimediaPlan(JSON.parse(text));
     } catch (err) {
       errors = [err instanceof Error ? err.message : String(err)];
     }

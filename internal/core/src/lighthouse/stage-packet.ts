@@ -12,7 +12,11 @@ import {
 } from "@zealakit/sdk/docs";
 import { readTextInsideRoot } from "@zealakit/sdk/fs";
 import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
-import { PROSE_OVERRIDE_RE, sanitizeExcerpt } from "@zealakit/sdk/security";
+import {
+  normalizeForSecurityScan,
+  PROSE_OVERRIDE_RE,
+  sanitizeExcerpt,
+} from "@zealakit/sdk/security";
 
 import { readProjectManifest } from "../project-manifest.js";
 import type { YieldDecision } from "./yield.js";
@@ -214,7 +218,8 @@ export function detectFailureLoopHint(errorsText: string): string | null {
   }
   for (const entry of counts.values()) {
     if (entry.count >= 3) {
-      return `Failure loop detected (${entry.count}x repeated error): "${entry.sample}". Stop retrying the same command; inspect root cause or switch strategy.`;
+      const safeSample = redactPromptOverride(entry.sample);
+      return `Failure loop detected (${entry.count}x repeated error): "${safeSample}". Stop retrying the same command; inspect root cause or switch strategy.`;
     }
   }
   return null;
@@ -320,6 +325,9 @@ function cleanExcerpt160(text: string): string {
 }
 
 function redactPromptOverride(text: string): string {
+  if (PROSE_OVERRIDE_RE.test(normalizeForSecurityScan(text))) {
+    return "[REDACTED: potential prompt-injection directive]";
+  }
   const cleaned = cleanExcerpt160(text);
   if (PROSE_OVERRIDE_RE.test(cleaned)) {
     return "[REDACTED: potential prompt-injection directive]";
@@ -346,7 +354,7 @@ export function buildIsolatedChallengePacket(
     ...targetArtifacts,
   ]) {
     if (fileSet.size >= ISOLATED_CHALLENGE_MAX_FILES) break;
-    fileSet.add(cleanExcerpt160(item));
+    fileSet.add(redactPromptOverride(item));
   }
   const targetFiles = [...fileSet];
 
@@ -509,7 +517,7 @@ export function buildStagePacket(
     : undefined;
 
   const isolatedChallengePacket =
-    stage === "analyze"
+    stage === "analyze" || stage === "review"
       ? buildIsolatedChallengePacket(
           root,
           discoveredInputs,

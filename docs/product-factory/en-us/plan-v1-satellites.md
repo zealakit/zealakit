@@ -18,8 +18,8 @@
 | --- | --- | --- | --- | --- |
 | `@zealakit/sdk` | `packages/sdk/` | `Apache-2.0` | Target 1 `[Planned MVP]` | Pure kernel: path safety, security rules/scanner, `preinstall-gate`, `run-process`, generic frontmatter parser, Satellite Protocol v1 types |
 | `@zealakit/pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | Target 2 (canary) `[Implemented]` -> Extract `[Planned MVP]` | Text-only `uxui` skill, `ux-system`/`ux-spec` analyzer, `/zlk-uxui` |
-| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | Target 3 `[Implemented]` -> Extract `[Planned MVP]` | 4 ecosystems (`ecosystems/{go,node,python,rust}/`), staged `templates/` + `recipes/` + MIT `LICENSE` files, coding CLI/API |
-| `zealakit` (Analytic Core) | `.` (root) + `packages/cli/` | `Apache-2.0` | Target 4 `[Planned MVP]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router, `ba`/analytic stages, Host-First Yielding, Core `check`/MCP, `schema/zealakit*.schema.json`, `optionalDependencies` bridge |
+| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | Target 3 `[Implemented]` -> Extract `[Planned MVP]` | 5 ecosystems (`ecosystems/{go,node,python,rust,godot}/`), staged `templates/` + `recipes/` + MIT `LICENSE` files, coding CLI/API |
+| `zealakit` (Analytic Core) | `.` (root) + `packages/cli/` | `Apache-2.0 AND MIT` (target `Apache-2.0` post-extraction) | Target 4 `[Planned MVP]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router, `ba`/analytic stages, Host-First Yielding, Core `check`/MCP, `schema/zealakit*.schema.json`, `optionalDependencies` bridge |
 | `@zealakit/pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `[Implemented]` | Offline specs, storyboard/cue-sheet schemas, dry-run FFmpeg plans & R/Y/G QA gate (`image`/`video`/`audio`) |
 | `@zealakit/pack-3d` | `packages/pack-3d/` | `Apache-2.0` | `[Implemented]` | Offline 3D scene specs, PBR/UV/LOD budgets, WebGL/glTF/Godot 4 profiles & audit (`3d`) |
 | `@zealakit/core`, `discipline-product`, `api`, `mcp` | `internal/*` | `Apache-2.0` | Private (`"private": true`) | Never published directly to npm; bundled into root `dist/` as needed |
@@ -33,7 +33,7 @@ Because `zealakit@1.0.0-beta.12` bundles coding templates, recipes, 4 ecosystems
 
 | Install Mode | Packages Installed | Behavior |
 | --- | --- | --- |
-| **Default (`npm i -g zealakit` / `npx zealakit`)** | `zealakit` + `@zealakit/sdk` + `optionalDependencies` (`@zealakit/pack-coding`, `@zealakit/pack-uxui`) | 100% `beta.12` parity (`create`, `add`, `stack`, `diff`, `deps`, `uxui`, all 17 MCP tools) while root `zealakit` tarball stays pure Analytic Core |
+| **Default (`npm i -g zealakit` / `npx zealakit`)** | `zealakit` + `@zealakit/sdk` + `optionalDependencies` (`@zealakit/pack-coding`, `@zealakit/pack-uxui`) | 100% `beta.12` parity (`create`, `create --stack`, `add --dry-run`, `deps`, `uxui`, all 17 MCP tools) while root `zealakit` tarball stays pure Analytic Core |
 | **Lean Analytic Core (`npm i -g zealakit --omit=optional`)** | `zealakit` + `@zealakit/sdk` only | Pure analytic CLI (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, Core `check`/MCP); missing satellites trigger the 3-option grilling prompt (`npm i -g @zealakit/pack-*` / host yield / continue analytic-only) |
 | **On-demand satellite add** | Add `@zealakit/pack-coding` or `@zealakit/pack-uxui` mid-session | Next dispatch call detects and runs it with zero IDE restart (no negative caching) |
 
@@ -77,7 +77,7 @@ Because `zealakit@1.0.0-beta.12` bundles coding templates, recipes, 4 ecosystems
 
 - **Satellite patch/minor updates:** Thin plugins carry zero templates, recipes, or tool catalogs; upgrading a satellite requires zero plugin reinstall.
 - **Mid-session satellite install:** Core MCP never negatively caches missing satellites and advertises `capabilities: { tools: { listChanged: true } }`; installing `@zealakit/pack-coding` mid-session activates on the next call.
-- **Unified update check:** `zealakit doctor --check-tools` checks `zealakit` and all installed `@zealakit/pack-*` packages in one notify-only pass (reusing Lighthouse TTL cache).
+- **Update & local status check:** `zealakit doctor --check-tools` checks Lighthouse external tools (`graphify`, `archify`, `dify`) via TTL cache; `loadedSatellites` reports local `@zealakit/pack-*` install resolution (`ready`/`not-installed`/`error`).
 - **Claude Code plugin wrapper update:** Bump SemVer in `.claude-plugin/plugin.json` and marketplace manifest when slash shims change; instruct users to run `/reload-plugins`.
 
 ---

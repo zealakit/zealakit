@@ -233,10 +233,11 @@ export function toLegacyProjectReport(
 
   const productDocIssues = report.diagnostics.filter((d) => d.category === "product-docs");
   if (productDocIssues.length > 0) {
-    const hasWarn = productDocIssues.some((d) => d.severity === "warn" || d.severity === "error");
+    const hasError = productDocIssues.some((d) => d.severity === "error");
+    const hasWarn = productDocIssues.some((d) => d.severity === "warn");
     checks.push({
       id: "product-docs",
-      status: hasWarn ? "warn" : "info",
+      status: hasError ? "fail" : hasWarn ? "warn" : "info",
       message: productDocIssues
         .map((d) => d.message)
         .slice(0, 5)

@@ -283,7 +283,26 @@ export function lintUxSlopRules(options: LintUxSlopOptions): UxSlopFinding[] {
   findings.push(...checkHeadingSkips(content, relativePath));
 
   // P1: WCAG contrast check on declared token pairs
-  for (const pair of tokens?.colors?.pairs ?? []) {
+  const tokenPairs = Array.isArray(tokens?.colors?.pairs) ? tokens.colors.pairs : [];
+  for (const pair of tokenPairs) {
+    if (
+      !pair ||
+      typeof pair !== "object" ||
+      typeof pair.fg !== "string" ||
+      typeof pair.bg !== "string"
+    ) {
+      findings.push({
+        code: "UX_CONTRAST_UNPARSEABLE",
+        priority: "P1",
+        category: "product-docs",
+        severity: isActive ? "error" : "warn",
+        rule: "ux-a11y-contrast",
+        path: relativePath,
+        message: "Contrast token pair must contain string 'fg' and 'bg' color values.",
+        autoFixable: false,
+      });
+      continue;
+    }
     const ratio = computeContrastRatio(pair.fg, pair.bg);
     if (ratio === null) {
       findings.push({

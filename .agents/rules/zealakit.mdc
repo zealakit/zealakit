@@ -19,10 +19,10 @@ Hard rules:
 - Single source for scopes/categories/frameworks/ecosystems: `internal/core/src/constants/` (facade `constants.ts`)
 - Structure & compliance engine lives in `internal/core/src/project/check.ts` (`zealakit check`)
 - Bundled consumer skill lives in `skills/zealakit/` (installed explicitly via `zealakit skill install`)
-- Register Node/Go/Python/Rust templates and recipes in `packages/pack-coding/ecosystems/*/src/registry/`
+- Register Node/Go/Python/Rust/Godot templates and recipes in `packages/pack-coding/ecosystems/*/src/registry/`
 - Recipe `overlays/<id>/` must match `getTemplateOverlayId(template)`
-- Templates live under `templates/<ecosystem>/`; recipes under `recipes/<ecosystem>/`
+- Templates live under `templates/<ecosystem>/` (or `templates/game/` for `godot` and `bloom`); recipes under `recipes/<ecosystem>/`
 - Agent skills/rules live in **`.agents/`**; **`.cursor` → `.agents`** symlink everywhere (kit root, templates, recipes, generated apps)
-- The `repo-docs` skill is authored once in `recipes/_shared/repo-docs/`; run `pnpm sync:skills` after editing it (copies are parity-tested)
+- Shared skills (`repo-docs`, `solid`, `clean-architecture`, `game-architecture`, `sql-schema`) are authored once in `recipes/_shared/<skill>/`; run `pnpm sync:skills` after editing them (copies are parity-tested)
 - Do not confuse kit root `.agents/` (maintainers) with `templates/**` / `recipes/**` `.agents/` (shipped to apps)
 - Core (`@zealakit/core`) must not import ecosystem packages; CLI registers ecosystems at startup

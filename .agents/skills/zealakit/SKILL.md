@@ -3,7 +3,7 @@ name: zealakit
 description: >-
   Zealakit repo architecture: recipe-based scaffolding CLI (templates, recipes,
   overlays, registry, scaffolder, compliance engine, monitor). Use when working
-  in this repository root — editing apps/, packages/, templates/, recipes/,
+  in this repository root — editing packages/, internal/, templates/, recipes/,
   scripts/, or monitor/ — or when asking where files belong, how scaffolding
   works, or how to extend the kit. Not for coding inside a generated consumer app.
 ---
@@ -43,7 +43,8 @@ template → recipes (shared + overlay) → merge package.json → fileTransform
 | `recipes/node/<id>/`       | Optional Node layers applied on top of a template                            |
 | `recipes/go/<id>/`         | 13 Go recipes (`postgres`, `mysql`, `mongodb`, `sqlc`, `goose`, `redis`, `eventbus-go`, `eventbus-redis-go`, `grpc-go`, `realtime-go`, `go-auth`, `docker-go`, `docs-go`) |
 | `recipes/python/<id>/`     | 10 Python recipes (`sqlalchemy`, `alembic`, `postgres-python`, `eventbus-python`, `eventbus-redis-python`, `grpc-python`, `realtime-python`, `graphql-python`, `docker-python`, `docs-python`) |
-| `recipes/_shared/<skill>/` | Canonical shared skills (`repo-docs`, `solid`, `clean-architecture`) synced via `pnpm sync:skills` / `pnpm check:skills` |
+| `recipes/rust/<id>/`       | Rust recipes (`sqlx`, `sea-orm`, `rust-auth`, `eventbus-rust`, `grpc-rust`, `realtime-rust`, `graphql-rust`, etc.) |
+| `recipes/_shared/<skill>/` | Canonical shared skills (`repo-docs`, `solid`, `clean-architecture`, `game-architecture`, `sql-schema`) synced via `pnpm sync:skills` / `pnpm check:skills` |
 | `schema/` | JSON Schemas (`zealakit.schema.json`, `check.schema.json`, `recipe.schema.json`, etc.) |
 | `skills/zealakit/` | Bundled consumer agent skill installed via `zealakit skill install` |
 | `scripts/` | Kit tooling (test runner, pack smoke, pack dotfiles, release, skill sync) |
@@ -61,7 +62,7 @@ Published packages (6 targets): root `zealakit` (`dist` + `templates` + `recipes
 | ------------------------- | ---------------------------------------------------------------------------- |
 | `constants/` / `types.ts` | Scopes, UI frameworks, categories, ecosystems, config & check rule types     |
 | `info/`                   | Shared metadata query layer (`getInfo`, filters, `INFO_SCHEMA_VERSION`)      |
-| `project/check.ts`        | Offline Project Structure & Compliance Engine (25 diagnostic codes + safe `--fix`) |
+| `project/check.ts`        | Offline Project Structure & Compliance Engine (40+ diagnostic codes + safe `--fix`) |
 | `prompts/`                | `STEPS_BY_SCOPE` interactive create flow metadata                            |
 | `compat.ts`               | Can recipe X go on template Y?                                               |
 | `resolve-recipes.ts`      | Expand `dependsOn`, cycles, order                                            |
@@ -101,7 +102,7 @@ Published packages (6 targets): root `zealakit` (`dist` + `templates` + `recipes
 
 | File                                      | Role                                                                      |
 | ----------------------------------------- | ------------------------------------------------------------------------- |
-| `index.ts`                                | Commander entry; registers Node, Python + Go ecosystems then `parseAsync` |
+| `index.ts`                                | Commander entry; registers Node, Go, Python, Rust & Godot ecosystems then `parseAsync` |
 | `doctor.ts` / `check.ts` | `zealakit doctor` + `zealakit check` structure/compliance verification |
 | `create.ts` / `prompts.ts` | `zealakit create` (root scaffold form was removed) |
 | `add.ts` / `outdated.ts` | `zealakit add` & `zealakit outdated` for existing projects and stacks |

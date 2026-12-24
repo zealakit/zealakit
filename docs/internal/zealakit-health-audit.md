@@ -10,7 +10,7 @@
 
 **Verdict: `READY FOR RC.1 PREP`**
 
-- **Code, types, security, catalog, and unit tests are green:** `oxlint --deny-warnings` (`0/0`), `oxfmt --check` (`700` files), `tsc --noEmit` (`13/13` core/package/test/script/monitor projects verified on this run; `17` total in `pnpm typecheck`), `check-exports.ts`, `check-docs.mjs`, `sync-shared-skills.ts --check`, `sync-ecosystem-catalog.ts --check` (`107 packages, v1.0.0-beta.13`), `check-test-gate.ts`, `scripts/install.sh --dry-run`, `security-*.test.ts` (`104/104`), and `scripts/test.ts --unit` (`1026/1026`, `217` suites) all pass.
+- **Code, types, security, catalog, and unit tests are green:** `oxlint --deny-warnings` (`0/0`), `oxfmt --check` (`700` files), `tsc --noEmit` (`13/13` core/package/test/script/monitor projects verified on this run; `18` total in `pnpm typecheck`), `check-exports.ts`, `check-docs.mjs`, `sync-shared-skills.ts --check`, `sync-ecosystem-catalog.ts --check` (`107 packages, v1.0.0-beta.13`), `check-test-gate.ts`, `scripts/install.sh --dry-run`, `security-*.test.ts` (`104/104`), and `scripts/test.ts --unit` (`1026/1026`, `217` suites) all pass.
 - **Previously open `cd3c68ce` blockers are now closed:**
   - `scripts/sync-ecosystem-catalog.ts --check` passes.
   - All 5 publishable satellite packages (`sdk`, `pack-coding`, `pack-uxui`, `pack-multimedia`, `pack-3d`) have `"private": false` and appear in `PUBLISH_TARGETS` and `SATELLITE_PUBLISH_ORDER` inside `scripts/npm-publish.ts`.
@@ -43,6 +43,7 @@
 | `packages/pack-coding/ecosystems/node/package.json` | `@zealakit/ecosystem-node` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `packages/pack-coding/ecosystems/python/package.json` | `@zealakit/ecosystem-python` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `packages/pack-coding/ecosystems/rust/package.json` | `@zealakit/ecosystem-rust` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
+| `packages/pack-coding/ecosystems/godot/package.json` | `@zealakit/ecosystem-godot` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `packages/pack-uxui/package.json` | `@zealakit/pack-uxui` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
 | `packages/pack-multimedia/package.json` | `@zealakit/pack-multimedia` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
 | `packages/pack-3d/package.json` | `@zealakit/pack-3d` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
@@ -69,11 +70,11 @@ Root `package.json` intentionally has **no** `optionalDependencies` on this bran
 
 | Directory | Actual Contents | Boundary Status | Notes |
 | --- | --- | --- | --- |
-| `packages/` | `cli`, `sdk`, `pack-coding` (incl. `ecosystems/{go,node,python,rust}`), `pack-uxui`, `pack-multimedia`, `pack-3d` | **PASS** | All 5 publishable satellites are `"private": false`; `packages/cli` stays `"private": true` because `tsup` bundles it into root `dist/index.js`. |
+| `packages/` | `cli`, `sdk`, `pack-coding` (incl. `ecosystems/{go,node,python,rust,godot}`), `pack-uxui`, `pack-multimedia`, `pack-3d` | **PASS** | All 5 publishable satellites are `"private": false`; `packages/cli` stays `"private": true` because `tsup` bundles it into root `dist/index.js`. |
 | `internal/` | `api`, `core`, `discipline-product`, `mcp` | **PASS** | Private/non-published modules only. `api` and `mcp` are source-only dirs without `package.json`. |
 | `plugins/` | `claude-code`, `gemini`, `grok`, `deepseek` | **PASS** | Thin zero-duplication adapters; **10** commands each (`zlk-3d`, `zlk-analyze`, `zlk-code`, `zlk-create-audio`, `zlk-create-image`, `zlk-create-video`, `zlk-plan`, `zlk-review`, `zlk-uxui`, `zlk-workflow`). |
 | `scripts/npm-publish.ts` | `PUBLISH_TARGETS` & `SATELLITE_PUBLISH_ORDER` | **PASS** | Covers all 6 publish targets in topological order: `sdk` → `pack-uxui` → `pack-coding` → `pack-multimedia` → `pack-3d` → `cli`. |
-| `skills/` | `zealakit` router, `progressive/{analyze,design-patterns,grill-me,plan,review,system-design,terse-chat,workflow}`, `disciplines/product/{ba,uxui}`, `media/{3d,audio,image,video}` | **PASS** | `skills/manifest.json` has `10` entries; `review/references/isolated-review-protocol.md` replaces legacy terminology; Lighthouse external catalog holds `graphify`, `archify`, `dify` (opt-in, read-only). |
+| `skills/` | `zealakit` router, `uxui/SKILL.md`, `progressive/{analyze,design-patterns,grill-me,plan,review,system-design,terse-chat,workflow}`, `disciplines/product/{ba,uxui}`, `media/{3d,audio,image,video}` | **PASS** | `skills/manifest.json` has `10` entries; `review/references/isolated-review-protocol.md` replaces legacy terminology; Lighthouse external catalog holds `graphify`, `archify`, `dify` (opt-in, read-only). |
 
 ### Stale Reference Scan (excluding `node_modules/`, `dist/`, `plans/`, `plans-02/`, `.git/`, historical `docs/`)
 

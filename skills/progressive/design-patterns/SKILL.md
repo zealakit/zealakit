@@ -46,4 +46,4 @@ When scope/load/tech is unclear, run `grill-me` (Phase A / Stage 1: 2–3 plain 
 ## 5. Conventions
 
 - Align with `.agents/skills/{solid,clean-architecture,project-structure}/SKILL.md`; prefer `type` over `interface`, `kebab-case`, and `zealakit check --json`.
-- **Terse reporting:** `Changed:` / `Verified:` / `Notes / Next:` (omit if none); keep questions, trade-offs, paths, commands, and diagnostics exact.
+- **Terse reporting:** `Changed:` / `Verified:` / `Notes / Next:` (omit if none); full prose for file writes, security warnings, P0 blockers, and approval prompts; keep questions, trade-offs, paths, commands, and diagnostics exact.

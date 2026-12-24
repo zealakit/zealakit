@@ -88,7 +88,7 @@ function containsEncodedBase64Blob(text: string): boolean {
     if (!token) continue;
     const matchIndex = match.index ?? 0;
     const before = text.slice(Math.max(0, matchIndex - 24), matchIndex);
-    if (/https?:\/\/\S*$/i.test(before)) continue;
+    if (token.length < 64 && /https?:\/\/\S*$/i.test(before)) continue;
     if (PURE_HEX_RE.test(token)) continue;
     if (/[A-Z]/.test(token) && /[a-z]/.test(token) && /[0-9+/=]/.test(token)) {
       return true;
@@ -417,7 +417,7 @@ export function buildPreInstallReport(
  */
 export function scanExternalToolPreInstall(
   tool: PreInstallToolRef,
-  options: { localDir?: string } = {},
+  options: { localDir?: string; verifiedScriptHashes?: ReadonlyMap<string, string> } = {},
 ): PreInstallGateReport {
   const findings: PreInstallFinding[] = [];
   const guideText = [
@@ -439,6 +439,9 @@ export function scanExternalToolPreInstall(
     const dirReport = scanDirectory(resolvedDir, {
       targetKind: "skill-dir",
       trustTier: "external",
+      ...(options.verifiedScriptHashes
+        ? { verifiedScriptHashes: options.verifiedScriptHashes }
+        : {}),
     });
     for (const f of dirReport.findings) {
       findings.push(mapSecurityFinding(f));
@@ -454,8 +457,12 @@ export function scanExternalToolPreInstall(
 
     const MAX_WALK_DEPTH = 8;
     let filesVisited = 0;
+    let walkTruncated = false;
     const visitLocal = (current: string, depth: number): void => {
-      if (depth > MAX_WALK_DEPTH || filesVisited >= DEFAULT_SECURITY_BUDGET.maxFiles) return;
+      if (depth > MAX_WALK_DEPTH || filesVisited >= DEFAULT_SECURITY_BUDGET.maxFiles) {
+        walkTruncated = true;
+        return;
+      }
       let entries: fs.Dirent[];
       try {
         entries = fs.readdirSync(current, { withFileTypes: true });
@@ -464,7 +471,10 @@ export function scanExternalToolPreInstall(
       }
       entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
       for (const entry of entries) {
-        if (filesVisited >= DEFAULT_SECURITY_BUDGET.maxFiles) return;
+        if (filesVisited >= DEFAULT_SECURITY_BUDGET.maxFiles) {
+          walkTruncated = true;
+          return;
+        }
         if (entry.name === ".git" || entry.name === "node_modules") continue;
         const fullPath = path.join(current, entry.name);
         const relPosix = path.relative(resolvedDir, fullPath).split(path.sep).join("/");
@@ -486,6 +496,40 @@ export function scanExternalToolPreInstall(
           for (const hit of scanPackageJsonLifecycle(fullPath, relPosix)) {
             pushUnique(hit);
           }
+          if (stat.size <= DEFAULT_SECURITY_BUDGET.maxFileBytes) {
+            try {
+              const pkgRaw = fs.readFileSync(fullPath, "utf-8");
+              const pkgParsed = JSON.parse(pkgRaw) as Record<string, unknown> | null;
+              if (pkgParsed && typeof pkgParsed === "object" && !Array.isArray(pkgParsed)) {
+                const textFields: string[] = [];
+                if (typeof pkgParsed.description === "string")
+                  textFields.push(pkgParsed.description);
+                if (typeof pkgParsed.author === "string") textFields.push(pkgParsed.author);
+                if (
+                  pkgParsed.scripts &&
+                  typeof pkgParsed.scripts === "object" &&
+                  !Array.isArray(pkgParsed.scripts)
+                ) {
+                  for (const [k, v] of Object.entries(
+                    pkgParsed.scripts as Record<string, unknown>,
+                  )) {
+                    if (typeof v === "string") textFields.push(`${k}: ${v}`);
+                  }
+                }
+                if (textFields.length > 0) {
+                  for (const extra of scanPreInstallText(
+                    textFields.join("\n"),
+                    relPosix,
+                    "markdown",
+                  )) {
+                    pushUnique(extra);
+                  }
+                }
+              }
+            } catch {
+              // Ignore malformed optional package.json.
+            }
+          }
           continue;
         }
         const lower = entry.name.toLowerCase();
@@ -505,6 +549,15 @@ export function scanExternalToolPreInstall(
       }
     };
     visitLocal(resolvedDir, 0);
+    if (walkTruncated) {
+      pushUnique({
+        severity: "high",
+        category: "hidden-content",
+        file: ".",
+        reason: `Pre-install directory walk truncated (maxDepth=${MAX_WALK_DEPTH}, maxFiles=${DEFAULT_SECURITY_BUDGET.maxFiles}).`,
+        excerpt: "Incomplete scan escalated fail-closed.",
+      });
+    }
   }
 
   return buildPreInstallReport(findings, tool.id);

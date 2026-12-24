@@ -67,11 +67,12 @@ templates/game/<id>/              # Game base templates (godot, bloom)
 recipes/node/<id>/                # Node recipes
 recipes/go/<id>/                  # Go recipes (postgres, mysql, mongodb, redis, goose, sqlc, docker-go, docs-go, ...)
 recipes/python/<id>/              # Python recipes (sqlalchemy, alembic, postgres-python, docker-python, docs-python, ...)
-recipes/_shared/                  # Canonical shared skills (repo-docs, solid, clean-architecture) synced to kit + targets
+recipes/rust/<id>/                # Rust recipes (sqlx, sea-orm, rust-auth, eventbus-rust, grpc-rust, realtime-rust, graphql-rust, ...)
+recipes/_shared/                  # Canonical shared skills (repo-docs, solid, clean-architecture, game-architecture, sql-schema) synced to kit + targets
 schema/                           # JSON Schemas for manifests and all --json outputs
-skills/zealakit/                  # Bundled consumer coding-agent skill (SKILL.md + reference.md)
-skills/progressive/               # Opt-in progressive skills (design-patterns, system-design: SKILL.md + reference.md)
-docs/                             # Reference contracts & maintainer docs
+skills/zealakit/                  # Bundled consumer coding-agent skill (SKILL.md + reference.md + commands/)
+skills/progressive/               # Opt-in progressive skills (analyze, design-patterns, grill-me, plan, review, system-design, terse-chat, workflow)
+docs/                             # Reference contracts, product-factory specs & maintainer docs
 ```
 
 Metadata ownership is intentional:
@@ -101,7 +102,7 @@ The root `package.json` `files` allowlist ships `dist/` (excluding `*.map`), `RE
 READMEs and `docs/` follow the `repo-docs` skill ([.agents/skills/repo-docs/SKILL.md](.agents/skills/repo-docs/SKILL.md)). The repository-specific facts live in `.agents/skills/repo-docs/profile.json`.
 
 - `pnpm docs:check` validates the READMEs (H1, required sections and order, absolute links, translation parity, scripts/env tables).
-- `docs/internal/` holds specs (`BRD.md`, `SPEC.md`) and archived audits; reference pages live under `docs/guide/<topic>/<topic>.<locale>.md` (`stability`, `mcp`, `external-recipes`, `programmatic-api`, `release`).
+- `docs/product-factory/{en-us,vi-vn}/` holds Product Factory specs (`brd.md`, `spec.md`, `plan-v1-satellites.md`); `docs/internal/` holds audits; reference pages live under `docs/guide/<topic>/<topic>.<locale>.md` (`cli-reference`, `templates-and-recipes`, `stability`, `mcp`, `external-recipes`, `programmatic-api`, `release`).
 - The `repo-docs`, `solid`, `clean-architecture`, `game-architecture`, and `sql-schema` skills live canonically in `recipes/_shared/`. Run `pnpm sync:skills` after editing them (`pnpm check:skills` verifies synced copies across the kit, docs recipes, and all 31 templates across Node, Go, Python, Rust, and Game). Template-specific skills stay business-/pattern-first, version-agnostic, and DDD-preserving.
 
 Release artifact flow:

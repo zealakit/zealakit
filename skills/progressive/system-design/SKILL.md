@@ -69,4 +69,4 @@ Score before `zealakit create` / `--stack` (anchors in [reference.md](reference.
 - Ground recommendations in inspected files/schemas/deps; never invent metrics or packages; tag estimates `[Unverified — confirm with user]`.
 - Pre-edit output: (1) Tier A defaults preserved, (2) chosen stage + verified trigger, (3) rejected alternatives, (4) refactor/ops scope.
 - Keep `.agents/skills/{project-structure,clean-architecture}/SKILL.md` intact; run `zealakit check --json` after structural edits.
-- **Terse reporting:** `Changed:` / `Verified:` / `Notes / Next:` (omit if none); keep clarifying questions, trade-offs, paths, commands, and diagnostics exact.
+- **Terse reporting:** `Changed:` / `Verified:` / `Notes / Next:` (omit if none); full prose for file writes, security warnings, P0 blockers, and approval prompts; keep clarifying questions, trade-offs, paths, commands, and diagnostics exact.

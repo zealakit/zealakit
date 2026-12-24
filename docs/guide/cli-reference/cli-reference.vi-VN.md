@@ -10,6 +10,7 @@ Tài liệu tham chiếu đầy đủ về lệnh, quy tắc cấu hình và mã
 - **Go 1.22+** cho các template Go (tùy chọn đối với các hệ sinh thái khác).
 - **Python 3.11+ & [uv](https://docs.astral.sh/uv/)** cho các template Python (tùy chọn đối với các hệ sinh thái khác).
 - **Rust (`rustup` / `cargo`)** cho các template Rust và `tauri-shell` (tùy chọn đối với các hệ sinh thái khác).
+- **Godot 4.x (`godot`)** cho template game `godot` và **Perry / Rust** cho build native `bloom` (tùy chọn đối với các hệ sinh thái khác).
 
 ---
 
@@ -101,6 +102,20 @@ zealakit tools list
 zealakit tools guide archify [--path ./local-tool]
 zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
 ```
+
+---
+
+## `zealakit deps`
+
+Kiểm tra cập nhật phụ thuộc chỉ đọc, tùy chọn và lập kế hoạch nâng cấp theo giai đoạn cho Node, Go, Python và Rust:
+
+```bash
+zealakit deps check [dir] [--scope node,go,python,rust] [--only-major] [--offline] [--ttl 7d] [--force] [--json]
+zealakit deps check [dir] --rn-compat [--out-of-tree] [--offline] [--json]
+zealakit deps plan [dir] [--scope node,go,python,rust] [--only-major] [--offline] [--ttl 7d] [--force] [--json]
+```
+
+Không bao giờ tự chỉnh sửa manifest, lockfile hay chạy lệnh cài đặt; định tuyến lifecycle scripts và metadata bên ngoài qua `preInstallGate` và yêu cầu xác nhận rõ ràng từ người dùng trước khi chạy bất kỳ lệnh nâng cấp nào.
 
 ---
 

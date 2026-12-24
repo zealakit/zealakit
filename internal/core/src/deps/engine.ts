@@ -257,6 +257,7 @@ async function resolvePackageInfo(
       : "application/json";
   try {
     const response = await options.fetchImpl(url, {
+      redirect: "error",
       headers: {
         Accept: acceptHeader,
         "User-Agent": "zealakit-deps",
@@ -322,6 +323,7 @@ async function resolvePackageInfo(
         : `${url}/${encodeURIComponent(latest)}`;
       try {
         const verRes = await options.fetchImpl(versionDocUrl, {
+          redirect: "error",
           headers: {
             Accept: "application/json",
             "User-Agent": "zealakit-deps",
@@ -474,9 +476,9 @@ function scanLifecyclePreInstall(
       });
     }
 
-    // Skip lifecycle script checks only when the installed version is already up-to-date.
-    // Explicitly include "unknown" ranges ("*", "latest", compound ranges).
-    if (item.updateKind === "up-to-date") continue;
+    // Skip lifecycle script checks only when an installed version is already up-to-date.
+    // Explicitly include uninstalled (resolved === null) and "unknown" ranges ("*", "latest", compound ranges).
+    if (item.updateKind === "up-to-date" && item.resolved !== null) continue;
 
     const scriptEntries = Object.entries(item.lifecycleScripts);
     if (scriptEntries.length === 0 && item.hasInstallScript) {
@@ -738,6 +740,28 @@ export async function checkProjectDeps(
     combinedFindings.push(...rnDirectory.preInstallGate.findings);
   }
   const preInstallGate = buildPreInstallReport(combinedFindings, "deps-check");
+
+  // Redact untrusted registry strings on items flagged by preInstallGate and sanitize identifiers.
+  const blockedPrefixes = new Set(
+    preInstallGate.findings
+      .filter((f) => f.severity === "critical" || f.severity === "high")
+      .map((f) => f.file.split("#")[0] ?? ""),
+  );
+  for (const item of items) {
+    const pkgKey = `${item.dependency}@${item.latestVersion ?? "latest"}`;
+    const isFlagged = blockedPrefixes.has(pkgKey) || blockedPrefixes.has(item.dependency);
+    if (isFlagged) {
+      for (const k of Object.keys(item.lifecycleScripts)) {
+        item.lifecycleScripts[k] = "[REDACTED: blocked by preInstallGate]";
+      }
+      if (item.deprecated !== null) {
+        item.deprecated = "[REDACTED: blocked by preInstallGate]";
+      }
+    }
+    item.packageName = sanitizeExcerpt(item.packageName, 128);
+    item.dependency = sanitizeExcerpt(item.dependency, 128);
+    item.declared = sanitizeExcerpt(item.declared, 64);
+  }
 
   return {
     schemaVersion: 1,

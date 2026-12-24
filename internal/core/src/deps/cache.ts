@@ -35,7 +35,7 @@ export function depsCacheKey(ecosystem: DepsEcosystem, name: string): string {
 export function sanitizeVersion(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
-  if (FORBIDDEN_KEYS.has(trimmed)) return null;
+  if (trimmed === "." || trimmed === ".." || FORBIDDEN_KEYS.has(trimmed)) return null;
   return SAFE_VERSION_RE.test(trimmed) ? trimmed : null;
 }
 

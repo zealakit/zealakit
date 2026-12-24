@@ -115,6 +115,7 @@ async function fetchJsonWithTimeout(
   };
   if (etag) headers["If-None-Match"] = etag;
   const response = await fetchImpl(url, {
+    redirect: "error",
     headers,
     signal: AbortSignal.timeout(timeoutMs),
   });

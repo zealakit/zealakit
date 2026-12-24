@@ -3,6 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { sanitizeExcerpt } from "@zealakit/sdk/security";
+
 import { ensureCursorAgentsSymlink } from "../scaffold/agent-docs.js";
 import {
   assertPathSegmentsSafe,
@@ -172,11 +174,11 @@ function findModifiedSkillFiles(
         continue;
       }
       if (stat.isSymbolicLink()) {
-        modified.push(`${relSkillDir}/${relPosix}`);
+        modified.push(sanitizeExcerpt(`${relSkillDir}/${relPosix}`, 160));
       } else if (stat.isDirectory()) {
         visitUnexpected(fullPath, depth + 1);
       } else if (stat.isFile() && !declared.has(relPosix)) {
-        modified.push(`${relSkillDir}/${relPosix}`);
+        modified.push(sanitizeExcerpt(`${relSkillDir}/${relPosix}`, 160));
       }
     }
   };

@@ -38,17 +38,46 @@ export type ConfigDefaults = {
   git?: boolean;
 };
 
-function readConfigDefaultsFile(file: string): Record<string, unknown> {
-  let raw: string;
+const MAX_CONFIG_FILE_BYTES = 256 * 1024;
+const SAFE_YIELD_KEY_RE = /^[a-z0-9-]{1,32}$/;
+
+function readConfigTextSafe(file: string, allowUnreadable = false): string | undefined {
+  let stat: fs.Stats;
   try {
-    raw = fs.readFileSync(file, "utf-8");
+    stat = fs.lstatSync(file);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || (allowUnreadable && (code === "EPERM" || code === "EACCES"))) {
+      return undefined;
+    }
     throw new Error(
       `Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
       { cause: error },
     );
   }
+  if (stat.isSymbolicLink() || !stat.isFile()) {
+    throw new Error(`Cannot read ${file}: refusing non-regular or symlinked config file`);
+  }
+  if (stat.size > MAX_CONFIG_FILE_BYTES) {
+    throw new Error(`Config file exceeds ${MAX_CONFIG_FILE_BYTES} bytes limit: ${file}`);
+  }
+  try {
+    return fs.readFileSync(file, "utf-8");
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || (allowUnreadable && (code === "EPERM" || code === "EACCES"))) {
+      return undefined;
+    }
+    throw new Error(
+      `Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
+}
+
+function readConfigDefaultsFile(file: string): Record<string, unknown> {
+  const raw = readConfigTextSafe(file);
+  if (raw === undefined) return {};
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -135,16 +164,8 @@ export function loadConfigDefaults(
 }
 
 function readLighthouseSection(file: string): Record<string, unknown> {
-  let raw: string;
-  try {
-    raw = fs.readFileSync(file, "utf-8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
-    throw new Error(
-      `Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error },
-    );
-  }
+  const raw = readConfigTextSafe(file);
+  if (raw === undefined) return {};
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -242,19 +263,8 @@ export type LoadedSecurityPolicy = {
 const WAIVER_HASH_RE = /^(?:sha256:)?[0-9a-f]{12,64}$/i;
 
 function readSecuritySection(file: string, allowUnreadable = false): Record<string, unknown> {
-  let raw: string;
-  try {
-    raw = fs.readFileSync(file, "utf-8");
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === "ENOENT" || (allowUnreadable && (code === "EPERM" || code === "EACCES"))) {
-      return {};
-    }
-    throw new Error(
-      `Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error },
-    );
-  }
+  const raw = readConfigTextSafe(file, allowUnreadable);
+  if (raw === undefined) return {};
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -386,16 +396,8 @@ export type LoadedYieldPolicy = {
 };
 
 function readYieldSection(file: string): Record<string, unknown> {
-  let raw: string;
-  try {
-    raw = fs.readFileSync(file, "utf-8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
-    throw new Error(
-      `Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error },
-    );
-  }
+  const raw = readConfigTextSafe(file);
+  if (raw === undefined) return {};
   let json: unknown;
   try {
     json = JSON.parse(raw);
@@ -449,22 +451,23 @@ export function loadYieldPolicy(
       if (!isYieldMode(value)) {
         throw new Error(`${file}: yield.${key} must be one of "zealakit", "host", or "auto".`);
       }
+      const safeKey = SAFE_YIELD_KEY_RE.test(key) ? key : "<redacted-key>";
       if (NON_YIELDABLE_STAGES.has(key)) {
-        ignoredProjectEscalation.push(key);
-        warnings.push(`${file}: ignoring yield.${key} because '${key}' is non-yieldable.`);
+        ignoredProjectEscalation.push(safeKey);
+        warnings.push(`${file}: ignoring yield.${safeKey} because '${safeKey}' is non-yieldable.`);
         continue;
       }
       if (isProjectLocal && value === "host") {
-        ignoredProjectEscalation.push(key);
+        ignoredProjectEscalation.push(safeKey);
         warnings.push(
-          `${PROJECT_CONFIG_FILE}: ignoring yield.${key}="host" in project-local config; configure host yielding in user config or --config.`,
+          `${PROJECT_CONFIG_FILE}: ignoring yield.${safeKey}="host" in project-local config; configure host yielding in user config or --config.`,
         );
         continue;
       }
       if (isProjectLocal && value === "auto" && modes[key] === "zealakit") {
-        ignoredProjectEscalation.push(key);
+        ignoredProjectEscalation.push(safeKey);
         warnings.push(
-          `${PROJECT_CONFIG_FILE}: ignoring yield.${key}="auto" in project-local config because user config locks it to "zealakit".`,
+          `${PROJECT_CONFIG_FILE}: ignoring yield.${safeKey}="auto" in project-local config because user config locks it to "zealakit".`,
         );
         continue;
       }

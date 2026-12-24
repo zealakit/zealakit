@@ -41,6 +41,12 @@ export function parseExternalSpec(spec: string, cwd: string): ParsedSpec {
     return { ok: true, source: { kind: "path", dir: path.resolve(cwd, spec) } };
   }
   const [location = "", ...refParts] = spec.slice("github:".length).split("#");
+  if (location.includes("\\")) {
+    return {
+      ok: false,
+      error: `'${spec}': backslashes are not allowed in github: source paths.`,
+    };
+  }
   const ref = refParts.join("#") || undefined;
   const [owner, repo, ...rest] = location.split("/");
   if (!isValidGithubSegment(owner) || !isValidGithubSegment(repo)) {
@@ -105,7 +111,11 @@ export function inspectExternalSpec(
 
 export type FetchLike = (
   url: string,
-  init?: { headers?: Record<string, string>; signal?: AbortSignal },
+  init?: {
+    redirect?: "error" | "follow" | "manual";
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  },
 ) => Promise<{
   ok: boolean;
   status: number;
@@ -290,6 +300,25 @@ async function readBoundedResponseBuffer(
   return { ok: true, buffer };
 }
 
+async function readBoundedResponseText(
+  response: Awaited<ReturnType<FetchLike>>,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
+  if (response.body) {
+    const res = await readBoundedResponseBuffer(response, maxBytes);
+    if (!res.ok) return res;
+    return { ok: true, text: res.buffer.toString("utf-8") };
+  }
+  const text = await response.text();
+  if (Buffer.byteLength(text, "utf-8") > maxBytes) {
+    return {
+      ok: false,
+      error: `Response exceeds maximum allowed size (${maxBytes} bytes).`,
+    };
+  }
+  return { ok: true, text };
+}
+
 async function downloadAndExtract(
   owner: string,
   repo: string,
@@ -308,6 +337,7 @@ async function downloadAndExtract(
   let response: Awaited<ReturnType<FetchLike>>;
   try {
     response = await fetchImpl(`https://codeload.github.com/${owner}/${repo}/tar.gz/${sha}`, {
+      redirect: "error",
       signal: AbortSignal.timeout(limits.timeoutMs),
     });
   } catch (error) {
@@ -329,17 +359,18 @@ async function downloadAndExtract(
     fs.writeFileSync(archive, payload.buffer);
 
     const tarOptions = {
+      cwd: work,
       maxBufferBytes: 64 * 1024 * 1024,
       timeoutMs: limits.timeoutMs,
       trustTier: "untrusted" as const,
     };
-    const namesRes = runProcessSync("tar", ["-tzf", archive], tarOptions);
+    const namesRes = runProcessSync("tar", ["-tzf", "recipe.tar.gz"], tarOptions);
     if (namesRes.spawnError || namesRes.exitCode !== 0) {
       return [
         `Could not inspect archive for ${owner}/${repo}@${sha}: ${namesRes.spawnError?.message ?? (namesRes.stderr.trim() || `exit ${namesRes.exitCode}`)}`,
       ];
     }
-    const verboseRes = runProcessSync("tar", ["-tvzf", archive], tarOptions);
+    const verboseRes = runProcessSync("tar", ["-tvzf", "recipe.tar.gz"], tarOptions);
     if (verboseRes.spawnError || verboseRes.exitCode !== 0) {
       return [
         `Could not inspect archive for ${owner}/${repo}@${sha}: ${verboseRes.spawnError?.message ?? (verboseRes.stderr.trim() || `exit ${verboseRes.exitCode}`)}`,
@@ -367,14 +398,14 @@ async function downloadAndExtract(
       "tar",
       [
         "-xzf",
-        archive,
+        "recipe.tar.gz",
         "-C",
-        extracted,
+        "extracted",
         "--strip-components=1",
         "--no-same-owner",
         "--no-same-permissions",
       ],
-      { timeoutMs: limits.timeoutMs, trustTier: "untrusted" },
+      { cwd: work, timeoutMs: limits.timeoutMs, trustTier: "untrusted" },
     );
     if (extractRes.spawnError || extractRes.exitCode !== 0) {
       return [
@@ -451,15 +482,11 @@ export async function resolveExternalRecipe(
       { allowUnsafeRecipe: options.allowUnsafeRecipe, securityPolicy: options.securityPolicy },
     );
     if (!loaded.ok) return { ok: false, errors: loaded.errors };
-    if (
-      options.expectedTreeHash &&
-      loaded.recipe.external?.treeHash &&
-      loaded.recipe.external.treeHash !== options.expectedTreeHash
-    ) {
+    if (options.expectedTreeHash && loaded.recipe.external?.treeHash !== options.expectedTreeHash) {
       return {
         ok: false,
         errors: [
-          `Local external recipe '${spec}' treeHash '${loaded.recipe.external.treeHash.slice(0, 19)}' does not match pinned '${options.expectedTreeHash.slice(0, 19)}'.`,
+          `Local external recipe '${spec}' treeHash '${loaded.recipe.external?.treeHash?.slice(0, 19) ?? "missing"}' does not match pinned '${options.expectedTreeHash.slice(0, 19)}'.`,
         ],
       };
     }
@@ -503,6 +530,7 @@ export async function resolveExternalRecipe(
       shaResponse = await fetchImpl(
         `https://api.github.com/repos/${source.owner}/${source.repo}/commits/${encodeURIComponent(ref)}`,
         {
+          redirect: "error",
           headers: { Accept: "application/vnd.github.sha", "User-Agent": "zealakit" },
           signal: AbortSignal.timeout(timeoutMs),
         },
@@ -523,14 +551,14 @@ export async function resolveExternalRecipe(
         ],
       };
     }
-    const shaText = await shaResponse.text();
-    if (shaText.length > 4096) {
+    const shaPayload = await readBoundedResponseText(shaResponse, 4096);
+    if (!shaPayload.ok) {
       return {
         ok: false,
         errors: [`Unexpected commit response for ${source.owner}/${source.repo}@${ref}.`],
       };
     }
-    sha = shaText.trim();
+    sha = shaPayload.text.trim();
     if (!SHA_RE.test(sha)) {
       return {
         ok: false,
@@ -572,15 +600,11 @@ export async function resolveExternalRecipe(
   if (!loaded.ok) {
     return { ok: false, errors: loaded.errors };
   }
-  if (
-    options.expectedTreeHash &&
-    loaded.recipe.external?.treeHash &&
-    loaded.recipe.external.treeHash !== options.expectedTreeHash
-  ) {
+  if (options.expectedTreeHash && loaded.recipe.external?.treeHash !== options.expectedTreeHash) {
     return {
       ok: false,
       errors: [
-        `Cached external recipe '${spec}' treeHash '${loaded.recipe.external.treeHash.slice(0, 19)}' does not match pinned '${options.expectedTreeHash.slice(0, 19)}'.`,
+        `Cached external recipe '${spec}' treeHash '${loaded.recipe.external?.treeHash?.slice(0, 19) ?? "missing"}' does not match pinned '${options.expectedTreeHash.slice(0, 19)}'.`,
       ],
     };
   }

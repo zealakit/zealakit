@@ -77,11 +77,91 @@ export async function executeMediaRequest(
       promptBrief: request.promptBrief,
     });
 
+  function redactEndpointUrl(rawUrl: string): string {
+    try {
+      const parsed = new URL(rawUrl);
+      return `${parsed.origin}${parsed.pathname}`;
+    } catch {
+      return "[invalid-url]";
+    }
+  }
+
+  async function readBoundedText(response: Response, maxBytes: number): Promise<string> {
+    const lenHeader = response.headers.get("content-length");
+    if (lenHeader) {
+      const parsedLen = Number.parseInt(lenHeader, 10);
+      if (Number.isFinite(parsedLen) && parsedLen > maxBytes) {
+        throw new Error(`API response exceeds ${maxBytes} bytes limit.`);
+      }
+    }
+    const reader = response.body?.getReader?.();
+    if (!reader) {
+      const text = await response.text();
+      return text.slice(0, maxBytes);
+    }
+    const decoder = new TextDecoder();
+    let bytes = 0;
+    let out = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel();
+        throw new Error(`API response exceeds ${maxBytes} bytes limit.`);
+      }
+      out += decoder.decode(value, { stream: true });
+    }
+    out += decoder.decode();
+    return out;
+  }
+
+  function redactEndpointUrl(rawUrl: string): string {
+    try {
+      const parsed = new URL(rawUrl);
+      return `${parsed.origin}${parsed.pathname}`;
+    } catch {
+      return "[invalid-url]";
+    }
+  }
+
+  async function readBoundedText(response: Response, maxBytes: number): Promise<string> {
+    const lenHeader = response.headers.get("content-length");
+    if (lenHeader) {
+      const parsedLen = Number.parseInt(lenHeader, 10);
+      if (Number.isFinite(parsedLen) && parsedLen > maxBytes) {
+        throw new Error(`API response exceeds ${maxBytes} bytes limit.`);
+      }
+    }
+    const reader = response.body?.getReader?.();
+    if (!reader) {
+      const text = await response.text();
+      return text.slice(0, maxBytes);
+    }
+    const decoder = new TextDecoder();
+    let bytes = 0;
+    let out = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        await reader.cancel();
+        throw new Error(`API response exceeds ${maxBytes} bytes limit.`);
+      }
+      out += decoder.decode(value, { stream: true });
+    }
+    out += decoder.decode();
+    return out;
+  }
+
   // Always compute apiNotice if API mode is selected.
   const apiCfg = resolved.mode === "api" ? resolveApiConfig(request.kind, env) : null;
   const apiNotice = apiCfg
     ? {
-        endpointUrl: apiCfg.endpointUrl,
+        endpointUrl: redactEndpointUrl(apiCfg.endpointUrl),
         apiKeyEnvName: apiCfg.apiKeyEnvName,
         costNotice:
           "External API call may incur usage charges. Confirm destination, prompt, and output path before passing --execute --yes.",
@@ -221,6 +301,7 @@ export async function executeMediaRequest(
   try {
     const response = await fetchImpl(apiCfg.endpointUrl, {
       method: "POST",
+      redirect: "error",
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${env[apiCfg.apiKeyEnvName] ?? ""}`,
@@ -233,7 +314,7 @@ export async function executeMediaRequest(
       }),
       signal: controller.signal,
     });
-    const text = await response.text();
+    const text = await readBoundedText(response, 256 * 1024);
     return {
       status: response.ok ? "executed" : "failed",
       provider: "api",

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { assertPathSegmentsSafe, resolveStagingPath } from "@zealakit/sdk/fs";
+import { buildChildEnv } from "@zealakit/sdk/security";
 
 import type { Allowed3dBinary } from "./types.js";
 
@@ -35,17 +36,6 @@ const PATH_FLAGS = new Set([
   "-s",
 ]);
 const ASSET_EXT_RE = /\.(?:blend|glb|gltf|fbx|py|tscn|usd|obj)$/i;
-const STRIPPED_ENV_KEYS = [
-  "NODE_OPTIONS",
-  "LD_PRELOAD",
-  "LD_LIBRARY_PATH",
-  "DYLD_INSERT_LIBRARIES",
-  "DYLD_LIBRARY_PATH",
-  "PYTHONPATH",
-  "PYTHONSTARTUP",
-  "BLENDER_USER_SCRIPTS",
-  "BLENDER_SYSTEM_SCRIPTS",
-];
 
 export function format3dCommandPreview(binary: string, args: readonly string[]): string {
   const quote = (tok: string): string =>
@@ -101,8 +91,9 @@ export function validateSafe3dArgs(
       continue;
     }
     const eqIdx = arg.startsWith("-") ? arg.indexOf("=") : -1;
-    const flagPart = eqIdx > 0 ? arg.slice(0, eqIdx) : arg;
-    const valPart = eqIdx > 0 ? arg.slice(eqIdx + 1) : undefined;
+    const shortAttach = eqIdx < 0 ? /^(-[Pios])(.+)$/.exec(arg) : null;
+    const flagPart = eqIdx > 0 ? arg.slice(0, eqIdx) : shortAttach ? shortAttach[1]! : arg;
+    const valPart = eqIdx > 0 ? arg.slice(eqIdx + 1) : shortAttach ? shortAttach[2] : undefined;
     if (BLOCKED_3D_FLAGS.has(flagPart.toLowerCase())) {
       errors.push(`Rejected disallowed flag '${flagPart}' in arg[${i}].`);
       continue;
@@ -129,11 +120,7 @@ export function validateSafe3dArgs(
 }
 
 export function buildSafe3dEnv(baseEnv: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  const clean: NodeJS.ProcessEnv = { ...baseEnv };
-  for (const key of STRIPPED_ENV_KEYS) {
-    delete clean[key];
-  }
-  return clean;
+  return buildChildEnv("untrusted", baseEnv);
 }
 
 export type Safe3dRunResult = {

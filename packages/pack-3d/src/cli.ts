@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { assertPathSegmentsSafe, readTextInsideRoot } from "@zealakit/sdk/fs";
+import { assertPathSegmentsSafe, readTextInsideRoot, writeStagedFile } from "@zealakit/sdk/fs";
 
 import {
   audit3dBudget,
@@ -74,10 +74,15 @@ const hostCapabilities = (readFlagValue("--host-capabilities") ?? "")
   .filter(Boolean);
 
 function writeIfMissing(absPath: string, content: string, written: string[], cwd: string): void {
-  if (fs.existsSync(absPath)) return;
-  fs.mkdirSync(path.dirname(absPath), { recursive: true });
-  fs.writeFileSync(absPath, content, "utf-8");
-  written.push(path.relative(cwd, absPath));
+  try {
+    fs.lstatSync(absPath);
+    return;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") return;
+  }
+  const rel = path.relative(cwd, absPath);
+  writeStagedFile(cwd, rel, content);
+  written.push(rel);
 }
 
 async function main(): Promise<void> {
@@ -141,23 +146,26 @@ async function main(): Promise<void> {
       return;
     }
     const abs = path.resolve(process.cwd(), fileArg);
-    let absStat: fs.Stats;
+    let rawSpec: string | undefined;
     try {
-      absStat = fs.lstatSync(abs);
-    } catch {
-      const msg = `File not found: ${abs}`;
-      console.log(json ? JSON.stringify({ ok: false, error: "not_found", message: msg }) : msg);
-      process.exitCode = 3;
-      return;
-    }
-    if (absStat.isSymbolicLink() || !absStat.isFile() || absStat.size > 512 * 1024) {
-      const msg = `Scene spec must be a regular non-symlink file <= 512 KiB: ${abs}`;
+      rawSpec = readTextInsideRoot(process.cwd(), fileArg, {
+        maxBytes: 512 * 1024,
+        throwOnEscape: true,
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : `Unsafe path: ${fileArg}`;
       console.log(json ? JSON.stringify({ ok: false, error: "unsafe_path", message: msg }) : msg);
       process.exitCode = 3;
       return;
     }
+    if (rawSpec === undefined) {
+      const msg = `Scene spec must be a regular non-symlink file <= 512 KiB inside workspace: ${fileArg}`;
+      console.log(json ? JSON.stringify({ ok: false, error: "not_found", message: msg }) : msg);
+      process.exitCode = 3;
+      return;
+    }
     try {
-      const parsed = JSON.parse(fs.readFileSync(abs, "utf-8")) as unknown;
+      const parsed = JSON.parse(rawSpec) as unknown;
       if (subcommand === "validate") {
         const errors = validate3dSceneSpec(parsed);
         if (requireLicenses) {

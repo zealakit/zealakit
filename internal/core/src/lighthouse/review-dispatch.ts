@@ -20,7 +20,15 @@ import {
   readTextInsideRoot,
   resolveStagingPath,
 } from "@zealakit/sdk/fs";
-import { sanitizeExcerpt, scanMarkdownContent, scanUnicodeStealth } from "@zealakit/sdk/security";
+import {
+  sanitizeExcerpt,
+  scanDependencyRedirection,
+  scanMarkdownContent,
+  scanMcpAndPluginManifest,
+  scanPackageLifecycleScripts,
+  scanTextPayload,
+  scanUnicodeStealth,
+} from "@zealakit/sdk/security";
 
 import { inspectGitWorktreeSafe } from "../process/git-safe.js";
 import { readProjectManifest } from "../project-manifest.js";
@@ -120,6 +128,9 @@ const CANONICAL_MANIFEST_PATHS = [
 const SENSITIVE_ESCALATION_PATTERNS: readonly RegExp[] = [
   /^(?:\.agents\/)?skills\//i,
   /(?:^|\/)\.agents\/skills\//i,
+  /^(?:AGENTS(?:\.override)?|CLAUDE|GEMINI|CODEX)\.md$/i,
+  /(?:^|\/)\.(?:claude|cursor|zlak-flow)\//i,
+  /(?:^|\/)(?:zealakit\.config\.json|\.npmrc|mcp\.json|plugin\.json|dockerfile|project\.godot)$/i,
   /^zealakit\.json$/i,
   /(?:^|\/)licenses\.json$/i,
   /(?:^|\/)(?:package\.json|pnpm-lock\.yaml|package-lock\.json|yarn\.lock|Cargo\.lock|go\.sum)$/i,
@@ -570,8 +581,13 @@ export function runDeterministicReview(
         });
       }
     } else if (isJson) {
-      const stealth = scanUnicodeStealth(raw, rel, hash);
-      for (const sf of stealth) {
+      const secFindings = [
+        ...scanUnicodeStealth(raw, rel, hash),
+        ...scanPackageLifecycleScripts(raw, rel, hash),
+        ...scanMcpAndPluginManifest(raw, rel, hash, { trustTier: "external" }),
+        ...scanDependencyRedirection(raw, rel, hash),
+      ];
+      for (const sf of secFindings) {
         findings.push({
           file: sf.path,
           symbolOrRuleId: sf.ruleId,
@@ -583,8 +599,11 @@ export function runDeterministicReview(
       }
     } else {
       targetKinds.add("code-or-diff");
-      const stealth = scanUnicodeStealth(raw, rel, hash);
-      for (const sf of stealth) {
+      const secFindings = [
+        ...scanTextPayload(raw, rel, hash, "script", { trustTier: "external" }),
+        ...scanDependencyRedirection(raw, rel, hash),
+      ];
+      for (const sf of secFindings) {
         findings.push({
           file: sf.path,
           symbolOrRuleId: sf.ruleId,

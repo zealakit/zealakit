@@ -45,9 +45,17 @@ export async function execute3dRequest(
     });
 
   const apiCfg = resolved.mode === "api" ? resolve3dApiConfig(env) : null;
+  const redactEndpointUrl = (rawUrl: string): string => {
+    try {
+      const parsed = new URL(rawUrl);
+      return `${parsed.origin}${parsed.pathname}`;
+    } catch {
+      return "[invalid-url]";
+    }
+  };
   const apiNotice = apiCfg
     ? {
-        endpointUrl: apiCfg.endpointUrl,
+        endpointUrl: redactEndpointUrl(apiCfg.endpointUrl),
         apiKeyEnvName: apiCfg.apiKeyEnvName,
         costNotice:
           "External 3D generation/rigging API call may incur charges. Confirm endpoint, prompt, and output path before passing --execute --yes.",
@@ -192,7 +200,33 @@ export async function execute3dRequest(
       }),
       signal: controller.signal,
     });
-    const text = await response.text();
+    const lenHeader = response.headers.get("content-length");
+    if (lenHeader) {
+      const parsedLen = Number.parseInt(lenHeader, 10);
+      if (Number.isFinite(parsedLen) && parsedLen > 256 * 1024) {
+        throw new Error("API response exceeds 262144 bytes limit.");
+      }
+    }
+    const reader = response.body?.getReader?.();
+    let text = "";
+    if (!reader) {
+      text = (await response.text()).slice(0, 256 * 1024);
+    } else {
+      const decoder = new TextDecoder();
+      let bytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        bytes += value.byteLength;
+        if (bytes > 256 * 1024) {
+          await reader.cancel();
+          throw new Error("API response exceeds 262144 bytes limit.");
+        }
+        text += decoder.decode(value, { stream: true });
+      }
+      text += decoder.decode();
+    }
     return {
       status: response.ok ? "executed" : "failed",
       provider: "api",

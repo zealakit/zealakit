@@ -104,7 +104,7 @@ const WORKFLOW_ALIAS_MAP: Readonly<
 });
 
 const INLINE_CLAUSE_SPLIT_RE = /(?:->|→|[,;|\r\n]+|(?<=\s)[–—-](?=\s))/;
-const MODEL_ID_TOKEN_RE = /^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,79}$/;
+const MODEL_ID_TOKEN_RE = /^(?!.*:\/\/)[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,79}$/;
 const BARE_MODEL_SHAPE_RE = /[./:\d-]/;
 const DEEP_REVIEW_PHRASE_RE =
   /(?:^|[\s,;|])(?:review[- ]deep|deep[- ]review|\/zlk-review-deep)(?=$|[\s,;|])/i;
@@ -221,10 +221,10 @@ const ENV_VAR_NAME_RE = /^[A-Z][A-Z0-9_]{1,63}$/;
 const SECRET_VALUE_RE =
   /(?:(?:^|[^A-Za-z0-9_-])(?:sk-[A-Za-z0-9_-]{16,}|sk_(?:live|test)_[A-Za-z0-9]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{16,}|xai-[A-Za-z0-9_-]{16,}|gsk_[A-Za-z0-9]{16,}|hf_[A-Za-z0-9]{16,}|npm_[A-Za-z0-9]{16,}|pplx-[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})|Bearer[:\s]+[A-Za-z0-9._-]{16,}|\b[A-Z0-9_]*(?:API_KEY|SECRET|TOKEN)\s*=\s*\S+)/i;
 const APPROVED_GATE_RE =
-  /^(commit|media-export|step:(?:analyze|design|plan|coding|media|review|commit))(?::sha256:[0-9a-f]{12,64})?$/;
+  /^(commit|media-export|step:(?:analyze|design|plan|coding|media|review|commit))$/;
 const MAX_USER_PROMPT_SCAN_CHARS = 2000;
 const PER_STEP_GATE_NEGATION_RES: readonly RegExp[] = [
-  /\b(?:run\s+)?non[- ]?stop\b/i,
+  /\b(?:run|execute|advance)\s+non[- ]?stop\b/i,
   /\b(?:do\s+not|don't|dont|no|without|never|skip)\s+(?:(?:pause|stop|wait|ask(?:\s+me)?|check\s*in|confirm(?:ation)?|approv(?:e|al)|gate|gating)(?:\s+[a-z0-9_-]+){0,4}\s+(?:after|before|between|at)\s+(?:each|every)?\s*(?:step|stage|phase)s?|(?:per[- ]step|step[- ]by[- ]step)\s+(?:approval|confirmation|gate|gating|sign[- ]?off)?|(?:approval|confirmation|gating)\s+(?:after|before|between|at)\s+(?:each|every)?\s*(?:step|stage|phase)s?)\b/i,
   /(?:không|đừng|khỏi)\s+(?:cần\s+)?(?:hỏi|xác\s*nhận|duyệt|dừng)(?:\s+(?:lại|tôi|với\s+tôi))?\s+(?:sau|giữa|ở)\s+(?:mỗi|từng)\s+(?:bước|giai\s*đoạn|stage)/i,
 ];
@@ -1159,6 +1159,12 @@ function resolveUserWorkflowConfig(
   return null;
 }
 
+const SAFE_CONFIG_KEY_RE = /^[A-Za-z0-9._-]{1,40}$/;
+
+function sanitizeConfigKeySegment(key: string): string {
+  return SAFE_CONFIG_KEY_RE.test(key) ? key : "<redacted-key>";
+}
+
 function scanQuarantinedKeys(
   obj: Record<string, unknown>,
   labelPrefix: string,
@@ -1169,7 +1175,8 @@ function scanQuarantinedKeys(
   for (const key of Object.keys(obj)) {
     if (FORBIDDEN_KEYS.has(key)) continue;
     const val = obj[key];
-    const safePath = cleanLabel(labelPrefix ? `${labelPrefix}.${key}` : key);
+    const safeKey = sanitizeConfigKeySegment(key);
+    const safePath = cleanLabel(labelPrefix ? `${labelPrefix}.${safeKey}` : safeKey);
     if (TIER_BC_KEYS.has(key)) {
       ignored.push(`legacy-zlak-flow: stripped untrusted '${safePath}'`);
       continue;
@@ -1505,12 +1512,15 @@ export function resolveWorkflowConfig(
 }
 
 export function detectPerStepGateIntent(userPrompt?: string): boolean {
-  const sample = userPrompt
+  const normalized = userPrompt
     ?.normalize("NFC")
     .replace(/[\u2018\u2019]/g, "'")
-    .trim()
-    .slice(0, MAX_USER_PROMPT_SCAN_CHARS);
-  if (!sample) return false;
+    .trim();
+  if (!normalized) return false;
+  const sample =
+    normalized.length > MAX_USER_PROMPT_SCAN_CHARS
+      ? `${normalized.slice(0, MAX_USER_PROMPT_SCAN_CHARS)}\n${normalized.slice(-1000)}`
+      : normalized;
   const clauses = sample
     .split(/[.;!\r\n]+/)
     .map((c) => c.trim())
@@ -1563,7 +1573,7 @@ function parseApprovedGates(rawList?: readonly string[]): Set<string> {
       const match = APPROVED_GATE_RE.exec(token);
       if (!match || !match[1]) {
         throw new UsageValidationError(
-          `Invalid --approve gate '${part.trim()}'. Expected 'commit', 'media-export', 'step:<step>', or '<gate>:sha256:<12-64 hex>'.`,
+          `Invalid --approve gate '${part.trim()}'. Expected 'commit', 'media-export', or 'step:<step>' (unverified ':sha256:...' suffixes are rejected).`,
         );
       }
       matchedInArg = true;
@@ -1741,7 +1751,8 @@ export function buildWorkflowPacket(
   const sharedAnalyze = {
     reusedAcrossBranches: branch === "both" || (activeSet.has("coding") && activeSet.has("media")),
     discoveredInputs: analyzePacket.discoveredInputs,
-    ...(activeSet.has("analyze") && analyzePacket.isolatedChallengePacket
+    ...((activeSet.has("analyze") || activeSet.has("review")) &&
+    analyzePacket.isolatedChallengePacket
       ? { isolatedChallengePacket: analyzePacket.isolatedChallengePacket }
       : {}),
   };
@@ -1767,6 +1778,7 @@ export function buildWorkflowPacket(
       mode: requiresFullLayer0 ? "full" : (options.mode ?? "full"),
       isolation: options.isolation ?? "auto",
       failureLoopHint: analyzePacket.failureLoopHint,
+      taskWeight: inferredWeight,
       maxAgents: options.maxAgents,
       env: options.env,
       fromMetaUrl: options.fromMetaUrl ?? import.meta.url,

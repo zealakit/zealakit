@@ -472,13 +472,45 @@ function matchesTextLfsPattern(pattern: string): string | null {
     }
   }
   if (lower.includes("[") && lower.includes("]")) {
-    const normalized = lower.replace(/\[([^\]]+)\]/g, (_, chars: string) =>
-      chars.length === 1 ? chars : "",
-    );
-    for (const ext of TEXT_LFS_EXTENSIONS) {
-      if (normalized.endsWith(ext)) return ext;
+    const extCandidate = lower.slice(lower.lastIndexOf("."));
+    if (extCandidate.startsWith(".") && extCandidate.length <= 24) {
+      let safeRegexSrc = "^";
+      for (let i = 0; i < extCandidate.length; i += 1) {
+        const ch = extCandidate[i]!;
+        if (ch === "[" && extCandidate.indexOf("]", i) > i) {
+          const close = extCandidate.indexOf("]", i);
+          const cls = extCandidate.slice(i + 1, close).replace(/[\\^]/g, "");
+          safeRegexSrc += cls.length > 0 ? `[${cls}]` : "";
+          i = close;
+        } else if (ch === "?") {
+          safeRegexSrc += ".";
+        } else {
+          safeRegexSrc += ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }
+      }
+      safeRegexSrc += "$";
+      try {
+        const re = new RegExp(safeRegexSrc, "i");
+        for (const ext of TEXT_LFS_EXTENSIONS) {
+          if (re.test(ext)) return ext;
+        }
+      } catch {
+        // Ignore malformed bracket expressions.
+      }
+    }
+  } else if (lower.includes("?") && lower.lastIndexOf(".") >= 0) {
+    const extCandidate = lower.slice(lower.lastIndexOf("."));
+    if (extCandidate.length <= 16) {
+      const re = new RegExp(
+        `^${extCandidate.replace(/[.*+^${}()|[\]\\]/g, "\\$&").replace(/\?/g, ".")}$`,
+        "i",
+      );
+      for (const ext of TEXT_LFS_EXTENSIONS) {
+        if (re.test(ext)) return ext;
+      }
     }
   }
+  if (/^(?:game|locales)\/(?:\*+|\*\/\*+)$/.test(lower)) return lower;
   return null;
 }
 
@@ -525,7 +557,7 @@ function checkSingleGitattributesFile(
   if (res.kind !== "ok") return;
 
   const lfsMacros = new Set<string>();
-  const lastViolationByPattern = new Map<string, string | null>();
+  const stateByPattern = new Map<string, { target: string; filter: boolean; merge: boolean }>();
 
   for (const rawLine of res.text.split(/\r?\n/)) {
     const line = rawLine.trim();
@@ -545,30 +577,45 @@ function checkSingleGitattributesFile(
     const match = /^("[^"\\]*(?:\\.[^"\\]*)*"|\S+)\s+(.*)$/.exec(line);
     if (!match) continue;
     const rawPattern = match[1]!;
+    const patternKey = unquoteGitPattern(rawPattern);
     const attrTokens = (match[2] ?? "").split(/\s+/).filter(Boolean);
     const matchedTarget = matchesTextLfsPattern(rawPattern);
     if (!matchedTarget) continue;
 
-    if (lineUsesLfs(attrTokens, lfsMacros)) {
-      lastViolationByPattern.set(unquoteGitPattern(rawPattern), matchedTarget);
-    } else if (
-      attrTokens.includes("-filter") ||
-      attrTokens.includes("!filter") ||
-      attrTokens.some((t) => t.startsWith("filter=") && t !== "filter=lfs")
-    ) {
-      lastViolationByPattern.set(unquoteGitPattern(rawPattern), null);
+    const prev = stateByPattern.get(patternKey) ?? {
+      target: matchedTarget,
+      filter: false,
+      merge: false,
+    };
+    for (const token of attrTokens) {
+      if (token === "filter=lfs") prev.filter = true;
+      else if (token === "-filter" || token === "!filter" || token.startsWith("filter=")) {
+        prev.filter = false;
+      } else if (token === "merge=lfs") prev.merge = true;
+      else if (token === "-merge" || token === "!merge" || token.startsWith("merge=")) {
+        prev.merge = false;
+      } else if (token.startsWith("-") || token.startsWith("!")) {
+        if (lfsMacros.has(token.slice(1))) {
+          prev.filter = false;
+          prev.merge = false;
+        }
+      } else if (lfsMacros.has(token)) {
+        prev.filter = true;
+        prev.merge = true;
+      }
     }
+    stateByPattern.set(patternKey, prev);
   }
 
-  for (const [pattern, matchedTarget] of lastViolationByPattern.entries()) {
-    if (!matchedTarget) continue;
+  for (const [pattern, st] of stateByPattern.entries()) {
+    if (!st.filter && !st.merge) continue;
     pushDiag(
       diagnostics,
       "GAME_L10N_TEXT_IN_LFS",
       "error",
       "game-l10n-no-text-in-lfs",
       relPath,
-      `Git LFS rule '${pattern}' tracks text/locale files (${matchedTarget}).`,
+      `Git LFS rule '${pattern}' tracks text/locale files (${st.target}).`,
       "Remove 'filter=lfs' / 'merge=lfs' for text, script, config, JSON, PO/POT, CSV, SRT, and VTT files; keep LFS strictly binary-only.",
     );
   }
@@ -1890,6 +1937,9 @@ export function analyzeGameLocalization(
     return;
   }
 
+  if (isGodot) {
+    checkSingleGitattributesFile(root, "game/.gitattributes", diagnostics);
+  }
   checkSingleGitattributesFile(root, `${localesDirRel}/.gitattributes`, diagnostics);
 
   const manifestRel = `${localesDirRel}/l10n.json`;
@@ -1941,6 +1991,9 @@ export function analyzeGameLocalization(
 
   if (manifest.text.dir !== localesDirRel) {
     checkSingleGitattributesFile(root, `${manifest.text.dir}/.gitattributes`, diagnostics);
+  }
+  if (manifest.media?.subtitleDir && manifest.media.subtitleDir !== localesDirRel) {
+    checkSingleGitattributesFile(root, `${manifest.media.subtitleDir}/.gitattributes`, diagnostics);
   }
 
   checkFallbackCycles(manifest, manifestRel, diagnostics);

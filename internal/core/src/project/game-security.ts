@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { sanitizeExcerpt } from "@zealakit/sdk/security";
+
 import { parseSemver } from "../deps/semver.js";
 import { isSafeDirectoryInsideRoot } from "../scaffold/paths.js";
 import { lstatOrUndefined, type StructureDiagnostic } from "./check-types.js";
@@ -109,18 +111,22 @@ function matchesExportSubpath(exportsSet: ReadonlySet<string>, sub: string): boo
 }
 
 export function analyzeGodotSecurity(root: string, diagnostics: StructureDiagnostic[]): void {
-  const gameRoot = path.join(root, "game");
-  if (lstatOrUndefined(gameRoot)?.isSymbolicLink()) {
+  const gameSubdir = path.join(root, "game");
+  if (lstatOrUndefined(gameSubdir)?.isSymbolicLink()) {
     pushSymlinkDiagnostic(diagnostics, "game");
     return;
   }
+  const hasGameSubdir = lstatOrUndefined(gameSubdir)?.isDirectory() ?? false;
+  const hasRootProject = lstatOrUndefined(path.join(root, "project.godot"))?.isFile() ?? false;
+  const gameRoot = hasGameSubdir ? gameSubdir : hasRootProject ? root : gameSubdir;
+  const projectGodotRel = hasGameSubdir ? "game/project.godot" : "project.godot";
 
-  const projectGodotPath = path.join(root, "game/project.godot");
+  const projectGodotPath = path.join(root, projectGodotRel);
   const projectGodotRes = readTextChecked(projectGodotPath);
   if (projectGodotRes.kind === "symlink") {
-    pushSymlinkDiagnostic(diagnostics, "game/project.godot");
+    pushSymlinkDiagnostic(diagnostics, projectGodotRel);
   } else if (projectGodotRes.kind === "oversized") {
-    pushOversizedDiagnostic(diagnostics, "game/project.godot", projectGodotRes.size);
+    pushOversizedDiagnostic(diagnostics, projectGodotRel, projectGodotRes.size);
   } else if (projectGodotRes.kind === "ok") {
     const enabledPlugins = new Set<string>();
     GODOT_PLUGIN_SECTION_RE.lastIndex = 0;
@@ -131,7 +137,7 @@ export function analyzeGodotSecurity(root: string, diagnostics: StructureDiagnos
       const enabledRaw = enabledMatch?.[1] ?? enabledMatch?.[2];
       if (!enabledRaw) continue;
       for (const m of enabledRaw.matchAll(/"([^"]+)"/g)) {
-        if (m[1]) enabledPlugins.add(m[1]);
+        if (m[1]) enabledPlugins.add(sanitizeExcerpt(m[1], 80));
       }
     }
     if (enabledPlugins.size > 0) {
@@ -140,10 +146,10 @@ export function analyzeGodotSecurity(root: string, diagnostics: StructureDiagnos
         category: "security",
         severity: "warn",
         rule: "godot-editor-plugins-reviewed",
-        path: "game/project.godot",
+        path: projectGodotRel,
         message: `Enabled Godot editor plugin(s) execute automatically inside the editor: ${[...enabledPlugins].sort().join(", ")}.`,
         fixHint:
-          "Audit each enabled plugin under 'game/addons/' and confirm trust before opening the project in Godot Editor.",
+          "Audit each enabled plugin under 'addons/' and confirm trust before opening the project in Godot Editor.",
         autoFixable: false,
       });
     }
@@ -310,9 +316,11 @@ export function analyzeBloomProject(root: string, diagnostics: StructureDiagnost
     pushOversizedDiagnostic(diagnostics, "package.json", pkgRes.size);
   } else if (pkgRes.kind === "ok") {
     try {
-      const pkg = JSON.parse(pkgRes.text) as {
-        perry?: { allow?: { nativeLibrary?: unknown } };
-      };
+      const parsed = JSON.parse(pkgRes.text) as unknown;
+      const pkg =
+        parsed && typeof parsed === "object" && !Array.isArray(parsed)
+          ? (parsed as { perry?: { allow?: { nativeLibrary?: unknown } } })
+          : {};
       const allowlist = pkg.perry?.allow?.nativeLibrary;
       if (!Array.isArray(allowlist) || allowlist.length === 0) {
         diagnostics.push({
@@ -362,7 +370,7 @@ export function analyzeBloomProject(root: string, diagnostics: StructureDiagnost
               severity: "warn",
               rule: "bloom-perry-native-allowlist",
               path: "package.json",
-              message: `'perry.allow.nativeLibrary' includes entries outside '@bloomengine/engine': ${unexpected.join(", ")}.`,
+              message: `'perry.allow.nativeLibrary' includes entries outside '@bloomengine/engine': ${unexpected.map((e) => sanitizeExcerpt(e, 80)).join(", ")}.`,
               fixHint:
                 'Restrict "perry.allow.nativeLibrary" strictly to reviewed native FFI packages.',
               autoFixable: false,
@@ -435,6 +443,10 @@ export function analyzeBloomProject(root: string, diagnostics: StructureDiagnost
   let truncatedReported = false;
   const walkCodeDir = (relDir: string, checkBloomApis: boolean): void => {
     const absDir = path.join(root, relDir);
+    if (lstatOrUndefined(absDir)?.isSymbolicLink()) {
+      pushSymlinkDiagnostic(diagnostics, relDir);
+      return;
+    }
     if (!isSafeDirectoryInsideRoot(root, absDir)) return;
 
     const walk = (dir: string): void => {

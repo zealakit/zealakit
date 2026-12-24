@@ -172,6 +172,11 @@ const GROUPS: SharedSkillGroup[] = [
     source: path.join(ROOT, "internal/discipline-product/skills/uxui"),
     targets: [{ dir: ROOT, skillPath: "skills/disciplines/product/uxui", preserve: [] }],
   },
+  {
+    name: "plugin-claude-commands",
+    source: path.join(ROOT, "skills/zealakit/commands"),
+    targets: [{ dir: ROOT, skillPath: "plugins/claude-code/commands", preserve: [] }],
+  },
 ];
 
 const IGNORED = new Set([".DS_Store"]);

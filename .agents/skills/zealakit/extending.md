@@ -67,10 +67,10 @@ fileTransforms: {
 
 ```bash
 pnpm check            # Oxlint + Oxfmt
-pnpm check:skills     # shared skills (repo-docs, solid, clean-architecture) match recipes/_shared
+pnpm check:skills     # shared skills (repo-docs, solid, clean-architecture, game-architecture, sql-schema, discipline-product, plugin-claude-commands)
 pnpm docs:check       # README links, headings & translation parity
 pnpm check:exports    # zero dead exports in @zealakit/core/internal
-pnpm typecheck        # packages, apps, tests, scripts, monitor
+pnpm typecheck        # packages, internal, tests, scripts, monitor (18 tsconfigs)
 pnpm test             # unit + in-process scaffold tests (seconds)
 pnpm test next mui    # only tests whose names match "next" or "mui"
 pnpm test --unit      # unit tests only (--scaffold for scaffold tests)

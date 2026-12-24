@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 /**
  * Diff-based monorepo test-generation CI gate.
  *
- * Compares changed production files (`packages/*`, `apps/*`, `schema/*.json`,
+ * Compares changed production files (`packages/*`, `internal/*`, `schema/*.json`,
  * `recipes/<code>/scaffold/...`, `skills/...`) against test changes
  * (`tests/unit/*.test.ts`, `tests/scaffold/*.test.ts`, `tests/helpers/*.ts`).
  *
@@ -44,7 +44,6 @@ export function requiresTestCoverage(filePath: string): boolean {
   if (/^packages\/[^/]+\/src\/.+\.ts$/.test(normalized)) return true;
   if (/^packages\/pack-coding\/ecosystems\/[^/]+\/src\/.+\.ts$/.test(normalized)) return true;
   if (/^internal\/[^/]+\/src\/.+\.ts$/.test(normalized)) return true;
-  if (/^apps\/[^/]+\/src\/.+\.ts$/.test(normalized)) return true;
   if (normalized.startsWith("internal/discipline-product/skills/")) return true;
   if (/^recipes\/.+\/scaffold\//.test(normalized)) return true;
   if (normalized.startsWith("skills/")) return true;

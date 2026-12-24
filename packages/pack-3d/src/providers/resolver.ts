@@ -8,6 +8,7 @@ import type {
 function isSafeEndpoint(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
+    if (parsed.username || parsed.password) return false;
     if (parsed.protocol === "https:") return true;
     return (
       parsed.protocol === "http:" &&

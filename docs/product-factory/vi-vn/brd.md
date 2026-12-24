@@ -112,7 +112,7 @@ User prompt
 | Chỉ mục `skills/manifest.json` gọn + Thin Router Safety Kernel + shim `/zlk-*` `<= 20` dòng | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Tách `SKILL.md` 26.6 KB xuống `<= 1,000` tokens tổng ban đầu |
 | Host-First Yielding + chính sách cấu hình không leo thang (`loadYieldPolicy`) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Dùng `packages/cli/src/config.ts`; không tạo `.zealakit/config.json` |
 | Lighthouse router, fallback grilling & Core-tier `check`/MCP (`PlanTokenStore` HMAC) | `zealakit` (core) | `[Planned MVP]` | `v1.0.0` MVP | Điều phối satellite qua subprocess; không cài ngầm |
-| Coding scaffolding, 31 templates, recipes, `add`/`diff`/`check`/`stack`, `deps`, `outdated`, 5 ecosystems (gồm `scope: "game"` — `godot`, `bloom`) | `@zealakit/pack-coding` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Cầu nối `optionalDependencies` giữ nguyên trải nghiệm `beta.12` |
+| Coding scaffolding, 31 templates, recipes, `create --stack`/`add --dry-run`/`check`, `deps`, `outdated`, 5 ecosystems (gồm `scope: "game"` — `godot`, `bloom`) | `@zealakit/pack-coding` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Cầu nối `optionalDependencies` giữ nguyên trải nghiệm `beta.12` |
 | UX/UI specs thuần text, tokens, `ux-system`/`ux-spec`, 3 `surfaceMode`, UX analyzer | `@zealakit/pack-uxui` | `[Implemented]` -> Tách `[Planned MVP]` | `v1.0.0` MVP | Satellite thử nghiệm đầu tiên; mặc định không sinh HTML/ảnh |
 | Thin Agent Harness Plugins tách rời không sao chép tài nguyên (`claude-code`, `gemini`, `grok`, `deepseek`) | `plugins/` | `[Planned MVP]` | `v1.0.0` MVP | Kích hoạt pack giữa phiên không cần khởi động lại + SemVer `/reload-plugins`; editor dùng MCP + repo rules |
 | `install.sh` gắn bản release (`--dry-run`, `--yes`, `SHA256SUMS`) + `zealakit setup` | `scripts/` + `zealakit` | `[Planned MVP]` | `v1.0.0` MVP | Không dùng `curl | sh`; kèm ghi chú PowerShell trên Windows |
@@ -146,7 +146,7 @@ User prompt
 - **Không cài ngầm hay leo thang quyền:** Khi thiếu satellite luôn hỏi xác nhận người dùng; cấu hình cấp dự án không được ghi đè chính sách bảo mật hoặc auto-yield của người dùng.
 - **Không đụng độ `bin` chưa có tiền tố:** Chỉ gói gốc `zealakit` sở hữu `bin.zealakit`.
 - **Không vendor lock-in:** Repo sinh ra vẫn là dự án chuẩn hệ sinh thái (`pnpm`, `go`, `uv`, `cargo`).
-- **Giữ nguyên ranh giới license:** `Apache-2.0` cho `@zealakit/sdk`, `zealakit`, `@zealakit/pack-uxui`, `@zealakit/pack-multimedia` và `@zealakit/pack-3d`; `Apache-2.0 AND MIT` cho `@zealakit/pack-coding` (bảo toàn ngoại lệ MIT trong `templates/LICENSE` và `recipes/LICENSE`).
+- **Giữ nguyên ranh giới license:** Gói gốc `zealakit` hiện dùng `"Apache-2.0 AND MIT"` khi còn đóng gói `templates/`/`recipes/`; mục tiêu sau khi tách là `Apache-2.0` cho `@zealakit/sdk`, `zealakit`, `@zealakit/pack-uxui`, `@zealakit/pack-multimedia` và `@zealakit/pack-3d`, và `Apache-2.0 AND MIT` cho `@zealakit/pack-coding` (bảo toàn ngoại lệ MIT trong `templates/LICENSE` và `recipes/LICENSE`).
 - **Đồng bộ bảo mật:** Tuân thủ `rules.ts` (gồm chặn chuỗi `curl | sh` dạng `remote-exec` trong skills và docs).
 
 ### Ngoài phạm vi (Non-Goals)

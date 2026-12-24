@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import os from "node:os";
 
 export const TASK_WEIGHTS = ["light", "standard", "heavy"] as const;
@@ -55,12 +56,26 @@ function sanitizeNonNegInt(value: number): number {
   return Math.min(Math.floor(value), Number.MAX_SAFE_INTEGER);
 }
 
+function readLinuxMemAvailableBytes(): number | null {
+  if (process.platform !== "linux") return null;
+  try {
+    const meminfo = fs.readFileSync("/proc/meminfo", "utf-8");
+    const match = /^MemAvailable:\s+(\d+)\s+kB$/m.exec(meminfo);
+    if (!match?.[1]) return null;
+    const kb = Number.parseInt(match[1], 10);
+    return Number.isFinite(kb) && kb >= 0 ? kb * 1024 : null;
+  } catch {
+    return null;
+  }
+}
+
 function readHostSnapshot(): ResourceSnapshot {
   const rawCpus =
     typeof os.availableParallelism === "function" ? os.availableParallelism() : os.cpus().length;
+  const freeMemRaw = readLinuxMemAvailableBytes() ?? os.freemem();
   return {
     totalMem: sanitizeNonNegInt(os.totalmem()),
-    freeMem: sanitizeNonNegInt(os.freemem()),
+    freeMem: sanitizeNonNegInt(freeMemRaw),
     availableParallelism: Math.max(1, Math.min(MAX_CPUS, sanitizeNonNegInt(rawCpus || 1))),
   };
 }

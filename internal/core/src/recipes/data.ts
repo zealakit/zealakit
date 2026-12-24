@@ -107,7 +107,10 @@ const UNSAFE_EXTERNAL_FILE_NAMES = new Set([
   "project.godot",
   "export_presets.cfg",
   "agents.md",
+  "agents.override.md",
   "claude.md",
+  "gemini.md",
+  "codex.md",
 ]);
 
 const UNSAFE_PACKED_DOTFILES = new Set(["_npmrc", "_env"]);

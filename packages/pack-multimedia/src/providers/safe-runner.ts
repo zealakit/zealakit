@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { assertPathSegmentsSafe, resolveStagingPath } from "@zealakit/sdk/fs";
+import { buildChildEnv } from "@zealakit/sdk/security";
 
 export const ALLOWED_LOCAL_MEDIA_BINARIES = new Set(["ffmpeg", "ffprobe"] as const);
 export type AllowedMediaBinary = "ffmpeg" | "ffprobe";
@@ -17,6 +18,9 @@ const BLOCKED_FLAGS = new Set([
   "-filter_script",
   "-/filter_complex",
 ]);
+const FILTER_FLAGS = new Set(["-vf", "-af", "-filter_complex"]);
+const UNSAFE_FILTER_DIRECTIVE_RE =
+  /\b(?:a?movie|subtitles|ass|drawtext|sendcmd|asendcmd|lavfi)\b|file:|https?:/i;
 const PATH_FLAGS = new Set(["-i"]);
 const NON_PATH_VALUE_FLAGS = new Set([
   "-vf",
@@ -35,13 +39,6 @@ const NON_PATH_VALUE_FLAGS = new Set([
   "-v",
   "-frames:v",
 ]);
-const STRIPPED_ENV_KEYS = [
-  "NODE_OPTIONS",
-  "LD_PRELOAD",
-  "LD_LIBRARY_PATH",
-  "DYLD_INSERT_LIBRARIES",
-  "DYLD_LIBRARY_PATH",
-];
 
 export type ArgValidationResult = {
   ok: boolean;
@@ -63,15 +60,8 @@ function hasUnsafeProtocol(value: string): boolean {
 function looksLikePathArg(arg: string, prevArg?: string): boolean {
   if (prevArg && PATH_FLAGS.has(prevArg)) return true;
   if (prevArg && NON_PATH_VALUE_FLAGS.has(prevArg)) return false;
-  if (arg.startsWith("-")) return false;
-  return (
-    arg.includes("..") ||
-    arg.startsWith("/") ||
-    arg.startsWith("./") ||
-    arg.startsWith("../") ||
-    arg.includes("/") ||
-    arg.includes("\\")
-  );
+  if (arg.startsWith("-") || arg === "null" || arg === "") return false;
+  return true;
 }
 
 /**
@@ -110,6 +100,10 @@ export function validateSafeMediaArgs(
       FILTER_SCRIPT_FLAG_RE.test(flagHead)
     ) {
       errors.push(`Rejected disallowed flag '${flagHead}' in arg[${i}].`);
+      continue;
+    }
+    if (prev !== undefined && FILTER_FLAGS.has(prev) && UNSAFE_FILTER_DIRECTIVE_RE.test(arg)) {
+      errors.push(`Rejected unsafe filter directive in arg[${i}] (after '${prev}').`);
       continue;
     }
     const isNonPathVal = prev !== undefined && NON_PATH_VALUE_FLAGS.has(prev);
@@ -154,11 +148,7 @@ export function validateSafeMediaArgs(
 }
 
 export function buildSafeMediaEnv(baseEnv: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  const clean: NodeJS.ProcessEnv = { ...baseEnv };
-  for (const key of STRIPPED_ENV_KEYS) {
-    delete clean[key];
-  }
-  return clean;
+  return buildChildEnv("untrusted", baseEnv);
 }
 
 export type SafeRunResult = {

@@ -54,7 +54,7 @@ function safeOversizedDigest(fullPath: string, docName: string, size: number): s
       // Fallback below
     }
   }
-  return hashContentSha256(`${docName}:${size}`);
+  return "unwaivable:oversized";
 }
 
 function scanSingleDoc(
@@ -327,19 +327,27 @@ export function auditWorkspaceSkills(
     }
   }
 
-  // 4. Audit root agent instruction files.
+  // 4. Audit root agent instruction files & MCP configs.
   for (const docName of [
     "AGENTS.md",
+    "AGENTS.override.md",
     "CLAUDE.md",
     ".cursorrules",
     ".windsurfrules",
     ".github/copilot-instructions.md",
     "GEMINI.md",
+    "CODEX.md",
   ] as const) {
     const docRes = scanSingleDoc(realRoot, docName, budget, "markdown");
     rawFindings.push(...docRes.findings);
     filesScanned += docRes.filesScanned;
     skippedOversized += docRes.skippedOversized;
+  }
+  for (const mcpName of ["mcp.json", ".mcp.json"] as const) {
+    const mcpRes = scanSingleDoc(realRoot, mcpName, budget, "script");
+    rawFindings.push(...mcpRes.findings);
+    filesScanned += mcpRes.filesScanned;
+    skippedOversized += mcpRes.skippedOversized;
   }
 
   // 5. Offline provenance drift check for local externalRecipes[] with pinned treeHash.

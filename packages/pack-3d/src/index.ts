@@ -9,6 +9,7 @@ import {
 } from "@zealakit/sdk/artifacts";
 import { findNamedPackageRoot } from "@zealakit/sdk/fs";
 import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
+import { buildChildEnv } from "@zealakit/sdk/security";
 
 import type { ExportTarget3d, Safe3dCommandSpec } from "./providers/types.js";
 
@@ -309,6 +310,7 @@ function probeBinary(tool: string, args: string[], installHint: string): Toolcha
       encoding: "utf-8",
       shell: false,
       timeout: 3000,
+      env: buildChildEnv("untrusted"),
     });
     if (res.status === 0) {
       const firstLine = (res.stdout || res.stderr || "").split(/\r?\n/)[0]?.trim() ?? "";

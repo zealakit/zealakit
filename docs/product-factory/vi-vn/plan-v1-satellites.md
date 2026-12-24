@@ -18,8 +18,8 @@
 | --- | --- | --- | --- | --- |
 | `@zealakit/sdk` | `packages/sdk/` | `Apache-2.0` | Target 1 `[Planned MVP]` | Kernel thuần: an toàn đường dẫn, security rules/scanner, `preinstall-gate`, `run-process`, parser frontmatter chung, kiểu Satellite Protocol v1 |
 | `@zealakit/pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | Target 2 (canary) `[Implemented]` -> Tách `[Planned MVP]` | Skill `uxui` thuần text, analyzer `ux-system`/`ux-spec`, `/zlk-uxui` |
-| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | Target 3 `[Implemented]` -> Tách `[Planned MVP]` | 4 ecosystems (`ecosystems/{go,node,python,rust}/`), `templates/` + `recipes/` staged + file MIT `LICENSE`, coding CLI/API |
-| `zealakit` (Analytic Core) | `.` (root) + `packages/cli/` | `Apache-2.0` | Target 4 `[Planned MVP]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router, các stage `ba`/analytic, Host-First Yielding, Core `check`/MCP, `schema/zealakit*.schema.json`, cầu nối `optionalDependencies` |
+| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | Target 3 `[Implemented]` -> Tách `[Planned MVP]` | 5 ecosystems (`ecosystems/{go,node,python,rust,godot}/`), `templates/` + `recipes/` staged + file MIT `LICENSE`, coding CLI/API |
+| `zealakit` (Analytic Core) | `.` (root) + `packages/cli/` | `Apache-2.0 AND MIT` (đích `Apache-2.0` sau tách) | Target 4 `[Planned MVP]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router, các stage `ba`/analytic, Host-First Yielding, Core `check`/MCP, `schema/zealakit*.schema.json`, cầu nối `optionalDependencies` |
 | `@zealakit/pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `[Implemented]` | Spec offline, schema storyboard/cue-sheet, dry-run FFmpeg plans & cổng QA R/Y/G (`image`/`video`/`audio`) |
 | `@zealakit/pack-3d` | `packages/pack-3d/` | `Apache-2.0` | `[Implemented]` | Spec scene 3D offline, PBR/UV/LOD budgets, profiles WebGL/glTF/Godot 4 & audit (`3d`) |
 | `@zealakit/core`, `discipline-product`, `api`, `mcp` | `internal/*` | `Apache-2.0` | Nội bộ (`"private": true`) | Không publish trực tiếp lên npm; bundle vào `dist/` gốc khi cần |
@@ -33,7 +33,7 @@ Vì `zealakit@1.0.0-beta.12` đóng gói sẵn coding templates, recipes, 4 ecos
 
 | Chế độ cài đặt | Các gói được cài | Hành vi |
 | --- | --- | --- |
-| **Mặc định (`npm i -g zealakit` / `npx zealakit`)** | `zealakit` + `@zealakit/sdk` + `optionalDependencies` (`@zealakit/pack-coding`, `@zealakit/pack-uxui`) | Tương thích 100% với `beta.12` (`create`, `add`, `stack`, `diff`, `deps`, `uxui`, đủ 17 MCP tools) trong khi tarball `zealakit` gốc vẫn thuần Analytic Core |
+| **Mặc định (`npm i -g zealakit` / `npx zealakit`)** | `zealakit` + `@zealakit/sdk` + `optionalDependencies` (`@zealakit/pack-coding`, `@zealakit/pack-uxui`) | Tương thích 100% với `beta.12` (`create`, `create --stack`, `add --dry-run`, `deps`, `uxui`, đủ 17 MCP tools) trong khi tarball `zealakit` gốc vẫn thuần Analytic Core |
 | **Analytic Core gọn (`npm i -g zealakit --omit=optional`)** | Chỉ `zealakit` + `@zealakit/sdk` | CLI phân tích thuần (`analyze --focus brd\|prd\|gdd\|all`, `plan`, `review`, Core `check`/MCP); thiếu satellite kích hoạt prompt grilling 3 lựa chọn (`npm i -g @zealakit/pack-*` / yield sang host / tiếp tục phần phân tích) |
 | **Cài satellite theo nhu cầu** | Thêm `@zealakit/pack-coding` hoặc `@zealakit/pack-uxui` giữa phiên | Lệnh điều phối tiếp theo tự nhận và chạy mà không cần restart IDE (không negative cache) |
 
@@ -77,7 +77,7 @@ Vì `zealakit@1.0.0-beta.12` đóng gói sẵn coding templates, recipes, 4 ecos
 
 - **Cập nhật patch/minor cho satellite:** Thin plugins không chứa templates, recipes hay tool catalogs; nâng cấp satellite không đòi hỏi cài lại plugin.
 - **Cài satellite giữa phiên:** Core MCP không negative-cache satellite bị thiếu và quảng bá `capabilities: { tools: { listChanged: true } }`; cài `@zealakit/pack-coding` giữa phiên sẽ chạy ở lời gọi kế tiếp.
-- **Kiểm tra cập nhật gộp:** `zealakit doctor --check-tools` kiểm tra `zealakit` cùng toàn bộ `@zealakit/pack-*` đã cài trong một lượt chỉ thông báo (dùng Lighthouse TTL cache).
+- **Kiểm tra cập nhật & trạng thái local:** `zealakit doctor --check-tools` kiểm tra công cụ ngoài Lighthouse (`graphify`, `archify`, `dify`) qua TTL cache; `loadedSatellites` báo trạng thái cài đặt `@zealakit/pack-*` nội bộ (`ready`/`not-installed`/`error`).
 - **Cập nhật wrapper plugin Claude Code:** Nâng SemVer trong `.claude-plugin/plugin.json` và marketplace manifest khi slash shims đổi; hướng dẫn người dùng chạy `/reload-plugins`.
 
 ---
