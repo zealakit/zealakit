@@ -67,6 +67,7 @@ never `TODO`.
 - **Plans vs docs.** `plans/` holds proposals; documentation describes current
   behavior. Never document an unshipped plan as if it existed.
 - **No `TODO`.** Finish the section or leave it out.
+- **Protected keywords (non-English docs/locales).** Keep CLI commands/flags, package/scope names, file/path/symbol identifiers, protocol/security terms (`MCP`, `stdio`, `Git LFS`, `BCP 47`, `SHA256SUMS`, `fail-closed`, `opt-in`), and license/version strings verbatim in English/code form. Do not invent translations or translate established terms inconsistently across sections.
 - **The checker is the gate.** Run it after every edit (see `profile.check`).
   Fix errors; do not weaken the profile to hide them.
 

@@ -175,9 +175,9 @@ Inline shorthand accepts `-`, `,`, `;`, `|`, `->`, and newlines interchangeably.
 
 On-demand satellite packs print a 3-option confirmation prompt (exit `3`) when not installed — never auto-installed:
 
-- **`zealakit uxui`** — text-only UX/UI specs (`@zealakit/pack-uxui`)
-- **`zealakit image` / `video` / `audio`** — offline specs, storyboards, cue sheets & QA (`@zealakit/pack-multimedia`)
-- **`zealakit 3d`** — 3D scene hierarchy, PBR/LOD budgets & audit (`@zealakit/pack-3d`)
+- **`zealakit uxui`** — text-only UX/UI specs (`@zealakit/zlk-pack-uxui`)
+- **`zealakit image` / `video` / `audio`** — offline specs, storyboards, cue sheets & QA (`@zealakit/zlk-pack-multimedia`)
+- **`zealakit 3d`** — 3D scene hierarchy, PBR/LOD budgets & audit (`@zealakit/zlk-pack-3d`)
 - **`zealakit setup [--dry-run] [--yes] [--json]`** — runtime summary, harness detection, and satellite install status
 
 ---

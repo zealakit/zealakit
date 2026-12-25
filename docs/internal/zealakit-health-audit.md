@@ -14,11 +14,11 @@
 - **Previously open `cd3c68ce` blockers are now closed:**
   - `scripts/sync-ecosystem-catalog.ts --check` passes.
   - All 5 publishable satellite packages (`sdk`, `pack-coding`, `pack-uxui`, `pack-multimedia`, `pack-3d`) have `"private": false` and appear in `PUBLISH_TARGETS` and `SATELLITE_PUBLISH_ORDER` inside `scripts/npm-publish.ts`.
-  - `@zealakit/pack-multimedia` and `@zealakit/pack-3d` are real offline-first implementations (no `[Deferred Post-MVP]` stub labels remain in CLI help or manifests).
+  - `@zealakit/zlk-pack-multimedia` and `@zealakit/zlk-pack-3d` are real offline-first implementations (no `[Deferred Post-MVP]` stub labels remain in CLI help or manifests).
   - `internal/discipline-product/src/cli-dev.ts` now matches built `node dist/index.js` output for `info --protocol --json` (no `NODE_PATH` leakage from `tsx`).
   - Removed `brainstorm` / `analytic` commands now exit `2` with explicit migration hints pointing to `zealakit analyze --focus brd|prd`.
   - All legacy animal-metaphor and review-related `blind` terms have been standardized to `isolated` (`isolated-review-protocol.md`, `IsolatedChallengePacket`, `Context Isolation: Fresh Subagent (Isolated)`).
-- **Remaining action before tagging `1.0.0-rc.1`:** Commit the staged `isolated` refactor + this refreshed audit doc, run full `pnpm test:pack` / integration checks on the clean candidate commit, and only populate root `optionalDependencies` (`@zealakit/pack-coding`, `@zealakit/pack-uxui`) at `1.0.0-rc.1` npm cutover (see Section 2 policy note).
+- **Remaining action before tagging `1.0.0-rc.1`:** Commit the staged `isolated` refactor + this refreshed audit doc, run full `pnpm test:pack` / integration checks on the clean candidate commit, and only populate root `optionalDependencies` (`@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-uxui`) at `1.0.0-rc.1` npm cutover (see Section 2 policy note).
 
 ---
 
@@ -38,15 +38,15 @@
 | `package.json` | `zealakit` | `1.0.0-beta.13` | `false` | `Apache-2.0 AND MIT` | — |
 | `packages/cli/package.json` | `@zealakit/cli` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `packages/sdk/package.json` | `@zealakit/sdk` | `1.0.0-beta.13` | `false` | `Apache-2.0` | — |
-| `packages/pack-coding/package.json` | `@zealakit/pack-coding` | `1.0.0-beta.13` | `false` | `Apache-2.0 AND MIT` | `1.0.0-beta.13` |
+| `packages/pack-coding/package.json` | `@zealakit/zlk-pack-coding` | `1.0.0-beta.13` | `false` | `Apache-2.0 AND MIT` | `1.0.0-beta.13` |
 | `packages/pack-coding/ecosystems/go/package.json` | `@zealakit/ecosystem-go` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `packages/pack-coding/ecosystems/node/package.json` | `@zealakit/ecosystem-node` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `packages/pack-coding/ecosystems/python/package.json` | `@zealakit/ecosystem-python` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `packages/pack-coding/ecosystems/rust/package.json` | `@zealakit/ecosystem-rust` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `packages/pack-coding/ecosystems/godot/package.json` | `@zealakit/ecosystem-godot` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
-| `packages/pack-uxui/package.json` | `@zealakit/pack-uxui` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
-| `packages/pack-multimedia/package.json` | `@zealakit/pack-multimedia` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
-| `packages/pack-3d/package.json` | `@zealakit/pack-3d` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
+| `packages/pack-uxui/package.json` | `@zealakit/zlk-pack-uxui` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
+| `packages/pack-multimedia/package.json` | `@zealakit/zlk-pack-multimedia` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
+| `packages/pack-3d/package.json` | `@zealakit/zlk-pack-3d` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
 | `internal/core/package.json` | `@zealakit/core` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `internal/discipline-product/package.json` | `@zealakit/discipline-product` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
 | `internal/api/` | _(no `package.json`)_ | — | internal source | — | — |
@@ -57,10 +57,10 @@
 
 Root `package.json` intentionally has **no** `optionalDependencies` on this branch for two documented reasons:
 
-1. **Pre-cutover publish safety (`docs/product-factory/en-us/plan-v1-satellites.md`):** Never pre-declare unpublished `@zealakit/pack-*` versions in root `optionalDependencies` before `1.0.0-rc.1` npm cutover, so local installs, dry-runs, and packed-manifest checks (`assertPackedNoWorkspaceDeps` in `scripts/npm-publish.ts`) never fail with 404 or raw `workspace:^` entries. At `1.0.0-rc.1` cutover, only `@zealakit/pack-coding` and `@zealakit/pack-uxui` are scheduled for root `optionalDependencies` (`--omit=optional` yields lean Analytic Core).
-2. **`@zealakit/pack-multimedia` and `@zealakit/pack-3d` remain strictly opt-in:** Both packs are omitted from default `optionalDependencies` by design. Users install them explicitly via `npm i -g @zealakit/pack-multimedia` / `npm i -g @zealakit/pack-3d` or `scripts/install.sh --with-multimedia --with-3d`. Invoking `zealakit image|video|audio|3d` without the pack prints the 3-option confirmation prompt (exit `3`) and supports Host-First Yielding.
+1. **Pre-cutover publish safety (`docs/product-factory/en-us/plan-v1-satellites.md`):** Never pre-declare unpublished `@zealakit/zlk-pack-*` versions in root `optionalDependencies` before `1.0.0-rc.1` npm cutover, so local installs, dry-runs, and packed-manifest checks (`assertPackedNoWorkspaceDeps` in `scripts/npm-publish.ts`) never fail with 404 or raw `workspace:^` entries. At `1.0.0-rc.1` cutover, only `@zealakit/zlk-pack-coding` and `@zealakit/zlk-pack-uxui` are scheduled for root `optionalDependencies` (`--omit=optional` yields lean Analytic Core).
+2. **`@zealakit/zlk-pack-multimedia` and `@zealakit/zlk-pack-3d` remain strictly opt-in:** Both packs are omitted from default `optionalDependencies` by design. Users install them explicitly via `npm i -g @zealakit/zlk-pack-multimedia` / `npm i -g @zealakit/zlk-pack-3d` or `scripts/install.sh --with-multimedia --with-3d`. Invoking `zealakit image|video|audio|3d` without the pack prints the 3-option confirmation prompt (exit `3`) and supports Host-First Yielding.
 
-> **Local checkout resolution note:** In this repo checkout, `node_modules/@zealakit/pack-coding` and `node_modules/@zealakit/pack-uxui` have workspace symlinks while `pack-multimedia` and `pack-3d` do not, so both `node dist/index.js info --protocol --json` and `tsx internal/discipline-product/src/cli-dev.ts info --protocol --json` report `pack-coding`/`pack-uxui` as `co-installed` (`ready`) and `pack-multimedia`/`pack-3d` as `not-installed`.
+> **Local checkout resolution note:** In this repo checkout, `node_modules/@zealakit/zlk-pack-coding` and `node_modules/@zealakit/zlk-pack-uxui` have workspace symlinks while `pack-multimedia` and `pack-3d` do not, so both `node dist/index.js info --protocol --json` and `tsx internal/discipline-product/src/cli-dev.ts info --protocol --json` report `pack-coding`/`pack-uxui` as `co-installed` (`ready`) and `pack-multimedia`/`pack-3d` as `not-installed`.
 
 ---
 
@@ -95,7 +95,7 @@ Commands: `create`, `info`, `doctor`, `check`, `skill`, `tools`, `deps`, `add`, 
 
 ### `zealakit info --protocol --json` (exit `0`)
 
-| Execution Mode | `protocolVersion` | `@zealakit/pack-coding` | `@zealakit/pack-uxui` | `@zealakit/pack-multimedia` | `@zealakit/pack-3d` |
+| Execution Mode | `protocolVersion` | `@zealakit/zlk-pack-coding` | `@zealakit/zlk-pack-uxui` | `@zealakit/zlk-pack-multimedia` | `@zealakit/zlk-pack-3d` |
 | --- | --- | --- | --- | --- | --- |
 | Built `node dist/index.js` | `1` | `1.0.0-beta.13` (`co-installed`) | `1.0.0-beta.13` (`co-installed`) | `not-installed` | `not-installed` |
 | Dev `tsx internal/discipline-product/src/cli-dev.ts` | `1` | `1.0.0-beta.13` (`co-installed`) | `1.0.0-beta.13` (`co-installed`) | `not-installed` | `not-installed` |
@@ -108,9 +108,9 @@ Commands: `create`, `info`, `doctor`, `check`, `skill`, `tools`, `deps`, `add`, 
 ### Missing-Pack Grilling Output (`node dist/index.js video`, exit `3`)
 
 ```text
-[Zealakit] Missing pack @zealakit/pack-multimedia for multimedia asset pipelines.
+[Zealakit] Missing pack @zealakit/zlk-pack-multimedia for multimedia asset pipelines.
 Confirm next step:
-  1. Run: npm i -g @zealakit/pack-multimedia
+  1. Run: npm i -g @zealakit/zlk-pack-multimedia
   2. Yield / use host harness multimedia tools if available
   3. Skip the media step and keep text/spec artifacts only
 ```
@@ -149,5 +149,5 @@ Confirm next step:
 ## 7. Remaining Pre-`1.0.0-rc.1` / `1.0.0` Checklist
 
 1. **Commit pending changes:** Commit the `isolated` terminology refactor and this refreshed health audit doc on `feat/product-factory-packs-and-hardening` (do not push or tag before final review).
-2. **`1.0.0-rc.1` cutover step only:** Populate root `package.json` `optionalDependencies` with `@zealakit/pack-coding` and `@zealakit/pack-uxui` at the published `rc.1` version (keeping `@zealakit/pack-multimedia` and `@zealakit/pack-3d` opt-in).
+2. **`1.0.0-rc.1` cutover step only:** Populate root `package.json` `optionalDependencies` with `@zealakit/zlk-pack-coding` and `@zealakit/zlk-pack-uxui` at the published `rc.1` version (keeping `@zealakit/zlk-pack-multimedia` and `@zealakit/zlk-pack-3d` opt-in).
 3. **Full release verification on the clean `1.0.0-rc.1` tag candidate:** Run `pnpm test:pack`, `pnpm test:integration`, `pnpm test:go`, and `pnpm test:python`, plus `pnpm npm:publish:dry` before pushing tags.

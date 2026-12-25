@@ -657,7 +657,7 @@ export function runDeterministicReview(
     }
   }
 
-  // Product docs audit (runs unconditionally with zero @zealakit/pack-coding dependency).
+  // Product docs audit (runs unconditionally with zero @zealakit/zlk-pack-coding dependency).
   const docTargetFilter =
     explicitTargets.length > 0
       ? explicitTargets.filter((rel) => isProductDocCandidate(rel, targetContentCache.get(rel)))

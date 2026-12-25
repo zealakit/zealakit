@@ -41,10 +41,10 @@ Options:
   --dry-run          Print detected runtime, harnesses, and planned commands without mutating
   --yes              Non-interactive core install only (satellites require explicit --with-*)
   --version <ver>    Release version/tag to pin (default: 1.0.0-beta.13)
-  --with-coding      Include @zealakit/pack-coding
-  --with-uxui        Include @zealakit/pack-uxui
-  --with-multimedia  Include @zealakit/pack-multimedia (image, video, audio)
-  --with-3d          Include @zealakit/pack-3d (3D scenes & budgets)
+  --with-coding      Include @zealakit/zlk-pack-coding
+  --with-uxui        Include @zealakit/zlk-pack-uxui
+  --with-multimedia  Include @zealakit/zlk-pack-multimedia (image, video, audio)
+  --with-3d          Include @zealakit/zlk-pack-3d (3D scenes & budgets)
   --with-plugin      Show thin plugin setup guidance for detected harnesses after confirmation
   --help, -h         Show this help message
 EOF
@@ -100,10 +100,10 @@ EOF
   HARNESSES="${HARNESSES# }"
 
   PKGS="zealakit@${VERSION}"
-  [ "$WITH_CODING" -eq 1 ] && PKGS="${PKGS} @zealakit/pack-coding@${VERSION}"
-  [ "$WITH_UXUI" -eq 1 ] && PKGS="${PKGS} @zealakit/pack-uxui@${VERSION}"
-  [ "$WITH_MULTIMEDIA" -eq 1 ] && PKGS="${PKGS} @zealakit/pack-multimedia@${VERSION}"
-  [ "$WITH_3D" -eq 1 ] && PKGS="${PKGS} @zealakit/pack-3d@${VERSION}"
+  [ "$WITH_CODING" -eq 1 ] && PKGS="${PKGS} @zealakit/zlk-pack-coding@${VERSION}"
+  [ "$WITH_UXUI" -eq 1 ] && PKGS="${PKGS} @zealakit/zlk-pack-uxui@${VERSION}"
+  [ "$WITH_MULTIMEDIA" -eq 1 ] && PKGS="${PKGS} @zealakit/zlk-pack-multimedia@${VERSION}"
+  [ "$WITH_3D" -eq 1 ] && PKGS="${PKGS} @zealakit/zlk-pack-3d@${VERSION}"
 
   if [ "$DRY_RUN" -eq 1 ]; then
     printf '[dry-run] Node: %s | Package manager: %s\n' "$NODE_VER" "$PM"

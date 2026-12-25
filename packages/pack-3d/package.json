@@ -1,11 +1,12 @@
 {
-  "name": "@zealakit/pack-3d",
+  "name": "@zealakit/zlk-pack-3d",
   "version": "1.0.0-beta.13",
   "private": false,
   "description": "Offline-first 3D scene specification, budget audit, PBR/LOD planning, and export profile pack for Zealakit.",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
+    "zlk-pack-3d": "./dist/cli.js",
     "zealakit-pack-3d": "./dist/cli.js"
   },
   "engines": {

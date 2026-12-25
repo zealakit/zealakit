@@ -1,11 +1,11 @@
 ---
 name: zealakit
-description: Analytic-first Product Factory router for manifest.json, Host-First Yielding, and safe @zealakit/pack-* dispatch.
+description: Analytic-first Product Factory router for manifest.json, Host-First Yielding, and safe @zealakit/zlk-pack-* dispatch.
 ---
 
 # Zealakit Router & Safety Kernel
 
-Analytic-first core + `@zealakit/pack-{coding,uxui,multimedia,3d}`.
+Analytic-first core + `@zealakit/zlk-pack-{coding,uxui,multimedia,3d}`.
 
 1. Read `manifest.json` (`skills/manifest.json` in repo).
 2. `/zlk-<cmd>` forces Zealakit; else yield when host covers `yields_to`: `[Zealakit] Yielded '<id>' to <host>. Use /zlk-<cmd> to force.`

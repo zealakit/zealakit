@@ -6,5 +6,5 @@ Zero-duplication harness wrapper delegating to the local `zealakit` CLI and MCP 
 
 - Requires `zealakit` (`>=1.0.0-beta.13`).
 - Probe installed packs via `zealakit info --protocol --json` before invoking domain steps.
-- If a required `@zealakit/pack-*` package is missing, grill the user once with concrete install options (`npm i -g @zealakit/pack-<id>`); never install silently.
+- If a required `@zealakit/zlk-pack-*` package is missing, grill the user once with concrete install options (`npm i -g @zealakit/zlk-pack-<id>`); never install silently.
 - Default update policy is `notify`. Pack patch/minor updates do not require updating this plugin wrapper.

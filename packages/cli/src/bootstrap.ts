@@ -171,9 +171,9 @@ export function createCliProgram(programOptions: { suppressCommanderErr?: boolea
     "after",
     `
 Satellite packs (on-demand; grill before install):
-  uxui                  Text-only UX/UI specs    [@zealakit/pack-uxui]
-  image, video, audio   Multimedia pipelines     [@zealakit/pack-multimedia]
-  3d                    3D scenes & meshes       [@zealakit/pack-3d]`,
+  uxui                  Text-only UX/UI specs    [@zealakit/zlk-pack-uxui]
+  image, video, audio   Multimedia pipelines     [@zealakit/zlk-pack-multimedia]
+  3d                    3D scenes & meshes       [@zealakit/zlk-pack-3d]`,
   );
 
   overrideCommanderExit(program, programOptions.suppressCommanderErr === true);

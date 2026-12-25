@@ -91,7 +91,7 @@ async function main(): Promise<void> {
       [
         "Usage: zealakit 3d [plan|audit <file>|validate <file>|doctor] [options]",
         "",
-        "Production-ready 3D model builder & cross-pack provider (@zealakit/pack-3d).",
+        "Production-ready 3D model builder & cross-pack provider (@zealakit/zlk-pack-3d).",
         "",
         "Options:",
         "  --profile <id>             Export profile: webgl-threejs, gltf-glb, godot4 (default: webgl-threejs)",
@@ -127,7 +127,7 @@ async function main(): Promise<void> {
     if (json) {
       console.log(JSON.stringify({ ok: true, pack: PACK_3D_META, toolchains }));
     } else {
-      console.log("@zealakit/pack-3d toolchain probe (read-only):");
+      console.log("@zealakit/zlk-pack-3d toolchain probe (read-only):");
       for (const p of toolchains) {
         console.log(
           `  [${p.installed ? "OK" : "MISSING"}] ${p.tool}${p.version ? ` (${p.version})` : ` — ${p.installHint}`}`,
@@ -219,7 +219,7 @@ async function main(): Promise<void> {
         if (json) {
           console.log(JSON.stringify({ ok, pack: PACK_3D_META, path: abs, ...report }));
         } else {
-          console.log(`@zealakit/pack-3d audit [${report.verdict}] — ${abs}`);
+          console.log(`@zealakit/zlk-pack-3d audit [${report.verdict}] — ${abs}`);
           for (const f of report.findings) {
             console.log(`  [${f.severity.toUpperCase()}] ${f.code}: ${f.message}`);
           }

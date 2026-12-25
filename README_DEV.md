@@ -4,7 +4,7 @@ Contributor and maintainer guide for the Zealakit monorepo. End-user docs start 
 
 ## Repository Layout
 
-This pnpm monorepo prepares **6 publish targets**: root **`zealakit`** plus 5 scoped packages under `packages/` (`@zealakit/sdk`, `@zealakit/pack-uxui`, `@zealakit/pack-coding`, `@zealakit/pack-multimedia`, `@zealakit/pack-3d`). `internal/*` and `packages/cli` stay `"private": true`.
+This pnpm monorepo prepares **6 publish targets**: root **`zealakit`** plus 5 scoped packages under `packages/` (`@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia`, `@zealakit/zlk-pack-3d`). `internal/*` and `packages/cli` stay `"private": true`.
 
 ```text
 packages/

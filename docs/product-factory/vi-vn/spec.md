@@ -12,7 +12,7 @@
 
 ## Hiện trạng Codebase (`v1.0.0-beta.13`)
 
-- **Workspaces & đóng gói:** `pnpm-workspace.yaml` quản lý `.`, `packages/*` (`cli`, `sdk`, `pack-coding`, `pack-uxui`, `pack-multimedia`, `pack-3d`), `packages/pack-coding/ecosystems/*`, `internal/*` (nội bộ: `core`, `discipline-product`, `api`, `mcp`), `plugins/*` và `templates/node/*`. `tsup.config.ts` giữ `@zealakit/sdk` và `@zealakit/pack-*` là external.
+- **Workspaces & đóng gói:** `pnpm-workspace.yaml` quản lý `.`, `packages/*` (`cli`, `sdk`, `pack-coding`, `pack-uxui`, `pack-multimedia`, `pack-3d`), `packages/pack-coding/ecosystems/*`, `internal/*` (nội bộ: `core`, `discipline-product`, `api`, `mcp`), `plugins/*` và `templates/node/*`. `tsup.config.ts` giữ `@zealakit/sdk` và `@zealakit/zlk-pack-*` là external.
 - **Bề mặt CLI:** Lệnh lõi (`create`, `add`, `check`, `deps`, `outdated`, `doctor`, `info`, `skill`, `tools`, `recipe`, `mcp`), phân tích/workflow (`analyze`, `plan`, `review`, `workflow`), thiết lập (`setup`) và lệnh satellite (`uxui`, `image`, `video`, `audio`, `3d`).
 - **Cấu hình & schemas:** `packages/cli/src/config.ts` đọc `$ZEALAKIT_CONFIG_DIR/config.json` → `$XDG_CONFIG_HOME/zealakit/config.json` → `~/.config/zealakit/config.json` → `./zealakit.config.json` → `--config` (không leo thang quyền). `internal/core/src/project-manifest.ts` ghi URL schema gắn `kitVersion` (`https://unpkg.com/zealakit@${kitVersion}/schema/zealakit.schema.json`).
 - **Quy trình publish:** `scripts/npm-publish.ts` cấu hình đủ 6 mục tiêu (`sdk` → `pack-uxui` → `pack-coding` → `pack-multimedia` → `pack-3d` → `cli`). Gói gốc `zealakit` giữ `"Apache-2.0 AND MIT"` khi còn đóng gói `templates/`/`recipes/`.
@@ -40,10 +40,10 @@
 | --- | --- | --- | --- | --- |
 | `@zealakit/sdk` | `packages/sdk/` | `Apache-2.0` | `[Implemented]` | Cô lập đường dẫn/symlink, `findNamedPackageRoot`, security scanner/rules, `preinstall-gate`, `run-process`/`git-safe`, `diagnostics`, parser frontmatter chung, Satellite Protocol v1 |
 | `zealakit` | `.` (gốc) | `Apache-2.0 AND MIT` (đích `Apache-2.0`) | `[Implemented]` | `bin.zealakit`, Lighthouse router, `manifest.json`, Thin Router, `analyze` 5 trụ cột, `review` ưu tiên bảo mật, `plan`, `workflow`, `grill-me`, `system-design`, Host-First Yielding, Core `check`/MCP, `schema/zealakit*.schema.json` |
-| `@zealakit/pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | `[Implemented]` | 5 ecosystems (`node`, `go`, `python`, `rust`, `godot`), 31 `templates/` + 96 `recipes/` (stage qua `prepack`/`postpack`), `scaffold/`, `project/*`, `deps/`, `outdated`, coding CLI/API |
-| `@zealakit/pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | `[Implemented]` | Skill `uxui` thuần text, `--target web\|app\|game`, WCAG contrast, anti-slop linter `P0`–`P2` (`--audit --strict`) |
-| `@zealakit/pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `[Implemented]` | `image`, `video`, `audio`, `--game-asset`, providers `host`/`local`/`api`, `--execute --yes`, `evaluateMediaQa()`, `doctor` |
-| `@zealakit/pack-3d` | `packages/pack-3d/` | `Apache-2.0` | `[Implemented]` | `3d plan\|audit\|validate\|doctor`, `--game-asset`, `bpy` procedural, scaffold Godot 4/Three.js, `handoff.json` |
+| `@zealakit/zlk-pack-coding` | `packages/pack-coding/` | `Apache-2.0 AND MIT` | `[Implemented]` | 5 ecosystems (`node`, `go`, `python`, `rust`, `godot`), 31 `templates/` + 96 `recipes/` (stage qua `prepack`/`postpack`), `scaffold/`, `project/*`, `deps/`, `outdated`, coding CLI/API |
+| `@zealakit/zlk-pack-uxui` | `packages/pack-uxui/` | `Apache-2.0` | `[Implemented]` | Skill `uxui` thuần text, `--target web\|app\|game`, WCAG contrast, anti-slop linter `P0`–`P2` (`--audit --strict`) |
+| `@zealakit/zlk-pack-multimedia` | `packages/pack-multimedia/` | `Apache-2.0` | `[Implemented]` | `image`, `video`, `audio`, `--game-asset`, providers `host`/`local`/`api`, `--execute --yes`, `evaluateMediaQa()`, `doctor` |
+| `@zealakit/zlk-pack-3d` | `packages/pack-3d/` | `Apache-2.0` | `[Implemented]` | `3d plan\|audit\|validate\|doctor`, `--game-asset`, `bpy` procedural, scaffold Godot 4/Three.js, `handoff.json` |
 | Thin harness plugins | `plugins/{claude-code,gemini,grok,deepseek}/` | `Apache-2.0` | `[Implemented]` | Shim `/zlk-*` `<= 20` dòng (10 lệnh), Host-First Yielding, `zealakit info --protocol --json`, kết nối MCP |
 
 ---
@@ -52,7 +52,7 @@
 
 | ID | Cạnh cũ (`beta.12`) | Rủi ro | Cách giải quyết |
 | --- | --- | --- | --- |
-| `C1` | `project/check.ts` ↔ `security/sandbox-verify.ts` | Vòng lặp `zealakit` ↔ `pack-coding` | Chuyển `sandbox-verify.ts` sang `@zealakit/pack-coding`; giữ scanner/rules thuần trong `@zealakit/sdk` |
+| `C1` | `project/check.ts` ↔ `security/sandbox-verify.ts` | Vòng lặp `zealakit` ↔ `pack-coding` | Chuyển `sandbox-verify.ts` sang `@zealakit/zlk-pack-coding`; giữ scanner/rules thuần trong `@zealakit/sdk` |
 | `C2` | `security/*` → `scaffold/paths.ts` (`RECIPES_DIR`) | Security lõi chạm tài nguyên coding | Tiêm `verifiedScriptHashes` và `provenanceVerifier` vào `@zealakit/sdk` |
 | `C3` | `registry/catalog.ts` ↔ `manifest.ts` ↔ `check-types.ts` | God-Registry hai chiều | Tách `CoreRegistry` và `CodingRegistry`; `check-types.ts` thuần trong `@zealakit/sdk` |
 | `C4` | `lighthouse/skill-ops.ts` ↔ `scaffold/*` & `deps/engine.ts` → `preinstall-gate.ts` | Vòng lặp `lighthouse` ↔ `coding` | Đưa `ensureCursorAgentsSymlink`, `writeStagedFile`, `preinstall-gate.ts`, `resolveUserConfigDir` lên `@zealakit/sdk` |
@@ -76,10 +76,10 @@
   "protocolVersion": 1,
   "capabilities": ["analytic", "stage-packet", "host-yield", "satellite-router", "workflow"],
   "packs": {
-    "@zealakit/pack-coding": "1.0.0-beta.13",
-    "@zealakit/pack-uxui": "1.0.0-beta.13",
-    "@zealakit/pack-multimedia": "not-installed",
-    "@zealakit/pack-3d": "not-installed"
+    "@zealakit/zlk-pack-coding": "1.0.0-beta.13",
+    "@zealakit/zlk-pack-uxui": "1.0.0-beta.13",
+    "@zealakit/zlk-pack-multimedia": "not-installed",
+    "@zealakit/zlk-pack-3d": "not-installed"
   }
 }
 ```
@@ -87,9 +87,9 @@
 ### Prompt Thiếu Satellite (TTY & `--json`)
 
 ```text
-[Zealakit] Missing pack @zealakit/pack-multimedia for multimedia asset pipelines.
+[Zealakit] Missing pack @zealakit/zlk-pack-multimedia for multimedia asset pipelines.
 Confirm next step:
-  1. Run: npm i -g @zealakit/pack-multimedia
+  1. Run: npm i -g @zealakit/zlk-pack-multimedia
   2. Yield / use host harness multimedia tools if available
   3. Skip the media step and keep text/spec artifacts only
 ```
@@ -111,10 +111,10 @@ Khi không có TTY hoặc truyền `--json`, CLI thoát `3` với `{ "ok": false
 ```text
 User prompt
   ──▶ zealakit / plugin (analytic core) ──▶ brd.md, spec.md, plan.md
-  ──▶ check @zealakit/pack-uxui       ──▶ grill if missing; else uxui-spec.md
-  ──▶ check @zealakit/pack-coding     ──▶ grill if missing; else scaffold/code
-  ──▶ check @zealakit/pack-multimedia ──▶ grill if missing; else image/video/audio
-  ──▶ check @zealakit/pack-3d         ──▶ grill if missing; else 3d assets
+  ──▶ check @zealakit/zlk-pack-uxui       ──▶ grill if missing; else uxui-spec.md
+  ──▶ check @zealakit/zlk-pack-coding     ──▶ grill if missing; else scaffold/code
+  ──▶ check @zealakit/zlk-pack-multimedia ──▶ grill if missing; else image/video/audio
+  ──▶ check @zealakit/zlk-pack-3d         ──▶ grill if missing; else 3d assets
   ──▶ zealakit / plugin (analytic core) ──▶ review-report.md
 ```
 
@@ -124,12 +124,12 @@ User prompt
 | `/zlk-plan` | `zealakit plan [--split]` | `zealakit` | `planning`, `architecture` | `brd.md`, `spec.md` | `plan.md` (+ `plans/<order>-<workstream>.md`) |
 | `/zlk-review` | `zealakit review` | `zealakit` | `code-review`, `pr-review`, `bughunter` | `spec.md`, `plan.md`, `git diff` | `review-report.md` |
 | `/zlk-workflow` | `zealakit workflow [spec...]` | `zealakit` | `workflow` | Ý tưởng / inline spec / `docs/product/` | Điều phối `/zlk-*` (`gate: off` mặc định, không dotfolder, cổng exit `3`) |
-| `/zlk-uxui` | `zealakit uxui` | `@zealakit/pack-uxui` | `design`, `figma`, `ui-generator` | `brd.md`, `spec.md` | `uxui-spec.md` (thuần text mặc định) |
-| `/zlk-code` | `zealakit create\|add\|stack` | `@zealakit/pack-coding` | `coding-agent` | `plan.md`, `uxui-spec.md` | `src/`, tests, `zealakit.json` |
-| `/zlk-create-image` | `zealakit image` | `@zealakit/pack-multimedia` | `image-gen`, `design` | `brd.md`, `uxui-spec.md` | `media-output/images/` |
-| `/zlk-create-video` | `zealakit video` | `@zealakit/pack-multimedia` | `video-editor`, `video-gen` | `brd.md`, `spec.md`, `uxui-spec.md` | `media-output/` |
-| `/zlk-create-audio` | `zealakit audio` | `@zealakit/pack-multimedia` | `audio-gen`, `tts` | `brd.md`, `spec.md`, `gdd.md` | `media-output/audio/` |
-| `/zlk-3d` | `zealakit 3d` | `@zealakit/pack-3d` | `3d-gen`, `blender` | `gdd.md`, `spec.md` | `3d-output/` |
+| `/zlk-uxui` | `zealakit uxui` | `@zealakit/zlk-pack-uxui` | `design`, `figma`, `ui-generator` | `brd.md`, `spec.md` | `uxui-spec.md` (thuần text mặc định) |
+| `/zlk-code` | `zealakit create\|add\|stack` | `@zealakit/zlk-pack-coding` | `coding-agent` | `plan.md`, `uxui-spec.md` | `src/`, tests, `zealakit.json` |
+| `/zlk-create-image` | `zealakit image` | `@zealakit/zlk-pack-multimedia` | `image-gen`, `design` | `brd.md`, `uxui-spec.md` | `media-output/images/` |
+| `/zlk-create-video` | `zealakit video` | `@zealakit/zlk-pack-multimedia` | `video-editor`, `video-gen` | `brd.md`, `spec.md`, `uxui-spec.md` | `media-output/` |
+| `/zlk-create-audio` | `zealakit audio` | `@zealakit/zlk-pack-multimedia` | `audio-gen`, `tts` | `brd.md`, `spec.md`, `gdd.md` | `media-output/audio/` |
+| `/zlk-3d` | `zealakit 3d` | `@zealakit/zlk-pack-3d` | `3d-gen`, `blender` | `gdd.md`, `spec.md` | `3d-output/` |
 
 ---
 

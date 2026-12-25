@@ -24,7 +24,7 @@ export {
 
 export const PACK_3D_META = {
   id: "3d",
-  packageName: "@zealakit/pack-3d",
+  packageName: "@zealakit/zlk-pack-3d",
   protocolVersion: SATELLITE_PROTOCOL_VERSION,
   status: "implemented",
   executionReady: true,
@@ -178,7 +178,7 @@ export const EXPORT_PROFILES: Record<ExportProfileId, ExportProfile> = {
 };
 
 export function getPack3dPackageRoot(): string {
-  return findNamedPackageRoot("@zealakit/pack-3d", import.meta.url);
+  return findNamedPackageRoot("@zealakit/zlk-pack-3d", import.meta.url);
 }
 
 export function normalizeExportProfile(value?: string): ExportProfileId {

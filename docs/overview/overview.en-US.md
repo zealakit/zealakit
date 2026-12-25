@@ -6,7 +6,7 @@
 
 **Lean multi-language project scaffolding and architecture guardrails for AI agents and developers.**
 
-Pick a template, add only what you need, and get a standalone repository with dependencies, scripts, and clear agent guardrails — **31 templates**, **96 recipes**, **5 ecosystems** (`node`, `go`, `python`, `rust`, `godot`), zero background daemons, and zero conflict with existing AI tools.
+Pick a template, add only what you need, and get a standalone repository with dependencies, scripts, and clear agent guardrails — **31 templates**, **96 recipes**, **5 ecosystems** (`node`, `go`, `python`, `rust`, `game` — `templates/game/`: `godot`, `bloom`), zero background daemons, and zero conflict with existing AI tools.
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
@@ -26,7 +26,7 @@ Or run on demand without installing globally:
 npx zealakit create
 ```
 
-Requires **Node.js 22.12+**. See [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) for optional Go, Python, Rust, Godot 4, and Bloom toolchains.
+Requires **Node.js 22.12+**. The `zealakit` core is lean; optional `@zealakit/zlk-pack-*` satellites (`zlk-pack-coding`, `zlk-pack-uxui`, `zlk-pack-multimedia`, `zlk-pack-3d`) are `opt-in` and never auto-installed silently. See [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) for optional Go, Python, Rust, Godot 4, and Bloom toolchains.
 
 ---
 
@@ -63,7 +63,7 @@ pnpm install && pnpm dev
 
 1. **Clarify (`grill-me`):** For underspecified requests, the agent asks 3–4 concise multiple-choice questions (default UI kit: **Zealakit Headless `@zealakit/*`**) instead of guessing.
 2. **Approve blueprint (`system-design`):** Before writing files, the agent shows a compact **System Design & Tech Stack** summary and pauses once for approval.
-3. **Scaffold cleanly:** Each repo gets its own `<project-name>/` directory (`pnpm`, active `.env`, key-only `.env.example`, wired i18n/layouts, `.agents/skills/*`). Unrelated repos in one chat stay isolated.
+3. **Scaffold cleanly:** Each repo gets its own `<project-name>/` directory (`pnpm`, active `.env`, key-only `.env.example`, wired i18n/layouts, `.agents/skills/*`). Unrelated repos in one chat stay `isolated`. For `scope: game`, `raw-assets/` stays separate, `Git LFS` is binary-only, and localization uses lowercase `BCP 47` (`en-us`, `vi-vn`) with namespaces `common`, `action`, `field`, `message`, `status`, `dialogue`.
 4. **Verify statically:** The agent runs `zealakit check`, static checks (`oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, `build`), and hands off the start command to you.
 
 ---
@@ -75,7 +75,7 @@ Full flags and examples live in [CLI Reference](https://github.com/zealakit/zeal
 - **Scaffold:** `zealakit create [name]`, `zealakit add <recipes...>`, `zealakit recipe`
 - **Audit & maintain:** `zealakit check`, `zealakit deps check|plan`, `zealakit outdated`, `zealakit doctor`
 - **Analyze & orchestrate:** `zealakit analyze`, `zealakit plan`, `zealakit review`, `zealakit workflow`
-- **Skills, tools & satellites:** `zealakit skill`, `zealakit tools`, `zealakit info`, `zealakit mcp`, `zealakit uxui`, `zealakit image|video|audio|3d`, `zealakit setup`
+- **Skills, tools & satellites:** `zealakit skill`, `zealakit tools`, `zealakit info`, `zealakit mcp`, `zealakit uxui`, `zealakit image|video|audio|3d`, `zealakit setup` (`/zlk-*` via plugins)
 
 ---
 
@@ -87,7 +87,7 @@ Generated projects record `kitVersion`, `template`, `recipes`, and `createdAt` i
 
 ## Exit codes
 
-`0` = success / cancelled · `1` = internal error · `2` = invalid usage · `3` = validation or `check` failure. See [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md) and [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.en-US.md).
+`0` = success / cancelled · `1` = internal error · `2` = invalid usage · `exit 3` = `fail-closed` validation, security, `Git LFS`, schema, or `zealakit check` failure. See [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md) and [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.en-US.md).
 
 ---
 
@@ -100,7 +100,7 @@ Generated projects record `kitVersion`, `template`, `recipes`, and `createdAt` i
 
 ## FAQs
 
-**Does Zealakit auto-install dependencies or auto-start apps?** Interactive mode asks before installing; `-y` and `--json` skip install unless `--install` is passed. Agents run static checks and hand off the run command.
+**Does Zealakit auto-install dependencies or auto-start apps?** Interactive mode asks before installing; `-y` and `--json` skip install unless `--install` is passed. Agents run static checks and hand off the run command. Zealakit also never silently installs satellites (`@zealakit/zlk-pack-*`) or plugins.
 
 **Does Zealakit lock me in or overwrite editor rules?** No. Generated projects have zero runtime dependency on Zealakit, and Zealakit never edits `.claude/` or `.cursor/rules/`.
 

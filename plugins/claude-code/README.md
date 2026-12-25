@@ -11,4 +11,4 @@ Zero-duplication wrapper invoking the local `zealakit` CLI and MCP server (`zeal
 ## Release Checklist (Maintainers)
 
 1. Bump SemVer in `.claude-plugin/plugin.json` and the marketplace manifest whenever slash-command shims change so marketplace updates trigger cleanly.
-2. Pack patch/minor updates (`@zealakit/pack-*`) do not require bumping this plugin.
+2. Pack patch/minor updates (`@zealakit/zlk-pack-*`) do not require bumping this plugin.

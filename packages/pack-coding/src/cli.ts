@@ -32,7 +32,7 @@ const json = args.includes("--json");
 if (help) {
   console.log(
     [
-      "Usage: zealakit-pack-coding <subcommand> [options]",
+      "Usage: zlk-pack-coding <subcommand> [options]",
       "",
       `Subcommands: ${[...SUPPORTED_SUBCOMMANDS].join(", ")}`,
       "",
@@ -66,7 +66,7 @@ if (help) {
     if (json) console.log(JSON.stringify(payload));
     else
       console.error(
-        `@zealakit/pack-coding: unknown subcommand '${subcommand}'. Supported: ${[...SUPPORTED_SUBCOMMANDS].join(", ")}`,
+        `@zealakit/zlk-pack-coding: unknown subcommand '${subcommand}'. Supported: ${[...SUPPORTED_SUBCOMMANDS].join(", ")}`,
       );
     process.exitCode = 2;
   } else if (json) {
@@ -82,7 +82,7 @@ if (help) {
     );
   } else {
     console.log(
-      `@zealakit/pack-coding (protocol v${CODING_PACK_META.protocolVersion}, ecosystems: ${CODING_PACK_META.ecosystems.join(", ")})`,
+      `@zealakit/zlk-pack-coding (protocol v${CODING_PACK_META.protocolVersion}, ecosystems: ${CODING_PACK_META.ecosystems.join(", ")})`,
     );
   }
 }

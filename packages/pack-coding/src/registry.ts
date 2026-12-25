@@ -6,7 +6,7 @@ export type CodingRegistryEntry = {
 };
 
 /**
- * Decoupled coding ecosystem registry inside `@zealakit/pack-coding`.
+ * Decoupled coding ecosystem registry inside `@zealakit/zlk-pack-coding`.
  * Holds zero imports from `internal/core` so Core and Coding stay acyclic.
  */
 export class CodingRegistry {

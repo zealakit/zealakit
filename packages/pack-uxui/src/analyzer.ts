@@ -29,7 +29,7 @@ export type UxAnalyzeResult = {
 };
 
 /**
- * Pure text-only UX/UI document analyzer decoupled from `@zealakit/pack-coding`.
+ * Pure text-only UX/UI document analyzer decoupled from `@zealakit/zlk-pack-coding`.
  * When `primitives` contains `@zealakit/*` entries but no catalog snapshot is supplied,
  * emits an explicit `info` diagnostic (`DOC_UX_CATALOG_UNAVAILABLE`) instead of importing coding packages.
  */

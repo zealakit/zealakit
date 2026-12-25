@@ -5,7 +5,7 @@ description: Single or split plan (docs/product/plan.md + docs/product/plans/<or
 
 # Analytic Planning (`plan`)
 
-Compose `system-design` rubric + dry-run preview (`zealakit create --dry-run --json` when `@zealakit/pack-coding` is installed).
+Compose `system-design` rubric + dry-run preview (`zealakit create --dry-run --json` when `@zealakit/zlk-pack-coding` is installed).
 
 ## Inputs & Outputs
 
@@ -22,4 +22,4 @@ Compose `system-design` rubric + dry-run preview (`zealakit create --dry-run --j
 2. Score non-prototype designs on the 6-dimension `system-design` rubric; justify kept/rejected alternatives.
 3. Per phase: exact file boundaries, rollback, `REQ-*` acceptance criteria, deterministic verify commands.
 4. Keep changes minimal/stdlib-first. If `--last-errors` flags a `>= 3x` repeated error, stop retrying and pivot.
-5. Never silently install/edit configs; pause at Pre-Scaffold Approval Gate before calling `@zealakit/pack-{coding,multimedia,3d}`.
+5. Never silently install/edit configs; pause at Pre-Scaffold Approval Gate before calling `@zealakit/zlk-pack-{coding,multimedia,3d}`.

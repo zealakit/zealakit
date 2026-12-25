@@ -175,9 +175,9 @@ Cú pháp rút gọn chấp nhận `-`, `,`, `;`, `|`, `->` và xuống dòng. C
 
 Các gói satellite gọi theo nhu cầu sẽ in prompt xác nhận 3 lựa chọn (thoát `3`) khi chưa cài — không bao giờ tự cài đặt:
 
-- **`zealakit uxui`** — spec UX/UI thuần text (`@zealakit/pack-uxui`)
-- **`zealakit image` / `video` / `audio`** — spec offline, storyboard, cue sheet & QA (`@zealakit/pack-multimedia`)
-- **`zealakit 3d`** — cấu trúc scene 3D, ngân sách PBR/LOD & kiểm toán (`@zealakit/pack-3d`)
+- **`zealakit uxui`** — spec UX/UI thuần text (`@zealakit/zlk-pack-uxui`)
+- **`zealakit image` / `video` / `audio`** — spec offline, storyboard, cue sheet & QA (`@zealakit/zlk-pack-multimedia`)
+- **`zealakit 3d`** — cấu trúc scene 3D, ngân sách PBR/LOD & kiểm toán (`@zealakit/zlk-pack-3d`)
 - **`zealakit setup [--dry-run] [--yes] [--json]`** — tóm tắt runtime, phát hiện harness và trạng thái satellite
 
 ---

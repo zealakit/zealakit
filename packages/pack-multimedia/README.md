@@ -1,4 +1,4 @@
-# @zealakit/pack-multimedia
+# @zealakit/zlk-pack-multimedia
 
 Execution-ready, offline-first multimedia pack for Zealakit (`image`, `video`, `audio`) with pluggable `host`, `local`, and `api` provider adapters.
 

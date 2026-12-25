@@ -114,7 +114,7 @@ async function main(): Promise<void> {
       [
         "Usage: zealakit <image|video|audio> [doctor|validate <file>] [options]",
         "",
-        "Execution-ready multimedia pack (@zealakit/pack-multimedia) with host/local/api provider adapters.",
+        "Execution-ready multimedia pack (@zealakit/zlk-pack-multimedia) with host/local/api provider adapters.",
         "",
         "Core Options:",
         "  --title <text>             Asset or project title",
@@ -159,7 +159,7 @@ async function main(): Promise<void> {
     if (json) {
       console.log(JSON.stringify({ ok: true, pack: MULTIMEDIA_PACK_META, toolchains: probes }));
     } else {
-      console.log("@zealakit/pack-multimedia toolchain probe (read-only):");
+      console.log("@zealakit/zlk-pack-multimedia toolchain probe (read-only):");
       for (const p of probes) {
         console.log(
           `  [${p.installed ? "OK" : "MISSING"}] ${p.tool}${p.version ? ` (${p.version})` : ` — ${p.installHint}`}`,

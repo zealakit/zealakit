@@ -131,7 +131,7 @@ describe("npm:publish:* script helpers", () => {
     assert.deepEqual(
       validateManifestForPublish(
         {
-          name: "@zealakit/pack-uxui",
+          name: "@zealakit/zlk-pack-uxui",
           version: "1.0.0-beta.13",
           files: ["dist"],
           license: "Apache-2.0",
@@ -139,7 +139,7 @@ describe("npm:publish:* script helpers", () => {
         },
         "packages/pack-uxui/package.json",
       ),
-      { name: "@zealakit/pack-uxui", version: "1.0.0-beta.13" },
+      { name: "@zealakit/zlk-pack-uxui", version: "1.0.0-beta.13" },
     );
     assert.throws(
       () =>
@@ -185,7 +185,7 @@ describe("npm:publish:* script helpers", () => {
           {
             name: "packed-bad-opt",
             version: "1.0.0",
-            optionalDependencies: { "@zealakit/pack-coding": "workspace:^" },
+            optionalDependencies: { "@zealakit/zlk-pack-coding": "workspace:^" },
           },
           "zealakit",
         ),

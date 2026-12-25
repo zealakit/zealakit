@@ -16,7 +16,6 @@ import {
   runDeterministicReview,
   verifyExternalRecipeInTempWorkspace,
 } from "@zealakit/core/internal";
-import { lintUxSlopRules } from "@zealakit/pack-uxui";
 import {
   scanDirectory,
   scanMarkdownContent as sdkScanMarkdownContent,
@@ -31,6 +30,7 @@ import {
   buildSafeMediaEnv,
   validateSafeMediaArgs,
 } from "../../packages/pack-multimedia/src/index.js";
+import { lintUxSlopRules } from "../../packages/pack-uxui/src/index.js";
 
 function mkTempDir(prefix: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));

@@ -10,7 +10,7 @@ export {
 
 export const CODING_PACK_META = {
   id: "coding",
-  packageName: "@zealakit/pack-coding",
+  packageName: "@zealakit/zlk-pack-coding",
   protocolVersion: SATELLITE_PROTOCOL_VERSION,
   ecosystems: ["node", "go", "python", "rust", "godot"] as const,
 } as const;
@@ -28,5 +28,5 @@ export class SatelliteNotInstalledError extends Error {
 }
 
 export function getCodingPackageRoot(): string {
-  return findNamedPackageRoot("@zealakit/pack-coding", import.meta.url);
+  return findNamedPackageRoot("@zealakit/zlk-pack-coding", import.meta.url);
 }

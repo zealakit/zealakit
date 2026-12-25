@@ -1,11 +1,12 @@
 {
-  "name": "@zealakit/pack-uxui",
+  "name": "@zealakit/zlk-pack-uxui",
   "version": "1.0.0-beta.13",
   "private": false,
   "description": "Text-only UX/UI specification, token schema, and P0-P2 anti-slop linter pack for Zealakit (web, app, game).",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
+    "zlk-pack-uxui": "./dist/cli.js",
     "zealakit-pack-uxui": "./dist/cli.js"
   },
   "engines": {

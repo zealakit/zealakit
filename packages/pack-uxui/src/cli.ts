@@ -72,7 +72,7 @@ if (help) {
     [
       "Usage: zealakit uxui [--target <web|app|game>] [--init] [--page <slug>] [--style <slug>] [--dir <path>] [--audit [file|dir]] [--strict] [--prompt] [--json]",
       "",
-      "Text-only UX/UI specification, token schema, and P0-P2 anti-slop linter (@zealakit/pack-uxui).",
+      "Text-only UX/UI specification, token schema, and P0-P2 anti-slop linter (@zealakit/zlk-pack-uxui).",
       "",
       "Options:",
       "  --target <id>     Target surface: web, app, or game (default: web)",
@@ -224,7 +224,7 @@ if (help) {
               );
             } else {
               console.log(
-                `@zealakit/pack-uxui audit [${ok ? "PASS" : "FAIL"}] (${filesToAudit.length} file(s)) — P0:${summary.p0} P1:${summary.p1} P2:${summary.p2} P3:${summary.p3}`,
+                `@zealakit/zlk-pack-uxui audit [${ok ? "PASS" : "FAIL"}] (${filesToAudit.length} file(s)) — P0:${summary.p0} P1:${summary.p1} P2:${summary.p2} P3:${summary.p3}`,
               );
               for (const d of diagnostics) {
                 console.log(`  [${d.severity.toUpperCase()}] ${d.code}: ${d.message}`);
@@ -250,7 +250,7 @@ if (help) {
       );
     } else {
       console.log(
-        `@zealakit/pack-uxui (protocol v${UXUI_PACK_META.protocolVersion}, target=${target}, text-only default)`,
+        `@zealakit/zlk-pack-uxui (protocol v${UXUI_PACK_META.protocolVersion}, target=${target}, text-only default)`,
       );
       if (writtenFiles.length > 0) console.log(`Created: ${writtenFiles.join(", ")}`);
     }

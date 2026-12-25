@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.de-DE.md)
 
-Quy trình thủ công, lặp lại được để phát hành 6 gói npm của Zealakit theo đúng thứ tự phụ thuộc: **`@zealakit/sdk` → `@zealakit/pack-uxui` → `@zealakit/pack-coding` → `@zealakit/pack-multimedia` → `@zealakit/pack-3d` → `zealakit`**.
+Quy trình thủ công, lặp lại được để phát hành 6 gói npm của Zealakit theo đúng thứ tự phụ thuộc: **`@zealakit/sdk` → `@zealakit/zlk-pack-uxui` → `@zealakit/zlk-pack-coding` → `@zealakit/zlk-pack-multimedia` → `@zealakit/zlk-pack-3d` → `zealakit`**.
 
 ## 1. Chuẩn bị
 

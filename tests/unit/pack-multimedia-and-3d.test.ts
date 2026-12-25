@@ -10,7 +10,6 @@ import {
   buildStagePacket,
   resolveYieldDecision,
 } from "@zealakit/core/internal";
-import { analyzeUxDocument } from "@zealakit/pack-uxui";
 import { resolveInstalledSatellite } from "@zealakit/sdk/satellite";
 
 import {
@@ -31,6 +30,7 @@ import {
   validateMultimediaPlan,
   validateSafeMediaArgs,
 } from "../../packages/pack-multimedia/src/index.js";
+import { analyzeUxDocument } from "../../packages/pack-uxui/src/index.js";
 import { validateJsonSchema } from "../helpers/json-schema.js";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
@@ -44,7 +44,7 @@ function withTempDir(fn: (dir: string) => void): void {
   }
 }
 
-describe("@zealakit/pack-multimedia & @zealakit/pack-3d real implementations", () => {
+describe("@zealakit/zlk-pack-multimedia & @zealakit/zlk-pack-3d real implementations", () => {
   it("generates schema-valid image, video, and audio packets and enforces QA gate verdicts", () => {
     const mediaSchema = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, "schema/pack-multimedia-plan.schema.json"), "utf-8"),

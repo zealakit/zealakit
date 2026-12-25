@@ -1,4 +1,4 @@
-# @zealakit/pack-3d
+# @zealakit/zlk-pack-3d
 
 Execution-ready, offline-first 3D model builder, contract validator, and cross-pack provider (`pack-uxui`, `pack-multimedia`, `pack-coding`) for Zealakit.
 

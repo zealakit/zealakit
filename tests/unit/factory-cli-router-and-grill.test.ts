@@ -111,8 +111,8 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
     await withTempDir((dir) => {
       const grillText = formatMissingSatelliteGrill("coding", "create");
       assert.match(grillText, /\[Zealakit\]/);
-      assert.match(grillText, /@zealakit\/pack-coding/);
-      assert.match(grillText, /1\. Run: npm i -g @zealakit\/pack-coding/);
+      assert.match(grillText, /@zealakit\/zlk-pack-coding/);
+      assert.match(grillText, /1\. Run: npm i -g @zealakit\/zlk-pack-coding/);
       assert.match(grillText, /2\. Yield/);
       assert.match(grillText, /3\. Continue with analytic artifacts only/);
 
@@ -120,10 +120,10 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
       assert.deepEqual(jsonErr, {
         ok: false,
         error: "satellite_missing",
-        satellite: "@zealakit/pack-multimedia",
+        satellite: "@zealakit/zlk-pack-multimedia",
         command: "video",
-        installHint: "npm i -g @zealakit/pack-multimedia",
-        npxFallback: "npx -p @zealakit/pack-multimedia zealakit-pack-multimedia video",
+        installHint: "npm i -g @zealakit/zlk-pack-multimedia",
+        npxFallback: "npx -p @zealakit/zlk-pack-multimedia zlk-pack-multimedia video",
       });
 
       const cleanEnv = { ...process.env };
@@ -144,7 +144,7 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
       assert.equal(videoRes.status, 3, `stdout=${videoRes.stdout} stderr=${videoRes.stderr}`);
       const parsed = JSON.parse(videoRes.stdout) as { error: string; satellite: string };
       assert.equal(parsed.error, "satellite_missing");
-      assert.equal(parsed.satellite, "@zealakit/pack-multimedia");
+      assert.equal(parsed.satellite, "@zealakit/zlk-pack-multimedia");
     });
   });
 
@@ -160,12 +160,12 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
       assert.equal(first.dispatched, false);
 
       // Install mock satellite mid-session: next dispatch succeeds without restart/cache clear.
-      const pkgDir = path.join(store, "node_modules/@zealakit/pack-multimedia");
+      const pkgDir = path.join(store, "node_modules/@zealakit/zlk-pack-multimedia");
       fs.mkdirSync(path.join(pkgDir, "dist"), { recursive: true });
       fs.writeFileSync(
         path.join(pkgDir, "package.json"),
         JSON.stringify({
-          name: "@zealakit/pack-multimedia",
+          name: "@zealakit/zlk-pack-multimedia",
           version: "1.0.0",
           zealakitPack: {
             protocolVersion: 1,
@@ -207,10 +207,10 @@ describe("Plan 04: Lighthouse CLI Router, Stage Commands & Grilling Dispatch", (
       assert.equal(parsed.ok, true);
       assert.equal(parsed.protocolVersion, 1);
       assert.deepEqual(Object.keys(parsed.packs), [
-        "@zealakit/pack-coding",
-        "@zealakit/pack-uxui",
-        "@zealakit/pack-multimedia",
-        "@zealakit/pack-3d",
+        "@zealakit/zlk-pack-coding",
+        "@zealakit/zlk-pack-uxui",
+        "@zealakit/zlk-pack-multimedia",
+        "@zealakit/zlk-pack-3d",
       ]);
       assert.deepEqual(
         parsed.loadedSatellites.map((s) => s.id),

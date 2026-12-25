@@ -4,15 +4,15 @@ import { fileURLToPath } from "node:url";
 
 import { assertPathSegmentsSafe, resolveUserToolsDir } from "./fs/paths.js";
 
-/** Wire/manifest protocol version shared between `zealakit` core and `@zealakit/pack-*` satellites. */
+/** Wire/manifest protocol version shared between `zealakit` core and `@zealakit/zlk-pack-*` satellites. */
 export const SATELLITE_PROTOCOL_VERSION = 1 as const;
 
 /** Frozen allowlist mapping pack/satellite IDs to their scoped npm package names. */
 export const SATELLITE_ALLOWLIST = Object.freeze({
-  coding: "@zealakit/pack-coding",
-  uxui: "@zealakit/pack-uxui",
-  multimedia: "@zealakit/pack-multimedia",
-  "3d": "@zealakit/pack-3d",
+  coding: "@zealakit/zlk-pack-coding",
+  uxui: "@zealakit/zlk-pack-uxui",
+  multimedia: "@zealakit/zlk-pack-multimedia",
+  "3d": "@zealakit/zlk-pack-3d",
 } as const);
 
 export type SatelliteId = keyof typeof SATELLITE_ALLOWLIST;
@@ -316,13 +316,13 @@ function tryResolvePackageRoot(fromUrlOrFile: string, packageName: string): stri
 }
 
 /**
- * Resolve an installed `@zealakit/pack-*` satellite without scanning `PATH` or
+ * Resolve an installed `@zealakit/zlk-pack-*` satellite without scanning `PATH` or
  * trusting CWD `./node_modules` by default.
  *
  * Resolution order:
  * 1. Co-installed package store adjacent to `fromMetaUrl` (running `zealakit`).
  * 2. Dedicated user-owned store (`$XDG_DATA_HOME/zealakit/tools/`, non-world-writable).
- * 3. CWD `node_modules/@zealakit/pack-*` ONLY when `allowLocalTools: true` is explicitly passed.
+ * 3. CWD `node_modules/@zealakit/zlk-pack-*` ONLY when `allowLocalTools: true` is explicitly passed.
  */
 export function resolveInstalledSatellite(
   id: SatelliteId,

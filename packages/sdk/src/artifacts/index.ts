@@ -1,7 +1,7 @@
 /**
  * Pure zero-dependency runtime validators and manifest sniffers for Zealakit
  * multimedia and 3D artifacts. Shared by `@zealakit/sdk`, `@zealakit/core`,
- * `zealakit review`, `@zealakit/pack-multimedia`, and `@zealakit/pack-3d`.
+ * `zealakit review`, `@zealakit/zlk-pack-multimedia`, and `@zealakit/zlk-pack-3d`.
  */
 
 export type ArtifactManifestKind = "storyboard" | "cue-sheet" | "licenses" | "3d-scene";

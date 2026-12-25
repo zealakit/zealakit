@@ -107,7 +107,7 @@ export type DoctorReport = {
   };
   /** Optional Lighthouse external tool cache/version summary. */
   lighthouse?: LighthouseDoctorSummary;
-  /** Installed/unavailable @zealakit/pack-* satellite packages (fresh probe). */
+  /** Installed/unavailable @zealakit/zlk-pack-* satellite packages (fresh probe). */
   loadedSatellites?: LoadedSatelliteSummary[];
   /** Present when the checked directory contains `zealakit.json`. */
   project?: DoctorProjectSection;

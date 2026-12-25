@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Zealakit Product Factory skill manifest",
-  "description": "Compact lazy-loading routing index mapping /zlk-* commands to core or @zealakit/pack-* satellites.",
+  "description": "Compact lazy-loading routing index mapping /zlk-* commands to core or @zealakit/zlk-pack-* satellites.",
   "type": "object",
   "additionalProperties": false,
   "required": ["manifestVersion", "skills"],
@@ -20,10 +20,10 @@
           "owner": { "const": "zealakit-core" },
           "satellite_package": {
             "enum": [
-              "@zealakit/pack-coding",
-              "@zealakit/pack-uxui",
-              "@zealakit/pack-multimedia",
-              "@zealakit/pack-3d"
+              "@zealakit/zlk-pack-coding",
+              "@zealakit/zlk-pack-uxui",
+              "@zealakit/zlk-pack-multimedia",
+              "@zealakit/zlk-pack-3d"
             ]
           },
           "status": {

@@ -10,12 +10,12 @@ import {
   buildStarterUxSpec,
   computeContrastRatio,
   lintUxSlopRules,
-} from "@zealakit/pack-uxui";
+} from "../../packages/pack-uxui/src/index.js";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const UXUI_CLI = path.join(REPO_ROOT, "packages/pack-uxui/dist/cli.js");
 
-describe("Plan 08b Workstream D: @zealakit/pack-uxui tokens, WCAG & multi-target anti-slop rules", () => {
+describe("Plan 08b Workstream D: @zealakit/zlk-pack-uxui tokens, WCAG & multi-target anti-slop rules", () => {
   it("computes accurate WCAG 2.x contrast ratios including alpha-composited #RRGGBBAA foregrounds", () => {
     const low = computeContrastRatio("#777777", "#ffffff");
     const high = computeContrastRatio("#111111", "#ffffff");

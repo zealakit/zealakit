@@ -90,9 +90,9 @@ describe("@zealakit/sdk kernel & Satellite Protocol v1 SPI", () => {
       fs.mkdirSync(nested, { recursive: true });
       fs.writeFileSync(
         path.join(pkgRoot, "package.json"),
-        JSON.stringify({ name: "@zealakit/pack-uxui", version: "1.0.0" }),
+        JSON.stringify({ name: "@zealakit/zlk-pack-uxui", version: "1.0.0" }),
       );
-      assert.equal(findNamedPackageRoot("@zealakit/pack-uxui", nested), pkgRoot);
+      assert.equal(findNamedPackageRoot("@zealakit/zlk-pack-uxui", nested), pkgRoot);
       assert.throws(() => findNamedPackageRoot("@zealakit/nonexistent", nested));
     });
   });
@@ -151,7 +151,7 @@ describe("@zealakit/sdk kernel & Satellite Protocol v1 SPI", () => {
       assert.equal(allowedOptIn.ok, true);
       if (allowedOptIn.ok) {
         assert.equal(allowedOptIn.source, "local-opt-in");
-        assert.equal(allowedOptIn.packageName, "@zealakit/pack-coding");
+        assert.equal(allowedOptIn.packageName, "@zealakit/zlk-pack-coding");
       }
 
       // Spoofed package name inside user store

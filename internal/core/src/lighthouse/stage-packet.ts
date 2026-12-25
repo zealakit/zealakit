@@ -121,7 +121,7 @@ const STAGE_TARGETS: Record<
   uxui: {
     artifacts: ["docs/product/uxui-spec.md"],
     docTypes: ["ux-spec"],
-    entry: "package:@zealakit/pack-uxui",
+    entry: "package:@zealakit/zlk-pack-uxui",
   },
 };
 

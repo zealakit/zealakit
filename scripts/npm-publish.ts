@@ -120,7 +120,7 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
   },
   {
     id: "pack-uxui",
-    label: "@zealakit/pack-uxui",
+    label: "@zealakit/zlk-pack-uxui",
     dir: "packages/pack-uxui",
     requiredTarballEntries: [
       "package/package.json",
@@ -133,7 +133,7 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
   },
   {
     id: "pack-coding",
-    label: "@zealakit/pack-coding",
+    label: "@zealakit/zlk-pack-coding",
     dir: "packages/pack-coding",
     requiredTarballEntries: [
       "package/package.json",
@@ -148,7 +148,7 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
   },
   {
     id: "pack-multimedia",
-    label: "@zealakit/pack-multimedia",
+    label: "@zealakit/zlk-pack-multimedia",
     dir: "packages/pack-multimedia",
     requiredTarballEntries: [
       "package/package.json",
@@ -161,7 +161,7 @@ export const PUBLISH_TARGETS: readonly PublishTarget[] = [
   },
   {
     id: "pack-3d",
-    label: "@zealakit/pack-3d",
+    label: "@zealakit/zlk-pack-3d",
     dir: "packages/pack-3d",
     requiredTarballEntries: [
       "package/package.json",
@@ -217,7 +217,7 @@ export function assertCohortDistTags(versions: readonly string[]): string {
 /**
  * Assert zero raw `workspace:` specifiers remain inside a packed tarball's `package/package.json`.
  * Covers both `dependencies` and `optionalDependencies` (root `optionalDependencies` for
- * `@zealakit/pack-coding` / `@zealakit/pack-uxui` are added only during the `1.0.0-rc.1` cohort publish
+ * `@zealakit/zlk-pack-coding` / `@zealakit/zlk-pack-uxui` are added only during the `1.0.0-rc.1` cohort publish
  * after `sdk`, `pack-uxui`, and `pack-coding` are published bottom-up).
  */
 export function assertPackedNoWorkspaceDeps(manifest: PublishManifest, label: string): void {
@@ -451,10 +451,10 @@ export function validateManifestForPublish(
   }
   const COHORT_RUNTIME_DEPS = new Set([
     "@zealakit/sdk",
-    "@zealakit/pack-uxui",
-    "@zealakit/pack-coding",
-    "@zealakit/pack-multimedia",
-    "@zealakit/pack-3d",
+    "@zealakit/zlk-pack-uxui",
+    "@zealakit/zlk-pack-coding",
+    "@zealakit/zlk-pack-multimedia",
+    "@zealakit/zlk-pack-3d",
   ]);
   for (const field of ["dependencies", "optionalDependencies"] as const) {
     for (const [dep, range] of Object.entries(manifest[field] ?? {})) {

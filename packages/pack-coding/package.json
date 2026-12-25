@@ -1,11 +1,12 @@
 {
-  "name": "@zealakit/pack-coding",
+  "name": "@zealakit/zlk-pack-coding",
   "version": "1.0.0-beta.13",
   "private": false,
   "description": "Multi-ecosystem scaffolding templates, recipes, and structural coding pack for Zealakit (Node, Go, Python, Rust, Godot).",
   "license": "Apache-2.0 AND MIT",
   "type": "module",
   "bin": {
+    "zlk-pack-coding": "./dist/cli.js",
     "zealakit-pack-coding": "./dist/cli.js"
   },
   "engines": {

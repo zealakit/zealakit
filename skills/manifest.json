@@ -34,7 +34,7 @@
     {
       "id": "uxui",
       "command": "/zlk-uxui",
-      "satellite_package": "@zealakit/pack-uxui",
+      "satellite_package": "@zealakit/zlk-pack-uxui",
       "status": "implemented",
       "yields_to": ["design", "figma"],
       "artifacts_in": ["brd.md", "spec.md"],
@@ -44,7 +44,7 @@
     {
       "id": "code-scaffold",
       "command": "/zlk-code",
-      "satellite_package": "@zealakit/pack-coding",
+      "satellite_package": "@zealakit/zlk-pack-coding",
       "status": "implemented",
       "yields_to": ["coding-agent"],
       "artifacts_in": ["plan.md", "uxui-spec.md"],
@@ -54,7 +54,7 @@
     {
       "id": "create-image",
       "command": "/zlk-create-image",
-      "satellite_package": "@zealakit/pack-multimedia",
+      "satellite_package": "@zealakit/zlk-pack-multimedia",
       "status": "implemented",
       "artifacts_in": ["uxui-spec.md"],
       "artifacts_out": ["media-output/images/"],
@@ -63,7 +63,7 @@
     {
       "id": "create-video",
       "command": "/zlk-create-video",
-      "satellite_package": "@zealakit/pack-multimedia",
+      "satellite_package": "@zealakit/zlk-pack-multimedia",
       "status": "implemented",
       "artifacts_in": ["spec.md"],
       "artifacts_out": ["media-output/"],
@@ -72,7 +72,7 @@
     {
       "id": "create-audio",
       "command": "/zlk-create-audio",
-      "satellite_package": "@zealakit/pack-multimedia",
+      "satellite_package": "@zealakit/zlk-pack-multimedia",
       "status": "implemented",
       "artifacts_in": ["spec.md"],
       "artifacts_out": ["media-output/audio/"],
@@ -81,7 +81,7 @@
     {
       "id": "create-3d",
       "command": "/zlk-3d",
-      "satellite_package": "@zealakit/pack-3d",
+      "satellite_package": "@zealakit/zlk-pack-3d",
       "status": "implemented",
       "artifacts_in": ["gdd.md"],
       "artifacts_out": ["3d-output/"],

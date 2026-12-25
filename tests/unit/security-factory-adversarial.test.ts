@@ -184,12 +184,12 @@ describe("Plan 07: 4-Surface Adversarial Security Suite (Product Factory)", () =
       if (!symRes.ok) assert.equal(symRes.code, "insecure-store");
 
       const verStore = path.join(dir, "ver-store");
-      const pkgDir = path.join(verStore, "node_modules/@zealakit/pack-coding");
+      const pkgDir = path.join(verStore, "node_modules/@zealakit/zlk-pack-coding");
       fs.mkdirSync(path.join(pkgDir, "dist"), { recursive: true });
       fs.writeFileSync(
         path.join(pkgDir, "package.json"),
         JSON.stringify({
-          name: "@zealakit/pack-coding",
+          name: "@zealakit/zlk-pack-coding",
           version: "2.0.0",
           zealakitPack: {
             protocolVersion: 1,

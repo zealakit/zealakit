@@ -97,7 +97,7 @@ describe("Plan 06: Decoupled Thin Agent Plugins & Auditable install.sh", () => {
       });
       assert.equal(dry.status, 0, dry.stderr);
       assert.match(dry.stdout, /\[dry-run\]/);
-      assert.match(dry.stdout, /@zealakit\/pack-coding/);
+      assert.match(dry.stdout, /@zealakit\/zlk-pack-coding/);
       for (const harness of ["claude-code", "gemini", "grok", "deepseek"]) {
         assert.ok(dry.stdout.includes(harness), `Missing harness ${harness} in ${dry.stdout}`);
       }

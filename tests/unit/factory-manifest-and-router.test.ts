@@ -56,9 +56,9 @@ describe("Plan 02: Thin Router, skills/manifest.json & MVP skills", () => {
     }
 
     const uxui = manifest.skills.find((s) => s.id === "uxui");
-    assert.equal(uxui?.satellite_package, "@zealakit/pack-uxui");
+    assert.equal(uxui?.satellite_package, "@zealakit/zlk-pack-uxui");
     const code = manifest.skills.find((s) => s.id === "code-scaffold");
-    assert.equal(code?.satellite_package, "@zealakit/pack-coding");
+    assert.equal(code?.satellite_package, "@zealakit/zlk-pack-coding");
   });
 
   it("enforces combined upfront token budget <= 1000 tokens and <= 20 lines per /zlk-* shim", () => {

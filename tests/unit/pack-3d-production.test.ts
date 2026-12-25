@@ -32,7 +32,7 @@ function withTempDir(fn: (dir: string) => void | Promise<void>): Promise<void> {
     .finally(() => fs.rmSync(dir, { recursive: true, force: true }));
 }
 
-describe("@zealakit/pack-3d production builder, providers & cross-pack handoff", () => {
+describe("@zealakit/zlk-pack-3d production builder, providers & cross-pack handoff", () => {
   it("supports all 5 export targets, procedural bpy/Godot/Three builders, and cross-pack handoff", () => {
     for (const target of EXPORT_TARGETS) {
       const pkt = build3dScenePacket({

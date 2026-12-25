@@ -6,7 +6,7 @@
 
 **Công cụ khởi tạo dự án đa ngôn ngữ gọn nhẹ và hàng rào kiến trúc cho AI agent và lập trình viên.**
 
-Chọn một template, chỉ thêm những gì bạn cần, và nhận ngay một repository độc lập kèm dependencies, scripts và quy chuẩn rõ ràng — **31 templates**, **96 recipes**, **5 ecosystems** (`node`, `go`, `python`, `rust`, `godot`), không daemon chạy nền và không xung đột với công cụ AI sẵn có.
+Chọn một template, chỉ thêm những gì bạn cần, và nhận ngay một repository độc lập kèm dependencies, scripts và quy chuẩn rõ ràng — **31 templates**, **96 recipes**, **5 ecosystems** (`node`, `go`, `python`, `rust`, `game` — `templates/game/`: `godot`, `bloom`), không daemon chạy nền và không xung đột với công cụ AI sẵn có.
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
@@ -26,7 +26,7 @@ Hoặc chạy trực tiếp không cần cài global:
 npx zealakit create
 ```
 
-Yêu cầu **Node.js 22.12+**. Xem [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) cho toolchain tùy chọn của Go, Python, Rust, Godot 4 và Bloom.
+Yêu cầu **Node.js 22.12+**. Lõi `zealakit` gọn nhẹ; các satellite tùy chọn `@zealakit/zlk-pack-*` (`zlk-pack-coding`, `zlk-pack-uxui`, `zlk-pack-multimedia`, `zlk-pack-3d`) ở chế độ `opt-in` và không bao giờ tự cài đặt ngầm. Xem [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) cho toolchain tùy chọn của Go, Python, Rust, Godot 4 và Bloom.
 
 ---
 
@@ -63,7 +63,7 @@ pnpm install && pnpm dev
 
 1. **Làm rõ (`grill-me`):** Khi yêu cầu thiếu thông tin, agent hỏi 3–4 câu trắc nghiệm ngắn (UI kit mặc định: **Zealakit Headless `@zealakit/*`**) thay vì tự đoán.
 2. **Duyệt thiết kế (`system-design`):** Trước khi ghi file, agent trình bày bảng **Thiết kế hệ thống & Tech Stack** ngắn gọn và chờ duyệt một bước.
-3. **Khởi tạo sạch sẽ:** Mỗi repo nằm trong thư mục `<project-name>/` riêng (`pnpm`, `.env` chạy ngay, `.env.example` chỉ gồm `KEY=`, i18n/layout sẵn, `.agents/skills/*`). Các repo không liên quan luôn tách biệt.
+3. **Khởi tạo sạch sẽ:** Mỗi repo nằm trong thư mục `<project-name>/` riêng (`pnpm`, `.env` chạy ngay, `.env.example` chỉ gồm `KEY=`, i18n/layout sẵn, `.agents/skills/*`). Các repo không liên quan luôn tách biệt (`isolated`). Với `scope: game`, `raw-assets/` được tách riêng, chỉ dùng `Git LFS` cho tệp nhị phân, và theo chuẩn `BCP 47` chữ thường (`en-us`, `vi-vn`) với các namespace `common`, `action`, `field`, `message`, `status`, `dialogue`.
 4. **Kiểm tra tĩnh:** Agent chạy `zealakit check`, kiểm tra tĩnh (`oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, `build`), rồi bàn giao câu lệnh khởi chạy cho bạn.
 
 ---
@@ -75,7 +75,7 @@ Xem đầy đủ cờ và ví dụ tại [CLI Reference](https://github.com/zeal
 - **Khởi tạo:** `zealakit create [name]`, `zealakit add <recipes...>`, `zealakit recipe`
 - **Kiểm tra & bảo trì:** `zealakit check`, `zealakit deps check|plan`, `zealakit outdated`, `zealakit doctor`
 - **Phân tích & điều phối:** `zealakit analyze`, `zealakit plan`, `zealakit review`, `zealakit workflow`
-- **Skills, tools & satellites:** `zealakit skill`, `zealakit tools`, `zealakit info`, `zealakit mcp`, `zealakit uxui`, `zealakit image|video|audio|3d`, `zealakit setup`
+- **Skills, tools & satellites:** `zealakit skill`, `zealakit tools`, `zealakit info`, `zealakit mcp`, `zealakit uxui`, `zealakit image|video|audio|3d`, `zealakit setup` (`/zlk-*` khi dùng qua plugin)
 
 ---
 
@@ -87,7 +87,7 @@ Dự án ghi nhận `kitVersion`, `template`, `recipes` và `createdAt` trong `z
 
 ## Exit codes
 
-`0` = thành công / huỷ · `1` = lỗi nội bộ · `2` = sai cú pháp · `3` = lỗi kiểm tra hoặc `check`. Xem [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md) và [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.vi-VN.md).
+`0` = thành công / hủy · `1` = lỗi nội bộ · `2` = sai cú pháp · `exit 3` = lỗi `fail-closed` (validation, security, `Git LFS`, schema hoặc `zealakit check`). Xem [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md) và [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.vi-VN.md).
 
 ---
 
@@ -100,13 +100,13 @@ Dự án ghi nhận `kitVersion`, `template`, `recipes` và `createdAt` trong `z
 
 ## FAQs
 
-**Zealakit có tự cài dependencies hay tự chạy ứng dụng không?** Chế độ tương tác sẽ hỏi trước khi cài; `-y` và `--json` bỏ qua trừ khi truyền `--install`. Agent chỉ chạy kiểm tra tĩnh rồi bàn giao lệnh khởi chạy.
+**Zealakit có tự cài dependencies hay tự chạy ứng dụng không?** Chế độ tương tác sẽ hỏi trước khi cài; `-y` và `--json` bỏ qua trừ khi truyền `--install`. Agent chỉ chạy kiểm tra tĩnh rồi bàn giao lệnh khởi chạy. Zealakit cũng không tự cài đặt ngầm satellite (`@zealakit/zlk-pack-*`) hay plugin.
 
-**Zealakit có khoá chặt runtime hay ghi đè cấu hình editor không?** Không. Dự án sinh ra không phụ thuộc runtime vào Zealakit, và Zealakit không sửa `.claude/` hay `.cursor/rules/`.
+**Zealakit có khóa chặt runtime hay ghi đè cấu hình editor không?** Không. Dự án sinh ra không phụ thuộc runtime vào Zealakit, và Zealakit không sửa `.claude/` hay `.cursor/rules/`.
 
 **Có thể kết hợp nhiều linter, state hay UI kit không?** Danh mục loại trừ chỉ chọn một (`oxc`/`biome`/`eslint`, UI kit, state). Các recipe không loại trừ (`vitest`, `tanstack-query`, `storybook`, `docker`, `tauri-shell`, `lodash`, `zealakit-*`) kết hợp tự do.
 
-**Zealakit có hỗ trợ monorepo và đa ngôn ngữ không?** Có — dùng `--stack web=next,api=hono` (mặc định `monorepo` dùng `pnpm` workspace, tuỳ chọn `--turbo`, hoặc `--mode polyrepo` cho các repo Node/Go/Python/Rust/Game tách riêng).
+**Zealakit có hỗ trợ `monorepo` và đa ngôn ngữ không?** Có — dùng `--stack web=next,api=hono` (mặc định `monorepo` dùng `pnpm` workspace, tùy chọn `--turbo`, hoặc `--mode polyrepo` cho các repo Node/Go/Python/Rust/Game tách riêng).
 
 ---
 

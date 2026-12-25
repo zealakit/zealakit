@@ -42,21 +42,22 @@ Commands:
   workflow [options] [spec...]     Shared-analyze gated workflow across software
                                    and media/3D branches (read-only, zero-folder
                                    default, 'default model' fallback)
-  uxui [options]                   Text-only UX/UI specs via @zealakit/pack-uxui
-                                   (grills if not installed)
+  uxui [options]                   Text-only UX/UI specs via
+                                   @zealakit/zlk-pack-uxui (grills if not
+                                   installed)
   image [options]                  Image art direction, composition &
                                    asset-budget specs via
-                                   @zealakit/pack-multimedia
+                                   @zealakit/zlk-pack-multimedia
   video [options]                  Video storyboard, pacing & dry-run FFmpeg
-                                   plan via @zealakit/pack-multimedia
+                                   plan via @zealakit/zlk-pack-multimedia
   audio [options]                  Audio voiceover pacing, cue sheet & loudness
-                                   specs via @zealakit/pack-multimedia
+                                   specs via @zealakit/zlk-pack-multimedia
   3d [options]                     3D scene hierarchy, PBR/LOD budgets & audit
-                                   via @zealakit/pack-3d
+                                   via @zealakit/zlk-pack-3d
   setup [options]                  Cross-platform setup summary, harness
                                    detection, and satellite check
 
 Satellite packs (on-demand; grill before install):
-  uxui                  Text-only UX/UI specs    [@zealakit/pack-uxui]
-  image, video, audio   Multimedia pipelines     [@zealakit/pack-multimedia]
-  3d                    3D scenes & meshes       [@zealakit/pack-3d]
+  uxui                  Text-only UX/UI specs    [@zealakit/zlk-pack-uxui]
+  image, video, audio   Multimedia pipelines     [@zealakit/zlk-pack-multimedia]
+  3d                    3D scenes & meshes       [@zealakit/zlk-pack-3d]

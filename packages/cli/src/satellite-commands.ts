@@ -69,33 +69,33 @@ export function registerSatelliteCommands(program: Command): void {
     program,
     "uxui",
     "uxui",
-    "Text-only UX/UI specs via @zealakit/pack-uxui (grills if not installed)",
+    "Text-only UX/UI specs via @zealakit/zlk-pack-uxui (grills if not installed)",
   );
   registerForwardedCommand(
     program,
     "image",
     "multimedia",
-    "Image art direction, composition & asset-budget specs via @zealakit/pack-multimedia",
+    "Image art direction, composition & asset-budget specs via @zealakit/zlk-pack-multimedia",
     true,
   );
   registerForwardedCommand(
     program,
     "video",
     "multimedia",
-    "Video storyboard, pacing & dry-run FFmpeg plan via @zealakit/pack-multimedia",
+    "Video storyboard, pacing & dry-run FFmpeg plan via @zealakit/zlk-pack-multimedia",
     true,
   );
   registerForwardedCommand(
     program,
     "audio",
     "multimedia",
-    "Audio voiceover pacing, cue sheet & loudness specs via @zealakit/pack-multimedia",
+    "Audio voiceover pacing, cue sheet & loudness specs via @zealakit/zlk-pack-multimedia",
     true,
   );
   registerForwardedCommand(
     program,
     "3d",
     "3d",
-    "3D scene hierarchy, PBR/LOD budgets & audit via @zealakit/pack-3d",
+    "3D scene hierarchy, PBR/LOD budgets & audit via @zealakit/zlk-pack-3d",
   );
 }

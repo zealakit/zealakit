@@ -16,7 +16,7 @@ export { buildStarterUxSpec, type StarterUxSpecOptions } from "./templates.js";
 
 export const UXUI_PACK_META = {
   id: "uxui",
-  packageName: "@zealakit/pack-uxui",
+  packageName: "@zealakit/zlk-pack-uxui",
   protocolVersion: SATELLITE_PROTOCOL_VERSION,
   textOnlyDefault: true,
   targets: ["web", "app", "game"] as const,
@@ -25,5 +25,5 @@ export const UXUI_PACK_META = {
 export const UXUI_TOOL_META = UXUI_PACK_META;
 
 export function getUxuiPackageRoot(): string {
-  return findNamedPackageRoot("@zealakit/pack-uxui", import.meta.url);
+  return findNamedPackageRoot("@zealakit/zlk-pack-uxui", import.meta.url);
 }

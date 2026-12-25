@@ -17,7 +17,7 @@ export { validateCueSheet, validateLicenseManifest, validateMultimediaPlan };
 
 export const MULTIMEDIA_PACK_META = {
   id: "multimedia",
-  packageName: "@zealakit/pack-multimedia",
+  packageName: "@zealakit/zlk-pack-multimedia",
   protocolVersion: SATELLITE_PROTOCOL_VERSION,
   status: "implemented",
   executionReady: true,
@@ -232,7 +232,7 @@ export const SUPPORTED_ASPECT_RATIOS: readonly ImageAspectRatio[] = [
 ] as const;
 
 export function getMultimediaPackageRoot(): string {
-  return findNamedPackageRoot("@zealakit/pack-multimedia", import.meta.url);
+  return findNamedPackageRoot("@zealakit/zlk-pack-multimedia", import.meta.url);
 }
 
 export function normalizeAspectRatio(value?: string): ImageAspectRatio {

@@ -69,7 +69,7 @@ export function missingSatelliteJson(id: SatelliteId, command: string): MissingS
     satellite: pkg,
     command,
     installHint: `npm i -g ${pkg}`,
-    npxFallback: `npx -p ${pkg} zealakit-pack-${id} ${command}`,
+    npxFallback: `npx -p ${pkg} zlk-pack-${id} ${command}`,
   };
 }
 

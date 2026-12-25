@@ -1,11 +1,12 @@
 {
-  "name": "@zealakit/pack-multimedia",
+  "name": "@zealakit/zlk-pack-multimedia",
   "version": "1.0.0-beta.13",
   "private": false,
   "description": "Offline-first multimedia specification, planning, QA, and dry-run pipeline pack (image, video, audio) for Zealakit.",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {
+    "zlk-pack-multimedia": "./dist/cli.js",
     "zealakit-pack-multimedia": "./dist/cli.js"
   },
   "engines": {
