@@ -6,6 +6,11 @@ import {
   type AnalyticStageId,
   type AnalyzeFocus,
   buildStagePacket,
+  checkProductArtifacts,
+  initProductArtifacts,
+  inspectProductArtifacts,
+  ProductArtifactError,
+  recordProductArtifact,
   ExitCode,
   renderPromptPacket,
   resolveYieldDecision,
@@ -40,6 +45,12 @@ export type StageCommandOptions = {
   mode?: string;
   isolation?: string;
   maxAgents?: string;
+  initArtifacts?: string;
+  checkArtifacts?: boolean;
+  recordArtifact?: string;
+  approveCreative?: boolean;
+  feature?: string;
+  dryRun?: boolean;
 };
 
 function starterDocBody(
@@ -201,9 +212,55 @@ function writeIfMissing(cwd: string, rel: string, content: string, writtenFiles:
   writtenFiles.push(rel);
 }
 
+function runArtifactCommand(cwd: string, options: StageCommandOptions): boolean {
+  const { initArtifacts, checkArtifacts, recordArtifact, feature, approveCreative, dryRun } =
+    options;
+  const selected = [
+    initArtifacts !== undefined,
+    checkArtifacts,
+    recordArtifact !== undefined,
+  ].filter(Boolean);
+  if (!selected.length && !approveCreative && !dryRun && feature === undefined) return false;
+  if (
+    selected.length !== 1 ||
+    options.init ||
+    options.prompt ||
+    (dryRun && initArtifacts === undefined) ||
+    (approveCreative && recordArtifact === undefined) ||
+    (checkArtifacts && !feature?.trim()) ||
+    (!checkArtifacts && feature !== undefined)
+  ) {
+    throw new UsageValidationError(
+      "Select one artifact action. Use --feature with --check-artifacts, --dry-run with --init-artifacts, or --approve-creative with --record-artifact.",
+    );
+  }
+  if (initArtifacts !== undefined) {
+    const entries = initProductArtifacts(cwd, initArtifacts, Boolean(dryRun));
+    if (options.json) emitJson({ ok: true, dryRun: Boolean(dryRun), entries });
+    else for (const entry of entries) printInfo(`${entry.id}: ${entry.path}`);
+  } else if (recordArtifact !== undefined) {
+    const artifact = recordProductArtifact(cwd, recordArtifact, Boolean(approveCreative));
+    if (options.json) emitJson({ ok: true, artifact });
+    else printInfo(`Verified ${artifact.id}: ${artifact.path}`);
+  } else {
+    const evidence = checkProductArtifacts(cwd, feature!);
+    const ok = evidence.every(({ checks }) => checks.every(({ status }) => status === "pass"));
+    if (options.json) emitJson({ ok, evidence });
+    else
+      for (const item of evidence) {
+        for (const check of item.checks)
+          printInfo(`${item.artifactId} [${check.status}] ${check.message}`);
+      }
+    if (!ok) process.exitCode = ExitCode.VALIDATION;
+  }
+  return true;
+}
+
 function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): void {
   const cwd = path.resolve(options.cwd ?? process.cwd());
   try {
+    if (stage === "review" && runArtifactCommand(cwd, options)) return;
+    const artifactStatus = stage === "review" ? inspectProductArtifacts(cwd) : undefined;
     const yieldPolicy = loadYieldPolicy(cwd, process.env, options.config);
     const hostCaps = (options.hostCapabilities ?? "")
       .split(",")
@@ -348,6 +405,7 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
     if (options.json) {
       emitJson({
         ...packet,
+        ...(artifactStatus ? { artifactStatus } : {}),
         ...(writtenFiles.length > 0 ? { writtenFiles } : {}),
         ...(review ? { review, assuranceSummary: compactAssuranceSummary(review) } : {}),
       });
@@ -391,10 +449,21 @@ function runStageCommand(stage: AnalyticStageId, options: StageCommandOptions): 
         printInfo(`  [${f.severity}] ${f.symbolOrRuleId} ${f.file}: ${f.evidence}`);
       }
     }
+    if (artifactStatus) {
+      for (const item of artifactStatus) {
+        printInfo(`Artifact ${item.id}: ${item.status} (${item.path}) ${item.reasons.join(" ")}`);
+      }
+    }
     if (writtenFiles.length > 0) {
       printInfo(`Created starter artifact(s): ${writtenFiles.join(", ")}`);
     }
   } catch (error) {
+    if (error instanceof ProductArtifactError) {
+      if (options.json) emitJsonError("validation", [error.message]);
+      else printError(error.message);
+      process.exitCode = ExitCode.VALIDATION;
+      return;
+    }
     if (error instanceof UsageValidationError) {
       if (options.json) emitJsonError("usage", [error.message]);
       else printError(error.message);
@@ -452,6 +521,12 @@ export function registerStageCommands(program: Command): void {
   attachStageFlags(
     program
       .command("review")
+      .option("--init-artifacts <id>", "Initialize the default artifact inventory for a feature")
+      .option("--check-artifacts", "Write current technical evidence for the selected feature")
+      .option("--record-artifact <id>", "Accept passing evidence for the current artifact bytes")
+      .option("--feature <id>", "Feature to check")
+      .option("--approve-creative", "Record human approval of the checked creative artifact")
+      .option("--dry-run", "Preview the default artifact inventory without writing")
       .description(
         "Offline review audit combining security, manifest/license, doc/drift, check, and git state (review-report.md)",
       )

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyPlayerInput } from "../src/features/player/player.js";
-import { advanceGameState, clampDelta, createInitialState } from "../src/sim/game-state.js";
+import { applyPlayerInput } from "@/features/player/player.js";
+import { advanceGameState, clampDelta, createInitialState } from "@/sim/game-state.js";
 
 test("clampDelta bounds negative, NaN, and oversized timesteps", () => {
   assert.equal(clampDelta(-1), 0);

@@ -441,6 +441,13 @@ export function parseRecipeData(
       errors.push(`"${forbidden}" is not allowed: external recipes are data only.`);
   }
 
+  const provides = stringList(json.provides, "provides", errors);
+  if (provides && (provides.length > 16 || provides.some((id) => id.length > 64 || !ID_PATTERN.test(id)))) {
+    errors.push("provides must contain at most 16 lowercase capability IDs of at most 64 characters.");
+  }
+  if (Object.hasOwn(json, "capability") || Object.hasOwn(json, "verification")) {
+    errors.push("External recipes can declare provides. Verification rules are defined by Zealakit.");
+  }
   const dependsOn = stringList(json.dependsOn, "dependsOn", errors);
   const requiresAnyOf = stringList(json.requiresAnyOf, "requiresAnyOf", errors);
 
@@ -637,6 +644,9 @@ export function parseRecipeData(
       ...(uiFrameworks ? { uiFrameworks: uiFrameworks as UiFramework[] } : {}),
       exclusive: json.exclusive === true,
       ...(json.headless === true ? { headless: true } : {}),
+      ...(provides?.length ? {
+        capability: { schemaVersion: 1, provides, mode: "declarative", verification: [] },
+      } : {}),
       ...(dependsOn ? { dependsOn } : {}),
       ...(requiresAnyOf ? { requiresAnyOf } : {}),
       path: options.dir,

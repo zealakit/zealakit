@@ -6,11 +6,17 @@ All notable changes. During the beta, contract-affecting changes are listed unde
 
 ### Added
 
+- **Claude command aliases:** The Claude plugin keeps `/zealakit:zlk-analyze` and the other `/zealakit:zlk-*` commands, and adds the same commands without the `zlk-` prefix, such as `/zealakit:analyze`.
+- **Codex command aliases:** Codex plugin install keeps the `/zlk-*` command skills and adds the same skills without the `zlk-` prefix, such as `analyze`. If Codex uses the plugin name, `$zealakit:analyze` runs the same skill as `$zealakit:zlk-analyze`.
+- **DSH stage commands:** The DSH plugin keeps the MCP client and registers `/zlk-analyze` and the other `/zlk-*` commands.
+- **Sculta in Lighthouse:** `zealakit tools list` includes opt-in Sculta (`sculta-3d` 0.6.0 or newer). `/zlk-3d` runs `zealakit tools check-3d`, uses an existing 3D plugin, skill, or tool when one is present, and suggests Sculta only when none is present.
 - **Unified `zealakit analyze` (`/zlk-analyze`) Command:** Replaced `brainstorm` (discovery: `brd.md`, `spec.md`, optional `gdd.md`) and `analytic` (business analysis: `prd.md`, `data-events.md`) directly with a single offline zero-LLM command `zealakit analyze --focus <brd|prd|gdd|all>` (default: `all`, or `gdd` when `--domain game`). No deprecated aliases are kept pre-`1.0.0`.
 - **Manifest, Skill & Harness Plugin Alignment:** Moved BA reference guides into `skills/progressive/analyze/references/`, updated `skills/manifest.json` and `skills/progressive/analyze/SKILL.md` to expose `analyze` (`/zlk-analyze`), and exposed the 5 commands (`zlk-analyze`, `zlk-plan`, `zlk-review`, `zlk-uxui`, `zlk-code`) across `plugins/{claude-code,gemini,grok,deepseek}`.
 
 ### Changed
 
+- **Pack setup:** `npm install --global zealakit` installs the CLI. `zealakit setup` asks for English or Vietnamese, shows the packs already installed, and adds or removes packs from `coding`, `uxui`, `multimedia`, and `3d`.
+- **`/zlk-3d` no longer plans the scene:** Product planning stays in `/zlk-analyze` and `/zlk-plan`.
 - **Template Rename (`rust-tauri-desktop` → `rust-tauri-app`):** Renamed the Tauri v2 desktop template directory and ID to `rust-tauri-app`. Existing projects with `"template": "rust-tauri-desktop"` in `zealakit.json` continue to resolve via a deprecated alias with a non-blocking `info` migration hint in `zealakit check`.
 - **Coordinated Workspace Version Bump:** Bumped `zealakit`, `packages/*`, `packages/pack-coding/ecosystems/*`, and `internal/*` manifests (including `zealakitPack.minCoreVersion`) from `1.0.0-beta.12` to `1.0.0-beta.13`.
 

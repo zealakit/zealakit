@@ -85,6 +85,18 @@ async function packCli(): Promise<{ cliTarball: string; sdkTarball: string }> {
   return { cliTarball, sdkTarball };
 }
 
+function assertNoParentWorkspace(dir: string): void {
+  let current = path.dirname(path.resolve(dir));
+  while (true) {
+    if (fs.existsSync(path.join(current, "pnpm-workspace.yaml"))) {
+      throw new Error(`Refusing to install the consumer under parent workspace ${current}.`);
+    }
+    const parent = path.dirname(current);
+    if (parent === current) return;
+    current = parent;
+  }
+}
+
 function copyFixture(): void {
   fs.cpSync(FIXTURE_DIR, CONSUMER_DIR, {
     recursive: true,
@@ -112,27 +124,23 @@ async function main(): Promise<void> {
     const pkgPath = path.join(CONSUMER_DIR, "package.json");
     const consumerPkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as {
       dependencies?: Record<string, string>;
-      pnpm?: { overrides?: Record<string, string> };
     };
     consumerPkg.dependencies = {
       ...consumerPkg.dependencies,
       "@zealakit/sdk": "file:zealakit-sdk.tgz",
     };
-    consumerPkg.pnpm = {
-      ...consumerPkg.pnpm,
-      overrides: {
-        ...consumerPkg.pnpm?.overrides,
-        "@zealakit/sdk": "file:zealakit-sdk.tgz",
-      },
-    };
     fs.writeFileSync(pkgPath, `${JSON.stringify(consumerPkg, null, 2)}\n`, "utf-8");
+    // pnpm 12 reads overrides from pnpm-workspace.yaml. `--ignore-workspace`
+    // skips that file, so the unpublished SDK would be fetched from the registry.
+    fs.writeFileSync(
+      path.join(CONSUMER_DIR, "pnpm-workspace.yaml"),
+      'overrides:\n  "@zealakit/sdk": "file:zealakit-sdk.tgz"\n',
+      "utf-8",
+    );
+    assertNoParentWorkspace(CONSUMER_DIR);
 
     console.log("→ Installing tarball into independent consumer...");
-    await runOrThrow(
-      PNPM,
-      ["install", "--ignore-workspace", "--ignore-scripts", "--prefer-offline"],
-      CONSUMER_DIR,
-    );
+    await runOrThrow(PNPM, ["install", "--ignore-scripts", "--prefer-offline"], CONSUMER_DIR);
 
     console.log("→ Running external consumer checks...\n");
     const consumer = await run(process.execPath, ["consumer.mjs"], CONSUMER_DIR);

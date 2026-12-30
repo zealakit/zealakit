@@ -16,10 +16,10 @@ import {
 } from "../../internal/core/src/lighthouse/index.js";
 
 describe("Lighthouse external tools catalog", () => {
-  it("includes the pruned 3 curated external tools with required metadata", () => {
+  it("includes the curated external tools with required metadata", () => {
     const tools = listExternalTools();
     const ids = tools.map((t) => t.id);
-    assert.deepEqual(ids, ["graphify", "archify", "dify"]);
+    assert.deepEqual(ids, ["graphify", "archify", "dify", "sculta"]);
 
     for (const removed of [
       "open-code-review",
@@ -56,6 +56,18 @@ describe("Lighthouse external tools catalog", () => {
     assert.equal(getExternalTool("graphify")?.repoUrl, "https://github.com/Graphify-Labs/graphify");
     assert.equal(getExternalTool("dify")?.category, "ai-platform");
     assert.equal(getExternalTool("dify")?.repoUrl, "https://github.com/langgenius/dify");
+    const modelingTools = listExternalTools({ category: "3d-modeling" });
+    assert.deepEqual(
+      modelingTools.map((t) => t.id),
+      ["sculta"],
+    );
+    assert.equal(getExternalTool("sculta")?.repoUrl, "https://github.com/wrong-nebula/sculta");
+    assert.equal(getExternalTool("sculta")?.releaseSource.kind, "npm");
+    assert.match(
+      getExternalTool("sculta")?.setupGuide.steps.join(" ") ?? "",
+      /zealakit tools check-3d/,
+    );
+    assert.match(getExternalTool("sculta")?.setupGuide.steps.join(" ") ?? "", /sculta-3d@0\.6\.0/);
     assert.equal(getExternalTool("does-not-exist"), undefined);
   });
 

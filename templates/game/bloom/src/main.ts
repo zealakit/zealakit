@@ -4,14 +4,14 @@ import {
   mergeNamespaceCatalog,
   type L10nManifest,
   type LocaleCatalog,
-} from "./core/l10n/index.js";
+} from "@/core/l10n/index.js";
 import {
   createBloomStoragePort,
   detectPreferredLocales,
   loadBloomJsonFile,
-} from "./engine/l10n-adapter.js";
-import { renderFrame } from "./engine/renderer.js";
-import { advanceGameState, createInitialState } from "./sim/game-state.js";
+} from "@/engine/l10n-adapter.js";
+import { renderFrame } from "@/engine/renderer.js";
+import { advanceGameState, createInitialState } from "@/sim/game-state.js";
 
 const WIDTH = 800;
 const HEIGHT = 600;

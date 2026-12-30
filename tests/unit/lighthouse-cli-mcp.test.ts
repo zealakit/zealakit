@@ -57,7 +57,8 @@ describe("Lighthouse CLI --json & MCP integration", () => {
     assert.equal(listRes.status, 0);
     const listJson = JSON.parse(listRes.stdout) as { ok: boolean; tools: Array<{ id: string }> };
     assert.equal(listJson.ok, true);
-    assert.equal(listJson.tools.length, 3);
+    assert.equal(listJson.tools.length, 4);
+    assert.ok(listJson.tools.some((tool) => tool.id === "sculta"));
 
     const guideRes = runCli(["tools", "guide", "archify", "--json"], workDir, {
       ZEALAKIT_CONFIG_DIR: cfgDir,

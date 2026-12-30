@@ -55,12 +55,9 @@
 
 ### Root `optionalDependencies` & Satellite Opt-In Policy
 
-Root `package.json` intentionally has **no** `optionalDependencies` on this branch for two documented reasons:
+Root `package.json` does not declare the four `@zealakit/zlk-pack-*` packages as dependencies. `npm install --global zealakit` installs the CLI. `zealakit setup` asks for a language, shows the packs already installed, and adds or removes packs in the user tools store. Invoking a pack command without that pack still prints the confirmation prompt (exit `3`) and supports Host-First Yielding.
 
-1. **Pre-cutover publish safety (`docs/product-factory/en-us/plan-v1-satellites.md`):** Never pre-declare unpublished `@zealakit/zlk-pack-*` versions in root `optionalDependencies` before `1.0.0-rc.1` npm cutover, so local installs, dry-runs, and packed-manifest checks (`assertPackedNoWorkspaceDeps` in `scripts/npm-publish.ts`) never fail with 404 or raw `workspace:^` entries. At `1.0.0-rc.1` cutover, only `@zealakit/zlk-pack-coding` and `@zealakit/zlk-pack-uxui` are scheduled for root `optionalDependencies` (`--omit=optional` yields lean Analytic Core).
-2. **`@zealakit/zlk-pack-multimedia` and `@zealakit/zlk-pack-3d` remain strictly opt-in:** Both packs are omitted from default `optionalDependencies` by design. Users install them explicitly via `npm i -g @zealakit/zlk-pack-multimedia` / `npm i -g @zealakit/zlk-pack-3d` or `scripts/install.sh --with-multimedia --with-3d`. Invoking `zealakit image|video|audio|3d` without the pack prints the 3-option confirmation prompt (exit `3`) and supports Host-First Yielding.
-
-> **Local checkout resolution note:** In this repo checkout, `node_modules/@zealakit/zlk-pack-coding` and `node_modules/@zealakit/zlk-pack-uxui` have workspace symlinks while `pack-multimedia` and `pack-3d` do not, so both `node dist/index.js info --protocol --json` and `tsx internal/discipline-product/src/cli-dev.ts info --protocol --json` report `pack-coding`/`pack-uxui` as `co-installed` (`ready`) and `pack-multimedia`/`pack-3d` as `not-installed`.
+> **Local checkout resolution note:** Workspace links under `node_modules/@zealakit/zlk-pack-*` decide whether checkout `info --protocol --json` reports a pack as `co-installed`.
 
 ---
 
@@ -149,5 +146,5 @@ Confirm next step:
 ## 7. Remaining Pre-`1.0.0-rc.1` / `1.0.0` Checklist
 
 1. **Commit pending changes:** Commit the `isolated` terminology refactor and this refreshed health audit doc on `feat/product-factory-packs-and-hardening` (do not push or tag before final review).
-2. **`1.0.0-rc.1` cutover step only:** Populate root `package.json` `optionalDependencies` with `@zealakit/zlk-pack-coding` and `@zealakit/zlk-pack-uxui` at the published `rc.1` version (keeping `@zealakit/zlk-pack-multimedia` and `@zealakit/zlk-pack-3d` opt-in).
+2. **Pack cohort publish:** Publish `@zealakit/sdk` and the four `@zealakit/zlk-pack-*` packages before `zealakit setup` can install those packs from the registry.
 3. **Full release verification on the clean `1.0.0-rc.1` tag candidate:** Run `pnpm test:pack`, `pnpm test:integration`, `pnpm test:go`, and `pnpm test:python`, plus `pnpm npm:publish:dry` before pushing tags.

@@ -1,8 +1,13 @@
 ---
 name: zlk-3d
-description: 3D scene hierarchy, mesh/PBR/LOD budgets, rigging states, and WebGL/glTF/Godot 4 export profiles via @zealakit/zlk-pack-3d.
+description: Create the 3D model from approved analyze and plan artifacts. Use an existing 3D plugin, skill, or tool, or suggest Sculta.
 ---
 
-# 3D Scene Spec Entry (`3d`)
+# 3D Model Entry (`3d`)
 
-Check `@zealakit/zlk-pack-3d` availability via `zealakit info --protocol --json`. If missing, grill once (never auto-install). When installed, run `zealakit 3d plan --init --json` and follow the `skills/3d/SKILL.md` bundled in `@zealakit/zlk-pack-3d` (or `zealakit 3d --help`).
+Read the approved `docs/product/` facts from `/zlk-analyze` and `/zlk-plan`. Do not write a new product plan in this stage.
+
+Run `zealakit tools check-3d --json` before choosing a modeler.
+
+- If `action` is `use-existing`, create the model with the plugin, skill, or tool already present. Do not recommend or install Sculta.
+- If `action` is `suggest-sculta`, stop and suggest `zealakit tools guide sculta`. Never auto-install Sculta, and never copy its source or skill into the project. Use npm package `sculta-3d` 0.6.0 or newer only after the user opts in.

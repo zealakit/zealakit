@@ -952,6 +952,7 @@ export function createMcpServer(options: McpServerOptions) {
               "ai-platform",
               "architecture",
               "diagnostics",
+              "3d-modeling",
             ],
           },
         },

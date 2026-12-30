@@ -21,6 +21,13 @@ export {
   scanPreInstallText,
 } from "./preinstall-gate.js";
 export {
+  inspect3dModelingSupport,
+  type ModelingSupportKind,
+  type ModelingSupportMatch,
+  type ModelingSupportOptions,
+  type ModelingSupportReport,
+} from "./modeling-support.js";
+export {
   addProgressiveSkill,
   type CompanionHarnessPlugin,
   inspectCompanionHarness,

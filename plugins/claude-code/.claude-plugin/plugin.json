@@ -21,6 +21,16 @@
     "./commands/zlk-create-video.md",
     "./commands/zlk-create-audio.md",
     "./commands/zlk-3d.md",
-    "./commands/zlk-workflow.md"
+    "./commands/zlk-workflow.md",
+    "./commands/analyze.md",
+    "./commands/plan.md",
+    "./commands/review.md",
+    "./commands/uxui.md",
+    "./commands/code.md",
+    "./commands/create-image.md",
+    "./commands/create-video.md",
+    "./commands/create-audio.md",
+    "./commands/3d.md",
+    "./commands/workflow.md"
   ]
 }

@@ -19,6 +19,7 @@ import {
 } from "@zealakit/sdk/security";
 
 import { readProjectManifest } from "../project-manifest.js";
+import { readProductContext, type ProductContextResult } from "../project/product-context.js";
 import type { YieldDecision } from "./yield.js";
 
 export const ANALYTIC_STAGES = ["analyze", "plan", "review", "uxui"] as const;
@@ -56,6 +57,7 @@ export type SplitPlanLayout = {
 };
 
 export type StagePacket = {
+  productContext?: ProductContextResult;
   schemaVersion: 1;
   protocolVersion: typeof SATELLITE_PROTOCOL_VERSION;
   stage: AnalyticStageId;
@@ -226,6 +228,7 @@ export function detectFailureLoopHint(errorsText: string): string | null {
 }
 
 export type BuildStagePacketOptions = {
+  featureId?: string;
   domain?: AnalyticDomain;
   focus?: AnalyzeFocus;
   lastErrorsText?: string;
@@ -541,6 +544,9 @@ export function buildStagePacket(
     schemaVersion: 1,
     protocolVersion: SATELLITE_PROTOCOL_VERSION,
     stage,
+    ...(options.featureId === undefined
+      ? {}
+      : { productContext: readProductContext(root, options.featureId) }),
     ...(focus ? { focus } : {}),
     domain,
     cwd: root,

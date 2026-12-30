@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.de-DE.md)
 
-Volver a: [Resumen](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md)
+Volver a: [Resumen](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md)
 
 Copia y adapta estos prompts en lenguaje natural al trabajar con tu asistente de IA. Zealakit se encarga de la estructura, convenciones y verificación siguiendo seis principios:
 

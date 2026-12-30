@@ -15,6 +15,14 @@ const wiring = serverOrmWiring({
 
 export default defineRecipe({
   id: "drizzle-orm",
+  capability: {
+    schemaVersion: 1,
+    provides: ["relational-storage"],
+    mode: "hybrid",
+    skill: "drizzle-orm",
+    verification: ["manifest-dependency", "database-integration"],
+    manualSteps: ["Configure the project database and verify a query against it."],
+  },
   name: "Drizzle ORM",
   hint: "Lightweight SQL",
   category: "orm",

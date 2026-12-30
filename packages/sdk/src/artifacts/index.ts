@@ -709,3 +709,11 @@ export function detectArtifactManifestKind(
   }
   return null;
 }
+
+export {
+  isProductArtifactPath,
+  parseProductArtifactRegistry,
+  PRODUCT_ARTIFACT_ID,
+  productArtifactDigest,
+  type ProductArtifact,
+} from "./product.js";

@@ -5,6 +5,11 @@
   "type": "object",
   "required": ["schemaVersion", "id", "name", "category", "supportedScopes"],
   "properties": {
+    "provides": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9][a-z0-9-]*$" }
+    },
     "$schema": {
       "type": "string"
     },

@@ -73,6 +73,8 @@ Edited files are never silently overwritten — conflicts report patches to appl
 
 Author and validate data-only external recipes (no executable code). See [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.en-US.md).
 
+`zealakit recipe resolve <intent> --json` chooses a compatible recipe for an intent in an existing project. `fetch-client` can resolve to `axios`. `relational-storage` can resolve to `drizzle-orm` only on a compatible template. Preview with `zealakit add <recipe> --dry-run` before applying. The [feature walkthrough](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.en-US.md) shows the checked Contact Desk commands.
+
 ---
 
 ## Audit & Maintenance
@@ -143,6 +145,8 @@ zealakit review [--target <path>]... [--mode full|lite] [--isolation auto|subage
 
 Fails closed with exit `3` on `P0`/security blockers. Includes `resourceBudget` computed from host RAM/CPU.
 
+Artifact commands are separate from the review report. Preview with `zealakit review --init-artifacts F-EXPORT --dry-run`, write the inventory with the same command without `--dry-run`, then run `zealakit review --check-artifacts --feature F-EXPORT`. Accept a passing artifact with `zealakit review --record-artifact <id>`. Screenshot and video also need a human `--approve-creative`. See [Check deliverables](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.en-US.md).
+
 ### `zealakit workflow [spec...]`
 
 Thin orchestrator delegating to `/zlk-*` across software and media/3D branches with one shared `analyze` root, zero-folder defaults (never creates `.zlak-flow/`), `none` for unlisted steps, and `default model` fallback:
@@ -168,6 +172,7 @@ Inline shorthand accepts `-`, `,`, `;`, `|`, `->`, and newlines interchangeably.
 | `--approve <gate>` | Approve `commit`, `media-export`, or `step:<step>` (repeatable) |
 | `--external-export` / `--user-prompt <text>` | Require export approval / detect per-step prompt intent |
 | `--dry-run` / `--json` / `--prompt` | Preview without mutating or emit structured packets |
+| `--summary` / `--feature <id>` | Compact feature handoff; both flags are required together. `--json` without `--summary` exits `2` |
 
 ---
 
@@ -178,7 +183,7 @@ On-demand satellite packs print a 3-option confirmation prompt (exit `3`) when n
 - **`zealakit uxui`** — text-only UX/UI specs (`@zealakit/zlk-pack-uxui`)
 - **`zealakit image` / `video` / `audio`** — offline specs, storyboards, cue sheets & QA (`@zealakit/zlk-pack-multimedia`)
 - **`zealakit 3d`** — 3D scene hierarchy, PBR/LOD budgets & audit (`@zealakit/zlk-pack-3d`)
-- **`zealakit setup [--dry-run] [--yes] [--json]`** — runtime summary, harness detection, and satellite install status
+- **`zealakit setup [--dry-run] [--yes] [--json] [--lang en|vi] [--all] [--packs coding,uxui]`** — shows the packs already installed, then adds missing packs and removes packs that are no longer selected. `--all` keeps every pack. `--packs` keeps the comma-separated list. `--packs none` removes every pack that setup installed. `--dry-run` prints the add and remove plan and changes nothing.
 
 ---
 
@@ -196,15 +201,27 @@ zealakit skill upgrade [--policy notify]
 zealakit skill audit [target] [--strict] [--global] [--acknowledge-finding <hash>] [--json]
 ```
 
+### `zealakit plugin`
+
+Install the bundled host plugin. `zealakit plugin install` installs every detected host. A host name installs one of `claude`, `codex`, `dsh`, `antigravity`, or `grok`. Run the same command again to refresh an installed plugin. `--force` reinstalls a host plugin that is already present.
+
+```bash
+zealakit plugin install [host] [--force] [--dry-run] [--profile web] [--json]
+zealakit plugin list [--json]
+```
+
 ### `zealakit tools` (Lighthouse Catalog)
 
-Opt-in, read-only discovery for curated external tools (`graphify`, `archify`, `dify`). Skip proactive lookups when an equivalent tool/skill is active unless requested or running the pre-install security gate:
+Opt-in, read-only discovery for curated external tools (`graphify`, `archify`, `dify`, `sculta`). Skip proactive lookups when an equivalent tool/skill is active unless requested or running the pre-install security gate:
 
 ```bash
 zealakit tools list
+zealakit tools check-3d [--dir .] [--json]
 zealakit tools guide <id> [--path ./local-tool]
 zealakit tools upgrade [--ttl 7] [--policy notify] [--offline] [--force]
 ```
+
+`tools check-3d` looks for an existing 3D plugin, skill, or tool. If one is present, use it. If none is present, suggest Sculta. Zealakit does not install Sculta.
 
 ### `zealakit mcp` & `zealakit info`
 

@@ -216,9 +216,7 @@ export function assertCohortDistTags(versions: readonly string[]): string {
 
 /**
  * Assert zero raw `workspace:` specifiers remain inside a packed tarball's `package/package.json`.
- * Covers both `dependencies` and `optionalDependencies` (root `optionalDependencies` for
- * `@zealakit/zlk-pack-coding` / `@zealakit/zlk-pack-uxui` are added only during the `1.0.0-rc.1` cohort publish
- * after `sdk`, `pack-uxui`, and `pack-coding` are published bottom-up).
+ * Covers both `dependencies` and `optionalDependencies`.
  */
 export function assertPackedNoWorkspaceDeps(manifest: PublishManifest, label: string): void {
   for (const field of ["dependencies", "optionalDependencies"] as const) {

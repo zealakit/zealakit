@@ -22,6 +22,7 @@ import { registerMcpCommand } from "./mcp.js";
 import type { CliOptions } from "./options.js";
 import { registerOutdatedCommand } from "./outdated.js";
 import { failDiagnostic } from "./output.js";
+import { registerPluginCommands } from "./plugin-commands.js";
 import { registerRecipeCommands } from "./recipe-commands.js";
 import { registerSatelliteCommands } from "./satellite-commands.js";
 import { registerSetupCommand } from "./setup.js";
@@ -156,6 +157,7 @@ export function createCliProgram(programOptions: { suppressCommanderErr?: boolea
 
   registerCheckCommand(program);
   registerSkillCommands(program);
+  registerPluginCommands(program);
   registerToolsCommands(program);
   registerDepsCommands(program);
   registerAddCommand(program);

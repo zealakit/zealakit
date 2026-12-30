@@ -11,6 +11,7 @@ description: Bloom Engine (TypeScript + native FFI) invariants, version guardrai
 ## Core Loop & Architecture
 - Keep deterministic state, rules, math, and fixed-timestep updates in `src/sim/` with zero `@bloomengine/*` imports so `pnpm test` runs headless on Node.
 - Keep shared helpers under `src/core/`, gameplay feature helpers under `src/features/<name>/`, scenes/shaders under `src/scenes/` and `src/shaders/` (create on demand, no `.gitkeep` stubs), optional plugins under `plugins/`, and isolate all `@bloomengine/engine` calls inside `src/engine/` and `src/main.ts`.
+- Path alias: `@/*` → `src/*`. Keep `.js` extensions under `nodenext` (e.g. `@/features/player/player.js`). Prefer `@/` over parent-relative imports such as `../../sim/*`.
 - Use right-handed Y-up world coordinates in meters for 3D scenes; match `runGame((dt) => ...)` with clamped `dt` steps.
 - Minimal 0.4/0.5 loop surface: `initWindow`, `runGame`, `clearBackground`, `drawText`, `drawRect`, `Colors.*`.
 

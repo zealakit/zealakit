@@ -4,7 +4,7 @@ import {
   type FontSpec,
   type LocalePackSpec,
   type LocaleStoragePort,
-} from "../core/l10n/index.js";
+} from "@/core/l10n/index.js";
 
 // Runtime feature detection keeps this adapter valid on both npm ~0.4.16 and 0.5.x.
 const api = bloom as unknown as Record<string, unknown>;

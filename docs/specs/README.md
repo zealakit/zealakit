@@ -1,18 +1,14 @@
 # Zealakit Specifications
 
-Back to: [README](../../README.md) · [User Guides](../guide/README.md)
+[English](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.vi-VN.md)
 
-## Current Architecture (`v1.0.0` Product Factory)
+Back to: [README](https://github.com/zealakit/zealakit/blob/main/README.md) · [User Guides](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md)
+
+These pages are the `1.0.0-beta.13` business requirements and technical contracts. English and Vietnamese are the current set. This checkout implements the commands in the technical spec. The published npm package is still `1.0.0-beta.12` and does not include those commands. These pages do not record release acceptance.
 
 | Document | Focus | EN | VI |
 | --- | --- | :-: | :-: |
-| **BRD** | Problem, goals, personas, scope matrix, KPIs, constraints | [en-us](../product-factory/en-us/brd.md) | [vi-vn](../product-factory/vi-vn/brd.md) |
-| **Technical Spec** | Grounded inventory, ADRs 1–7, package/cycle boundaries, protocols, security | [en-us](../product-factory/en-us/spec.md) | [vi-vn](../product-factory/vi-vn/spec.md) |
-| **Satellite Migration Plan** | `optionalDependencies` bridge, `beta → rc → v1.0.0` release choreography | [en-us](../product-factory/en-us/plan-v1-satellites.md) | [vi-vn](../product-factory/vi-vn/plan-v1-satellites.md) |
+| **BRD** | Who it is for, the Contact Desk example, and how you know the work is done | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/specs/brd/brd.vi-VN.md) |
+| **Technical Spec** | How an AI agent uses the plugin, skill, MCP server, and CLI in this checkout | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.vi-VN.md) |
 
-## Historical Specs (`1.0.0-beta.6` — Archived Reference)
-
-| Document | EN | VI | Other locales |
-| --- | :-: | :-: | --- |
-| **BRD (`beta.6`)** | [en-US](brd/brd.en-US.md) | [vi-VN](brd/brd.vi-VN.md) | [zh](brd/brd.zh-CN.md) · [ru](brd/brd.ru-RU.md) · [es](brd/brd.es-ES.md) · [ja](brd/brd.ja-JP.md) · [lo](brd/brd.lo-LA.md) · [fr](brd/brd.fr-FR.md) · [de](brd/brd.de-DE.md) |
-| **Spec (`beta.6`)** | [en-US](spec/spec.en-US.md) | [vi-VN](spec/spec.vi-VN.md) | [zh](spec/spec.zh-CN.md) · [ru](spec/spec.ru-RU.md) · [es](spec/spec.es-ES.md) · [ja](spec/spec.ja-JP.md) · [lo](spec/spec.lo-LA.md) · [fr](spec/spec.fr-FR.md) · [de](spec/spec.de-DE.md) |
+The earlier product-factory architecture record stays in [docs/product-factory](https://github.com/zealakit/zealakit/blob/main/docs/product-factory/en-us/spec.md). Usage steps stay in the [feature walkthrough](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.en-US.md) and the [CLI reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md).

@@ -1,4 +1,4 @@
-import type { GameState, Vec2 } from "../../sim/game-state.js";
+import type { GameState, Vec2 } from "@/sim/game-state.js";
 
 export function normalizeMoveInput(input: Vec2): Vec2 {
   const mag = Math.hypot(input.x, input.y);

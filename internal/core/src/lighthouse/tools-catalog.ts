@@ -90,6 +90,38 @@ export const BUILTIN_EXTERNAL_TOOLS: readonly ExternalToolEntry[] = Object.freez
       "Recommend `dify` ONLY when non-technical/ops staff need a visual LLMOps UI; for developer-owned code-first AI services, recommend `ai-rag` or `ai-agent` instead.",
     upgradeHint: "Update Dify from https://github.com/langgenius/dify releases",
   },
+  {
+    id: "sculta",
+    name: "Sculta",
+    category: "3d-modeling",
+    repoUrl: "https://github.com/wrong-nebula/sculta",
+    releaseSource: { kind: "npm", packageName: "sculta-3d" },
+    summary:
+      "Opt-in headless 3D modeling engine for AI agents. Product planning stays in analyze and plan; Sculta creates the model after the user opts in.",
+    whenToUse: [
+      "The approved plan needs a 3D model, and zealakit tools check-3d finds no existing 3D plugin, skill, or tool",
+      "An agent needs a compact headless modeler instead of planning the scene again",
+    ],
+    setupGuide: {
+      prerequisites: [
+        "Approved docs/product facts from analyze and plan",
+        "Node.js for the npm package sculta-3d",
+      ],
+      steps: [
+        "Run `zealakit tools check-3d` first. If a 3D plugin, skill, or tool is already present, use that existing one and do not install Sculta.",
+        "Review https://github.com/wrong-nebula/sculta before opting in. Use npm package sculta-3d 0.6.0 or newer. That release line is MIT. Do not install 0.5.1 or earlier.",
+        "Run the offline pre-install security gate on a local package or clone first (`zealakit tools guide sculta --path <local-dir>`) and inspect any findings.",
+        "After you approve, install with `npm install sculta-3d@0.6.0` or run `npx -y sculta-3d@0.6.0`. For the MCP server, run `npx -y -p sculta-3d@0.6.0 sculta-mcp`.",
+        "Create the model from the approved analysis and plan. Do not write a new product plan in the 3D stage.",
+      ],
+      verifyCommand: "zealakit tools guide sculta",
+      harnessNotes:
+        "Opt-in and read-only from Zealakit. Never auto-installed, never bundled, and never copied into host harness configs.",
+    },
+    agentWorkflowHint:
+      "Run `zealakit tools check-3d` first. Use an existing 3D plugin, skill, or tool when one is present. Recommend `sculta` only when that check finds none, then wait for the user to opt in.",
+    upgradeHint: "Update sculta-3d from npm, staying on 0.6.0 or newer",
+  },
 ]);
 
 export type ExternalToolCatalog = {

@@ -1,6 +1,6 @@
 # Zealakit Thin Plugin for DeepSeek Harness (`dsh`)
 
-Zero-duplication harness wrapper delegating to the local `zealakit` CLI and MCP server (`zealakit mcp --root .`). Templates, recipes, and heavy binaries are never bundled in this plugin.
+Zero-duplication harness wrapper delegating to the local `zealakit` CLI and MCP server (`zealakit mcp --root .`). The bundle also registers `/zlk-analyze` and the other `/zlk-*` stage commands. Templates, recipes, and heavy binaries are never bundled in this plugin.
 
 ## Usage & Pack Checks
 

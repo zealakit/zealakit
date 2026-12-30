@@ -428,14 +428,18 @@ describe("scope: game ecosystem (godot & bloom)", () => {
     const nodeOnly = createZealakit({ ecosystems: [nodeEcosystem] });
     assert.ok(nodeOnly.metadata.getTemplates().some((t) => t.id === "bloom"));
 
-    // B1: bloom player.ts relative import resolves cleanly to src/sim/game-state.ts
+    // B1: bloom player.ts resolves src/sim/game-state.ts through the @/* alias
+    const bloomTsconfig = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "templates/game/bloom/tsconfig.json"), "utf-8"),
+    ) as { compilerOptions?: { paths?: Record<string, string[]> } };
+    assert.deepEqual(bloomTsconfig.compilerOptions?.paths?.["@/*"], ["./src/*"]);
     assert.ok(
       fs
         .readFileSync(
           path.join(REPO_ROOT, "templates/game/bloom/src/features/player/player.ts"),
           "utf-8",
         )
-        .includes("../../sim/game-state.js"),
+        .includes("@/sim/game-state.js"),
     );
 
     // B6: legacy aliases canonicalize across info, buildScaffoldPlan, boundaries, and check

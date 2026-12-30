@@ -3,8 +3,13 @@ import {
   formatDiagnostic,
   missingDependencyDiagnostic,
 } from "./diagnostics.js";
-import { getRecipe } from "./registry/index.js";
+import { getAllRecipes, getRecipe } from "./registry/index.js";
 import type { EcosystemId, RecipeConfig } from "./types.js";
+import {
+  validateRecipeCompatibility,
+  validateRecipeConflicts,
+  validateRecipeRequirements,
+} from "./validation/recipes.js";
 
 export const ECOSYSTEM_RECIPE_ALIASES: Readonly<
   Record<string, Partial<Record<EcosystemId, string>>>
@@ -135,4 +140,47 @@ export function formatRecipeResolveError(error: RecipeResolveError): string {
     return formatDiagnostic(missingDependencyDiagnostic(error.recipeId, error.requiredBy));
   }
   return formatDiagnostic(circularDependencyDiagnostic(error.cycle));
+}
+
+export function resolveRecipeCapability(
+  intent: string,
+  templateId: string,
+  installedIds: readonly string[],
+) {
+  const eligible = [];
+  const rejected = [];
+  const installed = new Set(installedIds);
+  for (const { id, capability } of getAllRecipes()) {
+    if (!capability?.provides.includes(intent)) continue;
+    const resolved = resolveRecipeDependencies([...installed, id]);
+    const reasons = resolved.ok
+      ? [
+          ...validateRecipeCompatibility(templateId, resolved.recipeIds).errors,
+          ...validateRecipeConflicts(resolved.recipeIds).errors,
+          ...validateRecipeRequirements(resolved.recipeIds).errors,
+        ]
+      : [formatRecipeResolveError(resolved.error)];
+    if (reasons.length) rejected.push({ id, reasons });
+    else
+      eligible.push({ id, installed: installed.has(id), capability, status: "pending" as const });
+  }
+
+  const compareIds = (a: { id: string }, b: { id: string }) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  eligible.sort((a, b) => Number(b.installed) - Number(a.installed) || compareIds(a, b));
+  rejected.sort(compareIds);
+  return {
+    schemaVersion: 1,
+    intent,
+    templateId,
+    eligible,
+    rejected,
+    chosenId: eligible.length === 1 ? eligible[0]!.id : null,
+    nextAction:
+      eligible.length === 1
+        ? `Run zealakit add ${eligible[0]!.id} --dry-run before applying.`
+        : eligible.length > 1
+          ? "Select a compatible recipe ID and preview it with zealakit add --dry-run."
+          : "Review rejected constraints or choose an intent available for this project.",
+  };
 }

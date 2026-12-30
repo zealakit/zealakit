@@ -21,12 +21,27 @@ describe("Plan 06: Decoupled Thin Agent Plugins & Auditable install.sh", () => {
     ) as { version: string; updatePolicy: string; commands: string[] };
     assert.equal(claudePlugin.version, "1.0.0");
     assert.equal(claudePlugin.updatePolicy, "notify");
-    assert.equal(claudePlugin.commands.length, 10);
+    assert.equal(claudePlugin.commands.length, 20);
     for (const cmdPath of claudePlugin.commands) {
       assert.ok(cmdPath.startsWith("./commands/"), `Expected local plugin command: ${cmdPath}`);
       assert.ok(
         fs.existsSync(path.join(REPO_ROOT, "plugins/claude-code", cmdPath)),
         `Missing plugin command file: ${cmdPath}`,
+      );
+    }
+    for (const cmdPath of claudePlugin.commands) {
+      const file = path.basename(cmdPath);
+      if (!file.startsWith("zlk-")) continue;
+      const alias = file.slice("zlk-".length);
+      const original = fs.readFileSync(path.join(REPO_ROOT, "plugins/claude-code", cmdPath), "utf-8");
+      const aliased = fs.readFileSync(
+        path.join(REPO_ROOT, "plugins/claude-code/commands", alias),
+        "utf-8",
+      );
+      assert.equal(
+        aliased,
+        original.replace(`name: ${file.slice(0, -3)}`, `name: ${alias.slice(0, -3)}`),
+        `Claude alias ${alias} must match ${file} except for the command name`,
       );
     }
 

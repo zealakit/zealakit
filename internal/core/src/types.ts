@@ -141,7 +141,17 @@ export type ExternalRecipeInfo = {
   treeHash?: string;
 };
 
+export type RecipeCapability = {
+  schemaVersion: 1;
+  provides: readonly string[];
+  mode: "declarative" | "hybrid";
+  skill?: string;
+  verification: readonly ("manifest-dependency" | "database-integration")[];
+  manualSteps?: readonly string[];
+};
+
 export type RecipeConfig = {
+  capability?: RecipeCapability;
   id: string;
   name: string;
   /** Short hint shown next to the recipe in prompts */

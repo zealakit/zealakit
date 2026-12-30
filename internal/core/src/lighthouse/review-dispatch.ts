@@ -852,3 +852,11 @@ export function runDeterministicReview(
     ...(checkOk !== undefined ? { checkOk } : {}),
   };
 }
+
+export {
+  checkProductArtifacts,
+  initProductArtifacts,
+  inspectProductArtifacts,
+  ProductArtifactError,
+  recordProductArtifact,
+} from "../project/product-artifacts.js";

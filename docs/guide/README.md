@@ -1,6 +1,21 @@
 # Zealakit User Guides
 
+[English](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.vi-VN.md)
+
 Back to: [README](https://github.com/zealakit/zealakit/blob/main/README.md) · [Overview (EN)](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tổng quan (VI)](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md)
+
+## Start here
+
+English and Vietnamese are the current reading path for this checkout. Other locales may lag.
+
+| Step | EN | VI |
+| --- | --- | --- |
+| Decide and get a first preview | [Start](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.en-US.md) | [Bắt đầu](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.vi-VN.md) |
+| Follow Contact Desk feature `F-EXPORT` | [Feature](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.en-US.md) | [Feature](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.vi-VN.md) |
+| Hand a compact summary to an agent | [Agents](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.en-US.md) | [Agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.vi-VN.md) |
+| Check artifacts and creative review | [Deliverables](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.en-US.md) | [Deliverable](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.vi-VN.md) |
+| Troubleshoot | [Troubleshoot](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.en-US.md) | [Sự cố](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.vi-VN.md) |
+| Contribute | [Contributing](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.en-US.md) | [Đóng góp](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.vi-VN.md) |
 
 | Guide | What it covers | EN | VI | Other locales |
 | --- | --- | :-: | :-: | --- |

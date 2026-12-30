@@ -40,3 +40,7 @@ Run `zealakit workflow [spec...] --dry-run --json` (or `--steps <list> --json`).
 4. **Fail-closed safety gates:** Always keep loop caps, P0/security blocking (`exit 3`), `commit (--approve commit)`, and `--external-export (--approve media-export)` fail-closed; unapproved non-interactive gates exit `3` with full JSON (`haltReason: "gate-unapproved"`).
 5. **Full-prose bypass:** Keep full prose on file writes, diffs, code, security warnings, P0 blockers, `ignoredProjectEscalation`, and approval prompts.
 6. Reference: [reference.md](reference.md) (precedence, Tier A/B/C quarantine, CLI examples, `resourceBudget`).
+
+## Compact feature handoff
+
+When the project has an approved feature ID in `docs/product/context.json`, start with `zealakit workflow --summary --feature <id> --json` and the planned branch and step flags. Use `nextAction` and open only the relevant file from `refs` or `evidence`. If the summary reports a blocker or omits details needed for the action, repeat the workflow without `--summary` and `--feature` to read the full packet. Keep artifacts on disk.

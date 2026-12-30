@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "productId": "contact-desk",
+  "audience": "Freelancers who keep a small client list.",
+  "brand": { "primaryColor": "#215940", "voice": "Clear and practical" },
+  "terminology": [{ "term": "CSV", "definition": "Comma-separated values" }],
+  "features": [
+    {
+      "id": "F-EXPORT",
+      "label": "Export contacts to CSV",
+      "status": "released",
+      "acceptance": "Download a UTF-8 CSV with the two sample contacts."
+    },
+    {
+      "id": "F-SYNC",
+      "label": "Cloud sync",
+      "status": "proposed",
+      "acceptance": "Sync contacts across devices."
+    }
+  ]
+}

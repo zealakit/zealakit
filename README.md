@@ -1,79 +1,105 @@
 # Zealakit
 
-<p align="center">
-  <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit cover" />
-</p>
+[English](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.vi-VN.md)
 
-[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
+Zealakit creates a project from a template and a set of recipes. Install it first. Then use it with an AI coding agent, or run the same commands yourself.
 
-Lean multi-language project scaffolding and architecture guardrails for AI agents and developers — covering **Node.js, Go, Python, Rust, and Game (`godot`, `bloom`)** with zero background daemons.
+## Install
 
-Status: **`v1.0.0-beta.13`** · Node.js 22.12+ · **31 templates** · **96 recipes** · **5 ecosystems** (`node`, `go`, `python`, `rust`, `godot`)
-
-> **Important** Zealakit is an assistive scaffolding and guardrail tool. AI-generated output depends on your model and reasoning effort — always review generated code, architecture, and dependencies before shipping, and confirm Zealakit's opinionated folder layout fits your team.
-
-## Quick Install
+You need Node.js 22.12 or newer. Check Node.js with `node --version`.
 
 ```bash
 npm install --global zealakit
-# or run on demand without installing globally
-npx zealakit create
+zealakit --version
+zealakit setup
 ```
 
-## Quick Start
+`zealakit setup` asks for a language and shows the packs already installed. Choose the packs to keep. Setup installs any pack you add and removes any pack you clear. You can select more than one pack. Run `zealakit setup` again to change the installed packs.
 
-### With an AI Agent (Recommended)
-
-Install the workspace skill (`zealakit skill install`) or connect MCP (`zealakit mcp --root .`), then describe what you want:
-
-```text
-Use zealakit to build a team issue tracker with user authentication,
-project boards, and PostgreSQL persistence. Ask clarifying questions
-first if anything is underspecified, present the system design table
-for approval before scaffolding, and run static checks when done.
-```
-
-See [Prompt Templates](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) for copy-paste prompts across SPAs, full-stack monorepos, mobile, desktop, APIs, Python AI/data, and Rust services.
-
-### With the CLI
+Claude, Codex, DSH, Antigravity, and Grok use a plugin. Install it for one host, or install every detected host:
 
 ```bash
-# 1. Scaffold a Go Gin API with PostgreSQL (pgx), Auth, and Docker
-zealakit create billing-api -t gin-api -w postgres,go-auth,docker-go -y
-
-# 2. Preview and merge recipes later without overwriting custom code
-cd billing-api
-zealakit add redis --dry-run
-zealakit add redis -y
-
-# 3. Audit layout, skills, env hygiene, deps, and toolchains offline
-zealakit check
-zealakit deps check
-zealakit doctor
+zealakit plugin install claude
+zealakit plugin install
 ```
 
-Use the same flags across Node, Python, Rust, and Game (`-t vite-react`, `-t fastapi-api`, `-t axum-api`, `-t godot`, `-t bloom`). Run `zealakit --help` for analytic (`analyze`, `plan`, `review`, `workflow`) and on-demand satellite (`uxui`, `image`, `video`, `audio`, `3d`) commands.
+For an agent that is not on that list, install the skill in the project folder:
 
-## Documentation
+```bash
+zealakit skill install
+```
 
-| Guide | What it covers |
-| --- | --- |
-| [Overview (EN)](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tổng quan (VI)](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) | Core workflow, configuration, exit codes, and FAQs |
-| [CLI Reference (EN)](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) · [VI](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) | Every command, flag, config default, and exit code |
-| [Templates & Recipes (EN)](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.en-US.md) · [VI](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.vi-VN.md) | Full catalog of 31 templates, 96 recipes, and stack examples |
-| [Prompt Templates (EN)](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) · [VI](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.vi-VN.md) | 11 copy-paste prompt patterns for AI coding agents |
-| [User Guides Index](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) | MCP server, programmatic API, external recipes, release & stability |
-| [Product Factory Specs](https://github.com/zealakit/zealakit/blob/main/docs/specs/README.md) | Current `v1.0.0` architecture (`product-factory/`) and historical `beta.6` specs |
+## Use with AI
 
-## Key Guarantees
+Open the folder for the new project in your AI coding agent.
 
-- **Zero lock-in:** Generated repos use standard tooling (`pnpm`, `go`, `uv`, `cargo`, `godot`) with no runtime dependency on Zealakit. Delete `zealakit.json` anytime.
-- **No silent overwrites or installs:** `add --dry-run` previews diffs and preserves edited files; missing satellite packs ask before installing; `check` and `doctor` run offline with zero daemons.
-- **Lean by default:** Small projects default to single apps or modular monoliths. Monorepos, polyrepos, and distributed protocols (`grpc`, `eventbus`, `graphql`, `realtime`) are opt-in.
-- **Workspace-scoped agent rules:** Generates `.agents/skills/` (symlinked to `.cursor/`), `AGENTS.md`, and `CLAUDE.md` without modifying global editor configs.
+Paste this prompt:
+
+```text
+Use zealakit to build a todo app.
+I want to add a task, edit its title, mark it done or not done, and delete it.
+I want to filter the list by all, active, and done.
+Save the tasks in the browser so they are still there after I reload the page.
+Show the plan and wait for my approval before writing files.
+When the app is ready, give me the command to start it.
+```
+
+When the agent shows the plan, approve it or ask for a change. When the agent gives you the start command, run it. For this example:
+
+```bash
+cd my-app
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` prints a local URL. Open that URL in a browser.
+
+If your editor can run an MCP server, connect Zealakit there as well:
+
+```json
+{
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
+
+You still decide the product, approve the plan, and review any screenshot or video.
+
+## Use manually
+
+Run the CLI yourself from the folder that should receive the project:
+
+```bash
+zealakit create my-app -t vite-react --dry-run
+```
+
+`vite-react` is a React web app starter. A successful preview ends with `No files were written.`
+
+`create` uses the current directory. It has no `--cwd` option.
+
+Write the project when the preview looks right:
+
+```bash
+zealakit create my-app -t vite-react -y --no-install --no-git
+cd my-app
+pnpm install
+pnpm dev
+```
+
+`--no-install` and `--no-git` skip package installation and the first git commit, so you run `pnpm install` yourself.
+
+Check the project from inside `my-app`:
+
+```bash
+zealakit check
+```
+
+A passing check reports the template and recipe count. If `node_modules` is missing, the check tells you to run `pnpm install`.
 
 ## License
 
-- **Core CLI, scaffolder, schemas & `skills/`:** [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE) ([NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE)). Contributions require [DCO 1.1](https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md) sign-off (`git commit -s`). Prior MIT releases remain MIT.
-- **Templates (`templates/`) & recipes (`recipes/`):** [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE) ([`templates/LICENSE`](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE), [`recipes/LICENSE`](https://github.com/zealakit/zealakit/blob/main/recipes/LICENSE)) — generated projects carry no Apache-2.0 `NOTICE` requirement.
-- **No trademark grant:** Apache-2.0 Section 6 reserves the `zealakit` name and branding.
+The CLI, schemas, and bundled skills are [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE). Templates and recipes are [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE). See [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE).

@@ -1,0 +1,9 @@
+{
+  "CREATE": {
+    "LABEL": "Create"
+  },
+  "LOGIN": {
+    "LABEL": "Login"
+  },
+  "EXPORT_CONTACTS": "Export contacts to CSV"
+}

@@ -4,6 +4,7 @@ import {
   type AnalyticDomain,
   type AnalyzeFocus,
   buildWorkflowPacket,
+  buildWorkflowSummary,
   DEFAULT_MODEL_LABEL,
   ExitCode,
   renderWorkflowPrompt,
@@ -27,6 +28,8 @@ import { printError, printInfo } from "./output.js";
 
 export type WorkflowCommandOptions = {
   branch?: string;
+  summary?: boolean;
+  feature?: string;
   steps?: string;
   spec?: string;
   coder?: string;
@@ -92,6 +95,15 @@ function parseEnumOption<T extends string>(
 function runWorkflowCommand(options: WorkflowCommandOptions, specArgs: string[] = []): void {
   const cwd = path.resolve(options.cwd ?? process.cwd());
   try {
+    if (
+      (options.summary &&
+        (!options.feature?.trim() || options.feature.length > 64 || options.prompt)) ||
+      (!options.summary && options.feature !== undefined)
+    ) {
+      throw new UsageValidationError(
+        "Use --summary --feature <id> together. Summary supports human output or --json.",
+      );
+    }
     const branch: WorkflowBranch =
       parseEnumOption(options.branch, "--branch", WORKFLOW_BRANCHES) ?? "software";
     const domain: AnalyticDomain =
@@ -182,6 +194,14 @@ function runWorkflowCommand(options: WorkflowCommandOptions, specArgs: string[] 
       env: process.env,
       fromMetaUrl: import.meta.url,
     });
+
+    if (options.summary) {
+      const summary = buildWorkflowSummary(packet, options.feature!);
+      if (!summary.ok) process.exitCode = ExitCode.VALIDATION;
+      if (options.json) process.stdout.write(JSON.stringify(summary) + "\n");
+      else printInfo(`${summary.status} · ${summary.refs[0]}\n${summary.nextAction}`);
+      return;
+    }
 
     if (!packet.ok) {
       process.exitCode = ExitCode.VALIDATION;
@@ -278,7 +298,9 @@ export function registerWorkflowCommand(program: Command): void {
       "Require explicit human approval gate before external/paid media or 3D exports",
     )
     .option("--dry-run", "Preview workflow plan without mutating workspace or creating dotfiles")
-    .option("--json", "Print machine-readable WorkflowPacket JSON on stdout")
+    .option("--summary", "Print a compact feature handoff")
+    .option("--feature <id>", "Select the product context feature for the compact handoff")
+    .option("--json", "Print machine-readable workflow JSON on stdout")
     .option("--prompt", "Print standalone prompt packet suitable for host agent handoff")
     .option("--cwd <dir>", "Target workspace directory (default: current directory)")
     .option("--domain <mode>", 'Analysis domain profile ("software" or "game")')

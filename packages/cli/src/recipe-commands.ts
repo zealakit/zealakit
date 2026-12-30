@@ -13,6 +13,8 @@ import {
   planIsReady,
   RECIPE_DATA_SCHEMA_VERSION,
   registerRecipe,
+  readProjectManifest,
+  resolveRecipeCapability,
   stagePlan,
   withDefaultRecipes,
 } from "@zealakit/core/internal";
@@ -207,6 +209,31 @@ export function registerRecipeCommands(program: Command): void {
   const recipe = program
     .command("recipe")
     .description("Author external recipes (data-only folders with recipe.json)");
+
+  recipe
+    .command("resolve <intent>")
+    .description("Find compatible recipes for a capability in an existing project")
+    .option("--cwd <dir>", "Project root")
+    .option("--json", "Machine-readable output")
+    .action((intent: string, options: { cwd?: string; json?: boolean }) => {
+      const project = readProjectManifest(path.resolve(options.cwd ?? process.cwd()));
+      if (!project?.ok) {
+        const message = "Choose a project root with a valid zealakit.json.";
+        if (options.json) emitJsonError("validation", [message]);
+        else printInfo(message);
+        process.exitCode = ExitCode.VALIDATION;
+        return;
+      }
+      const { template, recipes } = project.manifest;
+      const result = resolveRecipeCapability(intent, template, recipes);
+      if (options.json) emitJson(result);
+      else {
+        for (const item of result.eligible)
+          printInfo(`${item.id} (${item.installed ? "installed" : "available"})`);
+        for (const item of result.rejected) printInfo(`${item.id}: ${item.reasons.join(" ")}`);
+        printInfo(result.nextAction);
+      }
+    });
 
   recipe
     .command("init <name>")

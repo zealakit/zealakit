@@ -11,7 +11,7 @@ import {
   resolveFontSpec,
   selectPluralCategory,
   type L10nManifest,
-} from "../src/core/l10n/index.js";
+} from "@/core/l10n/index.js";
 
 const MANIFEST: L10nManifest = {
   schemaVersion: 1,

@@ -73,6 +73,8 @@ Không bao giờ ghi đè âm thầm tệp đã chỉnh sửa — xung đột hi
 
 Tạo và kiểm tra external recipe thuần dữ liệu (không thực thi mã). Xem [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.vi-VN.md).
 
+`zealakit recipe resolve <intent> --json` chọn recipe tương thích cho một intent trong dự án sẵn có. `fetch-client` có thể resolve thành `axios`. `relational-storage` chỉ resolve thành `drizzle-orm` trên template tương thích. Xem trước bằng `zealakit add <recipe> --dry-run` trước khi áp dụng. [Phần đi hết feature](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.vi-VN.md) nêu các lệnh Contact Desk đã kiểm tra.
+
 ---
 
 ## Kiểm tra & Bảo trì
@@ -143,6 +145,8 @@ zealakit review [--target <path>]... [--mode full|lite] [--isolation auto|subage
 
 Fail-closed với mã thoát `3` khi gặp `P0`/lỗi bảo mật. Xuất kèm `resourceBudget` tính từ RAM/CPU máy.
 
+Lệnh artifact tách khỏi review report. Xem trước bằng `zealakit review --init-artifacts F-EXPORT --dry-run`, ghi inventory bằng cùng lệnh nhưng bỏ `--dry-run`, rồi chạy `zealakit review --check-artifacts --feature F-EXPORT`. Chấp nhận artifact đã pass bằng `zealakit review --record-artifact <id>`. Ảnh chụp và video còn cần `--approve-creative` từ người dùng. Xem [Kiểm tra deliverable](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.vi-VN.md).
+
 ### `zealakit workflow [spec...]`
 
 Bộ điều phối mỏng ủy quyền trực tiếp sang `/zlk-*` cho nhánh phần mềm và media/3D với một gốc `analyze` dùng chung, không tự tạo dotfolder (không tạo `.zlak-flow/`), mặc định `none` cho bước không gọi và `default model` khi bỏ trống model:
@@ -168,6 +172,7 @@ Cú pháp rút gọn chấp nhận `-`, `,`, `;`, `|`, `->` và xuống dòng. C
 | `--approve <gate>` | Duyệt cổng `commit`, `media-export`, hoặc `step:<step>` (lặp được) |
 | `--external-export` / `--user-prompt <text>` | Yêu cầu duyệt xuất ngoài / dò ý định xác nhận từng bước |
 | `--dry-run` / `--json` / `--prompt` | Xem trước không ghi đĩa hoặc xuất packet có cấu trúc |
+| `--summary` / `--feature <id>` | Bản bàn giao feature dạng gọn; phải dùng cả hai cờ. `--json` không kèm `--summary` thoát `2` |
 
 ---
 
@@ -178,7 +183,7 @@ Các gói satellite gọi theo nhu cầu sẽ in prompt xác nhận 3 lựa ch�
 - **`zealakit uxui`** — spec UX/UI thuần text (`@zealakit/zlk-pack-uxui`)
 - **`zealakit image` / `video` / `audio`** — spec offline, storyboard, cue sheet & QA (`@zealakit/zlk-pack-multimedia`)
 - **`zealakit 3d`** — cấu trúc scene 3D, ngân sách PBR/LOD & kiểm toán (`@zealakit/zlk-pack-3d`)
-- **`zealakit setup [--dry-run] [--yes] [--json]`** — tóm tắt runtime, phát hiện harness và trạng thái satellite
+- **`zealakit setup [--dry-run] [--yes] [--json] [--lang en|vi] [--all] [--packs coding,uxui]`** — hiện pack đã cài, rồi thêm pack còn thiếu và gỡ pack không còn được chọn. `--all` giữ mọi pack. `--packs` giữ danh sách nối bằng dấu phẩy. `--packs none` gỡ mọi pack do setup cài. `--dry-run` in kế hoạch thêm và gỡ, không đổi pack.
 
 ---
 
@@ -196,15 +201,27 @@ zealakit skill upgrade [--policy notify]
 zealakit skill audit [target] [--strict] [--global] [--acknowledge-finding <hash>] [--json]
 ```
 
+### `zealakit plugin`
+
+Cài plugin host đi kèm. `zealakit plugin install` cài mọi host được phát hiện. Tên host cài một trong `claude`, `codex`, `dsh`, `antigravity`, hoặc `grok`. Chạy lại cùng lệnh để làm mới plugin đã cài. `--force` cài lại plugin host đã có.
+
+```bash
+zealakit plugin install [host] [--force] [--dry-run] [--profile web] [--json]
+zealakit plugin list [--json]
+```
+
 ### `zealakit tools` (Lighthouse Catalog)
 
-Khám phá công cụ ngoài tuyển chọn (`graphify`, `archify`, `dify`), hoàn toàn tùy chọn và chỉ đọc. Bỏ qua tra cứu chủ động nếu đã có công cụ/skill tương đương, trừ khi được yêu cầu hoặc khi chạy cổng bảo mật tiền cài đặt:
+Khám phá công cụ ngoài tuyển chọn (`graphify`, `archify`, `dify`, `sculta`), hoàn toàn tùy chọn và chỉ đọc. Bỏ qua tra cứu chủ động nếu đã có công cụ/skill tương đương, trừ khi được yêu cầu hoặc khi chạy cổng bảo mật tiền cài đặt:
 
 ```bash
 zealakit tools list
+zealakit tools check-3d [--dir .] [--json]
 zealakit tools guide <id> [--path ./local-tool]
 zealakit tools upgrade [--ttl 7] [--policy notify] [--offline] [--force]
 ```
+
+`tools check-3d` tìm plugin, skill hoặc tool 3D đã có. Nếu đã có thì dùng cái đó. Nếu chưa có thì gợi ý Sculta. Zealakit không tự cài Sculta.
 
 ### `zealakit mcp` & `zealakit info`
 

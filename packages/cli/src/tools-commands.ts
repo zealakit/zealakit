@@ -1,9 +1,11 @@
 import fs from "node:fs";
+import path from "node:path";
 
 import {
   checkExternalTools,
   ExitCode,
   getExternalTool,
+  inspect3dModelingSupport,
   isUpgradePolicyMode,
   isValidTtlDays,
   listExternalTools,
@@ -54,6 +56,26 @@ export function runToolsList(options: ToolsListOptions = {}): void {
       printInfo(`  ${pc.cyan(tool.id)} ${pc.dim(`[${tool.category}]`)} — ${tool.summary}`);
       printInfo(`    ${pc.dim(tool.repoUrl)}`);
     }
+  }
+  process.exit(ExitCode.OK);
+}
+
+export function runToolsCheck3d(options: { json?: boolean; dir?: string } = {}): void {
+  const json = options.json === true;
+  const report = inspect3dModelingSupport(path.resolve(options.dir ?? process.cwd()));
+  if (json) {
+    emitJson({ ok: true, ...report });
+  } else if (report.present) {
+    printInfo(pc.bold("Existing 3D support:"));
+    for (const match of report.matches) {
+      printInfo(`  ${pc.cyan(match.id)} ${pc.dim(`[${match.kind}]`)} — ${match.location}`);
+    }
+    printInfo("Use the existing plugin, skill, or tool. Do not install Sculta.");
+  } else {
+    printInfo("No 3D modeling plugin, skill, or tool found.");
+    printInfo(
+      "Suggest Sculta with `zealakit tools guide sculta`. Do not install it until the user opts in.",
+    );
   }
   process.exit(ExitCode.OK);
 }
@@ -227,6 +249,15 @@ export function registerToolsCommands(program: Command): void {
     .option("--json", "Machine-readable output")
     .action((options: ToolsListOptions) => {
       runToolsList(options);
+    });
+
+  tools
+    .command("check-3d")
+    .description("Check for an existing 3D plugin, skill, or tool before suggesting Sculta")
+    .option("--dir <dir>", "Project directory to inspect")
+    .option("--json", "Machine-readable output")
+    .action((options: { json?: boolean; dir?: string }) => {
+      runToolsCheck3d(options);
     });
 
   tools

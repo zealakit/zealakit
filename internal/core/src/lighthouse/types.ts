@@ -7,6 +7,7 @@ export const TOOL_CATEGORIES = [
   "ai-platform",
   "architecture",
   "diagnostics",
+  "3d-modeling",
 ] as const;
 export type ToolCategory = (typeof TOOL_CATEGORIES)[number];
 

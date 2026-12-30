@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.de-DE.md)
 
-ກັບຄືນ: [ພາບລວມ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md)
+ກັບຄືນ: [ພາບລວມ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md)
 
 ກັອບປີ້ ແລະ ປັບແຕ່ງ prompt ພາສາທຳມະຊາດເຫຼົ່ານີ້ເມື່ອເຮັດວຽກກັບ AI coding assistant ຂອງທ່ານ. Zealakit ຈະຈັດການໂຄງສ້າງໂປຣເຈັກ, ກົດລະບຽບ ແລະ ການກວດສອບຢູ່ເບື້ອງຫຼັງໂດຍປະຕິບັດຕາມ 6 ຫຼັກການ:
 

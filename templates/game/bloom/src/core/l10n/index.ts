@@ -121,6 +121,8 @@ function visitFallbackDfs(
     }
   }
 
+  // The configured default is the final implicit fallback.
+  if (current === normalizeLocale(manifest.defaultLocale)) return;
   const dashIdx = current.lastIndexOf("-");
   if (dashIdx > 0) {
     visitFallbackDfs(current.slice(0, dashIdx), manifest, result, visited);

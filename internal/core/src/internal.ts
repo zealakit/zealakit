@@ -133,6 +133,7 @@ export {
   normalizeEcosystemRecipeAliases,
   resolveEcosystemRecipeAlias,
   resolveRecipeDependencies,
+  resolveRecipeCapability,
 } from "./resolve-recipes.js";
 export {
   applyAgentEntry,
@@ -220,6 +221,7 @@ export {
   dispatchSatelliteCli,
   formatMissingSatelliteGrill,
   getExternalTool,
+  inspect3dModelingSupport,
   inspectCompanionHarness,
   inspectInstalledSkills,
   isUpgradePolicyMode,
@@ -280,3 +282,13 @@ export {
   type SecurityWaiver,
 } from "./security/index.js";
 export { verifyExternalRecipeInTempWorkspace } from "./security/sandbox-verify.js";
+
+export {
+  checkProductArtifacts,
+  initProductArtifacts,
+  inspectProductArtifacts,
+  ProductArtifactError,
+  recordProductArtifact,
+} from "./lighthouse/review-dispatch.js";
+
+export { buildWorkflowSummary } from "./lighthouse/workflow-summary.js";

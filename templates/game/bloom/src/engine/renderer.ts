@@ -1,6 +1,6 @@
 import { Colors, clearBackground, drawRect, drawText } from "@bloomengine/engine";
-import type { L10nRuntime } from "../core/l10n/index.js";
-import type { GameState } from "../sim/game-state.js";
+import type { L10nRuntime } from "@/core/l10n/index.js";
+import type { GameState } from "@/sim/game-state.js";
 
 export function renderFrame(state: GameState, l10n?: L10nRuntime): void {
   clearBackground(Colors.Black);

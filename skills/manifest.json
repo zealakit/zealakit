@@ -81,9 +81,10 @@
     {
       "id": "create-3d",
       "command": "/zlk-3d",
-      "satellite_package": "@zealakit/zlk-pack-3d",
+      "owner": "zealakit-core",
       "status": "implemented",
-      "artifacts_in": ["gdd.md"],
+      "yields_to": ["3d-modeling", "sculta"],
+      "artifacts_in": ["spec.md", "gdd.md", "plan.md"],
       "artifacts_out": ["3d-output/"],
       "entry": "skills/media/3d/SKILL.md"
     },

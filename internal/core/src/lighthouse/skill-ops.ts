@@ -53,7 +53,7 @@ const COMPANION_SKILL_IDS = [
   "uxui",
   "terse-chat",
 ] as const;
-const COMPANION_TOOL_IDS = ["graphify", "archify", "dify"] as const;
+const COMPANION_TOOL_IDS = ["graphify", "archify", "dify", "sculta"] as const;
 
 function sha256(content: string): string {
   return crypto.createHash("sha256").update(content, "utf-8").digest("hex");
