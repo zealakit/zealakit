@@ -146,13 +146,13 @@ plugin はローカルの CLI を呼びます。template、recipe、Zealakit の
 
 ### SDK & Packs
 
-| 部品                | 役割                                     | 入手方法                        |
-| ------------------- | ---------------------------------------- | ------------------------------- |
-| SDK `@zealakit/zlk-sdk` | パス、成果物、satellite の共有契約       | `pnpm add @zealakit/zlk-sdk`        |
-| Coding pack         | template と recipe                       | `zealakit setup` → `coding`     |
-| UX/UI pack          | テキストのみの仕様と監査                 | `zealakit setup` → `uxui`       |
-| Multimedia pack     | 画像、動画、音声の仕様                   | `zealakit setup` → `multimedia` |
-| 3D pack             | シーン仕様、モデル構築ファイル、予算監査 | `zealakit setup` → `3d`         |
+| 部品 | 役割 | 入手方法 |
+| --- | --- | --- |
+| SDK `@zealakit/zlk-sdk` | パス、成果物、satellite の共有契約 | `pnpm add @zealakit/zlk-sdk` |
+| Coding pack | template と recipe | `zealakit setup` → `coding` |
+| UX/UI pack | テキストのみの仕様と監査 | `zealakit setup` → `uxui` |
+| Multimedia pack | 画像、動画、音声の仕様 | `zealakit setup` → `multimedia` |
+| 3D pack | シーン仕様、モデル構築ファイル、予算監査 | `zealakit setup` → `3d` |
 
 pack がなくても CLI はプレビューとスキャフォールドができます。 pack のコマンドは、その pack がないときに止まります。 Node.js、pnpm、各エコシステムのツールチェーンは外部のままです。
 

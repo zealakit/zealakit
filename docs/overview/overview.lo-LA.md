@@ -146,13 +146,13 @@ plugin ເອີ້ນ CLI local. ມັນບໍ່ຫໍ່ template, recipe �
 
 ### SDK & Packs
 
-| ສ່ວນ                 | ສິ່ງທີ່ມັນເຮັດ                                 | ວິທີໄດ້ມາ                          |
-| ------------------- | ---------------------------------------- | ------------------------------- |
-| SDK `@zealakit/zlk-sdk` | ສັນຍາຮ່ວມສຳລັບ path, artifact ແລະ satellite | `pnpm add @zealakit/zlk-sdk`        |
-| Coding pack         | template ແລະ recipe                      | `zealakit setup` → `coding`     |
-| UX/UI pack          | spec ແບບຂໍ້ຄວາມ ແລະ ການກວດ                 | `zealakit setup` → `uxui`       |
-| Multimedia pack     | spec ຮູບພາບ, ວິດີໂອ ແລະ ສຽງ                 | `zealakit setup` → `multimedia` |
-| 3D pack             | spec scene, ໄຟລ໌ສ້າງ model ແລະ ການກວດງົບ    | `zealakit setup` → `3d`         |
+| ສ່ວນ | ສິ່ງທີ່ມັນເຮັດ | ວິທີໄດ້ມາ |
+| --- | --- | --- |
+| SDK `@zealakit/zlk-sdk` | ສັນຍາຮ່ວມສຳລັບ path, artifact ແລະ satellite | `pnpm add @zealakit/zlk-sdk` |
+| Coding pack | template ແລະ recipe | `zealakit setup` → `coding` |
+| UX/UI pack | spec ແບບຂໍ້ຄວາມ ແລະ ການກວດ | `zealakit setup` → `uxui` |
+| Multimedia pack | spec ຮູບພາບ, ວິດີໂອ ແລະ ສຽງ | `zealakit setup` → `multimedia` |
+| 3D pack | spec scene, ໄຟລ໌ສ້າງ model ແລະ ການກວດງົບ | `zealakit setup` → `3d` |
 
 CLI ສາມາດເບິ່ງລ່ວງໜ້າ ແລະ scaffold ໄດ້ເມື່ອ pack ຍັງຂາດ. ຄຳສັ່ງຂອງ pack ຈະຢຸດເມື່ອ pack ນັ້ນຍັງຂາດ. Node.js, pnpm ແລະ toolchain ຂອງແຕ່ລະ ecosystem ຍັງເປັນເຄື່ອງມືພາຍນອກ.
 

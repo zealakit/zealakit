@@ -146,13 +146,13 @@ plugin 调用本地 CLI。它不打包 template、recipe 或 Zealakit 二进制�
 
 ### SDK & Packs
 
-| 组成部分            | 它做什么                               | 如何获得                        |
-| ------------------- | -------------------------------------- | ------------------------------- |
-| SDK `@zealakit/zlk-sdk` | 路径、artifact 和 satellite 的共享契约 | `pnpm add @zealakit/zlk-sdk`        |
-| Coding pack         | Template 和 recipe                     | `zealakit setup` → `coding`     |
-| UX/UI pack          | 纯文本规格和审计                       | `zealakit setup` → `uxui`       |
-| Multimedia pack     | 图像、视频和音频规格                   | `zealakit setup` → `multimedia` |
-| 3D pack             | 场景规格、模型构建文件和预算审计       | `zealakit setup` → `3d`         |
+| 组成部分 | 它做什么 | 如何获得 |
+| --- | --- | --- |
+| SDK `@zealakit/zlk-sdk` | 路径、artifact 和 satellite 的共享契约 | `pnpm add @zealakit/zlk-sdk` |
+| Coding pack | Template 和 recipe | `zealakit setup` → `coding` |
+| UX/UI pack | 纯文本规格和审计 | `zealakit setup` → `uxui` |
+| Multimedia pack | 图像、视频和音频规格 | `zealakit setup` → `multimedia` |
+| 3D pack | 场景规格、模型构建文件和预算审计 | `zealakit setup` → `3d` |
 
 缺少 pack 时，CLI 仍可预览和 scaffold。 某个 pack 命令会在该 pack 缺失时停止。 Node.js、pnpm 以及各生态的工具链仍是外部工具。
 
