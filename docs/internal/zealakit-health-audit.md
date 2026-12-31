@@ -36,24 +36,24 @@ Unit tests, typecheck, pack, integration, and security suites were not re-run fo
 
 ## 2. Git, Version & Pack Policy
 
-| Item | Value |
-| --- | --- |
-| Branch | `feat/improve-to-aio` |
-| HEAD | `92c2643` |
-| `CHANGELOG.md` top entry | `## 1.0.0-beta.13` |
-| Root version | `1.0.0-beta.13` |
-| Published npm `zealakit` | `1.0.0-beta.12` |
+| Item                     | Value                 |
+| ------------------------ | --------------------- |
+| Branch                   | `feat/improve-to-aio` |
+| HEAD                     | `92c2643`             |
+| `CHANGELOG.md` top entry | `## 1.0.0-beta.13`    |
+| Root version             | `1.0.0-beta.13`       |
+| Published npm `zealakit` | `1.0.0-beta.12`       |
 
 Root `package.json` does not declare the four pack packages. `npm install --global zealakit` installs the CLI. Source `zealakit setup` asks for English or Vietnamese, shows packs already installed, and adds or removes `coding`, `uxui`, `multimedia`, and `3d` in the user tools store. A pack command without its pack still stops with exit `3`.
 
 On this machine, built `info --protocol --json` reported:
 
-| Pack | Status |
-| --- | --- |
-| `@zealakit/zlk-pack-coding` | `1.0.0-beta.13`, `user-store`, `ready` |
-| `@zealakit/zlk-pack-uxui` | `1.0.0-beta.13`, `user-store`, `ready` |
-| `@zealakit/zlk-pack-multimedia` | `not-installed` |
-| `@zealakit/zlk-pack-3d` | `not-installed` |
+| Pack                            | Status                                 |
+| ------------------------------- | -------------------------------------- |
+| `@zealakit/zlk-pack-coding`     | `1.0.0-beta.13`, `user-store`, `ready` |
+| `@zealakit/zlk-pack-uxui`       | `1.0.0-beta.13`, `user-store`, `ready` |
+| `@zealakit/zlk-pack-multimedia` | `not-installed`                        |
+| `@zealakit/zlk-pack-3d`         | `not-installed`                        |
 
 `zealakit info --json` reported schema version `5`, `31` templates, `96` recipes, and ecosystems `node`, `go`, `python`, `rust`, and `godot`.
 

@@ -1,6 +1,6 @@
 # Đi hết một feature
 
-[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [Bắt đầu](../start/start.vi-VN.md)
+[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [Bắt đầu](../../overview/overview.vi-VN.md#install)
 
 Phần này dùng fixture Contact Desk trong `tests/fixtures/product-factory/contact-desk`. Feature đã phát hành có id `F-EXPORT` và nhãn `Export contacts to CSV`. `F-SYNC` mới ở mức đề xuất và không đưa vào nội dung launch.
 
@@ -10,7 +10,7 @@ Giữ ví dụ này trong thư mục dùng một lần. Đừng trỏ lệnh và
 
 ## Chuẩn bị ví dụ
 
-Cài CLI như trong trang [Bắt đầu](../start/start.vi-VN.md). Fixture Contact Desk nằm trong repository Zealakit. Thay `/path/to/zealakit` bằng đường dẫn repository đó. Sau đó:
+Cài CLI như trong trang [Bắt đầu](../../overview/overview.vi-VN.md#install). Fixture Contact Desk nằm trong repository Zealakit. Thay `/path/to/zealakit` bằng đường dẫn repository đó. Sau đó:
 
 ```bash
 mkdir -p ~/zealakit-contact

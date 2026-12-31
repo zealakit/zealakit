@@ -1,6 +1,6 @@
 # Пройти одну функцию
 
-[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [Начало](../start/start.ru-RU.md)
+[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [Начало](../../overview/overview.ru-RU.md#install)
 
 Этот разбор использует fixture Contact Desk в `tests/fixtures/product-factory/contact-desk`. ID выпущенной функции — `F-EXPORT`. Её метка — `Export contacts to CSV`. `F-SYNC` предложена и не входит в текст запуска.
 
@@ -10,7 +10,7 @@ Fixture даёт бриф, `context.json`, ожидаемый CSV, quickstart и
 
 ## Подготовить пример
 
-Установите CLI, как описано в [Начало](../start/start.ru-RU.md). Fixture Contact Desk находится в репозитории Zealakit. Замените `/path/to/zealakit` путём к этому репозиторию. Затем:
+Установите CLI, как описано в [Начало](../../overview/overview.ru-RU.md#install). Fixture Contact Desk находится в репозитории Zealakit. Замените `/path/to/zealakit` путём к этому репозиторию. Затем:
 
 ```bash
 mkdir -p ~/zealakit-contact

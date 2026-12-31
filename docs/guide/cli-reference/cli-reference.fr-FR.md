@@ -11,12 +11,12 @@ Référence complète des commandes, règles de configuration et codes de sortie
 
 ## Carte des commandes
 
-| Groupe                       | Commandes                                        |
-| ---------------------------- | ------------------------------------------------ |
-| Génération                   | `create`, `add`, `recipe`                        |
-| Audit et maintenance         | `check`, `deps`, `outdated`, `doctor`            |
-| Analyse et workflow          | `analyze`, `plan`, `review`, `workflow`          |
-| Satellites et setup          | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
+| Groupe                        | Commandes                                        |
+| ----------------------------- | ------------------------------------------------ |
+| Génération                    | `create`, `add`, `recipe`                        |
+| Audit et maintenance          | `check`, `deps`, `outdated`, `doctor`            |
+| Analyse et workflow           | `analyze`, `plan`, `review`, `workflow`          |
+| Satellites et setup           | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
 | Skills, tools et intégrations | `skill`, `plugin`, `tools`, `mcp`, `info`        |
 
 ---
@@ -242,11 +242,11 @@ Les projets générés enregistrent `kitVersion`, `template`, `recipes`, `reques
 
 ## Codes de sortie
 
-| Code | Signification                                                |
-| ---- | ------------------------------------------------------------ |
-| `0`  | Succès, ou invite interactive annulée                        |
-| `1`  | Erreur interne inattendue                                    |
-| `2`  | Usage invalide (flag inconnu, mauvaise valeur, recipes en conflit) |
+| Code | Signification                                                             |
+| ---- | ------------------------------------------------------------------------- |
+| `0`  | Succès, ou invite interactive annulée                                     |
+| `1`  | Erreur interne inattendue                                                 |
+| `2`  | Usage invalide (flag inconnu, mauvaise valeur, recipes en conflit)        |
 | `3`  | Échec de validation, de compatibilité, de porte de sécurité ou de `check` |
 
 Les codes de sortie font partie du contrat de stabilité — voir [Contrat de stabilité](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md).

@@ -14,19 +14,19 @@
 | `vite-vue`           | 客户端     | Vite 8 + Vue + TypeScript             | `pnpm dev`       |
 | `vite-svelte`        | 客户端     | SvelteKit SPA + Svelte 5 + TypeScript | `pnpm dev`       |
 | `astro-react-client` | 客户端/SSG | Astro + React islands + TypeScript    | `pnpm dev`       |
-| `astro-react-hybrid` | 混合     | Astro + React SSR / Actions / ORM     | `pnpm dev`       |
-| `next`               | 混合     | Next.js App Router + TypeScript       | `pnpm dev`       |
-| `nuxt`               | 混合     | Nuxt + TypeScript（Node 22.22+）       | `pnpm dev`       |
+| `astro-react-hybrid` | 混合       | Astro + React SSR / Actions / ORM     | `pnpm dev`       |
+| `next`               | 混合       | Next.js App Router + TypeScript       | `pnpm dev`       |
+| `nuxt`               | 混合       | Nuxt + TypeScript（Node 22.22+）      | `pnpm dev`       |
 | `nest`               | 服务端     | NestJS + TypeScript                   | `pnpm start:dev` |
 | `hono`               | 服务端     | Hono + TypeScript                     | `pnpm dev`       |
 
 ### Go（`templates/go/`）
 
-| ID              | 类型   | Stack                         | 开发 / 检查 |
-| --------------- | ------ | ----------------------------- | ----------- |
-| `stdlib-api`    | 服务端 | Go HTTP API（stdlib）          | `make run`  |
-| `gin-api`       | 服务端 | Go HTTP API（Gin）             | `make run`  |
-| `stdlib-worker` | 基础设施  | Go 后台 worker（stdlib） | `make run`  |
+| ID              | 类型     | Stack                    | 开发 / 检查 |
+| --------------- | -------- | ------------------------ | ----------- |
+| `stdlib-api`    | 服务端   | Go HTTP API（stdlib）    | `make run`  |
+| `gin-api`       | 服务端   | Go HTTP API（Gin）       | `make run`  |
+| `stdlib-worker` | 基础设施 | Go 后台 worker（stdlib） | `make run`  |
 
 ### Python（`templates/python/`）
 

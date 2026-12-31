@@ -2,11 +2,11 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md)
 
-**Checkout:** unveröffentlichtes `1.0.0-beta.13`. Die Geschäftsergebnisse stehen in den [Geschäftsanforderungen](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.de-DE.md).
+**Checkout:** `1.0.0-beta.13`. Die Geschäftsergebnisse stehen in den [Geschäftsanforderungen](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.de-DE.md).
 
 Zealakit ist dafür gebaut, einen AI-Coding-Agenten zu unterstützen. Der Agent liest die Projektfakten, zeigt eine Änderung in der Vorschau, wartet auf Ihre Freigabe, schreibt die Dateien und prüft das Ergebnis. Die CLI, das Host-plugin, der skill und der MCP-Server sind die Wege, über die dieser Agent dieselbe lokale Engine erreicht. Sie können die CLI auch selbst ausführen.
 
-Diese Seite beschreibt, was der aktuelle Checkout kann. Das veröffentlichte npm-Paket ist `1.0.0-beta.12`. Dieses Paket enthält weder plugin install noch die Produktbefehle unten. Bauen Sie diesen Checkout, bevor Sie diese Funktionen nutzen. Der Walkthrough ist [Einer Funktion folgen](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.de-DE.md). Die Übergabe an den Agenten ist [Mit einem AI-Agenten arbeiten](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.de-DE.md).
+Diese Seite beschreibt, was der aktuelle Checkout kann. Der Walkthrough ist [Einer Funktion folgen](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.de-DE.md). Die Übergabe an den Agenten ist [Mit einem AI-Agenten arbeiten](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.de-DE.md).
 
 ## Wie der Agent unterstützt wird
 
@@ -83,15 +83,15 @@ Legen Sie die freigegebenen Fakten in `docs/product/context.json` ab. Zealakit l
 
 Die Datei folgt [product-context.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/product-context.schema.json):
 
-| Feld | Regel |
-| -------------------- | ----------------------------------- |
-| `schemaVersion` | `1` |
-| `productId` | Erforderlicher Text, bis zu 64 Zeichen |
-| `audience` | Erforderlicher Text, bis zu 512 Zeichen |
-| `brand.primaryColor` | `#RRGGBB` |
-| `brand.voice` | Erforderlicher Text, bis zu 512 Zeichen |
-| `terminology` | Bis zu 32 Paare aus Begriff und Definition |
-| `features` | 1 bis 100 Funktionen mit eindeutigen IDs |
+| Feld                 | Regel                                      |
+| -------------------- | ------------------------------------------ |
+| `schemaVersion`      | `1`                                        |
+| `productId`          | Erforderlicher Text, bis zu 64 Zeichen     |
+| `audience`           | Erforderlicher Text, bis zu 512 Zeichen    |
+| `brand.primaryColor` | `#RRGGBB`                                  |
+| `brand.voice`        | Erforderlicher Text, bis zu 512 Zeichen    |
+| `terminology`        | Bis zu 32 Paare aus Begriff und Definition |
+| `features`           | 1 bis 100 Funktionen mit eindeutigen IDs   |
 
 Jede Funktion hat `id`, `label`, `status` und `acceptance`. `status` ist `proposed` oder `released`. Verwenden Sie eine stabile ID wie `F-EXPORT`. Die Datei muss innerhalb des Projekts bleiben und höchstens 256 KiB groß sein.
 
@@ -127,25 +127,25 @@ zealakit review --check-artifacts --feature F-EXPORT
 
 Die Standardliste für eine Funktion ist:
 
-| ID | Art | Pfad | Hängt ab von |
+| ID           | Art          | Pfad                      | Hängt ab von   |
 | ------------ | ------------ | ------------------------- | -------------- |
-| `app` | `app` | `dist/index.html` | none |
-| `guide` | `guide` | `docs/user/export.md` | none |
-| `page` | `page` | `docs/launch/index.html` | none |
-| `screenshot` | `screenshot` | `docs/launch/export.png` | `app` |
-| `demo` | `video` | `docs/launch/export.webm` | `app`, `guide` |
+| `app`        | `app`        | `dist/index.html`         | none           |
+| `guide`      | `guide`      | `docs/user/export.md`     | none           |
+| `page`       | `page`       | `docs/launch/index.html`  | none           |
+| `screenshot` | `screenshot` | `docs/launch/export.png`  | `app`          |
+| `demo`       | `video`      | `docs/launch/export.webm` | `app`, `guide` |
 
 Init behält ein Inventar, das bereits existiert. Wenn dieses Inventar keinen Eintrag für die angeforderte Funktion hat, beendet sich init mit `3` und schreibt nichts. Dry-run verwendet dieselbe Prüfung. Das Inventar folgt [product-artifacts.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/product-artifacts.schema.json) und kann auch einen `scene`-Eintrag halten.
 
 `--check-artifacts` schreibt das aktuelle Prüfergebnis und beendet sich mit `3`, solange eine Prüfung nicht `pass` ist. Fehlende Dateien bleiben `pending`.
 
-| Art | Eingebaute Prüfung |
-| --------------- | ---------------------------------------------------------------- |
-| `app` | Die Einstiegsdatei ist lesbar und ihre lokalen Bundle-Dateien existieren |
-| `guide`, `page` | Die Datei enthält die genaue veröffentlichte Funktionsbezeichnung |
-| `screenshot` | Die Datei ist ein PNG, das dekodiert werden kann |
-| `video` | Die Datei ist ein WebM, das dekodiert werden kann und 5 bis 30 Sekunden dauert |
-| `scene` | Die Scene-Datei besteht die Scene-Spezifikation und die Asset-Budgets |
+| Art             | Eingebaute Prüfung                                                             |
+| --------------- | ------------------------------------------------------------------------------ |
+| `app`           | Die Einstiegsdatei ist lesbar und ihre lokalen Bundle-Dateien existieren       |
+| `guide`, `page` | Die Datei enthält die genaue veröffentlichte Funktionsbezeichnung              |
+| `screenshot`    | Die Datei ist ein PNG, das dekodiert werden kann                               |
+| `video`         | Die Datei ist ein WebM, das dekodiert werden kann und 5 bis 30 Sekunden dauert |
+| `scene`         | Die Scene-Datei besteht die Scene-Spezifikation und die Asset-Budgets          |
 
 Screenshot- und Video-Prüfungen brauchen FFmpeg und ffprobe. Ohne diese Werkzeuge bleibt die Medienprüfung `pending`. Zealakit vergleicht das exportierte CSV nicht. Sie vergleichen diese Datei selbst.
 
@@ -176,13 +176,13 @@ zealakit workflow --summary --feature F-EXPORT --json
 
 Die Zusammenfassung folgt [workflow-summary.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/workflow-summary.schema.json). Sie meldet `status`, `nextAction`, lokale `refs` und vorhandene Evidenzdateien. Ohne `--json` gibt sie den Status, die erste Referenz und die nächste Aktion aus. Das ist die Übergabe, die der Agent liest, bevor er ein größeres Paket lädt.
 
-| Status | Bedeutung |
-| ---------- | ---------------------------------------------------------- |
-| `blocked` | Der Kontext fehlt oder ist ungültig, oder der Workflow ist stehen geblieben |
-| `stale` | Ein Deliverable ist `stale` oder `review-required` |
-| `pending` | Ein Deliverable braucht noch Arbeit oder Annahme |
-| `verified` | Jedes Deliverable dieser Funktion ist verified |
-| `ready` | Diese Funktion hat noch keine Deliverable-Einträge |
+| Status     | Bedeutung                                                                   |
+| ---------- | --------------------------------------------------------------------------- |
+| `blocked`  | Der Kontext fehlt oder ist ungültig, oder der Workflow ist stehen geblieben |
+| `stale`    | Ein Deliverable ist `stale` oder `review-required`                          |
+| `pending`  | Ein Deliverable braucht noch Arbeit oder Annahme                            |
+| `verified` | Jedes Deliverable dieser Funktion ist verified                              |
+| `ready`    | Diese Funktion hat noch keine Deliverable-Einträge                          |
 
 Eine fehlende `docs/product/context.json` liefert `blocked` und beendet sich mit `3`. Eine pending-Zusammenfassung kann sich mit `0` beenden. Das JSON bleibt innerhalb von 4096 UTF-8-Bytes, einschließlich des abschließenden Zeilenumbruchs. Wenn die Zusammenfassung eine Referenz weglassen muss, erhöht sie `omittedCount`. Die Zusammenfassung erstellt keine Dateien, baut die App nicht neu und gibt Screenshot oder Video nicht frei.
 

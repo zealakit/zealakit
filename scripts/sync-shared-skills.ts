@@ -199,16 +199,31 @@ function readOrUndefined(file: string): Buffer | undefined {
   return fs.existsSync(file) ? fs.readFileSync(file) : undefined;
 }
 
+// Claude exposes both /zealakit:zlk-analyze and /zealakit:analyze.
+function claudeAliases(group: SharedSkillGroup): Map<string, Buffer> {
+  const aliases = new Map<string, Buffer>();
+  if (group.name !== "plugin-claude-commands") return aliases;
+  for (const file of listFiles(group.source)) {
+    if (!/^zlk-[\w-]+\.md$/.test(file)) continue;
+    const source = fs.readFileSync(path.join(group.source, file), "utf8");
+    aliases.set(file.slice(4), Buffer.from(source.replace(/^name: zlk-/m, "name: ")));
+  }
+  return aliases;
+}
+
 function checkTarget(group: SharedSkillGroup, target: Target): string[] {
   const destination = path.join(target.dir, target.skillPath);
   const sourceLabel = path.relative(ROOT, group.source);
   const preserved = new Set(target.preserve);
   const problems: string[] = [];
-  const expected = listFiles(group.source).filter((relative) => !preserved.has(relative));
+  const aliases = claudeAliases(group);
+  const expected = [...listFiles(group.source), ...aliases.keys()].filter(
+    (relative) => !preserved.has(relative),
+  );
   const actual = listFiles(destination).filter((relative) => !preserved.has(relative));
 
   for (const relative of expected) {
-    const want = readOrUndefined(path.join(group.source, relative));
+    const want = aliases.get(relative) ?? readOrUndefined(path.join(group.source, relative));
     const got = readOrUndefined(path.join(destination, relative));
     if (!got) {
       problems.push(`${relative}: missing`);
@@ -231,7 +246,7 @@ function checkTarget(group: SharedSkillGroup, target: Target): string[] {
 
 function copyTarget(group: SharedSkillGroup, target: Target): void {
   const destination = path.join(target.dir, target.skillPath);
-  const kept = new Map<string, Buffer>();
+  const kept = claudeAliases(group);
   for (const relative of target.preserve) {
     const file = path.join(destination, relative);
     if (fs.existsSync(file)) kept.set(relative, fs.readFileSync(file));

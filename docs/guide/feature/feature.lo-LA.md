@@ -1,6 +1,6 @@
 # ຕິດຕາມ feature ໜຶ່ງ
 
-[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [ເລີ່ມຕົ້ນ](../start/start.lo-LA.md)
+[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [ເລີ່ມຕົ້ນ](../../overview/overview.lo-LA.md#install)
 
 ການເດີນຜ່ານນີ້ໃຊ້ fixture Contact Desk ໃນ `tests/fixtures/product-factory/contact-desk`. id ຂອງ feature ທີ່ເຜີຍແຜ່ແລ້ວແມ່ນ `F-EXPORT`. ປ້າຍຂອງມັນແມ່ນ `Export contacts to CSV`. `F-SYNC` ຍັງຢູ່ໃນສະຖານະສະເໜີ ແລະ ບໍ່ຢູ່ໃນຂໍ້ຄວາມ launch.
 
@@ -10,7 +10,7 @@ fixture ໃຫ້ brief, `context.json`, CSV ທີ່ຄາດໄວ້, quicks
 
 ## ກຽມຕົວຢ່າງ
 
-ຕິດຕັ້ງ CLI ຕາມທີ່ອະທິບາຍໃນ [ເລີ່ມຕົ້ນ](../start/start.lo-LA.md). fixture Contact Desk ຢູ່ໃນ repository ຂອງ Zealakit. ແທນ `/path/to/zealakit` ດ້ວຍ path ຂອງ repository ນັ້ນ. ຈາກນັ້ນ:
+ຕິດຕັ້ງ CLI ຕາມທີ່ອະທິບາຍໃນ [ເລີ່ມຕົ້ນ](../../overview/overview.lo-LA.md#install). fixture Contact Desk ຢູ່ໃນ repository ຂອງ Zealakit. ແທນ `/path/to/zealakit` ດ້ວຍ path ຂອງ repository ນັ້ນ. ຈາກນັ້ນ:
 
 ```bash
 mkdir -p ~/zealakit-contact

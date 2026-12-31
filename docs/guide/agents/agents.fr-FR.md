@@ -2,7 +2,7 @@
 
 [English](agents.en-US.md) · [Tiếng Việt](agents.vi-VN.md) · [中文](agents.zh-CN.md) · [Русский](agents.ru-RU.md) · [Español](agents.es-ES.md) · [日本語](agents.ja-JP.md) · [ລາວ](agents.lo-LA.md) · [Français](agents.fr-FR.md) · [Deutsch](agents.de-DE.md) · [Parcours de fonctionnalité](../feature/feature.fr-FR.md)
 
-Installez d'abord le CLI, comme décrit dans [Démarrer](../start/start.fr-FR.md). Donnez à l'agent le chemin du projet, l'id de fonctionnalité et la commande suivante. Collez tout le dépôt seulement lorsqu'une passation courte ne suffit pas. Demandez le paquet de workflow complet seulement lorsque le résumé est bloqué ou omet une référence dont vous avez besoin.
+Installez d'abord le CLI, comme décrit dans [Démarrer](../../overview/overview.fr-FR.md#install). Donnez à l'agent le chemin du projet, l'id de fonctionnalité et la commande suivante. Collez tout le dépôt seulement lorsqu'une passation courte ne suffit pas. Demandez le paquet de workflow complet seulement lorsque le résumé est bloqué ou omet une référence dont vous avez besoin.
 
 ## Utiliser comme plugin IA
 
@@ -55,7 +55,12 @@ Le résumé JSON vérifié pour Contact Desk est resté sous le budget de 4096 o
 Forme illustrative, pas un paquet complet :
 
 ```json
-{"ok":true,"status":"pending","featureId":"F-EXPORT","nextAction":"Prepare or review dist/index.html, then run review --check-artifacts for this feature."}
+{
+  "ok": true,
+  "status": "pending",
+  "featureId": "F-EXPORT",
+  "nextAction": "Prepare or review dist/index.html, then run review --check-artifacts for this feature."
+}
 ```
 
 `status` peut être `pending`, `stale`, `verified`, `ready` ou `blocked`. `blocked` signifie que le workflow s'est arrêté, y compris lorsqu'un pack requis manque. Un artefact stale est un problème de revue, pas la preuve que le résumé lui-même n'a pas pu s'exécuter.

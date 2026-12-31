@@ -2,7 +2,7 @@
 
 [English](agents.en-US.md) · [Tiếng Việt](agents.vi-VN.md) · [中文](agents.zh-CN.md) · [Русский](agents.ru-RU.md) · [Español](agents.es-ES.md) · [日本語](agents.ja-JP.md) · [ລາວ](agents.lo-LA.md) · [Français](agents.fr-FR.md) · [Deutsch](agents.de-DE.md) · [機能の手順](../feature/feature.ja-JP.md)
 
-[はじめに](../start/start.ja-JP.md) のとおり、先に CLI をインストールします。エージェントにはプロジェクトパス、機能 id、次のコマンドを渡します。短い引き継ぎでは足りないときだけ、リポジトリ全体を貼ります。要約が blocked であるか、必要な参照を落としているときだけ、完全な workflow パケットを求めます。
+[はじめに](../../overview/overview.ja-JP.md#install) のとおり、先に CLI をインストールします。エージェントにはプロジェクトパス、機能 id、次のコマンドを渡します。短い引き継ぎでは足りないときだけ、リポジトリ全体を貼ります。要約が blocked であるか、必要な参照を落としているときだけ、完全な workflow パケットを求めます。
 
 ## AI plugin として使う
 
@@ -55,7 +55,12 @@ Contact Desk の確認済み JSON 要約は、末尾の改行を含めて 4096 �
 説明用の形であり、完全なパケットではありません:
 
 ```json
-{"ok":true,"status":"pending","featureId":"F-EXPORT","nextAction":"Prepare or review dist/index.html, then run review --check-artifacts for this feature."}
+{
+  "ok": true,
+  "status": "pending",
+  "featureId": "F-EXPORT",
+  "nextAction": "Prepare or review dist/index.html, then run review --check-artifacts for this feature."
+}
 ```
 
 `status` は `pending`、`stale`、`verified`、`ready`、または `blocked` です。`blocked` はワークフローが止まったことを意味し、必要な pack がないときも含みます。stale の成果物はレビュー上の問題であり、要約自体の実行失敗の証拠ではありません。

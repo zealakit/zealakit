@@ -10,15 +10,20 @@
 
 Zealakit 给智能体一个 template、选定的 recipe，以及一个简短的下一步。智能体预览一处改动，等待你批准，写入文件，然后检查结果。你也可以自己运行同一套命令。
 
+当你希望在多次智能体运行中使用同一套 scaffold、同一组 recipe 和同一套离线检查时，使用 Zealakit。若现有仓库应保持不被这套工具描述，一次性修改可以留在 Zealakit 之外。
+
 目录有 31 个 template 和 96 个 recipe，覆盖 `node`、`go`、`python`、`rust` 和 `godot`。
 
-从[开始使用 Zealakit](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.zh-CN.md)开始。给智能体的交接在[与 AI 智能体协作](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.zh-CN.md)。契约在[技术规格](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md)。
+`zealakit --version` → `1.0.0-beta.13`
+
+[全部指南](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) · [与 AI 智能体协作](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.zh-CN.md) · [技术规格](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md)
 
 ## Install
 
-你需要 Node.js 22.12 或更新版本。用 `node --version` 检查 Node.js。
+你需要 Node.js 22.12 或更新版本。用 `node --version` 检查 Node.js。 运行示例需要 [pnpm](https://pnpm.io/installation)。
 
 ```bash
+pnpm --version
 npm install --global zealakit
 zealakit --version
 zealakit setup
@@ -46,7 +51,7 @@ zealakit skill install
 粘贴这个提示：
 
 ```text
-Use zealakit to build a todo app.
+Use zealakit to build a Vite React todo app in ./my-app with pnpm.
 I want to add a task, edit its title, mark it done or not done, and delete it.
 I want to filter the list by all, active, and done.
 Save the tasks in the browser so they are still there after I reload the page.
@@ -91,20 +96,42 @@ pnpm dev
 
 ## With the CLI
 
-从空文件夹运行这些命令。
+从一个空的工作目录开始。
 
 ```bash
+mkdir -p ~/zealakit-preview
+cd ~/zealakit-preview
 zealakit create my-app -t vite-react --dry-run
 ```
 
-成功的预览以 `No files were written.` 结束。创建项目，然后检查它：
+已核对的结果：退出码 `0`，预览标题为 `Zealakit — Generation Preview`，template 为 `vite-react`，recipe `client-shared-pieces` 标记为 auto，以及这一行 `No files were written.` 预览目录保持为空。
+
+`create` 没有 `--cwd` 选项。请从应当接收该项目的工作目录运行它。
+
+只有当你希望文件写到磁盘上时，才应用同一份计划：
 
 ```bash
 zealakit create my-app -t vite-react -y --no-install --no-git
-cd my-app
+```
+
+这会写入 `~/zealakit-preview/my-app/`，包括 `zealakit.json`、源文件和智能体 skill 文件。当你传入 `--no-install` 和 `--no-git` 时，它会跳过包安装和第一次 git 提交。用下面的命令检查是否成功：
+
+```bash
+cd ~/zealakit-preview/my-app
 pnpm install
 zealakit check
+pnpm dev
 ```
+
+恢复：
+
+| 你看到的情况 | 该做什么 |
+| --- | --- |
+| 运行 `create` 时出现 `unknown option '--cwd'` | `cd` 进入工作目录，然后再次运行 `create` |
+| 预览说目标目录非空 | 选择一个新的项目名，或只在检查过该目录之后才传入 `--force` |
+| 找不到 `zealakit` | 运行 `npm install --global zealakit`，然后打开一个新终端 |
+
+下一步：[跟进一个功能](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.zh-CN.md)。
 
 ## Agent support
 
@@ -117,20 +144,45 @@ zealakit check
 
 plugin 调用本地 CLI。它不打包 template、recipe 或 Zealakit 二进制文件。你仍然批准计划、截图和视频。
 
+### SDK & Packs
+
+| 组成部分            | 它做什么                               | 如何获得                        |
+| ------------------- | -------------------------------------- | ------------------------------- |
+| SDK `@zealakit/sdk` | 路径、artifact 和 satellite 的共享契约 | `pnpm add @zealakit/sdk`        |
+| Coding pack         | Template 和 recipe                     | `zealakit setup` → `coding`     |
+| UX/UI pack          | 纯文本规格和审计                       | `zealakit setup` → `uxui`       |
+| Multimedia pack     | 图像、视频和音频规格                   | `zealakit setup` → `multimedia` |
+| 3D pack             | 场景规格、模型构建文件和预算审计       | `zealakit setup` → `3d`         |
+
+缺少 pack 时，CLI 仍可预览和 scaffold。 某个 pack 命令会在该 pack 缺失时停止。 Node.js、pnpm 以及各生态的工具链仍是外部工具。
+
+### MCP
+
+```json
+{
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
+
 ## Commands
 
-| 命令 | 作用 |
-| --- | --- |
-| `create` | 从 template 预览或写入项目 |
-| `add` | 预览或应用 recipe |
-| `recipe resolve` | 为某个 intent 查找兼容的 recipe |
-| `check` | 检查项目结构、skill 和 env 规则 |
-| `setup` | 显示已安装的 pack，然后添加或移除 pack |
-| `plugin install` | 安装宿主 plugin |
-| `skill install` | 把 router skill 写入项目 |
-| `mcp` | 启动限制在 root 内的 MCP 服务器 |
-| `review` | 检查并记录 feature 的交付物 |
-| `workflow --summary` | 打印 feature 状态和下一步动作 |
+| 命令                 | 作用                                   |
+| -------------------- | -------------------------------------- |
+| `create`             | 从 template 预览或写入项目             |
+| `add`                | 预览或应用 recipe                      |
+| `recipe resolve`     | 为某个 intent 查找兼容的 recipe        |
+| `check`              | 检查项目结构、skill 和 env 规则        |
+| `setup`              | 显示已安装的 pack，然后添加或移除 pack |
+| `plugin install`     | 安装宿主 plugin                        |
+| `skill install`      | 把 router skill 写入项目               |
+| `mcp`                | 启动限制在 root 内的 MCP 服务器        |
+| `review`             | 检查并记录 feature 的交付物            |
+| `workflow --summary` | 打印 feature 状态和下一步动作          |
 
 完整标志在 [CLI 参考](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md)。Template 和 recipe 在 [Template 与 Recipe](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.zh-CN.md)。
 
@@ -146,12 +198,12 @@ plugin 调用本地 CLI。它不打包 template、recipe 或 Zealakit 二进制�
 
 ## Exit codes
 
-| 代码 | 含义 |
-| --- | --- |
-| `0` | 成功，或交互提示被取消 |
-| `1` | 意外的内部错误 |
-| `2` | 无效用法 |
-| `3` | 校验、兼容性、安全或 check 失败 |
+| 代码 | 含义                            |
+| ---- | ------------------------------- |
+| `0`  | 成功，或交互提示被取消          |
+| `1`  | 意外的内部错误                  |
+| `2`  | 无效用法                        |
+| `3`  | 校验、兼容性、安全或 check 失败 |
 
 ## License
 

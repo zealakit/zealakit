@@ -11,12 +11,12 @@
 
 ## 命令地图
 
-| 分组                        | 命令                                         |
-| ---------------------------- | ------------------------------------------------ |
-| 脚手架                  | `create`, `add`, `recipe`                        |
-| 审计与维护          | `check`, `deps`, `outdated`, `doctor`            |
-| 分析与 workflow          | `analyze`, `plan`, `review`, `workflow`          |
-| Satellite 与 setup           | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
+| 分组                 | 命令                                             |
+| -------------------- | ------------------------------------------------ |
+| 脚手架               | `create`, `add`, `recipe`                        |
+| 审计与维护           | `check`, `deps`, `outdated`, `doctor`            |
+| 分析与 workflow      | `analyze`, `plan`, `review`, `workflow`          |
+| Satellite 与 setup   | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
 | Skills、tools 与集成 | `skill`, `plugin`, `tools`, `mcp`, `info`        |
 
 ---
@@ -242,11 +242,11 @@ zealakit tools upgrade [--ttl 7] [--policy notify] [--offline] [--force]
 
 ## 退出码
 
-| 代码 | 含义                                                      |
-| ---- | ------------------------------------------------------------ |
-| `0`  | 成功，或交互提示被取消                     |
-| `1`  | 意外的内部错误                                    |
+| 代码 | 含义                                        |
+| ---- | ------------------------------------------- |
+| `0`  | 成功，或交互提示被取消                      |
+| `1`  | 意外的内部错误                              |
 | `2`  | 无效用法（未知标志、错误值、冲突的 recipe） |
-| `3`  | 校验、兼容性、安全关口或 `check` 失败 |
+| `3`  | 校验、兼容性、安全关口或 `check` 失败       |
 
 退出码是稳定性契约的一部分 — 见[稳定性契约](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md)。

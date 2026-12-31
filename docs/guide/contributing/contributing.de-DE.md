@@ -6,7 +6,7 @@ Diese Seite ersetzt die frühere Stammdatei `README_DEV.md`. Die Benutzerdokumen
 
 ## Repository-Struktur
 
-Dieses pnpm-Monorepo bereitet 6 Veröffentlichungsziele vor: das Stamm-`zealakit` plus `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` und `@zealakit/zlk-pack-3d`. `internal/*` und `packages/cli` bleiben privat. Diese Scoped-Pakete sind bei `1.0.0-beta.13` unveröffentlicht.
+Dieses pnpm-Monorepo bereitet 6 Veröffentlichungsziele vor: das Stamm-`zealakit` plus `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` und `@zealakit/zlk-pack-3d`. `internal/*` und `packages/cli` bleiben privat.
 
 | Bereich | Pfad |
 | --- | --- |
@@ -20,13 +20,13 @@ Dieses pnpm-Monorepo bereitet 6 Veröffentlichungsziele vor: das Stamm-`zealakit
 
 ## Eigentum an Metadaten
 
-| Daten | Eigentümer |
-| --- | --- |
-| Scopes, Kategorien, UI-Frameworks, Ökosysteme | `internal/core/src/constants/` |
-| Template- und recipe-Registry | `packages/pack-coding/ecosystems/` |
-| `info --json`-Abfragen | `internal/core/src/info/` |
-| Konformitätsprüfungen | `internal/core/src/project/check.ts` |
-| CLI-Flags und Paketmetadaten | `packages/cli/src/` |
+| Daten                                         | Eigentümer                           |
+| --------------------------------------------- | ------------------------------------ |
+| Scopes, Kategorien, UI-Frameworks, Ökosysteme | `internal/core/src/constants/`       |
+| Template- und recipe-Registry                 | `packages/pack-coding/ecosystems/`   |
+| `info --json`-Abfragen                        | `internal/core/src/info/`            |
+| Konformitätsprüfungen                         | `internal/core/src/project/check.ts` |
+| CLI-Flags und Paketmetadaten                  | `packages/cli/src/`                  |
 
 `zealakit info --json` liest die Live-Registry. Ungültige Filter beenden sich mit `2`. Dieser Checkout meldet Schemaversion `5`, 31 templates und 96 recipes.
 

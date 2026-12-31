@@ -2,7 +2,7 @@
 
 [English](agents.en-US.md) · [Tiếng Việt](agents.vi-VN.md) · [中文](agents.zh-CN.md) · [Русский](agents.ru-RU.md) · [Español](agents.es-ES.md) · [日本語](agents.ja-JP.md) · [ລາວ](agents.lo-LA.md) · [Français](agents.fr-FR.md) · [Deutsch](agents.de-DE.md) · [Recorrido de la funcionalidad](../feature/feature.es-ES.md)
 
-Instala el CLI primero, como se describe en [Empezar](../start/start.es-ES.md). Da al agente la ruta del proyecto, el id de la funcionalidad y el siguiente comando. Pega el repositorio entero solo cuando un traspaso breve no baste. Pide el paquete completo del flujo de trabajo solo cuando el resumen esté bloqueado u omita una referencia que necesitas.
+Instala el CLI primero, como se describe en [Empezar](../../overview/overview.es-ES.md#install). Da al agente la ruta del proyecto, el id de la funcionalidad y el siguiente comando. Pega el repositorio entero solo cuando un traspaso breve no baste. Pide el paquete completo del flujo de trabajo solo cuando el resumen esté bloqueado u omita una referencia que necesitas.
 
 ## Usar como plugin de IA
 
@@ -55,7 +55,12 @@ El resumen JSON comprobado de Contact Desk se mantuvo por debajo del presupuesto
 Forma ilustrativa, no un paquete completo:
 
 ```json
-{"ok":true,"status":"pending","featureId":"F-EXPORT","nextAction":"Prepare or review dist/index.html, then run review --check-artifacts for this feature."}
+{
+  "ok": true,
+  "status": "pending",
+  "featureId": "F-EXPORT",
+  "nextAction": "Prepare or review dist/index.html, then run review --check-artifacts for this feature."
+}
 ```
 
 `status` puede ser `pending`, `stale`, `verified`, `ready` o `blocked`. `blocked` significa que el flujo de trabajo se detuvo, también cuando falta un pack obligatorio. Un artefacto stale es un problema de revisión, no una prueba de que el propio resumen no se ejecutó.

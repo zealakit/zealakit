@@ -8,24 +8,24 @@
 
 ### Web と Node（`templates/node/`）
 
-| ID                   | 種類       | Stack                                 | Dev / Check      |
-| -------------------- | ---------- | ------------------------------------- | ---------------- |
-| `vite-react`         | クライアント | Vite 8 + React 19 + TypeScript        | `pnpm dev`       |
-| `vite-vue`           | クライアント | Vite 8 + Vue + TypeScript             | `pnpm dev`       |
-| `vite-svelte`        | クライアント | SvelteKit SPA + Svelte 5 + TypeScript | `pnpm dev`       |
-| `astro-react-client` | クライアント/SSG | Astro + React islands + TypeScript    | `pnpm dev`       |
-| `astro-react-hybrid` | ハイブリッド | Astro + React SSR / Actions / ORM     | `pnpm dev`       |
-| `next`               | ハイブリッド | Next.js App Router + TypeScript       | `pnpm dev`       |
-| `nuxt`               | ハイブリッド | Nuxt + TypeScript（Node 22.22+）      | `pnpm dev`       |
-| `nest`               | サーバー     | NestJS + TypeScript                   | `pnpm start:dev` |
-| `hono`               | サーバー     | Hono + TypeScript                     | `pnpm dev`       |
+| ID | 種類 | Stack | Dev / Check |
+| --- | --- | --- | --- |
+| `vite-react` | クライアント | Vite 8 + React 19 + TypeScript | `pnpm dev` |
+| `vite-vue` | クライアント | Vite 8 + Vue + TypeScript | `pnpm dev` |
+| `vite-svelte` | クライアント | SvelteKit SPA + Svelte 5 + TypeScript | `pnpm dev` |
+| `astro-react-client` | クライアント/SSG | Astro + React islands + TypeScript | `pnpm dev` |
+| `astro-react-hybrid` | ハイブリッド | Astro + React SSR / Actions / ORM | `pnpm dev` |
+| `next` | ハイブリッド | Next.js App Router + TypeScript | `pnpm dev` |
+| `nuxt` | ハイブリッド | Nuxt + TypeScript（Node 22.22+） | `pnpm dev` |
+| `nest` | サーバー | NestJS + TypeScript | `pnpm start:dev` |
+| `hono` | サーバー | Hono + TypeScript | `pnpm dev` |
 
 ### Go（`templates/go/`）
 
-| ID              | 種類   | Stack                         | Dev / Check |
-| --------------- | ------ | ----------------------------- | ----------- |
-| `stdlib-api`    | サーバー | Go HTTP API（stdlib）         | `make run`  |
-| `gin-api`       | サーバー | Go HTTP API（Gin）            | `make run`  |
+| ID              | 種類     | Stack                                | Dev / Check |
+| --------------- | -------- | ------------------------------------ | ----------- |
+| `stdlib-api`    | サーバー | Go HTTP API（stdlib）                | `make run`  |
+| `gin-api`       | サーバー | Go HTTP API（Gin）                   | `make run`  |
 | `stdlib-worker` | インフラ | Go バックグラウンド worker（stdlib） | `make run`  |
 
 ### Python（`templates/python/`）

@@ -2,7 +2,7 @@
 
 [English](agents.en-US.md) · [Tiếng Việt](agents.vi-VN.md) · [中文](agents.zh-CN.md) · [Русский](agents.ru-RU.md) · [Español](agents.es-ES.md) · [日本語](agents.ja-JP.md) · [ລາວ](agents.lo-LA.md) · [Français](agents.fr-FR.md) · [Deutsch](agents.de-DE.md) · [功能走查](../feature/feature.zh-CN.md)
 
-先按[开始](../start/start.zh-CN.md)中的说明安装 CLI。把项目路径、功能 id 和下一条命令交给智能体。只有在简短交接不够时，才粘贴整个仓库。只有在摘要被阻塞，或漏掉你需要的某条引用时，才请求完整的 workflow packet。
+先按[开始](../../overview/overview.zh-CN.md#install)中的说明安装 CLI。把项目路径、功能 id 和下一条命令交给智能体。只有在简短交接不够时，才粘贴整个仓库。只有在摘要被阻塞，或漏掉你需要的某条引用时，才请求完整的 workflow packet。
 
 ## 作为 AI plugin 使用
 
@@ -55,7 +55,12 @@ Contact Desk 已核对的 JSON 摘要保持在 4096 字节预算之内，包括�
 示意形状，不是完整 packet：
 
 ```json
-{"ok":true,"status":"pending","featureId":"F-EXPORT","nextAction":"Prepare or review dist/index.html, then run review --check-artifacts for this feature."}
+{
+  "ok": true,
+  "status": "pending",
+  "featureId": "F-EXPORT",
+  "nextAction": "Prepare or review dist/index.html, then run review --check-artifacts for this feature."
+}
 ```
 
 `status` 可以是 `pending`、`stale`、`verified`、`ready` 或 `blocked`。`blocked` 表示 workflow 已停止，包括所需 pack 缺失的情况。过期的 artifact 是审阅问题，并不能证明摘要本身没有运行成功。

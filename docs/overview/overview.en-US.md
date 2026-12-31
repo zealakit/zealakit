@@ -10,15 +10,20 @@
 
 Zealakit gives the agent a template, selected recipes, and a short next step. The agent previews a change, waits for your approval, writes the files, and checks the result. You can run the same commands yourself.
 
+Use Zealakit to keep project structure, recipes, and offline checks consistent across agent sessions. You can skip setup for a one-off edit in an existing repository.
+
 The catalog has 31 templates and 96 recipes across `node`, `go`, `python`, `rust`, and `godot`.
 
-Start with [Start with Zealakit](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.en-US.md). The agent handoff is [Work with an AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.en-US.md). The contracts are in the [technical spec](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md).
+`zealakit --version` → `1.0.0-beta.13`
+
+[All guides](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) · [Work with an AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.en-US.md) · [technical spec](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md)
 
 ## Install
 
-You need Node.js 22.12 or newer. Check Node.js with `node --version`.
+You need Node.js 22.12 or newer. Check Node.js with `node --version`. The examples require [pnpm](https://pnpm.io/installation).
 
 ```bash
+pnpm --version
 npm install --global zealakit
 zealakit --version
 zealakit setup
@@ -41,12 +46,12 @@ zealakit skill install
 
 ## Quick start
 
-Open the project folder in the agent.
+Open the parent folder where the agent should create `my-app/`.
 
 Paste this prompt:
 
 ```text
-Use zealakit to build a todo app.
+Use zealakit to build a Vite React todo app in ./my-app with pnpm.
 I want to add a task, edit its title, mark it done or not done, and delete it.
 I want to filter the list by all, active, and done.
 Save the tasks in the browser so they are still there after I reload the page.
@@ -91,20 +96,42 @@ After `zealakit plugin install`, Claude, Codex, DSH, Antigravity, and Grok can r
 
 ## With the CLI
 
-Run these commands from an empty folder.
+Start in an empty working directory.
 
 ```bash
+mkdir -p ~/zealakit-preview
+cd ~/zealakit-preview
 zealakit create my-app -t vite-react --dry-run
 ```
 
-A successful preview ends with `No files were written.` Create the project, then check it:
+Checked result: exit `0`, a preview titled `Zealakit — Generation Preview`, template `vite-react`, recipe `client-shared-pieces` marked auto, and the line `No files were written.` The preview directory stays empty.
+
+`create` has no `--cwd` option. Run it from the working directory that should receive the project.
+
+Apply the same plan only when you want files on disk:
 
 ```bash
 zealakit create my-app -t vite-react -y --no-install --no-git
-cd my-app
+```
+
+That writes `~/zealakit-preview/my-app/`, including `zealakit.json`, source files, and agent skill files. It skips package installation and the first git commit when you pass `--no-install` and `--no-git`. Install dependencies, check the project, then start the development server.
+
+```bash
+cd ~/zealakit-preview/my-app
 pnpm install
 zealakit check
+pnpm dev
 ```
+
+Recovery:
+
+| What you see | What to do |
+| --- | --- |
+| `unknown option '--cwd'` on `create` | `cd` into the working directory and run `create` again |
+| Preview says the destination is not empty | Choose a new project name, or pass `--force` only after you inspect the directory |
+| `zealakit` is not found | Run `npm install --global zealakit`, then open a new terminal |
+
+Next: [follow one feature](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.en-US.md).
 
 ## Agent support
 
@@ -116,6 +143,31 @@ zealakit check
 | CLI | The same commands, with JSON output for the next step. |
 
 The plugin calls the local CLI. It does not bundle templates, recipes, or the Zealakit binary. You still approve the plan, the screenshot, and the video.
+
+### SDK & Packs
+
+| Piece | What it does | How you get it |
+| --- | --- | --- |
+| SDK `@zealakit/sdk` | Shared contracts for paths, artifacts, and satellites | `pnpm add @zealakit/sdk` |
+| Coding pack | Templates and recipes | `zealakit setup` → `coding` |
+| UX/UI pack | Text-only specs and audits | `zealakit setup` → `uxui` |
+| Multimedia pack | Image, video, and audio specs | `zealakit setup` → `multimedia` |
+| 3D pack | Scene specs, model build files, and budget audits | `zealakit setup` → `3d` |
+
+The CLI can preview and scaffold when a pack is missing. A pack command stops when that pack is missing. Node.js, pnpm, and any ecosystem toolchain stay external.
+
+### MCP
+
+```json
+{
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
 
 ## Commands
 

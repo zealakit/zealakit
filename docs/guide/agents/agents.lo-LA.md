@@ -2,7 +2,7 @@
 
 [English](agents.en-US.md) · [Tiếng Việt](agents.vi-VN.md) · [中文](agents.zh-CN.md) · [Русский](agents.ru-RU.md) · [Español](agents.es-ES.md) · [日本語](agents.ja-JP.md) · [ລາວ](agents.lo-LA.md) · [Français](agents.fr-FR.md) · [Deutsch](agents.de-DE.md) · [ການຕິດຕາມ feature](../feature/feature.lo-LA.md)
 
-ຕິດຕັ້ງ CLI ກ່ອນ, ຕາມທີ່ອະທິບາຍໃນ [ເລີ່ມຕົ້ນ](../start/start.lo-LA.md). ໃຫ້ agent path ຂອງໂຄງການ, feature id ແລະ ຄຳສັ່ງຕໍ່ໄປ. ວາງທັງ repository ສະເພາະເມື່ອການສົ່ງຕໍ່ສັ້ນຍັງບໍ່ພຽງພໍ. ຂໍ packet workflow ເຕັມສະເພາະເມື່ອ summary ຖືກ blocked ຫຼື ຕົກການອ້າງອີງທີ່ທ່ານຕ້ອງການ.
+ຕິດຕັ້ງ CLI ກ່ອນ, ຕາມທີ່ອະທິບາຍໃນ [ເລີ່ມຕົ້ນ](../../overview/overview.lo-LA.md#install). ໃຫ້ agent path ຂອງໂຄງການ, feature id ແລະ ຄຳສັ່ງຕໍ່ໄປ. ວາງທັງ repository ສະເພາະເມື່ອການສົ່ງຕໍ່ສັ້ນຍັງບໍ່ພຽງພໍ. ຂໍ packet workflow ເຕັມສະເພາະເມື່ອ summary ຖືກ blocked ຫຼື ຕົກການອ້າງອີງທີ່ທ່ານຕ້ອງການ.
 
 ## ໃຊ້ເປັນ plugin AI
 
@@ -55,7 +55,12 @@ JSON summary ທີ່ກວດແລ້ວສຳລັບ Contact Desk ຢູ�
 ຮູບແບບປະກອບ, ບໍ່ແມ່ນ packet ເຕັມ:
 
 ```json
-{"ok":true,"status":"pending","featureId":"F-EXPORT","nextAction":"Prepare or review dist/index.html, then run review --check-artifacts for this feature."}
+{
+  "ok": true,
+  "status": "pending",
+  "featureId": "F-EXPORT",
+  "nextAction": "Prepare or review dist/index.html, then run review --check-artifacts for this feature."
+}
 ```
 
 `status` ສາມາດເປັນ `pending`, `stale`, `verified`, `ready` ຫຼື `blocked`. `blocked` ໝາຍວ່າ workflow ຢຸດແລ້ວ, ລວມທັງເມື່ອ pack ທີ່ຈຳເປັນຍັງຂາດ. artifact ທີ່ stale ແມ່ນບັນຫາທີ່ຕ້ອງທົບທວນ, ບໍ່ແມ່ນຫຼັກຖານວ່າ summary ເອງແລ່ນບໍ່ໄດ້.

@@ -6,7 +6,7 @@ Esta página sustituye el antiguo `README_DEV.md` de la raíz. La documentación
 
 ## Disposición del repositorio
 
-Este monorepo de pnpm prepara 6 destinos de publicación: `zealakit` en la raíz más `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` y `@zealakit/zlk-pack-3d`. `internal/*` y `packages/cli` permanecen privados. Esos paquetes con ámbito están sin publicar en `1.0.0-beta.13`.
+Este monorepo de pnpm prepara 6 destinos de publicación: `zealakit` en la raíz más `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` y `@zealakit/zlk-pack-3d`. `internal/*` y `packages/cli` permanecen privados.
 
 | Área | Ruta |
 | --- | --- |
@@ -20,13 +20,13 @@ Este monorepo de pnpm prepara 6 destinos de publicación: `zealakit` en la raíz
 
 ## Propiedad de los metadatos
 
-| Dato | Propietario |
-| --- | --- |
-| Ámbitos, categorías, frameworks de UI, ecosistemas | `internal/core/src/constants/` |
-| Registro de templates y recipes | `packages/pack-coding/ecosystems/` |
-| Consultas `info --json` | `internal/core/src/info/` |
-| Comprobaciones de conformidad | `internal/core/src/project/check.ts` |
-| Marcas del CLI y metadatos del paquete | `packages/cli/src/` |
+| Dato                                               | Propietario                          |
+| -------------------------------------------------- | ------------------------------------ |
+| Ámbitos, categorías, frameworks de UI, ecosistemas | `internal/core/src/constants/`       |
+| Registro de templates y recipes                    | `packages/pack-coding/ecosystems/`   |
+| Consultas `info --json`                            | `internal/core/src/info/`            |
+| Comprobaciones de conformidad                      | `internal/core/src/project/check.ts` |
+| Marcas del CLI y metadatos del paquete             | `packages/cli/src/`                  |
 
 `zealakit info --json` lee el registro en vivo. Los filtros no válidos salen con `2`. Este checkout informa la versión de esquema `5`, 31 templates y 96 recipes.
 

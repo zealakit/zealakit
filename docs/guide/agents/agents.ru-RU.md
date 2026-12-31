@@ -2,7 +2,7 @@
 
 [English](agents.en-US.md) · [Tiếng Việt](agents.vi-VN.md) · [中文](agents.zh-CN.md) · [Русский](agents.ru-RU.md) · [Español](agents.es-ES.md) · [日本語](agents.ja-JP.md) · [ລາວ](agents.lo-LA.md) · [Français](agents.fr-FR.md) · [Deutsch](agents.de-DE.md) · [Разбор функции](../feature/feature.ru-RU.md)
 
-Сначала установите CLI, как описано в [Начало](../start/start.ru-RU.md). Дайте агенту путь к проекту, id функции и следующую команду. Вставляйте весь репозиторий только когда короткой передачи работы недостаточно. Просите полный пакет workflow только когда сводка blocked или опускает нужную вам ссылку.
+Сначала установите CLI, как описано в [Начало](../../overview/overview.ru-RU.md#install). Дайте агенту путь к проекту, id функции и следующую команду. Вставляйте весь репозиторий только когда короткой передачи работы недостаточно. Просите полный пакет workflow только когда сводка blocked или опускает нужную вам ссылку.
 
 ## Использовать как AI plugin
 
@@ -55,7 +55,12 @@ zealakit workflow --summary --feature F-EXPORT --json
 Иллюстративная форма, не полный пакет:
 
 ```json
-{"ok":true,"status":"pending","featureId":"F-EXPORT","nextAction":"Prepare or review dist/index.html, then run review --check-artifacts for this feature."}
+{
+  "ok": true,
+  "status": "pending",
+  "featureId": "F-EXPORT",
+  "nextAction": "Prepare or review dist/index.html, then run review --check-artifacts for this feature."
+}
 ```
 
 `status` может быть `pending`, `stale`, `verified`, `ready` или `blocked`. `blocked` означает, что workflow остановился, в том числе когда отсутствует обязательный pack. Устаревший артефакт — проблема review, а не доказательство того, что сама сводка не выполнилась.

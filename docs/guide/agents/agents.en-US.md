@@ -2,7 +2,7 @@
 
 [English](agents.en-US.md) · [Tiếng Việt](agents.vi-VN.md) · [中文](agents.zh-CN.md) · [Русский](agents.ru-RU.md) · [Español](agents.es-ES.md) · [日本語](agents.ja-JP.md) · [ລາວ](agents.lo-LA.md) · [Français](agents.fr-FR.md) · [Deutsch](agents.de-DE.md) · [Feature walkthrough](../feature/feature.en-US.md)
 
-Install the CLI first, as described in [Start](../start/start.en-US.md). Give the agent the project path, the feature id, and the next command. Paste the whole repository only when a short handoff is not enough. Ask for the full workflow packet only when the summary is blocked or omits a reference you need.
+Install the CLI first, as described in [Start](../../overview/overview.en-US.md#install). Give the agent the project path, the feature id, and the next command. Paste the whole repository only when a short handoff is not enough. Ask for the full workflow packet only when the summary is blocked or omits a reference you need.
 
 ## Use as AI plugin
 
@@ -55,7 +55,12 @@ The checked JSON summary for Contact Desk stayed under the 4096-byte budget, inc
 Illustrative shape, not a full packet:
 
 ```json
-{"ok":true,"status":"pending","featureId":"F-EXPORT","nextAction":"Prepare or review dist/index.html, then run review --check-artifacts for this feature."}
+{
+  "ok": true,
+  "status": "pending",
+  "featureId": "F-EXPORT",
+  "nextAction": "Prepare or review dist/index.html, then run review --check-artifacts for this feature."
+}
 ```
 
 `status` can be `pending`, `stale`, `verified`, `ready`, or `blocked`. `blocked` means the workflow stopped, including when a required pack is missing. A stale artifact is a review problem, not proof that the summary itself failed to run.

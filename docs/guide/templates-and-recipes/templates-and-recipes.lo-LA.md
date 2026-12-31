@@ -8,7 +8,7 @@ catalog ຂອງ **31 template**, **96 recipe**, ແລະ ຕົວຢ່າ�
 
 ### Web ແລະ Node (`templates/node/`)
 
-| ID                   | ປະເພດ       | Stack                                 | Dev / Check      |
+| ID                   | ປະເພດ      | Stack                                 | Dev / Check      |
 | -------------------- | ---------- | ------------------------------------- | ---------------- |
 | `vite-react`         | Client     | Vite 8 + React 19 + TypeScript        | `pnpm dev`       |
 | `vite-vue`           | Client     | Vite 8 + Vue + TypeScript             | `pnpm dev`       |
@@ -22,7 +22,7 @@ catalog ຂອງ **31 template**, **96 recipe**, ແລະ ຕົວຢ່າ�
 
 ### Go (`templates/go/`)
 
-| ID              | ປະເພດ   | Stack                         | Dev / Check |
+| ID              | ປະເພດ  | Stack                         | Dev / Check |
 | --------------- | ------ | ----------------------------- | ----------- |
 | `stdlib-api`    | Server | Go HTTP API (stdlib)          | `make run`  |
 | `gin-api`       | Server | Go HTTP API (Gin)             | `make run`  |

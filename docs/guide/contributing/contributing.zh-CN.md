@@ -6,7 +6,7 @@
 
 ## 仓库布局
 
-这个 pnpm monorepo 准备 6 个发布目标：根目录 `zealakit`，加上 `@zealakit/sdk`、`@zealakit/zlk-pack-uxui`、`@zealakit/zlk-pack-coding`、`@zealakit/zlk-pack-multimedia` 和 `@zealakit/zlk-pack-3d`。`internal/*` 和 `packages/cli` 保持私有。这些带作用域的包在 `1.0.0-beta.13` 尚未发布。
+这个 pnpm monorepo 准备 6 个发布目标：根目录 `zealakit`，加上 `@zealakit/sdk`、`@zealakit/zlk-pack-uxui`、`@zealakit/zlk-pack-coding`、`@zealakit/zlk-pack-multimedia` 和 `@zealakit/zlk-pack-3d`。`internal/*` 和 `packages/cli` 保持私有。
 
 | 区域 | 路径 |
 | --- | --- |
@@ -20,13 +20,13 @@
 
 ## 元数据归属
 
-| 数据 | 归属 |
-| --- | --- |
-| Scope、类别、UI 框架、生态 | `internal/core/src/constants/` |
-| Template 和 recipe 注册表 | `packages/pack-coding/ecosystems/` |
-| `info --json` 查询 | `internal/core/src/info/` |
-| 合规检查 | `internal/core/src/project/check.ts` |
-| CLI 标志和包元数据 | `packages/cli/src/` |
+| 数据                       | 归属                                 |
+| -------------------------- | ------------------------------------ |
+| Scope、类别、UI 框架、生态 | `internal/core/src/constants/`       |
+| Template 和 recipe 注册表  | `packages/pack-coding/ecosystems/`   |
+| `info --json` 查询         | `internal/core/src/info/`            |
+| 合规检查                   | `internal/core/src/project/check.ts` |
+| CLI 标志和包元数据         | `packages/cli/src/`                  |
 
 `zealakit info --json` 读取实时注册表。无效过滤器以 `2` 退出。此检出报告 schema 版本 `5`、31 个 template 和 96 个 recipe。
 

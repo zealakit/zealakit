@@ -11,13 +11,13 @@ Vollständige Befehlsreferenz, Konfigurationsregeln und Exit-Codes für `zealaki
 
 ## Befehlsübersicht
 
-| Gruppe | Befehle |
-| ---------------------------- | ------------------------------------------------ |
-| Projektgerüst | `create`, `add`, `recipe` |
-| Audit & Wartung | `check`, `deps`, `outdated`, `doctor` |
-| Analyse & Workflow | `analyze`, `plan`, `review`, `workflow` |
-| Satelliten & Setup | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
-| Skills, Tools & Integrationen | `skill`, `plugin`, `tools`, `mcp`, `info` |
+| Gruppe                        | Befehle                                          |
+| ----------------------------- | ------------------------------------------------ |
+| Projektgerüst                 | `create`, `add`, `recipe`                        |
+| Audit & Wartung               | `check`, `deps`, `outdated`, `doctor`            |
+| Analyse & Workflow            | `analyze`, `plan`, `review`, `workflow`          |
+| Satelliten & Setup            | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
+| Skills, Tools & Integrationen | `skill`, `plugin`, `tools`, `mcp`, `info`        |
 
 ---
 
@@ -242,11 +242,11 @@ Erzeugte Projekte zeichnen `kitVersion`, `template`, `recipes`, `requestedRecipe
 
 ## Exit-Codes
 
-| Code | Bedeutung |
-| ---- | ------------------------------------------------------------ |
-| `0` | Erfolg oder interaktive Aufforderung abgebrochen |
-| `1` | Unerwarteter interner Fehler |
-| `2` | Ungültige Nutzung (unbekanntes Flag, schlechter Wert, konfliktierende recipes) |
-| `3` | Validierung, Kompatibilität, Sicherheitsschranke oder `check`-Fehler |
+| Code | Bedeutung                                                                      |
+| ---- | ------------------------------------------------------------------------------ |
+| `0`  | Erfolg oder interaktive Aufforderung abgebrochen                               |
+| `1`  | Unerwarteter interner Fehler                                                   |
+| `2`  | Ungültige Nutzung (unbekanntes Flag, schlechter Wert, konfliktierende recipes) |
+| `3`  | Validierung, Kompatibilität, Sicherheitsschranke oder `check`-Fehler           |
 
 Exit-Codes sind Teil des Stabilitätsvertrags — siehe [Stabilitätsvertrag](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md).

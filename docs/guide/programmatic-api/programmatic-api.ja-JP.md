@@ -40,6 +40,12 @@ const plan = zealakit.scaffold.plan(
   { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
   { cwd: "/tmp/work" },
 );
+console.log(plan.blockers);
+```
+
+## プロジェクトファイルの書き込み
+
+```ts
 if (plan.blockers.length === 0) {
   const result = await zealakit.scaffold.create(
     { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
@@ -53,30 +59,21 @@ if (plan.blockers.length === 0) {
 
 ## 複数アプリの stack（`monorepo` と `polyrepo`）
 
+Next.js と Go を組み合わせる場合は `polyrepo` を使用します。`monorepo` は Node.js テンプレートのみ対応しています。
+
 ```ts
-const stackPlan = zealakit.scaffold.planStack(
-  {
-    projectName: "shop",
-    mode: "polyrepo", // or "monorepo" (default)
-    members: [
-      { name: "web", templateId: "next", recipeIds: ["oxc"] },
-      { name: "api", templateId: "gin-api", recipeIds: [] },
-    ],
-  },
-  { cwd: "/tmp/work" },
-);
+const stack = {
+  projectName: "shop",
+  mode: "polyrepo" as const,
+  members: [
+    { name: "web", templateId: "next", recipeIds: ["oxc"] },
+    { name: "api", templateId: "gin-api", recipeIds: [] },
+  ],
+};
+const options = { cwd: "/tmp/work" };
+const stackPlan = zealakit.scaffold.planStack(stack, options);
 if (stackPlan.blockers.length === 0) {
-  const stackResult = await zealakit.scaffold.createStack(
-    {
-      projectName: "shop",
-      mode: "polyrepo",
-      members: [
-        { name: "web", templateId: "next", recipeIds: ["oxc"] },
-        { name: "api", templateId: "gin-api", recipeIds: [] },
-      ],
-    },
-    { cwd: "/tmp/work" },
-  );
+  const stackResult = await zealakit.scaffold.createStack(stack, options);
   console.log(stackResult.members.map((m) => m.outputDirectory));
 }
 ```
@@ -94,9 +91,9 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## エラーと安定性
 
-| エラー | 発生元 |
-| --- | --- |
-| `ScaffoldValidationError`（`errors[]`） | 無効な設定、空でない宛先、計画/出力の検証 |
-| `ScaffoldCommitError`（バックアップ/一時パス） | ファイルシステムまたは commit の失敗 |
+| エラー                                         | 発生元                                    |
+| ---------------------------------------------- | ----------------------------------------- |
+| `ScaffoldValidationError`（`errors[]`）        | 無効な設定、空でない宛先、計画/出力の検証 |
+| `ScaffoldCommitError`（バックアップ/一時パス） | ファイルシステムまたは commit の失敗      |
 
 `zealakit/api` は終了コードではなく例外を使います。ランタイムの export は `tests/unit/api-public-exports.test.ts` で固定され、`pnpm test:pack` でスモークテストされます。[安定性契約](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) を参照してください。

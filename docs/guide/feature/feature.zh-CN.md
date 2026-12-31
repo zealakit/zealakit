@@ -1,6 +1,6 @@
 # 跟进一个功能
 
-[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [开始](../start/start.zh-CN.md)
+[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [开始](../../overview/overview.zh-CN.md#install)
 
 这次走查使用 `tests/fixtures/product-factory/contact-desk` 中的 Contact Desk fixture。已发布的功能 id 是 `F-EXPORT`。它的标签是 `Export contacts to CSV`。`F-SYNC` 仍处于提议状态，不进入发布文案。
 
@@ -10,7 +10,7 @@
 
 ## 准备示例
 
-按[开始](../start/start.zh-CN.md)中的说明安装 CLI。Contact Desk fixture 位于 Zealakit 仓库中。把 `/path/to/zealakit` 换成该仓库路径。然后：
+按[开始](../../overview/overview.zh-CN.md#install)中的说明安装 CLI。Contact Desk fixture 位于 Zealakit 仓库中。把 `/path/to/zealakit` 换成该仓库路径。然后：
 
 ```bash
 mkdir -p ~/zealakit-contact

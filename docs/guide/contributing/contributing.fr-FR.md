@@ -6,7 +6,7 @@ Cette page remplace l'ancien `README_DEV.md` racine. La documentation utilisateu
 
 ## Organisation du dépôt
 
-Ce monorepo pnpm prépare 6 cibles de publication : `zealakit` à la racine plus `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` et `@zealakit/zlk-pack-3d`. `internal/*` et `packages/cli` restent privés. Ces paquets à portée ne sont pas publiés à `1.0.0-beta.13`.
+Ce monorepo pnpm prépare 6 cibles de publication : `zealakit` à la racine plus `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` et `@zealakit/zlk-pack-3d`. `internal/*` et `packages/cli` restent privés.
 
 | Zone | Chemin |
 | --- | --- |
@@ -20,13 +20,13 @@ Ce monorepo pnpm prépare 6 cibles de publication : `zealakit` à la racine plus
 
 ## Propriété des métadonnées
 
-| Donnée | Propriétaire |
-| --- | --- |
-| Portées, catégories, frameworks UI, écosystèmes | `internal/core/src/constants/` |
-| Registre des templates et recipes | `packages/pack-coding/ecosystems/` |
-| Requêtes `info --json` | `internal/core/src/info/` |
-| Contrôles de conformité | `internal/core/src/project/check.ts` |
-| Flags CLI et métadonnées de paquet | `packages/cli/src/` |
+| Donnée                                          | Propriétaire                         |
+| ----------------------------------------------- | ------------------------------------ |
+| Portées, catégories, frameworks UI, écosystèmes | `internal/core/src/constants/`       |
+| Registre des templates et recipes               | `packages/pack-coding/ecosystems/`   |
+| Requêtes `info --json`                          | `internal/core/src/info/`            |
+| Contrôles de conformité                         | `internal/core/src/project/check.ts` |
+| Flags CLI et métadonnées de paquet              | `packages/cli/src/`                  |
 
 `zealakit info --json` lit le registre en direct. Les filtres invalides se terminent avec `2`. Ce checkout rapporte la version de schéma `5`, 31 templates et 96 recipes.
 

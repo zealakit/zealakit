@@ -19,6 +19,8 @@ Commands:
                                    dependencies, and env against zealakit.json
   skill                            Manage the bundled Zealakit coding-agent
                                    skills (SKILL.md)
+  plugin                           Install the Zealakit plugin for a local agent
+                                   host
   tools                            Discover and track opt-in, read-only external
                                    developer tools (Lighthouse)
   deps                             Inspect library versions, classify updates,
@@ -54,8 +56,8 @@ Commands:
                                    specs via @zealakit/zlk-pack-multimedia
   3d [options]                     3D scene hierarchy, PBR/LOD budgets & audit
                                    via @zealakit/zlk-pack-3d
-  setup [options]                  Cross-platform setup summary, harness
-                                   detection, and satellite check
+  setup [options]                  Choose a language, then add or remove packs
+                                   from the installed set
 
 Satellite packs (on-demand; grill before install):
   uxui                  Text-only UX/UI specs    [@zealakit/zlk-pack-uxui]

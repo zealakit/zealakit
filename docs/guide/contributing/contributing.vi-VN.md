@@ -6,7 +6,7 @@ Trang này thay cho file gốc `README_DEV.md`. Tài liệu người dùng bắt
 
 ## Bố cục repository
 
-Monorepo pnpm này chuẩn bị 6 đích publish: `zealakit` ở root cùng `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` và `@zealakit/zlk-pack-3d`. `internal/*` và `packages/cli` vẫn private. Các package có scope đó chưa được publish ở `1.0.0-beta.13`.
+Monorepo pnpm này chuẩn bị 6 đích publish: `zealakit` ở root cùng `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` và `@zealakit/zlk-pack-3d`. `internal/*` và `packages/cli` vẫn private.
 
 | Khu vực | Đường dẫn |
 | --- | --- |
@@ -20,13 +20,13 @@ Monorepo pnpm này chuẩn bị 6 đích publish: `zealakit` ở root cùng `@ze
 
 ## Nơi sở hữu metadata
 
-| Dữ liệu | Nơi sở hữu |
-| --- | --- |
-| Scope, category, UI framework, ecosystem | `internal/core/src/constants/` |
-| Registry template và recipe | `packages/pack-coding/ecosystems/` |
-| Truy vấn `info --json` | `internal/core/src/info/` |
-| Kiểm tra tuân thủ | `internal/core/src/project/check.ts` |
-| Cờ CLI và metadata package | `packages/cli/src/` |
+| Dữ liệu                                  | Nơi sở hữu                           |
+| ---------------------------------------- | ------------------------------------ |
+| Scope, category, UI framework, ecosystem | `internal/core/src/constants/`       |
+| Registry template và recipe              | `packages/pack-coding/ecosystems/`   |
+| Truy vấn `info --json`                   | `internal/core/src/info/`            |
+| Kiểm tra tuân thủ                        | `internal/core/src/project/check.ts` |
+| Cờ CLI và metadata package               | `packages/cli/src/`                  |
 
 `zealakit info --json` đọc registry đang chạy. Filter không hợp lệ thoát `2`. Checkout này báo schema version `5`, 31 template và 96 recipe.
 

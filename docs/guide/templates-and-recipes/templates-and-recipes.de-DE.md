@@ -8,25 +8,25 @@ Katalog von **31 templates**, **96 recipes** und Stack-Beispielen über **5 Öko
 
 ### Web & Node (`templates/node/`)
 
-| ID | Art | Stack | Dev / Check |
+| ID                   | Art        | Stack                                 | Dev / Check      |
 | -------------------- | ---------- | ------------------------------------- | ---------------- |
-| `vite-react` | Client | Vite 8 + React 19 + TypeScript | `pnpm dev` |
-| `vite-vue` | Client | Vite 8 + Vue + TypeScript | `pnpm dev` |
-| `vite-svelte` | Client | SvelteKit SPA + Svelte 5 + TypeScript | `pnpm dev` |
-| `astro-react-client` | Client/SSG | Astro + React islands + TypeScript | `pnpm dev` |
-| `astro-react-hybrid` | Hybrid | Astro + React SSR / Actions / ORM | `pnpm dev` |
-| `next` | Hybrid | Next.js App Router + TypeScript | `pnpm dev` |
-| `nuxt` | Hybrid | Nuxt + TypeScript (Node 22.22+) | `pnpm dev` |
-| `nest` | Server | NestJS + TypeScript | `pnpm start:dev` |
-| `hono` | Server | Hono + TypeScript | `pnpm dev` |
+| `vite-react`         | Client     | Vite 8 + React 19 + TypeScript        | `pnpm dev`       |
+| `vite-vue`           | Client     | Vite 8 + Vue + TypeScript             | `pnpm dev`       |
+| `vite-svelte`        | Client     | SvelteKit SPA + Svelte 5 + TypeScript | `pnpm dev`       |
+| `astro-react-client` | Client/SSG | Astro + React islands + TypeScript    | `pnpm dev`       |
+| `astro-react-hybrid` | Hybrid     | Astro + React SSR / Actions / ORM     | `pnpm dev`       |
+| `next`               | Hybrid     | Next.js App Router + TypeScript       | `pnpm dev`       |
+| `nuxt`               | Hybrid     | Nuxt + TypeScript (Node 22.22+)       | `pnpm dev`       |
+| `nest`               | Server     | NestJS + TypeScript                   | `pnpm start:dev` |
+| `hono`               | Server     | Hono + TypeScript                     | `pnpm dev`       |
 
 ### Go (`templates/go/`)
 
-| ID | Art | Stack | Dev / Check |
+| ID              | Art    | Stack                         | Dev / Check |
 | --------------- | ------ | ----------------------------- | ----------- |
-| `stdlib-api` | Server | Go HTTP API (stdlib) | `make run` |
-| `gin-api` | Server | Go HTTP API (Gin) | `make run` |
-| `stdlib-worker` | Infra | Go-Hintergrundworker (stdlib) | `make run` |
+| `stdlib-api`    | Server | Go HTTP API (stdlib)          | `make run`  |
+| `gin-api`       | Server | Go HTTP API (Gin)             | `make run`  |
+| `stdlib-worker` | Infra  | Go-Hintergrundworker (stdlib) | `make run`  |
 
 ### Python (`templates/python/`)
 

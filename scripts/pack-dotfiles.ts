@@ -40,3 +40,37 @@ eachTemplateDir((templateDir) => {
     }
   }
 });
+
+// The registry needs a regular README. Keep the original link outside the
+// package allowlist and restore it only if the staged copy is unchanged.
+const readme = path.join(rootDir, "README.md");
+const savedLink = path.join(rootDir, ".README.pack-link");
+const overview = "docs/overview/overview.en-US.md";
+const isOverviewLink = (file: string) =>
+  fs.lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink() &&
+  fs.readlinkSync(file).split(path.sep).join("/") === overview;
+
+if (mode === "add" && isOverviewLink(readme)) {
+  if (fs.lstatSync(savedLink, { throwIfNoEntry: false })) {
+    throw new Error("A previous README packing operation is still present.");
+  }
+  const content = fs.readFileSync(readme);
+  fs.renameSync(readme, savedLink);
+  try {
+    fs.writeFileSync(readme, content, { flag: "wx" });
+  } catch (error) {
+    if (!fs.lstatSync(readme, { throwIfNoEntry: false })) fs.renameSync(savedLink, readme);
+    throw error;
+  }
+}
+if (mode === "remove" && isOverviewLink(savedLink)) {
+  if (
+    !fs.lstatSync(readme).isFile() ||
+    !fs.readFileSync(readme).equals(fs.readFileSync(savedLink))
+  ) {
+    throw new Error(
+      "README changed during pack. Review README.md and .README.pack-link before restoring.",
+    );
+  }
+  fs.renameSync(savedLink, readme);
+}

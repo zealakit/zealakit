@@ -6,7 +6,7 @@
 
 ## ໂຄງສ້າງ repository
 
-pnpm monorepo ນີ້ກຽມ 6 ເປົ້າໝາຍເຜີຍແຜ່: `zealakit` ທີ່ root ພ້ອມ `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` ແລະ `@zealakit/zlk-pack-3d`. `internal/*` ແລະ `packages/cli` ຍັງເປັນ private. package ທີ່ມີ scope ເຫຼົ່ານັ້ນຍັງບໍ່ໄດ້ເຜີຍແຜ່ໃນ `1.0.0-beta.13`.
+pnpm monorepo ນີ້ກຽມ 6 ເປົ້າໝາຍເຜີຍແຜ່: `zealakit` ທີ່ root ພ້ອມ `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` ແລະ `@zealakit/zlk-pack-3d`. `internal/*` ແລະ `packages/cli` ຍັງເປັນ private.
 
 | ພື້ນທີ່ | Path |
 | --- | --- |
@@ -20,13 +20,13 @@ pnpm monorepo ນີ້ກຽມ 6 ເປົ້າໝາຍເຜີຍແຜ່
 
 ## ຜູ້ເປັນເຈົ້າຂອງ metadata
 
-| ຂໍ້ມູນ | ຜູ້ເປັນເຈົ້າຂອງ |
-| --- | --- |
-| Scope, ໝວດ, UI framework, ecosystem | `internal/core/src/constants/` |
-| registry ຂອງ template ແລະ recipe | `packages/pack-coding/ecosystems/` |
-| ຄຳຖາມ `info --json` | `internal/core/src/info/` |
-| ການກວດຄວາມສອດຄ່ອງ | `internal/core/src/project/check.ts` |
-| flag ຂອງ CLI ແລະ metadata ຂອງ package | `packages/cli/src/` |
+| ຂໍ້ມູນ                                   | ຜູ້ເປັນເຈົ້າຂອງ                           |
+| ------------------------------------- | ------------------------------------ |
+| Scope, ໝວດ, UI framework, ecosystem   | `internal/core/src/constants/`       |
+| registry ຂອງ template ແລະ recipe      | `packages/pack-coding/ecosystems/`   |
+| ຄຳຖາມ `info --json`                   | `internal/core/src/info/`            |
+| ການກວດຄວາມສອດຄ່ອງ                      | `internal/core/src/project/check.ts` |
+| flag ຂອງ CLI ແລະ metadata ຂອງ package | `packages/cli/src/`                  |
 
 `zealakit info --json` ອ່ານ registry ທີ່ແລ່ນຢູ່. filter ທີ່ບໍ່ຖືກຕ້ອງອອກ `2`. checkout ນີ້ລາຍງານ schema version `5`, 31 template ແລະ 96 recipe.
 

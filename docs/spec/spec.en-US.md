@@ -2,11 +2,11 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md)
 
-**Checkout:** unpublished `1.0.0-beta.13`. Business outcomes are in the [business requirements](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.en-US.md).
+**Checkout:** `1.0.0-beta.13`. Business outcomes are in the [business requirements](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.en-US.md).
 
 Zealakit is built to support an AI coding agent. The agent reads the project facts, previews a change, waits for your approval, writes the files, and checks the result. The CLI, the host plugin, the skill, and the MCP server are the ways that agent reaches the same local engine. You can also run the CLI yourself.
 
-This page describes what the current checkout can do. The published npm package is `1.0.0-beta.12`. That package does not include plugin install or the product commands below. Build this checkout before you use those features. The walkthrough is [Follow one feature](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.en-US.md). The agent handoff is [Work with an AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.en-US.md).
+This page describes what the current checkout can do. The walkthrough is [Follow one feature](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.en-US.md). The agent handoff is [Work with an AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.en-US.md).
 
 ## How the agent is supported
 

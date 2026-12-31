@@ -9,6 +9,7 @@ import {
   checkExternalTools,
   getExternalTool,
   isCacheEntryFresh,
+  listExternalTools,
   readDoctorLighthouseSummary,
   readToolCache,
   resolveToolCachePath,
@@ -142,7 +143,8 @@ describe("Lighthouse cache, TTL policy, and offline fallback", () => {
       now: () => Date.UTC(2026, 0, 3),
     });
     assert.equal(summary.cachedTools, 1);
-    assert.equal(summary.staleTools, 2);
+    assert.equal(summary.staleTools, listExternalTools().length - 1);
+    assert.equal(summary.tools.find((tool) => tool.id === "archify")?.stale, false);
   });
 
   it("blocks project-local zealakit.config.json from silently enabling mode=auto", () => {

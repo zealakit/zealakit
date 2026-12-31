@@ -22,11 +22,11 @@ Catalogue de **31 templates**, **96 recipes** et d'exemples de stack sur **5 éc
 
 ### Go (`templates/go/`)
 
-| ID              | Type   | Stack                                      | Dev / Check |
-| --------------- | ------ | ------------------------------------------ | ----------- |
-| `stdlib-api`    | Serveur | API HTTP Go (stdlib)                      | `make run`  |
-| `gin-api`       | Serveur | API HTTP Go (Gin)                         | `make run`  |
-| `stdlib-worker` | Infra  | Worker d'arrière-plan Go (stdlib)          | `make run`  |
+| ID              | Type    | Stack                             | Dev / Check |
+| --------------- | ------- | --------------------------------- | ----------- |
+| `stdlib-api`    | Serveur | API HTTP Go (stdlib)              | `make run`  |
+| `gin-api`       | Serveur | API HTTP Go (Gin)                 | `make run`  |
+| `stdlib-worker` | Infra   | Worker d'arrière-plan Go (stdlib) | `make run`  |
 
 ### Python (`templates/python/`)
 

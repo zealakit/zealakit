@@ -2,11 +2,11 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md)
 
-**Checkout:** `1.0.0-beta.13` sin publicar. Los resultados de negocio están en los [requisitos de negocio](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.es-ES.md).
+**Checkout:** `1.0.0-beta.13`. Los resultados de negocio están en los [requisitos de negocio](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.es-ES.md).
 
 Zealakit está hecho para apoyar a un agente de programación con IA. El agente lee los datos del proyecto, previsualiza un cambio, espera tu aprobación, escribe los archivos y comprueba el resultado. El CLI, el plugin del host, el skill y el servidor MCP son las formas en que ese agente llega al mismo motor local. También puedes ejecutar el CLI tú mismo.
 
-Esta página describe lo que el checkout actual puede hacer. El paquete npm publicado es `1.0.0-beta.12`. Ese paquete no incluye la instalación del plugin ni los comandos de producto de más abajo. Construye este checkout antes de usar esas funciones. El recorrido está en [Seguir una funcionalidad](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.es-ES.md). El traspaso al agente está en [Trabajar con un agente de IA](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.es-ES.md).
+Esta página describe lo que el checkout actual puede hacer. El recorrido está en [Seguir una funcionalidad](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.es-ES.md). El traspaso al agente está en [Trabajar con un agente de IA](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.es-ES.md).
 
 ## Cómo se apoya al agente
 
@@ -83,15 +83,15 @@ Pon los datos aprobados en `docs/product/context.json`. Zealakit lee este archiv
 
 El archivo sigue [product-context.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/product-context.schema.json):
 
-| Campo                | Regla                                |
-| -------------------- | ----------------------------------- |
-| `schemaVersion`      | `1`                                 |
-| `productId`          | Texto obligatorio, hasta 64 caracteres  |
-| `audience`           | Texto obligatorio, hasta 512 caracteres |
-| `brand.primaryColor` | `#RRGGBB`                           |
-| `brand.voice`        | Texto obligatorio, hasta 512 caracteres |
-| `terminology`        | Hasta 32 pares de término y definición  |
-| `features`           | De 1 a 100 funcionalidades con IDs únicos   |
+| Campo                | Regla                                     |
+| -------------------- | ----------------------------------------- |
+| `schemaVersion`      | `1`                                       |
+| `productId`          | Texto obligatorio, hasta 64 caracteres    |
+| `audience`           | Texto obligatorio, hasta 512 caracteres   |
+| `brand.primaryColor` | `#RRGGBB`                                 |
+| `brand.voice`        | Texto obligatorio, hasta 512 caracteres   |
+| `terminology`        | Hasta 32 pares de término y definición    |
+| `features`           | De 1 a 100 funcionalidades con IDs únicos |
 
 Cada funcionalidad tiene `id`, `label`, `status` y `acceptance`. `status` es `proposed` o `released`. Usa un ID estable como `F-EXPORT`. El archivo debe permanecer dentro del proyecto y ocupar como máximo 256 KiB.
 
@@ -139,13 +139,13 @@ Init conserva un inventario que ya existe. Si ese inventario no tiene una entrad
 
 `--check-artifacts` escribe el resultado de la comprobación actual y sale con `3` mientras alguna comprobación no sea `pass`. Los archivos que faltan permanecen `pending`.
 
-| Tipo            | Comprobación integrada                                                   |
-| --------------- | ---------------------------------------------------------------- |
-| `app`           | El archivo de entrada se puede leer y existen sus archivos de bundle locales      |
-| `guide`, `page` | El archivo contiene la etiqueta exacta de la funcionalidad publicada               |
-| `screenshot`    | El archivo es un PNG que se puede decodificar                            |
-| `video`         | El archivo es un WebM que se puede decodificar y dura de 5 a 30 segundos |
-| `scene`         | El archivo de escena supera la especificación de escena y los presupuestos de recursos  |
+| Tipo | Comprobación integrada |
+| --- | --- |
+| `app` | El archivo de entrada se puede leer y existen sus archivos de bundle locales |
+| `guide`, `page` | El archivo contiene la etiqueta exacta de la funcionalidad publicada |
+| `screenshot` | El archivo es un PNG que se puede decodificar |
+| `video` | El archivo es un WebM que se puede decodificar y dura de 5 a 30 segundos |
+| `scene` | El archivo de escena supera la especificación de escena y los presupuestos de recursos |
 
 Las comprobaciones de captura y vídeo necesitan FFmpeg y ffprobe. Sin esas herramientas, la comprobación de medios permanece `pending`. Zealakit no compara el CSV exportado. Tú comparas ese archivo.
 
@@ -176,13 +176,13 @@ zealakit workflow --summary --feature F-EXPORT --json
 
 El resumen sigue [workflow-summary.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/workflow-summary.schema.json). Informa `status`, `nextAction`, `refs` locales y los archivos de evidencia existentes. Sin `--json`, imprime el estado, la primera referencia y la acción siguiente. Este es el traspaso que el agente lee antes de cargar un paquete más grande.
 
-| Estado     | Significado                                                    |
-| ---------- | ---------------------------------------------------------- |
+| Estado     | Significado                                                       |
+| ---------- | ----------------------------------------------------------------- |
 | `blocked`  | El contexto falta o no es válido, o el flujo de trabajo se detuvo |
-| `stale`    | Un entregable está `stale` o `review-required`              |
-| `pending`  | Un entregable aún necesita trabajo o aceptación               |
-| `verified` | Todos los entregables de esa funcionalidad están verificados             |
-| `ready`    | Esa funcionalidad aún no tiene registros de entregables                |
+| `stale`    | Un entregable está `stale` o `review-required`                    |
+| `pending`  | Un entregable aún necesita trabajo o aceptación                   |
+| `verified` | Todos los entregables de esa funcionalidad están verificados      |
+| `ready`    | Esa funcionalidad aún no tiene registros de entregables           |
 
 Si falta `docs/product/context.json`, devuelve `blocked` y sale con `3`. Un resumen pendiente puede salir con `0`. El JSON se mantiene dentro de 4096 bytes UTF-8, incluida la nueva línea final. Si el resumen debe omitir una referencia, incrementa `omittedCount`. El resumen no crea archivos, no reconstruye la app y no aprueba una captura ni un vídeo.
 

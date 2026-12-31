@@ -2,11 +2,11 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md)
 
-**Checkout:** ຍັງບໍ່ໄດ້ເຜີຍແຜ່ `1.0.0-beta.13`. ຜົນທາງທຸລະກິດຢູ່ໃນ [ຂໍ້ກຳນົດທາງທຸລະກິດ](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.lo-LA.md).
+**Checkout:** `1.0.0-beta.13`. ຜົນທາງທຸລະກິດຢູ່ໃນ [ຂໍ້ກຳນົດທາງທຸລະກິດ](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.lo-LA.md).
 
 Zealakit ຖືກສ້າງເພື່ອສະໜັບສະໜູນ AI coding agent. agent ອ່ານຂໍ້ມູນໂຄງການ, ເບິ່ງການປ່ຽນແປງລ່ວງໜ້າ, ລໍຖ້າການອະນຸມັດຂອງທ່ານ, ຂຽນໄຟລ໌ ແລະ ກວດຜົນ. CLI, plugin ຂອງ host, skill ແລະ MCP server ແມ່ນວິທີທີ່ agent ນັ້ນເຂົ້າເຖິງ engine ໃນເຄື່ອງດຽວກັນ. ທ່ານຍັງສາມາດແລ່ນ CLI ດ້ວຍຕົນເອງ.
 
-ໜ້ານີ້ອະທິບາຍສິ່ງທີ່ checkout ປັດຈຸບັນເຮັດໄດ້. package npm ທີ່ເຜີຍແຜ່ແລ້ວແມ່ນ `1.0.0-beta.12`. package ນັ້ນບໍ່ມີ plugin install ຫຼື ຄຳສັ່ງຜະລິດຕະພັນຂ້າງລຸ່ມ. build checkout ນີ້ກ່ອນໃຊ້ຄຸນສົມບັດເຫຼົ່ານັ້ນ. ການເດີນຜ່ານຢູ່ໃນ [ຕິດຕາມ feature ໜຶ່ງ](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.lo-LA.md). ການສົ່ງຕໍ່ໃຫ້ agent ຢູ່ໃນ [ເຮັດວຽກກັບ AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.lo-LA.md).
+ໜ້ານີ້ອະທິບາຍສິ່ງທີ່ checkout ປັດຈຸບັນເຮັດໄດ້. ການເດີນຜ່ານຢູ່ໃນ [ຕິດຕາມ feature ໜຶ່ງ](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.lo-LA.md). ການສົ່ງຕໍ່ໃຫ້ agent ຢູ່ໃນ [ເຮັດວຽກກັບ AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.lo-LA.md).
 
 ## agent ໄດ້ຮັບການສະໜັບສະໜູນແນວໃດ
 
@@ -83,14 +83,14 @@ server ຢູ່ໃນ `--root`. tool ທີ່ຂຽນຕ້ອງການ `p
 
 ໄຟລ໌ປະຕິບັດຕາມ [product-context.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/product-context.schema.json):
 
-| Field                | ກົດ                                |
-| -------------------- | ----------------------------------- |
-| `schemaVersion`      | `1`                                 |
+| Field                | ກົດ                           |
+| -------------------- | ---------------------------- |
+| `schemaVersion`      | `1`                          |
 | `productId`          | ຂໍ້ຄວາມຈຳເປັນ, ສູງສຸດ 64 ຕົວອັກສອນ  |
 | `audience`           | ຂໍ້ຄວາມຈຳເປັນ, ສູງສຸດ 512 ຕົວອັກສອນ |
-| `brand.primaryColor` | `#RRGGBB`                           |
+| `brand.primaryColor` | `#RRGGBB`                    |
 | `brand.voice`        | ຂໍ້ຄວາມຈຳເປັນ, ສູງສຸດ 512 ຕົວອັກສອນ |
-| `terminology`        | ສູງສຸດ 32 ຄູ່ຄຳສັບ ແລະ ນິຍາມ  |
+| `terminology`        | ສູງສຸດ 32 ຄູ່ຄຳສັບ ແລະ ນິຍາມ       |
 | `features`           | 1 ຫາ 100 feature ທີ່ມີ ID ບໍ່ຊ້ຳ   |
 
 ແຕ່ລະ feature ມີ `id`, `label`, `status` ແລະ `acceptance`. `status` ແມ່ນ `proposed` ຫຼື `released`. ໃຊ້ ID ທີ່ຄົງທີ່ ເຊັ່ນ `F-EXPORT`. ໄຟລ໌ຕ້ອງຢູ່ໃນໂຄງການ ແລະ ຂະໜາດບໍ່ເກີນ 256 KiB.
@@ -127,7 +127,7 @@ zealakit review --check-artifacts --feature F-EXPORT
 
 ລາຍການເລີ່ມຕົ້ນສຳລັບ feature ໜຶ່ງແມ່ນ:
 
-| ID           | Kind         | Path                      | ຂຶ້ນກັບ     |
+| ID           | Kind         | Path                      | ຂຶ້ນກັບ           |
 | ------------ | ------------ | ------------------------- | -------------- |
 | `app`        | `app`        | `dist/index.html`         | none           |
 | `guide`      | `guide`      | `docs/user/export.md`     | none           |
@@ -139,13 +139,13 @@ Init ເກັບ inventory ທີ່ມີຢູ່ແລ້ວ. ຖ້າ inve
 
 `--check-artifacts` ຂຽນຜົນການກວດປັດຈຸບັນ ແລະ ອອກ `3` ໃນຂະນະທີ່ຍັງມີການກວດທີ່ບໍ່ແມ່ນ `pass`. ໄຟລ໌ທີ່ຂາດຍັງຄົງ `pending`.
 
-| Kind            | ການກວດທີ່ມີໃນຕົວ                                                   |
-| --------------- | ---------------------------------------------------------------- |
-| `app`           | ໄຟລ໌ entry ອ່ານໄດ້ ແລະ ໄຟລ໌ bundle ໃນເຄື່ອງຂອງມັນມີຢູ່      |
-| `guide`, `page` | ໄຟລ໌ມີປ້າຍ feature ທີ່ເຜີຍແຜ່ແລ້ວແບບຕົງຕົວ               |
-| `screenshot`    | ໄຟລ໌ແມ່ນ PNG ທີ່ decode ໄດ້                            |
+| Kind            | ການກວດທີ່ມີໃນຕົວ                                 |
+| --------------- | -------------------------------------------- |
+| `app`           | ໄຟລ໌ entry ອ່ານໄດ້ ແລະ ໄຟລ໌ bundle ໃນເຄື່ອງຂອງມັນມີຢູ່ |
+| `guide`, `page` | ໄຟລ໌ມີປ້າຍ feature ທີ່ເຜີຍແຜ່ແລ້ວແບບຕົງຕົວ             |
+| `screenshot`    | ໄຟລ໌ແມ່ນ PNG ທີ່ decode ໄດ້                       |
 | `video`         | ໄຟລ໌ແມ່ນ WebM ທີ່ decode ໄດ້ ແລະ ຍາວ 5 ຫາ 30 ວິນາທີ |
-| `scene`         | ໄຟລ໌ scene ຜ່ານຂໍ້ກຳນົດ scene ແລະ ງົບ asset  |
+| `scene`         | ໄຟລ໌ scene ຜ່ານຂໍ້ກຳນົດ scene ແລະ ງົບ asset        |
 
 ການກວດຮູບພາບ ແລະ ວິດີໂອຕ້ອງການ FFmpeg ແລະ ffprobe. ເມື່ອບໍ່ມີເຄື່ອງມືເຫຼົ່ານັ້ນ, ການກວດ media ຍັງຄົງ `pending`. Zealakit ບໍ່ປຽບ CSV ທີ່ສົ່ງອອກ. ທ່ານປຽບໄຟລ໌ນັ້ນເອງ.
 
@@ -159,12 +159,12 @@ zealakit review --record-artifact demo --approve-creative
 
 `app`, `guide` ແລະ `page` ໃຊ້ `--record-artifact` ໂດຍບໍ່ມີ `--approve-creative`. ຮູບພາບ, ວິດີໂອ ແລະ scene ຕ້ອງການ `--approve-creative` ຫຼັງຈາກທ່ານທົບທວນໄຟລ໌. agent ຕ້ອງຖາມທ່ານກ່ອນໃຊ້ flag ນັ້ນ. ການບັນທຶກກ່ອນມີການກວດທີ່ຜ່ານອອກ `3` ດ້ວຍ `Current evidence is missing, stale or incomplete.`
 
-| Status | ຄວາມໝາຍ |
-| --- | --- |
-| `pending` | ຜົນອອກຍັງຂາດ, ຫຼື ຍັງບໍ່ຖືກຍອມຮັບ |
-| `stale` | input ໜຶ່ງປ່ຽນຫຼັງການຍອມຮັບ, ລວມປ້າຍ feature, ຟີລດຍີ່ຫໍ້, kind, path, ຫຼື ສິ່ງທີ່ຂຶ້ນກັບ |
-| `review-required` | ໄຟລ໌ຜົນອອກປ່ຽນຫຼັງການຍອມຮັບ |
-| `verified` | ໄຟລ໌ປັດຈຸບັນກົງກັບການກວດທີ່ຍອມຮັບແລ້ວ |
+| Status            | ຄວາມໝາຍ                                                             |
+| ----------------- | ------------------------------------------------------------------- |
+| `pending`         | ຜົນອອກຍັງຂາດ, ຫຼື ຍັງບໍ່ຖືກຍອມຮັບ                                            |
+| `stale`           | input ໜຶ່ງປ່ຽນຫຼັງການຍອມຮັບ, ລວມປ້າຍ feature, ຟີລດຍີ່ຫໍ້, kind, path, ຫຼື ສິ່ງທີ່ຂຶ້ນກັບ |
+| `review-required` | ໄຟລ໌ຜົນອອກປ່ຽນຫຼັງການຍອມຮັບ                                               |
+| `verified`        | ໄຟລ໌ປັດຈຸບັນກົງກັບການກວດທີ່ຍອມຮັບແລ້ວ                                         |
 
 Zealakit ເກັບໄຟລ໌ທີ່ຖືກແກ້. ມັນບໍ່ build ແອັບຄືນ, ບໍ່ຂຽນຄູ່ມື, ແລະ ບໍ່ຖ່າຍຮູບພາບ ຫຼື demo.
 
@@ -176,12 +176,12 @@ zealakit workflow --summary --feature F-EXPORT --json
 
 summary ປະຕິບັດຕາມ [workflow-summary.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/workflow-summary.schema.json). ມັນລາຍງານ `status`, `nextAction`, `refs` ໃນເຄື່ອງ, ແລະ ໄຟລ໌ evidence ທີ່ມີຢູ່. ເມື່ອບໍ່ມີ `--json`, ມັນພິມສະຖານະ, ການອ້າງອີງທຳອິດ, ແລະ ການກະທຳຕໍ່ໄປ. ນີ້ແມ່ນການສົ່ງຕໍ່ທີ່ agent ອ່ານກ່ອນໂຫຼດ packet ທີ່ໃຫຍ່ກວ່າ.
 
-| Status     | ຄວາມໝາຍ                                                    |
-| ---------- | ---------------------------------------------------------- |
-| `blocked`  | context ຂາດ ຫຼື ບໍ່ຖືກຕ້ອງ, ຫຼື workflow ຢຸດແລ້ວ |
-| `stale`    | deliverable ໜຶ່ງເປັນ `stale` ຫຼື `review-required`              |
-| `pending`  | deliverable ໜຶ່ງຍັງຕ້ອງເຮັດ ຫຼື ຕ້ອງຍອມຮັບ               |
-| `verified` | ທຸກ deliverable ຂອງ feature ນັ້ນ verified             |
+| Status     | ຄວາມໝາຍ                                       |
+| ---------- | --------------------------------------------- |
+| `blocked`  | context ຂາດ ຫຼື ບໍ່ຖືກຕ້ອງ, ຫຼື workflow ຢຸດແລ້ວ        |
+| `stale`    | deliverable ໜຶ່ງເປັນ `stale` ຫຼື `review-required` |
+| `pending`  | deliverable ໜຶ່ງຍັງຕ້ອງເຮັດ ຫຼື ຕ້ອງຍອມຮັບ             |
+| `verified` | ທຸກ deliverable ຂອງ feature ນັ້ນ verified        |
 | `ready`    | feature ນັ້ນຍັງບໍ່ມີບັນທຶກ deliverable                |
 
 ການຂາດ `docs/product/context.json` ຄືນ `blocked` ແລະ ອອກ `3`. summary ທີ່ pending ສາມາດອອກ `0`. JSON ຢູ່ໃນ 4096 ໄບຕ໌ UTF-8, ລວມ newline ທ້າຍ. ຖ້າ summary ຕ້ອງຕັດການອ້າງອີງ, ມັນເພີ່ມ `omittedCount`. summary ບໍ່ສ້າງໄຟລ໌, ບໍ່ build ແອັບຄືນ, ແລະ ບໍ່ອະນຸມັດຮູບພາບ ຫຼື ວິດີໂອ.

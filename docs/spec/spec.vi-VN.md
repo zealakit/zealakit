@@ -2,11 +2,11 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md)
 
-**Checkout:** `1.0.0-beta.13` chưa publish. Kết quả nghiệp vụ nằm trong [yêu cầu nghiệp vụ](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.vi-VN.md).
+**Phiên bản** `1.0.0-beta.13`. Kết quả nghiệp vụ nằm trong [yêu cầu nghiệp vụ](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.vi-VN.md).
 
-Zealakit được làm để hỗ trợ AI coding agent. Agent đọc thông tin sản phẩm, xem trước một thay đổi, chờ bạn duyệt, ghi file, rồi kiểm kết quả. CLI, plugin theo host, skill và MCP server là các cách agent đi tới cùng một engine local. Bạn cũng có thể tự chạy CLI.
+Zealakit giúp AI coding agent đọc thông tin sản phẩm, trình bày thay đổi dự kiến và chờ bạn duyệt trước khi ghi tệp. Sau đó, agent kiểm tra kết quả. Bạn có thể chạy CLI trực tiếp hoặc dùng plugin, skill hay MCP server để agent gọi cùng bộ công cụ trên máy.
 
-Trang này mô tả những gì checkout hiện tại làm được. Gói npm đã publish là `1.0.0-beta.12`. Gói đó chưa có plugin install và các lệnh sản phẩm dưới đây. Hãy build checkout này trước khi dùng các tính năng đó. Walkthrough nằm ở [Theo một feature](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.vi-VN.md). Phần bàn giao cho agent nằm ở [Làm việc với AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.vi-VN.md).
+Để xem quy trình thực tế, hãy đọc [ví dụ triển khai một tính năng](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.vi-VN.md). Xem cách bàn giao công việc trong [Làm việc với AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.vi-VN.md).
 
 ## Agent được hỗ trợ thế nào
 

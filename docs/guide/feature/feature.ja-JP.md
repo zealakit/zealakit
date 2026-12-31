@@ -1,6 +1,6 @@
 # 機能を 1 つ最後まで確認する
 
-[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [はじめに](../start/start.ja-JP.md)
+[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [はじめに](../../overview/overview.ja-JP.md#install)
 
 この手順は `tests/fixtures/product-factory/contact-desk` の Contact Desk fixture を使います。リリース済みの機能 id は `F-EXPORT` です。そのラベルは `Export contacts to CSV` です。`F-SYNC` は提案のままで、ローンチ文面には入りません。
 
@@ -10,7 +10,7 @@ fixture は brief、`context.json`、期待する CSV、quickstart、ローン�
 
 ## 例を準備する
 
-[はじめに](../start/start.ja-JP.md) のとおり CLI をインストールします。Contact Desk fixture は Zealakit リポジトリにあります。`/path/to/zealakit` をそのリポジトリパスに置き換えてください。そのあと:
+[はじめに](../../overview/overview.ja-JP.md#install) のとおり CLI をインストールします。Contact Desk fixture は Zealakit リポジトリにあります。`/path/to/zealakit` をそのリポジトリパスに置き換えてください。そのあと:
 
 ```bash
 mkdir -p ~/zealakit-contact

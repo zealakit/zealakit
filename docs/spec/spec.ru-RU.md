@@ -2,11 +2,11 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md)
 
-**Checkout:** неопубликованная `1.0.0-beta.13`. Бизнес-результаты описаны в [бизнес-требованиях](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.ru-RU.md).
+**Checkout:** `1.0.0-beta.13`. Бизнес-результаты описаны в [бизнес-требованиях](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.ru-RU.md).
 
 Zealakit создан, чтобы поддерживать AI coding agent. Агент читает сведения о проекте, показывает изменение заранее, ждёт вашего одобрения, записывает файлы и проверяет результат. CLI, plugin хоста, skill и MCP server — это способы, которыми агент доходит до одного и того же локального движка. Вы также можете запускать CLI сами.
 
-Эта страница описывает, что умеет текущий checkout. Опубликованный пакет npm — `1.0.0-beta.12`. В этом пакете нет plugin install и команд продукта ниже. Соберите этот checkout, прежде чем пользоваться этими возможностями. Разбор находится в [Пройти одну функцию](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.ru-RU.md). Передача работы агенту описана в [Работа с AI-агентом](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ru-RU.md).
+Эта страница описывает, что умеет текущий checkout. Разбор находится в [Пройти одну функцию](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.ru-RU.md). Передача работы агенту описана в [Работа с AI-агентом](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ru-RU.md).
 
 ## Как поддерживается агент
 
@@ -83,14 +83,14 @@ zealakit mcp --root .
 
 Файл следует [product-context.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/product-context.schema.json):
 
-| Поле                | Правило                                |
-| -------------------- | ----------------------------------- |
-| `schemaVersion`      | `1`                                 |
-| `productId`          | Обязательный текст, до 64 символов  |
-| `audience`           | Обязательный текст, до 512 символов |
-| `brand.primaryColor` | `#RRGGBB`                           |
-| `brand.voice`        | Обязательный текст, до 512 символов |
-| `terminology`        | До 32 пар термина и определения     |
+| Поле                 | Правило                              |
+| -------------------- | ------------------------------------ |
+| `schemaVersion`      | `1`                                  |
+| `productId`          | Обязательный текст, до 64 символов   |
+| `audience`           | Обязательный текст, до 512 символов  |
+| `brand.primaryColor` | `#RRGGBB`                            |
+| `brand.voice`        | Обязательный текст, до 512 символов  |
+| `terminology`        | До 32 пар термина и определения      |
 | `features`           | От 1 до 100 функций с уникальными ID |
 
 У каждой функции есть `id`, `label`, `status` и `acceptance`. `status` равен `proposed` или `released`. Используйте стабильный ID, например `F-EXPORT`. Файл должен оставаться внутри проекта и занимать не больше 256 КиБ.
@@ -127,7 +127,7 @@ zealakit review --check-artifacts --feature F-EXPORT
 
 Список по умолчанию для одной функции:
 
-| ID           | Тип         | Путь                      | Зависит от     |
+| ID           | Тип          | Путь                      | Зависит от     |
 | ------------ | ------------ | ------------------------- | -------------- |
 | `app`        | `app`        | `dist/index.html`         | none           |
 | `guide`      | `guide`      | `docs/user/export.md`     | none           |
@@ -139,13 +139,13 @@ Init сохраняет уже существующий инвентарь. Ес
 
 `--check-artifacts` записывает текущий результат проверки и завершается с кодом `3`, пока любая проверка не равна `pass`. Отсутствующие файлы остаются `pending`.
 
-| Тип            | Встроенная проверка                                                   |
-| --------------- | ---------------------------------------------------------------- |
-| `app`           | Входной файл читается, и существуют его локальные файлы бандла      |
-| `guide`, `page` | Файл содержит точную выпущенную метку функции               |
-| `screenshot`    | Файл — PNG, который можно декодировать                            |
+| Тип             | Встроенная проверка                                                      |
+| --------------- | ------------------------------------------------------------------------ |
+| `app`           | Входной файл читается, и существуют его локальные файлы бандла           |
+| `guide`, `page` | Файл содержит точную выпущенную метку функции                            |
+| `screenshot`    | Файл — PNG, который можно декодировать                                   |
 | `video`         | Файл — WebM, который можно декодировать, длительностью от 5 до 30 секунд |
-| `scene`         | Файл scene проходит спецификацию scene и бюджеты asset  |
+| `scene`         | Файл scene проходит спецификацию scene и бюджеты asset                   |
 
 Проверки скриншота и видео нуждаются в FFmpeg и ffprobe. Без этих инструментов проверка медиа остаётся `pending`. Zealakit не сравнивает экспортированный CSV. Этот файл вы сравниваете сами.
 
@@ -176,12 +176,12 @@ zealakit workflow --summary --feature F-EXPORT --json
 
 Сводка следует [workflow-summary.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/workflow-summary.schema.json). Она сообщает `status`, `nextAction`, локальные `refs` и существующие файлы evidence. Без `--json` она печатает статус, первую ссылку и следующее действие. Это передача работы, которую агент читает, прежде чем загрузить больший пакет.
 
-| Status     | Значение                                                    |
-| ---------- | ---------------------------------------------------------- |
+| Status     | Значение                                                           |
+| ---------- | ------------------------------------------------------------------ |
 | `blocked`  | Контекст отсутствует или недействителен, либо workflow остановился |
-| `stale`    | Результат поставки имеет статус `stale` или `review-required`              |
-| `pending`  | Результат поставки ещё требует работы или принятия               |
-| `verified` | Каждый результат поставки этой функции verified             |
+| `stale`    | Результат поставки имеет статус `stale` или `review-required`      |
+| `pending`  | Результат поставки ещё требует работы или принятия                 |
+| `verified` | Каждый результат поставки этой функции verified                    |
 | `ready`    | У этой функции ещё нет записей результатов поставки                |
 
 Отсутствующий `docs/product/context.json` возвращает `blocked` и завершается с кодом `3`. Сводка pending может завершиться с кодом `0`. JSON остаётся в пределах 4096 байт UTF-8, включая завершающий перевод строки. Если сводка должна отбросить ссылку, она увеличивает `omittedCount`. Сводка не создаёт файлы, не собирает приложение заново и не одобряет скриншот или видео.

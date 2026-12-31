@@ -2,7 +2,7 @@
 
 [English](agents.en-US.md) · [Tiếng Việt](agents.vi-VN.md) · [中文](agents.zh-CN.md) · [Русский](agents.ru-RU.md) · [Español](agents.es-ES.md) · [日本語](agents.ja-JP.md) · [ລາວ](agents.lo-LA.md) · [Français](agents.fr-FR.md) · [Deutsch](agents.de-DE.md) · [Đi hết feature](../feature/feature.vi-VN.md)
 
-Cài CLI trước, như trang [Bắt đầu](../start/start.vi-VN.md). Đưa cho agent đường dẫn dự án, feature id và lệnh tiếp theo. Chỉ dán cả repository khi một lần bàn giao ngắn chưa đủ. Chỉ xin full workflow packet khi summary bị blocked hoặc bỏ sót một tham chiếu bạn cần.
+Cài CLI trước, như trang [Bắt đầu](../../overview/overview.vi-VN.md#install). Đưa cho agent đường dẫn dự án, feature id và lệnh tiếp theo. Chỉ dán cả repository khi một lần bàn giao ngắn chưa đủ. Chỉ xin full workflow packet khi summary bị blocked hoặc bỏ sót một tham chiếu bạn cần.
 
 ## Use as AI plugin
 
@@ -55,7 +55,12 @@ JSON summary đã kiểm tra cho Contact Desk nằm dưới ngân sách 4096 byt
 Dạng minh họa, không phải packet đầy đủ:
 
 ```json
-{"ok":true,"status":"pending","featureId":"F-EXPORT","nextAction":"Prepare or review dist/index.html, then run review --check-artifacts for this feature."}
+{
+  "ok": true,
+  "status": "pending",
+  "featureId": "F-EXPORT",
+  "nextAction": "Prepare or review dist/index.html, then run review --check-artifacts for this feature."
+}
 ```
 
 `status` có thể là `pending`, `stale`, `verified`, `ready` hoặc `blocked`. `blocked` nghĩa là workflow đã dừng, kể cả khi thiếu pack bắt buộc. Artifact stale là việc cần review, không phải bằng chứng summary không chạy được.

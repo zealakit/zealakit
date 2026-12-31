@@ -40,6 +40,12 @@ const plan = zealakit.scaffold.plan(
   { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
   { cwd: "/tmp/work" },
 );
+console.log(plan.blockers);
+```
+
+## Запись файлов проекта
+
+```ts
 if (plan.blockers.length === 0) {
   const result = await zealakit.scaffold.create(
     { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
@@ -53,30 +59,21 @@ if (plan.blockers.length === 0) {
 
 ## Стеки из нескольких приложений (`monorepo` и `polyrepo`)
 
+Для сочетания Next.js и Go используйте `polyrepo`. Режим `monorepo` поддерживает только шаблоны Node.js.
+
 ```ts
-const stackPlan = zealakit.scaffold.planStack(
-  {
-    projectName: "shop",
-    mode: "polyrepo", // or "monorepo" (default)
-    members: [
-      { name: "web", templateId: "next", recipeIds: ["oxc"] },
-      { name: "api", templateId: "gin-api", recipeIds: [] },
-    ],
-  },
-  { cwd: "/tmp/work" },
-);
+const stack = {
+  projectName: "shop",
+  mode: "polyrepo" as const,
+  members: [
+    { name: "web", templateId: "next", recipeIds: ["oxc"] },
+    { name: "api", templateId: "gin-api", recipeIds: [] },
+  ],
+};
+const options = { cwd: "/tmp/work" };
+const stackPlan = zealakit.scaffold.planStack(stack, options);
 if (stackPlan.blockers.length === 0) {
-  const stackResult = await zealakit.scaffold.createStack(
-    {
-      projectName: "shop",
-      mode: "polyrepo",
-      members: [
-        { name: "web", templateId: "next", recipeIds: ["oxc"] },
-        { name: "api", templateId: "gin-api", recipeIds: [] },
-      ],
-    },
-    { cwd: "/tmp/work" },
-  );
+  const stackResult = await zealakit.scaffold.createStack(stack, options);
   console.log(stackResult.members.map((m) => m.outputDirectory));
 }
 ```

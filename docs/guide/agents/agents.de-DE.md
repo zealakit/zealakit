@@ -2,7 +2,7 @@
 
 [English](agents.en-US.md) · [Tiếng Việt](agents.vi-VN.md) · [中文](agents.zh-CN.md) · [Русский](agents.ru-RU.md) · [Español](agents.es-ES.md) · [日本語](agents.ja-JP.md) · [ລາວ](agents.lo-LA.md) · [Français](agents.fr-FR.md) · [Deutsch](agents.de-DE.md) · [Funktions-Walkthrough](../feature/feature.de-DE.md)
 
-Installieren Sie zuerst die CLI, wie unter [Start](../start/start.de-DE.md) beschrieben. Geben Sie dem Agenten den Projektpfad, die Funktions-ID und den nächsten Befehl. Fügen Sie das ganze Repository nur ein, wenn eine kurze Übergabe nicht reicht. Fragen Sie das vollständige Workflow-Paket nur an, wenn die Zusammenfassung blocked ist oder eine Referenz weglässt, die Sie brauchen.
+Installieren Sie zuerst die CLI, wie unter [Start](../../overview/overview.de-DE.md#install) beschrieben. Geben Sie dem Agenten den Projektpfad, die Funktions-ID und den nächsten Befehl. Fügen Sie das ganze Repository nur ein, wenn eine kurze Übergabe nicht reicht. Fragen Sie das vollständige Workflow-Paket nur an, wenn die Zusammenfassung blocked ist oder eine Referenz weglässt, die Sie brauchen.
 
 ## Als AI-plugin nutzen
 
@@ -55,7 +55,12 @@ Die geprüfte JSON-Zusammenfassung für Contact Desk blieb unter dem Budget von 
 Illustrative Form, kein vollständiges Paket:
 
 ```json
-{"ok":true,"status":"pending","featureId":"F-EXPORT","nextAction":"Prepare or review dist/index.html, then run review --check-artifacts for this feature."}
+{
+  "ok": true,
+  "status": "pending",
+  "featureId": "F-EXPORT",
+  "nextAction": "Prepare or review dist/index.html, then run review --check-artifacts for this feature."
+}
 ```
 
 `status` kann `pending`, `stale`, `verified`, `ready` oder `blocked` sein. `blocked` bedeutet, dass der Workflow stehen geblieben ist, auch wenn ein erforderliches pack fehlt. Ein stale-Artefakt ist ein Review-Problem und kein Nachweis, dass die Zusammenfassung selbst nicht gelaufen ist.

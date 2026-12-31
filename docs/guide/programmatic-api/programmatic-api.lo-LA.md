@@ -40,6 +40,12 @@ const plan = zealakit.scaffold.plan(
   { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
   { cwd: "/tmp/work" },
 );
+console.log(plan.blockers);
+```
+
+## ຂຽນໄຟລ໌ໂຄງການ
+
+```ts
 if (plan.blockers.length === 0) {
   const result = await zealakit.scaffold.create(
     { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
@@ -53,30 +59,21 @@ if (plan.blockers.length === 0) {
 
 ## Stack ຫຼາຍແອັບ (`monorepo` ແລະ `polyrepo`)
 
+ໃຊ້ `polyrepo` ເມື່ອລວມ Next.js ແລະ Go. `monorepo` ຮອງຮັບສະເພາະ template Node.js.
+
 ```ts
-const stackPlan = zealakit.scaffold.planStack(
-  {
-    projectName: "shop",
-    mode: "polyrepo", // or "monorepo" (default)
-    members: [
-      { name: "web", templateId: "next", recipeIds: ["oxc"] },
-      { name: "api", templateId: "gin-api", recipeIds: [] },
-    ],
-  },
-  { cwd: "/tmp/work" },
-);
+const stack = {
+  projectName: "shop",
+  mode: "polyrepo" as const,
+  members: [
+    { name: "web", templateId: "next", recipeIds: ["oxc"] },
+    { name: "api", templateId: "gin-api", recipeIds: [] },
+  ],
+};
+const options = { cwd: "/tmp/work" };
+const stackPlan = zealakit.scaffold.planStack(stack, options);
 if (stackPlan.blockers.length === 0) {
-  const stackResult = await zealakit.scaffold.createStack(
-    {
-      projectName: "shop",
-      mode: "polyrepo",
-      members: [
-        { name: "web", templateId: "next", recipeIds: ["oxc"] },
-        { name: "api", templateId: "gin-api", recipeIds: [] },
-      ],
-    },
-    { cwd: "/tmp/work" },
-  );
+  const stackResult = await zealakit.scaffold.createStack(stack, options);
   console.log(stackResult.members.map((m) => m.outputDirectory));
 }
 ```
@@ -94,9 +91,9 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## ຂໍ້ຜິດພາດ ແລະ ຄວາມສະຖຽນ
 
-| ຂໍ້ຜິດພາດ | ເກີດຈາກ |
-| --- | --- |
-| `ScaffoldValidationError` (`errors[]`) | config ບໍ່ຖືກຕ້ອງ, ເປົ້າໝາຍບໍ່ວ່າງ, ການກວດແຜນ/ຜົນອອກ |
-| `ScaffoldCommitError` (path ສຳຮອງ/ຊົ່ວຄາວ) | ລະບົບໄຟລ໌ ຫຼື commit ລົ້ມເຫຼວ |
+| ຂໍ້ຜິດພາດ                                   | ເກີດຈາກ                                     |
+| ---------------------------------------- | ------------------------------------------ |
+| `ScaffoldValidationError` (`errors[]`)   | config ບໍ່ຖືກຕ້ອງ, ເປົ້າໝາຍບໍ່ວ່າງ, ການກວດແຜນ/ຜົນອອກ |
+| `ScaffoldCommitError` (path ສຳຮອງ/ຊົ່ວຄາວ) | ລະບົບໄຟລ໌ ຫຼື commit ລົ້ມເຫຼວ                     |
 
 `zealakit/api` ໃຊ້ exception ແທນລະຫັດອອກ. export ຕອນແລ່ນຖືກລັອກໂດຍ `tests/unit/api-public-exports.test.ts` ແລະ ທົດສອບແບບ smoke ໂດຍ `pnpm test:pack` — ເບິ່ງ [ສັນຍາຄວາມສະຖຽນ](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md).

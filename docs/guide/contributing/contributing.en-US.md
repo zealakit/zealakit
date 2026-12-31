@@ -6,7 +6,7 @@ This page replaces the former root `README_DEV.md`. User docs start at the [READ
 
 ## Repository layout
 
-This pnpm monorepo prepares 6 publish targets: root `zealakit` plus `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia`, and `@zealakit/zlk-pack-3d`. `internal/*` and `packages/cli` stay private. Those scoped packages are unpublished at `1.0.0-beta.13`.
+This pnpm monorepo prepares 6 publish targets: root `zealakit` plus `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia`, and `@zealakit/zlk-pack-3d`. `internal/*` and `packages/cli` stay private.
 
 | Area | Path |
 | --- | --- |
@@ -20,13 +20,13 @@ This pnpm monorepo prepares 6 publish targets: root `zealakit` plus `@zealakit/s
 
 ## Metadata ownership
 
-| Data | Owner |
-| --- | --- |
-| Scopes, categories, UI frameworks, ecosystems | `internal/core/src/constants/` |
-| Template and recipe registry | `packages/pack-coding/ecosystems/` |
-| `info --json` queries | `internal/core/src/info/` |
-| Compliance checks | `internal/core/src/project/check.ts` |
-| CLI flags and package metadata | `packages/cli/src/` |
+| Data                                          | Owner                                |
+| --------------------------------------------- | ------------------------------------ |
+| Scopes, categories, UI frameworks, ecosystems | `internal/core/src/constants/`       |
+| Template and recipe registry                  | `packages/pack-coding/ecosystems/`   |
+| `info --json` queries                         | `internal/core/src/info/`            |
+| Compliance checks                             | `internal/core/src/project/check.ts` |
+| CLI flags and package metadata                | `packages/cli/src/`                  |
 
 `zealakit info --json` reads the live registry. Invalid filters exit `2`. This checkout reports schema version `5`, 31 templates, and 96 recipes.
 

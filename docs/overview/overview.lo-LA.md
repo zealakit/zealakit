@@ -10,15 +10,20 @@
 
 Zealakit ໃຫ້ agent ໜຶ່ງ template, recipe ທີ່ເລືອກ, ແລະ ຂັ້ນຕໍ່ໄປສັ້ນໆ. agent ເບິ່ງການປ່ຽນລ່ວງໜ້າ, ລໍການອະນຸມັດຂອງທ່ານ, ຂຽນໄຟລ໌, ແລ້ວກວດຜົນ. ທ່ານກໍແລ່ນຄຳສັ່ງດຽວກັນນັ້ນເອງໄດ້.
 
+ໃຊ້ Zealakit ເມື່ອທ່ານຕ້ອງການ scaffold, ຊຸດ recipe ແລະ ການກວດແບບ offline ຊຸດດຽວກັນໃນການແລ່ນ agent ຊ້ຳ. ການແກ້ຄັ້ງດຽວໃນ repository ທີ່ມີຢູ່ແລ້ວສາມາດຢູ່ນອກ Zealakit ເມື່ອ repository ນັ້ນຄວນຄົງຢູ່ໂດຍບໍ່ຖືກ kit ອະທິບາຍ.
+
 catalog ມີ 31 template ແລະ 96 recipe ໃນ `node`, `go`, `python`, `rust` ແລະ `godot`.
 
-ເລີ່ມຈາກ[ເລີ່ມຕົ້ນກັບ Zealakit](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.lo-LA.md). ການສົ່ງຕໍ່ໃຫ້ agent ຢູ່ທີ່[ເຮັດວຽກກັບ AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.lo-LA.md). contract ຢູ່ໃນ[ຂໍ້ກຳນົດທາງເທັກນິກ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md).
+`zealakit --version` → `1.0.0-beta.13`
+
+[ຄູ່ມືທັງໝົດ](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) · [ເຮັດວຽກກັບ AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.lo-LA.md) · [ຂໍ້ກຳນົດທາງເທັກນິກ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md)
 
 ## Install
 
-ທ່ານຕ້ອງການ Node.js 22.12 ຫຼື ໃໝ່ກວ່າ. ກວດ Node.js ດ້ວຍ `node --version`.
+ທ່ານຕ້ອງການ Node.js 22.12 ຫຼື ໃໝ່ກວ່າ. ກວດ Node.js ດ້ວຍ `node --version`. ຕົວຢ່າງຕ້ອງໃຊ້ [pnpm](https://pnpm.io/installation).
 
 ```bash
+pnpm --version
 npm install --global zealakit
 zealakit --version
 zealakit setup
@@ -46,7 +51,7 @@ zealakit skill install
 ວາງ prompt ນີ້:
 
 ```text
-Use zealakit to build a todo app.
+Use zealakit to build a Vite React todo app in ./my-app with pnpm.
 I want to add a task, edit its title, mark it done or not done, and delete it.
 I want to filter the list by all, active, and done.
 Save the tasks in the browser so they are still there after I reload the page.
@@ -91,20 +96,42 @@ pnpm dev
 
 ## With the CLI
 
-ແລ່ນຄຳສັ່ງເຫຼົ່ານີ້ຈາກໂຟນເດີວ່າງ.
+ເລີ່ມໃນໂຟນເດີເຮັດວຽກທີ່ວ່າງ.
 
 ```bash
+mkdir -p ~/zealakit-preview
+cd ~/zealakit-preview
 zealakit create my-app -t vite-react --dry-run
 ```
 
-preview ທີ່ສຳເລັດຈົບດ້ວຍ `No files were written.` ສ້າງໂຄງການ, ແລ້ວກວດ:
+ຜົນທີ່ກວດແລ້ວ: exit `0`, ການເບິ່ງລ່ວງໜ້າທີ່ມີຫົວຂໍ້ `Zealakit — Generation Preview`, template `vite-react`, recipe `client-shared-pieces` ຖືກໝາຍວ່າ auto, ແລະ ແຖວ `No files were written.` ໂຟນເດີເບິ່ງລ່ວງໜ້າຍັງວ່າງ.
+
+`create` ບໍ່ມີຕົວເລືອກ `--cwd`. ແລ່ນມັນຈາກໂຟນເດີເຮັດວຽກທີ່ຄວນໄດ້ຮັບໂຄງການ.
+
+ນຳແຜນດຽວກັນໄປໃຊ້ສະເພາະເມື່ອທ່ານຕ້ອງການໄຟລ໌ເທິງດິສກ໌:
 
 ```bash
 zealakit create my-app -t vite-react -y --no-install --no-git
-cd my-app
+```
+
+ຄຳສັ່ງນັ້ນຂຽນ `~/zealakit-preview/my-app/`, ລວມ `zealakit.json`, ໄຟລ໌ຕົ້ນສະບັບ ແລະ ໄຟລ໌ skill ຂອງ agent. ມັນຂ້າມການຕິດຕັ້ງ package ແລະ git commit ຄັ້ງທຳອິດເມື່ອທ່ານສົ່ງ `--no-install` ແລະ `--no-git`. ກວດຄວາມສຳເລັດດ້ວຍ:
+
+```bash
+cd ~/zealakit-preview/my-app
 pnpm install
 zealakit check
+pnpm dev
 ```
+
+ການແກ້ໄຂ:
+
+| ສິ່ງທີ່ທ່ານເຫັນ | ສິ່ງທີ່ຕ້ອງເຮັດ |
+| --- | --- |
+| `unknown option '--cwd'` ເມື່ອແລ່ນ `create` | `cd` ເຂົ້າໂຟນເດີເຮັດວຽກ ແລ້ວແລ່ນ `create` ອີກ |
+| ການເບິ່ງລ່ວງໜ້າບອກວ່າປາຍທາງບໍ່ວ່າງ | ເລືອກຊື່ໂຄງການໃໝ່, ຫຼື ສົ່ງ `--force` ຫຼັງຈາກທ່ານໄດ້ເບິ່ງໂຟນເດີແລ້ວເທົ່ານັ້ນ |
+| ບໍ່ພົບຄຳສັ່ງ `zealakit` | ແລ່ນ `npm install --global zealakit`, ແລ້ວເປີດ terminal ໃໝ່ |
+
+ຕໍ່ໄປ: [ຕິດຕາມ feature ໜຶ່ງ](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.lo-LA.md).
 
 ## Agent support
 
@@ -117,20 +144,45 @@ zealakit check
 
 plugin ເອີ້ນ CLI local. ມັນບໍ່ຫໍ່ template, recipe ຫຼື binary ຂອງ Zealakit. ທ່ານຍັງອະນຸມັດແຜນ, screenshot ແລະ ວິດີໂອ.
 
+### SDK & Packs
+
+| ສ່ວນ                 | ສິ່ງທີ່ມັນເຮັດ                                 | ວິທີໄດ້ມາ                          |
+| ------------------- | ---------------------------------------- | ------------------------------- |
+| SDK `@zealakit/sdk` | ສັນຍາຮ່ວມສຳລັບ path, artifact ແລະ satellite | `pnpm add @zealakit/sdk`        |
+| Coding pack         | template ແລະ recipe                      | `zealakit setup` → `coding`     |
+| UX/UI pack          | spec ແບບຂໍ້ຄວາມ ແລະ ການກວດ                 | `zealakit setup` → `uxui`       |
+| Multimedia pack     | spec ຮູບພາບ, ວິດີໂອ ແລະ ສຽງ                 | `zealakit setup` → `multimedia` |
+| 3D pack             | spec scene, ໄຟລ໌ສ້າງ model ແລະ ການກວດງົບ    | `zealakit setup` → `3d`         |
+
+CLI ສາມາດເບິ່ງລ່ວງໜ້າ ແລະ scaffold ໄດ້ເມື່ອ pack ຍັງຂາດ. ຄຳສັ່ງຂອງ pack ຈະຢຸດເມື່ອ pack ນັ້ນຍັງຂາດ. Node.js, pnpm ແລະ toolchain ຂອງແຕ່ລະ ecosystem ຍັງເປັນເຄື່ອງມືພາຍນອກ.
+
+### MCP
+
+```json
+{
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
+
 ## Commands
 
-| ຄຳສັ່ງ | ສິ່ງທີ່ຄຳສັ່ງເຮັດ |
-| --- | --- |
-| `create` | ເບິ່ງລ່ວງໜ້າ ຫຼື ຂຽນໂຄງການຈາກ template |
-| `add` | ເບິ່ງລ່ວງໜ້າ ຫຼື ນຳໃຊ້ recipe |
-| `recipe resolve` | ຊອກ recipe ທີ່ເຂົ້າກັນໄດ້ສຳລັບ intent |
-| `check` | ກວດໂຄງສ້າງໂຄງການ, skill ແລະ ກົດ env |
-| `setup` | ສະແດງ pack ທີ່ຕິດຕັ້ງແລ້ວ, ແລ້ວເພີ່ມ ຫຼື ຖອນ pack |
-| `plugin install` | ຕິດຕັ້ງ plugin ຕາມ host |
-| `skill install` | ຂຽນ router skill ເຂົ້າໂຄງການ |
-| `mcp` | ເລີ່ມ MCP server ທີ່ຈຳກັດໃນ root |
-| `review` | ກວດ ແລະ ບັນທຶກ deliverable ຂອງ feature |
-| `workflow --summary` | ພິມສະຖານະ feature ແລະ ການກະທຳຕໍ່ໄປ |
+| ຄຳສັ່ງ                 | ສິ່ງທີ່ຄຳສັ່ງເຮັດ                             |
+| -------------------- | -------------------------------------- |
+| `create`             | ເບິ່ງລ່ວງໜ້າ ຫຼື ຂຽນໂຄງການຈາກ template       |
+| `add`                | ເບິ່ງລ່ວງໜ້າ ຫຼື ນຳໃຊ້ recipe                 |
+| `recipe resolve`     | ຊອກ recipe ທີ່ເຂົ້າກັນໄດ້ສຳລັບ intent         |
+| `check`              | ກວດໂຄງສ້າງໂຄງການ, skill ແລະ ກົດ env      |
+| `setup`              | ສະແດງ pack ທີ່ຕິດຕັ້ງແລ້ວ, ແລ້ວເພີ່ມ ຫຼື ຖອນ pack |
+| `plugin install`     | ຕິດຕັ້ງ plugin ຕາມ host                   |
+| `skill install`      | ຂຽນ router skill ເຂົ້າໂຄງການ             |
+| `mcp`                | ເລີ່ມ MCP server ທີ່ຈຳກັດໃນ root            |
+| `review`             | ກວດ ແລະ ບັນທຶກ deliverable ຂອງ feature   |
+| `workflow --summary` | ພິມສະຖານະ feature ແລະ ການກະທຳຕໍ່ໄປ        |
 
 flag ເຕັມຢູ່ໃນ[ເອກະສານອ້າງອີງ CLI](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md). template ແລະ recipe ຢູ່ໃນ[template ແລະ recipe](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.lo-LA.md).
 
@@ -146,12 +198,12 @@ flag ເຕັມຢູ່ໃນ[ເອກະສານອ້າງອີງ CLI]
 
 ## Exit codes
 
-| ລະຫັດ | ຄວາມໝາຍ |
-| --- | --- |
-| `0` | ສຳເລັດ, ຫຼື prompt ໂຕ້ຕອບຖືກຍົກເລີກ |
-| `1` | ຂໍ້ຜິດພາດພາຍໃນທີ່ບໍ່ຄາດຄິດ |
-| `2` | ການໃຊ້ບໍ່ຖືກຕ້ອງ |
-| `3` | ການກວດຄວາມຖືກຕ້ອງ, ຄວາມເຂົ້າກັນ, ຄວາມປອດໄພ, ຫຼື check ລົ້ມເຫຼວ |
+| ລະຫັດ | ຄວາມໝາຍ                                              |
+| ---- | ---------------------------------------------------- |
+| `0`  | ສຳເລັດ, ຫຼື prompt ໂຕ້ຕອບຖືກຍົກເລີກ                         |
+| `1`  | ຂໍ້ຜິດພາດພາຍໃນທີ່ບໍ່ຄາດຄິດ                                   |
+| `2`  | ການໃຊ້ບໍ່ຖືກຕ້ອງ                                          |
+| `3`  | ການກວດຄວາມຖືກຕ້ອງ, ຄວາມເຂົ້າກັນ, ຄວາມປອດໄພ, ຫຼື check ລົ້ມເຫຼວ |
 
 ## License
 

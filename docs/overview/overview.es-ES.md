@@ -10,15 +10,20 @@
 
 Zealakit da al agente un template, las recipes seleccionadas y un paso siguiente breve. El agente previsualiza un cambio, espera tu aprobación, escribe los archivos y comprueba el resultado. Puedes ejecutar tú los mismos comandos.
 
+Usa Zealakit cuando quieras el mismo scaffold, el mismo conjunto de recipes y las mismas comprobaciones sin conexión en ejecuciones repetidas del agente. Una edición puntual en un repositorio existente puede quedar fuera de Zealakit cuando ese repositorio debe permanecer sin describir por el kit.
+
 El catálogo tiene 31 templates y 96 recipes en `node`, `go`, `python`, `rust` y `godot`.
 
-Empieza por [Empezar con Zealakit](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.es-ES.md). La entrega al agente está en [Trabajar con un agente de IA](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.es-ES.md). Los contratos están en la [especificación técnica](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md).
+`zealakit --version` → `1.0.0-beta.13`
+
+[Todas las guías](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) · [Trabajar con un agente de IA](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.es-ES.md) · [especificación técnica](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md)
 
 ## Install
 
-Necesitas Node.js 22.12 o posterior. Comprueba Node.js con `node --version`.
+Necesitas Node.js 22.12 o posterior. Comprueba Node.js con `node --version`. Los ejemplos requieren [pnpm](https://pnpm.io/installation).
 
 ```bash
+pnpm --version
 npm install --global zealakit
 zealakit --version
 zealakit setup
@@ -46,7 +51,7 @@ Abre la carpeta del proyecto en el agente.
 Pega este prompt:
 
 ```text
-Use zealakit to build a todo app.
+Use zealakit to build a Vite React todo app in ./my-app with pnpm.
 I want to add a task, edit its title, mark it done or not done, and delete it.
 I want to filter the list by all, active, and done.
 Save the tasks in the browser so they are still there after I reload the page.
@@ -91,20 +96,42 @@ Después de `zealakit plugin install`, Claude, Codex, DSH, Antigravity y Grok pu
 
 ## With the CLI
 
-Ejecuta estos comandos desde una carpeta vacía.
+Empieza en un directorio de trabajo vacío.
 
 ```bash
+mkdir -p ~/zealakit-preview
+cd ~/zealakit-preview
 zealakit create my-app -t vite-react --dry-run
 ```
 
-Una previsualización correcta termina con `No files were written.` Crea el proyecto y luego compruébalo:
+Resultado comprobado: salida `0`, una previsualización titulada `Zealakit — Generation Preview`, template `vite-react`, recipe `client-shared-pieces` marcado como auto, y la línea `No files were written.` El directorio de previsualización permanece vacío.
+
+`create` no tiene la opción `--cwd`. Ejecútalo desde el directorio de trabajo que debe recibir el proyecto.
+
+Aplica el mismo plan solo cuando quieras archivos en disco:
 
 ```bash
 zealakit create my-app -t vite-react -y --no-install --no-git
-cd my-app
+```
+
+Eso escribe `~/zealakit-preview/my-app/`, incluidos `zealakit.json`, los archivos de código y los archivos de skill para el agente. Omite la instalación de paquetes y el primer commit de git cuando pasas `--no-install` y `--no-git`. Comprueba el éxito con:
+
+```bash
+cd ~/zealakit-preview/my-app
 pnpm install
 zealakit check
+pnpm dev
 ```
+
+Recuperación:
+
+| Lo que ves | Qué hacer |
+| --- | --- |
+| `unknown option '--cwd'` en `create` | Haz `cd` al directorio de trabajo y vuelve a ejecutar `create` |
+| La previsualización dice que el destino no está vacío | Elige un nombre de proyecto nuevo, o pasa `--force` solo después de inspeccionar el directorio |
+| No se encuentra `zealakit` | Ejecuta `npm install --global zealakit` y luego abre un terminal nuevo |
+
+Siguiente: [seguir una funcionalidad](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.es-ES.md).
 
 ## Agent support
 
@@ -117,20 +144,45 @@ zealakit check
 
 El plugin llama al CLI local. No incluye templates, recipes ni el binario de Zealakit. Tú sigues aprobando el plan, la captura y el vídeo.
 
+### SDK & Packs
+
+| Pieza | Qué hace | Cómo lo obtienes |
+| --- | --- | --- |
+| SDK `@zealakit/sdk` | Contratos compartidos para rutas, artefactos y satélites | `pnpm add @zealakit/sdk` |
+| Pack de coding | Templates y recipes | `zealakit setup` → `coding` |
+| Pack de UX/UI | Especificaciones solo de texto y auditorías | `zealakit setup` → `uxui` |
+| Pack multimedia | Especificaciones de imagen, vídeo y audio | `zealakit setup` → `multimedia` |
+| Pack 3D | Especificaciones de escena, archivos de construcción de modelos y auditorías de presupuesto | `zealakit setup` → `3d` |
+
+El CLI puede previsualizar y hacer el scaffold cuando falta un pack. Un comando de pack se detiene cuando ese pack falta. Node.js, pnpm y cualquier toolchain del ecosistema permanecen externos.
+
+### MCP
+
+```json
+{
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
+
 ## Commands
 
-| Comando | Qué hace |
-| --- | --- |
-| `create` | Previsualiza o escribe un proyecto a partir de un template |
-| `add` | Previsualiza o aplica recipes |
-| `recipe resolve` | Busca una recipe compatible para un intent |
-| `check` | Comprueba la estructura del proyecto, los skills y las reglas env |
-| `setup` | Muestra los packs instalados y luego añade o quita packs |
-| `plugin install` | Instala un plugin del host |
-| `skill install` | Escribe el router skill en el proyecto |
-| `mcp` | Inicia el servidor MCP limitado a la raíz |
-| `review` | Comprueba y registra los entregables de la feature |
-| `workflow --summary` | Imprime el estado de la feature y la siguiente acción |
+| Comando              | Qué hace                                                          |
+| -------------------- | ----------------------------------------------------------------- |
+| `create`             | Previsualiza o escribe un proyecto a partir de un template        |
+| `add`                | Previsualiza o aplica recipes                                     |
+| `recipe resolve`     | Busca una recipe compatible para un intent                        |
+| `check`              | Comprueba la estructura del proyecto, los skills y las reglas env |
+| `setup`              | Muestra los packs instalados y luego añade o quita packs          |
+| `plugin install`     | Instala un plugin del host                                        |
+| `skill install`      | Escribe el router skill en el proyecto                            |
+| `mcp`                | Inicia el servidor MCP limitado a la raíz                         |
+| `review`             | Comprueba y registra los entregables de la feature                |
+| `workflow --summary` | Imprime el estado de la feature y la siguiente acción             |
 
 Las marcas completas están en la [referencia del CLI](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.es-ES.md). Los templates y las recipes están en [Templates y recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.es-ES.md).
 
@@ -146,12 +198,12 @@ Un proyecto generado registra `schemaVersion`, `kitVersion`, `ecosystem`, `templ
 
 ## Exit codes
 
-| Código | Significado |
-| --- | --- |
-| `0` | Éxito, o el prompt interactivo se canceló |
-| `1` | Error interno inesperado |
-| `2` | Uso no válido |
-| `3` | Fallo de validación, compatibilidad, seguridad o check |
+| Código | Significado                                            |
+| ------ | ------------------------------------------------------ |
+| `0`    | Éxito, o el prompt interactivo se canceló              |
+| `1`    | Error interno inesperado                               |
+| `2`    | Uso no válido                                          |
+| `3`    | Fallo de validación, compatibilidad, seguridad o check |
 
 ## License
 

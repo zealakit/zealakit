@@ -75,7 +75,7 @@
     "sync:skills": "tsx scripts/sync-shared-skills.ts",
     "catalog:sync": "tsx scripts/sync-ecosystem-catalog.ts --write",
     "catalog:check": "tsx scripts/sync-ecosystem-catalog.ts --check",
-    "docs:check": "node .agents/skills/repo-docs/check-docs.mjs",
+    "docs:check": "node .agents/skills/repo-docs/check-docs.mjs && tsx scripts/check-public-docs.ts",
     "zealakit:dev": "tsx internal/discipline-product/src/cli-dev.ts",
     "check:test-gate": "tsx scripts/check-test-gate.ts",
     "test:security": "tsx --test tests/unit/security-*.test.ts",

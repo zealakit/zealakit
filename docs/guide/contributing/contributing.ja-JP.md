@@ -6,7 +6,7 @@
 
 ## リポジトリ構成
 
-この pnpm モノレポは 6 つの公開対象を用意します: ルートの `zealakit` と、`@zealakit/sdk`、`@zealakit/zlk-pack-uxui`、`@zealakit/zlk-pack-coding`、`@zealakit/zlk-pack-multimedia`、`@zealakit/zlk-pack-3d`。`internal/*` と `packages/cli` は private のままです。それらの scoped package は `1.0.0-beta.13` では未公開です。
+この pnpm モノレポは 6 つの公開対象を用意します: ルートの `zealakit` と、`@zealakit/sdk`、`@zealakit/zlk-pack-uxui`、`@zealakit/zlk-pack-coding`、`@zealakit/zlk-pack-multimedia`、`@zealakit/zlk-pack-3d`。`internal/*` と `packages/cli` は private のままです。
 
 | 領域 | パス |
 | --- | --- |
@@ -20,13 +20,13 @@
 
 ## メタデータの所有
 
-| データ | 所有者 |
-| --- | --- |
-| Scope、カテゴリ、UI フレームワーク、エコシステム | `internal/core/src/constants/` |
-| template と recipe のレジストリ | `packages/pack-coding/ecosystems/` |
-| `info --json` クエリ | `internal/core/src/info/` |
-| 準拠確認 | `internal/core/src/project/check.ts` |
-| CLI フラグと package メタデータ | `packages/cli/src/` |
+| データ                                           | 所有者                               |
+| ------------------------------------------------ | ------------------------------------ |
+| Scope、カテゴリ、UI フレームワーク、エコシステム | `internal/core/src/constants/`       |
+| template と recipe のレジストリ                  | `packages/pack-coding/ecosystems/`   |
+| `info --json` クエリ                             | `internal/core/src/info/`            |
+| 準拠確認                                         | `internal/core/src/project/check.ts` |
+| CLI フラグと package メタデータ                  | `packages/cli/src/`                  |
 
 `zealakit info --json` は稼働中のレジストリを読みます。無効なフィルタは `2` で終了します。この checkout は schema version `5`、31 個の template、96 個の recipe を報告します。
 

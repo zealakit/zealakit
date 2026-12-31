@@ -8,7 +8,7 @@
 
 ### Web и Node (`templates/node/`)
 
-| ID                   | Тип       | Стек                                 | Dev / Check      |
+| ID                   | Тип        | Стек                                  | Dev / Check      |
 | -------------------- | ---------- | ------------------------------------- | ---------------- |
 | `vite-react`         | Клиент     | Vite 8 + React 19 + TypeScript        | `pnpm dev`       |
 | `vite-vue`           | Клиент     | Vite 8 + Vue + TypeScript             | `pnpm dev`       |
@@ -22,10 +22,10 @@
 
 ### Go (`templates/go/`)
 
-| ID              | Тип   | Стек                         | Dev / Check |
-| --------------- | ------ | ----------------------------- | ----------- |
-| `stdlib-api`    | Сервер | Go HTTP API (stdlib)          | `make run`  |
-| `gin-api`       | Сервер | Go HTTP API (Gin)             | `make run`  |
+| ID              | Тип    | Стек                       | Dev / Check |
+| --------------- | ------ | -------------------------- | ----------- |
+| `stdlib-api`    | Сервер | Go HTTP API (stdlib)       | `make run`  |
+| `gin-api`       | Сервер | Go HTTP API (Gin)          | `make run`  |
 | `stdlib-worker` | Инфра  | Фоновый worker Go (stdlib) | `make run`  |
 
 ### Python (`templates/python/`)

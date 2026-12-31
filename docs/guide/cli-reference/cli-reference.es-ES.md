@@ -11,12 +11,12 @@ Referencia completa de comandos, reglas de configuración y códigos de salida d
 
 ## Mapa de comandos
 
-| Grupo                        | Comandos                                         |
-| ---------------------------- | ------------------------------------------------ |
-| Scaffolding del proyecto     | `create`, `add`, `recipe`                        |
-| Auditoría y mantenimiento    | `check`, `deps`, `outdated`, `doctor`            |
-| Análisis y flujo de trabajo  | `analyze`, `plan`, `review`, `workflow`          |
-| Satélites y setup            | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
+| Grupo                                | Comandos                                         |
+| ------------------------------------ | ------------------------------------------------ |
+| Scaffolding del proyecto             | `create`, `add`, `recipe`                        |
+| Auditoría y mantenimiento            | `check`, `deps`, `outdated`, `doctor`            |
+| Análisis y flujo de trabajo          | `analyze`, `plan`, `review`, `workflow`          |
+| Satélites y setup                    | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
 | Skills, herramientas e integraciones | `skill`, `plugin`, `tools`, `mcp`, `info`        |
 
 ---
@@ -242,11 +242,11 @@ Los proyectos generados registran `kitVersion`, `template`, `recipes`, `requeste
 
 ## Códigos de salida
 
-| Código | Significado                                                      |
-| ---- | ------------------------------------------------------------ |
-| `0`  | Éxito, o el prompt interactivo se canceló                     |
-| `1`  | Error interno inesperado                                    |
-| `2`  | Uso no válido (marca desconocida, valor incorrecto, recipes en conflicto) |
-| `3`  | Fallo de validación, compatibilidad, puerta de seguridad o `check` |
+| Código | Significado                                                               |
+| ------ | ------------------------------------------------------------------------- |
+| `0`    | Éxito, o el prompt interactivo se canceló                                 |
+| `1`    | Error interno inesperado                                                  |
+| `2`    | Uso no válido (marca desconocida, valor incorrecto, recipes en conflicto) |
+| `3`    | Fallo de validación, compatibilidad, puerta de seguridad o `check`        |
 
 Los códigos de salida forman parte del contrato de estabilidad; consulta [Contrato de estabilidad](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.es-ES.md).

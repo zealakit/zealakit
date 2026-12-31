@@ -33,7 +33,10 @@ describe("Plan 06: Decoupled Thin Agent Plugins & Auditable install.sh", () => {
       const file = path.basename(cmdPath);
       if (!file.startsWith("zlk-")) continue;
       const alias = file.slice("zlk-".length);
-      const original = fs.readFileSync(path.join(REPO_ROOT, "plugins/claude-code", cmdPath), "utf-8");
+      const original = fs.readFileSync(
+        path.join(REPO_ROOT, "plugins/claude-code", cmdPath),
+        "utf-8",
+      );
       const aliased = fs.readFileSync(
         path.join(REPO_ROOT, "plugins/claude-code/commands", alias),
         "utf-8",

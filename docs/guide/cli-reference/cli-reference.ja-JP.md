@@ -11,13 +11,13 @@
 
 ## コマンドマップ
 
-| グループ | コマンド |
-| ---------------------------- | ------------------------------------------------ |
-| スキャフォールド | `create`, `add`, `recipe` |
-| 監査と保守 | `check`, `deps`, `outdated`, `doctor` |
-| 分析とワークフロー | `analyze`, `plan`, `review`, `workflow` |
-| Satellite と setup | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
-| skill、ツール、連携 | `skill`, `plugin`, `tools`, `mcp`, `info` |
+| グループ            | コマンド                                         |
+| ------------------- | ------------------------------------------------ |
+| スキャフォールド    | `create`, `add`, `recipe`                        |
+| 監査と保守          | `check`, `deps`, `outdated`, `doctor`            |
+| 分析とワークフロー  | `analyze`, `plan`, `review`, `workflow`          |
+| Satellite と setup  | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
+| skill、ツール、連携 | `skill`, `plugin`, `tools`, `mcp`, `info`        |
 
 ---
 
@@ -242,11 +242,11 @@ zealakit tools upgrade [--ttl 7] [--policy notify] [--offline] [--force]
 
 ## 終了コード
 
-| コード | 意味 |
-| ---- | ------------------------------------------------------------ |
-| `0`  | 成功、または対話プロンプトがキャンセルされた |
-| `1`  | 予期しない内部エラー |
-| `2`  | 無効な使い方（未知のフラグ、不正な値、衝突する recipe） |
-| `3`  | 検証、互換性、セキュリティゲート、または `check` の失敗 |
+| コード | 意味                                                    |
+| ------ | ------------------------------------------------------- |
+| `0`    | 成功、または対話プロンプトがキャンセルされた            |
+| `1`    | 予期しない内部エラー                                    |
+| `2`    | 無効な使い方（未知のフラグ、不正な値、衝突する recipe） |
+| `3`    | 検証、互換性、セキュリティゲート、または `check` の失敗 |
 
 終了コードは安定性契約の一部です。[安定性契約](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) を参照してください。

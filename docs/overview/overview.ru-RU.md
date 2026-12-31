@@ -10,15 +10,20 @@
 
 Zealakit даёт агенту template, выбранные recipes и короткий следующий шаг. Агент показывает изменение, ждёт вашего одобрения, записывает файлы и проверяет результат. Те же команды можно выполнить самостоятельно.
 
+Используйте Zealakit, когда вам нужен один и тот же scaffold, один набор recipes и одни офлайн-проверки при повторных запусках агента. Разовая правка в существующем репозитории может остаться вне Zealakit, если этот репозиторий не должен описываться kit.
+
 В каталоге 31 template и 96 recipes для `node`, `go`, `python`, `rust` и `godot`.
 
-Начните с [Начало работы с Zealakit](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.ru-RU.md). Передача агенту описана в [Работе с AI-агентом](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ru-RU.md). Контракты находятся в [технической спецификации](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md).
+`zealakit --version` → `1.0.0-beta.13`
+
+[Все руководства](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) · [Работе с AI-агентом](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ru-RU.md) · [технической спецификации](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md)
 
 ## Install
 
-Вам нужен Node.js 22.12 или новее. Проверьте Node.js командой `node --version`.
+Вам нужен Node.js 22.12 или новее. Проверьте Node.js командой `node --version`. Для примеров нужен [pnpm](https://pnpm.io/installation).
 
 ```bash
+pnpm --version
 npm install --global zealakit
 zealakit --version
 zealakit setup
@@ -46,7 +51,7 @@ zealakit skill install
 Вставьте этот промпт:
 
 ```text
-Use zealakit to build a todo app.
+Use zealakit to build a Vite React todo app in ./my-app with pnpm.
 I want to add a task, edit its title, mark it done or not done, and delete it.
 I want to filter the list by all, active, and done.
 Save the tasks in the browser so they are still there after I reload the page.
@@ -91,20 +96,42 @@ pnpm dev
 
 ## With the CLI
 
-Выполните эти команды из пустой папки.
+Начните в пустой рабочей директории.
 
 ```bash
+mkdir -p ~/zealakit-preview
+cd ~/zealakit-preview
 zealakit create my-app -t vite-react --dry-run
 ```
 
-Успешный preview заканчивается строкой `No files were written.` Создайте проект, затем проверьте его:
+Проверенный результат: код выхода `0`, предварительный просмотр с заголовком `Zealakit — Generation Preview`, template `vite-react`, recipe `client-shared-pieces` с пометкой auto и строка `No files were written.` Каталог предварительного просмотра остаётся пустым.
+
+У `create` нет параметра `--cwd`. Запускайте его из рабочей директории, которая должна получить проект.
+
+Применяйте тот же план только когда хотите файлы на диске:
 
 ```bash
 zealakit create my-app -t vite-react -y --no-install --no-git
-cd my-app
+```
+
+Это записывает `~/zealakit-preview/my-app/`, включая `zealakit.json`, исходные файлы и файлы skill для агента. Установка пакетов и первый git commit пропускаются, когда вы передаёте `--no-install` и `--no-git`. Проверьте успех командой:
+
+```bash
+cd ~/zealakit-preview/my-app
 pnpm install
 zealakit check
+pnpm dev
 ```
+
+Восстановление:
+
+| Что вы видите | Что сделать |
+| --- | --- |
+| `unknown option '--cwd'` у `create` | `cd` в рабочую директорию и снова выполните `create` |
+| Предварительный просмотр говорит, что цель не пуста | Выберите новое имя проекта или передайте `--force` только после осмотра директории |
+| `zealakit` не найден | Выполните `npm install --global zealakit`, затем откройте новый терминал |
+
+Далее: [пройти одну функцию](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.ru-RU.md).
 
 ## Agent support
 
@@ -117,20 +144,45 @@ zealakit check
 
 Plugin вызывает локальный CLI. Он не включает templates, recipes или бинарный файл Zealakit. Вы по-прежнему одобряете план, снимок экрана и видео.
 
+### SDK & Packs
+
+| Часть | Что делает | Как получить |
+| --- | --- | --- |
+| SDK `@zealakit/sdk` | Общие контракты для путей, артефактов и satellite | `pnpm add @zealakit/sdk` |
+| Coding pack | Templates и recipes | `zealakit setup` → `coding` |
+| UX/UI pack | Текстовые спецификации и аудиты | `zealakit setup` → `uxui` |
+| Multimedia pack | Спецификации изображений, видео и аудио | `zealakit setup` → `multimedia` |
+| 3D pack | Спецификации scene, файлы сборки модели и аудиты бюджета | `zealakit setup` → `3d` |
+
+CLI может показать и создать каркас, когда pack отсутствует. Команда pack останавливается, когда этот pack отсутствует. Node.js, pnpm и toolchain любой экосистемы остаются внешними.
+
+### MCP
+
+```json
+{
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
+
 ## Commands
 
-| Команда | Что делает |
-| --- | --- |
-| `create` | Показывает или записывает проект из template |
-| `add` | Показывает или применяет recipes |
-| `recipe resolve` | Находит совместимый recipe для intent |
-| `check` | Проверяет структуру проекта, skills и правила env |
-| `setup` | Показывает установленные packs, затем добавляет или удаляет packs |
-| `plugin install` | Устанавливает plugin хоста |
-| `skill install` | Записывает router skill в проект |
-| `mcp` | Запускает MCP-сервер, ограниченный root |
-| `review` | Проверяет и записывает deliverables feature |
-| `workflow --summary` | Печатает статус feature и следующее действие |
+| Команда              | Что делает                                                        |
+| -------------------- | ----------------------------------------------------------------- |
+| `create`             | Показывает или записывает проект из template                      |
+| `add`                | Показывает или применяет recipes                                  |
+| `recipe resolve`     | Находит совместимый recipe для intent                             |
+| `check`              | Проверяет структуру проекта, skills и правила env                 |
+| `setup`              | Показывает установленные packs, затем добавляет или удаляет packs |
+| `plugin install`     | Устанавливает plugin хоста                                        |
+| `skill install`      | Записывает router skill в проект                                  |
+| `mcp`                | Запускает MCP-сервер, ограниченный root                           |
+| `review`             | Проверяет и записывает deliverables feature                       |
+| `workflow --summary` | Печатает статус feature и следующее действие                      |
 
 Полный список флагов есть в [справочнике CLI](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md). Templates и recipes описаны в [Templates и recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ru-RU.md).
 
@@ -146,11 +198,11 @@ Plugin вызывает локальный CLI. Он не включает templ
 
 ## Exit codes
 
-| Код | Значение |
-| --- | --- |
-| `0` | Успех или отмена интерактивного запроса |
-| `1` | Неожиданная внутренняя ошибка |
-| `2` | Неверное использование |
+| Код | Значение                                             |
+| --- | ---------------------------------------------------- |
+| `0` | Успех или отмена интерактивного запроса              |
+| `1` | Неожиданная внутренняя ошибка                        |
+| `2` | Неверное использование                               |
 | `3` | Сбой проверки, совместимости, безопасности или check |
 
 ## License

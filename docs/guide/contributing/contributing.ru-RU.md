@@ -6,7 +6,7 @@
 
 ## Структура репозитория
 
-Этот pnpm monorepo готовит 6 целей публикации: корневой `zealakit` плюс `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` и `@zealakit/zlk-pack-3d`. `internal/*` и `packages/cli` остаются private. Эти пакеты со scope не опубликованы на `1.0.0-beta.13`.
+Этот pnpm monorepo готовит 6 целей публикации: корневой `zealakit` плюс `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` и `@zealakit/zlk-pack-3d`. `internal/*` и `packages/cli` остаются private.
 
 | Область | Путь |
 | --- | --- |
@@ -20,13 +20,13 @@
 
 ## Владение метаданными
 
-| Данные | Владелец |
-| --- | --- |
-| Scope, категории, UI-фреймворки, экосистемы | `internal/core/src/constants/` |
-| Реестр templates и recipes | `packages/pack-coding/ecosystems/` |
-| Запросы `info --json` | `internal/core/src/info/` |
-| Проверки соответствия | `internal/core/src/project/check.ts` |
-| Флаги CLI и метаданные пакета | `packages/cli/src/` |
+| Данные                                      | Владелец                             |
+| ------------------------------------------- | ------------------------------------ |
+| Scope, категории, UI-фреймворки, экосистемы | `internal/core/src/constants/`       |
+| Реестр templates и recipes                  | `packages/pack-coding/ecosystems/`   |
+| Запросы `info --json`                       | `internal/core/src/info/`            |
+| Проверки соответствия                       | `internal/core/src/project/check.ts` |
+| Флаги CLI и метаданные пакета               | `packages/cli/src/`                  |
 
 `zealakit info --json` читает живой реестр. Недействительные фильтры завершаются с кодом `2`. Этот checkout сообщает schema version `5`, 31 template и 96 recipes.
 

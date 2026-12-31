@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.de-DE.md)
 
-**Checkout:** ຍັງບໍ່ໄດ້ເຜີຍແຜ່ `1.0.0-beta.13`. ພື້ນຜິວ ແລະ ຄຳສັ່ງສຳລັບ agent ຢູ່ໃນ [ຂໍ້ກຳນົດທາງເທັກນິກ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md).
+**Checkout:** `1.0.0-beta.13`. ພື້ນຜິວ ແລະ ຄຳສັ່ງສຳລັບ agent ຢູ່ໃນ [ຂໍ້ກຳນົດທາງເທັກນິກ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md).
 
 ## ເອກະສານນີ້ສຳລັບໃຜ
 

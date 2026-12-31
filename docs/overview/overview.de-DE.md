@@ -10,15 +10,20 @@
 
 Zealakit gibt dem Agenten ein template, ausgewählte recipes und einen kurzen nächsten Schritt. Der Agent zeigt eine Änderung in der Vorschau, wartet auf Ihre Freigabe, schreibt die Dateien und prüft das Ergebnis. Dieselben Befehle können Sie selbst ausführen.
 
+Nutzen Sie Zealakit, wenn Sie über wiederholte Agent-Läufe dasselbe Scaffold, dieselbe recipe-Menge und dieselben Offline-Prüfungen wollen. Eine einmalige Änderung in einem bestehenden Repository kann außerhalb von Zealakit bleiben, wenn dieses Repository vom Kit unbeschrieben bleiben soll.
+
 Der Katalog hat 31 templates und 96 recipes für `node`, `go`, `python`, `rust` und `godot`.
 
-Beginnen Sie mit [Mit Zealakit beginnen](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.de-DE.md). Die Übergabe an den Agenten steht unter [Mit einem AI-Agenten arbeiten](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.de-DE.md). Die Verträge stehen in der [technischen Spezifikation](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md).
+`zealakit --version` → `1.0.0-beta.13`
+
+[Alle Anleitungen](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) · [Mit einem AI-Agenten arbeiten](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.de-DE.md) · [technischen Spezifikation](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md)
 
 ## Install
 
-Sie brauchen Node.js 22.12 oder neuer. Prüfen Sie Node.js mit `node --version`.
+Sie brauchen Node.js 22.12 oder neuer. Prüfen Sie Node.js mit `node --version`. Für die Beispiele brauchen Sie [pnpm](https://pnpm.io/installation).
 
 ```bash
+pnpm --version
 npm install --global zealakit
 zealakit --version
 zealakit setup
@@ -46,7 +51,7 @@ zealakit skill install
 Fügen Sie diesen Prompt ein:
 
 ```text
-Use zealakit to build a todo app.
+Use zealakit to build a Vite React todo app in ./my-app with pnpm.
 I want to add a task, edit its title, mark it done or not done, and delete it.
 I want to filter the list by all, active, and done.
 Save the tasks in the browser so they are still there after I reload the page.
@@ -91,20 +96,42 @@ Nach `zealakit plugin install` können Claude, Codex, DSH, Antigravity und Grok 
 
 ## With the CLI
 
-Führen Sie diese Befehle aus einem leeren Ordner aus.
+Beginnen Sie in einem leeren Arbeitsverzeichnis.
 
 ```bash
+mkdir -p ~/zealakit-preview
+cd ~/zealakit-preview
 zealakit create my-app -t vite-react --dry-run
 ```
 
-Eine erfolgreiche Vorschau endet mit `No files were written.` Erstellen Sie das Projekt und prüfen Sie es dann:
+Geprüftes Ergebnis: Exit `0`, eine Vorschau mit dem Titel `Zealakit — Generation Preview`, template `vite-react`, recipe `client-shared-pieces` als auto markiert und die Zeile `No files were written.` Das Vorschauverzeichnis bleibt leer.
+
+`create` hat keine Option `--cwd`. Führen Sie den Befehl aus dem Arbeitsverzeichnis aus, das das Projekt erhalten soll.
+
+Wenden Sie denselben Plan nur an, wenn Sie Dateien auf der Festplatte wollen:
 
 ```bash
 zealakit create my-app -t vite-react -y --no-install --no-git
-cd my-app
+```
+
+Das schreibt `~/zealakit-preview/my-app/`, einschließlich `zealakit.json`, Quelldateien und Agent-skill-Dateien. Es überspringt die Paketinstallation und den ersten Git-Commit, wenn Sie `--no-install` und `--no-git` übergeben. Prüfen Sie den Erfolg mit:
+
+```bash
+cd ~/zealakit-preview/my-app
 pnpm install
 zealakit check
+pnpm dev
 ```
+
+Wiederherstellung:
+
+| Was Sie sehen | Was zu tun ist |
+| --- | --- |
+| `unknown option '--cwd'` bei `create` | `cd` in das Arbeitsverzeichnis und `create` erneut ausführen |
+| Die Vorschau sagt, das Ziel ist nicht leer | Einen neuen Projektnamen wählen oder `--force` erst übergeben, nachdem Sie das Verzeichnis geprüft haben |
+| `zealakit` wird nicht gefunden | `npm install --global zealakit` ausführen, dann ein neues Terminal öffnen |
+
+Weiter: [einer Funktion folgen](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.de-DE.md).
 
 ## Agent support
 
@@ -117,20 +144,45 @@ zealakit check
 
 Das plugin ruft das lokale CLI auf. Es bündelt weder templates noch recipes noch die Zealakit-Binärdatei. Sie geben weiterhin den Plan, den Screenshot und das Video frei.
 
+### SDK & Packs
+
+| Bestandteil | Was er tut | Wie Sie ihn erhalten |
+| --- | --- | --- |
+| SDK `@zealakit/sdk` | Gemeinsame Verträge für Pfade, Artefakte und Satelliten | `pnpm add @zealakit/sdk` |
+| Coding pack | Templates und recipes | `zealakit setup` → `coding` |
+| UX/UI pack | Reine Text-Spezifikationen und Audits | `zealakit setup` → `uxui` |
+| Multimedia pack | Bild-, Video- und Audio-Spezifikationen | `zealakit setup` → `multimedia` |
+| 3D pack | Scene-Spezifikationen, Modell-Build-Dateien und Budget-Audits | `zealakit setup` → `3d` |
+
+Die CLI kann eine Vorschau zeigen und ein Scaffold anlegen, wenn ein pack fehlt. Ein pack-Befehl hält an, wenn dieses pack fehlt. Node.js, pnpm und jede Ökosystem-Toolchain bleiben extern.
+
+### MCP
+
+```json
+{
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
+
 ## Commands
 
-| Befehl | Was er tut |
-| --- | --- |
-| `create` | Zeigt ein Projekt aus einem template in der Vorschau oder schreibt es |
-| `add` | Zeigt recipes in der Vorschau oder wendet sie an |
-| `recipe resolve` | Findet ein kompatibles recipe für einen intent |
-| `check` | Prüft Projektstruktur, skills und env-Regeln |
-| `setup` | Zeigt installierte packs und fügt packs hinzu oder entfernt sie |
-| `plugin install` | Installiert ein Host-plugin |
-| `skill install` | Schreibt den router skill in das Projekt |
-| `mcp` | Startet den auf root begrenzten MCP-Server |
-| `review` | Prüft und erfasst die Liefergegenstände eines features |
-| `workflow --summary` | Gibt den feature-Status und die nächste Aktion aus |
+| Befehl               | Was er tut                                                            |
+| -------------------- | --------------------------------------------------------------------- |
+| `create`             | Zeigt ein Projekt aus einem template in der Vorschau oder schreibt es |
+| `add`                | Zeigt recipes in der Vorschau oder wendet sie an                      |
+| `recipe resolve`     | Findet ein kompatibles recipe für einen intent                        |
+| `check`              | Prüft Projektstruktur, skills und env-Regeln                          |
+| `setup`              | Zeigt installierte packs und fügt packs hinzu oder entfernt sie       |
+| `plugin install`     | Installiert ein Host-plugin                                           |
+| `skill install`      | Schreibt den router skill in das Projekt                              |
+| `mcp`                | Startet den auf root begrenzten MCP-Server                            |
+| `review`             | Prüft und erfasst die Liefergegenstände eines features                |
+| `workflow --summary` | Gibt den feature-Status und die nächste Aktion aus                    |
 
 Die vollständigen Flags stehen in der [CLI-Referenz](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md). Templates und recipes stehen unter [templates & recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.de-DE.md).
 
@@ -146,12 +198,12 @@ Ein erzeugtes Projekt speichert `schemaVersion`, `kitVersion`, `ecosystem`, `tem
 
 ## Exit codes
 
-| Code | Bedeutung |
-| --- | --- |
-| `0` | Erfolg, oder die interaktive Aufforderung wurde abgebrochen |
-| `1` | Unerwarteter interner Fehler |
-| `2` | Ungültige Nutzung |
-| `3` | Validierung, Kompatibilität, Sicherheit oder check fehlgeschlagen |
+| Code | Bedeutung                                                         |
+| ---- | ----------------------------------------------------------------- |
+| `0`  | Erfolg, oder die interaktive Aufforderung wurde abgebrochen       |
+| `1`  | Unerwarteter interner Fehler                                      |
+| `2`  | Ungültige Nutzung                                                 |
+| `3`  | Validierung, Kompatibilität, Sicherheit oder check fehlgeschlagen |
 
 ## License
 

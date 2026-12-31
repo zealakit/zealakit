@@ -2,11 +2,11 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md)
 
-**Checkout:** 未公開の `1.0.0-beta.13`。ビジネス上の結果は [ビジネス要件](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.ja-JP.md) にあります。
+**Checkout:** `1.0.0-beta.13`。ビジネス上の結果は [ビジネス要件](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.ja-JP.md) にあります。
 
 Zealakit は AI コーディングエージェントを支援するために作られています。エージェントはプロジェクト事実を読み、変更をプレビューし、あなたの承認を待ち、ファイルを書き、結果を確認します。CLI、ホスト plugin、skill、MCP サーバーは、そのエージェントが同じローカルエンジンに到達する手段です。CLI を自分で実行することもできます。
 
-このページは、現在の checkout ができることを説明します。公開済みの npm package は `1.0.0-beta.12` です。その package には plugin install も、以下の製品コマンドも含まれません。それらの機能を使う前に、この checkout をビルドしてください。手順は [機能を 1 つ最後まで確認する](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.ja-JP.md) にあります。エージェントへの引き継ぎは [AI エージェントと作業する](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ja-JP.md) にあります。
+このページは、現在の checkout ができることを説明します。手順は [機能を 1 つ最後まで確認する](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.ja-JP.md) にあります。エージェントへの引き継ぎは [AI エージェントと作業する](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ja-JP.md) にあります。
 
 ## エージェントの支援方法
 
@@ -83,15 +83,15 @@ zealakit mcp --root .
 
 ファイルは [product-context.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/product-context.schema.json) に従います:
 
-| フィールド | 規則 |
-| -------------------- | ----------------------------------- |
-| `schemaVersion`      | `1`                                 |
-| `productId`          | 必須のテキスト。最大 64 文字        |
-| `audience`           | 必須のテキスト。最大 512 文字       |
-| `brand.primaryColor` | `#RRGGBB`                           |
-| `brand.voice`        | 必須のテキスト。最大 512 文字       |
-| `terminology`        | 用語と定義の組は最大 32             |
-| `features`           | 一意の ID を持つ 1 から 100 の機能  |
+| フィールド           | 規則                               |
+| -------------------- | ---------------------------------- |
+| `schemaVersion`      | `1`                                |
+| `productId`          | 必須のテキスト。最大 64 文字       |
+| `audience`           | 必須のテキスト。最大 512 文字      |
+| `brand.primaryColor` | `#RRGGBB`                          |
+| `brand.voice`        | 必須のテキスト。最大 512 文字      |
+| `terminology`        | 用語と定義の組は最大 32            |
+| `features`           | 一意の ID を持つ 1 から 100 の機能 |
 
 各機能には `id`、`label`、`status`、`acceptance` があります。`status` は `proposed` または `released` です。`F-EXPORT` のような安定した ID を使います。ファイルはプロジェクト内に留まり、最大 256 KiB です。
 
@@ -139,13 +139,13 @@ Init はすでに存在する inventory を残します。その inventory に�
 
 `--check-artifacts` は現在の確認結果を書き、いずれかの確認が `pass` でない間は `3` で終了します。欠けているファイルは `pending` のままです。
 
-| 種類            | 組み込み確認                                                     |
-| --------------- | ---------------------------------------------------------------- |
-| `app`           | エントリファイルが読め、そのローカル bundle ファイルが存在する   |
-| `guide`, `page` | ファイルがリリース済み機能ラベルをそのまま含む                   |
-| `screenshot`    | ファイルがデコードできる PNG である                              |
-| `video`         | ファイルがデコードできる WebM で、長さが 5 から 30 秒である      |
-| `scene`         | シーンファイルがシーン仕様とアセット予算を満たす                 |
+| 種類            | 組み込み確認                                                   |
+| --------------- | -------------------------------------------------------------- |
+| `app`           | エントリファイルが読め、そのローカル bundle ファイルが存在する |
+| `guide`, `page` | ファイルがリリース済み機能ラベルをそのまま含む                 |
+| `screenshot`    | ファイルがデコードできる PNG である                            |
+| `video`         | ファイルがデコードできる WebM で、長さが 5 から 30 秒である    |
+| `scene`         | シーンファイルがシーン仕様とアセット予算を満たす               |
 
 スクリーンショットと動画の確認には FFmpeg と ffprobe が必要です。それらのツールがないとき、メディア確認は `pending` のままです。Zealakit はエクスポートした CSV を比較しません。そのファイルはあなた自身が比較します。
 
@@ -176,13 +176,13 @@ zealakit workflow --summary --feature F-EXPORT --json
 
 要約は [workflow-summary.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/workflow-summary.schema.json) に従います。`status`、`nextAction`、ローカルの `refs`、既存の証跡ファイルを報告します。`--json` がないときは、状態、最初の参照、次の行動を表示します。これが、エージェントがより大きなパケットを読み込む前に読む引き継ぎです。
 
-| 状態       | 意味                                                       |
-| ---------- | ---------------------------------------------------------- |
-| `blocked`  | context がないか無効、またはワークフローが止まった         |
-| `stale`    | 成果物が `stale` または `review-required` である           |
-| `pending`  | 成果物にまだ作業または受け入れが必要                       |
-| `verified` | その機能のすべての成果物が verified である                 |
-| `ready`    | その機能にはまだ成果物記録がない                           |
+| 状態       | 意味                                               |
+| ---------- | -------------------------------------------------- |
+| `blocked`  | context がないか無効、またはワークフローが止まった |
+| `stale`    | 成果物が `stale` または `review-required` である   |
+| `pending`  | 成果物にまだ作業または受け入れが必要               |
+| `verified` | その機能のすべての成果物が verified である         |
+| `ready`    | その機能にはまだ成果物記録がない                   |
 
 `docs/product/context.json` がないときは `blocked` を返し、`3` で終了します。pending の要約は `0` で終了できます。JSON は末尾の改行を含め 4096 UTF-8 バイト以内に収まります。要約が参照を落とす必要があるときは、`omittedCount` を増やします。要約はファイルを作らず、アプリを再ビルドせず、スクリーンショットや動画も承認しません。
 

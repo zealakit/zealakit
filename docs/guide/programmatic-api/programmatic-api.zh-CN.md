@@ -40,6 +40,12 @@ const plan = zealakit.scaffold.plan(
   { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
   { cwd: "/tmp/work" },
 );
+console.log(plan.blockers);
+```
+
+## 写入项目文件
+
+```ts
 if (plan.blockers.length === 0) {
   const result = await zealakit.scaffold.create(
     { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
@@ -53,30 +59,21 @@ if (plan.blockers.length === 0) {
 
 ## 多应用 Stack（`monorepo` 和 `polyrepo`）
 
+同时使用 Next.js 和 Go 时请选择 `polyrepo`。`monorepo` 仅支持 Node.js 模板。
+
 ```ts
-const stackPlan = zealakit.scaffold.planStack(
-  {
-    projectName: "shop",
-    mode: "polyrepo", // or "monorepo" (default)
-    members: [
-      { name: "web", templateId: "next", recipeIds: ["oxc"] },
-      { name: "api", templateId: "gin-api", recipeIds: [] },
-    ],
-  },
-  { cwd: "/tmp/work" },
-);
+const stack = {
+  projectName: "shop",
+  mode: "polyrepo" as const,
+  members: [
+    { name: "web", templateId: "next", recipeIds: ["oxc"] },
+    { name: "api", templateId: "gin-api", recipeIds: [] },
+  ],
+};
+const options = { cwd: "/tmp/work" };
+const stackPlan = zealakit.scaffold.planStack(stack, options);
 if (stackPlan.blockers.length === 0) {
-  const stackResult = await zealakit.scaffold.createStack(
-    {
-      projectName: "shop",
-      mode: "polyrepo",
-      members: [
-        { name: "web", templateId: "next", recipeIds: ["oxc"] },
-        { name: "api", templateId: "gin-api", recipeIds: [] },
-      ],
-    },
-    { cwd: "/tmp/work" },
-  );
+  const stackResult = await zealakit.scaffold.createStack(stack, options);
   console.log(stackResult.members.map((m) => m.outputDirectory));
 }
 ```
@@ -94,9 +91,9 @@ const outdated = zealakit.project.outdated("./my-app");
 
 ## 错误与稳定性
 
-| 错误 | 由谁抛出 |
-| --- | --- |
+| 错误                                   | 由谁抛出                          |
+| -------------------------------------- | --------------------------------- |
 | `ScaffoldValidationError` (`errors[]`) | 无效配置、非空目标、计划/输出校验 |
-| `ScaffoldCommitError`（备份/临时路径） | 文件系统或提交失败 |
+| `ScaffoldCommitError`（备份/临时路径） | 文件系统或提交失败                |
 
 `zealakit/api` 使用异常而不是退出码。运行时导出由 `tests/unit/api-public-exports.test.ts` 锁定，并由 `pnpm test:pack` 做冒烟测试 — 见[稳定性契约](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md)。

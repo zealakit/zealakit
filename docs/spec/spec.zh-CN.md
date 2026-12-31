@@ -2,11 +2,11 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md)
 
-**检出：** 尚未发布的 `1.0.0-beta.13`。业务结果见[业务需求](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.zh-CN.md)。
+**检出：** `1.0.0-beta.13`。业务结果见[业务需求](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.zh-CN.md)。
 
 Zealakit 是为支持 AI 编程智能体而构建的。智能体读取项目事实、预览一处改动、等待你的批准、写入文件，并检查结果。CLI、宿主 plugin、skill 和 MCP 服务器，是该智能体到达同一套本地引擎的途径。你也可以自己运行 CLI。
 
-本页描述当前检出能做什么。已发布的 npm 包是 `1.0.0-beta.12`。该包不包含 plugin install，也不包含下面的产品命令。使用这些功能前，请先构建此检出。走查见[跟进一个功能](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.zh-CN.md)。智能体交接见[与 AI 智能体协作](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.zh-CN.md)。
+本页描述当前检出能做什么。走查见[跟进一个功能](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.zh-CN.md)。智能体交接见[与 AI 智能体协作](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.zh-CN.md)。
 
 ## 智能体如何得到支持
 
@@ -83,15 +83,15 @@ zealakit mcp --root .
 
 该文件遵循 [product-context.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/product-context.schema.json)：
 
-| 字段                | 规则                                |
-| -------------------- | ----------------------------------- |
-| `schemaVersion`      | `1`                                 |
-| `productId`          | 必填文本，最多 64 个字符  |
-| `audience`           | 必填文本，最多 512 个字符 |
-| `brand.primaryColor` | `#RRGGBB`                           |
-| `brand.voice`        | 必填文本，最多 512 个字符 |
-| `terminology`        | 最多 32 对术语和定义  |
-| `features`           | 1 到 100 个具有唯一 ID 的功能   |
+| 字段                 | 规则                          |
+| -------------------- | ----------------------------- |
+| `schemaVersion`      | `1`                           |
+| `productId`          | 必填文本，最多 64 个字符      |
+| `audience`           | 必填文本，最多 512 个字符     |
+| `brand.primaryColor` | `#RRGGBB`                     |
+| `brand.voice`        | 必填文本，最多 512 个字符     |
+| `terminology`        | 最多 32 对术语和定义          |
+| `features`           | 1 到 100 个具有唯一 ID 的功能 |
 
 每个功能有 `id`、`label`、`status` 和 `acceptance`。`status` 是 `proposed` 或 `released`。使用稳定 ID，例如 `F-EXPORT`。文件必须留在项目内，并且最多 256 KiB。
 
@@ -127,11 +127,11 @@ zealakit review --check-artifacts --feature F-EXPORT
 
 一项功能的默认列表是：
 
-| ID           | 种类         | 路径                      | 依赖     |
+| ID           | 种类         | 路径                      | 依赖           |
 | ------------ | ------------ | ------------------------- | -------------- |
-| `app`        | `app`        | `dist/index.html`         | 无           |
-| `guide`      | `guide`      | `docs/user/export.md`     | 无           |
-| `page`       | `page`       | `docs/launch/index.html`  | 无           |
+| `app`        | `app`        | `dist/index.html`         | 无             |
+| `guide`      | `guide`      | `docs/user/export.md`     | 无             |
+| `page`       | `page`       | `docs/launch/index.html`  | 无             |
 | `screenshot` | `screenshot` | `docs/launch/export.png`  | `app`          |
 | `demo`       | `video`      | `docs/launch/export.webm` | `app`, `guide` |
 
@@ -139,13 +139,13 @@ Init 会保留已经存在的 inventory。如果该 inventory 没有所请求功
 
 `--check-artifacts` 写入当前检查结果，并在任何检查尚未 `pass` 时以 `3` 退出。缺失的文件保持 `pending`。
 
-| 种类            | 内置检查                                                   |
-| --------------- | ---------------------------------------------------------------- |
-| `app`           | 入口文件可读，并且它的本地 bundle 文件存在      |
+| 种类            | 内置检查                                   |
+| --------------- | ------------------------------------------ |
+| `app`           | 入口文件可读，并且它的本地 bundle 文件存在 |
 | `guide`, `page` | 文件包含已发布功能的准确标签               |
-| `screenshot`    | 文件是可以解码的 PNG                            |
-| `video`         | 文件是可以解码的 WebM，时长为 5 到 30 秒 |
-| `scene`         | 场景文件通过场景规格和资产预算  |
+| `screenshot`    | 文件是可以解码的 PNG                       |
+| `video`         | 文件是可以解码的 WebM，时长为 5 到 30 秒   |
+| `scene`         | 场景文件通过场景规格和资产预算             |
 
 截图和视频检查需要 FFmpeg 和 ffprobe。没有这些工具时，媒体检查保持 `pending`。Zealakit 不对照导出的 CSV。该文件由你自己对照。
 
@@ -159,12 +159,12 @@ zealakit review --record-artifact demo --approve-creative
 
 `app`、`guide` 和 `page` 使用 `--record-artifact`，不需要 `--approve-creative`。截图、视频和场景在你审阅文件之后需要 `--approve-creative`。智能体在使用该标志之前必须先询问你。在通过检查之前记录，会以 `3` 退出，并带上 `Current evidence is missing, stale or incomplete.`
 
-| 状态 | 含义 |
-| --- | --- |
-| `pending` | 产出缺失，或尚未被接受 |
-| `stale` | 接受之后某个输入发生了变化，包括功能标签、品牌字段、kind、path 或一项依赖 |
-| `review-required` | 接受之后产出文件发生了变化 |
-| `verified` | 当前文件与已接受的检查一致 |
+| 状态              | 含义                                                                      |
+| ----------------- | ------------------------------------------------------------------------- |
+| `pending`         | 产出缺失，或尚未被接受                                                    |
+| `stale`           | 接受之后某个输入发生了变化，包括功能标签、品牌字段、kind、path 或一项依赖 |
+| `review-required` | 接受之后产出文件发生了变化                                                |
+| `verified`        | 当前文件与已接受的检查一致                                                |
 
 Zealakit 会保留已编辑的文件。它不会重新构建应用、撰写指南，也不会采集截图或演示。
 
@@ -176,12 +176,12 @@ zealakit workflow --summary --feature F-EXPORT --json
 
 摘要遵循 [workflow-summary.schema.json](https://github.com/zealakit/zealakit/blob/main/schema/workflow-summary.schema.json)。它报告 `status`、`nextAction`、本地 `refs`，以及已有的证据文件。没有 `--json` 时，它打印状态、第一条引用和下一步动作。这是智能体在加载更大 packet 之前读取的交接内容。
 
-| 状态     | 含义                                                    |
-| ---------- | ---------------------------------------------------------- |
-| `blocked`  | 上下文缺失或无效，或 workflow 已停止 |
-| `stale`    | 某个交付物是 `stale` 或 `review-required`              |
-| `pending`  | 某个交付物仍需要工作或接受               |
-| `verified` | 该功能的每个交付物都已 verified             |
+| 状态       | 含义                                      |
+| ---------- | ----------------------------------------- |
+| `blocked`  | 上下文缺失或无效，或 workflow 已停止      |
+| `stale`    | 某个交付物是 `stale` 或 `review-required` |
+| `pending`  | 某个交付物仍需要工作或接受                |
+| `verified` | 该功能的每个交付物都已 verified           |
 | `ready`    | 该功能还没有任何交付物记录                |
 
 缺少 `docs/product/context.json` 会返回 `blocked`，并以 `3` 退出。pending 摘要可以以 `0` 退出。JSON 保持在 4096 个 UTF-8 字节以内，包括最后的换行。如果摘要必须丢掉一条引用，它会增加 `omittedCount`。摘要不会创建文件、重新构建应用，也不会批准截图或视频。

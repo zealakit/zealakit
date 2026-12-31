@@ -10,15 +10,20 @@
 
 Zealakit はエージェントに template、選んだ recipe、短い次の手順を渡します。エージェントは変更をプレビューし、あなたの承認を待ち、ファイルを書き、結果を確認します。同じコマンドを自分で実行することもできます。
 
+繰り返しのエージェント実行で、同じスキャフォールド、同じ recipe 集合、同じオフライン確認が欲しいときに Zealakit を使います。既存リポジトリへの一度きりの編集は、そのリポジトリをキットで記述したくない場合、Zealakit の外に置けます。
+
 カタログには `node`、`go`、`python`、`rust`、`godot` 向けの template が 31、recipe が 96 あります。
 
-[Zealakit を始める](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.ja-JP.md)から始めてください。エージェントへの引き渡しは[AI エージェントと作業する](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ja-JP.md)にあります。契約は[技術仕様](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md)にあります。
+`zealakit --version` → `1.0.0-beta.13`
+
+[ガイド一覧](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) · [AI エージェントと作業する](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ja-JP.md) · [技術仕様](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.ja-JP.md)
 
 ## Install
 
-Node.js 22.12 以降が必要です。`node --version` で Node.js を確認します。
+Node.js 22.12 以降が必要です。`node --version` で Node.js を確認します。 サンプルには [pnpm](https://pnpm.io/installation) が必要です。
 
 ```bash
+pnpm --version
 npm install --global zealakit
 zealakit --version
 zealakit setup
@@ -46,7 +51,7 @@ zealakit skill install
 このプロンプトを貼り付けます:
 
 ```text
-Use zealakit to build a todo app.
+Use zealakit to build a Vite React todo app in ./my-app with pnpm.
 I want to add a task, edit its title, mark it done or not done, and delete it.
 I want to filter the list by all, active, and done.
 Save the tasks in the browser so they are still there after I reload the page.
@@ -91,20 +96,42 @@ pnpm dev
 
 ## With the CLI
 
-空のフォルダからこれらのコマンドを実行します。
+空の作業ディレクトリから始めます。
 
 ```bash
+mkdir -p ~/zealakit-preview
+cd ~/zealakit-preview
 zealakit create my-app -t vite-react --dry-run
 ```
 
-成功したプレビューは `No files were written.` で終わります。プロジェクトを作り、それから確認します:
+確認済みの結果: 終了コード `0`、タイトル `Zealakit — Generation Preview` のプレビュー、template `vite-react`、auto と印された recipe `client-shared-pieces`、および行 `No files were written.`。プレビュー用ディレクトリは空のままです。
+
+`create` には `--cwd` オプションがありません。プロジェクトを受け取る作業ディレクトリから実行してください。
+
+ディスクにファイルが欲しいときだけ、同じ計画を適用します:
 
 ```bash
 zealakit create my-app -t vite-react -y --no-install --no-git
-cd my-app
+```
+
+これで `~/zealakit-preview/my-app/` が書かれ、`zealakit.json`、ソースファイル、エージェント用 skill ファイルが含まれます。`--no-install` と `--no-git` を渡すと、package のインストールと最初の git commit を飛ばします。成功は次で確認します:
+
+```bash
+cd ~/zealakit-preview/my-app
 pnpm install
 zealakit check
+pnpm dev
 ```
+
+復旧:
+
+| 見えるもの | すること |
+| --- | --- |
+| `create` で `unknown option '--cwd'` | 作業ディレクトリへ `cd` し、`create` をもう一度実行する |
+| プレビューが宛先が空でないと言う | 新しいプロジェクト名を選ぶ。またはディレクトリを確認したあとにだけ `--force` を渡す |
+| `zealakit` が見つからない | `npm install --global zealakit` を実行し、新しいターミナルを開く |
+
+次: [機能を 1 つ最後まで確認する](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.ja-JP.md)。
 
 ## Agent support
 
@@ -117,20 +144,45 @@ zealakit check
 
 plugin はローカルの CLI を呼びます。template、recipe、Zealakit のバイナリは同梱しません。計画、スクリーンショット、動画の承認は引き続きあなたが行います。
 
+### SDK & Packs
+
+| 部品                | 役割                                     | 入手方法                        |
+| ------------------- | ---------------------------------------- | ------------------------------- |
+| SDK `@zealakit/sdk` | パス、成果物、satellite の共有契約       | `pnpm add @zealakit/sdk`        |
+| Coding pack         | template と recipe                       | `zealakit setup` → `coding`     |
+| UX/UI pack          | テキストのみの仕様と監査                 | `zealakit setup` → `uxui`       |
+| Multimedia pack     | 画像、動画、音声の仕様                   | `zealakit setup` → `multimedia` |
+| 3D pack             | シーン仕様、モデル構築ファイル、予算監査 | `zealakit setup` → `3d`         |
+
+pack がなくても CLI はプレビューとスキャフォールドができます。 pack のコマンドは、その pack がないときに止まります。 Node.js、pnpm、各エコシステムのツールチェーンは外部のままです。
+
+### MCP
+
+```json
+{
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
+
 ## Commands
 
-| コマンド | すること |
-| --- | --- |
-| `create` | template からプロジェクトをプレビューするか書く |
-| `add` | recipe をプレビューするか適用する |
-| `recipe resolve` | intent に合う recipe を探す |
-| `check` | プロジェクト構造、skill、env ルールを確認する |
-| `setup` | インストール済みの pack を表示し、pack を追加または削除する |
-| `plugin install` | ホスト plugin をインストールする |
-| `skill install` | router skill をプロジェクトに書く |
-| `mcp` | root に限定した MCP サーバーを起動する |
-| `review` | feature の成果物を確認し、記録する |
-| `workflow --summary` | feature の状態と次のアクションを表示する |
+| コマンド             | すること                                                    |
+| -------------------- | ----------------------------------------------------------- |
+| `create`             | template からプロジェクトをプレビューするか書く             |
+| `add`                | recipe をプレビューするか適用する                           |
+| `recipe resolve`     | intent に合う recipe を探す                                 |
+| `check`              | プロジェクト構造、skill、env ルールを確認する               |
+| `setup`              | インストール済みの pack を表示し、pack を追加または削除する |
+| `plugin install`     | ホスト plugin をインストールする                            |
+| `skill install`      | router skill をプロジェクトに書く                           |
+| `mcp`                | root に限定した MCP サーバーを起動する                      |
+| `review`             | feature の成果物を確認し、記録する                          |
+| `workflow --summary` | feature の状態と次のアクションを表示する                    |
 
 フラグの全体は [CLI リファレンス](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md)にあります。template と recipe は [template と recipe](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ja-JP.md)にあります。
 
@@ -146,12 +198,12 @@ plugin はローカルの CLI を呼びます。template、recipe、Zealakit の
 
 ## Exit codes
 
-| コード | 意味 |
-| --- | --- |
-| `0` | 成功、または対話プロンプトがキャンセルされた |
-| `1` | 予期しない内部エラー |
-| `2` | 無効な使い方 |
-| `3` | 検証、互換性、セキュリティ、または check の失敗 |
+| コード | 意味                                            |
+| ------ | ----------------------------------------------- |
+| `0`    | 成功、または対話プロンプトがキャンセルされた    |
+| `1`    | 予期しない内部エラー                            |
+| `2`    | 無効な使い方                                    |
+| `3`    | 検証、互換性、セキュリティ、または check の失敗 |
 
 ## License
 

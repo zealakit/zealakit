@@ -1,6 +1,6 @@
 # Seguir una funcionalidad
 
-[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [Empezar](../start/start.es-ES.md)
+[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [Empezar](../../overview/overview.es-ES.md#install)
 
 Este recorrido usa el fixture de Contact Desk en `tests/fixtures/product-factory/contact-desk`. El id de la funcionalidad publicada es `F-EXPORT`. Su etiqueta es `Export contacts to CSV`. `F-SYNC` está propuesta y queda fuera del texto de lanzamiento.
 
@@ -10,7 +10,7 @@ Mantén este ejemplo en un directorio desechable. No apuntes los comandos a un c
 
 ## Preparar el ejemplo
 
-Instala el CLI como se describe en [Empezar](../start/start.es-ES.md). El fixture de Contact Desk vive en el repositorio de Zealakit. Sustituye `/path/to/zealakit` por la ruta de ese repositorio. Luego:
+Instala el CLI como se describe en [Empezar](../../overview/overview.es-ES.md#install). El fixture de Contact Desk vive en el repositorio de Zealakit. Sustituye `/path/to/zealakit` por la ruta de ese repositorio. Luego:
 
 ```bash
 mkdir -p ~/zealakit-contact

@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.de-DE.md)
 
-**Checkout:** `1.0.0-beta.13` chưa publish. Các bề mặt cho agent và các lệnh nằm trong [spec kỹ thuật](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md).
+**Phiên bản** `1.0.0-beta.13`. Xem các cách tích hợp agent và danh sách lệnh trong [đặc tả kỹ thuật](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md).
 
 ## Ai dùng tài liệu này
 
@@ -24,7 +24,7 @@ Một freelancer cần danh sách liên hệ chạy local. Bạn duyệt một f
 
 Bạn bắt đầu từ template Vite React, thêm phần export, và giữ một màu cùng giọng thương hiệu. Sau đó bạn chuẩn bị guide ngắn, trang launch, ảnh chụp thật và demo ngắn. Phiên sau đọc cùng các file đó và hiện bước còn dở. Nếu bạn đổi tên feature export, các output liên quan bị đánh dấu để review.
 
-Walkthrough đã kiểm tra nằm ở [Theo một feature](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.vi-VN.md).
+Xem [ví dụ triển khai một tính năng](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.vi-VN.md).
 
 ## Khi nào coi là đạt
 
