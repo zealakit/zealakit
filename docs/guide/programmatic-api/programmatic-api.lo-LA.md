@@ -2,131 +2,98 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.de-DE.md)
 
-Zealakit ສາມາດນຳໃຊ້ຈາກ TypeScript ໄດ້ໂດຍບໍ່ຕ້ອງເອີ້ນໃຊ້ CLI. API ນີ້ເປັນ façade ບາງໆທີ່ຄອບທັບ registry, ຊັ້ນຄົ້ນຫາ metadata, ຂະບວນການ scaffold ແລະ ຕົວກວດສອບຄວາມສອດຄ່ອງຂອງໂຄງສ້າງອັນດຽວກັນກັບທີ່ CLI ໃຊ້.
+ໃຊ້ Zealakit ໂດຍກົງຈາກ TypeScript (Node.js 22.12+, ບໍ່ຕ້ອງການ TTY/`@clack/prompts`/`process.exit`). package npm `zealakit` ສົ່ງ ESM API ພ້ອມ type ມາໃນຕົວຢູ່ **`zealakit/api`**, ຫຸ້ມ registry, metadata, scaffold ແລະ ຂັ້ນຕອນກວດຄວາມສອດຄ່ອງດຽວກັນກັບ CLI.
 
-**ການແຈກຢາຍ:** ແພັກເກັດ npm `zealakit` ສົ່ງ API ມາໃນຮູບແບບ subpath `zealakit/api` (ESM, ພ້ອມ types ໃນຕົວ) ຄຽງຄູ່ກັບ CLI. ພາຍໃນ repo ນີ້ ໂຄດດຽວກັນແມ່ນ `@zealakit/core` ບວກກັບ `@zealakit/ecosystem-node` / `@zealakit/ecosystem-go` / `@zealakit/ecosystem-python`.
+ພາຍໃນ repo ນີ້, API re-export `@zealakit/core` ພ້ອມທັງ 5 ໂມດູນ ecosystem (`node`, `go`, `python`, `rust`, `godot`).
 
-```ts
-import { createZealakit, goEcosystem, nodeEcosystem, pythonEcosystem } from "zealakit/api";
-```
+## ລົງທະບຽນ Ecosystem
 
-## Requirements
-
-- Node.js 22.12+
-- ບໍ່ມີການນຳໃຊ້ terminal, TTY, `@clack/prompts` ຫຼື `process.exit`.
-
-## Register ecosystems
-
-ການລົງທະບຽນແມ່ນຊັດເຈນ ແລະ ປອດໄພ; `createZealakit` ບໍ່ເຄີຍ import ແພັກເກັດ ecosystem ແບບໄດນາມິກ. ໃຊ້ສະເພາະ ecosystem ທີ່ທ່ານຕ້ອງການ.
+ການລົງທະບຽນແມ່ນແບບຊັດເຈນ — `createZealakit` ບໍ່ເຄີຍ import ecosystem ແບບ dynamic. ແຕ່ລະການເອີ້ນສ້າງ `Registry` ທີ່ແຍກກັນ (`AsyncLocalStorage`) ເພື່ອໃຫ້ instance ແຍກກັນບໍ່ຮົ່ວສະຖານະ.
 
 ```ts
-import { createZealakit, nodeEcosystem } from "zealakit/api";
+import {
+  createZealakit,
+  goEcosystem,
+  godotEcosystem,
+  nodeEcosystem,
+  pythonEcosystem,
+  rustEcosystem,
+} from "zealakit/api";
 
-const zealakit = createZealakit({ ecosystems: [nodeEcosystem] });
-```
-
-ທັງສາມ ecosystem:
-
-```ts
 const zealakit = createZealakit({
-  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem],
+  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem, rustEcosystem, godotEcosystem],
 });
 ```
 
-- ecosystem id ທີ່ຊ້ຳກັນ ຫຼື ບໍ່ຮູ້ຈັກຈະໂຍນ error ກ່ອນທີ່ຈະມີຜົນຂ້າງຄຽງການລົງທະບຽນໃດໆ.
-- ການເອີ້ນໃຊ້ `createZealakit()` ແຕ່ລະຄັ້ງຈະສ້າງ instance ຂອງ `Registry` ທີ່ແຍກອອກຈາກກັນ (ຈຳກັດຂອບເຂດຜ່ານ `AsyncLocalStorage`) ເພື່ອໃຫ້ຫຼາຍ instance ທີ່ມີ ecosystem ຕ່າງກັນບໍ່ຮົ່ວໄຫຼສະຖານະຂ້າມກັນ.
+id ຂອງ ecosystem ທີ່ຊ້ຳ ຫຼື ບໍ່ຮູ້ຈັກຈະ throw ກ່ອນມີຜົນຂ້າງຄຽງໃດໆ.
 
-## Metadata
+## Metadata ແລະ ການວາງແຜນ (ອ່ານຢ່າງດຽວ)
 
-ຜົນໄດ້ຮັບທັງໝົດແມ່ນ snapshot ທີ່ແຍກຕົວອອກມາພ້ອມການຈັດລຳດັບທີ່ແນ່ນອນ.
+snapshot ຂອງ metadata ທຸກອັນຖືກແຍກ ແລະ ຈັດລຽງແບບກຳນົດໄດ້. ການວາງແຜນບໍ່ເຄີຍຂຽນໄຟລ໌.
 
 ```ts
 const templates = zealakit.metadata.getTemplates({ ecosystem: "node", scope: "server" });
 const recipes = zealakit.metadata.getRecipes({ templateId: "nest" });
 const ecosystems = zealakit.metadata.getEcosystems();
-```
 
-## Scaffold plan (read-only)
-
-```ts
 const plan = zealakit.scaffold.plan(
   { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
   { cwd: "/tmp/work" },
 );
+console.log(plan.blockers);
+```
 
-if (plan.blockers.length > 0) {
-  // report plan.blockers / plan.checks / plan.packages
+## ຂຽນໄຟລ໌ໂຄງການ
+
+```ts
+if (plan.blockers.length === 0) {
+  const result = await zealakit.scaffold.create(
+    { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
+    { cwd: "/tmp/work" },
+  );
+  console.log(result.outputDirectory);
 }
 ```
 
-ການວາງແຜນບໍ່ເຄີຍຂຽນໄຟລ໌ ຫຼື ສ້າງໂຟນເດີ.
+`scaffold.create` ແລ່ນ staging → validate → atomic commit ແລະ ປະຕິເສດ config ທີ່ບໍ່ຖືກຕ້ອງ ຫຼື ປາຍທາງທີ່ບໍ່ວ່າງກ່ອນຂຽນ.
 
-## Scaffold execution (explicit)
+## Stack ຫຼາຍແອັບ (`monorepo` ແລະ `polyrepo`)
 
-```ts
-const result = await zealakit.scaffold.create(
-  { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
-  { cwd: "/tmp/work" },
-);
-
-console.log(result.outputDirectory); // absolute target directory
-```
-
-- ແລ່ນຂະບວນການ staging → validate → atomic commit ແບບດຽວກັບ CLI, ລວມທັງການລວມ manifest, `.cursor → .agents`, ແລະ ການກວດສອບຜົນໄດ້ຮັບທີ່ສ້າງຂຶ້ນ.
-- ປະຕິເສດການຕັ້ງຄ່າທີ່ບໍ່ຖືກຕ້ອງ ແລະ ໂຟນເດີປາຍທາງທີ່ບໍ່ວ່າງ (ຄວາມໝາຍ `yes` ແບບບໍ່ໂຕ້ຕອບ) ກ່ອນຂຽນ.
-- `recipeIds` ໃນຜົນໄດ້ຮັບກົງກັບຊຸດ recipe ທີ່ແກ້ໄຂແລ້ວຕາມແຜນ.
-
-### Multi-app stacks (`monorepo` and `polyrepo`)
+ໃຊ້ `polyrepo` ເມື່ອລວມ Next.js ແລະ Go. `monorepo` ຮອງຮັບສະເພາະ template Node.js.
 
 ```ts
-const stackPlan = zealakit.scaffold.planStack(
-  {
-    projectName: "shop",
-    mode: "polyrepo", // or "monorepo" (default)
-    members: [
-      { name: "web", templateId: "next", recipeIds: ["oxc"] },
-      { name: "api", templateId: "gin-api", recipeIds: [] },
-    ],
-  },
-  { cwd: "/tmp/work" },
-);
-
+const stack = {
+  projectName: "shop",
+  mode: "polyrepo" as const,
+  members: [
+    { name: "web", templateId: "next", recipeIds: ["oxc"] },
+    { name: "api", templateId: "gin-api", recipeIds: [] },
+  ],
+};
+const options = { cwd: "/tmp/work" };
+const stackPlan = zealakit.scaffold.planStack(stack, options);
 if (stackPlan.blockers.length === 0) {
-  const stackResult = await zealakit.scaffold.createStack(
-    {
-      projectName: "shop",
-      mode: "polyrepo",
-      members: [
-        { name: "web", templateId: "next", recipeIds: ["oxc"] },
-        { name: "api", templateId: "gin-api", recipeIds: [] },
-      ],
-    },
-    { cwd: "/tmp/work" },
-  );
+  const stackResult = await zealakit.scaffold.createStack(stack, options);
   console.log(stackResult.members.map((m) => m.outputDirectory));
 }
 ```
 
-## Errors
-
-| Error | ເກີດຂຶ້ນໂດຍ |
-| --- | --- |
-| `ScaffoldValidationError` (`errors[]`) | ການຕັ້ງຄ່າບໍ່ຖືກຕ້ອງ, ປາຍທາງບໍ່ວ່າງ, ການກວດສອບແຜນ/ຜົນໄດ້ຮັບ |
-| `ScaffoldCommitError` (ເສັ້ນທາງສຳຮອງ/ຊົ່ວຄາວໃນ error) | ຄວາມລົ້ມເຫຼວຂອງລະບົບໄຟລ໌/commit |
-
-Programmatic API ບໍ່ໄດ້ໃຊ້ exit codes.
-
-## Existing projects
+## ໂຄງການທີ່ມີຢູ່
 
 ```ts
-const plan = zealakit.project.planAdd("./my-app", ["zustand"]); // read-only
-if (plan.blockers.length === 0) zealakit.project.applyAdd(plan); // conflicts are kept
-const checkReport = zealakit.project.check("./my-app", { strict: false, fix: false }); // ProjectCheckReport
+const addPlan = zealakit.project.planAdd("./my-app", ["zustand"]); // read-only
+if (addPlan.blockers.length === 0) zealakit.project.applyAdd(addPlan); // keeps edited files
+const report = zealakit.project.check("./my-app", { strict: false, fix: false });
 const outdated = zealakit.project.outdated("./my-app");
 ```
 
-`zealakit.project.check(dir, options)` ແລ່ນການກວດສອບຄວາມສອດຄ່ອງແບບອອບໄລນ໌ດ້ານໂຄງສ້າງ, ເອກະສານ/skill ຂອງ agent, manifest/dependency, ແລະ `.env`, ແລ້ວສົ່ງຄືນ `ProjectCheckReport` ທີ່ມີໂຄງສ້າງ (`schemaVersion: 1`, `ok`, `summary`, `diagnostics`, `appliedFixes?`).
+`zealakit.project.check` ແລ່ນການກວດໂຄງສ້າງ, skill, manifest, dependency ແລະ `.env` ແບບ offline ແລະ ຄືນ `ProjectCheckReport` (`schemaVersion: 1`, `ok`, `summary`, `diagnostics`, `appliedFixes?`).
 
-## Stability
+## ຂໍ້ຜິດພາດ ແລະ ຄວາມສະຖຽນ
 
-`zealakit/api` ປະຕິບັດຕາມ [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md): ລາຍການ export ຕອນ runtime ຖືກລັອກໄວ້ໂດຍ `tests/unit/api-public-exports.test.ts`, ແລະ tarball ທີ່ແພັກແລ້ວຈະຖືກຕິດຕັ້ງ, ແລ່ນ ແລະ ກວດສອບ type ໂດຍ `pnpm test:pack`.
+| ຂໍ້ຜິດພາດ                                   | ເກີດຈາກ                                     |
+| ---------------------------------------- | ------------------------------------------ |
+| `ScaffoldValidationError` (`errors[]`)   | config ບໍ່ຖືກຕ້ອງ, ເປົ້າໝາຍບໍ່ວ່າງ, ການກວດແຜນ/ຜົນອອກ |
+| `ScaffoldCommitError` (path ສຳຮອງ/ຊົ່ວຄາວ) | ລະບົບໄຟລ໌ ຫຼື commit ລົ້ມເຫຼວ                     |
+
+`zealakit/api` ໃຊ້ exception ແທນລະຫັດອອກ. export ຕອນແລ່ນຖືກລັອກໂດຍ `tests/unit/api-public-exports.test.ts` ແລະ ທົດສອບແບບ smoke ໂດຍ `pnpm test:pack` — ເບິ່ງ [ສັນຍາຄວາມສະຖຽນ](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md).

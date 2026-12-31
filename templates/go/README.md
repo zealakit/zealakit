@@ -8,4 +8,4 @@
 
 Database recipes are documented in [`recipes/go/README.md`](../../recipes/go/README.md).
 
-Register templates in `packages/ecosystem-go`. Do not add ad-hoc starters without registry entries.
+Register templates in `packages/pack-coding/ecosystems/go`. Do not add ad-hoc starters without registry entries.

@@ -194,6 +194,9 @@ importers:
       '@clack/prompts':
         specifier: ^1.9.0
         version: 1.9.0
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:packages/sdk
       commander:
         specifier: ^15.1.0
         version: 15.1.0
@@ -212,22 +215,28 @@ importers:
         version: 26.6.12
       '@zealakit/cli':
         specifier: workspace:*
-        version: link:apps/cli
+        version: link:packages/cli
       '@zealakit/core':
         specifier: workspace:*
-        version: link:packages/core
+        version: link:internal/core
+      '@zealakit/discipline-product':
+        specifier: workspace:*
+        version: link:internal/discipline-product
       '@zealakit/ecosystem-go':
         specifier: workspace:*
-        version: link:packages/ecosystem-go
+        version: link:packages/pack-coding/ecosystems/go
+      '@zealakit/ecosystem-godot':
+        specifier: workspace:*
+        version: link:packages/pack-coding/ecosystems/godot
       '@zealakit/ecosystem-node':
         specifier: workspace:*
-        version: link:packages/ecosystem-node
+        version: link:packages/pack-coding/ecosystems/node
       '@zealakit/ecosystem-python':
         specifier: workspace:*
-        version: link:packages/ecosystem-python
+        version: link:packages/pack-coding/ecosystems/python
       '@zealakit/ecosystem-rust':
         specifier: workspace:*
-        version: link:packages/ecosystem-rust
+        version: link:packages/pack-coding/ecosystems/rust
       oxfmt:
         specifier: ~0.84.0
         version: 0.84.0(@astrojs/compiler-rs@0.6.0(@typescript-eslint/types@8.72.1))(svelte@5.63.0(@typescript-eslint/types@8.72.1))
@@ -244,42 +253,11 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
-  apps/cli:
+  internal/core:
     dependencies:
-      '@clack/prompts':
-        specifier: ^1.9.0
-        version: 1.9.0
-      '@zealakit/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@zealakit/ecosystem-go':
-        specifier: workspace:*
-        version: link:../../packages/ecosystem-go
-      '@zealakit/ecosystem-node':
-        specifier: workspace:*
-        version: link:../../packages/ecosystem-node
-      '@zealakit/ecosystem-python':
-        specifier: workspace:*
-        version: link:../../packages/ecosystem-python
-      '@zealakit/ecosystem-rust':
-        specifier: workspace:*
-        version: link:../../packages/ecosystem-rust
-      commander:
-        specifier: ^15.1.0
-        version: 15.1.0
-      picocolors:
-        specifier: ^1.1.1
-        version: 1.1.1
-    devDependencies:
-      '@types/node':
-        specifier: ^26.6.12
-        version: 26.6.12
-      typescript:
-        specifier: ^7.1.2
-        version: 7.1.2
-
-  packages/core:
-    dependencies:
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../../packages/sdk
       fs-extra:
         specifier: ^11.4.1
         version: 11.4.1
@@ -294,11 +272,14 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
-  packages/ecosystem-go:
+  internal/discipline-product:
     dependencies:
       '@zealakit/core':
         specifier: workspace:*
         version: link:../core
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../../packages/sdk
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -307,11 +288,38 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
-  packages/ecosystem-node:
+  packages/cli:
     dependencies:
+      '@clack/prompts':
+        specifier: ^1.9.0
+        version: 1.9.0
       '@zealakit/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../internal/core
+      '@zealakit/ecosystem-go':
+        specifier: workspace:*
+        version: link:../pack-coding/ecosystems/go
+      '@zealakit/ecosystem-godot':
+        specifier: workspace:*
+        version: link:../pack-coding/ecosystems/godot
+      '@zealakit/ecosystem-node':
+        specifier: workspace:*
+        version: link:../pack-coding/ecosystems/node
+      '@zealakit/ecosystem-python':
+        specifier: workspace:*
+        version: link:../pack-coding/ecosystems/python
+      '@zealakit/ecosystem-rust':
+        specifier: workspace:*
+        version: link:../pack-coding/ecosystems/rust
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../sdk
+      commander:
+        specifier: ^15.1.0
+        version: 15.1.0
+      picocolors:
+        specifier: ^1.1.1
+        version: 1.1.1
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -320,11 +328,11 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
-  packages/ecosystem-python:
+  packages/pack-3d:
     dependencies:
-      '@zealakit/core':
-        specifier: workspace:*
-        version: link:../core
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../sdk
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -333,12 +341,119 @@ importers:
         specifier: ^7.1.2
         version: 7.1.2
 
-  packages/ecosystem-rust:
+  packages/pack-coding:
+    dependencies:
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../sdk
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/pack-coding/ecosystems/go:
     dependencies:
       '@zealakit/core':
         specifier: workspace:*
-        version: link:../core
+        version: link:../../../../internal/core
     devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/pack-coding/ecosystems/godot:
+    dependencies:
+      '@zealakit/core':
+        specifier: workspace:*
+        version: link:../../../../internal/core
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/pack-coding/ecosystems/node:
+    dependencies:
+      '@zealakit/core':
+        specifier: workspace:*
+        version: link:../../../../internal/core
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/pack-coding/ecosystems/python:
+    dependencies:
+      '@zealakit/core':
+        specifier: workspace:*
+        version: link:../../../../internal/core
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/pack-coding/ecosystems/rust:
+    dependencies:
+      '@zealakit/core':
+        specifier: workspace:*
+        version: link:../../../../internal/core
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/pack-multimedia:
+    dependencies:
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../sdk
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/pack-uxui:
+    dependencies:
+      '@zealakit/sdk':
+        specifier: workspace:^
+        version: link:../sdk
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+
+  packages/sdk:
+    dependencies:
+      fs-extra:
+        specifier: ^11.4.1
+        version: 11.4.1
+    devDependencies:
+      '@types/fs-extra':
+        specifier: ^11.0.4
+        version: 11.0.4
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12

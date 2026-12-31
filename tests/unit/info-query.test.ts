@@ -66,7 +66,8 @@ describe("metadata retrieval", () => {
 
   it("normalizes templates: defaults, compatibility and prompt steps", () => {
     for (const template of getTemplateMetadata()) {
-      assert.equal(template.ecosystem, template.path.split("/")[0]);
+      const expectedDirGroup = template.scope === "game" ? "game" : template.ecosystem;
+      assert.equal(template.path.split("/")[0], expectedDirGroup, template.id);
       assert.deepEqual(
         template.defaultRecipes,
         withDefaultRecipes(template.scope, [], template.ecosystem),
@@ -330,7 +331,7 @@ describe("serialization and architecture", () => {
   });
 
   it("keeps core independent from ecosystem packages", () => {
-    const sourceRoot = path.join(PACKAGE_ROOT, "packages/core/src");
+    const sourceRoot = path.join(PACKAGE_ROOT, "internal/core/src");
     const offenders: string[] = [];
     const visit = (dir: string): void => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

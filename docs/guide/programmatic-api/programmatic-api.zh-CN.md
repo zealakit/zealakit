@@ -1,132 +1,99 @@
-# Programmatic API
+# 编程 API
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.de-DE.md)
 
-无需调用 CLI，即可直接从 TypeScript 使用 Zealakit。该 API 是对 CLI 所使用的同一套注册表、元数据查询层、脚手架流水线和结构合规检查器的轻量级外观封装。
+直接从 TypeScript 使用 Zealakit（Node.js 22.12+，零 TTY/`@clack/prompts`/`process.exit`）。`zealakit` npm 包在 **`zealakit/api`** 提供 ESM API 和捆绑类型，包装与 CLI 相同的注册表、元数据、scaffold 和合规流水线。
 
-**分发方式：**npm 包 `zealakit` 在 CLI 之外还以 `zealakit/api` 子路径（ESM，内置类型声明）提供该 API。在本仓库内部，相同的代码位于 `@zealakit/core` 以及 `@zealakit/ecosystem-node` / `@zealakit/ecosystem-go` / `@zealakit/ecosystem-python`。
+在本仓库内，API 重新导出 `@zealakit/core` 以及全部 5 个生态模块（`node`、`go`、`python`、`rust`、`godot`）。
 
-```ts
-import { createZealakit, goEcosystem, nodeEcosystem, pythonEcosystem } from "zealakit/api";
-```
+## 注册生态
 
-## Requirements
-
-- Node.js 22.12+
-- 不涉及终端、TTY、`@clack/prompts` 或 `process.exit`。
-
-## Register ecosystems
-
-注册过程显式且安全；`createZealakit` 绝不会动态导入生态包。仅传入您需要的生态即可。
+注册是显式的 — `createZealakit` 从不动态导入生态。每次调用都会创建一个隔离的 `Registry`（`AsyncLocalStorage`），因此不同实例不会泄漏状态。
 
 ```ts
-import { createZealakit, nodeEcosystem } from "zealakit/api";
+import {
+  createZealakit,
+  goEcosystem,
+  godotEcosystem,
+  nodeEcosystem,
+  pythonEcosystem,
+  rustEcosystem,
+} from "zealakit/api";
 
-const zealakit = createZealakit({ ecosystems: [nodeEcosystem] });
-```
-
-全部三个生态：
-
-```ts
 const zealakit = createZealakit({
-  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem],
+  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem, rustEcosystem, godotEcosystem],
 });
 ```
 
-- 重复或未知的生态 ID 会在任何注册副作用发生之前抛出异常。
-- 每次调用 `createZealakit()` 都会创建一个隔离的 `Registry` 实例（通过 `AsyncLocalStorage` 限定作用域），因此具有不同生态的多个实例之间绝不会相互泄漏状态。
+重复或未知的生态 id 会在任何副作用之前抛出。
 
-## Metadata
+## 元数据与规划（只读）
 
-所有结果均为具有确定性排序的独立快照。
+所有元数据快照都是分离的，并按确定性排序。规划从不写入文件。
 
 ```ts
 const templates = zealakit.metadata.getTemplates({ ecosystem: "node", scope: "server" });
 const recipes = zealakit.metadata.getRecipes({ templateId: "nest" });
 const ecosystems = zealakit.metadata.getEcosystems();
-```
 
-## Scaffold plan (read-only)
-
-```ts
 const plan = zealakit.scaffold.plan(
   { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
   { cwd: "/tmp/work" },
 );
+console.log(plan.blockers);
+```
 
-if (plan.blockers.length > 0) {
-  // report plan.blockers / plan.checks / plan.packages
+## 写入项目文件
+
+```ts
+if (plan.blockers.length === 0) {
+  const result = await zealakit.scaffold.create(
+    { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
+    { cwd: "/tmp/work" },
+  );
+  console.log(result.outputDirectory);
 }
 ```
 
-规划阶段绝不会写入文件或创建目录。
+`scaffold.create` 运行 staging → validate → 原子提交，并在写入之前拒绝无效配置或非空目标。
 
-## Scaffold execution (explicit)
+## 多应用 Stack（`monorepo` 和 `polyrepo`）
 
-```ts
-const result = await zealakit.scaffold.create(
-  { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
-  { cwd: "/tmp/work" },
-);
-
-console.log(result.outputDirectory); // absolute target directory
-```
-
-- 运行与 CLI 相同的暂存 → 验证 → 原子提交流水线，包括 manifest 合并、`.cursor → .agents` 以及生成输出验证。
-- 在写入前拒绝无效配置和非空目标目录（非交互式 `yes` 语义）。
-- 结果中的 `recipeIds` 与规划解析后的 recipe 集合一致。
-
-### Multi-app stacks (`monorepo` and `polyrepo`)
+同时使用 Next.js 和 Go 时请选择 `polyrepo`。`monorepo` 仅支持 Node.js 模板。
 
 ```ts
-const stackPlan = zealakit.scaffold.planStack(
-  {
-    projectName: "shop",
-    mode: "polyrepo", // or "monorepo" (default)
-    members: [
-      { name: "web", templateId: "next", recipeIds: ["oxc"] },
-      { name: "api", templateId: "gin-api", recipeIds: [] },
-    ],
-  },
-  { cwd: "/tmp/work" },
-);
-
+const stack = {
+  projectName: "shop",
+  mode: "polyrepo" as const,
+  members: [
+    { name: "web", templateId: "next", recipeIds: ["oxc"] },
+    { name: "api", templateId: "gin-api", recipeIds: [] },
+  ],
+};
+const options = { cwd: "/tmp/work" };
+const stackPlan = zealakit.scaffold.planStack(stack, options);
 if (stackPlan.blockers.length === 0) {
-  const stackResult = await zealakit.scaffold.createStack(
-    {
-      projectName: "shop",
-      mode: "polyrepo",
-      members: [
-        { name: "web", templateId: "next", recipeIds: ["oxc"] },
-        { name: "api", templateId: "gin-api", recipeIds: [] },
-      ],
-    },
-    { cwd: "/tmp/work" },
-  );
+  const stackResult = await zealakit.scaffold.createStack(stack, options);
   console.log(stackResult.members.map((m) => m.outputDirectory));
 }
 ```
 
-## Errors
-
-| 错误 | 触发原因 |
-| --- | --- |
-| `ScaffoldValidationError` (`errors[]`) | 无效配置、非空目标目录、计划/输出验证失败 |
-| `ScaffoldCommitError` (backup/temp paths on the error) | 文件系统/提交失败 |
-
-编程 API 不使用退出码。
-
-## Existing projects
+## 已有项目
 
 ```ts
-const plan = zealakit.project.planAdd("./my-app", ["zustand"]); // read-only
-if (plan.blockers.length === 0) zealakit.project.applyAdd(plan); // conflicts are kept
-const checkReport = zealakit.project.check("./my-app", { strict: false, fix: false }); // ProjectCheckReport
+const addPlan = zealakit.project.planAdd("./my-app", ["zustand"]); // read-only
+if (addPlan.blockers.length === 0) zealakit.project.applyAdd(addPlan); // keeps edited files
+const report = zealakit.project.check("./my-app", { strict: false, fix: false });
 const outdated = zealakit.project.outdated("./my-app");
 ```
 
-`zealakit.project.check(dir, options)` 运行离线的结构、agent 文档/skill、manifest/依赖以及 `.env` 合规性验证，并返回结构化的 `ProjectCheckReport`（`schemaVersion: 1`、`ok`、`summary`、`diagnostics`、`appliedFixes?`）。
+`zealakit.project.check` 运行离线的结构、skill、manifest、依赖和 `.env` 检查，并返回 `ProjectCheckReport`（`schemaVersion: 1`、`ok`、`summary`、`diagnostics`、`appliedFixes?`）。
 
-## Stability
+## 错误与稳定性
 
-`zealakit/api` 遵循 [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md)：运行时导出列表由 `tests/unit/api-public-exports.test.ts` 锁定，打包后的 tarball 会通过 `pnpm test:pack` 进行安装、执行和类型检查。
+| 错误                                   | 由谁抛出                          |
+| -------------------------------------- | --------------------------------- |
+| `ScaffoldValidationError` (`errors[]`) | 无效配置、非空目标、计划/输出校验 |
+| `ScaffoldCommitError`（备份/临时路径） | 文件系统或提交失败                |
+
+`zealakit/api` 使用异常而不是退出码。运行时导出由 `tests/unit/api-public-exports.test.ts` 锁定，并由 `pnpm test:pack` 做冒烟测试 — 见[稳定性契约](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md)。

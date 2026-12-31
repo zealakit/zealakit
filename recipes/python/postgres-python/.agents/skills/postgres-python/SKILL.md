@@ -13,5 +13,6 @@ DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/app
 
 ## Conventions
 
+- Follow `.agents/skills/sql-schema/SKILL.md` for relational naming, constraints, indexing, write hygiene, and migration lifecycle.
 - Use the `postgresql+psycopg://` scheme with SQLAlchemy; the sqlite default is for local tests only.
 - Start a local database with `docker compose up db` when the `docker-python` recipe is selected.

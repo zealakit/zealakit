@@ -1,137 +1,238 @@
-# Zealakit CLI Reference
+# Référence CLI Zealakit
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md)
 
-Référence complète des commandes, règles de configuration et codes de sortie pour `zealakit`.
+Référence complète des commandes, règles de configuration et codes de sortie pour `zealakit` (`v1.0.0-beta.13`).
 
-## Requirements
+## Exigences
 
-- **Node.js 22.12+** pour la CLI (le template `nuxt` nécessite Node.js 22.22+).
-- **Go 1.22+** pour les templates Go (optionnel pour les autres écosystèmes).
-- **Python 3.11+ & [uv](https://docs.astral.sh/uv/)** pour les templates Python (optionnel pour les autres écosystèmes).
-- **Rust (`rustup` / `cargo`)** pour les templates Rust et `tauri-shell` (optionnel pour les autres écosystèmes).
+- **Node.js 22.12+** pour le CLI (le template `nuxt` exige Node.js 22.22+).
+- **Chaînes d'outils d'écosystème optionnelles :** Go 1.22+ · Python 3.11+ & [uv](https://docs.astral.sh/uv/) · Rust (`rustup`/`cargo`) · Godot 4.x (`godot`) · Perry / Rust pour les builds natifs `bloom`.
+
+## Carte des commandes
+
+| Groupe                        | Commandes                                        |
+| ----------------------------- | ------------------------------------------------ |
+| Génération                    | `create`, `add`, `recipe`                        |
+| Audit et maintenance          | `check`, `deps`, `outdated`, `doctor`            |
+| Analyse et workflow           | `analyze`, `plan`, `review`, `workflow`          |
+| Satellites et setup           | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
+| Skills, tools et intégrations | `skill`, `plugin`, `tools`, `mcp`, `info`        |
 
 ---
 
-## `zealakit create [project-name] [options]`
+## Génération
+
+### `zealakit create [project-name] [options]`
 
 ```bash
-# Interactive setup
-zealakit create
-
-# Non-interactive with explicit template & recipes
-zealakit create my-app -t next -w oxc,shadcn-ui,storybook -y
+zealakit create                                                 # interactive setup
+zealakit create my-app -t next -w oxc,shadcn-ui,storybook -y    # non-interactive
 zealakit create api -t nest -w oxc,drizzle-orm --docker -y
-
-# Preview the exact plan without writing files
-zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
+zealakit create shop --stack web=next,api=hono -y               # pnpm monorepo
+zealakit create my-app -t next -w oxc,shadcn-ui --dry-run       # preview only
 ```
 
 | Option | Description |
 | --- | --- |
-| `-t, --template <id>` | Choisir un template de base manuellement (par défaut : `vite-react`) |
-| `-w, --with <recipes>` | Identifiants de recipe séparés par des virgules (ex. `oxc,zustand`) |
-| `--ui <recipe>` | ID de recipe de bibliothèque UI (ou `none` ; ex. `react-native-reusables` inclut `nativewind` automatiquement) |
-| `--styling <recipe>` | ID de recipe du système de styles (ou `none` ; ex. `nativewind`) |
-| `-y, --yes` | Mode non interactif ; refuse une cible non vide (nécessite un nom de projet) |
-| `--force` | Écraser un répertoire cible non vide sans demander |
-| `--pm <manager>` | `npm`, `pnpm`, `yarn` ou `bun` pour l'installation et les étapes suivantes (par défaut : détecté ; les monorepos utilisent `pnpm` par défaut) |
-| `--install` / `--no-install` | Installer les dépendances après génération (`go mod tidy` / `uv sync`). Demandé en mode interactif ; désactivé avec `-y` |
-| `--git` / `--no-git` | Exécuter `git init` et un commit initial. Demandé en mode interactif ; désactivé avec `-y` |
-| `--no-manifest` | Ne pas écrire `zealakit.json` dans le projet |
-| `--config <file>` | Charger `defaults` depuis un fichier JSON de configuration explicite |
+| `-t, --template <id>` | Id du template de base (défaut : `vite-react`) |
+| `-w, --with <recipes>` | ID de recipes séparés par des virgules (ex. `oxc,zustand`) |
+| `--ui <recipe>` | Id de recipe de bibliothèque UI (ou `none` ; ex. `react-native-reusables` inclut `nativewind`) |
+| `--styling <recipe>` | Id de recipe de style (ou `none`) |
+| `-y, --yes` | Non interactif ; rejette les cibles non vides (a besoin d'un nom de projet) |
+| `--force` | Écrase un répertoire cible non vide |
+| `--pm <manager>` | `npm`, `pnpm`, `yarn` ou `bun` (les monorepos utilisent `pnpm` par défaut) |
+| `--install` / `--no-install` | Exécute l'installation des dépendances (`go mod tidy` / `uv sync`) ; désactivé avec `-y` sauf `--install` |
+| `--git` / `--no-git` | Exécute `git init` et le commit initial ; désactivé avec `-y` sauf `--git` |
+| `--no-manifest` | Saute l'écriture de `zealakit.json` |
+| `--config <file>` | Charge `defaults` depuis un fichier JSON explicite |
 | `--stack <members>` | Topologie multi-applications (ex. `web=next,api=hono`) |
-| `--mode <mode>` | Topologie multi-applications pour `--stack` : `monorepo` (par défaut, workspace Node) ou `polyrepo` (dépôts frères multi-écosystèmes) |
-| `--turbo` | Activer Turborepo (`turbo.json`) pour les structures monorepo |
-| `--in-place` / `--here` | Générer dans le répertoire courant au lieu de créer `<project-name>/` |
-| `--trust-external` | Faire confiance aux recipes externes via chemin/`github:` et les récupérer de manière non interactive |
-| `--json` | Mode non interactif uniquement (nécessite `-y`, `-w`, `--ui`, `--styling`, `--dry-run` ou `--stack`) : un résultat JSON ou une enveloppe `{ ok: false, error }` sur stdout, stderr vide |
-| `--dry-run` | Prévisualiser le plan sans écrire de fichiers |
-| `-h, --help` | Afficher l'aide |
-| `-V, --version` | Afficher la version |
+| `--mode <mode>` | `monorepo` (défaut, workspace Node) ou `polyrepo` (dépôts frères multi-écosystèmes) |
+| `--turbo` | Opt-in Turborepo (`turbo.json`) pour les monorepos |
+| `--in-place` / `--here` | Génère le scaffold dans le répertoire courant au lieu de `<project-name>/` |
+| `--trust-external` | Autorise la récupération non interactive de recipes externes par chemin/`github:` |
+| `--dry-run` | Prévisualise sans écrire (`0` prêt, `3` bloqué) |
+| `--json` | Émet une enveloppe JSON sur stdout avec stderr vide (exige `-y`, `-w`, `--ui`, `--styling`, `--dry-run` ou `--stack`) |
+| `-h, --help` / `-V, --version` | Affiche l'aide ou la version |
 
-### Rules
+**Comportement :** Les noms suivent les règles npm (minuscules, sans espaces). Les recipes en conflit ou invalides échouent avant toute écriture. La sortie est préparée dans un répertoire temporaire, validée, puis enregistrée de façon atomique.
 
-- Les noms de projet suivent les règles de nommage npm (minuscules, sans espaces) et ne peuvent pas utiliser les noms de modules réservés de Windows ou des écosystèmes.
-- Les dossiers existants non vides demandent confirmation avant d'être écrasés ; avec `-y`, ils sont refusés sauf avec `--force`.
-- Les recipes invalides ou en conflit sont rejetés **avant** qu'aucun fichier ne soit écrit.
-- La génération prépare les fichiers dans un répertoire temporaire, valide le résultat, puis valide l'écriture — une exécution échouée ne laisse pas de nouveau projet à moitié écrit.
-- `--dry-run` utilise la même résolution et la même validation qu'une exécution réelle, affiche un aperçu et quitte avec `0` si prêt ou `3` si bloqué.
+### `zealakit add <recipes...> [options]`
 
----
-
-## `zealakit check`
-
-Vérifie la conformité structurelle, du manifeste, des dépendances, de `.env` / `.env.example` (clés uniquement), de l'i18n, du layout shell et des skills/docs d'agents IA par rapport à `zealakit.json` (hors ligne par défaut) :
+Ajoute des recipes à un projet existant (exige `zealakit.json`) :
 
 ```bash
-zealakit check                  # verify project structure & compliance rules
-zealakit check --strict         # promote warnings (e.g. optional agent docs) to errors
-zealakit check --fix            # repair missing .cursor links, agent-entry sections, skills (requires clean git tree or --force)
-zealakit check --json           # structured diagnostics (`schemaVersion: 1`, `code`, `severity`, `fixHint`)
+zealakit add zustand tanstack-query     # preview diff, then confirm
+zealakit add vitest --dry-run           # preview only
+zealakit add docker -y --json           # non-interactive JSON output
 ```
 
-Quitte avec `0` en cas de conformité et `3` en cas d'erreur de conformité ou d'absence de `zealakit.json`. Vérifie également chaque membre du workspace de stack ou `--app <name>`.
+Les fichiers modifiés ne sont jamais écrasés en silence — les conflits signalent des patches à appliquer manuellement (ou passez `--overwrite-files`). Refuse un arbre git sale sans `--force`. Flags : `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
+
+### `zealakit recipe`
+
+Rédige et valide des recipes externes uniquement données (sans code exécutable). Voir [Recipes externes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.fr-FR.md).
+
+`zealakit recipe resolve <intent> --json` choisit une recipe compatible pour une intention dans un projet existant. `fetch-client` peut se résoudre en `axios`. `relational-storage` peut se résoudre en `drizzle-orm` seulement sur un template compatible. Prévisualisez avec `zealakit add <recipe> --dry-run` avant d'appliquer. Le [parcours de fonctionnalité](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.fr-FR.md) montre les commandes Contact Desk vérifiées.
 
 ---
 
-## `zealakit skill`
+## Audit et maintenance
 
-Installe l'agent skill fourni avec Zealakit (`skills/zealakit/SKILL.md` et `reference.md`) dans `.agents/skills/zealakit/` (et le lien symbolique `.cursor -> .agents`) et gère les skills progressifs (`grill-me`, `design-patterns`, `system-design`) :
+### `zealakit check [dir]`
+
+Audit de conformité hors ligne couvrant la structure, `zealakit.json`, les dépendances, `.env` / `.env.example` limité aux clés, les namespaces/LFS de localisation (pour `scope: game`), et les skills agent :
 
 ```bash
-zealakit skill install
-zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. ponytail)
-zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
-zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
-zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
-zealakit skill audit ./path/to/skill --strict        # audit a skill directory (--strict fails on WARN; --acknowledge-finding <hash> to waive)
-zealakit skill audit --global --json                 # audit ~/.agents, ~/.cursor, and ~/.claude
+zealakit check               # verify structure & compliance rules
+zealakit check --strict      # treat warnings as errors
+zealakit check --fix         # repair auto-fixable issues (clean git tree or --force)
+zealakit check --json        # structured diagnostics (`schemaVersion: 1`)
 ```
+
+Vérifie aussi les membres du workspace de stack (ou `--app <name>`). Se termine avec `0` en cas de conformité, `3` en cas d'erreurs ou de `zealakit.json` manquant.
+
+### `zealakit deps`
+
+Audit de dépendances en lecture seule, opt-in, et planification d'upgrade par étapes pour Node, Go, Python et Rust :
+
+```bash
+zealakit deps check [dir] [--scope node,go,python,rust] [--only-major] [--offline] [--ttl 7d] [--force] [--json]
+zealakit deps check [dir] --rn-compat [--out-of-tree] [--offline] [--json]
+zealakit deps plan [dir] [--scope node,go,python,rust] [--only-major] [--offline] [--ttl 7d] [--force] [--json]
+```
+
+Ne modifie jamais les manifests/lockfiles et n'exécute pas d'installations ; achemine les scripts de cycle de vie et les métadonnées externes via `preInstallGate` et exige une confirmation explicite de l'utilisateur avant toute commande d'upgrade.
+
+### `zealakit outdated` et `zealakit doctor`
+
+- **`zealakit outdated`** : Compare les plages déclarées au kit installé sans modifier les fichiers (`--cwd`, `--json`).
+- **`zealakit doctor`** : Sonde les chaînes d'outils Node/Go/Python (`uv`) ; dans un projet généré, attache les `diagnostics[]` de conformité, les contrôles `.env`, `.cursor -> .agents`, et les deps installées. Se termine avec `3` en cas d'échec.
 
 ---
 
-## `zealakit tools` (Lighthouse Catalog)
+## Analyse et workflow
 
-Parcourt une sélection d'outils externes pour développeurs (`open-code-review`, `graphify`, `token-economizer`, `ponytail`, `claude-bughunter`, `dify`). La découverte est strictement **optionnelle et en lecture seule** (jamais installée automatiquement dans les configurations du harnais hôte) : ignorez les recherches proactives lorsqu'un plugin, skill ou CLI comparable est déjà actif, sauf demande explicite ou exécution du contrôle pré-installation. `guide` exécute hors ligne un **contrôle de sécurité et d'injection de prompt avant installation** avec marquage des données non fiables, et `upgrade` suit les versions en amont via un cache TTL local (`3`/`7`/`30` jours, `7` par défaut) avec repli hors ligne :
+Commandes hors ligne, sans LLM, qui émettent des paquets `--json` ou `--prompt` déterministes (`--cwd`, `--domain software|game`, `--last-errors <file>`, `--force-zealakit`, `--host-capabilities <list>`, `--config <file>`).
+
+### `zealakit analyze`
+
+Paquet unifié de découverte et d'analyse métier :
+
+```bash
+zealakit analyze --focus brd|prd|gdd|all [--domain software|game] [--init] [--json|--prompt]
+```
+
+`--init` crée les artefacts de départ manquants sous `docs/product/` sans écraser les fichiers existants.
+
+### `zealakit plan`
+
+Paquet de plan Product Factory par phases (séparé de `create --dry-run`) :
+
+```bash
+zealakit plan [--split] [--init] [--json|--prompt]
+```
+
+`--split` génère le fichier maître `docs/product/plan.md` plus `docs/product/plans/01-foundation.md`.
+
+### `zealakit review`
+
+Revue isolée hors ligne combinant les contrôles de sécurité, les contrôles de manifest/licence, l'inspection de docs/dérive, `zealakit check` et l'état git (`review-report.md`) :
+
+```bash
+zealakit review [--target <path>]... [--mode full|lite] [--isolation auto|subagent|fallback] [--max-agents <n>] [--json|--prompt]
+```
+
+Échoue en fail-closed avec la sortie `3` sur les bloqueurs `P0`/sécurité. Inclut `resourceBudget` calculé à partir de la RAM/CPU de l'hôte.
+
+Les commandes d'artefact sont séparées du rapport de revue. Prévisualisez avec `zealakit review --init-artifacts F-EXPORT --dry-run`, écrivez l'inventaire avec la même commande sans `--dry-run`, puis exécutez `zealakit review --check-artifacts --feature F-EXPORT`. Acceptez un artefact réussi avec `zealakit review --record-artifact <id>`. La capture d'écran et la vidéo ont aussi besoin d'un `--approve-creative` humain. Voir [Vérifier les livrables](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.fr-FR.md).
+
+### `zealakit workflow [spec...]`
+
+Orchestrateur mince qui délègue aux `/zlk-*` sur les branches logiciel et média/3D avec une racine `analyze` partagée, des défauts sans dossier (ne crée jamais `.zlak-flow/`), `none` pour les étapes non listées, et le repli `default model` :
+
+```bash
+zealakit workflow --steps analyze,design,plan,coding,review --dry-run --json
+zealakit workflow "analyze model:claude-opus-5.5 - uxui gemini-neon - coding gemini-helium - review gemini-neon" --json
+```
+
+La forme abrégée en ligne accepte `-`, `,`, `;`, `|`, `->` et les sauts de ligne de façon interchangeable. Flags principaux :
+
+| Option | Description |
+| --- | --- |
+| `--spec <text>` | Forme abrégée étape/modèle en ligne ou invite |
+| `--branch <mode>` | `software` (défaut), `media` ou `both` |
+| `--steps <list>` | Étapes actives séparées par des virgules (`analyze,design,plan,coding,media,review,commit`), `all` ou `none` |
+| `--coder <profile>` / `--model <id>` | Remplacement de coder ou de modèle au niveau du workflow |
+| `--step-models <map>` | Remplacements de modèle par étape (`step=model,step2=model2`) |
+| `--review-deep` | Délègue la revue à `/zlk-review-deep` |
+| `--max-iterations <n>` / `--iteration <n>` | Plafond de boucle (plafond : `5`) et itération actuelle (`>= 1`) |
+| `--max-agents <n>` / `--task-weight <tier>` | Plafond de sous-agents et niveau de poids (`light`, `standard`, `heavy`) |
+| `--gate <off\|per-step>` / `--approve-each-step` | Défaut `off` (sans arrêt) ; `per-step` met en pause après chaque étape active |
+| `--approve <gate>` | Approuve `commit`, `media-export` ou `step:<step>` (répétable) |
+| `--external-export` / `--user-prompt <text>` | Exige l'approbation d'export / détecte l'intention d'invite par étape |
+| `--dry-run` / `--json` / `--prompt` | Prévisualise sans muter ou émet des paquets structurés |
+| `--summary` / `--feature <id>` | Passation compacte de fonctionnalité ; les deux flags sont exigés ensemble. `--json` sans `--summary` se termine avec `2` |
+
+---
+
+## Satellites et setup
+
+Les packs satellites à la demande affichent une invite de confirmation à 3 options (sortie `3`) lorsqu'ils ne sont pas installés — jamais installés automatiquement :
+
+- **`zealakit uxui`** — spécifications UX/UI uniquement texte (`@zealakit/zlk-pack-uxui`)
+- **`zealakit image` / `video` / `audio`** — spécifications hors ligne, storyboards, feuilles de cues et QA (`@zealakit/zlk-pack-multimedia`)
+- **`zealakit 3d`** — hiérarchie de scène 3D, budgets PBR/LOD et audit (`@zealakit/zlk-pack-3d`)
+- **`zealakit setup [--dry-run] [--yes] [--json] [--lang en|vi] [--all] [--packs coding,uxui]`** — affiche les packs déjà installés, puis ajoute les packs manquants et retire les packs qui ne sont plus sélectionnés. `--all` conserve chaque pack. `--packs` conserve la liste séparée par des virgules. `--packs none` retire chaque pack que setup a installé. `--dry-run` affiche le plan d'ajout et de retrait et ne change rien.
+
+---
+
+## Skills, Tools, MCP et Info
+
+### `zealakit skill`
+
+Installe le skill routeur inclus dans `.agents/skills/zealakit/` (lié symboliquement à `.cursor -> .agents`) et gère les 8 skills progressifs opt-in (`analyze`, `design-patterns`, `grill-me`, `plan`, `review`, `system-design`, `terse-chat`, `workflow`) :
+
+```bash
+zealakit skill install [--dir ./my-app] [--force] [--json]
+zealakit skill list [--dir ./my-app] [--json]
+zealakit skill add <id>
+zealakit skill upgrade [--policy notify]
+zealakit skill audit [target] [--strict] [--global] [--acknowledge-finding <hash>] [--json]
+```
+
+### `zealakit plugin`
+
+Installe le plugin hôte inclus. `zealakit plugin install` installe chaque hôte détecté. Un nom d'hôte installe l'un de `claude`, `codex`, `dsh`, `antigravity` ou `grok`. Exécutez à nouveau la même commande pour rafraîchir un plugin installé. `--force` réinstalle un plugin hôte déjà présent.
+
+```bash
+zealakit plugin install [host] [--force] [--dry-run] [--profile web] [--json]
+zealakit plugin list [--json]
+```
+
+### `zealakit tools` (Lighthouse Catalog)
+
+Découverte opt-in, en lecture seule, d'outils externes sélectionnés (`graphify`, `archify`, `dify`, `sculta`). Saute les recherches proactives lorsqu'un outil/skill équivalent est actif, sauf demande ou exécution de la porte de sécurité pré-installation :
 
 ```bash
 zealakit tools list
-zealakit tools guide open-code-review [--path ./local-tool]
-zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
+zealakit tools check-3d [--dir .] [--json]
+zealakit tools guide <id> [--path ./local-tool]
+zealakit tools upgrade [--ttl 7] [--policy notify] [--offline] [--force]
 ```
 
----
+`tools check-3d` cherche un plugin, skill ou outil 3D existant. S'il y en a un, utilisez-le. S'il n'y en a aucun, suggérez Sculta. Zealakit n'installe pas Sculta.
 
-## `zealakit add`
+### `zealakit mcp` et `zealakit info`
 
-Ajoute des recipes à un projet existant (nécessite `zealakit.json`) :
-
-```bash
-zealakit add zustand tanstack-query          # preview the diff, then confirm
-zealakit add vitest --dry-run                # preview only
-zealakit add docker -y --json                # non-interactive, machine-readable
-```
-
-`add` régénère avec et sans les nouveaux recipes et n'applique que la différence. Les fichiers que vous avez modifiés ne sont jamais écrasés silencieusement : les conflits sont listés avec des correctifs à appliquer manuellement (ou passez `--overwrite-files`). Refuse une arborescence git sale sauf si `--force` est passé. Options : `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
+- **`zealakit mcp --root <dir>`** : Exécute le serveur MCP stdio confiné à la racine (`--read-only`, `--allow-network`, `--allow-destructive`). Voir [Serveur MCP](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.fr-FR.md).
+- **`zealakit info --json`** : Émet les templates, recipes, écosystèmes, catégories et règles de compatibilité (`schemaVersion: 5`). Les filtres (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) se combinent avec une sémantique ET. Passez `--protocol --json` pour le statut Satellite Protocol v1.
 
 ---
 
-## `zealakit outdated`, `doctor` & `info`
+## Configuration (`zealakit.json` et défauts)
 
-- **`zealakit outdated`** : Compare les plages de dépendances déclarées avec le kit actuel (`package | project | kit | source | status`, ou `--json`) sans modifier de fichiers.
-- **`zealakit doctor`** : Inspecte les chaînes d'outils Node/Go/Python (`uv`) ; à l'intérieur d'un projet généré, joint les `diagnostics[]` de conformité, `.env` par rapport à `.env.example`, `.cursor -> .agents` et les dépendances installées. Les échecs quittent avec `3`.
-- **`zealakit info --json`** : Affiche les templates, recipes, écosystèmes, catégories et règles de compatibilité (`schemaVersion: 5`). Les filtres (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) se combinent avec une sémantique AND.
-- **`zealakit mcp --root <dir>`** : Exécute le serveur MCP sur stdio confiné à `--root` (`--read-only`, `--allow-network`, `--allow-destructive`) — voir [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.fr-FR.md).
-
----
-
-## Configuration (`zealakit.json` & Defaults)
-
-Chaque projet généré enregistre `kitVersion`, `template`, `recipes`, `requestedRecipes` et `createdAt` dans `zealakit.json`. `$schema` pointe vers `./node_modules/zealakit/schema/zealakit.schema.json` lorsqu'il est présent localement, ou se rabat sur l'URL de schéma épinglée à `kitVersion`. Désactivez avec `--no-manifest`.
-
-Les valeurs par défaut sont chargées depuis `~/.config/zealakit/config.json` (`$ZEALAKIT_CONFIG_DIR`), `./zealakit.config.json` et `--config <file>` :
+Les projets générés enregistrent `kitVersion`, `template`, `recipes`, `requestedRecipes` et `createdAt` dans `zealakit.json` (`--no-manifest` le saute). Les défauts du CLI se chargent depuis `~/.config/zealakit/config.json` (`$ZEALAKIT_CONFIG_DIR`), `./zealakit.config.json` ou `--config <file>` :
 
 ```json
 {
@@ -139,15 +240,13 @@ Les valeurs par défaut sont chargées depuis `~/.config/zealakit/config.json` (
 }
 ```
 
----
+## Codes de sortie
 
-## Exit Codes
+| Code | Signification                                                             |
+| ---- | ------------------------------------------------------------------------- |
+| `0`  | Succès, ou invite interactive annulée                                     |
+| `1`  | Erreur interne inattendue                                                 |
+| `2`  | Usage invalide (flag inconnu, mauvaise valeur, recipes en conflit)        |
+| `3`  | Échec de validation, de compatibilité, de porte de sécurité ou de `check` |
 
-| Code | Signification                                                                 |
-| ---- | ----------------------------------------------------------------------------- |
-| `0`  | Succès, ou l'utilisateur a annulé une invite interactive                      |
-| `1`  | Erreur interne inattendue                                                     |
-| `2`  | Utilisation invalide (option inconnue, valeur incorrecte, recipes en conflit) |
-| `3`  | Échec de validation, de compatibilité ou de vérification du projet            |
-
-Les codes de sortie font partie du contrat de stabilité — voir [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md).
+Les codes de sortie font partie du contrat de stabilité — voir [Contrat de stabilité](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md).

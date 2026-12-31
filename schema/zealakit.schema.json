@@ -25,7 +25,7 @@
       "description": "zealakit version that generated the project."
     },
     "ecosystem": {
-      "enum": ["node", "go", "python", "rust"]
+      "enum": ["node", "go", "python", "rust", "godot"]
     },
     "template": {
       "type": "string"
@@ -103,9 +103,27 @@
               "name": { "type": "string" },
               "repo": { "type": "string" },
               "template": { "type": "string" },
-              "ecosystem": { "enum": ["node", "go", "python", "rust"] }
+              "ecosystem": { "enum": ["node", "go", "python", "rust", "godot"] }
             }
           }
+        }
+      }
+    },
+    "disciplines": {
+      "type": "array",
+      "description": "Optional opted-in non-code disciplines (e.g. product).",
+      "items": { "enum": ["product"] }
+    },
+    "docCheck": {
+      "type": "object",
+      "description": "Optional configuration for discipline document checks.",
+      "additionalProperties": false,
+      "properties": {
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": { "type": "string" }
         }
       }
     }

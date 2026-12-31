@@ -59,7 +59,7 @@ pnpm exec tsc --noEmit -p monitor/tsconfig.json
 | `.` | root | `package.json` | JSON write + `pnpm install` |
 | `apps/<name>`, `packages/<name>` | workspace | `<id>/package.json` | JSON write + `pnpm install` |
 | `templates/node/<id>` | template | `<id>/package.json` | JSON write + `pnpm install` (templates are workspace importers) |
-| `recipe/<id>` | recipe | `packages/ecosystem-node/src/registry/recipes/<id>.ts` | In-place edit of the version string only |
+| `recipe/<id>` | recipe | `packages/pack-coding/ecosystems/node/src/registry/recipes/<id>.ts` | In-place edit of the version string only |
 
 Discovery is **explicit**: root + readdir of `apps/`, `packages/`, `templates/node/`, plus the registered recipe list (`RECIPE_LIST`). Do not replace this with a recursive “find every package.json” walk.
 
@@ -144,7 +144,7 @@ Zealakit-specific content in `buildPrompt()`:
 | --- | --- |
 | Identity | Zealakit repository; published root `zealakit` package bundling `dist` + `templates/` + `recipes/` |
 | Package / template lists | from `/api/packages` (`publishedPackageList()`, `templateList()`) |
-| Architecture | core ecosystem-independent ← `ecosystem-*` ← `apps/cli`; templates/recipes are data |
+| Architecture | core ecosystem-independent ← `ecosystem-*` ← `packages/cli`; templates/recipes are data |
 | Inventory | `Kind` column instead of `Ecosystem`; Type includes the recipe overlay |
 | Upgrade write path | root/apps/packages/templates `package.json` + recipe buckets in `registry/recipes/<id>.ts`, then `pnpm install` |
 | Verification | `pnpm build` → `pnpm typecheck` → `pnpm test` (includes scaffold suites for every template/recipe) → `pnpm check` (Oxlint + Oxfmt); plus a sandbox build per affected template |
@@ -172,7 +172,7 @@ grep -n "overlay-core\|Overlay repository\|examples/\|pnpm lint\|css-doctor" mon
 ## Acceptance checklist
 
 1. `pnpm monitor` serves the UI on localhost
-2. Root, `apps/cli`, `packages/*`, 9 Node templates, and 28 Node recipes appear; Go/Python templates and tests do not
+2. Root, `packages/cli`, `packages/*`, 9 Node templates, and 28 Node recipes appear; Go/Python templates and tests do not
 3. Recipe rows equal the registry data (`RECIPE_LIST` packages/devDependencies/overlay buckets)
 4. `POST /api/update` with `"dryRun": true` returns `from`/`to` without writing (package.json and recipe rows)
 5. A real recipe update changes only that version string and the next load shows it
@@ -185,7 +185,7 @@ grep -n "overlay-core\|Overlay repository\|examples/\|pnpm lint\|css-doctor" mon
 | Setting | Value |
 | --- | --- |
 | Package manager | pnpm (`packageManager` in root `package.json`) |
-| Scope | root + `apps/cli` + `packages/{core,ecosystem-node,ecosystem-go,ecosystem-python}` + `templates/node/*` + recipe registry |
+| Scope | root + `packages/cli` + `packages/{core,ecosystem-node,ecosystem-go,ecosystem-python}` + `templates/node/*` + recipe registry |
 | Excluded | `templates/go/**`, `templates/python/**`, `tests/**`, `scripts/**`, `.sandbox/**`, `dist/**` |
 | URL | http://127.0.0.1:4177 (was 4000 before the sync) |
 | Runner | `tsx monitor/server.ts` |

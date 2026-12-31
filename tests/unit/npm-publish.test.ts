@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  assertPackedNoWorkspaceDeps,
   buildPublishCommandArgs,
   defaultDistTag,
   formatHelp,
@@ -18,6 +19,7 @@ describe("npm:publish:* script helpers", () => {
     assert.equal(defaultDistTag("1.0.0-alpha.1"), "alpha");
     assert.equal(defaultDistTag("1.0.0-rc.2"), "rc");
     assert.equal(defaultDistTag("1.0.0-canary.0"), "next");
+    assert.equal(defaultDistTag("1.0.0+2026-12-24"), "latest");
   });
 
   it("parses CLI flags and NPM_PUBLISH_* env overrides without hardcoded destinations", () => {
@@ -45,7 +47,7 @@ describe("npm:publish:* script helpers", () => {
         "--access",
         "public",
         "--target-dir",
-        "packages/core",
+        "internal/core",
         "--dry-run",
         "--no-provenance",
         "--otp",
@@ -58,7 +60,7 @@ describe("npm:publish:* script helpers", () => {
     assert.equal(fromCli.tag, "next");
     assert.equal(fromCli.registry, "https://registry.example.com");
     assert.equal(fromCli.access, "public");
-    assert.equal(fromCli.targetDir, "packages/core");
+    assert.equal(fromCli.targetDir, "internal/core");
     assert.equal(fromCli.dryRun, true);
     assert.equal(fromCli.provenance, false);
     assert.equal(fromCli.otp, "123456");
@@ -66,7 +68,7 @@ describe("npm:publish:* script helpers", () => {
 
     const targets = resolvePublishTargets(fromCli);
     assert.equal(targets.length, 1);
-    assert.equal(targets[0]?.dir, "packages/core");
+    assert.equal(targets[0]?.dir, "internal/core");
   });
 
   it("builds pnpm publish args cleanly with optional overrides", () => {
@@ -126,6 +128,19 @@ describe("npm:publish:* script helpers", () => {
         ),
       /private/,
     );
+    assert.deepEqual(
+      validateManifestForPublish(
+        {
+          name: "@zealakit/zlk-pack-uxui",
+          version: "1.0.0-beta.13",
+          files: ["dist"],
+          license: "Apache-2.0",
+          dependencies: { "@zealakit/sdk": "workspace:^" },
+        },
+        "packages/pack-uxui/package.json",
+      ),
+      { name: "@zealakit/zlk-pack-uxui", version: "1.0.0-beta.13" },
+    );
     assert.throws(
       () =>
         validateManifestForPublish(
@@ -149,5 +164,44 @@ describe("npm:publish:* script helpers", () => {
     assert.equal(isForbidden("package/templates/go/gin-api/.env.example"), false);
     assert.equal(isForbidden("package/.env"), true);
     assert.equal(isForbidden("package/templates/go/gin-api/.env.local"), true);
+
+    assert.throws(
+      () =>
+        validateManifestForPublish(
+          {
+            name: "bad-opt-dep",
+            version: "1.0.0",
+            files: ["dist"],
+            license: "Apache-2.0",
+            optionalDependencies: { "@zealakit/core": "workspace:*" },
+          },
+          "package.json",
+        ),
+      /optionalDependencies/,
+    );
+    assert.throws(
+      () =>
+        assertPackedNoWorkspaceDeps(
+          {
+            name: "packed-bad-opt",
+            version: "1.0.0",
+            optionalDependencies: { "@zealakit/zlk-pack-coding": "workspace:^" },
+          },
+          "zealakit",
+        ),
+      /optionalDependencies/,
+    );
+    assert.throws(
+      () =>
+        assertPackedNoWorkspaceDeps(
+          {
+            name: "packed-bad-dep",
+            version: "1.0.0",
+            dependencies: { "@zealakit/sdk": "workspace:^" },
+          },
+          "zealakit",
+        ),
+      /dependencies/,
+    );
   });
 });

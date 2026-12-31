@@ -27,6 +27,27 @@
             "fileCount": { "type": "integer", "minimum": 0 }
           }
         },
+        "completeness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxDepth",
+            "maxScanMs",
+            "partialAnalysis",
+            "truncatedReasons",
+            "skippedBinaries",
+            "skippedSymlinks"
+          ],
+          "properties": {
+            "maxDepth": { "type": "integer", "minimum": 1 },
+            "maxScanMs": { "type": "integer", "minimum": 1 },
+            "partialAnalysis": { "type": "boolean" },
+            "truncatedReasons": { "type": "array", "items": { "type": "string" } },
+            "skippedBinaries": { "type": "integer", "minimum": 0 },
+            "skippedSymlinks": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "suppressedCount": { "type": "integer", "minimum": 0 },
         "summary": {
           "type": "object",
           "additionalProperties": false,

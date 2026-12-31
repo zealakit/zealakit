@@ -97,7 +97,7 @@ describe("localized prompt template guides and two-tier rules", () => {
   }
 
   it("skills/zealakit and shared skills enforce two-tier execution, stack-mismatch gate, and static verification handoff", () => {
-    const skillText = readRoot("skills/zealakit/SKILL.md");
+    const skillText = readRoot("skills/zealakit/reference.md");
     assert.ok(skillText.includes("Two-Tier Execution & Stack-Mismatch Gate"));
     assert.ok(skillText.includes("Do NOT grill on minor details"));
     assert.ok(skillText.includes("Option A"));

@@ -1,0 +1,102 @@
+{
+  "manifestVersion": 1,
+  "skills": [
+    {
+      "id": "analyze",
+      "command": "/zlk-analyze",
+      "owner": "zealakit-core",
+      "status": "implemented",
+      "yields_to": ["brainstorm", "prd"],
+      "artifacts_in": ["idea"],
+      "artifacts_out": ["brd.md", "spec.md", "prd.md", "data-events.md"],
+      "entry": "skills/progressive/analyze/SKILL.md"
+    },
+    {
+      "id": "analytic-plan",
+      "command": "/zlk-plan",
+      "owner": "zealakit-core",
+      "status": "implemented",
+      "yields_to": ["planning"],
+      "artifacts_in": ["brd.md", "spec.md"],
+      "artifacts_out": ["plan.md"],
+      "entry": "skills/progressive/plan/SKILL.md"
+    },
+    {
+      "id": "analytic-review",
+      "command": "/zlk-review",
+      "owner": "zealakit-core",
+      "status": "implemented",
+      "yields_to": ["code-review"],
+      "artifacts_in": ["spec.md", "plan.md"],
+      "artifacts_out": ["review-report.md"],
+      "entry": "skills/progressive/review/SKILL.md"
+    },
+    {
+      "id": "uxui",
+      "command": "/zlk-uxui",
+      "satellite_package": "@zealakit/zlk-pack-uxui",
+      "status": "implemented",
+      "yields_to": ["design", "figma"],
+      "artifacts_in": ["brd.md", "spec.md"],
+      "artifacts_out": ["uxui-spec.md"],
+      "entry": "skills/uxui/SKILL.md"
+    },
+    {
+      "id": "code-scaffold",
+      "command": "/zlk-code",
+      "satellite_package": "@zealakit/zlk-pack-coding",
+      "status": "implemented",
+      "yields_to": ["coding-agent"],
+      "artifacts_in": ["plan.md", "uxui-spec.md"],
+      "artifacts_out": ["src/"],
+      "entry": "skills/zealakit/reference.md"
+    },
+    {
+      "id": "create-image",
+      "command": "/zlk-create-image",
+      "satellite_package": "@zealakit/zlk-pack-multimedia",
+      "status": "implemented",
+      "artifacts_in": ["uxui-spec.md"],
+      "artifacts_out": ["media-output/images/"],
+      "entry": "skills/media/image/SKILL.md"
+    },
+    {
+      "id": "create-video",
+      "command": "/zlk-create-video",
+      "satellite_package": "@zealakit/zlk-pack-multimedia",
+      "status": "implemented",
+      "artifacts_in": ["spec.md"],
+      "artifacts_out": ["media-output/"],
+      "entry": "skills/media/video/SKILL.md"
+    },
+    {
+      "id": "create-audio",
+      "command": "/zlk-create-audio",
+      "satellite_package": "@zealakit/zlk-pack-multimedia",
+      "status": "implemented",
+      "artifacts_in": ["spec.md"],
+      "artifacts_out": ["media-output/audio/"],
+      "entry": "skills/media/audio/SKILL.md"
+    },
+    {
+      "id": "create-3d",
+      "command": "/zlk-3d",
+      "owner": "zealakit-core",
+      "status": "implemented",
+      "yields_to": ["3d-modeling", "sculta"],
+      "artifacts_in": ["spec.md", "gdd.md", "plan.md"],
+      "artifacts_out": ["3d-output/"],
+      "entry": "skills/media/3d/SKILL.md"
+    },
+    {
+      "id": "workflow",
+      "command": "/zlk-workflow",
+      "owner": "zealakit-core",
+      "status": "implemented",
+      "yields_to": ["workflow"],
+      "artifacts_in": ["idea"],
+      "artifacts_out": ["docs/product/"],
+      "entry": "skills/progressive/workflow/SKILL.md"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-> **[ARCHIVED / Historical]** Pre-`1.0.0-beta.6` snapshot written prior to full Python matrix parity and the Discovery removal pivot. See `docs/internal/BRD.md`, `docs/internal/SPEC.md`, and `AGENTS.md` for the current design.
+> **[ARCHIVED / Historical]** Pre-`1.0.0-beta.6` snapshot written prior to full Python matrix parity and the Discovery removal pivot. Current requirements are in `docs/brd/brd.en-US.md`. Current contracts are in `docs/spec/spec.en-US.md`. `AGENTS.md` remains the agent entry for this repository.
 
 # Ecosystem coverage and consistency audit
 

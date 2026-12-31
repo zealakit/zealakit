@@ -1,76 +1,40 @@
 # Zealakit User Guides
 
-Back to: [README](https://github.com/zealakit/zealakit/blob/main/README.md)
+[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
-## Available Guides
+## Start here
 
-- **CLI Reference** (`cli-reference`):
-  - [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md)
-  - [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md)
-  - [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md)
-  - [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md)
-  - [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.es-ES.md)
-  - [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md)
-  - [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md)
-  - [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md)
-  - [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md)
-- **Templates & Recipes** (`templates-and-recipes`):
-  - [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.en-US.md)
-  - [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.vi-VN.md)
-  - [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.zh-CN.md)
-  - [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ru-RU.md)
-  - [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.es-ES.md)
-  - [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ja-JP.md)
-  - [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.lo-LA.md)
-  - [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.fr-FR.md)
-  - [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.de-DE.md)
-- **External Recipes** (`external-recipes`):
-  - [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.en-US.md)
-  - [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.vi-VN.md)
-  - [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.zh-CN.md)
-  - [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ru-RU.md)
-  - [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.es-ES.md)
-  - [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ja-JP.md)
-  - [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.lo-LA.md)
-  - [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.fr-FR.md)
-  - [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.de-DE.md)
-- **MCP Server** (`mcp`):
-  - [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.en-US.md)
-  - [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.vi-VN.md)
-  - [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.zh-CN.md)
-  - [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ru-RU.md)
-  - [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.es-ES.md)
-  - [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ja-JP.md)
-  - [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.lo-LA.md)
-  - [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.fr-FR.md)
-  - [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.de-DE.md)
-- **Programmatic API** (`programmatic-api`):
-  - [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.en-US.md)
-  - [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.vi-VN.md)
-  - [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.zh-CN.md)
-  - [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ru-RU.md)
-  - [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.es-ES.md)
-  - [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ja-JP.md)
-  - [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.lo-LA.md)
-  - [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.fr-FR.md)
-  - [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.de-DE.md)
-- **Release Guide** (`release`):
-  - [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.en-US.md)
-  - [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.vi-VN.md)
-  - [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.zh-CN.md)
-  - [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ru-RU.md)
-  - [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.es-ES.md)
-  - [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ja-JP.md)
-  - [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.lo-LA.md)
-  - [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.fr-FR.md)
-  - [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.de-DE.md)
-- **Stability & Compatibility** (`stability`):
-  - [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md)
-  - [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md)
-  - [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md)
-  - [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md)
-  - [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.es-ES.md)
-  - [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md)
-  - [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md)
-  - [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md)
-  - [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md)
+Each reading-path page lists all locales under the title.
+
+| Step | EN | VI | Other locales |
+| --- | --- | --- | --- |
+| Install, then get a first result with an agent or the CLI | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md) |
+| Follow Contact Desk feature `F-EXPORT` | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.de-DE.md) |
+| Use plugin commands and hand a compact summary to an agent | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.de-DE.md) |
+| Check artifacts and creative review | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.de-DE.md) |
+| Troubleshoot | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/troubleshoot/troubleshoot.de-DE.md) |
+| Contribute | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/contributing/contributing.de-DE.md) |
+
+## Reference
+
+| Guide | What it covers | EN | VI | Other locales |
+| --- | --- | :-: | :-: | --- |
+| **CLI Reference** | All commands, flags, config defaults, and exit codes | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md) |
+| **Templates & Recipes** | 31 templates, 96 recipes, namespace rules, and examples | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.de-DE.md) |
+| **External Recipes** | Authoring data-only recipes, trust gates, and SHA pinning | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.de-DE.md) |
+| **MCP Server** | Root-confined stdio server and 17 tools for coding agents | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.de-DE.md) |
+| **Programmatic API** | TypeScript `zealakit/api` usage across all 5 ecosystems | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.de-DE.md) |
+| **Release Checklist** | Validation, tarball inspection, and npm publish steps | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.de-DE.md) |
+| **Stability Contract** | Draft contract matrix, pinned tests, and breaking-change rules | [en-US](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md) | [vi-VN](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md) | [zh](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md) · [ru](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md) · [es](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.es-ES.md) · [ja](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) · [lo](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md) · [fr](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md) · [de](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md) |
+
+## Mobile Reference Notes (Docs-Only, Unbundled)
+
+- [react-native-calendars](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md) — pure JS calendar/agenda integration (Expo Go & Dev Builds). The page lists every locale.
+- [react-native-enriched-html](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) — Fabric rich-text editor (Dev Build required). The page lists every locale.
+- [react-native-enriched-markdown](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md) — Fabric Markdown/math/code renderer (Dev Build required). The page lists every locale.
+
+> **Note:** Overview, guide, BRD, spec, and prompt-template pages list `en-US`, `vi-VN`, `zh-CN`, `ru-RU`, `es-ES`, `ja-JP`, `lo-LA`, `fr-FR`, and `de-DE`.
+
+## Product requirements and technical design
+
+[BRD](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.en-US.md) · [Spec](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md). The BRD, spec, and overview pages list every locale under the title.

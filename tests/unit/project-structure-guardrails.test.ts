@@ -20,7 +20,7 @@ const tmp = () => fs.mkdtempSync(path.join(workRoot, `case-${++counter}-`));
 describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)", () => {
   it("documents mandatory project-structure reading, cleanup, and anti-monolith rules in skills", () => {
     const consumerSkill = fs.readFileSync(
-      path.join(PACKAGE_ROOT, "skills/zealakit/SKILL.md"),
+      path.join(PACKAGE_ROOT, "skills/zealakit/reference.md"),
       "utf-8",
     );
     assert.match(consumerSkill, /project-structure\/SKILL\.md/);
@@ -664,10 +664,10 @@ describe("project-structure guardrails (post-scaffold cleanup & anti-monolith)",
     );
   });
 
-  it("aligns rust-tauri-desktop TS UI with vite-react kebab-case layout (no App.tsx) and flags App.tsx in zealakit check", async () => {
+  it("aligns tauri-app TS UI with vite-react kebab-case layout (no App.tsx) and flags App.tsx in zealakit check", async () => {
     const desktopDir = await executeScaffoldPlan(
       buildScaffoldPlan(
-        { projectName: "desktop-kebab", templateId: "rust-tauri-desktop", recipeIds: [] },
+        { projectName: "desktop-kebab", templateId: "tauri-app", recipeIds: [] },
         tmp(),
       ),
     );

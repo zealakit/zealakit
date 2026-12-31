@@ -1,0 +1,11 @@
+# ESP-IDF baseline configuration (used when targeting `std` via `esp-idf-svc` / `esp-idf-sys`).
+# Ignored by pure `no_std` (`esp-hal`) builds.
+
+# Rust often needs a larger main task stack than C defaults:
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8000
+
+# Use 1000 Hz FreeRTOS tick rate for tighter timing granularity:
+CONFIG_FREERTOS_HZ=1000
+
+# Keep default bootloader / logging conservative; tune per board datasheet:
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y

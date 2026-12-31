@@ -25,9 +25,10 @@
           "required": ["template", "ecosystem", "kitVersion", "recipes"],
           "properties": {
             "template": { "type": "string" },
-            "ecosystem": { "type": "string", "enum": ["node", "go", "python", "rust"] },
+            "ecosystem": { "type": "string", "enum": ["node", "go", "python", "rust", "godot"] },
             "kitVersion": { "type": "string" },
-            "recipes": { "type": "array", "items": { "type": "string" } }
+            "recipes": { "type": "array", "items": { "type": "string" } },
+            "disciplines": { "type": "array", "items": { "type": "string", "enum": ["product"] } }
           }
         },
         "summary": {
@@ -43,6 +44,19 @@
         "diagnostics": {
           "type": "array",
           "items": { "$ref": "#/definitions/diagnostic" }
+        },
+        "docAudit": {
+          "type": "object",
+          "required": ["activeDisciplines", "scannedFiles", "exemptedFiles"],
+          "properties": {
+            "activeDisciplines": { "type": "array", "items": { "type": "string" } },
+            "scannedFiles": { "type": "integer", "minimum": 0 },
+            "exemptedFiles": { "type": "integer", "minimum": 0 },
+            "byDocType": { "type": "object" },
+            "searchedPaths": { "type": "array", "items": { "type": "string" } },
+            "truncated": { "type": "boolean" },
+            "skippedOversized": { "type": "integer", "minimum": 0 }
+          }
         },
         "stack": {
           "type": "object",
@@ -95,7 +109,8 @@
             "architecture",
             "dependencies",
             "env",
-            "toolchain"
+            "toolchain",
+            "product-docs"
           ]
         },
         "severity": { "type": "string", "enum": ["error", "warn", "info"] },

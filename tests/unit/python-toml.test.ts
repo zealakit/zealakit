@@ -7,8 +7,8 @@ import { after, describe, it } from "node:test";
 
 import { getManifestAdapter, registerRecipe } from "@zealakit/core/internal";
 
-import { pythonManifestAdapter } from "../../packages/ecosystem-python/src/manifest/adapter.js";
-import { templateList as pythonTemplates } from "../../packages/ecosystem-python/src/registry/templates.js";
+import { pythonManifestAdapter } from "../../packages/pack-coding/ecosystems/python/src/manifest/adapter.js";
+import { templateList as pythonTemplates } from "../../packages/pack-coding/ecosystems/python/src/registry/templates.js";
 import {
   DEPENDENCIES,
   mergeRequirements,
@@ -17,7 +17,7 @@ import {
   readStringArray,
   setProjectName,
   writeStringArray,
-} from "../../packages/ecosystem-python/src/toml.js";
+} from "../../packages/pack-coding/ecosystems/python/src/toml.js";
 
 const tempDirs: string[] = [];
 after(() => {

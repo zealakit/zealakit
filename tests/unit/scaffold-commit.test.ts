@@ -12,7 +12,7 @@ import {
   commitStagedDirectory,
   defaultCommitFileSystem,
   ScaffoldCommitError,
-} from "../../packages/core/src/scaffold/commit.js";
+} from "../../internal/core/src/scaffold/commit.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-commit-test-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

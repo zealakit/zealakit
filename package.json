@@ -1,6 +1,6 @@
 {
   "name": "zealakit",
-  "version": "1.0.0-beta.12",
+  "version": "1.0.0-beta.13",
   "description": "Recipe-based scaffolding CLI, structural compliance checker, and AI-agent skill hub for multi-ecosystem projects",
   "keywords": [
     "cli",
@@ -33,7 +33,9 @@
     "templates",
     "recipes",
     "skills",
+    "plugins",
     "schema",
+    "!skills/disciplines/**",
     "!README_DEV.md",
     "!recipes/tsconfig.json",
     "!recipes/shims.d.ts",
@@ -41,8 +43,18 @@
     "!recipes/**/.cursor",
     "!templates/**/dist",
     "!templates/**/.next",
+    "!templates/**/.nuxt",
     "!templates/**/.svelte-kit",
+    "!templates/**/.godot",
+    "!templates/**/.perry-cache",
     "!templates/**/build",
+    "!templates/**/builds",
+    "!templates/**/export_presets.cfg",
+    "!recipes/**/.nuxt",
+    "!recipes/**/.godot",
+    "!recipes/**/.perry-cache",
+    "!recipes/**/builds",
+    "!recipes/**/export_presets.cfg",
     "!templates/**/storybook-static",
     "!templates/**/node_modules",
     "!templates/**/coverage",
@@ -50,7 +62,7 @@
     "!templates/**/pnpm-lock.yaml"
   ],
   "scripts": {
-    "build": "tsup && tsc -p apps/api/tsconfig.build.json",
+    "build": "tsc -p packages/sdk/tsconfig.build.json && tsc -p packages/pack-uxui/tsconfig.build.json && tsc -p packages/pack-coding/tsconfig.build.json && tsc -p packages/pack-multimedia/tsconfig.build.json && tsc -p packages/pack-3d/tsconfig.build.json && tsup && tsc -p internal/api/tsconfig.build.json",
     "dev": "tsup --watch",
     "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --fix",
@@ -63,24 +75,28 @@
     "sync:skills": "tsx scripts/sync-shared-skills.ts",
     "catalog:sync": "tsx scripts/sync-ecosystem-catalog.ts --write",
     "catalog:check": "tsx scripts/sync-ecosystem-catalog.ts --check",
-    "docs:check": "node .agents/skills/repo-docs/check-docs.mjs",
-    "typecheck": "tsc --noEmit -p packages/core/tsconfig.json && tsc --noEmit -p packages/ecosystem-node/tsconfig.json && tsc --noEmit -p packages/ecosystem-go/tsconfig.json && tsc --noEmit -p packages/ecosystem-python/tsconfig.json && tsc --noEmit -p packages/ecosystem-rust/tsconfig.json && tsc --noEmit -p apps/cli/tsconfig.json && tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/mcp/tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p monitor/tsconfig.json",
+    "docs:check": "node .agents/skills/repo-docs/check-docs.mjs && tsx scripts/check-public-docs.ts",
+    "zealakit:dev": "tsx internal/discipline-product/src/cli-dev.ts",
+    "check:test-gate": "tsx scripts/check-test-gate.ts",
+    "test:security": "tsx --test tests/unit/security-*.test.ts",
+    "typecheck": "tsc --noEmit -p packages/sdk/tsconfig.json && tsc --noEmit -p packages/pack-uxui/tsconfig.json && tsc --noEmit -p packages/pack-coding/tsconfig.json && tsc --noEmit -p packages/pack-multimedia/tsconfig.json && tsc --noEmit -p packages/pack-3d/tsconfig.json && tsc --noEmit -p internal/core/tsconfig.json && tsc --noEmit -p packages/pack-coding/ecosystems/node/tsconfig.json && tsc --noEmit -p packages/pack-coding/ecosystems/go/tsconfig.json && tsc --noEmit -p packages/pack-coding/ecosystems/python/tsconfig.json && tsc --noEmit -p packages/pack-coding/ecosystems/rust/tsconfig.json && tsc --noEmit -p packages/pack-coding/ecosystems/godot/tsconfig.json && tsc --noEmit -p internal/discipline-product/tsconfig.json && tsc --noEmit -p packages/cli/tsconfig.json && tsc --noEmit -p internal/api/tsconfig.json && tsc --noEmit -p internal/mcp/tsconfig.json && tsc --noEmit -p tests/tsconfig.json && tsc --noEmit -p scripts/tsconfig.json && tsc --noEmit -p monitor/tsconfig.json",
     "test": "tsx scripts/test.ts",
     "test:unit": "tsx scripts/test.ts --unit",
     "test:scaffold": "tsx scripts/test.ts --scaffold",
     "test:pack": "tsx scripts/test-e2e-pack.ts",
+    "test:product-factory": "tsx scripts/test-product-factory.ts",
     "test:integration": "tsx scripts/test-integration.ts",
     "test:go": "tsx scripts/test-go-recipes.ts",
     "test:python": "tsx scripts/test-python-recipes.ts",
     "monitor": "tsx monitor/server.ts",
-    "prepack": "tsx scripts/pack-dotfiles.ts add",
-    "postpack": "tsx scripts/pack-dotfiles.ts remove",
+    "prepack": "node --import tsx scripts/pack-dotfiles.ts add",
+    "postpack": "node --import tsx scripts/pack-dotfiles.ts remove",
     "prepublishOnly": "pnpm build",
     "npm:publish:check": "tsx scripts/npm-publish.ts check",
     "npm:publish:cli": "tsx scripts/npm-publish.ts cli",
     "npm:publish:all": "tsx scripts/npm-publish.ts all",
     "npm:publish:dry": "tsx scripts/npm-publish.ts all --dry-run",
-    "test:sandbox": "rm -rf .sandbox/*/ && mkdir -p .sandbox && cd .sandbox && tsx ../apps/cli/src/index.ts"
+    "test:sandbox": "rm -rf .sandbox/*/ && mkdir -p .sandbox && cd .sandbox && tsx ../packages/cli/src/index.ts"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -100,6 +116,7 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
+    "@zealakit/sdk": "workspace:^",
     "commander": "^15.1.0",
     "fs-extra": "^11.4.1",
     "picocolors": "^1.1.1"
@@ -109,7 +126,9 @@
     "@types/node": "^26.6.12",
     "@zealakit/cli": "workspace:*",
     "@zealakit/core": "workspace:*",
+    "@zealakit/discipline-product": "workspace:*",
     "@zealakit/ecosystem-go": "workspace:*",
+    "@zealakit/ecosystem-godot": "workspace:*",
     "@zealakit/ecosystem-node": "workspace:*",
     "@zealakit/ecosystem-python": "workspace:*",
     "@zealakit/ecosystem-rust": "workspace:*",
@@ -122,7 +141,7 @@
   "exports": {
     ".": "./dist/index.js",
     "./api": {
-      "types": "./dist/types/apps/api/src/index.d.ts",
+      "types": "./dist/types/internal/api/src/index.d.ts",
       "import": "./dist/api.js",
       "default": "./dist/api.js"
     },

@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Zealakit thin harness plugin manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "version",
+    "description",
+    "license",
+    "updatePolicy",
+    "protocolCheck",
+    "mcpServers",
+    "commands"
+  ],
+  "properties": {
+    "name": { "type": "string", "pattern": "^zealakit(-[a-z0-9-]+)?$" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$" },
+    "harness": { "enum": ["claude-code", "gemini", "grok", "deepseek"] },
+    "description": { "type": "string", "minLength": 10 },
+    "license": { "const": "Apache-2.0" },
+    "updatePolicy": { "enum": ["notify", "manual"] },
+    "protocolCheck": { "const": "zealakit info --protocol --json" },
+    "mcpServers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zealakit"],
+      "properties": {
+        "zealakit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command", "args"],
+          "properties": {
+            "command": { "const": "zealakit" },
+            "args": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^\\.\\./\\.\\./skills/zealakit/commands/zlk-[a-z0-9-]+\\.md$"
+      }
+    }
+  }
+}

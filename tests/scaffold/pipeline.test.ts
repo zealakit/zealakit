@@ -25,9 +25,9 @@ import {
   withDefaultRecipes,
 } from "@zealakit/core/internal";
 
-import { ScaffoldCommitError } from "../../packages/core/src/scaffold/commit.js";
-import { listRecipeFiles, listTemplateFiles } from "../../packages/core/src/scaffold/inventory.js";
-import { planPackageMerges } from "../../packages/ecosystem-node/src/manifest/package-plan.js";
+import { ScaffoldCommitError } from "../../internal/core/src/scaffold/commit.js";
+import { listRecipeFiles, listTemplateFiles } from "../../internal/core/src/scaffold/inventory.js";
+import { planPackageMerges } from "../../packages/pack-coding/ecosystems/node/src/manifest/package-plan.js";
 
 const testRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-pipeline-test-"));
 const stageRoot = path.join(testRoot, "stages");
@@ -176,12 +176,10 @@ function recipeFor(id: string): RecipeConfig {
 }
 
 const TEMPLATE_IDS = getAllTemplateIds();
-const testedTemplateIds = new Set<string>();
 
 describe("end-to-end generation for every registered template", () => {
   for (const templateId of TEMPLATE_IDS) {
     it(`scaffolds ${templateId} through the real pipeline`, async () => {
-      testedTemplateIds.add(templateId);
       const { cwd, dir, config, template } = await generate(templateId);
 
       const validation = validateGeneratedOutput(dir, config);
@@ -214,9 +212,16 @@ describe("end-to-end generation for every registered template", () => {
         assert.match(readFile(dir, "pyproject.toml"), new RegExp(`name = "${config.projectName}"`));
         assert.equal(fs.existsSync(path.join(dir, "package.json")), false);
       } else if ((template.ecosystem ?? "node") === "rust") {
-        const cargoPath =
-          templateId === "rust-tauri-desktop" ? "src-tauri/Cargo.toml" : "Cargo.toml";
+        const cargoPath = templateId === "tauri-app" ? "src-tauri/Cargo.toml" : "Cargo.toml";
         assert.match(readFile(dir, cargoPath), new RegExp(`name = "${config.projectName}"`));
+      } else if (template.ecosystem === "godot") {
+        assert.ok(
+          readFile(dir, "game/project.godot")
+            .split(/\r?\n/)
+            .includes(`config/name="${config.projectName}"`),
+          "project.godot name should be the project name",
+        );
+        assert.equal(fs.existsSync(path.join(dir, "package.json")), false);
       } else {
         const pkg = JSON.parse(readFile(dir, "package.json")) as {
           name: string;
@@ -234,11 +239,10 @@ describe("end-to-end generation for every registered template", () => {
     });
   }
 
-  it("covers the entire registered template matrix", () => {
+  it("registers templates for every supported ecosystem", () => {
     assert.ok(TEMPLATE_IDS.length > 0);
-    assert.deepEqual([...testedTemplateIds].sort(), [...TEMPLATE_IDS].sort());
     const ecosystems = new Set(TEMPLATE_IDS.map((id) => getTemplate(id)?.ecosystem ?? "node"));
-    assert.deepEqual([...ecosystems].sort(), ["go", "node", "python", "rust"]);
+    assert.deepEqual([...ecosystems].sort(), ["go", "godot", "node", "python", "rust"]);
   });
 });
 

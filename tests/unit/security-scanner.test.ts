@@ -11,7 +11,7 @@ import {
   scanDirectory,
   scanMarkdownContent,
   scanScriptContent,
-} from "../../packages/core/src/security/index.js";
+} from "../../internal/core/src/security/index.js";
 
 function collectSkillRoots(baseDir: string): string[] {
   const results: string[] = [];

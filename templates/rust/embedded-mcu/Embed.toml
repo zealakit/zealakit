@@ -1,0 +1,16 @@
+# probe-rs configuration (`cargo embed` / `probe-rs run`).
+# Replace `chip` with your exact part number before running any probe command.
+# Never auto-flash hardware without explicit user confirmation.
+
+[default.general]
+chip = "STM32F401RETx"
+
+[default.reset]
+halt_afterwards = false
+
+[default.rtt]
+enabled = true
+up_mode = "NoBlockSkip"
+
+[default.gdb]
+enabled = false

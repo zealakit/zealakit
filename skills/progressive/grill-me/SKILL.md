@@ -12,12 +12,13 @@ Trigger this skill whenever a request lacks platform, core feature scope, or per
 
 - **Trigger `grill-me`:** Missing platform (web SPA, full-stack monolith, desktop, API, CLI), unclear core workflows, or missing storage/auth expectations.
 - **Skip `grill-me`:** Both business scope and technical baseline are already clear and aligned — proceed directly to the **Pre-Scaffold Approval Gate** (`system-design` summary table).
+- **Precedence with specialist skills:** When `ba` or `uxui` skills are installed/active, merge their questions into the same single-turn intake (4–6 MCQs max total) and let those specialist skills govern product scope (`ba`) and visual direction/palette (`uxui`, code-oriented only; existing UI skips grilling and preserves incumbent tokens/copy) instead of re-asking those dimensions here.
 
 ## 2. Focused 3–4 Multiple-Choice Pass
 
 Ask **3–4 short multiple-choice questions** in plain language with a **(Recommended)** default on each so the user can reply in one message (or say _"use defaults"_):
 
-1. **Platform & Topology:** e.g., Web App SPA (Recommended for UI/local), Full-Stack Web + DB, Desktop (Tauri), or Standalone API/CLI (for Rust backends, default to **Axum** (`rust-axum-api`) for REST/JSON APIs & Tower, or **Actix Web** (`rust-actix-api`) for high-throughput services).
+1. **Platform & Topology:** e.g., Web App SPA (Recommended for UI/local), Full-Stack Web + DB, Desktop (Tauri), or Standalone API/CLI (for Rust backends, default to **Axum** (`axum-api`) for REST/JSON APIs & Tower, or **Actix Web** (`actix-api`) for high-throughput services).
 2. **Core Workflows & Scope:** Main user flows/screens and whether this is a local single-user app or multi-user with auth.
 3. **Data & Storage:** Local browser storage / SQLite (`data/app.db`, Recommended for local-first) vs. PostgreSQL / external API.
 4. **UI Kit** _(when UI applies)_: **Zealakit Headless (`@zealakit/*` + Tailwind CSS)** (Recommended default), or another kit (`shadcn-ui`, `shadcn-vue`, `mui`, `antd`, `nuxt-ui`).

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "zealakit-gemini",
+  "displayName": "Zealakit",
+  "version": "1.0.0",
+  "description": "Analytic-First Product Factory thin plugin for Gemini and Antigravity. Zero duplicated templates, recipes, or binaries.",
+  "license": "Apache-2.0",
+  "suggestedPrompts": [
+    "Use zealakit to preview a new project before writing files",
+    "/zlk-analyze Start discovery and business analysis for a new product",
+    "/zlk-plan Create a phased implementation plan from docs/product/"
+  ]
+}

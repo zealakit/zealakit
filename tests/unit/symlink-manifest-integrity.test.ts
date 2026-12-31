@@ -14,7 +14,7 @@ import {
   validateGeneratedOutput,
 } from "@zealakit/core/internal";
 
-import { mergePackageJson } from "../../packages/ecosystem-node/src/manifest/package-json.js";
+import { mergePackageJson } from "../../packages/pack-coding/ecosystems/node/src/manifest/package-json.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-integrity-test-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

@@ -54,6 +54,16 @@ jobs:
       - name: Dead-export check
         run: pnpm check:exports
 
+      # Note: pull_request trigger above is commented out by default; uncomment lines 4-5
+      # when enabling automatic PR enforcement (and set actions/checkout fetch-depth: 0).
+      - name: Check test-generation gate
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: pnpm check:test-gate
+
+      - name: Run security & prompt-injection suites
+        run: pnpm test:security
+
       - name: Run unit tests
         run: pnpm test:unit
 

@@ -1,29 +1,27 @@
-# Release checklist
+# 发布检查清单
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.de-DE.md)
 
-将 `zealakit` 发布到 npm 的手动、可重复流程。
+按拓扑顺序发布 Zealakit 的 6 个 npm 目标的手动、可重复流程：**`@zealakit/sdk` → `@zealakit/zlk-pack-uxui` → `@zealakit/zlk-pack-coding` → `@zealakit/zlk-pack-multimedia` → `@zealakit/zlk-pack-3d` → `zealakit`**。
 
-## 1. Prepare
+## 1. 准备
 
-1. 在 `package.json` 中递增 `version`（支持 semver；支持诸如 `beta` 等预发布标识）。
-2. 为用户可见的变更更新 `CHANGELOG.md`、`README*.md` 以及 `docs/` 下的参考文档。
-3. 确认受支持的运行时要求：
-   - CLI 需要 Node.js 22.12+
-   - Nuxt 模板：Node.js 22.22+
-   - Go 模板：Go 1.22+
-   - Python 模板：Python 3.11+ 和 `uv`
-4. 运行 `pnpm install --frozen-lockfile`，如果依赖项有变更则提交 lockfile。
+1. 在全部 6 个可发布 manifest 和内部 lockstep 包中提升 `version`。
+2. 更新 `CHANGELOG.md`，以及 `README.md` / `docs/` 下受影响的 EN/VI 文档。
+3. 确认运行时基线：Node.js `22.12+`（Nuxt `22.22+`）、Go `1.22+`、Python `3.11+` + `uv`、Rust（`rustup`/`cargo`）、Godot `4.x`。
+4. 运行 `pnpm install --frozen-lockfile`，如有 lockfile 变更则提交。
 
-## 2. Validate
+## 2. 校验
 
 ```bash
-pnpm check
-pnpm typecheck
-pnpm build
+pnpm check                  # oxlint --deny-warnings && oxfmt --check
+pnpm typecheck              # all 18 tsconfig projects
+pnpm build                  # sdk, packs, tsup CLI/API bundle
 pnpm check:exports
 pnpm check:skills
+pnpm catalog:check
 pnpm docs:check
+pnpm test:security
 pnpm test
 pnpm test:go --require-toolchain
 pnpm test:python --require-toolchain
@@ -31,25 +29,23 @@ pnpm test:pack
 pnpm test:integration
 ```
 
-除非传入 `--require-toolchain`，否则 `test:go` 和 `test:python` 在本地会干净地跳过。`test:pack` 和 `test:integration` 会在工作区之外安装打包后的 tarball。
+除非传入 `--require-toolchain`，`test:go` 和 `test:python` 会干净地跳过。
 
-## 3. Inspect the artifact
+## 3. 检查 Tarball
 
 ```bash
 pnpm pack --pack-destination /tmp/zealakit-release
 tar -tzf /tmp/zealakit-release/zealakit-*.tgz | head
 ```
 
-检查：
+确认：
 
-- `dist/index.js` 存在且可执行；`dist/api.js` 和 `dist/types/` 存在。
-- `README.md`、`LICENSE`、`NOTICE`、`templates/LICENSE`、`recipes/LICENSE`、`templates/`、`recipes/`、`schema/` 和 `skills/` 存在。
-- `apps/`、`packages/`、`tests/`、`scripts/`、`monitor/` 和 `*.map` 不存在。
-- 没有打包 `.cursor` 符号链接或 `node_modules`。
-- `package.json` 的 `bin` 指向 `./dist/index.js`。
-- 没有运行时依赖指向 `workspace:*`。
+- `dist/index.js` 可执行；存在 `dist/api.js` 和 `dist/types/`。
+- 包含 `README.md`、`LICENSE`、`NOTICE`、`templates/LICENSE`、`recipes/LICENSE`、`templates/`、`recipes/`、`schema/` 和 `skills/`。
+- 不存在 `packages/`、`internal/`、`tests/`、`scripts/`、`monitor/`、`*.map`、`.cursor` 符号链接和 `node_modules`。
+- `package.json` 的 `bin` 指向 `./dist/index.js`，并且零个运行时依赖使用 `workspace:*`。
 
-## 4. Clean install
+## 4. 干净安装冒烟
 
 ```bash
 mkdir /tmp/zealakit-install && cd /tmp/zealakit-install
@@ -60,22 +56,20 @@ npm install /tmp/zealakit-release/zealakit-*.tgz
 ./node_modules/.bin/zealakit create smoke -t vite-react -w oxc -y
 ```
 
-`pnpm test:integration` 会在临时目录中自动执行相同的流程。
+`pnpm test:integration` 会在临时目录中自动完成这一步。
 
-## 5. Publish
+## 5. 发布
 
 ```bash
-pnpm npm:publish:check       # lint, docs/skills/exports, typecheck, build, unit tests, pack & tarball inspection (no login)
-pnpm npm:publish:dry         # full preflight + pnpm publish --dry-run
-pnpm npm:publish:cli         # asks for confirmation; publishes `zealakit` and prints the git tag command
-pnpm npm:publish:all         # preflights and publishes all configured targets in order
+pnpm npm:publish:check       # full preflight + pack inspection (no login)
+pnpm npm:publish:dry         # preflight + pnpm publish --dry-run
+pnpm npm:publish:cli         # confirm & publish root `zealakit`
+pnpm npm:publish:all         # preflight & publish all 6 targets in order
 ```
 
-可通过 CLI 标志（`--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`）或环境变量（`NPM_PUBLISH_TAG`、`NPM_PUBLISH_REGISTRY`、`NPM_PUBLISH_ACCESS`、`NPM_PUBLISH_TARGET_DIR`、`NPM_PUBLISH_ALLOW_DIRTY`）覆盖 dist-tag、registry、access 或包目录。切勿提交令牌；请通过 `npm login` 进行身份验证。
+覆盖项：`--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`（或 `NPM_PUBLISH_*` 环境变量）。绝不提交 token — 使用 `npm login`。脚本会拒绝脏工作树（除非 `--allow-dirty`）、重复使用的版本、`workspace:*` 运行时依赖，以及缺失的认证。
 
-发布脚本会拒绝脏工作区（除非指定 `--allow-dirty`）、已使用过的版本、`workspace:*` 运行时依赖以及缺少 npm 身份验证的情况。
-
-发布后：
+发布之后：
 
 ```bash
 git tag v<version>

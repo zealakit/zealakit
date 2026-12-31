@@ -20,7 +20,7 @@ import { validateJsonSchema } from "../helpers/json-schema.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-contract-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));
@@ -213,6 +213,24 @@ describe("JSON output contracts", () => {
     assert.equal(nodeApp.status, 0, nodeApp.stderr);
     const nodeCheck = run(["check", "--json"], { cwd: path.join(nodeApp.cwd, "chk-node") });
     assert.equal(nodeCheck.status, 0, nodeCheck.stderr);
+    expectValid("check", JSON.parse(nodeCheck.stdout));
+
+    for (const [dirName, tpl] of [
+      ["chk-godot", "godot"],
+      ["chk-bloom", "bloom"],
+    ] as const) {
+      const gameApp = run(["create", dirName, "-t", tpl, "-y"]);
+      assert.equal(gameApp.status, 0, gameApp.stderr);
+      const gameCheck = run(["check", "--json"], { cwd: path.join(gameApp.cwd, dirName) });
+      assert.equal(gameCheck.status, 0, gameCheck.stderr);
+      expectValid("check", JSON.parse(gameCheck.stdout));
+
+      const l10nRel = tpl === "godot" ? "game/locales/l10n.json" : "locales/l10n.json";
+      const l10nData = JSON.parse(
+        fs.readFileSync(path.join(gameApp.cwd, dirName, l10nRel), "utf-8"),
+      );
+      expectValid("game-l10n", l10nData);
+    }
     expectValid("check", JSON.parse(nodeCheck.stdout));
 
     const goApp = run(["create", "chk-go", "-t", "stdlib-api", "-y"]);

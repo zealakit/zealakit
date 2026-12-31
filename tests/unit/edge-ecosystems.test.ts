@@ -13,19 +13,19 @@ import {
   scaffoldProject,
 } from "@zealakit/core/internal";
 
-import { goManifestAdapter } from "../../packages/ecosystem-go/src/manifest/adapter.js";
-import { parseGoVersion } from "../../packages/ecosystem-go/src/version.js";
-import { nodeManifestAdapter } from "../../packages/ecosystem-node/src/manifest/adapter.js";
-import { mergePackageJson } from "../../packages/ecosystem-node/src/manifest/package-json.js";
-import { validateNpmOutput } from "../../packages/ecosystem-node/src/validation/output.js";
-import { pythonManifestAdapter } from "../../packages/ecosystem-python/src/manifest/adapter.js";
+import { goManifestAdapter } from "../../packages/pack-coding/ecosystems/go/src/manifest/adapter.js";
+import { parseGoVersion } from "../../packages/pack-coding/ecosystems/go/src/version.js";
+import { nodeManifestAdapter } from "../../packages/pack-coding/ecosystems/node/src/manifest/adapter.js";
+import { mergePackageJson } from "../../packages/pack-coding/ecosystems/node/src/manifest/package-json.js";
+import { validateNpmOutput } from "../../packages/pack-coding/ecosystems/node/src/validation/output.js";
+import { pythonManifestAdapter } from "../../packages/pack-coding/ecosystems/python/src/manifest/adapter.js";
 import {
   DEPENDENCIES,
   mergeRequirements,
   parseRequirement,
   readStringArray,
   writeStringArray,
-} from "../../packages/ecosystem-python/src/toml.js";
+} from "../../packages/pack-coding/ecosystems/python/src/toml.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-edge-eco-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

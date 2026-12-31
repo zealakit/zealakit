@@ -1,132 +1,99 @@
-# Programmatic API
+# Programmatische API
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.de-DE.md)
 
-Zealakit kann aus TypeScript heraus verwendet werden, ohne die CLI aufzurufen. Die API ist eine schlanke Fassade über dieselbe Registry, Metadaten-Abfrageschicht, Scaffold-Pipeline und den Struktur-Konformitätsprüfer, die auch von der CLI verwendet werden.
+Nutzen Sie Zealakit direkt aus TypeScript (Node.js 22.12+, ohne TTY/`@clack/prompts`/`process.exit`). Das npm-Paket `zealakit` liefert die ESM-API mit gebündelten Typen unter **`zealakit/api`** und kapselt dieselbe Registry-, Metadaten-, Scaffold- und Konformitätspipeline wie die CLI.
 
-**Distribution:** Das npm-Paket `zealakit` liefert die API als Subpath `zealakit/api` (ESM, mit gebündelten Typen) neben der CLI aus. Innerhalb dieses Repositories entspricht derselbe Code `@zealakit/core` plus `@zealakit/ecosystem-node` / `@zealakit/ecosystem-go` / `@zealakit/ecosystem-python`.
+In diesem Repo re-exportiert die API `@zealakit/core` plus alle 5 Ökosystemmodule (`node`, `go`, `python`, `rust`, `godot`).
 
-```ts
-import { createZealakit, goEcosystem, nodeEcosystem, pythonEcosystem } from "zealakit/api";
-```
+## Ökosysteme registrieren
 
-## Requirements
-
-- Node.js 22.12+
-- Es sind weder Terminal, TTY, `@clack/prompts` noch `process.exit` beteiligt.
-
-## Register ecosystems
-
-Die Registrierung ist explizit und sicher; `createZealakit` importiert niemals Ökosystem-Pakete dynamisch. Verwenden Sie nur die Ökosysteme, die Sie benötigen.
+Die Registrierung ist explizit — `createZealakit` importiert Ökosysteme nie dynamisch. Jeder Aufruf erstellt eine isolierte `Registry` (`AsyncLocalStorage`), damit getrennte Instanzen keinen Zustand leaken.
 
 ```ts
-import { createZealakit, nodeEcosystem } from "zealakit/api";
+import {
+  createZealakit,
+  goEcosystem,
+  godotEcosystem,
+  nodeEcosystem,
+  pythonEcosystem,
+  rustEcosystem,
+} from "zealakit/api";
 
-const zealakit = createZealakit({ ecosystems: [nodeEcosystem] });
-```
-
-Alle drei Ökosysteme:
-
-```ts
 const zealakit = createZealakit({
-  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem],
+  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem, rustEcosystem, godotEcosystem],
 });
 ```
 
-- Doppelte oder unbekannte Ökosystem-IDs werfen einen Fehler, bevor irgendein Registrierungs-Seiteneffekt auftritt.
-- Jeder Aufruf von `createZealakit()` erstellt eine isolierte `Registry`-Instanz (über `AsyncLocalStorage` abgegrenzt), sodass mehrere Instanzen mit unterschiedlichen Ökosystemen niemals Zustand miteinander teilen.
+Doppelte oder unbekannte Ökosystem-IDs werfen, bevor irgendein Seiteneffekt eintritt.
 
-## Metadata
+## Metadaten & Planung (schreibgeschützt)
 
-Alle Ergebnisse sind losgelöste Snapshots mit deterministischer Sortierung.
+Alle Metadaten-Snapshots sind losgelöst und deterministisch sortiert. Die Planung schreibt nie Dateien.
 
 ```ts
 const templates = zealakit.metadata.getTemplates({ ecosystem: "node", scope: "server" });
 const recipes = zealakit.metadata.getRecipes({ templateId: "nest" });
 const ecosystems = zealakit.metadata.getEcosystems();
-```
 
-## Scaffold plan (read-only)
-
-```ts
 const plan = zealakit.scaffold.plan(
   { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
   { cwd: "/tmp/work" },
 );
+console.log(plan.blockers);
+```
 
-if (plan.blockers.length > 0) {
-  // report plan.blockers / plan.checks / plan.packages
+## Projektdateien schreiben
+
+```ts
+if (plan.blockers.length === 0) {
+  const result = await zealakit.scaffold.create(
+    { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
+    { cwd: "/tmp/work" },
+  );
+  console.log(result.outputDirectory);
 }
 ```
 
-Die Planung schreibt niemals Dateien und erstellt keine Verzeichnisse.
+`scaffold.create` führt Staging → Validierung → atomaren Commit aus und lehnt ungültige Konfigurationen oder nicht leere Ziele vor dem Schreiben ab.
 
-## Scaffold execution (explicit)
+## Multi-App-Stacks (`monorepo` und `polyrepo`)
 
-```ts
-const result = await zealakit.scaffold.create(
-  { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
-  { cwd: "/tmp/work" },
-);
-
-console.log(result.outputDirectory); // absolute target directory
-```
-
-- Führt dieselbe Staging → Validate → Atomic-Commit-Pipeline wie die CLI aus, einschließlich Manifest-Zusammenführung, `.cursor → .agents` und Validierung der generierten Ausgabe.
-- Lehnt ungültige Konfigurationen und nicht-leere Zielverzeichnisse (nicht-interaktive `yes`-Semantik) vor dem Schreiben ab.
-- `recipeIds` im Ergebnis stimmt mit dem geplanten aufgelösten Recipe-Set überein.
-
-### Multi-app stacks (`monorepo` and `polyrepo`)
+Für Next.js und Go ist `polyrepo` erforderlich. `monorepo` unterstützt nur Node.js-Templates.
 
 ```ts
-const stackPlan = zealakit.scaffold.planStack(
-  {
-    projectName: "shop",
-    mode: "polyrepo", // or "monorepo" (default)
-    members: [
-      { name: "web", templateId: "next", recipeIds: ["oxc"] },
-      { name: "api", templateId: "gin-api", recipeIds: [] },
-    ],
-  },
-  { cwd: "/tmp/work" },
-);
-
+const stack = {
+  projectName: "shop",
+  mode: "polyrepo" as const,
+  members: [
+    { name: "web", templateId: "next", recipeIds: ["oxc"] },
+    { name: "api", templateId: "gin-api", recipeIds: [] },
+  ],
+};
+const options = { cwd: "/tmp/work" };
+const stackPlan = zealakit.scaffold.planStack(stack, options);
 if (stackPlan.blockers.length === 0) {
-  const stackResult = await zealakit.scaffold.createStack(
-    {
-      projectName: "shop",
-      mode: "polyrepo",
-      members: [
-        { name: "web", templateId: "next", recipeIds: ["oxc"] },
-        { name: "api", templateId: "gin-api", recipeIds: [] },
-      ],
-    },
-    { cwd: "/tmp/work" },
-  );
+  const stackResult = await zealakit.scaffold.createStack(stack, options);
   console.log(stackResult.members.map((m) => m.outputDirectory));
 }
 ```
 
-## Errors
-
-| Fehler | Ausgelöst durch |
-| --- | --- |
-| `ScaffoldValidationError` (`errors[]`) | ungültige Konfiguration, nicht-leeres Ziel, Plan-/Ausgabevalidierung |
-| `ScaffoldCommitError` (Backup-/Temp-Pfade am Fehlerobjekt) | Dateisystem-/Commit-Fehler |
-
-Die programmatische API verwendet keine Exit-Codes.
-
-## Existing projects
+## Bestehende Projekte
 
 ```ts
-const plan = zealakit.project.planAdd("./my-app", ["zustand"]); // read-only
-if (plan.blockers.length === 0) zealakit.project.applyAdd(plan); // conflicts are kept
-const checkReport = zealakit.project.check("./my-app", { strict: false, fix: false }); // ProjectCheckReport
+const addPlan = zealakit.project.planAdd("./my-app", ["zustand"]); // read-only
+if (addPlan.blockers.length === 0) zealakit.project.applyAdd(addPlan); // keeps edited files
+const report = zealakit.project.check("./my-app", { strict: false, fix: false });
 const outdated = zealakit.project.outdated("./my-app");
 ```
 
-`zealakit.project.check(dir, options)` führt eine Offline-Prüfung auf Struktur-, Agenten-Doku-/Skill-, Manifest-/Abhängigkeits- und `.env`-Konformität durch und gibt einen strukturierten `ProjectCheckReport` (`schemaVersion: 1`, `ok`, `summary`, `diagnostics`, `appliedFixes?`) zurück.
+`zealakit.project.check` führt Offline-Prüfungen von Struktur, skill, Manifest, Abhängigkeiten und `.env` aus und liefert `ProjectCheckReport` (`schemaVersion: 1`, `ok`, `summary`, `diagnostics`, `appliedFixes?`).
 
-## Stability
+## Fehler & Stabilität
 
-`zealakit/api` folgt [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md): Die Laufzeit-Exportliste wird durch `tests/unit/api-public-exports.test.ts` gesichert, und der gepackte Tarball wird mit `pnpm test:pack` installiert, ausgeführt und typgeprüft.
+| Fehler | Ausgelöst von |
+| --- | --- |
+| `ScaffoldValidationError` (`errors[]`) | Ungültige Konfiguration, nicht leeres Ziel, Plan-/Ausgabevalidierung |
+| `ScaffoldCommitError` (Backup-/Temp-Pfade) | Dateisystem- oder Commit-Fehler |
+
+`zealakit/api` nutzt Exceptions statt Exit-Codes. Runtime-Exporte sind durch `tests/unit/api-public-exports.test.ts` festgeschrieben und durch `pnpm test:pack` smoke-getestet — siehe [Stabilitätsvertrag](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md).

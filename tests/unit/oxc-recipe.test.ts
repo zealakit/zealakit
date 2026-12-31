@@ -41,6 +41,7 @@ const EXPECTED: Record<string, { plugins: string[]; browser: boolean; node?: boo
   nest: { plugins: ["node", "vitest"], browser: false },
   hono: { plugins: ["node", "vitest"], browser: false },
   "react-native": { plugins: ["react", "react-perf"], browser: false, node: false },
+  bloom: { plugins: ["node"], browser: false },
 };
 
 describe("oxc recipe", () => {
@@ -49,7 +50,7 @@ describe("oxc recipe", () => {
     assert.ok(recipe);
     assert.deepEqual(getRecipeCategories(recipe), ["linter"]);
     assert.equal(recipe.exclusive, true);
-    assert.deepEqual(recipe.supportedScopes, ["client", "server", "hybrid", "mobile"]);
+    assert.deepEqual(recipe.supportedScopes, ["client", "server", "hybrid", "mobile", "game"]);
     const npm = getNpmManifest(recipe);
     assert.ok(npm);
     assert.deepEqual(npm.devDependencies, {

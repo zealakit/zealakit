@@ -1,0 +1,25 @@
+{
+  "NAME": {
+    "LABEL": "Name",
+    "PLACEHOLDER_INPUT": "Enter name"
+  },
+  "EMAIL": {
+    "LABEL": "Email",
+    "PLACEHOLDER_INPUT": "Enter email"
+  },
+  "PASSWORD": {
+    "LABEL": "Password",
+    "PLACEHOLDER_INPUT": "Enter password"
+  },
+  "DESCRIPTION": {
+    "LABEL": "Description",
+    "PLACEHOLDER_INPUT": "Enter description"
+  },
+  "SOME_SELECT": {
+    "LABEL": "Some select",
+    "PLACEHOLDER_SELECT": "Select some select"
+  },
+  "CONTACT_NAME": "Name",
+  "CONTACT_COMPANY": "Company",
+  "CONTACT_EMAIL": "Email"
+}

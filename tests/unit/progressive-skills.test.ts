@@ -5,14 +5,14 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import { createZealakit } from "../../packages/core/src/index.js";
+import { createZealakit } from "../../internal/core/src/index.js";
 import {
   addProgressiveSkill,
   inspectCompanionHarness,
   inspectInstalledSkills,
   upgradeInstalledSkills,
-} from "../../packages/core/src/lighthouse/index.js";
-import { nodeEcosystem } from "../../packages/ecosystem-node/src/index.js";
+} from "../../internal/core/src/lighthouse/index.js";
+import { nodeEcosystem } from "../../packages/pack-coding/ecosystems/node/src/index.js";
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-prog-skills-"));
 after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));
@@ -34,7 +34,16 @@ describe("Progressive skills & harness non-interference", () => {
     const before = inspectInstalledSkills(projDir);
     assert.deepEqual(
       before.map((s) => s.id),
-      ["design-patterns", "system-design", "grill-me"],
+      [
+        "design-patterns",
+        "system-design",
+        "grill-me",
+        "analyze",
+        "plan",
+        "review",
+        "workflow",
+        "terse-chat",
+      ],
     );
     assert.equal(
       before.every((s) => !s.installed),
@@ -111,7 +120,10 @@ describe("Progressive skills & harness non-interference", () => {
     });
     const plannedPaths = plan.files.map((f) => f.path);
     assert.equal(
-      plannedPaths.some((p) => p.includes("design-patterns") || p.includes("system-design")),
+      plannedPaths.some(
+        (p) =>
+          p.includes("design-patterns") || p.includes("system-design") || p.includes("terse-chat"),
+      ),
       false,
     );
 
@@ -176,7 +188,7 @@ describe("Progressive skills & harness non-interference", () => {
     assert.ok(sdSkill.includes("Changed:"));
 
     const coreSkill = fs.readFileSync(
-      path.resolve(import.meta.dirname, "../../skills/zealakit/SKILL.md"),
+      path.resolve(import.meta.dirname, "../../skills/zealakit/reference.md"),
       "utf-8",
     );
     assert.ok(coreSkill.includes("Two-Phase Discovery Gate"));
@@ -248,11 +260,11 @@ describe("Progressive skills & harness non-interference", () => {
     assert.equal(v1Upgraded.items[0]?.toVersion, "1.1.0");
   });
 
-  it("registers grill-me progressive skill, detects companion harness plugins like ponytail, and routes underspecified prompts", () => {
+  it("registers grill-me progressive skill, detects companion harness plugins like graphify, and routes underspecified prompts", () => {
     const dir = path.join(tmpRoot, "companion-harness");
     const fakeHome = path.join(tmpRoot, "fake-home");
     fs.mkdirSync(path.join(dir, ".claude/skills/grill-me"), { recursive: true });
-    fs.mkdirSync(path.join(fakeHome, ".claude/plugins/ponytail"), { recursive: true });
+    fs.mkdirSync(path.join(fakeHome, ".claude/plugins/graphify"), { recursive: true });
 
     const addedGrill = addProgressiveSkill(dir, "grill-me");
     assert.equal(addedGrill.ok, true);
@@ -261,15 +273,16 @@ describe("Progressive skills & harness non-interference", () => {
 
     const plugins = inspectCompanionHarness(dir, fakeHome);
     assert.ok(plugins.some((p) => p.id === "grill-me" && p.kind === "skill"));
-    assert.ok(plugins.some((p) => p.id === "ponytail" && p.kind === "tool"));
+    assert.ok(plugins.some((p) => p.id === "graphify" && p.kind === "tool"));
 
     const coreSkill = fs.readFileSync(
-      path.resolve(import.meta.dirname, "../../skills/zealakit/SKILL.md"),
+      path.resolve(import.meta.dirname, "../../skills/zealakit/reference.md"),
       "utf-8",
     );
     assert.match(coreSkill, /No Silent Default Bypass/);
-    assert.match(coreSkill, /Step 1 — `grill-me` Discovery/);
+    assert.match(coreSkill, /Step 1 — 1-Turn Adaptive Discovery Router/);
     assert.match(coreSkill, /Step 2 — System Design & Tech Stack Approval/);
     assert.match(coreSkill, /Honor active companion `lighthouse` plugins/);
+    assert.match(coreSkill, /Always-On Token Economy/);
   });
 });

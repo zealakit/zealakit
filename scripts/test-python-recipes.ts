@@ -28,7 +28,7 @@ const cases: Array<{ template: string; scope: "server" | "infrastructure"; recip
     scope: "server",
     recipes: ["sqlalchemy", "postgres-python", "docker-python"],
   },
-  { template: "python-worker", scope: "infrastructure", recipes: ["docker-python"] },
+  { template: "worker", scope: "infrastructure", recipes: ["docker-python"] },
 ];
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-python-recipes-"));
 

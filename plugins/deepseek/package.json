@@ -1,0 +1,23 @@
+{
+  "name": "@zealakit/plugin-dsh",
+  "version": "1.0.0-beta.13",
+  "private": true,
+  "description": "Zealakit MCP bundle and /zlk-* commands for DeepSeek Harness.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "commands",
+    "cordis.patch.yml",
+    "package.json"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

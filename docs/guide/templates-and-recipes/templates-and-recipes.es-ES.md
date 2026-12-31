@@ -1,103 +1,115 @@
-# Zealakit Templates & Recipes
+# Templates y recipes de Zealakit
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.de-DE.md)
 
-Catálogo completo de plantillas, recetas, stacks y ejemplos incluidos.
+Catálogo de **31 templates**, **96 recipes** y ejemplos de stack en **5 ecosistemas** (`node`, `go`, `python`, `rust`, `godot`).
 
 ## Templates
 
-| ID | Tipo | Stack | Comando Dev / Check |
+### Web y Node (`templates/node/`)
+
+| ID                   | Tipo       | Stack                                 | Dev / comprobación |
+| -------------------- | ---------- | ------------------------------------- | ------------------ |
+| `vite-react`         | Client     | Vite 8 + React 19 + TypeScript        | `pnpm dev`         |
+| `vite-vue`           | Client     | Vite 8 + Vue + TypeScript             | `pnpm dev`         |
+| `vite-svelte`        | Client     | SvelteKit SPA + Svelte 5 + TypeScript | `pnpm dev`         |
+| `astro-react-client` | Client/SSG | Astro + React islands + TypeScript    | `pnpm dev`         |
+| `astro-react-hybrid` | Hybrid     | Astro + React SSR / Actions / ORM     | `pnpm dev`         |
+| `next`               | Hybrid     | Next.js App Router + TypeScript       | `pnpm dev`         |
+| `nuxt`               | Hybrid     | Nuxt + TypeScript (Node 22.22+)       | `pnpm dev`         |
+| `nest`               | Server     | NestJS + TypeScript                   | `pnpm start:dev`   |
+| `hono`               | Server     | Hono + TypeScript                     | `pnpm dev`         |
+
+### Go (`templates/go/`)
+
+| ID              | Tipo   | Stack                         | Dev / comprobación |
+| --------------- | ------ | ----------------------------- | ------------------ |
+| `stdlib-api`    | Server | Go HTTP API (stdlib)          | `make run`         |
+| `gin-api`       | Server | Go HTTP API (Gin)             | `make run`         |
+| `stdlib-worker` | Infra  | Go background worker (stdlib) | `make run`         |
+
+### Python (`templates/python/`)
+
+| ID | Tipo | Stack | Dev / comprobación |
 | --- | --- | --- | --- |
-| `vite-react` | Client | Vite 8 + React 19 + TypeScript | `pnpm dev` |
-| `vite-vue` | Client | Vite 8 + Vue + TypeScript | `pnpm dev` |
-| `vite-svelte` | Client | SvelteKit SPA + Svelte 5 + TS | `pnpm dev` |
-| `astro-react-client` | Client/SSG | Astro + React islands + TypeScript | `pnpm dev` |
-| `astro-react-hybrid` | Hybrid | Astro + React SSR / Actions / ORM | `pnpm dev` |
-| `next` | Hybrid | Next.js App Router + TypeScript | `pnpm dev` |
-| `nuxt` | Hybrid | Nuxt + TypeScript | `pnpm dev` |
-| `nest` | Server | NestJS + TypeScript | `pnpm start:dev` |
-| `hono` | Server | Hono + TypeScript | `pnpm dev` |
-| `stdlib-api` | Server | Go HTTP API (stdlib) | `make run` |
-| `gin-api` | Server | Go HTTP API (Gin) | `make run` |
-| `stdlib-worker` | Infra | Go background worker (stdlib) | `make run` |
 | `fastapi-api` | Server | FastAPI + uv + pytest + ruff | `uv run uvicorn app.main:app --reload --app-dir src` |
-| `python-worker` | Infra | Python asyncio worker (uv) | `uv run python -m app.main` |
-| `py-analytics` | Infra | Python ETL / analytics pipeline (uv) | `uv run python -m app.main` |
-| `py-ai-rag` | Server | Python AI / RAG workflow (uv) | `uv run python -m app.main` |
-| `py-ai-agent` | Server | Python AI agent & tool-use (uv) | `uv run python -m app.main` |
-| `py-ml-inference` | Server | Python tabular / batch inference (uv) | `uv run python -m app.main` |
-| `rust-file-io` | Infra | Rust bounded-memory file/stream I/O | `cargo test` |
-| `rust-cli-worker` | Infra | Rust CLI & local worker | `cargo run` |
-| `rust-axum-api` | Server | Rust HTTP / realtime service (Axum, default) | `cargo run` |
-| `rust-actix-api` | Server | Rust high-throughput HTTP service (Actix Web) | `cargo run` |
-| `rust-wasm-core` | Infra | Rust WebAssembly & cross-target core | `cargo test` |
-| `rust-tauri-desktop` | Client | Rust Tauri v2 + React/Vite 8 desktop | `pnpm tauri:dev` |
-| `react-native` | Mobile | Expo CNG + React Native + TypeScript (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
+| `worker` | Infra | Python asyncio worker (uv) | `uv run python -m app.main` |
+| `analytics` | Infra | Python ETL / analytics pipeline (uv) | `uv run python -m app.main` |
+| `ai-rag` | Server | Python AI / RAG workflow (uv) | `uv run python -m app.main` |
+| `ai-agent` | Server | Python AI agent & tool-use (uv) | `uv run python -m app.main` |
+| `ml-inference` | Server | Python tabular / batch inference (uv) | `uv run python -m app.main` |
+
+### Rust (`templates/rust/`)
+
+| ID | Tipo | Stack | Dev / comprobación |
+| --- | --- | --- | --- |
+| `axum-api` | Server | Servicio HTTP / tiempo real de Rust (Axum, predeterminado) | `cargo run` |
+| `actix-api` | Server | Servicio HTTP de alto rendimiento de Rust (Actix Web) | `cargo run` |
+| `cli-worker` | Infra | CLI de Rust y worker local | `cargo run` |
+| `file-io` | Infra | E/S de archivo/flujo de Rust con memoria acotada | `cargo test` |
+| `wasm-core` | Infra | WebAssembly de Rust y núcleo multiobjetivo | `cargo test` |
+| `tauri-app` | Client | Escritorio Rust Tauri v2 + React/Vite 8 | `pnpm tauri:dev` |
+| `gpui-app` | Client | App de escritorio GPU nativa de Rust (GPUI, opt-in previo a 1.0) | `cargo run` |
+| `embedded-mcu` | Infra | MCU de Rust `no_std` (STM32 / RP2040-RP2350 / nRF / RISC-V) | `cargo test --lib` |
+| `esp-app` | Infra | ESP32 de Rust (`no_std` `esp-hal` / `std` `esp-idf`) | `cargo test --lib` |
+| `edge-linux` | Infra | Edge/gateway Linux `std` de Rust (puertos y adaptadores) | `cargo test` |
+
+### Móvil y juego (`templates/node/`, `templates/game/`)
+
+| ID | Tipo | Stack | Dev / comprobación |
+| --- | --- | --- | --- |
+| `react-native` | Mobile | Expo CNG + React Native + TS (`src/layouts/`, `src/libs/`, `src/utils/`) | `pnpm dev` |
+| `godot` | Game | Godot 4 solo de texto (`game/project.godot`, `game/core/l10n.gd`, `.po`/`.pot` `en-us`/`vi-vn` en minúsculas con dominios `msgctxt`) | `godot --path game` |
+| `bloom` | Game | Bloom Engine + TS (`~0.4.16`, `src/sim/` + `src/core/l10n/` puros, espacios de nombres fragmentados `en-us`/`vi-vn`, `oxc`/`biome` opt-in) | `pnpm dev` |
+
+> **Límite de espacios de nombres de localización:** En FE (`en`/`vi` o BCP 47 en minúsculas) y en `scope: game` (BCP 47 canónico en minúsculas, como `en-us`, `vi-vn`), mantén `field` (etiquetas de formulario, marcadores de posición, encabezados de columna, etiquetas de filtro/atributo/estadística) separado de `common` (primitivas compartidas entre superficies: chrome de la app/marca, `ok`, `cancel`, `loading`, `back`, `yes`, `no`), `action` (verbos/botones), `message` (errores/toasts/avisos) y `status` / `dialogue` solo de juego. No vuelques `field` en `common` (crea `field` bajo demanda, sin stubs vacíos de `.gitkeep`). En `godot` y `bloom`, `zealakit check` exige Git LFS solo para binarios, validez del manifiesto y reglas de claves del locale predeterminado.
 
 ---
 
 ## Recipes
 
-Elige **como máximo una** receta por cada categoría excluyente (linter, state, UI kit, HTTP client, ORM).
+Elige **como máximo un** recipe por categoría exclusiva (linter, estado, kit de UI, cliente HTTP, ORM). Los recipes no exclusivos (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) se combinan libremente. `client-shared-pieces` es automático en Vite, Astro, Next y Nuxt; `zealakit-rn-foundation` es automático en `react-native`.
 
-Las recetas no excluyentes (`storybook`, `zealakit-css-doctor`, `lodash`, `tauri-shell`, `zealakit-*`, `vitest`, `tanstack-query`, `docker*`, `goose`, `redis`, `alembic`, `postgres-python`) se combinan libremente con plantillas compatibles. `client-shared-pieces` se añade automáticamente en Vite, Astro, Next y Nuxt; `zealakit-rn-foundation` se añade automáticamente en `react-native`.
-
-| Recipe | Categoría | Plantillas | Añade |
+| Recipe | Categoría | Templates | Añade |
 | --- | --- | --- | --- |
-| `oxc` | Linter | Todas las plantillas Node | Oxlint + Oxfmt (linter de Node por defecto / recomendado) |
-| `biome` | Linter | Todas las plantillas Node | Scripts de lint + format |
-| `eslint` | Linter | Todas las plantillas Node | Configuración plana de ESLint |
-| `zustand` | State | Vite React, Astro, Next, React Native | Ejemplo de store con Zustand |
-| `pinia` | State | Vite Vue, Nuxt | Ejemplo de store con Pinia |
-| `nanostores` | State | Vite, Astro, Next, Nuxt | Ejemplo de Nanostores |
-| `hookform-zod` | Forms | Vite React, Astro, Next, React Native | React Hook Form + Zod |
-| `vee-validate-zod` | Forms | Vite Vue, Nuxt | VeeValidate + Zod |
-| `kyjs` | HTTP | Vite, Astro, Next, Nuxt, React Native | Cliente Ky |
-| `axios` | HTTP | Vite, Astro, Next, Nuxt, React Native | Cliente Axios |
-| `antd` | UI | Vite React, Astro, Next | Configuración de Ant Design |
-| `mui` | UI | Vite React, Astro, Next | Configuración de MUI |
-| `shadcn-ui` | UI | Vite React, Astro, Next | Tailwind + shadcn/ui |
-| `shadcn-vue` | UI | Vite Vue, Nuxt | Tailwind + shadcn-vue |
-| `nuxt-ui` | UI | Vite Vue, Nuxt | Tailwind + Nuxt UI |
-| `react-native-reusables` | UI | `react-native` | Primitivos RN accesibles + tokens semánticos (incluye `nativewind` automáticamente) |
-| `storybook` | Docs / testing | Vite, Astro, Next, Nuxt | Configuración + scripts de Storybook |
-| `docs` / `docs-go` / `docs-python` | Documentation | Node / Go / Python | Flujo de trabajo de README listo para agentes (skill `repo-docs`) |
-| `vitest` | Testing | Vite, Astro, Next, Nuxt | Vitest + Testing Library, prueba de ejemplo |
-| `tanstack-query` | Data fetching | Vite React/Vue/Svelte, Next, Nuxt, React Native | Query provider + hook de ejemplo |
-| `better-auth` | Auth | Next, Nuxt, Hono, Astro hybrid | Servidor + cliente + manejador de rutas de Better Auth |
-| `nest-auth` | Auth | Nest | Endpoint de inicio de sesión JWT + guard de bearer-token |
-| `rust-auth` | Auth | `rust-axum-api`, `rust-actix-api` | Argon2 password hashing, JWT issuer/verifier, `CurrentUser` & role/permission guards |
-| `hono-auth` | Auth | `hono` | Stateless HS256 JWT + `scrypt` password hashing, `currentUser(c)` & DDD layers |
-| `go-auth` | Auth | `gin-api`, `stdlib-api` | PBKDF2 password hashing, HS256 JWT, `CurrentUser` & DDD layers |
-| `docker*` | Infrastructure | Node / Go / Python / Rust | `Dockerfile` multi-stage non-root + `.dockerignore` (`compose.yaml` solo cuando existe DB/Redis) |
-| `tauri-shell` | Infrastructure | Node client & hybrid | Shell de escritorio Tauri v2 (`src-tauri/`, `@tauri-apps/cli`, `@tauri-apps/api`, `src/lib/desktop-bridge.ts`) |
-| `type-orm` / `mikro-orm` / `drizzle-orm` / `prisma` | ORM | Nest, Hono, Next, Nuxt, Astro hybrid | Integración ORM + skill de agente (SQLite `data/app.db` por defecto) |
-| `postgres` / `mysql` / `mongodb` | Database | Plantillas Go | Driver pgx / MySQL / MongoDB v2 |
-| `goose` / `sqlc` / `redis` | Go DB & Cache | Plantillas Go | Migraciones SQL integradas, `sqlc.yaml` o `go-redis` |
-| `sqlalchemy` / `alembic` / `postgres-python` | Python Data | Plantillas Python | SQLAlchemy 2, migraciones con Alembic o `psycopg` |
-| `sqlx` / `sea-orm` | ORM | `rust-axum-api`, `rust-actix-api` | Async PostgreSQL/SQLite pool or SeaORM entities, migrations, seed & Postgres Compose |
-| `tailwindcss` / `unocss` / `sass` | CSS | Node client & hybrid | CSS/estilos (`tailwindcss` configura automáticamente `@tailwindcss/vite` o `@tailwindcss/postcss` + `@import "tailwindcss";`) |
-| `nativewind` | CSS | `react-native` | NativeWind v4 + Tailwind CSS + `cn()` + `MainLayout` (`cssInterop`) |
-| `lodash` | Utils (opt-in) | Node client, hybrid, server, mobile | Helpers en `utils/common.ts`, reexportados mediante `utils/index.ts` |
-| `zealakit-rn-foundation` | Utils (default) | `react-native` | `@zealakit/rn-foundation` (wrapper raíz `<OverlayProvider>`, puente WebView, teclado, mediciones, viewport, anunciador de accesibilidad, estado de la app) |
-| `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node templates (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`: 10 primitivas headless + `ui-engine` + iconos Lucide) + 15 recetas individuales `-w`/`add` |
-| `xyflow` / `tanstack-charts` / `unovis` | Visualización (opcional) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Wrappers encapsulados en `components/diagrams/` y `components/charts/`, límites SSR/cliente y guardrails (las tablas siguen en `@zealakit/datagrid`) |
+| `oxc` / `biome` / `eslint` | Linter | Todo Node | Oxlint + Oxfmt (predeterminado), Biome o configuración plana de ESLint |
+| `zustand` / `pinia` / `nanostores` | Estado | React/Next/Astro/RN · Vue/Nuxt · Toda la web | Configuración del store + ejemplo |
+| `hookform-zod` / `vee-validate-zod` | Formularios | React/Next/Astro/RN · Vue/Nuxt | Validación de formularios + Zod |
+| `kyjs` / `axios` | HTTP | Vite, Astro, Next, Nuxt, RN | Cliente HTTP preconfigurado |
+| `antd` / `mui` / `shadcn-ui` | UI (React) | Vite React, Astro, Next | Configuración del kit de UI |
+| `shadcn-vue` / `nuxt-ui` | UI (Vue) | Vite Vue, Nuxt | Tailwind + kit de UI de Vue |
+| `react-native-reusables` | UI (móvil) | `react-native` | Primitivas de RN + tokens semánticos (incluye `nativewind` de forma automática) |
+| `tailwindcss` / `unocss` / `sass` | CSS | Cliente e híbrido de Node | Canal de estilos (`tailwindcss` conecta Vite/PostCSS) |
+| `nativewind` | CSS (móvil) | `react-native` | NativeWind v4 + `cn()` + `MainLayout` |
+| `storybook` / `vitest` | Docs / pruebas | Vite, Astro, Next, Nuxt | Storybook o Vitest + Testing Library |
+| `tanstack-query` | Obtención de datos | Vite React/Vue/Svelte, Next, Nuxt, RN | Proveedor de consultas + hook de ejemplo |
+| `docs` / `docs-go` / `docs-python` | Docs | Node / Go / Python | Flujo de README listo para el agente (skill `repo-docs`) |
+| `better-auth` / `nest-auth` / `hono-auth` | Auth (Node) | Next/Nuxt/Hono/Astro · Nest · Hono | Rutas de autenticación, JWT/sesión, guards |
+| `go-auth` / `rust-auth` | Auth (Go/Rust) | `gin-api`, `stdlib-api` · `axum-api`, `actix-api` | Hash de contraseñas, JWT, guards `CurrentUser` |
+| `type-orm` / `mikro-orm` / `drizzle-orm` / `prisma` | ORM (Node) | Nest, Hono, Next, Nuxt, Astro híbrido | Cableado del ORM + skill (SQLite `data/app.db` de forma predeterminada) |
+| `postgres` / `mysql` / `mongodb` / `goose` / `sqlc` / `redis` | BD y caché (Go) | Go | Controladores, migraciones embebidas, `sqlc.yaml`, `go-redis` |
+| `sqlalchemy` / `alembic` / `postgres-python` | Datos (Python) | Python | SQLAlchemy 2, migraciones de Alembic, `psycopg` |
+| `sqlx` / `sea-orm` | ORM (Rust) | `axum-api`, `actix-api` | Pool asíncrono de Postgres/SQLite o SeaORM + Compose |
+| `docker*` | Infra | Node / Go / Python / Rust | `Dockerfile` multi-stage no root + `.dockerignore` |
+| `tauri-shell` | Infra | Cliente e híbrido de Node | Shell de Tauri v2 (`src-tauri/`, puente de escritorio) |
+| `lodash` | Utils (opt-in) | Cliente, híbrido, servidor y móvil de Node | Ayudas en `utils/common.ts` vía `utils/index.ts` |
+| `zealakit-rn-foundation` | Utils (predeterminado) | `react-native` | `@zealakit/rn-foundation` (`<OverlayProvider>`, WebView, viewport, teclado) |
+| `react-native-compat` | Docs (opt-in) | `react-native` | Guía native/Expo Go/New Arch + skill de RN Directory (`deps check --rn-compat`) |
+| `zealakit-*` (16 recipes) | Zealakit (opt-in) | Node (`client`/`hybrid`/`all`) | **`Zealakit Headless (beta)`** (`zealakit-headless-kit`) + 15 primitivas individuales |
+| `xyflow` / `tanstack-charts` / `unovis` | Visualización (opt-in) | Web (`vite-*`, `next`, `nuxt`, `astro-*`) | Envoltorios encapsulados `components/{diagrams,charts}/` (las tablas siguen en `@zealakit/datagrid`) |
 
-> **Advertencia sobre Hybrid:** ORM en Next, Nuxt o Astro hybrid encaja en aplicaciones pequeñas; prefiere un backend dedicado (`hono`, `nest`, `gin-api`, `fastapi-api`) para APIs de producción. **Nota de enrutamiento de visualización:** Al usar `shadcn-ui`, `shadcn-vue` (envuelve Unovis), `antd`, `mui` o `nuxt-ui`, prefiere sus soluciones oficiales de gráficos para gráficos estándar y opta por `tanstack-charts` o `unovis` mediante `-w` / `zealakit add` solo para consistencia entre frameworks, UI headless/personalizada (`zealakit-headless-kit` / `Zealestial UI`) o visualizaciones especializadas. **Notas de referencia de rich-text, Markdown y calendario para móvil (solo documentación, no incluido):** consulta [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.en-US.md) y [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.en-US.md) (requiere Fabric + Expo Development Builds), y [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.en-US.md) (JS puro, funciona en Expo Go y Development Builds).
+> **Notas:** Un ORM dentro de Next/Nuxt/Astro híbrido encaja en apps pequeñas; usa un backend dedicado (`hono`, `nest`, `gin-api`, `fastapi-api`) para APIs de producción. Cuando uses `shadcn-ui`, `shadcn-vue`, `antd`, `mui` o `nuxt-ui`, prefiere sus gráficos integrados para visuales estándar. Notas de referencia móvil no empaquetadas: [`react-native-enriched-html`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-html.es-ES.md) · [`react-native-enriched-markdown`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-enriched-markdown.es-ES.md) (Fabric + Dev Build) · [`react-native-calendars`](https://github.com/zealakit/zealakit/blob/main/docs/guide/mobile-recipes/react-native-calendars.es-ES.md) (JS puro / Expo Go).
 
 ---
 
-## Examples
+## Ejemplos
 
 ```bash
-# SPA: Oxc, Zustand, forms, Ky
+# React SPA: Oxc, Zustand, forms, Ky
 zealakit create web -t vite-react -w oxc,zustand,hookform-zod,kyjs -y
 
 # Vue SPA: Oxc, Pinia, VeeValidate, Ky, shadcn-vue
 zealakit create web-vue -t vite-vue -w oxc,pinia,vee-validate-zod,kyjs,shadcn-vue -y
-
-# Next.js: shadcn/ui + Storybook
-zealakit create next-web -t next -w oxc,shadcn-ui,storybook -y
 
 # Full-stack pnpm monorepo (dedicated shop/ directory)
 zealakit create shop --stack web=next,api=hono -w web:mui,api:oxc -y
@@ -108,6 +120,10 @@ zealakit create shop --stack web=next,api=gin-api --mode polyrepo -y
 # Python FastAPI: SQLAlchemy + Alembic
 zealakit create api-py -t fastapi-api -w sqlalchemy,alembic -y
 
-# React Native (Expo CNG): React Native Reusables (auto-includes NativeWind) + Ky
-zealakit create mobile -t react-native --ui react-native-reusables -w oxc,ky -y
+# React Native (Expo CNG): Reusables (auto-includes NativeWind) + Ky
+zealakit create mobile -t react-native --ui react-native-reusables -w oxc,kyjs -y
+
+# Game: Godot 4 or Bloom Engine
+zealakit create my-game -t godot -y
+zealakit create my-bloom -t bloom -w oxc -y
 ```

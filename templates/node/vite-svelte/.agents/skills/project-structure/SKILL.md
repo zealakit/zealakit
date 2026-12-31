@@ -139,7 +139,7 @@ Keep shared reactive modules in `.svelte.ts` files outside components (inspect e
 5. UI primitive? → `components/ui/`.
 6. API/config/pure logic? → `lib/`.
 7. Global UI state/session? → `stores/`.
-8. Translation copy? → `assets/locales/`.
+8. Translation copy? → `assets/locales/` (namespace boundary hard gate: keep `common` for shared primitives app/brand chrome/`ok`/`cancel`/`loading`/`back`/`yes`/`no`, `action` for verbs/buttons, `field` for form/column/filter/entity labels, and `message` for errors/toasts/notices — **never** dump `field` keys into `common`; omit `field` until fields exist with no `.gitkeep` stubs; do not reintroduce the fixed legacy FE "everything in `common`" regression).
 
 ## Anti-patterns
 

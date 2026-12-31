@@ -10,7 +10,7 @@ import {
   recipeOptionHint,
   templateOptionHint,
   templateOptionLabel,
-} from "../../apps/cli/src/prompt-labels.js";
+} from "../../packages/cli/src/prompt-labels.js";
 
 describe("prompt labels", () => {
   it("shows scope, framework, and default on templates", () => {

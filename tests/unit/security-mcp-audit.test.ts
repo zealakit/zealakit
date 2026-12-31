@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 
-import { createMcpServer } from "../../apps/mcp/src/server.js";
+import { createMcpServer } from "../../internal/mcp/src/server.js";
 
 async function call(server: ReturnType<typeof createMcpServer>, name: string, args: object = {}) {
   const response = (await server.handle({

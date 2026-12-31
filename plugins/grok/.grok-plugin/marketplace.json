@@ -1,0 +1,15 @@
+{
+  "name": "zealakit",
+  "description": "Analytic-First Product Factory thin plugin for Grok. Zero duplicated templates, recipes, or binaries.",
+  "owner": {
+    "name": "Zealakit"
+  },
+  "plugins": [
+    {
+      "name": "zealakit-grok",
+      "description": "Thin wrapper delegating to local zealakit CLI, info --protocol --json, and MCP server.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

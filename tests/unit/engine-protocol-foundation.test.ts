@@ -11,8 +11,8 @@ import {
   resolveEcosystemRecipeAlias,
 } from "@zealakit/core/internal";
 
-import { addGoRequires } from "../../packages/ecosystem-go/src/registry/recipes/shared.js";
-import { mergeCargoCrateFeatures } from "../../packages/ecosystem-rust/src/cargo-toml.js";
+import { addGoRequires } from "../../packages/pack-coding/ecosystems/go/src/registry/recipes/shared.js";
+import { mergeCargoCrateFeatures } from "../../packages/pack-coding/ecosystems/rust/src/cargo-toml.js";
 
 describe("Plan 16 engine protocol foundation", () => {
   it("merges Cargo crate features onto existing string and inline-table dependencies", () => {
@@ -82,7 +82,7 @@ describe("Plan 16 engine protocol foundation", () => {
       schemaVersion: 1,
       kitVersion: "1.0.0-beta.6",
       ecosystem: "rust",
-      template: "rust-axum-api",
+      template: "axum-api",
       recipes: ["grpc-rust", "eventbus-rust"],
       requestedRecipes: ["grpc-rust", "eventbus-rust"],
       createdAt: "2026-12-15T00:00:00.000Z",

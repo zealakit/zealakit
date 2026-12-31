@@ -26,14 +26,14 @@ import {
   withDefaultRecipes,
 } from "@zealakit/core/internal";
 
-import { formatSelectionSummary, recipeOptionHint } from "../../apps/cli/src/prompt-labels.js";
-import { createMcpServer } from "../../apps/mcp/src/server.js";
+import { createMcpServer } from "../../internal/mcp/src/server.js";
 import { findBucket, findRecipeBlockRange, readBucketEntries } from "../../monitor/server.js";
+import { formatSelectionSummary, recipeOptionHint } from "../../packages/cli/src/prompt-labels.js";
 import { noColorEnv } from "../helpers/env.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-eco-recipes-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));
@@ -267,7 +267,7 @@ describe("zealakit ecosystem recipes (strictly opt-in)", () => {
       assert.ok(recipe && recipe.manifest.ecosystem === "node", `missing node recipe ${id}`);
       const file = path.join(
         PACKAGE_ROOT,
-        "packages/ecosystem-node/src/registry/recipes",
+        "packages/pack-coding/ecosystems/node/src/registry/recipes",
         `${id}.ts`,
       );
       const source = fs.readFileSync(file, "utf-8");

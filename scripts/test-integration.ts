@@ -62,18 +62,8 @@ async function runOrThrow(
   return result;
 }
 
-/** Build and pack the published CLI into the temporary work directory. */
-async function packCli(): Promise<string> {
-  console.log("→ Building CLI...");
-  await runOrThrow(PNPM, ["run", "build"], PROJECT_ROOT);
-
-  console.log("→ Packing CLI...");
-  const packed = await runOrThrow(
-    PNPM,
-    ["pack", "--pack-destination", WORK_DIR],
-    PROJECT_ROOT,
-    true,
-  );
+async function packPackage(pkgDir: string): Promise<string> {
+  const packed = await runOrThrow(PNPM, ["pack", "--pack-destination", WORK_DIR], pkgDir, true);
   const tarball = packed.stdout
     .split("\n")
     .map((line) => line.trim())
@@ -81,7 +71,30 @@ async function packCli(): Promise<string> {
   if (!tarball) {
     throw new Error(`Could not find packed tarball in pnpm output:\n${packed.stdout}`);
   }
-  return path.resolve(WORK_DIR, tarball);
+  return path.resolve(WORK_DIR, path.basename(tarball));
+}
+
+/** Build and pack `@zealakit/sdk` and the published CLI into the temporary work directory. */
+async function packCli(): Promise<{ cliTarball: string; sdkTarball: string }> {
+  console.log("→ Building CLI...");
+  await runOrThrow(PNPM, ["run", "build"], PROJECT_ROOT);
+
+  console.log("→ Packing @zealakit/sdk and CLI...");
+  const sdkTarball = await packPackage(path.join(PROJECT_ROOT, "packages/sdk"));
+  const cliTarball = await packPackage(PROJECT_ROOT);
+  return { cliTarball, sdkTarball };
+}
+
+function assertNoParentWorkspace(dir: string): void {
+  let current = path.dirname(path.resolve(dir));
+  while (true) {
+    if (fs.existsSync(path.join(current, "pnpm-workspace.yaml"))) {
+      throw new Error(`Refusing to install the consumer under parent workspace ${current}.`);
+    }
+    const parent = path.dirname(current);
+    if (parent === current) return;
+    current = parent;
+  }
 }
 
 function copyFixture(): void {
@@ -103,16 +116,31 @@ function copyFixture(): void {
 async function main(): Promise<void> {
   let tarball: string | undefined;
   try {
-    tarball = await packCli();
+    const packed = await packCli();
+    tarball = packed.cliTarball;
     copyFixture();
     fs.copyFileSync(tarball, path.join(CONSUMER_DIR, "zealakit.tgz"));
+    fs.copyFileSync(packed.sdkTarball, path.join(CONSUMER_DIR, "zealakit-sdk.tgz"));
+    const pkgPath = path.join(CONSUMER_DIR, "package.json");
+    const consumerPkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as {
+      dependencies?: Record<string, string>;
+    };
+    consumerPkg.dependencies = {
+      ...consumerPkg.dependencies,
+      "@zealakit/sdk": "file:zealakit-sdk.tgz",
+    };
+    fs.writeFileSync(pkgPath, `${JSON.stringify(consumerPkg, null, 2)}\n`, "utf-8");
+    // pnpm 12 reads overrides from pnpm-workspace.yaml. `--ignore-workspace`
+    // skips that file, so the unpublished SDK would be fetched from the registry.
+    fs.writeFileSync(
+      path.join(CONSUMER_DIR, "pnpm-workspace.yaml"),
+      'overrides:\n  "@zealakit/sdk": "file:zealakit-sdk.tgz"\n',
+      "utf-8",
+    );
+    assertNoParentWorkspace(CONSUMER_DIR);
 
     console.log("→ Installing tarball into independent consumer...");
-    await runOrThrow(
-      PNPM,
-      ["install", "--ignore-workspace", "--ignore-scripts", "--prefer-offline"],
-      CONSUMER_DIR,
-    );
+    await runOrThrow(PNPM, ["install", "--ignore-scripts", "--prefer-offline"], CONSUMER_DIR);
 
     console.log("→ Running external consumer checks...\n");
     const consumer = await run(process.execPath, ["consumer.mjs"], CONSUMER_DIR);

@@ -1,0 +1,27 @@
+{
+  "name": "zealakit-deepseek",
+  "version": "1.0.0",
+  "harness": "deepseek",
+  "description": "Thin Zealakit Analytic-First Product Factory plugin for DeepSeek Harness (dsh). Zero duplicated templates, recipes, or binaries.",
+  "license": "Apache-2.0",
+  "updatePolicy": "notify",
+  "protocolCheck": "zealakit info --protocol --json",
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  },
+  "commands": [
+    "../../skills/zealakit/commands/zlk-analyze.md",
+    "../../skills/zealakit/commands/zlk-plan.md",
+    "../../skills/zealakit/commands/zlk-review.md",
+    "../../skills/zealakit/commands/zlk-uxui.md",
+    "../../skills/zealakit/commands/zlk-code.md",
+    "../../skills/zealakit/commands/zlk-create-image.md",
+    "../../skills/zealakit/commands/zlk-create-video.md",
+    "../../skills/zealakit/commands/zlk-create-audio.md",
+    "../../skills/zealakit/commands/zlk-3d.md",
+    "../../skills/zealakit/commands/zlk-workflow.md"
+  ]
+}

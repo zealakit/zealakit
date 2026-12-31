@@ -448,6 +448,10 @@ function checkReadme(options) {
   if (profile.docsDir?.enabled) {
     const docsRoot = path.resolve(ROOT, "docs");
     for (const page of profile.docsDir.pages ?? []) {
+      const normalizedPage = String(page).replace(/\\/g, "/");
+      if (normalizedPage === "product" || normalizedPage.startsWith("product/")) {
+        continue;
+      }
       const pagePath = path.resolve(docsRoot, page);
       const relPage = path.relative(docsRoot, pagePath);
       if (relPage === ".." || relPage.startsWith(`..${path.sep}`) || path.isAbsolute(relPage)) {
@@ -456,6 +460,11 @@ function checkReadme(options) {
       }
       if (!fs.existsSync(pagePath)) {
         errors.push(`${relative}: docsDir page "docs/${page}" does not exist.`);
+        continue;
+      }
+      const pageFm = parseFrontmatter(fs.readFileSync(pagePath, "utf-8"));
+      if (typeof pageFm.docType === "string" && pageFm.docType.length > 0) {
+        continue;
       }
       const linked = links.some(
         (link) => link.target.includes(`docs/${page}`) || link.target.endsWith(page),

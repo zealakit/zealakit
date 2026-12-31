@@ -1,0 +1,6 @@
+{
+  "tick": {
+    "one": "Tick: {count}",
+    "other": "Ticks: {count}"
+  }
+}

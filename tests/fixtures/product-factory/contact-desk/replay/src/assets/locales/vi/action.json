@@ -1,0 +1,9 @@
+{
+  "CREATE": {
+    "LABEL": "Tạo"
+  },
+  "LOGIN": {
+    "LABEL": "Đăng nhập"
+  },
+  "EXPORT_CONTACTS": "Xuất danh bạ ra CSV"
+}

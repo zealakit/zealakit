@@ -13,20 +13,23 @@ import {
   listProgressiveSkills,
   recommendLighthouse,
   resolveBundledProgressiveSkillDir,
-} from "../../packages/core/src/lighthouse/index.js";
+} from "../../internal/core/src/lighthouse/index.js";
 
 describe("Lighthouse external tools catalog", () => {
-  it("includes all 6 curated external tools with required metadata", () => {
+  it("includes the curated external tools with required metadata", () => {
     const tools = listExternalTools();
     const ids = tools.map((t) => t.id);
-    assert.deepEqual(ids, [
+    assert.deepEqual(ids, ["graphify", "archify", "dify", "sculta"]);
+
+    for (const removed of [
       "open-code-review",
-      "graphify",
       "token-economizer",
       "ponytail",
-      "dify",
       "claude-bughunter",
-    ]);
+      "diffy",
+    ]) {
+      assert.equal(getExternalTool(removed), undefined, `Expected '${removed}' to be removed`);
+    }
 
     for (const tool of BUILTIN_EXTERNAL_TOOLS) {
       assert.ok(tool.name.length > 0);
@@ -42,15 +45,29 @@ describe("Lighthouse external tools catalog", () => {
     const tokenTools = listExternalTools({ category: "token-optimization" });
     assert.deepEqual(
       tokenTools.map((t) => t.id),
-      ["graphify", "token-economizer", "ponytail"],
+      ["graphify"],
     );
-    assert.equal(getExternalTool("open-code-review")?.category, "code-review");
-    assert.equal(
-      getExternalTool("ponytail")?.repoUrl,
-      "https://github.com/DietrichGebert/ponytail",
+    const archTools = listExternalTools({ category: "architecture" });
+    assert.deepEqual(
+      archTools.map((t) => t.id),
+      ["archify"],
     );
+    assert.equal(getExternalTool("archify")?.repoUrl, "https://github.com/tt-a1i/archify");
+    assert.equal(getExternalTool("graphify")?.repoUrl, "https://github.com/Graphify-Labs/graphify");
     assert.equal(getExternalTool("dify")?.category, "ai-platform");
     assert.equal(getExternalTool("dify")?.repoUrl, "https://github.com/langgenius/dify");
+    const modelingTools = listExternalTools({ category: "3d-modeling" });
+    assert.deepEqual(
+      modelingTools.map((t) => t.id),
+      ["sculta"],
+    );
+    assert.equal(getExternalTool("sculta")?.repoUrl, "https://github.com/wrong-nebula/sculta");
+    assert.equal(getExternalTool("sculta")?.releaseSource.kind, "npm");
+    assert.match(
+      getExternalTool("sculta")?.setupGuide.steps.join(" ") ?? "",
+      /zealakit tools check-3d/,
+    );
+    assert.match(getExternalTool("sculta")?.setupGuide.steps.join(" ") ?? "", /sculta-3d@0\.6\.0/);
     assert.equal(getExternalTool("does-not-exist"), undefined);
   });
 
@@ -63,13 +80,14 @@ describe("Lighthouse external tools catalog", () => {
       growingArchitecture: true,
     });
     const recIds = new Set(recs.map((r) => r.id));
-    assert.ok(recIds.has("open-code-review"));
-    assert.ok(recIds.has("claude-bughunter"));
     assert.ok(recIds.has("graphify"));
-    assert.ok(recIds.has("token-economizer"));
-    assert.ok(recIds.has("ponytail"));
+    assert.ok(recIds.has("archify"));
     assert.ok(recIds.has("design-patterns"));
     assert.ok(recIds.has("system-design"));
+    assert.equal(recIds.has("open-code-review"), false);
+    assert.equal(recIds.has("claude-bughunter"), false);
+    assert.equal(recIds.has("token-economizer"), false);
+    assert.equal(recIds.has("ponytail"), false);
 
     const custom = createExternalToolCatalog([
       {
@@ -93,17 +111,30 @@ describe("Lighthouse external tools catalog", () => {
     assert.equal(getExternalTool("custom-tool"), undefined);
   });
 
-  it("registers progressive skills at 1.1.0 with rubric metadata and bundled files on disk", () => {
+  it("registers progressive skills with rubric metadata and bundled files on disk", () => {
     const skills = listProgressiveSkills();
     assert.deepEqual(
       skills.map((s) => s.id),
-      ["design-patterns", "system-design", "grill-me"],
+      [
+        "design-patterns",
+        "system-design",
+        "grill-me",
+        "analyze",
+        "plan",
+        "review",
+        "workflow",
+        "terse-chat",
+      ],
     );
     for (const skill of skills) {
-      assert.equal(skill.version, "1.1.0");
       const dir = resolveBundledProgressiveSkillDir(skill);
       assert.ok(fs.existsSync(path.join(dir, "SKILL.md")));
-      assert.ok(fs.existsSync(path.join(dir, "reference.md")));
+      if (["design-patterns", "system-design", "grill-me"].includes(skill.id)) {
+        assert.equal(skill.version, "1.1.0");
+        assert.ok(fs.existsSync(path.join(dir, "reference.md")));
+      } else {
+        assert.equal(skill.version, "1.0.0");
+      }
     }
     const sd = getProgressiveSkill("system-design");
     assert.ok(sd);

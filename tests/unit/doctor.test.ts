@@ -6,10 +6,10 @@ import { describe, it } from "node:test";
 import { ExitCode, PACKAGE_ROOT } from "@zealakit/core/internal";
 import type { GoEnvironmentReport } from "@zealakit/ecosystem-go";
 
-import { type DoctorOptions, doctorExitCode } from "../../apps/cli/src/doctor.js";
+import { type DoctorOptions, doctorExitCode } from "../../packages/cli/src/doctor.js";
 import { noColorEnv } from "../helpers/env.js";
 
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 function goReport(partial: Partial<GoEnvironmentReport>): GoEnvironmentReport {
   return {

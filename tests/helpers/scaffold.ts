@@ -102,15 +102,24 @@ export function assertScaffoldInvariants(app: ScaffoldedApp): void {
   const template = getTemplate(app.templateId);
   assert.ok(template);
   const overlayId = getTemplateOverlayId(app.templateId);
-  const pkg = template.ecosystem === "rust" ? undefined : app.pkg();
+  const ecosystem = template.ecosystem ?? "node";
+  const pkg = ecosystem === "node" ? app.pkg() : undefined;
   if (template.ecosystem === "rust") {
-    const cargoPath =
-      app.templateId === "rust-tauri-desktop" ? "src-tauri/Cargo.toml" : "Cargo.toml";
+    const cargoPath = app.templateId === "tauri-app" ? "src-tauri/Cargo.toml" : "Cargo.toml";
     assert.match(
       app.read(cargoPath),
       new RegExp(`name = "${path.basename(app.dir)}"`),
       `${cargoPath} name should be the project name`,
     );
+  } else if (ecosystem === "godot") {
+    assert.ok(
+      app
+        .read("game/project.godot")
+        .split(/\r?\n/)
+        .includes(`config/name="${path.basename(app.dir)}"`),
+      "project.godot name should be the project name",
+    );
+    assert.equal(app.exists("package.json"), false);
   } else if (pkg) {
     assert.equal(pkg.name, path.basename(app.dir), "package.json name should be the project name");
   }

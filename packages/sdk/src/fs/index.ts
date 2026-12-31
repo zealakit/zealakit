@@ -1,0 +1,18 @@
+export {
+  assertDeepestExistingAncestorInsideRoot,
+  assertPathSegmentsSafe,
+  assertStagingRealPath,
+  assertStagingSymlinksSafe,
+  ensureCursorAgentsSymlink,
+  findNamedPackageRoot,
+  isPathInsideRoot,
+  isSafeDirectoryInsideRoot,
+  lstatOrUndefined,
+  readFileInsideRoot,
+  readTextInsideRoot,
+  resolveStagingPath,
+  resolveUserConfigDir,
+  resolveUserToolsDir,
+  statOrUndefined,
+  writeStagedFile,
+} from "./paths.js";

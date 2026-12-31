@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "defaultLocale": "en-us",
+  "supportedLocales": ["en-us", "vi-vn"],
+  "fallbackChains": {
+    "vi-vn": ["vi", "en-us"]
+  },
+  "separateAudioLocale": true,
+  "keyNamespacePattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$",
+  "text": {
+    "format": "json",
+    "dir": "locales",
+    "namespaces": ["common", "action", "field", "message", "status", "dialogue"],
+    "requiredKeys": ["common.title", "field.tick", "status.poison.name", "dialogue.intro.greet"]
+  },
+  "fonts": {
+    "default": {
+      "path": "",
+      "sizeScale": 1,
+      "lineHeightScale": 1.25,
+      "rtl": false
+    }
+  },
+  "media": {
+    "voDir": "assets/locales/audio",
+    "subtitleFormat": "vtt",
+    "subtitleDir": "assets/locales/subtitles",
+    "textureDir": "assets/locales/textures",
+    "cuesManifest": null
+  },
+  "packs": []
+}

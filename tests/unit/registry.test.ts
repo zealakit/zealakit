@@ -21,9 +21,12 @@ import {
 
 const NODE_RECIPE_MODULES_DIR = path.join(
   PACKAGE_ROOT,
-  "packages/ecosystem-node/src/registry/recipes",
+  "packages/pack-coding/ecosystems/node/src/registry/recipes",
 );
-const GO_RECIPE_MODULES_DIR = path.join(PACKAGE_ROOT, "packages/ecosystem-go/src/registry/recipes");
+const GO_RECIPE_MODULES_DIR = path.join(
+  PACKAGE_ROOT,
+  "packages/pack-coding/ecosystems/go/src/registry/recipes",
+);
 const NON_RECIPE_MODULES = new Set(["index.ts", "define.ts", "shared.ts"]);
 
 const familyKeys = new Set([
@@ -68,6 +71,11 @@ describe("template registry", () => {
           fs.existsSync(path.join(dir, "Cargo.toml")) ||
             fs.existsSync(path.join(dir, "src-tauri", "Cargo.toml")),
           `Cargo.toml missing for ${template.id}`,
+        );
+      } else if (ecosystem === "godot") {
+        assert.ok(
+          fs.existsSync(path.join(dir, "game/project.godot")),
+          `game/project.godot missing for ${template.id}`,
         );
       } else {
         assert.ok(

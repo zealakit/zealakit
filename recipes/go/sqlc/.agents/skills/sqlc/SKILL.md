@@ -22,6 +22,8 @@ make sqlc-vet      # sqlc vet
 
 ## Conventions
 
+- Follow `.agents/skills/sql-schema/SKILL.md` for relational naming, constraints, indexing, and migration lifecycle.
+- When paired with `goose`, `internal/infrastructure/database/migrations/*.sql` is the authoring SSOT; keep `db/schema/schema.sql` synced in the same commit.
 - Write queries in `.sql`, never edit generated files.
 - Wrap `*sql.DB` from `database.Open` with `sqlc.New(db)` in the composition root (`internal/bootstrap`) and inject `*sqlc.Queries` into thin infrastructure repository adapters (`internal/infrastructure/persistence/<feature>/`) that implement narrow consumer-defined ports in `domain/` or `application/`.
 - Never import `internal/infrastructure/persistence/sqlc` or leak generated sqlc structs / `sql.ErrNoRows` into `domain/` or `application/`; translate rows and errors inside the persistence adapter.

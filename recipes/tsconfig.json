@@ -6,7 +6,6 @@
     "jsx": "react-jsx",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "esModuleInterop": true,
     "allowJs": true,
     "checkJs": false,
     "types": ["node"]

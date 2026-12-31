@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Zealakit Workflow Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "ok",
+    "status",
+    "featureId",
+    "refs",
+    "evidence",
+    "diagnostics",
+    "omittedCount",
+    "nextAction"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": ["ready", "pending", "blocked", "stale", "verified"]
+    },
+    "featureId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "remediation"],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "remediation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "omittedCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nextAction": {
+      "type": "string",
+      "maxLength": 320
+    }
+  }
+}

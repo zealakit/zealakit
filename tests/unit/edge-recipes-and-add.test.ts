@@ -21,14 +21,14 @@ import { goEcosystem } from "@zealakit/ecosystem-go";
 import { nodeEcosystem } from "@zealakit/ecosystem-node";
 import { pythonEcosystem } from "@zealakit/ecosystem-python";
 
-import { createZealakit } from "../../apps/api/src/index.js";
+import { createZealakit } from "../../internal/api/src/index.js";
 import {
   type CommitFileSystem,
   commitStagedDirectory,
   defaultCommitFileSystem,
   ScaffoldCommitError,
-} from "../../packages/core/src/scaffold/commit.js";
-import { stringifyJsonDocument } from "../../packages/core/src/scaffold/transforms.js";
+} from "../../internal/core/src/scaffold/commit.js";
+import { stringifyJsonDocument } from "../../internal/core/src/scaffold/transforms.js";
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-edge-recipes-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));

@@ -62,3 +62,5 @@ Read `MONGODB_DATABASE` from configuration; the example uses `app` for brevity.
 - Always pass a `context.Context` and check errors; translate `mongo.ErrNoDocuments` and BSON documents into domain errors/entities at the adapter boundary.
 - Use `bson.M`/typed structs for documents; no ODM.
 - Do not add a generic `Repository[T]` CRUD abstraction for a single use case; define small consumer-owned ports in `domain/` or `application/` and implement them in `infrastructure/`.
+- Design compound and shard indexes around actual query access patterns, keep embedded arrays bounded (preventing unbounded document growth), and enforce document shape via collection schema validation (`$jsonSchema`).
+- Deduplicate change-stream or transactional outbox consumers by stable `event_id` / `idempotency_key` so retries and replays stay idempotent.

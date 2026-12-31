@@ -1,42 +1,35 @@
-# Stability contract (draft)
+# Контракт стабильности (черновик)
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.de-DE.md)
 
-zealakit всё ещё находится в бета-версии: здесь нет ничего окончательного, и в этом цикле стабильный релиз не планируется. На этой странице перечислено то, что будущий стабильный релиз намерен сохранить, и тесты, которые фиксируют каждый пункт **сегодня**. До тех пор контракт может меняться — но только намеренно: изменение, ломающее контрактный тест, требует записи **Breaking** в `CHANGELOG.md` в том же pull request.
+Zealakit находится в бете (`v1.0.0-beta.13`). Эта страница перечисляет, что стабильный контракт `1.0.0` намерен сохранить, и тесты, которые сегодня закрепляют каждый пункт. Любое ломающее изменение требует записи **Breaking** в `CHANGELOG.md` в том же PR.
 
-## What is covered
+## Покрытые контракты
 
-| Contract | Pinned by | Update path |
+| Контракт | Закреплён | Путь обновления |
 | --- | --- | --- |
-| Команды и флаги CLI (`create`, `check`, `add`, `info`, `doctor`, `outdated`, `recipe`, `skill`, `mcp`) | `tests/unit/contract-cli.test.ts` сравнивает каждый `--help` с `tests/fixtures/help/*.txt` | `UPDATE_SNAPSHOTS=1 pnpm test:unit` и просмотр diff |
-| Коды выхода `0` ок · `1` внутренняя ошибка · `2` ошибка использования · `3` ошибка валидации/проверки | `tests/unit/cli-exit-codes.test.ts` | — |
-| `zealakit.json`, `schemaVersion` 1 | `schema/zealakit.schema.json`, `tests/unit/project-manifest.test.ts`, фикстуры `tests/fixtures/projects/*-beta4` и `*-beta6` | Новые поля добавляются аддитивно; другая форма требует `schemaVersion` 2 |
-| `info --json` (`schemaVersion: 5`), `create --json`, `create --dry-run --json`, `check --json`, `add --json`, `doctor --json`, `outdated --json` | `schema/*.schema.json`, `tests/unit/contract-schemas.test.ts` | Аддитивные поля допустимы; удаление/переименование обязательного поля — ломающее изменение |
-| Программный API: `@zealakit/core` и `@zealakit/core/ecosystem` | `tests/unit/api-public-exports.test.ts` фиксирует экспорты времени выполнения | `./internal` **не** имеет гарантий стабильности |
-| `zealakit.json` для стеков, `schemaVersion` 2 (`schema/zealakit-stack.schema.json`); `recipe.json` (`schema/recipe.schema.json`); `create --stack --json` (`schema/stack-result.schema.json`) | `tests/unit/stack.test.ts`, `tests/unit/external-recipes.test.ts` | Манифесты проектов v1 остаются читаемыми; v2 появляется только в корне стека |
-| Имена инструментов MCP и рукопожатие протокола (`zealakit mcp` — 10 инструментов, включая `plan_stack`, `create_stack`, `check`) | `tests/unit/mcp.test.ts`, `tests/unit/agent-workflow.test.ts` | Новые инструменты аддитивны; переименование/удаление одного — ломающее изменение |
-| Типы и рантайм `zealakit/api` в упакованном tarball | `pnpm test:pack` (запускает и проверяет типы) | — |
-| Идентификаторы экосистем (`node`, `go`, `python`) в `zealakit.json`, `info --ecosystem` и схемах | `schema/*.json`, `tests/unit/ecosystem-parity.test.ts`, `tests/unit/python-ecosystem.test.ts` | Новые экосистемы аддитивны |
-| Путь обновления: проекты, созданные ранней бетой, продолжают работать с `check`, `add`, `doctor`, `outdated` | `tests/unit/contract-fixtures.test.ts` | Перегенерируйте фикстуры только для добавления новой беты, никогда для сокрытия поломки |
+| Команды и флаги CLI (`create`, `check`, `add`, `deps`, `info`, `doctor`, `outdated`, `recipe`, `skill`, `tools`, `mcp`, `analyze`, `plan`, `review`, `workflow`, `uxui`, `image`, `video`, `audio`, `3d`, `setup`) | `tests/unit/contract-cli.test.ts` (`tests/fixtures/help/*.txt`) | `UPDATE_SNAPSHOTS=1 pnpm test:unit` |
+| Коды выхода (`0` ok · `1` internal · `2` usage · `3` validation/security/check failure) | `tests/unit/cli-exit-codes.test.ts` | — |
+| `zealakit.json` (`schemaVersion: 1`) | `schema/zealakit.schema.json`, `tests/unit/project-manifest.test.ts`, fixtures `*-beta4` / `*-beta6` | Добавочные поля допустимы; новая форма требует `schemaVersion: 2` |
+| JSON-конверты (`info` v5, `create`, `create --dry-run`, `check`, `add`, `doctor`, `outdated`, `workflow`) | `schema/*.schema.json`, `tests/unit/contract-schemas.test.ts` | Добавочные поля допустимы; удаление/переименование обязательных полей ломает совместимость |
+| Манифест стека (`schemaVersion: 2`), `recipe.json`, `create --stack --json` | `tests/unit/stack.test.ts`, `tests/unit/external-recipes.test.ts` | Манифесты v1 остаются читаемыми |
+| Программный API (`zealakit/api`, `@zealakit/core`, `@zealakit/core/ecosystem`) | `tests/unit/api-public-exports.test.ts`, `pnpm test:pack` | У `./internal` **нет** обещания стабильности |
+| MCP server (`zealakit mcp` — 17 tools) | `tests/unit/mcp.test.ts`, `tests/unit/agent-workflow.test.ts` | Новые tools добавляются; переименование/удаление ломает совместимость |
+| Id экосистем (`node`, `go`, `python`, `rust`, `godot`) | `schema/*.json`, `tests/unit/*ecosystem*.test.ts`, `tests/unit/game-scope-templates.test.ts` | Новые экосистемы добавляются |
+| Совместимость проектов более ранней беты (`check`, `add`, `doctor`, `outdated`) | `tests/unit/contract-fixtures.test.ts` | Никогда не пересоздавайте fixtures, чтобы скрыть поломку |
 
-Схемы валидируют _оболочку_ каждого вывода (обязательные ключи, перечисления, типы). Поля внутри полезных нагрузок метаданных `info` могут расширяться.
+Схемы проверяют каждый выходной _конверт_ (обязательные ключи, enum, типы); полезные нагрузки метаданных `info` могут расти добавочно.
 
-## Rules
+## Правила
 
-1. **Аддитивные изменения свободны.** Новые команды, флаги, необязательные поля JSON, рецепты и шаблоны не требуют изменения контракта.
-2. **Ломающие изменения требуют заметки.** Удаление или переименование команды, флага, обязательного поля JSON, кода выхода или поля `zealakit.json` требует записи "Breaking" в `CHANGELOG.md` и обновлённых снимков/схем в том же изменении.
-3. **Объявление устаревшим перед удалением.** Устаревшая команда или флаг выводит предупреждение и документируется как устаревшая минимум на одну бету перед удалением.
-4. **Сгенерированный проект не покрывается.** _Содержимое_ шаблонов и рецептов меняется между релизами; используйте `zealakit outdated` / `zealakit add` для просмотра и применения отличий.
+1. **Добавление бесплатно:** Новые команды, флаги, необязательные JSON-поля, recipes и templates не требуют повышения контракта.
+2. **Поломка требует записи:** Удаление или переименование команды, флага, обязательного поля, кода выхода или поля манифеста требует записи **Breaking** в `CHANGELOG.md` плюс обновлённых снимков/схем.
+3. **Сначала устаревание:** Печатайте предупреждение и документируйте устаревшие команды/флаги хотя бы на один prerelease до удаления.
+4. **Сгенерированный код не закреплён:** _Содержимое_ templates и recipes меняется между релизами; сравнивайте через `zealakit outdated` / `zealakit add`.
 
-## Removed
+## Удалено / устарело / экспериментально
 
-- **Подсистема Project Discovery (`1.0.0-beta.6`):** удалены `zealakit discovery`, `create --discover`, `info --discover`, MCP `recommend`, `zealakit.discovery`, `schema/discovery-response.schema.json`, поля `INFO_SCHEMA_VERSION` 4 (`projectTypes`, `capabilities`, `discovery`) и `ZealakitApiError`.
-- `zealakit [name] -t … -w …` (корневая форма скаффолдинга) — удалена; завершается с кодом `2` и указанием на `zealakit create`. `zealakit --info` остаётся псевдонимом `zealakit info`.
-
-## Currently deprecated
-
-Ничего.
-
-## Experimental
-
-Сейчас ничто не помечено как экспериментальное.
+- **Удалено (`1.0.0-beta.6`):** Подсистема Project Discovery (`zealakit discovery`, `create --discover`, `info --discover`, MCP `recommend`, `schema/discovery-response.schema.json`, поля `INFO_SCHEMA_VERSION` 4, `ZealakitApiError`) и корневая форма `zealakit [name] -t ... -w ...` (завершается с кодом `2`, указывая на `zealakit create`). `zealakit --info` остаётся псевдонимом `zealakit info`.
+- **Удалено (поворот Product Factory):** псевдонимы `brainstorm` / `analytic` (код `2`, указывающие на `zealakit analyze --focus brd|prd`).
+- **Сейчас устарело:** Нет.
+- **Экспериментально:** Нет (необязательный `gpui-app` следует pre-1.0 upstream GPUI; `bloom` следует `~0.4.16`).

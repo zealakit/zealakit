@@ -1,0 +1,12 @@
+- insert:
+    - id: zealakit-mcp
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: zealakit
+        transport: stdio
+        command: zealakit
+        args: ["mcp", "--root", "."]
+        env: {}
+        cwd: !!js process.cwd()
+    - id: zealakit
+      name: "@zealakit/plugin-dsh"

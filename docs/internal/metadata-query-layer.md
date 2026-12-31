@@ -1,4 +1,4 @@
-> **[ARCHIVED / Historical]** Historical notes for `INFO_SCHEMA_VERSION` 4 prior to `1.0.0-beta.6` (Discovery profiles/fields removed in `schemaVersion: 5`). See `docs/internal/SPEC.md`.
+> **[ARCHIVED / Historical]** Historical notes for `INFO_SCHEMA_VERSION` 4 prior to `1.0.0-beta.6` (Discovery profiles/fields removed in `schemaVersion: 5`). Current `info` schema version is `5`. Current contracts are in `docs/spec/spec.en-US.md`.
 
 # Metadata query layer (`zealakit info`)
 

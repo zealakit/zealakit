@@ -13,7 +13,7 @@ This skill is present because the **type-orm** recipe is installed.
 
 Persistence wiring lives under `src/infrastructure/persistence/typeorm/` on Nest/Hono, `src/lib/persistence/typeorm/` on Next, or `server/persistence/typeorm/` on Nuxt. Domain ports and application handlers stay ORM-free. **No database driver is pre-selected** — install one when you know the target DB.
 
-Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
+Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement and `.agents/skills/sql-schema/SKILL.md` for relational schema, integrity, write hygiene, and migration rules.
 
 ## Critical rules
 
@@ -24,7 +24,7 @@ Aligns with `.agents/skills/structure-ddd/SKILL.md` for layer placement.
 5. **Never ship `synchronize: true` to production** — use migrations for schema changes.
 6. **Do not commit a default driver** — add `pg` / `mysql2` / `better-sqlite3` in the app when the DB is decided.
 7. **ORM-agnostic adapter names** — `item.repository.adapter.ts`, not `typeorm-item.repository.ts`.
-8. **Safe write & query hygiene** — scope queries/writes by owner in SQL `WHERE` clauses; prefer targeted `UPDATE ... WHERE` (checking affected rows) over read-then-`save()` to avoid resurrecting concurrently deleted rows; rely on DB unique constraints (mapped to `409 Conflict`) instead of racy check-then-insert; keep transactions short (no external HTTP/queue calls inside); prefer cursor pagination over large `OFFSET`; store timestamps in UTC, watch `bigint`/`numeric` string coercion in PostgreSQL, and enable `PRAGMA foreign_keys = ON` on SQLite.
+8. **Shared SQL hygiene & JS coercion:** Follow `.agents/skills/sql-schema/SKILL.md` for constraints, indexing, owner-scoped `WHERE`, targeted `UPDATE ... WHERE`, short transactions, cursor pagination, and UTC timestamps; watch `bigint`/`numeric` string coercion in PostgreSQL drivers.
 
 ## Progressive disclosure
 

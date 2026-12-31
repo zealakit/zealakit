@@ -1,118 +1,210 @@
 # Zealakit
 
+[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
+
 <p align="center">
   <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit cover" />
 </p>
 
-**ເຄື່ອງມືສ້າງໂຄງຮ່າງໂປຣເຈັກຫຼາຍພາສາທີ່ກະທັດຮັດ ແລະ ຂອບເຂດສະຖາປັດຕະຍະກຳສຳລັບ AI agents ແລະ ນັກພັດທະນາ.**
+**ການສ້າງໂຄງການ ແລະ ການກວດສຳລັບ AI coding agent.**
 
-ເລືອກ template, ເພີ່ມສະເພາະສິ່ງທີ່ທ່ານຕ້ອງການ, ແລະ ຮັບ repository ທີ່ແຍກອິດສະຫຼະພ້ອມ dependencies, scripts, ແລະ ກົດລະບຽບທີ່ຊັດເຈນ — ບໍ່ມີ daemon ແລ່ນພື້ນຫຼັງ, ບໍ່ມີ workspace manifest ເກີນຄວາມຈຳເປັນ, ແລະ ບໍ່ຂັດແຍ່ງກັບເຄື່ອງມື AI ທີ່ມີຢູ່ຂອງທ່ານ.
+Zealakit ໃຫ້ agent ໜຶ່ງ template, recipe ທີ່ເລືອກ, ແລະ ຂັ້ນຕໍ່ໄປສັ້ນໆ. agent ເບິ່ງການປ່ຽນລ່ວງໜ້າ, ລໍການອະນຸມັດຂອງທ່ານ, ຂຽນໄຟລ໌, ແລ້ວກວດຜົນ. ທ່ານກໍແລ່ນຄຳສັ່ງດຽວກັນນັ້ນເອງໄດ້.
 
-[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
+ໃຊ້ Zealakit ເມື່ອທ່ານຕ້ອງການ scaffold, ຊຸດ recipe ແລະ ການກວດແບບ offline ຊຸດດຽວກັນໃນການແລ່ນ agent ຊ້ຳ. ການແກ້ຄັ້ງດຽວໃນ repository ທີ່ມີຢູ່ແລ້ວສາມາດຢູ່ນອກ Zealakit ເມື່ອ repository ນັ້ນຄວນຄົງຢູ່ໂດຍບໍ່ຖືກ kit ອະທິບາຍ.
 
-> **ຂໍ້ຄວນລະວັງສຳຄັນ** Zealakit ເປັນເຄື່ອງມືຊ່ວຍສ້າງໂຄງຮ່າງ ແລະ ຂອບເຂດສະຖາປັດຕະຍະກຳ ເຊິ່ງຜົນລັບທີ່ AI ສ້າງຂຶ້ນຍັງຂຶ້ນກັບໂມເດວ AI ແລະ ລະດັບການຄິດວິເຄາະທີ່ໃຊ້ເປັນຫຼັກ. ການກວດສອບ ແລະ ຢືນຢັນໂດຍມະນຸດຍັງຄົງຈຳເປັນກ່ອນທີ່ຈະນຳໃຊ້ ຫຼື ປ່ອຍໂຄດ, ການຕັດສິນໃຈດ້ານສະຖາປັດຕະຍະກຳ ຫຼື dependencies; ທິມຄວນປະເມີນກ່ອນວ່າໂຄງສ້າງໂຟນເດີ ແລະ ຂໍ້ກຳນົດຂອງ Zealakit ເໝາະສົມກັບ codebase ແລະ ມາດຕະຖານວິສະວະກຳທີ່ມີຢູ່ແລ້ວຫຼືບໍ່.
+catalog ມີ 31 template ແລະ 96 recipe ໃນ `node`, `go`, `python`, `rust` ແລະ `godot`.
 
----
+`zealakit --version` → `1.0.0-beta.13`
+
+[ຄູ່ມືທັງໝົດ](https://github.com/zealakit/zealakit/blob/main/docs/guide/README.md) · [ເຮັດວຽກກັບ AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.lo-LA.md) · [ຂໍ້ກຳນົດທາງເທັກນິກ](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.lo-LA.md)
 
 ## Install
 
+ທ່ານຕ້ອງການ Node.js 22.12 ຫຼື ໃໝ່ກວ່າ. ກວດ Node.js ດ້ວຍ `node --version`. ຕົວຢ່າງຕ້ອງໃຊ້ [pnpm](https://pnpm.io/installation).
+
 ```bash
+pnpm --version
 npm install --global zealakit
+zealakit --version
+zealakit setup
 ```
 
-ຫຼື ແລ່ນທັນທີໂດຍບໍ່ຕ້ອງຕິດຕັ້ງແບບ global:
+`zealakit setup` ຖາມພາສາ ແລະ ສະແດງ pack ທີ່ຕິດຕັ້ງແລ້ວ. ເລືອກ pack ທີ່ຈະເກັບ. Setup ຕິດຕັ້ງ pack ທີ່ທ່ານເພີ່ມ ແລະ ຖອນ pack ທີ່ທ່ານຍົກເລີກ. ທ່ານເລືອກໄດ້ຫຼາຍກວ່າໜຶ່ງ pack. ແລ່ນ `zealakit setup` ອີກຄັ້ງເພື່ອປ່ຽນ pack ທີ່ຕິດຕັ້ງ.
+
+Claude, Codex, DSH, Antigravity ແລະ Grok ໃຊ້ plugin. ຕິດຕັ້ງໃຫ້ host ໜຶ່ງ, ຫຼື ຕິດຕັ້ງທຸກ host ທີ່ກວດພົບ:
 
 ```bash
-npx zealakit create
+zealakit plugin install claude
+zealakit plugin install
 ```
 
-ຕ້ອງການ **Node.js 22.12+** (ເບິ່ງ [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) ສຳລັບເຄື່ອງມື Go, Python ແລະ Rust).
+ສຳລັບ agent ທີ່ບໍ່ຢູ່ໃນລາຍການນັ້ນ, ຕິດຕັ້ງ skill ໃນໂຟນເດີໂຄງການ:
 
----
+```bash
+zealakit skill install
+```
 
 ## Quick start
 
-### With your AI coding assistant
+ເປີດໂຟນເດີໂຄງການໃນ agent.
 
-1. ຕິດຕັ້ງແບບ global (`npm install --global zealakit`) ຫຼື ເຊື່ອມຕໍ່ MCP (`zealakit mcp --root .`).
-2. ອະທິບາຍສິ່ງທີ່ທ່ານຕ້ອງການດ້ວຍພາສາທຳມະຊາດ:
+ວາງ prompt ນີ້:
 
-> _"Use zealakit to build a task tracker web app where I can add, edit, filter, and save tasks locally."_
-
-ເບິ່ງ [ຕົວຢ່າງ Prompt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.lo-LA.md) ສຳລັບ prompt ແບບກັອບປີ້ໃຊ້ໄດ້ທັນທີສຳລັບ SPA, full-stack, monorepo, desktop (Tauri v2), backend API, Python AI/ຂໍ້ມູນ ແລະ Rust CLI.
-
-### With the CLI
-
-```bash
-zealakit create                              # ຕັ້ງຄ່າແບບໂຕ້ຕອບ
-zealakit create my-app -t vite-react -w oxc,zealakit-headless-kit,tailwindcss -y
-zealakit add zustand vitest --dry-run        # ເບິ່ງຕົວຢ່າງກ່ອນນຳໃຊ້
-zealakit check                               # ກວດສອບໂຄງສ້າງ, skills, i18n ແລະ .env
+```text
+Use zealakit to build a Vite React todo app in ./my-app with pnpm.
+I want to add a task, edit its title, mark it done or not done, and delete it.
+I want to filter the list by all, active, and done.
+Save the tasks in the browser so they are still there after I reload the page.
+Show the plan and wait for my approval before writing files.
+When the app is ready, give me the command to start it.
 ```
 
-ຫຼັງຈາກສ້າງໂຄງຮ່າງແລ້ວ, ເປີດແອັບຂອງທ່ານເອງພາຍໃນ `<project-name>/`:
+prompt ເພີ່ມຢູ່ໃນ[ຕົວຢ່າງ Prompt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.lo-LA.md).
+
+ເມື່ອ agent ສະແດງແຜນ, ອະນຸມັດມັນ ຫຼື ຂໍໃຫ້ແກ້. ເມື່ອ agent ໃຫ້ຄຳສັ່ງເລີ່ມ, ແລ່ນຄຳສັ່ງນັ້ນ. ສຳລັບຕົວຢ່າງນີ້:
 
 ```bash
 cd my-app
-pnpm install && pnpm dev
+pnpm install
+pnpm dev
 ```
 
----
+`pnpm dev` ພິມ URL local. ເປີດ URL ນັ້ນໃນ browser.
 
-## Core workflow
+## Use as AI plugin
 
-1. **ຊັກຖາມໃຫ້ຊັດເຈນ (`grill-me`):** ເມື່ອ prompt ຍັງບໍ່ຊັດເຈນ, agent ຈະຖາມ 3–4 ຄຳຖາມສັ້ນໆແບບເລືອກຕອບ (ລວມທັງການເລືອກ UI kit ໂດຍຄ່າເລີ່ມຕົ້ນແມ່ນ **Zealakit Headless `@zealakit/*`**) ແທນທີ່ຈະເດົາເອົາເອງ.
-2. **ອະນຸມັດແບບ (`system-design`):** ກ່ອນສ້າງໄຟລ໌, agent ຈະສະແດງຕາຕະລາງ **System Design & Tech Stack** ແບບກະທັດຮັດ ແລະ ລໍຖ້າການຢືນຢັນຂັ້ນຕອນດຽວຈາກທ່ານ.
-3. **ສ້າງຢ່າງສະອາດ:** ໂປຣເຈັກຖືກສ້າງໃນໂຟນເດີ `<project-name>/` ສະເພາະ (ພ້ອມ `pnpm`, ຄ່າ `.env` ທີ່ໃຊ້ງານໄດ້, `.env.example` ທີ່ມີແຕ່ key, i18n/layouts ທີ່ຕໍ່ໄວ້ແລ້ວ, ແລະ `.agents/skills/*` ແຍກຕາມ workspace). ໂປຣເຈັກອື່ນໃນ chat ດຽວກັນຈະຖືກແຍກອອກຈາກກັນ.
-4. **ກວດສອບແບບ static:** ກ່ອນຈົບວຽກ, agent ຈະແລ່ນ `zealakit check`, ກວດ `.agents/skills/*`, ແລະ ແລ່ນ `oxlint --deny-warnings`, `oxfmt --check`, `typecheck`, ແລະ `build` — ໂດຍປ່ອຍໃຫ້ທ່ານເປັນຜູ້ເປີດ ແລະ ທົດສອບແອັບຈິງດ້ວຍຕົນເອງ.
+ຫຼັງ `zealakit plugin install`, Claude, Codex, DSH, Antigravity ແລະ Grok ສາມາດແລ່ນຄຳສັ່ງ stage `/zlk-*`. ເພີ່ມຄຳຂໍໃນແຖວດຽວກັນ. ທ່ານເລີ່ມດ້ວຍ:
 
----
+```text
+/zlk-analyze Write the product facts for a todo app
+```
+
+| ຄຳສັ່ງ | agent ເຮັດຫຍັງ |
+| --- | --- |
+| `/zlk-analyze` | ຂຽນການຄົ້ນພົບ ແລະ ການວິເຄາະທຸລະກິດໄວ້ໃຕ້ `docs/product/` |
+| `/zlk-plan` | ຂຽນແຜນແບບແບ່ງໄລຍະ ແລະ ຢຸດເພື່ອລໍການອະນຸມັດຂອງທ່ານ |
+| `/zlk-uxui` | ຂຽນ spec UX/UI ແບບຂໍ້ຄວາມ. ຕ້ອງການ `@zealakit/zlk-pack-uxui` |
+| `/zlk-code` | ເບິ່ງການປ່ຽນ code ລ່ວງໜ້າ, ລໍການອະນຸມັດ, ແລ້ວຂຽນ ແລະ ກວດ. agent ຖາມກ່ອນໃຊ້ `@zealakit/zlk-pack-coding` |
+| `/zlk-create-image` | ກຽມ spec ຮູບພາບ ແລະ ແຜນ asset. ຕ້ອງການ `@zealakit/zlk-pack-multimedia` |
+| `/zlk-create-video` | ກຽມ storyboard ວິດີໂອ. ຕ້ອງການ `@zealakit/zlk-pack-multimedia` |
+| `/zlk-create-audio` | ກຽມ cue sheet ສຽງ. ຕ້ອງການ `@zealakit/zlk-pack-multimedia` |
+| `/zlk-3d` | ສ້າງ model 3D ຈາກການວິເຄາະ ແລະ ແຜນທີ່ອະນຸມັດແລ້ວ. ໃຊ້ plugin, skill ຫຼື ເຄື່ອງມື 3D ທີ່ມີຢູ່ແລ້ວເມື່ອມີ. ແນະນຳ Sculta ສະເພາະເມື່ອບໍ່ມີອັນໃດ |
+| `/zlk-review` | ຂຽນລາຍງານການທົບທວນ |
+| `/zlk-workflow` | ແລ່ນ stage ທີ່ເລືອກຈາກການວິເຄາະຮ່ວມອັນດຽວ |
+
+> ໝາຍເຫດສຳລັບ Claude ແລະ Codex: Claude ໃຊ້ `/zealakit:analyze` ແລະ ຍັງເກັບຊື່ເກົ່າ `/zealakit:zlk-analyze`. Codex ໃຊ້ `$zlk-analyze` ແລະ `$analyze`. ຖ້າ Codex ໃຊ້ຊື່ plugin, ໃຫ້ພິມ `$zealakit:zlk-analyze` ຫຼື `$zealakit:analyze`. ຖ້າຄຳສັ່ງຂາດ, ເປີດ session agent ໃໝ່.
+
+## With the CLI
+
+ເລີ່ມໃນໂຟນເດີເຮັດວຽກທີ່ວ່າງ.
+
+```bash
+mkdir -p ~/zealakit-preview
+cd ~/zealakit-preview
+zealakit create my-app -t vite-react --dry-run
+```
+
+ຜົນທີ່ກວດແລ້ວ: exit `0`, ການເບິ່ງລ່ວງໜ້າທີ່ມີຫົວຂໍ້ `Zealakit — Generation Preview`, template `vite-react`, recipe `client-shared-pieces` ຖືກໝາຍວ່າ auto, ແລະ ແຖວ `No files were written.` ໂຟນເດີເບິ່ງລ່ວງໜ້າຍັງວ່າງ.
+
+`create` ບໍ່ມີຕົວເລືອກ `--cwd`. ແລ່ນມັນຈາກໂຟນເດີເຮັດວຽກທີ່ຄວນໄດ້ຮັບໂຄງການ.
+
+ນຳແຜນດຽວກັນໄປໃຊ້ສະເພາະເມື່ອທ່ານຕ້ອງການໄຟລ໌ເທິງດິສກ໌:
+
+```bash
+zealakit create my-app -t vite-react -y --no-install --no-git
+```
+
+ຄຳສັ່ງນັ້ນຂຽນ `~/zealakit-preview/my-app/`, ລວມ `zealakit.json`, ໄຟລ໌ຕົ້ນສະບັບ ແລະ ໄຟລ໌ skill ຂອງ agent. ມັນຂ້າມການຕິດຕັ້ງ package ແລະ git commit ຄັ້ງທຳອິດເມື່ອທ່ານສົ່ງ `--no-install` ແລະ `--no-git`. ກວດຄວາມສຳເລັດດ້ວຍ:
+
+```bash
+cd ~/zealakit-preview/my-app
+pnpm install
+zealakit check
+pnpm dev
+```
+
+ການແກ້ໄຂ:
+
+| ສິ່ງທີ່ທ່ານເຫັນ | ສິ່ງທີ່ຕ້ອງເຮັດ |
+| --- | --- |
+| `unknown option '--cwd'` ເມື່ອແລ່ນ `create` | `cd` ເຂົ້າໂຟນເດີເຮັດວຽກ ແລ້ວແລ່ນ `create` ອີກ |
+| ການເບິ່ງລ່ວງໜ້າບອກວ່າປາຍທາງບໍ່ວ່າງ | ເລືອກຊື່ໂຄງການໃໝ່, ຫຼື ສົ່ງ `--force` ຫຼັງຈາກທ່ານໄດ້ເບິ່ງໂຟນເດີແລ້ວເທົ່ານັ້ນ |
+| ບໍ່ພົບຄຳສັ່ງ `zealakit` | ແລ່ນ `npm install --global zealakit`, ແລ້ວເປີດ terminal ໃໝ່ |
+
+ຕໍ່ໄປ: [ຕິດຕາມ feature ໜຶ່ງ](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.lo-LA.md).
+
+## Agent support
+
+| ພື້ນຜິວ | agent ໄດ້ຫຍັງ |
+| --- | --- |
+| plugin ຕາມ host | Claude, DSH, Antigravity ແລະ Grok ໂຫຼດຄຳສັ່ງ `/zlk-*`. Codex ໂຫຼດ stage ດຽວກັນນັ້ນເປັນ skill. DSH ຍັງໂຫຼດ MCP client. |
+| Skill | `.agents/skills/zealakit/` ບອກ agent ໃຫ້ preview, ລໍການອະນຸມັດ, ແລະ check. |
+| MCP | `mcp --root .` ເປີດ 17 tool ພາຍໃນໂຟນເດີນັ້ນ. |
+| CLI | ຄຳສັ່ງດຽວກັນ, ພ້ອມ JSON output ສຳລັບຂັ້ນຕໍ່ໄປ. |
+
+plugin ເອີ້ນ CLI local. ມັນບໍ່ຫໍ່ template, recipe ຫຼື binary ຂອງ Zealakit. ທ່ານຍັງອະນຸມັດແຜນ, screenshot ແລະ ວິດີໂອ.
+
+### SDK & Packs
+
+| ສ່ວນ                 | ສິ່ງທີ່ມັນເຮັດ                                 | ວິທີໄດ້ມາ                          |
+| ------------------- | ---------------------------------------- | ------------------------------- |
+| SDK `@zealakit/sdk` | ສັນຍາຮ່ວມສຳລັບ path, artifact ແລະ satellite | `pnpm add @zealakit/sdk`        |
+| Coding pack         | template ແລະ recipe                      | `zealakit setup` → `coding`     |
+| UX/UI pack          | spec ແບບຂໍ້ຄວາມ ແລະ ການກວດ                 | `zealakit setup` → `uxui`       |
+| Multimedia pack     | spec ຮູບພາບ, ວິດີໂອ ແລະ ສຽງ                 | `zealakit setup` → `multimedia` |
+| 3D pack             | spec scene, ໄຟລ໌ສ້າງ model ແລະ ການກວດງົບ    | `zealakit setup` → `3d`         |
+
+CLI ສາມາດເບິ່ງລ່ວງໜ້າ ແລະ scaffold ໄດ້ເມື່ອ pack ຍັງຂາດ. ຄຳສັ່ງຂອງ pack ຈະຢຸດເມື່ອ pack ນັ້ນຍັງຂາດ. Node.js, pnpm ແລະ toolchain ຂອງແຕ່ລະ ecosystem ຍັງເປັນເຄື່ອງມືພາຍນອກ.
+
+### MCP
+
+```json
+{
+  "mcpServers": {
+    "zealakit": {
+      "command": "zealakit",
+      "args": ["mcp", "--root", "."]
+    }
+  }
+}
+```
 
 ## Commands
 
-ຄຳສັ່ງ CLI ຫຼັກ (ເບິ່ງ flags ເຕັມ, stacks, ຄຳສັ່ງ Lighthouse `skill`/`tools` ແລະ ຕົວຢ່າງໄດ້ທີ່ [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) ແລະ [Templates & Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.lo-LA.md)):
+| ຄຳສັ່ງ                 | ສິ່ງທີ່ຄຳສັ່ງເຮັດ                             |
+| -------------------- | -------------------------------------- |
+| `create`             | ເບິ່ງລ່ວງໜ້າ ຫຼື ຂຽນໂຄງການຈາກ template       |
+| `add`                | ເບິ່ງລ່ວງໜ້າ ຫຼື ນຳໃຊ້ recipe                 |
+| `recipe resolve`     | ຊອກ recipe ທີ່ເຂົ້າກັນໄດ້ສຳລັບ intent         |
+| `check`              | ກວດໂຄງສ້າງໂຄງການ, skill ແລະ ກົດ env      |
+| `setup`              | ສະແດງ pack ທີ່ຕິດຕັ້ງແລ້ວ, ແລ້ວເພີ່ມ ຫຼື ຖອນ pack |
+| `plugin install`     | ຕິດຕັ້ງ plugin ຕາມ host                   |
+| `skill install`      | ຂຽນ router skill ເຂົ້າໂຄງການ             |
+| `mcp`                | ເລີ່ມ MCP server ທີ່ຈຳກັດໃນ root            |
+| `review`             | ກວດ ແລະ ບັນທຶກ deliverable ຂອງ feature   |
+| `workflow --summary` | ພິມສະຖານະ feature ແລະ ການກະທຳຕໍ່ໄປ        |
 
-- `zealakit create [name]` — ສ້າງ repo ດ່ຽວ ຫຼື `--stack` (`monorepo` / `polyrepo`), ຮອງຮັບ `--dry-run` ແລະ `--json`
-- `zealakit add <recipes...>` — ເພີ່ມ recipes ໃໝ່ເຂົ້າໃນໂປຣເຈັກທີ່ມີຢູ່ຢ່າງປອດໄພ
-- `zealakit check` / `doctor` / `outdated` — ກວດສອບໂຄງສ້າງ, skills, `.env`, dependencies ແລະ toolchains
-- `zealakit skill` / `tools` / `info` — ຈັດການ skills, ເຄື່ອງມືພາຍນອກ Lighthouse ແລະ metadata ຂອງ registry
-
----
+flag ເຕັມຢູ່ໃນ[ເອກະສານອ້າງອີງ CLI](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md). template ແລະ recipe ຢູ່ໃນ[template ແລະ recipe](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.lo-LA.md).
 
 ## Configuration
 
-ທຸກໆໂປຣເຈັກທີ່ສ້າງຂຶ້ນຈະບັນທຶກ `kitVersion`, `template`, `recipes` ແລະ `createdAt` ໄວ້ໃນ `zealakit.json` (ໂດຍ `$schema` ຊີ້ໄປທີ່ `./node_modules/zealakit/schema/zealakit.schema.json` ເມື່ອຕິດຕັ້ງໃນເຄື່ອງ, ຫຼື URL ຕາມ `kitVersion`). ຄ່າເລີ່ມຕົ້ນ (`pm`, `git`, `install`) ໂຫຼດຈາກ `~/.config/zealakit/config.json`, `./zealakit.config.json` ຫຼື `--config <file>` — ເບິ່ງ [CLI Reference](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md), [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.lo-LA.md) ແລະ [Programmatic API](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.lo-LA.md).
+ໂຄງການທີ່ສ້າງແລ້ວບັນທຶກ `schemaVersion`, `kitVersion`, `ecosystem`, `template`, `recipes`, `requestedRecipes` ແລະ `createdAt` ໃນ `zealakit.json`. `--no-manifest` ຂ້າມໄຟລ໌ນັ້ນ. ຄ່າເລີ່ມຕົ້ນຂອງ CLI ອ່ານຈາກ `config.json` ຂອງຜູ້ໃຊ້, `./zealakit.config.json`, ຫຼື `--config <file>`. ໄຟລ໌ຜູ້ໃຊ້ຢູ່ໃນ `$ZEALAKIT_CONFIG_DIR`, ຖ້າບໍ່ດັ່ງນັ້ນ `$XDG_CONFIG_HOME/zealakit`, ຖ້າບໍ່ດັ່ງນັ້ນ `~/.config/zealakit`.
 
----
+```json
+{
+  "defaults": { "pm": "pnpm", "git": true, "install": true }
+}
+```
 
 ## Exit codes
 
-`0` = ສຳເລັດ / ຍົກເລີກ · `1` = ຂໍ້ຜິດພາດພາຍໃນ · `2` = ການນຳໃຊ້ບໍ່ຖືກຕ້ອງ · `3` = ການກວດສອບຫຼື `zealakit check` ບໍ່ຜ່ານ. ເບິ່ງ [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.lo-LA.md) ແລະ [External Recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.lo-LA.md).
-
----
-
-## Limitations & sizing guidance
-
-- **ບໍ່ແມ່ນເຄື່ອງມືສ້າງແອັບອັດຕະໂນມັດໃນຄຳສັ່ງດຽວ:** Zealakit ສະໜອງໂຄງສ້າງທີ່ສະອາດ, ການເຊື່ອມຕໍ່ເບື້ອງຕົ້ນ ແລະ ກົດລະບຽບກວດສອບ, ແຕ່ຄຸນນະພາບຜົນລັບຂຶ້ນກັບບໍລິບົດທຸລະກິດທີ່ທ່ານໃຫ້ — ແລະ ຄຳຕອບຂອງ AI ອາດປ່ຽນແປງຕາມ model ແລະ ລະດັບການຄິດ.
-- **ອະທິບາຍທຸລະກິດ ແລະ ຂະໜາດຕົວຈິງ:** ລະບຸຂັ້ນຕອນທຸລະກິດຈິງພ້ອມຂະໜາດປັດຈຸບັນ ແລະ ອະນາຄົດ (prototype/ເຄື່ອງມືພາຍໃນ ທຽບກັບ ລະບົບຜູ້ໃຊ້ຫຼາຍຄົນພ້ອມກັນ). ບໍລິບົດທີ່ຊັດເຈນຊ່ວຍປ້ອງກັນທັງ **over-engineering** (ຄວາມຊັບຊ້ອນ ແລະ ຄ່າໃຊ້ຈ່າຍເກີນຈຳເປັນ) ແລະ **under-sizing** (ຂະຫຍາຍຕໍ່ຍາກໃນພາຍຫຼັງ).
-
----
-
-## FAQs
-
-**Zealakit ຕິດຕັ້ງ dependencies ຫຼື ເປີດແອັບອັດຕະໂນມັດບໍ?** ໃນໂໝດໂຕ້ຕອບຈະຖາມກ່ອນຕິດຕັ້ງ; ເມື່ອໃຊ້ `-y` ຫຼື `--json` ຈະຂ້າມການຕິດຕັ້ງເວັ້ນເສຍແຕ່ສົ່ງ `--install`. Agent ຈະກວດສອບ static/build ແລະ ສົ່ງຄຳສັ່ງເປີດແອັບ (`pnpm dev` ໆລໆ) ໃຫ້ທ່ານເປີດເອງ.
-
-**Zealakit ຜູກມັດ runtime ຫຼື ຂຽນທັບກົດຂອງ editor ບໍ?** ບໍ່. ໂປຣເຈັກທີ່ສ້າງຂຶ້ນບໍ່ມີການເພິ່ງພາ runtime ຂອງ Zealakit, ແລະ Zealakit ບໍ່ເຄີຍແກ້ໄຂ `.claude/`, `.cursor/rules/` ຫຼື ການຕັ້ງຄ່າເຄື່ອງມື AI ອື່ນໆ.
-
-**ສາມາດເລືອກ linter, state library ຫຼື UI kit ຫຼາຍອັນພ້ອມກັນໄດ້ບໍ?** ໝວດໝູ່ທີ່ຂັດແຍ່ງກັນເລືອກໄດ້ອັນດຽວ (`oxc`, `biome`, `eslint`; UI kits; state libraries). ສ່ວນ recipes ທີ່ບໍ່ຂັດແຍ່ງກັນ (`vitest`, `tanstack-query`, `storybook`, `docker`, `tauri-shell`, `lodash`, `zealakit-*`) ສາມາດໃຊ້ຮ່ວມກັນໄດ້ອິດສະຫຼະ.
-
-**Zealakit ຮອງຮັບ monorepo ແລະ ຫຼາຍພາສາບໍ?** ຮອງຮັບ — ໃຊ້ `--stack web=next,api=hono` (`monorepo` ຄ່າເລີ່ມຕົ້ນໃຊ້ `pnpm` workspaces ພ້ອມຕົວເລືອກ `--turbo`, ຫຼື `--mode polyrepo` ສຳລັບ repo Node/Go/Python/Rust ແຍກກັນ).
-
----
+| ລະຫັດ | ຄວາມໝາຍ                                              |
+| ---- | ---------------------------------------------------- |
+| `0`  | ສຳເລັດ, ຫຼື prompt ໂຕ້ຕອບຖືກຍົກເລີກ                         |
+| `1`  | ຂໍ້ຜິດພາດພາຍໃນທີ່ບໍ່ຄາດຄິດ                                   |
+| `2`  | ການໃຊ້ບໍ່ຖືກຕ້ອງ                                          |
+| `3`  | ການກວດຄວາມຖືກຕ້ອງ, ຄວາມເຂົ້າກັນ, ຄວາມປອດໄພ, ຫຼື check ລົ້ມເຫຼວ |
 
 ## License
 
-- **Core CLI, scaffolder, schemas & `skills/`:** [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE) (ເບິ່ງ [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE)) — ໃຊ້ງານເຊີງພານິດ ແລະ ຊຸມຊົນໄດ້ໂດຍເສລີ ພ້ອມຂໍ້ກຳນົດການປະກອບສ່ວນພາກ 5, ການອະນຸຍາດສິດທິບັດ ແລະ ການສິ້ນສຸດເມື່ອມີການຟ້ອງຮ້ອງ, ການລະບຸແຫຼ່ງທີ່ມາ/ການແກ້ໄຂ ແລະ ການປົກປ້ອງເຄື່ອງໝາຍການຄ້າ (`zealakit skill install` / `add` ຈະສຳເນົາຄູ່ມື markdown Apache-2.0 ໄປໃສ່ `.agents/skills/`). ການປະກອບສ່ວນຕ້ອງມີການເຊັນ [DCO 1.1](https://github.com/zealakit/zealakit/blob/main/CONTRIBUTING.md).
-- **Starter templates (`templates/`) & recipes (`recipes/`):** [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE) ([`templates/LICENSE`](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE), [`recipes/LICENSE`](https://github.com/zealakit/zealakit/blob/main/recipes/LICENSE)) ເພື່ອໃຫ້ໂປຣເຈັກທີ່ສ້າງຂຶ້ນບໍ່ມີພັນທະ `NOTICE` ຂອງ Apache-2.0.
-
-ແຫຼ່ງຂໍ້ມູນ: [github.com/zealakit/zealakit](https://github.com/zealakit/zealakit) · [Issues](https://github.com/zealakit/zealakit/issues)
+CLI, schema ແລະ skill ທີ່ມາພ້ອມໃຊ້ [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE). template ແລະ recipe ໃຊ້ [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE). ເບິ່ງ [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE).

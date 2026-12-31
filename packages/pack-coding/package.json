@@ -1,0 +1,59 @@
+{
+  "name": "@zealakit/zlk-pack-coding",
+  "version": "1.0.0-beta.13",
+  "private": false,
+  "description": "Multi-ecosystem scaffolding templates, recipes, and structural coding pack for Zealakit (Node, Go, Python, Rust, Godot).",
+  "license": "Apache-2.0 AND MIT",
+  "type": "module",
+  "bin": {
+    "zlk-pack-coding": "./dist/cli.js",
+    "zealakit-pack-coding": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zealakit/zealakit.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "zealakitPack": {
+    "protocolVersion": 1,
+    "minCoreVersion": "1.0.0-beta.13",
+    "id": "coding",
+    "entry": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "package.json",
+    "templates",
+    "recipes",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "default": "./dist/api.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "prepack": "node --import tsx ../../scripts/stage-pack-coding.ts add",
+    "postpack": "node --import tsx ../../scripts/stage-pack-coding.ts remove"
+  },
+  "dependencies": {
+    "@zealakit/sdk": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

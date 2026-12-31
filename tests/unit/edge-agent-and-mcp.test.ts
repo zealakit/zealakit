@@ -10,13 +10,13 @@ import { after, describe, it } from "node:test";
 
 import { checkProjectStructure, PACKAGE_ROOT, scaffoldProject } from "@zealakit/core/internal";
 
-import { createMcpServer, serveMcp } from "../../apps/mcp/src/server.js";
+import { createMcpServer, serveMcp } from "../../internal/mcp/src/server.js";
 import { noColorEnv } from "../helpers/env.js";
 import { validateJsonSchema } from "../helpers/json-schema.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 const checkSchema = JSON.parse(
   fs.readFileSync(path.join(PACKAGE_ROOT, "schema/check.schema.json"), "utf-8"),

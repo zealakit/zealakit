@@ -11,8 +11,8 @@ import { buildScaffoldPlan, checkProjectStructure, scaffoldProject } from "@zeal
 import {
   getExternalTool,
   inspectCompanionHarness,
-} from "../../packages/core/src/lighthouse/index.js";
-import { directoryHasFiles } from "../../packages/core/src/validation/target-dir.js";
+} from "../../internal/core/src/lighthouse/index.js";
+import { directoryHasFiles } from "../../internal/core/src/validation/target-dir.js";
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-showcase-audit-"));
 after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));
@@ -248,21 +248,21 @@ describe("zealakit-web-showcase audit fixes", () => {
     );
   });
 
-  it("7. ponytail replaces caveman with DietrichGebert/ponytail opt-in guidance", () => {
+  it("7. pruned lighthouse catalog removes ponytail/caveman and surfaces archify/graphify/dify", () => {
     assert.equal(getExternalTool("caveman"), undefined);
-    const ponytail = getExternalTool("ponytail");
-    assert.ok(ponytail);
-    assert.equal(ponytail.repoUrl, "https://github.com/DietrichGebert/ponytail");
-    assert.match(ponytail.setupGuide.steps.join(" "), /DietrichGebert\/ponytail/);
-    assert.match(ponytail.setupGuide.steps.join(" "), /offline/i);
-    assert.match(ponytail.setupGuide.steps.join(" "), /zealakit check/);
-    assert.match(ponytail.setupGuide.steps.join(" "), /zealakit doctor/);
+    assert.equal(getExternalTool("ponytail"), undefined);
+    const archify = getExternalTool("archify");
+    assert.ok(archify);
+    assert.equal(archify.repoUrl, "https://github.com/tt-a1i/archify");
+    assert.match(archify.setupGuide.steps.join(" "), /tt-a1i\/archify/);
+    assert.match(archify.setupGuide.steps.join(" "), /offline/i);
+    assert.match(archify.setupGuide.steps.join(" "), /zealakit check/);
 
-    const dir = freshDir("ponytail-detect");
-    const fakeHome = freshDir("ponytail-home");
-    fs.mkdirSync(path.join(fakeHome, ".claude/plugins/ponytail"), { recursive: true });
+    const dir = freshDir("archify-detect");
+    const fakeHome = freshDir("archify-home");
+    fs.mkdirSync(path.join(fakeHome, ".claude/plugins/graphify"), { recursive: true });
     const found = inspectCompanionHarness(dir, fakeHome);
-    assert.ok(found.some((p) => p.id === "ponytail" && p.kind === "tool"));
+    assert.ok(found.some((p) => p.id === "graphify" && p.kind === "tool"));
   });
 
   it("8. scaffolding preserves pre-initialized .git directories and history across Node/Go/Python/Rust", async () => {
@@ -270,7 +270,7 @@ describe("zealakit-web-showcase audit fixes", () => {
       { templateId: "vite-react", markerFile: "package.json" },
       { templateId: "stdlib-api", markerFile: "go.mod" },
       { templateId: "fastapi-api", markerFile: "pyproject.toml" },
-      { templateId: "rust-cli-worker", markerFile: "Cargo.toml" },
+      { templateId: "cli-worker", markerFile: "Cargo.toml" },
     ];
 
     for (const entry of cases) {

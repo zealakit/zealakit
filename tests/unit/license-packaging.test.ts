@@ -46,12 +46,12 @@ describe("Apache-2.0 core license & MIT template/recipe carve-out", () => {
     assert.ok(!rootPkg.files?.includes("SECURITY.md"));
 
     for (const rel of [
-      "apps/cli/package.json",
-      "packages/core/package.json",
-      "packages/ecosystem-node/package.json",
-      "packages/ecosystem-go/package.json",
-      "packages/ecosystem-python/package.json",
-      "packages/ecosystem-rust/package.json",
+      "packages/cli/package.json",
+      "internal/core/package.json",
+      "packages/pack-coding/ecosystems/node/package.json",
+      "packages/pack-coding/ecosystems/go/package.json",
+      "packages/pack-coding/ecosystems/python/package.json",
+      "packages/pack-coding/ecosystems/rust/package.json",
     ]) {
       const pkg = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, rel), "utf-8")) as {
         private?: boolean;
@@ -74,7 +74,7 @@ describe("Apache-2.0 core license & MIT template/recipe carve-out", () => {
       { templateId: "nest", recipeIds: ["oxc"] },
       { templateId: "gin-api", recipeIds: ["postgres"] },
       { templateId: "fastapi-api", recipeIds: ["sqlalchemy"] },
-      { templateId: "rust-axum-api", recipeIds: ["sqlx"] },
+      { templateId: "axum-api", recipeIds: ["sqlx"] },
     ];
 
     for (const item of cases) {

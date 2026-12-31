@@ -23,7 +23,7 @@ import { validateJsonSchema } from "../helpers/json-schema.js";
 
 const require = createRequire(path.join(PACKAGE_ROOT, "package.json"));
 const TSX_LOADER = require.resolve("tsx");
-const CLI_ENTRY = path.join(PACKAGE_ROOT, "apps/cli/src/index.ts");
+const CLI_ENTRY = path.join(PACKAGE_ROOT, "packages/cli/src/index.ts");
 
 const workRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-stack-test-"));
 after(() => fs.rmSync(workRoot, { recursive: true, force: true }));
@@ -59,7 +59,7 @@ describe("parseStackSpec", () => {
 
   it("allows cross-ecosystem templates in polyrepo mode", () => {
     const parsed = parseStackSpec(
-      "web=next,api=gin-api,worker=python-worker",
+      "web=next,api=gin-api,worker=worker",
       ["web:oxc", "api:postgres", "worker:docker-python"],
       { mode: "polyrepo" },
     );
@@ -67,7 +67,7 @@ describe("parseStackSpec", () => {
     assert.deepEqual(parsed.members, [
       { name: "web", templateId: "next", recipeIds: ["oxc"] },
       { name: "api", templateId: "gin-api", recipeIds: ["postgres"] },
-      { name: "worker", templateId: "python-worker", recipeIds: ["docker-python"] },
+      { name: "worker", templateId: "worker", recipeIds: ["docker-python"] },
     ]);
   });
 });
@@ -327,6 +327,16 @@ describe("zealakit create --stack (CLI)", () => {
       projectDir,
     );
     assert.notEqual(refusedNamedDir.status, 0);
+
+    // Regression: --in-place and --here scaffold directly into an empty directory.
+    const emptyInPlace = tmp();
+    const okInPlace = run(
+      ["create", "in-place-app", "-t", "vite-react", "--in-place", "-y", "--json"],
+      emptyInPlace,
+    );
+    assert.equal(okInPlace.status, 0, okInPlace.stdout + okInPlace.stderr);
+    assert.ok(fs.existsSync(path.join(emptyInPlace, "package.json")));
+    assert.equal(fs.existsSync(path.join(emptyInPlace, "in-place-app")), false);
   });
 
   it("supports opt-in --turbo monorepo preset while rejecting --turbo outside monorepo mode", () => {
@@ -473,7 +483,7 @@ describe("zealakit create --stack --mode polyrepo", () => {
         "create",
         "shop",
         "--stack",
-        "web=vite-react,api=gin-api,jobs=python-worker",
+        "web=vite-react,api=gin-api,jobs=worker",
         "--mode",
         "polyrepo",
         "--dry-run",

@@ -5,16 +5,17 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 
-import { loadLighthousePolicy } from "../../apps/cli/src/config.js";
 import {
   checkExternalTools,
   getExternalTool,
   isCacheEntryFresh,
+  listExternalTools,
   readDoctorLighthouseSummary,
   readToolCache,
   resolveToolCachePath,
   writeToolCache,
-} from "../../packages/core/src/lighthouse/index.js";
+} from "../../internal/core/src/lighthouse/index.js";
+import { loadLighthousePolicy } from "../../packages/cli/src/config.js";
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "zealakit-lh-cache-"));
 after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));
@@ -23,7 +24,7 @@ describe("Lighthouse cache, TTL policy, and offline fallback", () => {
   it("uses cache within ttlDays (3, 7, 30) and refreshes when stale", async () => {
     const configDir = path.join(tmpRoot, "cfg-ttl");
     const cachePath = resolveToolCachePath({ ZEALAKIT_CONFIG_DIR: configDir });
-    const tool = getExternalTool("open-code-review")!;
+    const tool = getExternalTool("archify")!;
 
     let calls = 0;
     const mockFetch: typeof fetch = async () => {
@@ -31,7 +32,7 @@ describe("Lighthouse cache, TTL policy, and offline fallback", () => {
       return new Response(
         JSON.stringify({
           tag_name: "v1.2.3",
-          html_url: "https://github.com/alibaba/open-code-review/releases/tag/v1.2.3",
+          html_url: "https://github.com/tt-a1i/archify/releases/tag/v1.2.3",
         }),
         { status: 200, headers: { etag: '"etag-1"' } },
       );
@@ -126,12 +127,12 @@ describe("Lighthouse cache, TTL policy, and offline fallback", () => {
     writeToolCache(cachePath, {
       schemaVersion: 1,
       entries: {
-        "open-code-review": {
-          id: "open-code-review",
+        archify: {
+          id: "archify",
           kind: "tool",
           checkedAt: new Date(Date.UTC(2026, 0, 1)).toISOString(),
           latestVersion: "v1.0.0",
-          releaseUrl: "https://github.com/alibaba/open-code-review/releases/tag/v1.0.0",
+          releaseUrl: "https://github.com/tt-a1i/archify/releases/tag/v1.0.0",
           status: "ok",
         },
       },
@@ -142,7 +143,8 @@ describe("Lighthouse cache, TTL policy, and offline fallback", () => {
       now: () => Date.UTC(2026, 0, 3),
     });
     assert.equal(summary.cachedTools, 1);
-    assert.equal(summary.staleTools, 5);
+    assert.equal(summary.staleTools, listExternalTools().length - 1);
+    assert.equal(summary.tools.find((tool) => tool.id === "archify")?.stale, false);
   });
 
   it("blocks project-local zealakit.config.json from silently enabling mode=auto", () => {
