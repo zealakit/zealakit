@@ -22,8 +22,7 @@ const LOCALES = [
 
 const PROMPT_DOCS = LOCALES.map((locale) => ({
   locale,
-  overview:
-    locale === "vi-VN" ? "docs/overview/overview.vi-VN.md" : "docs/overview/overview.en-US.md",
+  overview: `docs/overview/overview.${locale}.md`,
   promptDoc: `docs/prompt-templates/prompt-templates.${locale}.md`,
 }));
 
@@ -90,13 +89,11 @@ describe("localized prompt template guides and two-tier rules", () => {
         );
       }
 
-      if (locale === "en-US" || locale === "vi-VN") {
-        const overviewText = readRoot(overview);
-        assert.ok(
-          overviewText.includes(`https://github.com/zealakit/zealakit/blob/main/${promptDoc}`),
-          `${overview} must link to ${promptDoc}`,
-        );
-      }
+      const overviewText = readRoot(overview);
+      assert.ok(
+        overviewText.includes(`https://github.com/zealakit/zealakit/blob/main/${promptDoc}`),
+        `${overview} must link to ${promptDoc}`,
+      );
     });
   }
 

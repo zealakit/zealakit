@@ -1,29 +1,27 @@
-# Release checklist
+# リリースチェックリスト
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/release/release.de-DE.md)
 
-`zealakit` を npm に公開するための手動で再現可能なプロセスです。
+Zealakit の 6 つの npm 対象をトポロジ順に公開する、手動で繰り返せる手順です: **`@zealakit/sdk` → `@zealakit/zlk-pack-uxui` → `@zealakit/zlk-pack-coding` → `@zealakit/zlk-pack-multimedia` → `@zealakit/zlk-pack-3d` → `zealakit`**。
 
-## 1. Prepare
+## 1. 準備
 
-1. `package.json` の `version` を更新します（semver、`beta` などのプレリリース識別子もサポートされています）。
-2. ユーザーに影響する変更について、`CHANGELOG.md`、`README*.md`、および `docs/` 配下の参照ドキュメントを更新します。
-3. サポートされているランタイム要件を確認します：
-   - CLI には Node.js 22.12+
-   - Nuxt テンプレート：Node.js 22.22+
-   - Go テンプレート：Go 1.22+
-   - Python テンプレート：Python 3.11+ および `uv`
-4. `pnpm install --frozen-lockfile` を実行し、依存関係が変更された場合は lockfile をコミットします。
+1. 公開可能な 6 つの manifest と、内部の lockstep package すべての `version` を上げる。
+2. `CHANGELOG.md` と、影響する `README.md` / `docs/` 配下の EN/VI 文書を更新する。
+3. ランタイムの基準を確認する: Node.js `22.12+`（Nuxt `22.22+`）、Go `1.22+`、Python `3.11+` + `uv`、Rust（`rustup`/`cargo`）、Godot `4.x`。
+4. `pnpm install --frozen-lockfile` を実行し、lockfile に変更があれば commit する。
 
-## 2. Validate
+## 2. 検証
 
 ```bash
-pnpm check
-pnpm typecheck
-pnpm build
+pnpm check                  # oxlint --deny-warnings && oxfmt --check
+pnpm typecheck              # all 18 tsconfig projects
+pnpm build                  # sdk, packs, tsup CLI/API bundle
 pnpm check:exports
 pnpm check:skills
+pnpm catalog:check
 pnpm docs:check
+pnpm test:security
 pnpm test
 pnpm test:go --require-toolchain
 pnpm test:python --require-toolchain
@@ -31,25 +29,23 @@ pnpm test:pack
 pnpm test:integration
 ```
 
-`test:go` と `test:python` は、`--require-toolchain` が指定されない限りローカルではクリーンにスキップされます。`test:pack` と `test:integration` は、パックされた tarball をワークスペース外にインストールします。
+`test:go` と `test:python` は、`--require-toolchain` を渡さない限り問題なくスキップします。
 
-## 3. Inspect the artifact
+## 3. tarball を確認する
 
 ```bash
 pnpm pack --pack-destination /tmp/zealakit-release
 tar -tzf /tmp/zealakit-release/zealakit-*.tgz | head
 ```
 
-以下を確認します：
+確認すること:
 
-- `dist/index.js` が存在し実行可能であること。`dist/api.js` と `dist/types/` が存在すること。
+- `dist/index.js` が実行可能であること。`dist/api.js` と `dist/types/` があること。
 - `README.md`、`LICENSE`、`NOTICE`、`templates/LICENSE`、`recipes/LICENSE`、`templates/`、`recipes/`、`schema/`、`skills/` が含まれていること。
-- `apps/`、`packages/`、`tests/`、`scripts/`、`monitor/`、`*.map` が含まれていないこと。
-- `.cursor` シンボリックリンクや `node_modules` がパックされていないこと。
-- `package.json` の `bin` が `./dist/index.js` を指していること。
-- ランタイム依存関係が `workspace:*` を指していないこと。
+- `packages/`、`internal/`、`tests/`、`scripts/`、`monitor/`、`*.map`、`.cursor` symlink、`node_modules` がないこと。
+- `package.json` の `bin` が `./dist/index.js` を指し、ランタイム依存に `workspace:*` を使うものがないこと。
 
-## 4. Clean install
+## 4. クリーンインストールのスモーク
 
 ```bash
 mkdir /tmp/zealakit-install && cd /tmp/zealakit-install
@@ -60,22 +56,20 @@ npm install /tmp/zealakit-release/zealakit-*.tgz
 ./node_modules/.bin/zealakit create smoke -t vite-react -w oxc -y
 ```
 
-`pnpm test:integration` は一時ディレクトリで同じフローを自動化します。
+`pnpm test:integration` は、これを一時ディレクトリで自動化します。
 
-## 5. Publish
+## 5. 公開
 
 ```bash
-pnpm npm:publish:check       # lint, docs/skills/exports, typecheck, build, unit tests, pack & tarball inspection (no login)
-pnpm npm:publish:dry         # full preflight + pnpm publish --dry-run
-pnpm npm:publish:cli         # asks for confirmation; publishes `zealakit` and prints the git tag command
-pnpm npm:publish:all         # preflights and publishes all configured targets in order
+pnpm npm:publish:check       # full preflight + pack inspection (no login)
+pnpm npm:publish:dry         # preflight + pnpm publish --dry-run
+pnpm npm:publish:cli         # confirm & publish root `zealakit`
+pnpm npm:publish:all         # preflight & publish all 6 targets in order
 ```
 
-CLI フラグ（`--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`）または環境変数（`NPM_PUBLISH_TAG`、`NPM_PUBLISH_REGISTRY`、`NPM_PUBLISH_ACCESS`、`NPM_PUBLISH_TARGET_DIR`、`NPM_PUBLISH_ALLOW_DIRTY`）で dist-tag、registry、access、パッケージディレクトリを上書きできます。トークンは決してコミットせず、`npm login` で認証してください。
+上書き: `--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`（または `NPM_PUBLISH_*` 環境変数）。トークンは決して commit しないでください。`npm login` を使います。スクリプトは dirty な worktree（`--allow-dirty` がない限り）、再利用されたバージョン、`workspace:*` のランタイム依存、認証不足を拒否します。
 
-公開スクリプトは、ダーティなワークツリー（`--allow-dirty` がない場合）、既に使用済みのバージョン、`workspace:*` ランタイム依存関係、および npm 認証の欠如を拒否します。
-
-公開後：
+公開のあと:
 
 ```bash
 git tag v<version>

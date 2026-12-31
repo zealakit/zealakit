@@ -1,150 +1,101 @@
 # Zealakit Health & Release-Readiness Audit
 
-- **Audit date:** 2026-12-24 (refreshed after `8712bd87` + uncommitted `isolated` terminology refactor)
+- **Audit date:** 2026-12-31
 - **Target release path:** `1.0.0-beta.13` → `1.0.0-rc.1` → `1.0.0`
-- **Actual branch audited:** `feat/product-factory-packs-and-hardening`
+- **Branch:** `feat/improve-to-aio`
+- **HEAD:** `92c2643` (`chore: save unpublished beta.13 plugin, setup, and docs work`)
+- **Working tree:** dirty. Uncommitted edits include the README and overview split, the `docs/product-factory` deletion, and the move of the BRD and spec from `docs/specs/` to `docs/brd/` and `docs/spec/`.
+
+This note records the checkout as checked on 2026-12-31. It does not repeat gate results that were not re-run on that date.
 
 ---
 
 ## 1. Executive Verdict
 
-**Verdict: `READY FOR RC.1 PREP`**
+**Verdict: `NOT READY FOR RC.1`**
 
-- **Code, types, security, catalog, and unit tests are green:** `oxlint --deny-warnings` (`0/0`), `oxfmt --check` (`700` files), `tsc --noEmit` (`13/13` core/package/test/script/monitor projects verified on this run; `18` total in `pnpm typecheck`), `check-exports.ts`, `check-docs.mjs`, `sync-shared-skills.ts --check`, `sync-ecosystem-catalog.ts --check` (`107 packages, v1.0.0-beta.13`), `check-test-gate.ts`, `scripts/install.sh --dry-run`, `security-*.test.ts` (`104/104`), and `scripts/test.ts --unit` (`1026/1026`, `217` suites) all pass.
-- **Previously open `cd3c68ce` blockers are now closed:**
-  - `scripts/sync-ecosystem-catalog.ts --check` passes.
-  - All 5 publishable satellite packages (`sdk`, `pack-coding`, `pack-uxui`, `pack-multimedia`, `pack-3d`) have `"private": false` and appear in `PUBLISH_TARGETS` and `SATELLITE_PUBLISH_ORDER` inside `scripts/npm-publish.ts`.
-  - `@zealakit/zlk-pack-multimedia` and `@zealakit/zlk-pack-3d` are real offline-first implementations (no `[Deferred Post-MVP]` stub labels remain in CLI help or manifests).
-  - `internal/discipline-product/src/cli-dev.ts` now matches built `node dist/index.js` output for `info --protocol --json` (no `NODE_PATH` leakage from `tsx`).
-  - Removed `brainstorm` / `analytic` commands now exit `2` with explicit migration hints pointing to `zealakit analyze --focus brd|prd`.
-  - All legacy animal-metaphor and review-related `blind` terms have been standardized to `isolated` (`isolated-review-protocol.md`, `IsolatedChallengePacket`, `Context Isolation: Fresh Subagent (Isolated)`).
-- **Remaining action before tagging `1.0.0-rc.1`:** Commit the staged `isolated` refactor + this refreshed audit doc, run full `pnpm test:pack` / integration checks on the clean candidate commit, and only populate root `optionalDependencies` (`@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-uxui`) at `1.0.0-rc.1` npm cutover (see Section 2 policy note).
+The checkout is unpublished `1.0.0-beta.13`. Public npm `zealakit` is still `1.0.0-beta.12`. The four `@zealakit/zlk-pack-*` packages and `@zealakit/sdk` are not on the registry, so `zealakit setup` cannot install those packs from npm yet.
+
+Checks re-run on 2026-12-31:
+
+| Check | Result |
+| --- | --- |
+| `node .agents/skills/repo-docs/check-docs.mjs` | Pass. `docs OK — 1 unit(s)` |
+| `tsx scripts/check-exports.ts` | Pass. No dead exports in `@zealakit/core/internal` |
+| `tsx scripts/sync-ecosystem-catalog.ts --check` | Pass. `107` packages, `v1.0.0-beta.13` |
+| `tsx scripts/check-test-gate.ts` | Pass. Covered by `15` test files |
+| `oxlint --deny-warnings` | Fail. `tests/unit/prompt-templates-docs.test.ts` shadows `locale` |
+| `oxfmt --check` | Fail. Format issues in 8 files, including overview-adjacent guides, Claude `3d` commands, and `skills/zealakit/commands/zlk-3d.md` |
+| `tsx scripts/sync-shared-skills.ts --check` | Fail. The 10 Claude alias files (`analyze.md`, `3d.md`, and the other short names) are not in `skills/zealakit/commands` |
+
+`dist/index.js` is older than `packages/cli/src/setup.ts`. Built `node dist/index.js setup --help` still describes the earlier setup summary. Source `tsx packages/cli/src/index.ts setup --help` describes language choice and pack add or remove. Rebuild before treating `dist/` as the beta.13 CLI.
+
+Unit tests, typecheck, pack, integration, and security suites were not re-run for this note.
 
 ---
 
-## 2. Git, Version & `optionalDependencies` Policy
+## 2. Git, Version & Pack Policy
 
 | Item | Value |
 | --- | --- |
-| Branch | `feat/product-factory-packs-and-hardening` |
-| HEAD Commit | `8712bd87` (`feat: add context isolation, split planning, terse-chat, and provenance hardening`) |
-| Pending Working-Tree Changes | `isolated` terminology refactor (`3` renames, `9` modified files) + refreshed `docs/internal/zealakit-health-audit.md` |
-| `CHANGELOG.md` Top Entry | `## 1.0.0-beta.13` (matches all workspace manifests) |
+| Branch | `feat/improve-to-aio` |
+| HEAD | `92c2643` |
+| `CHANGELOG.md` top entry | `## 1.0.0-beta.13` |
+| Root version | `1.0.0-beta.13` |
+| Published npm `zealakit` | `1.0.0-beta.12` |
 
-### Version Lockstep Table
+Root `package.json` does not declare the four pack packages. `npm install --global zealakit` installs the CLI. Source `zealakit setup` asks for English or Vietnamese, shows packs already installed, and adds or removes `coding`, `uxui`, `multimedia`, and `3d` in the user tools store. A pack command without its pack still stops with exit `3`.
 
-| Path | `name` | `version` | `private` | `license` | `zealakitPack.minCoreVersion` |
-| --- | --- | --- | --- | --- | --- |
-| `package.json` | `zealakit` | `1.0.0-beta.13` | `false` | `Apache-2.0 AND MIT` | — |
-| `packages/cli/package.json` | `@zealakit/cli` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
-| `packages/sdk/package.json` | `@zealakit/sdk` | `1.0.0-beta.13` | `false` | `Apache-2.0` | — |
-| `packages/pack-coding/package.json` | `@zealakit/zlk-pack-coding` | `1.0.0-beta.13` | `false` | `Apache-2.0 AND MIT` | `1.0.0-beta.13` |
-| `packages/pack-coding/ecosystems/go/package.json` | `@zealakit/ecosystem-go` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
-| `packages/pack-coding/ecosystems/node/package.json` | `@zealakit/ecosystem-node` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
-| `packages/pack-coding/ecosystems/python/package.json` | `@zealakit/ecosystem-python` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
-| `packages/pack-coding/ecosystems/rust/package.json` | `@zealakit/ecosystem-rust` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
-| `packages/pack-coding/ecosystems/godot/package.json` | `@zealakit/ecosystem-godot` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
-| `packages/pack-uxui/package.json` | `@zealakit/zlk-pack-uxui` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
-| `packages/pack-multimedia/package.json` | `@zealakit/zlk-pack-multimedia` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
-| `packages/pack-3d/package.json` | `@zealakit/zlk-pack-3d` | `1.0.0-beta.13` | `false` | `Apache-2.0` | `1.0.0-beta.13` |
-| `internal/core/package.json` | `@zealakit/core` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
-| `internal/discipline-product/package.json` | `@zealakit/discipline-product` | `1.0.0-beta.13` | `true` | `Apache-2.0` | — |
-| `internal/api/` | _(no `package.json`)_ | — | internal source | — | — |
-| `internal/mcp/` | _(no `package.json`)_ | — | internal source | — | — |
-| `plugins/{claude-code,gemini,grok,deepseek}` | `zealakit*` | `1.0.0` | thin adapters | `Apache-2.0` | — |
+On this machine, built `info --protocol --json` reported:
 
-### Root `optionalDependencies` & Satellite Opt-In Policy
+| Pack | Status |
+| --- | --- |
+| `@zealakit/zlk-pack-coding` | `1.0.0-beta.13`, `user-store`, `ready` |
+| `@zealakit/zlk-pack-uxui` | `1.0.0-beta.13`, `user-store`, `ready` |
+| `@zealakit/zlk-pack-multimedia` | `not-installed` |
+| `@zealakit/zlk-pack-3d` | `not-installed` |
 
-Root `package.json` does not declare the four `@zealakit/zlk-pack-*` packages as dependencies. `npm install --global zealakit` installs the CLI. `zealakit setup` asks for a language, shows the packs already installed, and adds or removes packs in the user tools store. Invoking a pack command without that pack still prints the confirmation prompt (exit `3`) and supports Host-First Yielding.
-
-> **Local checkout resolution note:** Workspace links under `node_modules/@zealakit/zlk-pack-*` decide whether checkout `info --protocol --json` reports a pack as `co-installed`.
+`zealakit info --json` reported schema version `5`, `31` templates, `96` recipes, and ecosystems `node`, `go`, `python`, `rust`, and `godot`.
 
 ---
 
-## 3. Architecture & Boundary Check
+## 3. Architecture & Docs
 
-### Workspace Layout
+| Path | Current contents |
+| --- | --- |
+| `packages/` | `cli`, `sdk`, `pack-coding`, `pack-uxui`, `pack-multimedia`, `pack-3d` |
+| `plugins/` | `claude-code`, `codex`, `gemini`, `grok`, `deepseek`, `dsh-host` |
+| `docs/brd/` | `brd.en-US.md`, `brd.vi-VN.md` |
+| `docs/spec/` | `spec.en-US.md`, `spec.vi-VN.md` |
+| `docs/overview/` | `overview.en-US.md`, `overview.vi-VN.md`, `overview.zh-CN.md`, `overview.ru-RU.md`, `overview.es-ES.md`, `overview.ja-JP.md`, `overview.lo-LA.md`, `overview.fr-FR.md`, `overview.de-DE.md` |
+| `docs/product-factory/` | Removed |
+| `docs/specs/` | Removed from the working tree |
+| `README_DEV.md` | Absent |
 
-| Directory | Actual Contents | Boundary Status | Notes |
-| --- | --- | --- | --- |
-| `packages/` | `cli`, `sdk`, `pack-coding` (incl. `ecosystems/{go,node,python,rust,godot}`), `pack-uxui`, `pack-multimedia`, `pack-3d` | **PASS** | All 5 publishable satellites are `"private": false`; `packages/cli` stays `"private": true` because `tsup` bundles it into root `dist/index.js`. |
-| `internal/` | `api`, `core`, `discipline-product`, `mcp` | **PASS** | Private/non-published modules only. `api` and `mcp` are source-only dirs without `package.json`. |
-| `plugins/` | `claude-code`, `gemini`, `grok`, `deepseek` | **PASS** | Thin zero-duplication adapters; **10** commands each (`zlk-3d`, `zlk-analyze`, `zlk-code`, `zlk-create-audio`, `zlk-create-image`, `zlk-create-video`, `zlk-plan`, `zlk-review`, `zlk-uxui`, `zlk-workflow`). |
-| `scripts/npm-publish.ts` | `PUBLISH_TARGETS` & `SATELLITE_PUBLISH_ORDER` | **PASS** | Covers all 6 publish targets in topological order: `sdk` → `pack-uxui` → `pack-coding` → `pack-multimedia` → `pack-3d` → `cli`. |
-| `skills/` | `zealakit` router, `uxui/SKILL.md`, `progressive/{analyze,design-patterns,grill-me,plan,review,system-design,terse-chat,workflow}`, `disciplines/product/{ba,uxui}`, `media/{3d,audio,image,video}` | **PASS** | `skills/manifest.json` has `10` entries; `review/references/isolated-review-protocol.md` replaces legacy terminology; Lighthouse external catalog holds `graphify`, `archify`, `dify` (opt-in, read-only). |
+`docs/brd` and `docs/spec` now link to `docs/brd` and `docs/spec`. Overview links the technical spec at `docs/spec`.
 
-### Stale Reference Scan (excluding `node_modules/`, `dist/`, `plans/`, `plans-02/`, `.git/`, historical `docs/`)
+Claude ships the 10 `/zealakit:zlk-*` commands and the same commands without the `zlk-` prefix. Codex install stages the `/zlk-*` skills and the short aliases. DSH registers the 10 `/zlk-*` commands. Antigravity and Grok keep the `/zlk-*` command names.
 
-| Pattern | Hits | Assessment |
-| --- | --- | --- |
-| `tool-(coding\|uxui\|multimedia\|3d)` | `0` | Clean |
-| `packages/ecosystem-` | `0` | Clean |
-| `packages/(core\|discipline-product)` | `1` (`scripts/test-e2e-pack.ts:172`) | Intentional defense-in-depth check ensuring packed tarballs exclude `packages/discipline-product/` |
-| `apps/(cli\|api\|mcp)` | `23` | `0` stale repo references — all hits are `@tauri-apps/{api,cli}` or scaffolded consumer monorepo `apps/api` paths |
+Lighthouse catalog: `graphify`, `archify`, `dify`, `sculta`. Sculta stays opt-in. `/zlk-3d` uses an existing 3D plugin, skill, or tool when one is present.
 
----
-
-## 4. CLI & Protocol Check
-
-### `zealakit --help` (`node dist/index.js --help`, exit `0`)
-
-Commands: `create`, `info`, `doctor`, `check`, `skill`, `tools`, `deps`, `add`, `outdated`, `recipe`, `mcp`, `analyze`, `plan`, `review`, `workflow`, `uxui`, `image`, `video`, `audio`, `3d`, `setup`. No `[Deferred Post-MVP]` labels remain. `workflow` and `review` emit `resourceBudget` (and `executionQueue` in `workflow`) from the `node:os` resource-aware concurrency guard.
-
-### `zealakit info --protocol --json` (exit `0`)
-
-| Execution Mode | `protocolVersion` | `@zealakit/zlk-pack-coding` | `@zealakit/zlk-pack-uxui` | `@zealakit/zlk-pack-multimedia` | `@zealakit/zlk-pack-3d` |
-| --- | --- | --- | --- | --- | --- |
-| Built `node dist/index.js` | `1` | `1.0.0-beta.13` (`co-installed`) | `1.0.0-beta.13` (`co-installed`) | `not-installed` | `not-installed` |
-| Dev `tsx internal/discipline-product/src/cli-dev.ts` | `1` | `1.0.0-beta.13` (`co-installed`) | `1.0.0-beta.13` (`co-installed`) | `not-installed` | `not-installed` |
-
-### Removed Aliases (`brainstorm` / `analytic`)
-
-- `node dist/index.js brainstorm --json` → **exit `2`**: `Command replaced by analyze` → `Run: zealakit analyze --focus brd [options]`
-- `node dist/index.js analytic --json` → **exit `2`**: `Command replaced by analyze` → `Run: zealakit analyze --focus prd [options]`
-
-### Missing-Pack Grilling Output (`node dist/index.js video`, exit `3`)
-
-```text
-[Zealakit] Missing pack @zealakit/zlk-pack-multimedia for multimedia asset pipelines.
-Confirm next step:
-  1. Run: npm i -g @zealakit/zlk-pack-multimedia
-  2. Yield / use host harness multimedia tools if available
-  3. Skip the media step and keep text/spec artifacts only
-```
+`skills/manifest.json` still has 10 entries.
 
 ---
 
-## 5. Verification Gate Matrix
+## 4. CLI
 
-> **Sandbox note:** `pnpm` fails inside the sandbox with `EPERM` reading `~/Library/Preferences/pnpm/config.yaml`, so binaries were executed directly via `./node_modules/.bin/*` and `node` (with `XDG_CONFIG_HOME=/tmp/zk-xdg` for `scripts/test.ts --unit`).
+Source help lists `create`, `info`, `doctor`, `check`, `skill`, `plugin`, `tools`, `deps`, `add`, `outdated`, `recipe`, `mcp`, `analyze`, `plan`, `review`, `workflow`, `uxui`, `image`, `video`, `audio`, `3d`, and `setup`.
 
-| Command | Status | Result / Exact Output |
-| --- | --- | --- |
-| `./node_modules/.bin/oxlint --deny-warnings` | `PASS` | `0 warnings and 0 errors` (`423` files, `140` rules) |
-| `./node_modules/.bin/oxfmt --check` | `PASS` | `All matched files use the correct format.` (`700` files) |
-| `tsc --noEmit` (`13` core/package/test/script/monitor projects) | `PASS` | Exit `0` (`ALL_13_TSC_OK`) |
-| `./node_modules/.bin/tsup` + `tsc -p internal/api/tsconfig.build.json` | `PASS` | Built `dist/api.js` and `dist/index.js` |
-| `./node_modules/.bin/tsx scripts/check-exports.ts` | `PASS` | `No dead exports in @zealakit/core/internal.` |
-| `node .agents/skills/repo-docs/check-docs.mjs` | `PASS` | `docs OK — 1 unit(s)` |
-| `./node_modules/.bin/tsx scripts/sync-shared-skills.ts --check` | `PASS` | `Shared skill copies are in sync.` |
-| `./node_modules/.bin/tsx scripts/sync-ecosystem-catalog.ts --check` | `PASS` | `Ecosystem package catalog is up to date (107 packages, v1.0.0-beta.13).` |
-| `./node_modules/.bin/tsx scripts/check-test-gate.ts` | `PASS` | `test-gate: PASS — Covered by 7 test file(s).` |
-| `sh -n scripts/install.sh && sh scripts/install.sh --dry-run` | `PASS` | `[dry-run] Node: v26.15.1 \| Package manager: pnpm \| Detected harnesses: gemini \| Would run: pnpm add -g zealakit@1.0.0-beta.13` |
-| `./node_modules/.bin/tsx --test tests/unit/security-*.test.ts` | `PASS` | `104/104` passed (`33` suites, `0` failed) |
-| `XDG_CONFIG_HOME=/tmp/zk-xdg ./node_modules/.bin/tsx scripts/test.ts --unit` | `PASS` | `1026/1026` passed (`217` suites, `0` failed) |
+`zealakit plugin install` accepts `claude`, `codex`, `dsh`, `antigravity`, or `grok`. `zealakit plugin list` reports those five hosts.
+
+Source `zealakit setup` options are `--dry-run`, `--yes`, `--json`, `--lang en|vi`, `--all`, and `--packs`.
 
 ---
 
-## 6. Terminology & Provenance Hygiene
+## 5. Remaining work before `1.0.0-rc.1`
 
-- Case-insensitive scan across active trees (`packages/`, `internal/`, `plugins/`, `skills/`, `.agents/`, `scripts/`, `monitor/`, `tests/`, `docs/`, `schema/`, `AGENTS.md`, `README.md`, `README_DEV.md`, `NOTICE`) confirms `0` unintended legacy metaphor, external reference, or review-related `blind` matches.
-- Intentional remaining matches are limited to negative assertions in `tests/unit/security-distillation-provenance.test.ts`, `tests/unit/showcase-audit-fixes.test.ts`, and `tests/unit/terse-chat-skill.test.ts`, `colorblind-safe` in `packages/pack-uxui/src/templates.ts`, and non-review adverbs (`assume ... blindly`, `Do NOT upgrade blindly`).
-- Dual licensing remains consistent: root `zealakit` and `pack-coding` are `Apache-2.0 AND MIT`; all other packages/plugins are `Apache-2.0`.
-
----
-
-## 7. Remaining Pre-`1.0.0-rc.1` / `1.0.0` Checklist
-
-1. **Commit pending changes:** Commit the `isolated` terminology refactor and this refreshed health audit doc on `feat/product-factory-packs-and-hardening` (do not push or tag before final review).
-2. **Pack cohort publish:** Publish `@zealakit/sdk` and the four `@zealakit/zlk-pack-*` packages before `zealakit setup` can install those packs from the registry.
-3. **Full release verification on the clean `1.0.0-rc.1` tag candidate:** Run `pnpm test:pack`, `pnpm test:integration`, `pnpm test:go`, and `pnpm test:python`, plus `pnpm npm:publish:dry` before pushing tags.
+1. Rebuild `dist/` so the published CLI matches the setup source.
+2. Fix the lint, format, and `check:skills` failures recorded above.
+3. Point `docs/brd` and `docs/spec` links at the current paths.
+4. Publish `@zealakit/sdk` and the four `@zealakit/zlk-pack-*` packages before `zealakit setup` can fetch them.
+5. Re-run unit, pack, integration, and security checks on a clean candidate commit. Do not publish from this dirty tree.

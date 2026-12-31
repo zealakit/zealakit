@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.de-DE.md)
 
-Назад: [Обзор](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md)
+Назад: [Обзор](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md)
 
 Копируйте и адаптируйте эти простые формулировки при работе с AI-ассистентом. Zealakit берёт на себя структуру проекта, соглашения и проверки, соблюдая шесть правил:
 

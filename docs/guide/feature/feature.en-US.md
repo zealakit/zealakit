@@ -1,6 +1,6 @@
 # Follow one feature
 
-[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [Start](../start/start.en-US.md)
+[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [Start](../start/start.en-US.md)
 
 This walkthrough uses the Contact Desk fixture in `tests/fixtures/product-factory/contact-desk`. The released feature id is `F-EXPORT`. Its label is `Export contacts to CSV`. `F-SYNC` is proposed and stays out of launch copy.
 
@@ -10,12 +10,12 @@ Keep this example in a disposable directory. Do not point the commands at a pers
 
 ## Prepare the example
 
-Build the CLI as described in [Start](../start/start.en-US.md). Then:
+Install the CLI as described in [Start](../start/start.en-US.md). The Contact Desk fixture lives in the Zealakit repository. Replace `/path/to/zealakit` with that repository path. Then:
 
 ```bash
 mkdir -p ~/zealakit-contact
 cd ~/zealakit-contact
-node /path/to/zealakit/dist/index.js create contact-desk -t vite-react -y --no-install --no-git
+zealakit create contact-desk -t vite-react -y --no-install --no-git
 cd contact-desk
 mkdir -p docs/product
 cp /path/to/zealakit/tests/fixtures/product-factory/contact-desk/context.json docs/product/context.json
@@ -30,13 +30,13 @@ You still implement the contact list and CSV export in the app, then build it so
 From the generated project:
 
 ```bash
-node /path/to/zealakit/dist/index.js recipe resolve fetch-client --json
+zealakit recipe resolve fetch-client --json
 ```
 
 On `vite-react`, the checked result chooses `axios`. `fetch-client` is an intent, not a recipe id. Preview the recipe before applying it:
 
 ```bash
-node /path/to/zealakit/dist/index.js add axios --dry-run
+zealakit add axios --dry-run
 ```
 
 The checked preview adds `src/lib/fetcher/index.ts` and `axios` in `package.json`. It does not install the package.
@@ -50,14 +50,14 @@ An unknown intent exits `0` with `chosenId` set to `null`. Read `nextAction` ins
 Preview the inventory, then write it:
 
 ```bash
-node /path/to/zealakit/dist/index.js review --init-artifacts F-EXPORT --dry-run
-node /path/to/zealakit/dist/index.js review --init-artifacts F-EXPORT
+zealakit review --init-artifacts F-EXPORT --dry-run
+zealakit review --init-artifacts F-EXPORT
 ```
 
 The dry run prints five entries and writes nothing: `app`, `guide`, `page`, `screenshot`, and `demo`. The write form creates `docs/product/artifacts.json`.
 
 ```bash
-node /path/to/zealakit/dist/index.js review --check-artifacts --feature F-EXPORT
+zealakit review --check-artifacts --feature F-EXPORT
 ```
 
 Before those files exist, each check is `pending` and the command exits `3`. After outputs exist, record a passing deterministic artifact with `review --record-artifact <id>`. A screenshot or video also needs your `--approve-creative` after you review it. The walkthrough in [Check deliverables](../deliverables/deliverables.en-US.md) covers stale results and missing captures.
@@ -65,7 +65,7 @@ Before those files exist, each check is `pending` and the command exits `3`. Aft
 Resume from the compact summary:
 
 ```bash
-node /path/to/zealakit/dist/index.js workflow --summary --feature F-EXPORT --json
+zealakit workflow --summary --feature F-EXPORT --json
 ```
 
 `--summary` and `--feature` are required together. The summary names the next action. It does not rebuild the app or approve creative files.

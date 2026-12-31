@@ -1,82 +1,57 @@
-# Programmatic API
+# Программный API
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/programmatic-api/programmatic-api.de-DE.md)
 
-Zealakit можно использовать из TypeScript без вызова CLI. API представляет собой тонкий фасад поверх того же реестра, слоя запросов метаданных, конвейера генерации и проверки структурного соответствия, которые использует CLI.
+Используйте Zealakit напрямую из TypeScript (Node.js 22.12+, без TTY/`@clack/prompts`/`process.exit`). Пакет npm `zealakit` поставляет ESM API со встроенными типами в **`zealakit/api`**, оборачивая тот же реестр, метаданные, scaffold и конвейер соответствия, что и CLI.
 
-**Распространение:** npm-пакет `zealakit` поставляет API как подпуть `zealakit/api` (ESM, со встроенными типами) рядом с CLI. Внутри этого репозитория тот же код находится в `@zealakit/core` плюс `@zealakit/ecosystem-node` / `@zealakit/ecosystem-go` / `@zealakit/ecosystem-python`.
+Внутри этого репозитория API реэкспортирует `@zealakit/core` плюс все 5 модулей экосистем (`node`, `go`, `python`, `rust`, `godot`).
 
-```ts
-import { createZealakit, goEcosystem, nodeEcosystem, pythonEcosystem } from "zealakit/api";
-```
+## Регистрация экосистем
 
-## Requirements
-
-- Node.js 22.12+
-- Терминал, TTY, `@clack/prompts` и `process.exit` не используются.
-
-## Register ecosystems
-
-Регистрация явная и безопасная; `createZealakit` никогда не импортирует пакеты экосистем динамически. Подключайте только нужные вам экосистемы.
+Регистрация явная — `createZealakit` никогда не импортирует экосистемы динамически. Каждый вызов создаёт изолированный `Registry` (`AsyncLocalStorage`), поэтому отдельные экземпляры никогда не протекают состоянием.
 
 ```ts
-import { createZealakit, nodeEcosystem } from "zealakit/api";
+import {
+  createZealakit,
+  goEcosystem,
+  godotEcosystem,
+  nodeEcosystem,
+  pythonEcosystem,
+  rustEcosystem,
+} from "zealakit/api";
 
-const zealakit = createZealakit({ ecosystems: [nodeEcosystem] });
-```
-
-Все три экосистемы:
-
-```ts
 const zealakit = createZealakit({
-  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem],
+  ecosystems: [nodeEcosystem, goEcosystem, pythonEcosystem, rustEcosystem, godotEcosystem],
 });
 ```
 
-- Дублирующиеся или неизвестные идентификаторы экосистем выбрасывают исключение до любых побочных эффектов регистрации.
-- Каждый вызов `createZealakit()` создаёт изолированный экземпляр `Registry` (ограниченный через `AsyncLocalStorage`), поэтому несколько экземпляров с разными экосистемами никогда не смешивают состояние друг с другом.
+Повторяющиеся или неизвестные id экосистем выбрасывают исключение до любого побочного эффекта.
 
-## Metadata
+## Метаданные и планирование (только чтение)
 
-Все результаты представляют собой независимые снимки с детерминированным порядком.
+Все снимки метаданных отсоединены и отсортированы детерминированно. Планирование никогда не записывает файлы.
 
 ```ts
 const templates = zealakit.metadata.getTemplates({ ecosystem: "node", scope: "server" });
 const recipes = zealakit.metadata.getRecipes({ templateId: "nest" });
 const ecosystems = zealakit.metadata.getEcosystems();
-```
 
-## Scaffold plan (read-only)
-
-```ts
 const plan = zealakit.scaffold.plan(
   { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
   { cwd: "/tmp/work" },
 );
-
-if (plan.blockers.length > 0) {
-  // report plan.blockers / plan.checks / plan.packages
+if (plan.blockers.length === 0) {
+  const result = await zealakit.scaffold.create(
+    { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
+    { cwd: "/tmp/work" },
+  );
+  console.log(result.outputDirectory);
 }
 ```
 
-Планирование никогда не записывает файлы и не создаёт директории.
+`scaffold.create` выполняет staging → validate → atomic commit и отклоняет недействительные конфигурации или непустые назначения до записи.
 
-## Scaffold execution (explicit)
-
-```ts
-const result = await zealakit.scaffold.create(
-  { projectName: "my-api", templateId: "nest", recipeIds: ["biome"] },
-  { cwd: "/tmp/work" },
-);
-
-console.log(result.outputDirectory); // absolute target directory
-```
-
-- Запускает тот же конвейер staging → validate → atomic commit, что и CLI, включая слияние манифеста, `.cursor → .agents` и валидацию сгенерированного результата.
-- Отклоняет некорректные конфигурации и непустые целевые директории (неинтерактивная семантика `yes`) до записи.
-- `recipeIds` в результате соответствуют запланированному разрешённому набору recipe.
-
-### Multi-app stacks (`monorepo` and `polyrepo`)
+## Стеки из нескольких приложений (`monorepo` и `polyrepo`)
 
 ```ts
 const stackPlan = zealakit.scaffold.planStack(
@@ -90,7 +65,6 @@ const stackPlan = zealakit.scaffold.planStack(
   },
   { cwd: "/tmp/work" },
 );
-
 if (stackPlan.blockers.length === 0) {
   const stackResult = await zealakit.scaffold.createStack(
     {
@@ -107,26 +81,22 @@ if (stackPlan.blockers.length === 0) {
 }
 ```
 
-## Errors
-
-| Ошибка | Источник |
-| --- | --- |
-| `ScaffoldValidationError` (`errors[]`) | некорректная конфигурация, непустая цель, валидация плана/результата |
-| `ScaffoldCommitError` (пути резервного копирования/временные пути в ошибке) | сбои файловой системы/фиксации |
-
-Программный API не использует коды возврата.
-
-## Existing projects
+## Существующие проекты
 
 ```ts
-const plan = zealakit.project.planAdd("./my-app", ["zustand"]); // read-only
-if (plan.blockers.length === 0) zealakit.project.applyAdd(plan); // conflicts are kept
-const checkReport = zealakit.project.check("./my-app", { strict: false, fix: false }); // ProjectCheckReport
+const addPlan = zealakit.project.planAdd("./my-app", ["zustand"]); // read-only
+if (addPlan.blockers.length === 0) zealakit.project.applyAdd(addPlan); // keeps edited files
+const report = zealakit.project.check("./my-app", { strict: false, fix: false });
 const outdated = zealakit.project.outdated("./my-app");
 ```
 
-`zealakit.project.check(dir, options)` выполняет автономную проверку соответствия структуры, документации/skill агента, манифеста/зависимостей и `.env`, возвращая структурированный `ProjectCheckReport` (`schemaVersion: 1`, `ok`, `summary`, `diagnostics`, `appliedFixes?`).
+`zealakit.project.check` выполняет офлайн-проверки структуры, skill, манифеста, зависимостей и `.env` и возвращает `ProjectCheckReport` (`schemaVersion: 1`, `ok`, `summary`, `diagnostics`, `appliedFixes?`).
 
-## Stability
+## Ошибки и стабильность
 
-`zealakit/api` следует [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md): список экспортов времени выполнения зафиксирован в `tests/unit/api-public-exports.test.ts`, а собранный tarball устанавливается, выполняется и проверяется по типам с помощью `pnpm test:pack`.
+| Ошибка | Кто поднимает |
+| --- | --- |
+| `ScaffoldValidationError` (`errors[]`) | Недействительная конфигурация, непустая цель, проверка плана/вывода |
+| `ScaffoldCommitError` (пути backup/temp) | Сбой файловой системы или commit |
+
+`zealakit/api` использует исключения, а не коды выхода. Экспорты runtime зафиксированы в `tests/unit/api-public-exports.test.ts` и проверяются дымовым тестом `pnpm test:pack` — см. [Контракт стабильности](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md).

@@ -17,7 +17,7 @@ Complete command reference, configuration rules, and exit codes for `zealakit` (
 | Audit & maintenance          | `check`, `deps`, `outdated`, `doctor`            |
 | Analytic & workflow          | `analyze`, `plan`, `review`, `workflow`          |
 | Satellites & setup           | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
-| Skills, tools & integrations | `skill`, `tools`, `mcp`, `info`                  |
+| Skills, tools & integrations | `skill`, `plugin`, `tools`, `mcp`, `info`        |
 
 ---
 

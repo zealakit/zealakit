@@ -2,7 +2,7 @@
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.de-DE.md)
 
-戻る: [概要](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md)
+戻る: [概要](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md)
 
 AI コーディングアシスタントと作業するときは、以下の自然なプロンプトをコピーして調整してください。Zealakit は次の 6 つのガードレールに沿って構造・規約・検証を裏側で処理します：
 

@@ -17,7 +17,7 @@ Tài liệu tham chiếu đầy đủ về lệnh, quy tắc cấu hình và mã
 | Kiểm tra & bảo trì       | `check`, `deps`, `outdated`, `doctor`            |
 | Phân tích & workflow     | `analyze`, `plan`, `review`, `workflow`          |
 | Satellite & thiết lập    | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
-| Skills, tools & tích hợp | `skill`, `tools`, `mcp`, `info`                  |
+| Skills, tools & tích hợp | `skill`, `plugin`, `tools`, `mcp`, `info`        |
 
 ---
 

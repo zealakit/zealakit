@@ -1,6 +1,6 @@
 # Contributing to Zealakit
 
-[English](contributing.en-US.md) · [Tiếng Việt](contributing.vi-VN.md) · [Troubleshoot](../troubleshoot/troubleshoot.en-US.md)
+[English](contributing.en-US.md) · [Tiếng Việt](contributing.vi-VN.md) · [中文](contributing.zh-CN.md) · [Русский](contributing.ru-RU.md) · [Español](contributing.es-ES.md) · [日本語](contributing.ja-JP.md) · [ລາວ](contributing.lo-LA.md) · [Français](contributing.fr-FR.md) · [Deutsch](contributing.de-DE.md) · [Troubleshoot](../troubleshoot/troubleshoot.en-US.md)
 
 This page replaces the former root `README_DEV.md`. User docs start at the [README](https://github.com/zealakit/zealakit/blob/main/README.md) and the [user guides](../README.md).
 
@@ -16,7 +16,7 @@ This pnpm monorepo prepares 6 publish targets: root `zealakit` plus `@zealakit/s
 | Core and API | `internal/core/`, `internal/api/`, `internal/mcp/` |
 | Templates and recipes | `templates/`, `recipes/` |
 | Schemas | `schema/` |
-| User docs | `docs/guide/`, `docs/overview/` |
+| User docs | `docs/guide/`, `docs/overview/`, `docs/brd/`, `docs/spec/` |
 
 ## Metadata ownership
 
@@ -36,7 +36,7 @@ Public overview pages live under `docs/overview/`. `pnpm docs:check` validates t
 
 Shared skills live in `recipes/_shared/`. Run `pnpm sync:skills` after editing them. `pnpm check:skills` verifies parity.
 
-The beta.13 requirements and contracts are in [docs/specs](https://github.com/zealakit/zealakit/blob/main/docs/specs/README.md). The earlier architecture record stays in `docs/product-factory/`.
+The beta.13 requirements are in the [BRD](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.en-US.md). The contracts are in the [technical spec](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md).
 
 ## Editor and checks
 

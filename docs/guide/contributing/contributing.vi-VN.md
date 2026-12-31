@@ -1,6 +1,6 @@
 # Đóng góp cho Zealakit
 
-[English](contributing.en-US.md) · [Tiếng Việt](contributing.vi-VN.md) · [Xử lý sự cố](../troubleshoot/troubleshoot.vi-VN.md)
+[English](contributing.en-US.md) · [Tiếng Việt](contributing.vi-VN.md) · [中文](contributing.zh-CN.md) · [Русский](contributing.ru-RU.md) · [Español](contributing.es-ES.md) · [日本語](contributing.ja-JP.md) · [ລາວ](contributing.lo-LA.md) · [Français](contributing.fr-FR.md) · [Deutsch](contributing.de-DE.md) · [Xử lý sự cố](../troubleshoot/troubleshoot.vi-VN.md)
 
 Trang này thay cho file gốc `README_DEV.md`. Tài liệu người dùng bắt đầu từ [README](https://github.com/zealakit/zealakit/blob/main/README.md) và [hướng dẫn](../README.md).
 
@@ -16,7 +16,7 @@ Monorepo pnpm này chuẩn bị 6 đích publish: `zealakit` ở root cùng `@ze
 | Core và API | `internal/core/`, `internal/api/`, `internal/mcp/` |
 | Template và recipe | `templates/`, `recipes/` |
 | Schema | `schema/` |
-| Tài liệu người dùng | `docs/guide/`, `docs/overview/` |
+| Tài liệu người dùng | `docs/guide/`, `docs/overview/`, `docs/brd/`, `docs/spec/` |
 
 ## Nơi sở hữu metadata
 
@@ -36,7 +36,7 @@ Trang tổng quan công khai nằm trong `docs/overview/`. `pnpm docs:check` ki�
 
 Skill dùng chung nằm trong `recipes/_shared/`. Chạy `pnpm sync:skills` sau khi sửa. `pnpm check:skills` kiểm tra tính khớp.
 
-Yêu cầu và contract beta.13 nằm trong [docs/specs](https://github.com/zealakit/zealakit/blob/main/docs/specs/README.md). Bản ghi kiến trúc trước đó vẫn nằm trong `docs/product-factory/`.
+Yêu cầu beta.13 nằm trong [BRD](https://github.com/zealakit/zealakit/blob/main/docs/brd/brd.vi-VN.md). Contract nằm trong [spec kỹ thuật](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md).
 
 ## Editor và kiểm tra
 

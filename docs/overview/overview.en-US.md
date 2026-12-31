@@ -1,6 +1,6 @@
 # Zealakit
 
-[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md)
+[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
 <p align="center">
   <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit cover" />
@@ -12,7 +12,7 @@ Zealakit gives the agent a template, selected recipes, and a short next step. Th
 
 The catalog has 31 templates and 96 recipes across `node`, `go`, `python`, `rust`, and `godot`.
 
-Start with [Start with Zealakit](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.en-US.md). The agent handoff is [Work with an AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.en-US.md). The contracts are in the [technical spec](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.en-US.md).
+Start with [Start with Zealakit](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.en-US.md). The agent handoff is [Work with an AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.en-US.md). The contracts are in the [technical spec](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.en-US.md).
 
 ## Install
 
@@ -41,9 +41,34 @@ zealakit skill install
 
 ## Quick start
 
-### With your AI coding assistant
+Open the project folder in the agent.
 
-Open the project folder in the agent. After `zealakit plugin install`, Claude, Codex, DSH, Antigravity, and Grok can run the `/zlk-*` stage commands. Add the request on the same line. You can start with:
+Paste this prompt:
+
+```text
+Use zealakit to build a todo app.
+I want to add a task, edit its title, mark it done or not done, and delete it.
+I want to filter the list by all, active, and done.
+Save the tasks in the browser so they are still there after I reload the page.
+Show the plan and wait for my approval before writing files.
+When the app is ready, give me the command to start it.
+```
+
+More prompts are in [Prompt templates](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md).
+
+When the agent shows the plan, approve it or ask for a change. When the agent gives you the start command, run it. For this example:
+
+```bash
+cd my-app
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` prints a local URL. Open that URL in a browser.
+
+## Use as AI plugin
+
+After `zealakit plugin install`, Claude, Codex, DSH, Antigravity, and Grok can run the `/zlk-*` stage commands. Add the request on the same line. You can start with:
 
 ```text
 /zlk-analyze Write the product facts for a todo app
@@ -64,28 +89,7 @@ Open the project folder in the agent. After `zealakit plugin install`, Claude, C
 
 > Note for Claude and Codex: Claude uses `/zealakit:analyze` and still keeps the older name `/zealakit:zlk-analyze`. Codex uses `$zlk-analyze` and `$analyze`. If Codex uses the plugin name, type `$zealakit:zlk-analyze` or `$zealakit:analyze`. If a command is missing, start a new agent session.
 
-For a first app, you can also paste this prompt:
-
-```text
-Use zealakit to build a todo app.
-I want to add a task, edit its title, mark it done or not done, and delete it.
-I want to filter the list by all, active, and done.
-Save the tasks in the browser so they are still there after I reload the page.
-Show the plan and wait for my approval before writing files.
-When the app is ready, give me the command to start it.
-```
-
-More prompts are in [Prompt templates](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.en-US.md).
-
-When the agent gives you the start command, run it:
-
-```bash
-cd my-app
-pnpm install
-pnpm dev
-```
-
-### With the CLI
+## With the CLI
 
 Run these commands from an empty folder.
 

@@ -1,137 +1,238 @@
-# Zealakit CLI Reference
+# Справочник CLI Zealakit
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md)
 
-Полный справочник команд, правила конфигурации и коды возврата для `zealakit`.
+Полный справочник команд, правила конфигурации и коды выхода для `zealakit` (`v1.0.0-beta.13`).
 
-## Requirements
+## Требования
 
-- **Node.js 22.12+** для CLI (для шаблона `nuxt` требуется Node.js 22.22+).
-- **Go 1.22+** для шаблонов Go (необязательно для других экосистем).
-- **Python 3.11+ & [uv](https://docs.astral.sh/uv/)** для шаблонов Python (необязательно для других экосистем).
-- **Rust (`rustup` / `cargo`)** для шаблонов Rust и `tauri-shell` (необязательно для других экосистем).
+- **Node.js 22.12+** для CLI (template `nuxt` требует Node.js 22.22+).
+- **Необязательные toolchain экосистем:** Go 1.22+ · Python 3.11+ и [uv](https://docs.astral.sh/uv/) · Rust (`rustup`/`cargo`) · Godot 4.x (`godot`) · Perry / Rust для нативных сборок `bloom`.
+
+## Карта команд
+
+| Группа                        | Команды                                         |
+| ---------------------------- | ------------------------------------------------ |
+| Создание каркаса             | `create`, `add`, `recipe`                        |
+| Аудит и обслуживание          | `check`, `deps`, `outdated`, `doctor`            |
+| Анализ и workflow          | `analyze`, `plan`, `review`, `workflow`          |
+| Satellite и setup           | `uxui`, `image`, `video`, `audio`, `3d`, `setup` |
+| Skills, tools и интеграции | `skill`, `plugin`, `tools`, `mcp`, `info`        |
 
 ---
 
-## `zealakit create [project-name] [options]`
+## Создание каркаса
+
+### `zealakit create [project-name] [options]`
 
 ```bash
-# Interactive setup
-zealakit create
-
-# Non-interactive with explicit template & recipes
-zealakit create my-app -t next -w oxc,shadcn-ui,storybook -y
+zealakit create                                                 # interactive setup
+zealakit create my-app -t next -w oxc,shadcn-ui,storybook -y    # non-interactive
 zealakit create api -t nest -w oxc,drizzle-orm --docker -y
-
-# Preview the exact plan without writing files
-zealakit create my-app -t next -w oxc,shadcn-ui,storybook --dry-run
+zealakit create shop --stack web=next,api=hono -y               # pnpm monorepo
+zealakit create my-app -t next -w oxc,shadcn-ui --dry-run       # preview only
 ```
 
 | Параметр | Описание |
 | --- | --- |
-| `-t, --template <id>` | Выбрать базовый шаблон самостоятельно (по умолчанию: `vite-react`) |
-| `-w, --with <recipes>` | Идентификаторы recipe через запятую (например, `oxc,zustand`) |
-| `--ui <recipe>` | ID recipe UI-библиотеки (или `none`; например `react-native-reusables` автоматически включает `nativewind`) |
-| `--styling <recipe>` | ID recipe системы стилей (или `none`; например `nativewind`) |
-| `-y, --yes` | Неинтерактивный режим; отклоняет непустую целевую папку (требуется имя проекта) |
-| `--force` | Перезаписать непустую целевую директорию без запроса |
-| `--pm <manager>` | `npm`, `pnpm`, `yarn` или `bun` для установки и дальнейших шагов (по умолчанию: определяется автоматически; для monorepo по умолчанию `pnpm`) |
-| `--install` / `--no-install` | Установить зависимости после генерации (`go mod tidy` / `uv sync`). Запрашивается в интерактивном режиме; отключено с `-y` |
-| `--git` / `--no-git` | Выполнить `git init` и начальный коммит. Запрашивается в интерактивном режиме; отключено с `-y` |
-| `--no-manifest` | Не записывать `zealakit.json` в проект |
-| `--config <file>` | Загрузить `defaults` из указанного JSON-файла конфигурации |
-| `--stack <members>` | Топология из нескольких приложений (например, `web=next,api=hono`) |
-| `--mode <mode>` | Топология для `--stack`: `monorepo` (по умолчанию, Node workspace) или `polyrepo` (соседние репозитории для разных экосистем) |
-| `--turbo` | Включить Turborepo (`turbo.json`) для monorepo-проектов |
-| `--in-place` / `--here` | Создать проект в текущей директории вместо создания `<project-name>/` |
-| `--trust-external` | Доверять внешним path/`github:` recipe и загружать их неинтерактивно |
-| `--json` | Только для неинтерактивного режима (требуется `-y`, `-w`, `--ui`, `--styling`, `--dry-run` или `--stack`): один JSON-результат или конверт `{ ok: false, error }` в stdout, пустой stderr |
-| `--dry-run` | Предварительный просмотр плана без записи файлов |
-| `-h, --help` | Показать справку |
-| `-V, --version` | Показать версию |
+| `-t, --template <id>` | Id базового template (по умолчанию: `vite-react`) |
+| `-w, --with <recipes>` | ID recipes через запятую (например, `oxc,zustand`) |
+| `--ui <recipe>` | Id recipe UI-библиотеки (или `none`; например, `react-native-reusables` включает `nativewind`) |
+| `--styling <recipe>` | Id recipe стилизации (или `none`) |
+| `-y, --yes` | Без интерактива; отклоняет непустые цели (нужно имя проекта) |
+| `--force` | Перезаписать непустую целевую директорию |
+| `--pm <manager>` | `npm`, `pnpm`, `yarn` или `bun` (monorepo по умолчанию используют `pnpm`) |
+| `--install` / `--no-install` | Выполнить установку зависимостей (`go mod tidy` / `uv sync`); выключено с `-y`, если нет `--install` |
+| `--git` / `--no-git` | Выполнить `git init` и начальный commit; выключено с `-y`, если нет `--git` |
+| `--no-manifest` | Не записывать `zealakit.json` |
+| `--config <file>` | Загрузить `defaults` из явного JSON-файла |
+| `--stack <members>` | Топология нескольких приложений (например, `web=next,api=hono`) |
+| `--mode <mode>` | `monorepo` (по умолчанию, workspace Node) или `polyrepo` (соседние репозитории разных экосистем) |
+| `--turbo` | Opt-in Turborepo (`turbo.json`) для monorepo |
+| `--in-place` / `--here` | Создать каркас в текущей директории вместо `<project-name>/` |
+| `--trust-external` | Разрешить получение внешних path/`github:` recipes без интерактива |
+| `--dry-run` | Предварительный просмотр без записи (`0` готово, `3` заблокировано) |
+| `--json` | Вывести один JSON-конверт в stdout с пустым stderr (требует `-y`, `-w`, `--ui`, `--styling`, `--dry-run` или `--stack`) |
+| `-h, --help` / `-V, --version` | Показать справку или версию |
 
-### Rules
+**Поведение:** Имена следуют правилам npm (строчные буквы, без пробелов). Конфликтующие или недействительные recipes завершаются до любой записи. Вывод готовится во временной директории, проверяется, затем фиксируется атомарно.
 
-- Имена проектов следуют правилам именования npm (нижний регистр, без пробелов) и не могут использовать зарезервированные имена модулей Windows или экосистем.
-- Для существующих непустых папок запрашивается подтверждение перезаписи; с `-y` они отклоняются, если не указан `--force`.
-- Недопустимые или конфликтующие recipe отклоняются **до** записи любых файлов.
-- Генерация сначала выполняется во временную директорию, проверяет результат и только затем фиксируется — неудачный запуск не оставит частично записанный новый проект.
-- `--dry-run` использует то же разрешение зависимостей и проверку, что и реальный запуск, выводит предпросмотр и завершается с кодом `0` при готовности или `3` при блокировке.
+### `zealakit add <recipes...> [options]`
 
----
-
-## `zealakit check`
-
-Проверка соответствия структуры, манифеста, зависимостей, `.env` / `.env.example` (только ключи), i18n, layout shell и skill/документации AI-агентов файлу `zealakit.json` (по умолчанию в автономном режиме):
+Добавить recipes в существующий проект (нужен `zealakit.json`):
 
 ```bash
-zealakit check                  # verify project structure & compliance rules
-zealakit check --strict         # promote warnings (e.g. optional agent docs) to errors
-zealakit check --fix            # repair missing .cursor links, agent-entry sections, skills (requires clean git tree or --force)
-zealakit check --json           # structured diagnostics (`schemaVersion: 1`, `code`, `severity`, `fixHint`)
+zealakit add zustand tanstack-query     # preview diff, then confirm
+zealakit add vitest --dry-run           # preview only
+zealakit add docker -y --json           # non-interactive JSON output
 ```
 
-Завершается с кодом `0` при полном соответствии и `3` при ошибках соответствия или отсутствии `zealakit.json`. Также проверяет каждого участника stack workspace или `--app <name>`.
+Отредактированные файлы никогда не перезаписываются молча — конфликты сообщают патчи для ручного применения (или передайте `--overwrite-files`). Отказывается от грязного git-дерева без `--force`. Флаги: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
+
+### `zealakit recipe`
+
+Создание и проверка внешних recipes только с данными (без исполняемого кода). См. [Внешние recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ru-RU.md).
+
+`zealakit recipe resolve <intent> --json` выбирает совместимый recipe для intent в существующем проекте. `fetch-client` может разрешиться в `axios`. `relational-storage` может разрешиться в `drizzle-orm` только на совместимом template. Сделайте preview командой `zealakit add <recipe> --dry-run` перед применением. [Разбор функции](https://github.com/zealakit/zealakit/blob/main/docs/guide/feature/feature.ru-RU.md) показывает проверенные команды Contact Desk.
 
 ---
 
-## `zealakit skill`
+## Аудит и обслуживание
 
-Установка встроенного agent skill Zealakit (`skills/zealakit/SKILL.md` и `reference.md`) в `.agents/skills/zealakit/` (и симлинка `.cursor -> .agents`), а также управление прогрессивными skill (`grill-me`, `design-patterns`, `system-design`):
+### `zealakit check [dir]`
+
+Офлайн-аудит соответствия, охватывающий структуру, `zealakit.json`, зависимости, `.env` / `.env.example` только с ключами, пространства имён локализации/LFS (для `scope: game`) и skills агента:
 
 ```bash
-zealakit skill install
-zealakit skill install --dir ./my-app --force --json
-zealakit skill list                                  # inspect progressive skills + active companion plugins (e.g. graphify)
-zealakit skill add design-patterns                   # add opt-in skill without touching foreign harness files
-zealakit skill upgrade --policy notify               # check/upgrade Zealakit-managed skills cleanly
-zealakit skill audit                                 # offline static security audit of workspace skills & agent docs
-zealakit skill audit ./path/to/skill --strict        # audit a skill directory (--strict fails on WARN; --acknowledge-finding <hash> to waive)
-zealakit skill audit --global --json                 # audit ~/.agents, ~/.cursor, and ~/.claude
+zealakit check               # verify structure & compliance rules
+zealakit check --strict      # treat warnings as errors
+zealakit check --fix         # repair auto-fixable issues (clean git tree or --force)
+zealakit check --json        # structured diagnostics (`schemaVersion: 1`)
 ```
+
+Также проверяет участников workspace стека (или `--app <name>`). Завершается с кодом `0` при соответствии, `3` при ошибках или отсутствии `zealakit.json`.
+
+### `zealakit deps`
+
+Аудит зависимостей только для чтения, opt-in, и поэтапное планирование обновлений для Node, Go, Python и Rust:
+
+```bash
+zealakit deps check [dir] [--scope node,go,python,rust] [--only-major] [--offline] [--ttl 7d] [--force] [--json]
+zealakit deps check [dir] --rn-compat [--out-of-tree] [--offline] [--json]
+zealakit deps plan [dir] [--scope node,go,python,rust] [--only-major] [--offline] [--ttl 7d] [--force] [--json]
+```
+
+Никогда не правит манифесты/lockfiles и не запускает установки; направляет lifecycle scripts и внешние метаданные через `preInstallGate` и требует явного подтверждения пользователя перед любой командой обновления.
+
+### `zealakit outdated` и `zealakit doctor`
+
+- **`zealakit outdated`**: Сравнивает объявленные диапазоны с установленным kit без правки файлов (`--cwd`, `--json`).
+- **`zealakit doctor`**: Проверяет toolchain Node/Go/Python (`uv`); внутри созданного проекта добавляет `diagnostics[]` соответствия, проверки `.env`, `.cursor -> .agents` и установленные зависимости. При сбое завершается с кодом `3`.
 
 ---
 
-## `zealakit tools` (Lighthouse Catalog)
+## Анализ и workflow
 
-Просмотр подобранных внешних инструментов разработки (`graphify`, `archify`, `dify`). Поиск инструментов строго **опциональный и только для чтения** (никогда не устанавливаются автоматически в конфигурации хост-harness): пропускайте проактивные запросы, если уже активен аналогичный плагин, skill или CLI, кроме случаев явного запроса или запуска проверки перед установкой. `guide` выполняет офлайн **проверку безопасности и prompt-injection перед установкой** с маркировкой недоверенных данных, а `upgrade` отслеживает релизы с локальным TTL-кешем (`3`/`7`/`30` дней, по умолчанию `7`) и автономным резервом:
+Офлайн-команды без LLM, которые выдают детерминированные пакеты `--json` или `--prompt` (`--cwd`, `--domain software|game`, `--last-errors <file>`, `--force-zealakit`, `--host-capabilities <list>`, `--config <file>`).
+
+### `zealakit analyze`
+
+Единый пакет discovery и бизнес-анализа:
+
+```bash
+zealakit analyze --focus brd|prd|gdd|all [--domain software|game] [--init] [--json|--prompt]
+```
+
+`--init` создаёт отсутствующие стартовые артефакты в `docs/product/` без перезаписи существующих файлов.
+
+### `zealakit plan`
+
+Пакет поэтапного плана Product Factory (отдельно от `create --dry-run`):
+
+```bash
+zealakit plan [--split] [--init] [--json|--prompt]
+```
+
+`--split` создаёт главный `docs/product/plan.md` плюс `docs/product/plans/01-foundation.md`.
+
+### `zealakit review`
+
+Офлайн изолированный review, сочетающий проверки безопасности, проверки манифеста/лицензии, осмотр документов/расхождений, `zealakit check` и состояние git (`review-report.md`):
+
+```bash
+zealakit review [--target <path>]... [--mode full|lite] [--isolation auto|subagent|fallback] [--max-agents <n>] [--json|--prompt]
+```
+
+Завершается fail-closed с кодом `3` при блокерах `P0`/безопасности. Включает `resourceBudget`, вычисленный по RAM/CPU хоста.
+
+Команды артефактов отделены от отчёта review. Сделайте preview командой `zealakit review --init-artifacts F-EXPORT --dry-run`, запишите инвентарь той же командой без `--dry-run`, затем выполните `zealakit review --check-artifacts --feature F-EXPORT`. Примите пройденный артефакт командой `zealakit review --record-artifact <id>`. Скриншоту и видео также нужен человеческий `--approve-creative`. См. [Проверка результатов поставки](https://github.com/zealakit/zealakit/blob/main/docs/guide/deliverables/deliverables.ru-RU.md).
+
+### `zealakit workflow [spec...]`
+
+Тонкий оркестратор, делегирующий `/zlk-*` по веткам software и media/3D с одним общим корнем `analyze`, значениями по умолчанию без папок (никогда не создаёт `.zlak-flow/`), `none` для неуказанных шагов и запасным вариантом `default model`:
+
+```bash
+zealakit workflow --steps analyze,design,plan,coding,review --dry-run --json
+zealakit workflow "analyze model:claude-opus-5.5 - uxui gemini-neon - coding gemini-helium - review gemini-neon" --json
+```
+
+Встроенная краткая запись принимает `-`, `,`, `;`, `|`, `->` и переводы строки взаимозаменяемо. Ключевые флаги:
+
+| Параметр | Описание |
+| --- | --- |
+| `--spec <text>` | Встроенная краткая запись шага/модели или промпт |
+| `--branch <mode>` | `software` (по умолчанию), `media` или `both` |
+| `--steps <list>` | Активные шаги через запятую (`analyze,design,plan,coding,media,review,commit`), `all` или `none` |
+| `--coder <profile>` / `--model <id>` | Переопределение coder или модели на уровне workflow |
+| `--step-models <map>` | Переопределения модели для шага (`step=model,step2=model2`) |
+| `--review-deep` | Делегировать review в `/zlk-review-deep` |
+| `--max-iterations <n>` / `--iteration <n>` | Потолок цикла (`5`) и текущая итерация (`>= 1`) |
+| `--max-agents <n>` / `--task-weight <tier>` | Потолок субагентов и уровень веса (`light`, `standard`, `heavy`) |
+| `--gate <off\|per-step>` / `--approve-each-step` | По умолчанию `off` (без остановок); `per-step` делает паузу после каждого активного шага |
+| `--approve <gate>` | Одобрить `commit`, `media-export` или `step:<step>` (можно повторять) |
+| `--external-export` / `--user-prompt <text>` | Требовать одобрение экспорта / определять намерение промпта для шага |
+| `--dry-run` / `--json` / `--prompt` | Предварительный просмотр без изменений или вывод структурированных пакетов |
+| `--summary` / `--feature <id>` | Компактная передача функции; оба флага обязательны вместе. `--json` без `--summary` завершается с кодом `2` |
+
+---
+
+## Satellite и setup
+
+Satellite packs по запросу печатают подтверждение из 3 вариантов (код выхода `3`), когда они не установлены — никогда не устанавливаются автоматически:
+
+- **`zealakit uxui`** — текстовые спецификации UX/UI (`@zealakit/zlk-pack-uxui`)
+- **`zealakit image` / `video` / `audio`** — офлайн-спецификации, раскадровки, cue sheets и QA (`@zealakit/zlk-pack-multimedia`)
+- **`zealakit 3d`** — иерархия 3D scene, бюджеты PBR/LOD и аудит (`@zealakit/zlk-pack-3d`)
+- **`zealakit setup [--dry-run] [--yes] [--json] [--lang en|vi] [--all] [--packs coding,uxui]`** — показывает уже установленные packs, затем добавляет отсутствующие packs и удаляет packs, которые больше не выбраны. `--all` оставляет каждый pack. `--packs` оставляет список через запятую. `--packs none` удаляет каждый pack, который установил setup. `--dry-run` печатает план добавления и удаления и ничего не меняет.
+
+---
+
+## Skills, tools, MCP и Info
+
+### `zealakit skill`
+
+Установить встроенный router skill в `.agents/skills/zealakit/` (симлинк `.cursor -> .agents`) и управлять 8 progressive skills opt-in (`analyze`, `design-patterns`, `grill-me`, `plan`, `review`, `system-design`, `terse-chat`, `workflow`):
+
+```bash
+zealakit skill install [--dir ./my-app] [--force] [--json]
+zealakit skill list [--dir ./my-app] [--json]
+zealakit skill add <id>
+zealakit skill upgrade [--policy notify]
+zealakit skill audit [target] [--strict] [--global] [--acknowledge-finding <hash>] [--json]
+```
+
+### `zealakit plugin`
+
+Установить встроенный plugin хоста. `zealakit plugin install` устанавливает каждый обнаруженный хост. Имя хоста устанавливает один из `claude`, `codex`, `dsh`, `antigravity` или `grok`. Выполните ту же команду снова, чтобы обновить установленный plugin. `--force` переустанавливает plugin хоста, который уже есть.
+
+```bash
+zealakit plugin install [host] [--force] [--dry-run] [--profile web] [--json]
+zealakit plugin list [--json]
+```
+
+### `zealakit tools` (каталог Lighthouse)
+
+Обнаружение отобранных внешних tools только для чтения, opt-in (`graphify`, `archify`, `dify`, `sculta`). Пропускайте упреждающие поиски, когда активен эквивалентный tool/skill, если это не запрошено или не выполняется pre-install security gate:
 
 ```bash
 zealakit tools list
-zealakit tools guide archify [--path ./local-tool]
-zealakit tools upgrade --ttl 7 --policy notify       # or --offline / --force
+zealakit tools check-3d [--dir .] [--json]
+zealakit tools guide <id> [--path ./local-tool]
+zealakit tools upgrade [--ttl 7] [--policy notify] [--offline] [--force]
 ```
 
----
+`tools check-3d` ищет существующий 3D plugin, skill или tool. Если он есть, используйте его. Если ничего нет, предложите Sculta. Zealakit не устанавливает Sculta.
 
-## `zealakit add`
+### `zealakit mcp` и `zealakit info`
 
-Добавление recipe в существующий проект (требуется `zealakit.json`):
-
-```bash
-zealakit add zustand tanstack-query          # preview the diff, then confirm
-zealakit add vitest --dry-run                # preview only
-zealakit add docker -y --json                # non-interactive, machine-readable
-```
-
-`add` перегенерирует проект с новыми recipe и без них, применяя только разницу. Отредактированные вами файлы никогда не перезаписываются незаметно: конфликты перечисляются с патчами для ручного применения (или передайте `--overwrite-files`). Отклоняет грязное дерево git, если не передан `--force`. Параметры: `--cwd`, `--app`, `--dry-run`, `-y`, `--force`, `--overwrite-files`, `--install`, `--no-install`, `--pm`, `--trust-external`, `--json`.
+- **`zealakit mcp --root <dir>`**: Запускает MCP server stdio, ограниченный корнем (`--read-only`, `--allow-network`, `--allow-destructive`). См. [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ru-RU.md).
+- **`zealakit info --json`**: Выдаёт templates, recipes, экосистемы, категории и правила совместимости (`schemaVersion: 5`). Фильтры (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) сочетаются семантикой AND. Передайте `--protocol --json` для статуса Satellite Protocol v1.
 
 ---
 
-## `zealakit outdated`, `doctor` & `info`
+## Конфигурация (`zealakit.json` и значения по умолчанию)
 
-- **`zealakit outdated`**: Сравнивает объявленные диапазоны зависимостей с текущим kit (`package | project | kit | source | status`, или `--json`) без изменения файлов.
-- **`zealakit doctor`**: Проверяет инструментарий Node/Go/Python (`uv`); внутри сгенерированного проекта добавляет `diagnostics[]` соответствия, сравнение `.env` и `.env.example`, `.cursor -> .agents` и установленные зависимости. При сбоях завершается с кодом `3`.
-- **`zealakit info --json`**: Выводит шаблоны, recipe, экосистемы, категории и правила совместимости (`schemaVersion: 5`). Фильтры (`--ecosystem`, `--scope`, `--template`, `--recipe`, `--ui-framework`, `--category`) объединяются по логике AND.
-- **`zealakit mcp --root <dir>`**: Запускает stdio MCP-сервер, ограниченный `--root` (`--read-only`, `--allow-network`, `--allow-destructive`) — см. [MCP Server](https://github.com/zealakit/zealakit/blob/main/docs/guide/mcp/mcp.ru-RU.md).
-
----
-
-## Configuration (`zealakit.json` & Defaults)
-
-Каждый сгенерированный проект записывает `kitVersion`, `template`, `recipes`, `requestedRecipes` и `createdAt` в `zealakit.json`. `$schema` указывает на `./node_modules/zealakit/schema/zealakit.schema.json`, если файл присутствует локально, или использует URL схемы, привязанный к `kitVersion`. Отключить можно флагом `--no-manifest`.
-
-Значения по умолчанию загружаются из `~/.config/zealakit/config.json` (`$ZEALAKIT_CONFIG_DIR`), `./zealakit.config.json` и `--config <file>`:
+Созданные проекты записывают `kitVersion`, `template`, `recipes`, `requestedRecipes` и `createdAt` в `zealakit.json` (`--no-manifest` это пропускает). Значения CLI по умолчанию загружаются из `~/.config/zealakit/config.json` (`$ZEALAKIT_CONFIG_DIR`), `./zealakit.config.json` или `--config <file>`:
 
 ```json
 {
@@ -139,15 +240,13 @@ zealakit add docker -y --json                # non-interactive, machine-readable
 }
 ```
 
----
+## Коды выхода
 
-## Exit Codes
+| Код | Значение                                                      |
+| ---- | ------------------------------------------------------------ |
+| `0`  | Успех или отмена интерактивного запроса                     |
+| `1`  | Неожиданная внутренняя ошибка                                    |
+| `2`  | Неверное использование (неизвестный флаг, плохое значение, конфликтующие recipes) |
+| `3`  | Сбой проверки, совместимости, security gate или `check` |
 
-| Код | Значение                                                                           |
-| --- | ---------------------------------------------------------------------------------- |
-| `0` | Успех, либо пользователь отменил интерактивный запрос                              |
-| `1` | Непредвиденная внутренняя ошибка                                                   |
-| `2` | Неверное использование (неизвестный флаг, неверное значение, конфликтующие recipe) |
-| `3` | Ошибка валидации, совместимости или проверки проекта                               |
-
-Коды возврата являются частью контракта стабильности — см. [Stability Contract](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md).
+Коды выхода входят в контракт стабильности — см. [Контракт стабильности](https://github.com/zealakit/zealakit/blob/main/docs/guide/stability/stability.ru-RU.md).

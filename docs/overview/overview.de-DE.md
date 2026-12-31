@@ -1,0 +1,158 @@
+# Zealakit
+
+[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
+
+<p align="center">
+  <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit cover" />
+</p>
+
+**Projektgerüst und Prüfungen für einen AI-Coding-Agenten.**
+
+Zealakit gibt dem Agenten ein template, ausgewählte recipes und einen kurzen nächsten Schritt. Der Agent zeigt eine Änderung in der Vorschau, wartet auf Ihre Freigabe, schreibt die Dateien und prüft das Ergebnis. Dieselben Befehle können Sie selbst ausführen.
+
+Der Katalog hat 31 templates und 96 recipes für `node`, `go`, `python`, `rust` und `godot`.
+
+Beginnen Sie mit [Mit Zealakit beginnen](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.de-DE.md). Die Übergabe an den Agenten steht unter [Mit einem AI-Agenten arbeiten](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.de-DE.md). Die Verträge stehen in der [technischen Spezifikation](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.de-DE.md).
+
+## Install
+
+Sie brauchen Node.js 22.12 oder neuer. Prüfen Sie Node.js mit `node --version`.
+
+```bash
+npm install --global zealakit
+zealakit --version
+zealakit setup
+```
+
+`zealakit setup` fragt nach einer Sprache und zeigt die bereits installierten packs. Wählen Sie die packs, die Sie behalten. Setup installiert jedes pack, das Sie hinzufügen, und entfernt jedes pack, das Sie abwählen. Sie können mehr als ein pack auswählen. Führen Sie `zealakit setup` erneut aus, um die installierten packs zu ändern.
+
+Claude, Codex, DSH, Antigravity und Grok nutzen ein plugin. Installieren Sie es für einen Host oder installieren Sie jeden erkannten Host:
+
+```bash
+zealakit plugin install claude
+zealakit plugin install
+```
+
+Installieren Sie für einen Agenten, der nicht auf dieser Liste steht, den skill im Projektordner:
+
+```bash
+zealakit skill install
+```
+
+## Quick start
+
+Öffnen Sie den Projektordner im Agenten.
+
+Fügen Sie diesen Prompt ein:
+
+```text
+Use zealakit to build a todo app.
+I want to add a task, edit its title, mark it done or not done, and delete it.
+I want to filter the list by all, active, and done.
+Save the tasks in the browser so they are still there after I reload the page.
+Show the plan and wait for my approval before writing files.
+When the app is ready, give me the command to start it.
+```
+
+Weitere Prompts stehen unter [Prompt-Vorlagen](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.de-DE.md).
+
+Wenn der Agent den Plan zeigt, geben Sie ihn frei oder bitten Sie um eine Änderung. Wenn der Agent Ihnen den Startbefehl gibt, führen Sie ihn aus. Für dieses Beispiel:
+
+```bash
+cd my-app
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` gibt eine lokale URL aus. Öffnen Sie diese URL in einem Browser.
+
+## Use as AI plugin
+
+Nach `zealakit plugin install` können Claude, Codex, DSH, Antigravity und Grok die Stage-Befehle `/zlk-*` ausführen. Fügen Sie die Anfrage auf derselben Zeile hinzu. Sie können so beginnen:
+
+```text
+/zlk-analyze Write the product facts for a todo app
+```
+
+| Befehl | Was der Agent tut |
+| --- | --- |
+| `/zlk-analyze` | Schreibt Discovery und Geschäftsanalyse unter `docs/product/` |
+| `/zlk-plan` | Schreibt den Phasenplan und hält für Ihre Freigabe an |
+| `/zlk-uxui` | Schreibt eine textuelle UX/UI-Spezifikation. Braucht `@zealakit/zlk-pack-uxui` |
+| `/zlk-code` | Zeigt die Codeänderung in der Vorschau, wartet auf Freigabe, schreibt und prüft dann. Der Agent fragt, bevor er `@zealakit/zlk-pack-coding` nutzt |
+| `/zlk-create-image` | Bereitet die Bildspezifikation und den Asset-Plan vor. Braucht `@zealakit/zlk-pack-multimedia` |
+| `/zlk-create-video` | Bereitet das Video-Storyboard vor. Braucht `@zealakit/zlk-pack-multimedia` |
+| `/zlk-create-audio` | Bereitet das Audio-Cue-Sheet vor. Braucht `@zealakit/zlk-pack-multimedia` |
+| `/zlk-3d` | Erstellt das 3D-Modell aus der freigegebenen Analyse und dem Plan. Nutzt ein vorhandenes 3D-plugin, einen vorhandenen 3D-skill oder ein vorhandenes 3D-Werkzeug, wenn eines da ist. Schlägt Sculta nur vor, wenn keines vorhanden ist |
+| `/zlk-review` | Schreibt den Review-Bericht |
+| `/zlk-workflow` | Führt die ausgewählten Stages aus einer gemeinsamen Analyse aus |
+
+> Hinweis für Claude und Codex: Claude nutzt `/zealakit:analyze` und behält weiterhin den älteren Namen `/zealakit:zlk-analyze`. Codex nutzt `$zlk-analyze` und `$analyze`. Wenn Codex den plugin-Namen nutzt, tippen Sie `$zealakit:zlk-analyze` oder `$zealakit:analyze`. Wenn ein Befehl fehlt, starten Sie eine neue Agent-Sitzung.
+
+## With the CLI
+
+Führen Sie diese Befehle aus einem leeren Ordner aus.
+
+```bash
+zealakit create my-app -t vite-react --dry-run
+```
+
+Eine erfolgreiche Vorschau endet mit `No files were written.` Erstellen Sie das Projekt und prüfen Sie es dann:
+
+```bash
+zealakit create my-app -t vite-react -y --no-install --no-git
+cd my-app
+pnpm install
+zealakit check
+```
+
+## Agent support
+
+| Oberfläche | Was der Agent erhält |
+| --- | --- |
+| Host-plugin | Claude, DSH, Antigravity und Grok laden die Befehle `/zlk-*`. Codex lädt dieselben Stages als skills. DSH lädt zusätzlich den MCP-Client. |
+| Skill | `.agents/skills/zealakit/` weist den Agenten an, eine Vorschau zu zeigen, auf die Freigabe zu warten und zu prüfen. |
+| MCP | `mcp --root .` stellt 17 Tools in diesem Ordner bereit. |
+| CLI | Dieselben Befehle, mit JSON-Ausgabe für den nächsten Schritt. |
+
+Das plugin ruft das lokale CLI auf. Es bündelt weder templates noch recipes noch die Zealakit-Binärdatei. Sie geben weiterhin den Plan, den Screenshot und das Video frei.
+
+## Commands
+
+| Befehl | Was er tut |
+| --- | --- |
+| `create` | Zeigt ein Projekt aus einem template in der Vorschau oder schreibt es |
+| `add` | Zeigt recipes in der Vorschau oder wendet sie an |
+| `recipe resolve` | Findet ein kompatibles recipe für einen intent |
+| `check` | Prüft Projektstruktur, skills und env-Regeln |
+| `setup` | Zeigt installierte packs und fügt packs hinzu oder entfernt sie |
+| `plugin install` | Installiert ein Host-plugin |
+| `skill install` | Schreibt den router skill in das Projekt |
+| `mcp` | Startet den auf root begrenzten MCP-Server |
+| `review` | Prüft und erfasst die Liefergegenstände eines features |
+| `workflow --summary` | Gibt den feature-Status und die nächste Aktion aus |
+
+Die vollständigen Flags stehen in der [CLI-Referenz](https://github.com/zealakit/zealakit/blob/main/docs/guide/cli-reference/cli-reference.de-DE.md). Templates und recipes stehen unter [templates & recipes](https://github.com/zealakit/zealakit/blob/main/docs/guide/templates-and-recipes/templates-and-recipes.de-DE.md).
+
+## Configuration
+
+Ein erzeugtes Projekt speichert `schemaVersion`, `kitVersion`, `ecosystem`, `template`, `recipes`, `requestedRecipes` und `createdAt` in `zealakit.json`. `--no-manifest` lässt diese Datei weg. CLI-Standardwerte werden aus der Benutzerdatei `config.json`, aus `./zealakit.config.json` oder aus `--config <file>` geladen. Die Benutzerdatei liegt in `$ZEALAKIT_CONFIG_DIR`, sonst in `$XDG_CONFIG_HOME/zealakit`, sonst in `~/.config/zealakit`.
+
+```json
+{
+  "defaults": { "pm": "pnpm", "git": true, "install": true }
+}
+```
+
+## Exit codes
+
+| Code | Bedeutung |
+| --- | --- |
+| `0` | Erfolg, oder die interaktive Aufforderung wurde abgebrochen |
+| `1` | Unerwarteter interner Fehler |
+| `2` | Ungültige Nutzung |
+| `3` | Validierung, Kompatibilität, Sicherheit oder check fehlgeschlagen |
+
+## License
+
+CLI, Schemas und mitgelieferte skills stehen unter [Apache-2.0](https://github.com/zealakit/zealakit/blob/main/LICENSE). Templates und recipes stehen unter [MIT](https://github.com/zealakit/zealakit/blob/main/templates/LICENSE). Siehe [NOTICE](https://github.com/zealakit/zealakit/blob/main/NOTICE).

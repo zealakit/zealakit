@@ -1,35 +1,33 @@
-# External recipes
+# Recipes externos
 
 [English](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/guide/external-recipes/external-recipes.de-DE.md)
 
-Una receta puede vivir fuera del kit como una carpeta de **datos** — nada en ella se ejecuta.
+Los recipes externos viven fuera de Zealakit como carpetas **solo de datos**: nada dentro de ellas se ejecuta.
 
 ```bash
-zealakit recipe init acme-auth            # scaffold a recipe folder
-zealakit recipe validate ./acme-auth      # schema + stage it on every compatible template
+zealakit recipe init acme-auth            # scaffold a recipe folder (--ecosystem node|go|python|rust)
+zealakit recipe validate ./acme-auth      # validate schema + stage against compatible templates
 zealakit create my-app -t next -w biome,./acme-auth
 zealakit add github:acme/recipes/auth#v1.2.0
 ```
 
-## Format
+## Formato
 
-```
+```text
 acme-auth/
-  recipe.json          # data form of a recipe (schema/recipe.schema.json)
-  shared/              # copied into every project (like built-in recipes)
-  overlays/<template>/ # per-template files
+  recipe.json          # declarative schema (schema/recipe.schema.json)
+  shared/              # copied into every compatible project
+  overlays/<template>/ # per-template overrides
   scaffold/agent-entry.md
   .agents/
 ```
 
-`recipe.json` declara `id`, `name`, `category`, `supportedScopes`, los campos opcionales `ecosystem`, `uiFrameworks`, `exclusive`, `dependsOn`, `requiresAnyOf`, `npm` (`dependencies`, `devDependencies`, `scripts`, `overlayDependencies`, `overlayDevDependencies`), `go.modules`, o `python` (`dependencies`, `devDependencies`, `dev`), y `transforms` — por plantilla: `{ file, pattern, flags, replacement }`, `{ file, append }` o `{ file, marker, insert }`. Pasa `--ecosystem python` (o `go`) a `zealakit recipe init` al crear recetas que no sean de Node.
+`recipe.json` declara `id`, `name`, `category`, `supportedScopes`, los campos opcionales `ecosystem`, `uiFrameworks`, `exclusive`, `dependsOn`, `requiresAnyOf`, las fusiones de paquetes (`npm`, `go.modules`, `python`) y `transforms` (`{ file, pattern, flags, replacement }`, `{ file, append }` o `{ file, marker, insert }`).
 
-## Trust rules
+## Reglas de confianza y seguridad
 
-- **No se ejecuta código.** `finalize` y cualquier campo similar a código se rechazan; solo se aplican archivos, fusiones de paquetes y transformaciones de texto.
-- **Endurecimiento de paquetes y transformaciones.** Los scripts de ciclo de vida de npm (`preinstall`, `install`, `postinstall`, `prepare`, etc.) y los especificadores de dependencias fuera del registro (URLs de git, tarballs, `file:`, `github:`, `npm:`, abreviaturas de repositorios) se bloquean; las expresiones regulares de transformación se comprueban contra patrones ReDoS (cuantificadores anidados y referencias inversas).
-- **Límites de archivo y seguridad de rutas.** Los enlaces simbólicos en cualquier parte de la carpeta (o en un archivo descargado) se rechazan; los archivos con rutas absolutas, unidades/barras invertidas de Windows o `..` se rechazan. Las descargas de archivos de GitHub aplican límites de 16 MiB comprimidos, 32 MiB extraídos, 2,000 entradas y un tiempo de espera de 15s. Todas las escrituras siguen pasando por las comprobaciones normales de preparación.
-- Una receta externa nunca puede reemplazar un id integrado.
-- Siempre ves la fuente (y, para GitHub, el SHA del commit al que se resolvió la referencia). Las ejecuciones interactivas piden confirmación; `-y`, `--json`, `--dry-run`, `check`, `doctor` y `outdated` no obtienen fuentes de GitHub no almacenadas en caché a través de la red a menos que se pase `--trust-external`.
-- `zealakit.json` registra `externalRecipes: [{ id, source, ref?, sha? }]`; `add`, `check`, `doctor` y `outdated` las vuelven a resolver (las fuentes de GitHub se fijan al SHA registrado).
-- Las fuentes de GitHub se almacenan en caché en `~/.config/zealakit/recipes` (`$ZEALAKIT_CONFIG_DIR`).
+- **Cero ejecución de código:** Se rechazan `finalize` y los campos con aspecto de código. Solo se aplican copias de archivos, fusiones de paquetes y transformaciones de texto.
+- **Endurecimiento de paquetes y regex:** Se bloquean los scripts de ciclo de vida (`preinstall`, `install`, `postinstall`, `prepare`, etc.) y los especificadores de dependencia ajenos al registro (URL de git, tarballs, `file:`, `github:`, `npm:`, atajos de repositorio). Las regex de transformación se comprueban contra patrones ReDoS.
+- **Límites de ruta y archivo:** Se rechazan los enlaces simbólicos en cualquier parte de carpetas locales o archivos, junto con rutas absolutas, de unidad/barra invertida de Windows o `..`. Los tarballs de GitHub aplican `16 MiB` comprimidos, `32 MiB` extraídos, `2,000` entradas, un tiempo de espera de `15s` y `redirect: "error"`.
+- **Sin sombreado:** Los recipes externos no pueden sustituir IDs integrados.
+- **Aprobación explícita y fijación:** Las ejecuciones interactivas preguntan antes de aplicar; `-y`, `--json`, `--dry-run`, `check`, `doctor` y `outdated` rechazan descargas de GitHub sin caché si falta `--trust-external`. `zealakit.json` registra `externalRecipes: [{ id, source, ref?, sha? }]` fijado al SHA del commit, en caché bajo `~/.config/zealakit/recipes` (`$ZEALAKIT_CONFIG_DIR`).

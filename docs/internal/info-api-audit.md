@@ -1,4 +1,4 @@
-> **[ARCHIVED / Historical]** Historical audit for `schemaVersion: 4` prior to `1.0.0-beta.6` (`INFO_SCHEMA_VERSION` 5 removed Discovery metadata fields). See `docs/internal/SPEC.md` for the current `info` contract.
+> **[ARCHIVED / Historical]** Historical audit for `schemaVersion: 4` prior to `1.0.0-beta.6` (`INFO_SCHEMA_VERSION` 5 removed Discovery metadata fields). Current `info` schema version is `5`. Current contracts are in `docs/spec/spec.en-US.md`.
 
 # Info JSON API audit
 

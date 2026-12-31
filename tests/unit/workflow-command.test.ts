@@ -1162,10 +1162,6 @@ describe("Plan 12: /zlk-workflow shared-analyze, selective steps & zero-folder d
       "skills/progressive/workflow/reference.md",
       "skills/zealakit/commands/zlk-workflow.md",
       "plugins/claude-code/commands/zlk-workflow.md",
-      "docs/product-factory/en-us/brd.md",
-      "docs/product-factory/en-us/spec.md",
-      "docs/product-factory/vi-vn/brd.md",
-      "docs/product-factory/vi-vn/spec.md",
     ];
     for (const rel of checkFiles) {
       const body = fs.readFileSync(path.join(REPO_ROOT, rel), "utf-8");

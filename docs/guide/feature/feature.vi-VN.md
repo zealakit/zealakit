@@ -1,6 +1,6 @@
 # Đi hết một feature
 
-[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [Bắt đầu](../start/start.vi-VN.md)
+[English](feature.en-US.md) · [Tiếng Việt](feature.vi-VN.md) · [中文](feature.zh-CN.md) · [Русский](feature.ru-RU.md) · [Español](feature.es-ES.md) · [日本語](feature.ja-JP.md) · [ລາວ](feature.lo-LA.md) · [Français](feature.fr-FR.md) · [Deutsch](feature.de-DE.md) · [Bắt đầu](../start/start.vi-VN.md)
 
 Phần này dùng fixture Contact Desk trong `tests/fixtures/product-factory/contact-desk`. Feature đã phát hành có id `F-EXPORT` và nhãn `Export contacts to CSV`. `F-SYNC` mới ở mức đề xuất và không đưa vào nội dung launch.
 
@@ -10,12 +10,12 @@ Giữ ví dụ này trong thư mục dùng một lần. Đừng trỏ lệnh và
 
 ## Chuẩn bị ví dụ
 
-Build CLI như trong trang [Bắt đầu](../start/start.vi-VN.md). Sau đó:
+Cài CLI như trong trang [Bắt đầu](../start/start.vi-VN.md). Fixture Contact Desk nằm trong repository Zealakit. Thay `/path/to/zealakit` bằng đường dẫn repository đó. Sau đó:
 
 ```bash
 mkdir -p ~/zealakit-contact
 cd ~/zealakit-contact
-node /path/to/zealakit/dist/index.js create contact-desk -t vite-react -y --no-install --no-git
+zealakit create contact-desk -t vite-react -y --no-install --no-git
 cd contact-desk
 mkdir -p docs/product
 cp /path/to/zealakit/tests/fixtures/product-factory/contact-desk/context.json docs/product/context.json
@@ -30,13 +30,13 @@ Bạn vẫn cần làm danh sách liên hệ và xuất CSV trong app, rồi bui
 Từ dự án đã tạo:
 
 ```bash
-node /path/to/zealakit/dist/index.js recipe resolve fetch-client --json
+zealakit recipe resolve fetch-client --json
 ```
 
 Trên `vite-react`, kết quả đã kiểm tra chọn `axios`. `fetch-client` là intent, không phải recipe id. Xem trước recipe trước khi áp dụng:
 
 ```bash
-node /path/to/zealakit/dist/index.js add axios --dry-run
+zealakit add axios --dry-run
 ```
 
 Bản xem trước đã kiểm tra thêm `src/lib/fetcher/index.ts` và `axios` trong `package.json`. Nó không cài package.
@@ -50,14 +50,14 @@ Intent không biết thoát `0` với `chosenId` bằng `null`. Hãy đọc `nex
 Xem trước inventory, rồi ghi nó:
 
 ```bash
-node /path/to/zealakit/dist/index.js review --init-artifacts F-EXPORT --dry-run
-node /path/to/zealakit/dist/index.js review --init-artifacts F-EXPORT
+zealakit review --init-artifacts F-EXPORT --dry-run
+zealakit review --init-artifacts F-EXPORT
 ```
 
 Dry-run in năm mục và không ghi file: `app`, `guide`, `page`, `screenshot` và `demo`. Dạng ghi tạo `docs/product/artifacts.json`.
 
 ```bash
-node /path/to/zealakit/dist/index.js review --check-artifacts --feature F-EXPORT
+zealakit review --check-artifacts --feature F-EXPORT
 ```
 
 Khi các file đó chưa có, mỗi check là `pending` và lệnh thoát `3`. Khi đầu ra đã có, ghi artifact xác định đã pass bằng `review --record-artifact <id>`. Ảnh chụp hoặc video còn cần `--approve-creative` của bạn sau khi bạn đã xem. Trang [Kiểm tra deliverable](../deliverables/deliverables.vi-VN.md) nói về kết quả stale và bản ghi còn thiếu.
@@ -65,7 +65,7 @@ Khi các file đó chưa có, mỗi check là `pending` và lệnh thoát `3`. K
 Tiếp tục từ summary gọn:
 
 ```bash
-node /path/to/zealakit/dist/index.js workflow --summary --feature F-EXPORT --json
+zealakit workflow --summary --feature F-EXPORT --json
 ```
 
 `--summary` và `--feature` phải đi cùng nhau. Summary nêu việc tiếp theo. Nó không build lại app và không duyệt file sáng tạo.

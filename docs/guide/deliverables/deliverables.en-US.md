@@ -1,6 +1,6 @@
 # Check deliverables
 
-[English](deliverables.en-US.md) · [Tiếng Việt](deliverables.vi-VN.md) · [Agent handoff](../agents/agents.en-US.md)
+[English](deliverables.en-US.md) · [Tiếng Việt](deliverables.vi-VN.md) · [中文](deliverables.zh-CN.md) · [Русский](deliverables.ru-RU.md) · [Español](deliverables.es-ES.md) · [日本語](deliverables.ja-JP.md) · [ລາວ](deliverables.lo-LA.md) · [Français](deliverables.fr-FR.md) · [Deutsch](deliverables.de-DE.md) · [Agent handoff](../agents/agents.en-US.md)
 
 Generated files are not reviewed evidence. A check writes `docs/product/evidence/<id>.json`. Acceptance writes `docs/product/evidence/<id>.accepted.json` and updates the digests in `docs/product/artifacts.json`.
 
@@ -9,9 +9,9 @@ Generated files are not reviewed evidence. A check writes `docs/product/evidence
 The project needs `docs/product/context.json` and a feature id from that file.
 
 ```bash
-node /path/to/zealakit/dist/index.js review --init-artifacts F-EXPORT --dry-run
-node /path/to/zealakit/dist/index.js review --init-artifacts F-EXPORT
-node /path/to/zealakit/dist/index.js review --check-artifacts --feature F-EXPORT
+zealakit review --init-artifacts F-EXPORT --dry-run
+zealakit review --init-artifacts F-EXPORT
+zealakit review --check-artifacts --feature F-EXPORT
 ```
 
 Dry-run prints the inventory and writes nothing. The write form creates `docs/product/artifacts.json` when it is missing. If the inventory already exists and does not cover the feature, initialization exits `3` with `Artifact inventory does not include feature <id>.` and writes nothing.
@@ -21,9 +21,9 @@ Dry-run prints the inventory and writes nothing. The write form creates `docs/pr
 ## Accept, stale results, and creative review
 
 ```bash
-node /path/to/zealakit/dist/index.js review --record-artifact app
-node /path/to/zealakit/dist/index.js review --record-artifact guide
-node /path/to/zealakit/dist/index.js review --record-artifact page
+zealakit review --record-artifact app
+zealakit review --record-artifact guide
+zealakit review --record-artifact page
 ```
 
 Record only after the matching check passes for the current bytes. Recording `app` before a passing check exits `3` with `Current evidence is missing, stale or incomplete.`
@@ -33,8 +33,8 @@ An accepted artifact becomes `stale` when its inputs change, including `kind`, `
 Screenshot, video, and scene artifacts need a human decision:
 
 ```bash
-node /path/to/zealakit/dist/index.js review --record-artifact screenshot --approve-creative
-node /path/to/zealakit/dist/index.js review --record-artifact demo --approve-creative
+zealakit review --record-artifact screenshot --approve-creative
+zealakit review --record-artifact demo --approve-creative
 ```
 
 Do not let an agent add `--approve-creative`. Review the image or the recording first. The CLI statuses are `pending`, `stale`, `review-required`, and `verified`. There is no separate pending-review status.

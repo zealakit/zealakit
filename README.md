@@ -29,7 +29,7 @@ For an agent that is not on that list, install the skill in the project folder:
 zealakit skill install
 ```
 
-## Use with AI
+## Quick start with AI
 
 Open the folder for the new project in your AI coding agent.
 
@@ -53,6 +53,29 @@ pnpm dev
 ```
 
 `pnpm dev` prints a local URL. Open that URL in a browser.
+
+## Use as AI plugin
+
+After `zealakit plugin install`, Claude, Codex, DSH, Antigravity, and Grok can run the `/zlk-*` stage commands. Add the request on the same line. You can start with:
+
+```text
+/zlk-analyze Write the product facts for a todo app
+```
+
+| Command | What the agent does |
+| --- | --- |
+| `/zlk-analyze` | Writes discovery and business analysis under `docs/product/` |
+| `/zlk-plan` | Writes the phased plan and stops for your approval |
+| `/zlk-uxui` | Writes a text UX/UI spec. Needs `@zealakit/zlk-pack-uxui` |
+| `/zlk-code` | Previews the code change, waits for approval, then writes and checks. The agent asks before using `@zealakit/zlk-pack-coding` |
+| `/zlk-create-image` | Prepares the image spec and asset plan. Needs `@zealakit/zlk-pack-multimedia` |
+| `/zlk-create-video` | Prepares the video storyboard. Needs `@zealakit/zlk-pack-multimedia` |
+| `/zlk-create-audio` | Prepares the audio cue sheet. Needs `@zealakit/zlk-pack-multimedia` |
+| `/zlk-3d` | Creates the 3D model from the approved analysis and plan. Uses an existing 3D plugin, skill, or tool when one is present. Suggests Sculta only when none is present |
+| `/zlk-review` | Writes the review report |
+| `/zlk-workflow` | Runs the selected stages from one shared analysis |
+
+> Note for Claude and Codex: Claude uses `/zealakit:analyze` and still keeps the older name `/zealakit:zlk-analyze`. Codex uses `$zlk-analyze` and `$analyze`. If Codex uses the plugin name, type `$zealakit:zlk-analyze` or `$zealakit:analyze`. If a command is missing, start a new agent session.
 
 If your editor can run an MCP server, connect Zealakit there as well:
 

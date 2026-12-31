@@ -1,6 +1,6 @@
 # Kiểm tra deliverable
 
-[English](deliverables.en-US.md) · [Tiếng Việt](deliverables.vi-VN.md) · [Bàn giao cho agent](../agents/agents.vi-VN.md)
+[English](deliverables.en-US.md) · [Tiếng Việt](deliverables.vi-VN.md) · [中文](deliverables.zh-CN.md) · [Русский](deliverables.ru-RU.md) · [Español](deliverables.es-ES.md) · [日本語](deliverables.ja-JP.md) · [ລາວ](deliverables.lo-LA.md) · [Français](deliverables.fr-FR.md) · [Deutsch](deliverables.de-DE.md) · [Bàn giao cho agent](../agents/agents.vi-VN.md)
 
 File được tạo ra chưa phải evidence đã review. Một lần check ghi `docs/product/evidence/<id>.json`. Khi chấp nhận, CLI ghi `docs/product/evidence/<id>.accepted.json` và cập nhật digest trong `docs/product/artifacts.json`.
 
@@ -9,9 +9,9 @@ File được tạo ra chưa phải evidence đã review. Một lần check ghi 
 Dự án cần `docs/product/context.json` và một feature id lấy từ file đó.
 
 ```bash
-node /path/to/zealakit/dist/index.js review --init-artifacts F-EXPORT --dry-run
-node /path/to/zealakit/dist/index.js review --init-artifacts F-EXPORT
-node /path/to/zealakit/dist/index.js review --check-artifacts --feature F-EXPORT
+zealakit review --init-artifacts F-EXPORT --dry-run
+zealakit review --init-artifacts F-EXPORT
+zealakit review --check-artifacts --feature F-EXPORT
 ```
 
 Dry-run in inventory và không ghi file. Dạng ghi tạo `docs/product/artifacts.json` khi file chưa có. Nếu inventory đã tồn tại và không phủ feature, bước khởi tạo thoát `3` với `Artifact inventory does not include feature <id>.` và không ghi gì.
@@ -21,9 +21,9 @@ Dry-run in inventory và không ghi file. Dạng ghi tạo `docs/product/artifac
 ## Chấp nhận, kết quả stale, và duyệt sáng tạo
 
 ```bash
-node /path/to/zealakit/dist/index.js review --record-artifact app
-node /path/to/zealakit/dist/index.js review --record-artifact guide
-node /path/to/zealakit/dist/index.js review --record-artifact page
+zealakit review --record-artifact app
+zealakit review --record-artifact guide
+zealakit review --record-artifact page
 ```
 
 Chỉ ghi sau khi check tương ứng đã pass cho đúng byte hiện tại. Ghi `app` trước khi check pass sẽ thoát `3` với `Current evidence is missing, stale or incomplete.`
@@ -33,8 +33,8 @@ Artifact đã chấp nhận chuyển thành `stale` khi input đổi, gồm `kin
 Artifact screenshot, video và scene cần quyết định của người:
 
 ```bash
-node /path/to/zealakit/dist/index.js review --record-artifact screenshot --approve-creative
-node /path/to/zealakit/dist/index.js review --record-artifact demo --approve-creative
+zealakit review --record-artifact screenshot --approve-creative
+zealakit review --record-artifact demo --approve-creative
 ```
 
 Đừng để agent tự thêm `--approve-creative`. Hãy xem ảnh hoặc bản ghi trước. Các status của CLI là `pending`, `stale`, `review-required` và `verified`. Không có status pending-review riêng.

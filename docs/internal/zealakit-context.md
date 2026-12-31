@@ -1,4 +1,4 @@
-> **[ARCHIVED / Historical]** Historical snapshot captured at `1.0.0-beta.4` before the AI-Agent-First Compliance Engine pivot (`1.0.0-beta.6`). See `AGENTS.md`, `docs/internal/BRD.md`, and `docs/internal/SPEC.md` for current architecture.
+> **[ARCHIVED / Historical]** Historical snapshot captured at `1.0.0-beta.4` before the AI-Agent-First Compliance Engine pivot (`1.0.0-beta.6`). Current requirements are in `docs/brd/brd.en-US.md`. Current contracts are in `docs/spec/spec.en-US.md`. `AGENTS.md` remains the agent entry for this repository.
 
 # Zealakit — Source Context (dùng để dán vào ChatGPT)
 

@@ -1,6 +1,6 @@
 # Zealakit
 
-[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md)
+[English](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.en-US.md) · [Tiếng Việt](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.vi-VN.md) · [中文](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.zh-CN.md) · [Русский](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ru-RU.md) · [Español](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.es-ES.md) · [日本語](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.ja-JP.md) · [ລາວ](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.lo-LA.md) · [Français](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.fr-FR.md) · [Deutsch](https://github.com/zealakit/zealakit/blob/main/docs/overview/overview.de-DE.md)
 
 <p align="center">
   <img src="https://github.com/zealakit/zealakit/blob/main/assets/images/zealakit-cover.jpg?raw=true" alt="Zealakit cover" />
@@ -12,7 +12,7 @@ Zealakit đưa cho agent một template, các recipe đã chọn, và một bư�
 
 Catalog có 31 template và 96 recipe trên `node`, `go`, `python`, `rust` và `godot`.
 
-Bắt đầu từ [Bắt đầu với Zealakit](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.vi-VN.md). Phần bàn giao cho agent nằm ở [Làm việc với AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.vi-VN.md). Contract nằm trong [spec kỹ thuật](https://github.com/zealakit/zealakit/blob/main/docs/specs/spec/spec.vi-VN.md).
+Bắt đầu từ [Bắt đầu với Zealakit](https://github.com/zealakit/zealakit/blob/main/docs/guide/start/start.vi-VN.md). Phần bàn giao cho agent nằm ở [Làm việc với AI agent](https://github.com/zealakit/zealakit/blob/main/docs/guide/agents/agents.vi-VN.md). Contract nằm trong [spec kỹ thuật](https://github.com/zealakit/zealakit/blob/main/docs/spec/spec.vi-VN.md).
 
 ## Install
 
@@ -41,9 +41,34 @@ zealakit skill install
 
 ## Quick start
 
-### Với AI coding assistant
+Mở thư mục dự án trong agent.
 
-Mở thư mục dự án trong agent. Sau `zealakit plugin install`, Claude, Codex, DSH, Antigravity và Grok chạy được các lệnh `/zlk-*`. Viết yêu cầu trên cùng một dòng. Bạn có thể bắt đầu bằng:
+Dán prompt này:
+
+```text
+Use zealakit to build a todo app.
+I want to add a task, edit its title, mark it done or not done, and delete it.
+I want to filter the list by all, active, and done.
+Save the tasks in the browser so they are still there after I reload the page.
+Show the plan and wait for my approval before writing files.
+When the app is ready, give me the command to start it.
+```
+
+Thêm prompt nằm ở [Mẫu prompt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.vi-VN.md).
+
+Khi agent hiện plan, hãy duyệt hoặc yêu cầu sửa. Khi agent đưa lệnh khởi chạy, hãy chạy lệnh đó. Với ví dụ này:
+
+```bash
+cd my-app
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` in ra một URL local. Mở URL đó trên trình duyệt.
+
+## Use as AI plugin
+
+Sau `zealakit plugin install`, Claude, Codex, DSH, Antigravity và Grok chạy được các lệnh `/zlk-*`. Viết yêu cầu trên cùng một dòng. Bạn có thể bắt đầu bằng:
 
 ```text
 /zlk-analyze Write the product facts for a todo app
@@ -64,28 +89,7 @@ Mở thư mục dự án trong agent. Sau `zealakit plugin install`, Claude, Cod
 
 > Ghi chú cho Claude và Codex: Claude dùng `/zealakit:analyze` và vẫn giữ tên cũ `/zealakit:zlk-analyze`. Codex dùng `$zlk-analyze` và `$analyze`. Nếu Codex dùng tên plugin, hãy gõ `$zealakit:zlk-analyze` hoặc `$zealakit:analyze`. Nếu thiếu lệnh, mở session agent mới.
 
-Với app đầu tiên, bạn cũng có thể dán prompt này:
-
-```text
-Use zealakit to build a todo app.
-I want to add a task, edit its title, mark it done or not done, and delete it.
-I want to filter the list by all, active, and done.
-Save the tasks in the browser so they are still there after I reload the page.
-Show the plan and wait for my approval before writing files.
-When the app is ready, give me the command to start it.
-```
-
-Thêm prompt nằm ở [Mẫu prompt](https://github.com/zealakit/zealakit/blob/main/docs/prompt-templates/prompt-templates.vi-VN.md).
-
-Khi agent đưa lệnh khởi chạy, hãy chạy lệnh đó:
-
-```bash
-cd my-app
-pnpm install
-pnpm dev
-```
-
-### Với CLI
+## With the CLI
 
 Chạy các lệnh này từ một thư mục trống.
 
