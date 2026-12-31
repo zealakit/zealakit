@@ -162,7 +162,9 @@ describe("npm:publish:* script helpers", () => {
     const isForbidden = (entry: string) =>
       cliTarget.forbiddenTarballPatterns.some((pattern) => pattern.test(entry));
     assert.equal(isForbidden("package/templates/go/gin-api/.env.example"), false);
+    assert.equal(isForbidden("package/templates/go/gin-api/_env"), false);
     assert.equal(isForbidden("package/.env"), true);
+    assert.equal(isForbidden("package/templates/go/gin-api/.env"), true);
     assert.equal(isForbidden("package/templates/go/gin-api/.env.local"), true);
 
     assert.throws(

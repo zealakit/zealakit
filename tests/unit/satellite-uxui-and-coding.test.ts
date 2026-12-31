@@ -144,6 +144,19 @@ describe("Plan 05: @zealakit/zlk-pack-uxui & @zealakit/zlk-pack-coding satellite
       assert.ok(fs.existsSync(path.join(staged, "recipes/LICENSE")));
       assert.ok(fs.existsSync(path.join(staged, "LICENSE")));
       assert.ok(fs.existsSync(path.join(staged, "NOTICE")));
+      assert.equal(fs.existsSync(path.join(staged, "templates/go/gin-api/.env")), false);
+      assert.equal(fs.existsSync(path.join(staged, "templates/go/gin-api/_env")), true);
+      assert.equal(fs.existsSync(path.join(staged, "templates/go/gin-api/.env.example")), true);
+      assert.equal(fs.existsSync(path.join(staged, "templates/node/react-native/.npmrc")), false);
+      assert.equal(fs.existsSync(path.join(staged, "templates/node/react-native/_npmrc")), true);
+      assert.equal(
+        fs.existsSync(path.join(staged, "templates/python/fastapi-api/.pytest_cache")),
+        false,
+      );
+      assert.equal(
+        fs.existsSync(path.join(staged, "templates/python/fastapi-api/src/app/__pycache__")),
+        false,
+      );
 
       const rmRes = stagePackCoding("remove", staged);
       assert.equal(rmRes.exists, false);

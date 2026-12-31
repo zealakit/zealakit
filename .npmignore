@@ -49,3 +49,5 @@ templates/**/package-lock.json
 templates/**/yarn.lock
 templates/**/bun.lockb
 templates/**/pnpm-workspace.yaml
+templates/**/.env
+templates/**/.npmrc

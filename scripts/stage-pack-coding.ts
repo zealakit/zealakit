@@ -2,10 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { PACKED_DOTFILES } from "@zealakit/core/internal";
+
 /**
  * Stage repo-root `templates/`, `recipes/`, and license files directly into
  * gitignored package-root paths inside `packages/pack-coding/` with zero symlinks
- * and `.gitignore` -> `_gitignore` dotfile renaming for `prepack`/`postpack`.
+ * and packed dotfile names (`_gitignore`, `_env`, `_npmrc`) for `prepack`/`postpack`.
  */
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PACK_CODING_DIR = path.join(REPO_ROOT, "packages/pack-coding");
@@ -26,6 +28,10 @@ const SKIP_NAMES = new Set([
   "coverage",
   ".cursor",
   "pnpm-lock.yaml",
+  "__pycache__",
+  ".pytest_cache",
+  ".ruff_cache",
+  ".mypy_cache",
 ]);
 const SKIP_REL_PATHS = new Set(["recipes/tsconfig.json", "recipes/shims.d.ts"]);
 
@@ -40,10 +46,11 @@ function copyNoSymlinks(src: string, dest: string, relBase: string, stats: CopyS
   if (stat.isDirectory()) {
     fs.mkdirSync(dest, { recursive: true });
     for (const entry of fs.readdirSync(src)) {
-      if (SKIP_NAMES.has(entry) || entry.endsWith(".tsbuildinfo")) continue;
+      if (SKIP_NAMES.has(entry) || entry.endsWith(".tsbuildinfo") || entry.endsWith(".pyc"))
+        continue;
       const childRel = relBase ? `${relBase}/${entry}` : entry;
       if (SKIP_REL_PATHS.has(childRel)) continue;
-      const destName = entry === ".gitignore" ? "_gitignore" : entry;
+      const destName = PACKED_DOTFILES[entry] ?? entry;
       copyNoSymlinks(path.join(src, entry), path.join(dest, destName), childRel, stats);
     }
     return;

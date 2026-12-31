@@ -30,6 +30,8 @@
     "!dist/**/*.map",
     "package.json",
     "templates",
+    "!templates/**/.env",
+    "!templates/**/.npmrc",
     "recipes",
     "LICENSE",
     "NOTICE"
