@@ -1,7 +1,7 @@
 {
   "name": "zealakit",
   "version": "1.0.0-beta.13",
-  "description": "Recipe-based scaffolding CLI, structural compliance checker, and AI-agent skill hub for multi-ecosystem projects",
+  "description": "Supporting toolkit that helps AI agents plan, design, and check product deliverables.",
   "keywords": [
     "cli",
     "scaffold",
