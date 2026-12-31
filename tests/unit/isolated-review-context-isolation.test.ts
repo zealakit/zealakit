@@ -15,8 +15,8 @@ import {
   detectArtifactManifestKind,
   validate3dSceneSpec,
   validateCueSheet,
-} from "@zealakit/sdk/artifacts";
-import { countExecutiveContractLines } from "@zealakit/sdk/docs";
+} from "@zealakit/zlk-sdk/artifacts";
+import { countExecutiveContractLines } from "@zealakit/zlk-sdk/docs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const CLI_ENTRY = path.join(REPO_ROOT, "packages/cli/src/index.ts");

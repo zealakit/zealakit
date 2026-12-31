@@ -1,4 +1,4 @@
-import { readTextInsideRoot } from "@zealakit/sdk/fs";
+import { readTextInsideRoot } from "@zealakit/zlk-sdk/fs";
 
 import { inspectProductArtifacts } from "../project/product-artifacts.js";
 import { PRODUCT_CONTEXT_PATH, readProductContext } from "../project/product-context.js";

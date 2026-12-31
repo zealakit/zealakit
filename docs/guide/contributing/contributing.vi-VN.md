@@ -6,7 +6,7 @@ Trang này thay cho file gốc `README_DEV.md`. Tài liệu người dùng bắt
 
 ## Bố cục repository
 
-Monorepo pnpm này chuẩn bị 6 đích publish: `zealakit` ở root cùng `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` và `@zealakit/zlk-pack-3d`. `internal/*` và `packages/cli` vẫn private.
+Monorepo pnpm này chuẩn bị 6 đích publish: `zealakit` ở root cùng `@zealakit/zlk-sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` và `@zealakit/zlk-pack-3d`. `internal/*` và `packages/cli` vẫn private.
 
 | Khu vực | Đường dẫn |
 | --- | --- |

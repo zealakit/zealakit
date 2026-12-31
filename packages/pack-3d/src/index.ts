@@ -6,10 +6,10 @@ import {
   type Scene3dAuditReport,
   validate3dSceneSpec,
   validateLicenseManifest,
-} from "@zealakit/sdk/artifacts";
-import { findNamedPackageRoot } from "@zealakit/sdk/fs";
-import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
-import { buildChildEnv } from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/artifacts";
+import { findNamedPackageRoot } from "@zealakit/zlk-sdk/fs";
+import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/zlk-sdk/satellite";
+import { buildChildEnv } from "@zealakit/zlk-sdk/security";
 
 import type { ExportTarget3d, Safe3dCommandSpec } from "./providers/types.js";
 

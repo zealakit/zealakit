@@ -1,5 +1,5 @@
 {
-  "name": "@zealakit/sdk",
+  "name": "@zealakit/zlk-sdk",
   "version": "1.0.0-beta.13",
   "private": false,
   "description": "Shared kernel, path safety, security scanners, doc contracts, and Satellite Protocol v1 for Zealakit.",

@@ -1,6 +1,6 @@
 /**
  * Pure zero-dependency runtime validators and manifest sniffers for Zealakit
- * multimedia and 3D artifacts. Shared by `@zealakit/sdk`, `@zealakit/core`,
+ * multimedia and 3D artifacts. Shared by `@zealakit/zlk-sdk`, `@zealakit/core`,
  * `zealakit review`, `@zealakit/zlk-pack-multimedia`, and `@zealakit/zlk-pack-3d`.
  */
 

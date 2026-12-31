@@ -9,14 +9,14 @@ import {
   parseProductFrontmatter,
   type ProductDocType,
   REQUIRED_SECTIONS_BY_DOC_TYPE,
-} from "@zealakit/sdk/docs";
-import { readTextInsideRoot } from "@zealakit/sdk/fs";
-import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
+} from "@zealakit/zlk-sdk/docs";
+import { readTextInsideRoot } from "@zealakit/zlk-sdk/fs";
+import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/zlk-sdk/satellite";
 import {
   normalizeForSecurityScan,
   PROSE_OVERRIDE_RE,
   sanitizeExcerpt,
-} from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/security";
 
 import { readProjectManifest } from "../project-manifest.js";
 import { readProductContext, type ProductContextResult } from "../project/product-context.js";

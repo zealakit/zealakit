@@ -13,7 +13,7 @@ import { stagePackCoding } from "../../scripts/stage-pack-coding.js";
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 
 describe("Plan 05: @zealakit/zlk-pack-uxui & @zealakit/zlk-pack-coding satellites", () => {
-  it("enforces zero cross-satellite deps and keeps @zealakit/sdk external", () => {
+  it("enforces zero cross-satellite deps and keeps @zealakit/zlk-sdk external", () => {
     const uxuiPkg = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, "packages/pack-uxui/package.json"), "utf-8"),
     ) as {
@@ -24,7 +24,7 @@ describe("Plan 05: @zealakit/zlk-pack-uxui & @zealakit/zlk-pack-coding satellite
     assert.equal(uxuiPkg.license, "Apache-2.0");
     assert.equal(uxuiPkg.zealakitPack.protocolVersion, 1);
     assert.equal(uxuiPkg.zealakitPack.id, "uxui");
-    assert.deepEqual(Object.keys(uxuiPkg.dependencies), ["@zealakit/sdk"]);
+    assert.deepEqual(Object.keys(uxuiPkg.dependencies), ["@zealakit/zlk-sdk"]);
 
     const codingPkg = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, "packages/pack-coding/package.json"), "utf-8"),
@@ -36,7 +36,7 @@ describe("Plan 05: @zealakit/zlk-pack-uxui & @zealakit/zlk-pack-coding satellite
     assert.equal(codingPkg.license, "Apache-2.0 AND MIT");
     assert.equal(codingPkg.zealakitPack.protocolVersion, 1);
     assert.equal(codingPkg.zealakitPack.id, "coding");
-    assert.deepEqual(Object.keys(codingPkg.dependencies), ["@zealakit/sdk"]);
+    assert.deepEqual(Object.keys(codingPkg.dependencies), ["@zealakit/zlk-sdk"]);
   });
 
   it("emits DOC_UX_CATALOG_UNAVAILABLE when no catalog snapshot is passed to @zealakit/zlk-pack-uxui", () => {
@@ -94,8 +94,8 @@ describe("Plan 05: @zealakit/zlk-pack-uxui & @zealakit/zlk-pack-coding satellite
       };
       stagePack("packages/pack-uxui", "@zealakit/zlk-pack-uxui");
       stagePack("packages/pack-coding", "@zealakit/zlk-pack-coding");
-      // Also stage @zealakit/sdk so ESM imports resolve cleanly inside the temp store.
-      const sdkDest = path.join(tmpStore, "node_modules", "@zealakit/sdk");
+      // Also stage @zealakit/zlk-sdk so ESM imports resolve cleanly inside the temp store.
+      const sdkDest = path.join(tmpStore, "node_modules", "@zealakit/zlk-sdk");
       fs.mkdirSync(sdkDest, { recursive: true });
       fs.copyFileSync(
         path.join(REPO_ROOT, "packages/sdk/package.json"),

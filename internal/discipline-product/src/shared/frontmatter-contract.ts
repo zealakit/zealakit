@@ -17,4 +17,4 @@ export {
   REQUIRED_SECTIONS_BY_DOC_TYPE,
   UX_SURFACE_MODES,
   type UxSurfaceMode,
-} from "@zealakit/sdk/docs";
+} from "@zealakit/zlk-sdk/docs";

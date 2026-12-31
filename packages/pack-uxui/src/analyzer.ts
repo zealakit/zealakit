@@ -1,4 +1,4 @@
-import type { StructureDiagnostic } from "@zealakit/sdk";
+import type { StructureDiagnostic } from "@zealakit/zlk-sdk";
 import {
   CORE_UX_STATES,
   OPERATE_UX_STATES,
@@ -6,7 +6,7 @@ import {
   REQUIRED_SECTIONS_BY_DOC_TYPE,
   scanProductMarkdown,
   type UxTarget,
-} from "@zealakit/sdk/docs";
+} from "@zealakit/zlk-sdk/docs";
 
 import { lintUxSlopRules, type UxDesignTokens, type UxSlopFinding } from "./slop-rules.js";
 

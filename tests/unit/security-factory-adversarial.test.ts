@@ -13,9 +13,9 @@ import {
   NON_YIELDABLE_STAGES,
   resolveYieldDecision,
 } from "@zealakit/core/internal";
-import { parseProductFrontmatter } from "@zealakit/sdk/docs";
-import { resolveInstalledSatellite, SATELLITE_ALLOWLIST } from "@zealakit/sdk/satellite";
-import { scanDependencyRedirection, scanMcpAndPluginManifest } from "@zealakit/sdk/security";
+import { parseProductFrontmatter } from "@zealakit/zlk-sdk/docs";
+import { resolveInstalledSatellite, SATELLITE_ALLOWLIST } from "@zealakit/zlk-sdk/satellite";
+import { scanDependencyRedirection, scanMcpAndPluginManifest } from "@zealakit/zlk-sdk/security";
 
 import { loadYieldPolicy } from "../../packages/cli/src/config.js";
 import {
@@ -237,7 +237,7 @@ describe("Plan 07: 4-Surface Adversarial Security Suite (Product Factory)", () =
     assert.throws(() => assertCohortDistTags(["1.0.0-rc.1", "1.0.0"]), /Mixed dist-tags/);
     assert.throws(
       () =>
-        assertPackedNoWorkspaceDeps({ dependencies: { "@zealakit/sdk": "workspace:^" } }, "pkg"),
+        assertPackedNoWorkspaceDeps({ dependencies: { "@zealakit/zlk-sdk": "workspace:^" } }, "pkg"),
       /raw workspace specifier/,
     );
   });

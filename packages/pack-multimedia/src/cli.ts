@@ -7,7 +7,7 @@ import {
   readTextInsideRoot,
   resolveStagingPath,
   writeStagedFile,
-} from "@zealakit/sdk/fs";
+} from "@zealakit/zlk-sdk/fs";
 
 import {
   type AudioStemCategory,

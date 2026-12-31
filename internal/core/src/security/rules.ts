@@ -8,4 +8,4 @@ export {
   scanScriptContent,
   scanTextPayload,
   scanUnicodeStealth,
-} from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/security";

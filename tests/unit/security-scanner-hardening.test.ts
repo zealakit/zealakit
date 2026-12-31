@@ -21,7 +21,7 @@ import {
   scanMarkdownContent as sdkScanMarkdownContent,
   scanPackageLifecycleScripts,
   scanTextPayload,
-} from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/security";
 
 import { sanitizeDiffLine } from "../../internal/core/src/security/excerpt.js";
 import { scanMarkdownContent } from "../../internal/core/src/security/rules.js";

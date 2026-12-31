@@ -4,4 +4,4 @@ export {
   type ScannedRequirementBlock,
   scanProductMarkdown,
   stripMarkdownCode,
-} from "@zealakit/sdk/docs";
+} from "@zealakit/zlk-sdk/docs";

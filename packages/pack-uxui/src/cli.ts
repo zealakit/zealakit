@@ -2,8 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { UX_TARGETS, type UxTarget } from "@zealakit/sdk/docs";
-import { assertPathSegmentsSafe, resolveStagingPath, writeStagedFile } from "@zealakit/sdk/fs";
+import { UX_TARGETS, type UxTarget } from "@zealakit/zlk-sdk/docs";
+import { assertPathSegmentsSafe, resolveStagingPath, writeStagedFile } from "@zealakit/zlk-sdk/fs";
 
 import { analyzeUxDocument, buildStarterUxSpec, UXUI_PACK_META } from "./index.js";
 

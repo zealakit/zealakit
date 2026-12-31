@@ -9,4 +9,4 @@ export {
   type PreInstallToolRef,
   scanExternalToolPreInstall,
   scanPreInstallText,
-} from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/security";

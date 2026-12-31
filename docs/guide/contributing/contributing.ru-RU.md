@@ -6,7 +6,7 @@
 
 ## Структура репозитория
 
-Этот pnpm monorepo готовит 6 целей публикации: корневой `zealakit` плюс `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` и `@zealakit/zlk-pack-3d`. `internal/*` и `packages/cli` остаются private.
+Этот pnpm monorepo готовит 6 целей публикации: корневой `zealakit` плюс `@zealakit/zlk-sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` и `@zealakit/zlk-pack-3d`. `internal/*` и `packages/cli` остаются private.
 
 | Область | Путь |
 | --- | --- |

@@ -11,7 +11,7 @@ import {
   type MetadataQueryResult,
   queryMetadata,
 } from "@zealakit/core/internal";
-import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
+import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/zlk-sdk/satellite";
 import pc from "picocolors";
 
 import { emitJson, emitJsonError } from "./json-output.js";

@@ -15,7 +15,7 @@
     "@zealakit/ecosystem-node": "workspace:*",
     "@zealakit/ecosystem-python": "workspace:*",
     "@zealakit/ecosystem-rust": "workspace:*",
-    "@zealakit/sdk": "workspace:^",
+    "@zealakit/zlk-sdk": "workspace:^",
     "commander": "^15.1.0",
     "picocolors": "^1.1.1"
   },

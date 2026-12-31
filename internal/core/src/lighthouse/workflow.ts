@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { assertPathSegmentsSafe, readTextInsideRoot } from "@zealakit/sdk/fs";
-import { SATELLITE_PROTOCOL_VERSION, type SatelliteId } from "@zealakit/sdk/satellite";
-import { sanitizeExcerpt } from "@zealakit/sdk/security";
+import { assertPathSegmentsSafe, readTextInsideRoot } from "@zealakit/zlk-sdk/fs";
+import { SATELLITE_PROTOCOL_VERSION, type SatelliteId } from "@zealakit/zlk-sdk/satellite";
+import { sanitizeExcerpt } from "@zealakit/zlk-sdk/security";
 
 import { inspectGitWorktreeSafe } from "../process/git-safe.js";
 import { resolveUserConfigDir } from "./cache.js";

@@ -148,7 +148,7 @@ El plugin llama al CLI local. No incluye templates, recipes ni el binario de Zea
 
 | Pieza | Qué hace | Cómo lo obtienes |
 | --- | --- | --- |
-| SDK `@zealakit/sdk` | Contratos compartidos para rutas, artefactos y satélites | `pnpm add @zealakit/sdk` |
+| SDK `@zealakit/zlk-sdk` | Contratos compartidos para rutas, artefactos y satélites | `pnpm add @zealakit/zlk-sdk` |
 | Pack de coding | Templates y recipes | `zealakit setup` → `coding` |
 | Pack de UX/UI | Especificaciones solo de texto y auditorías | `zealakit setup` → `uxui` |
 | Pack multimedia | Especificaciones de imagen, vídeo y audio | `zealakit setup` → `multimedia` |

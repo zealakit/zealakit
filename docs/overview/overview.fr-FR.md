@@ -148,7 +148,7 @@ Le plugin appelle le CLI local. Il n'embarque pas les templates, les recipes ni 
 
 | Élément | Ce qu'il fait | Comment l'obtenir |
 | --- | --- | --- |
-| SDK `@zealakit/sdk` | Contrats partagés pour les chemins, les artefacts et les satellites | `pnpm add @zealakit/sdk` |
+| SDK `@zealakit/zlk-sdk` | Contrats partagés pour les chemins, les artefacts et les satellites | `pnpm add @zealakit/zlk-sdk` |
 | Pack coding | Templates et recipes | `zealakit setup` → `coding` |
 | Pack UX/UI | Spécifications texte et audits | `zealakit setup` → `uxui` |
 | Pack multimédia | Spécifications d'image, de vidéo et d'audio | `zealakit setup` → `multimedia` |

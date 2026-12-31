@@ -1,1 +1,1 @@
-export { sanitizeDiffLine, sanitizeExcerpt } from "@zealakit/sdk/security";
+export { sanitizeDiffLine, sanitizeExcerpt } from "@zealakit/zlk-sdk/security";

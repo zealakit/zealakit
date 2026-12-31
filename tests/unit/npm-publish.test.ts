@@ -135,7 +135,7 @@ describe("npm:publish:* script helpers", () => {
           version: "1.0.0-beta.13",
           files: ["dist"],
           license: "Apache-2.0",
-          dependencies: { "@zealakit/sdk": "workspace:^" },
+          dependencies: { "@zealakit/zlk-sdk": "workspace:^" },
         },
         "packages/pack-uxui/package.json",
       ),
@@ -199,7 +199,7 @@ describe("npm:publish:* script helpers", () => {
           {
             name: "packed-bad-dep",
             version: "1.0.0",
-            dependencies: { "@zealakit/sdk": "workspace:^" },
+            dependencies: { "@zealakit/zlk-sdk": "workspace:^" },
           },
           "zealakit",
         ),

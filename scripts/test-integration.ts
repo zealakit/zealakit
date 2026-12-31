@@ -74,12 +74,12 @@ async function packPackage(pkgDir: string): Promise<string> {
   return path.resolve(WORK_DIR, path.basename(tarball));
 }
 
-/** Build and pack `@zealakit/sdk` and the published CLI into the temporary work directory. */
+/** Build and pack `@zealakit/zlk-sdk` and the published CLI into the temporary work directory. */
 async function packCli(): Promise<{ cliTarball: string; sdkTarball: string }> {
   console.log("→ Building CLI...");
   await runOrThrow(PNPM, ["run", "build"], PROJECT_ROOT);
 
-  console.log("→ Packing @zealakit/sdk and CLI...");
+  console.log("→ Packing @zealakit/zlk-sdk and CLI...");
   const sdkTarball = await packPackage(path.join(PROJECT_ROOT, "packages/sdk"));
   const cliTarball = await packPackage(PROJECT_ROOT);
   return { cliTarball, sdkTarball };
@@ -127,14 +127,14 @@ async function main(): Promise<void> {
     };
     consumerPkg.dependencies = {
       ...consumerPkg.dependencies,
-      "@zealakit/sdk": "file:zealakit-sdk.tgz",
+      "@zealakit/zlk-sdk": "file:zealakit-sdk.tgz",
     };
     fs.writeFileSync(pkgPath, `${JSON.stringify(consumerPkg, null, 2)}\n`, "utf-8");
     // pnpm 12 reads overrides from pnpm-workspace.yaml. `--ignore-workspace`
     // skips that file, so the unpublished SDK would be fetched from the registry.
     fs.writeFileSync(
       path.join(CONSUMER_DIR, "pnpm-workspace.yaml"),
-      'overrides:\n  "@zealakit/sdk": "file:zealakit-sdk.tgz"\n',
+      'overrides:\n  "@zealakit/zlk-sdk": "file:zealakit-sdk.tgz"\n',
       "utf-8",
     );
     assertNoParentWorkspace(CONSUMER_DIR);

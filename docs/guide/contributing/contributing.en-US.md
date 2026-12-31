@@ -6,7 +6,7 @@ This page replaces the former root `README_DEV.md`. User docs start at the [READ
 
 ## Repository layout
 
-This pnpm monorepo prepares 6 publish targets: root `zealakit` plus `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia`, and `@zealakit/zlk-pack-3d`. `internal/*` and `packages/cli` stay private.
+This pnpm monorepo prepares 6 publish targets: root `zealakit` plus `@zealakit/zlk-sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia`, and `@zealakit/zlk-pack-3d`. `internal/*` and `packages/cli` stay private.
 
 | Area | Path |
 | --- | --- |

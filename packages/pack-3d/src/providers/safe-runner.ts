@@ -2,8 +2,8 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-import { assertPathSegmentsSafe, resolveStagingPath } from "@zealakit/sdk/fs";
-import { buildChildEnv } from "@zealakit/sdk/security";
+import { assertPathSegmentsSafe, resolveStagingPath } from "@zealakit/zlk-sdk/fs";
+import { buildChildEnv } from "@zealakit/zlk-sdk/security";
 
 import type { Allowed3dBinary } from "./types.js";
 

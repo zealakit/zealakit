@@ -6,7 +6,7 @@
 
 ## ໂຄງສ້າງ repository
 
-pnpm monorepo ນີ້ກຽມ 6 ເປົ້າໝາຍເຜີຍແຜ່: `zealakit` ທີ່ root ພ້ອມ `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` ແລະ `@zealakit/zlk-pack-3d`. `internal/*` ແລະ `packages/cli` ຍັງເປັນ private.
+pnpm monorepo ນີ້ກຽມ 6 ເປົ້າໝາຍເຜີຍແຜ່: `zealakit` ທີ່ root ພ້ອມ `@zealakit/zlk-sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` ແລະ `@zealakit/zlk-pack-3d`. `internal/*` ແລະ `packages/cli` ຍັງເປັນ private.
 
 | ພື້ນທີ່ | Path |
 | --- | --- |

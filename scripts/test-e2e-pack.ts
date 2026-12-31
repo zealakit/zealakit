@@ -76,7 +76,7 @@ async function packPackage(pkgDir: string, destination: string): Promise<string>
 
 /** Packs with pnpm, matching `pnpm publish` (which runs prepack/postpack dotfile conversion and ships zero symlinks). */
 async function packCli(): Promise<{ cliTarball: string; sdkTarball: string }> {
-  console.log(dim("→ Building + packing @zealakit/sdk and CLI..."));
+  console.log(dim("→ Building + packing @zealakit/zlk-sdk and CLI..."));
   await runOrThrow("pnpm", ["run", "build"], PROJECT_ROOT);
   const sdkTarball = await packPackage(path.join(PROJECT_ROOT, "packages/sdk"), WORK_DIR);
   const cliTarball = await packPackage(PROJECT_ROOT, PROJECT_ROOT);

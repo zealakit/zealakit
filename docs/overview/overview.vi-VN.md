@@ -148,7 +148,7 @@ Plugin gọi CLI local. Plugin không đóng gói template, recipe hay binary Ze
 
 | Thành phần | Việc nó làm | Cách có được |
 | --- | --- | --- |
-| SDK `@zealakit/sdk` | Hợp đồng chung cho path, artifact và satellite | `pnpm add @zealakit/sdk` |
+| SDK `@zealakit/zlk-sdk` | Hợp đồng chung cho path, artifact và satellite | `pnpm add @zealakit/zlk-sdk` |
 | Coding pack | Template và recipe | `zealakit setup` → `coding` |
 | UX/UI pack | Spec dạng chữ và audit | `zealakit setup` → `uxui` |
 | Multimedia pack | Spec ảnh, video và audio | `zealakit setup` → `multimedia` |

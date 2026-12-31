@@ -2,4 +2,4 @@ export {
   type FrontmatterParseResult,
   type ParsedProductFrontmatter,
   parseProductFrontmatter,
-} from "@zealakit/sdk/docs";
+} from "@zealakit/zlk-sdk/docs";

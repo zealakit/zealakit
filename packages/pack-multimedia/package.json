@@ -42,7 +42,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@zealakit/sdk": "workspace:^"
+    "@zealakit/zlk-sdk": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -19,7 +19,7 @@ import {
   type WorkflowGateMode,
   type WorkflowPacket,
 } from "@zealakit/core/internal";
-import { readTextInsideRoot } from "@zealakit/sdk/fs";
+import { readTextInsideRoot } from "@zealakit/zlk-sdk/fs";
 import type { Command } from "commander";
 
 import { loadYieldPolicy } from "./config.js";

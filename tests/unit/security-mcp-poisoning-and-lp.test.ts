@@ -5,7 +5,7 @@ import {
   scanMcpAndPluginManifest,
   scanPackageLifecycleScripts,
   scanScriptContent,
-} from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/security";
 
 describe("Plan 08a: MCP poisoning, least privilege, global hooks & postinstall fetch", () => {
   it("detects poisoned plugin metadata, wildcard permissions, and undeclared capabilities", () => {

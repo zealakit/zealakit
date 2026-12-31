@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { sanitizeExcerpt } from "@zealakit/sdk/security";
+import { sanitizeExcerpt } from "@zealakit/zlk-sdk/security";
 
 import { parseSemver } from "../deps/semver.js";
 import { isSafeDirectoryInsideRoot } from "../scaffold/paths.js";

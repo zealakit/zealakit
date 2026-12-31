@@ -1,5 +1,5 @@
-import type { StructureDiagnostic } from "@zealakit/sdk";
-import type { UxTarget } from "@zealakit/sdk/docs";
+import type { StructureDiagnostic } from "@zealakit/zlk-sdk";
+import type { UxTarget } from "@zealakit/zlk-sdk/docs";
 
 export type UxSlopPriority = "P0" | "P1" | "P2" | "P3";
 

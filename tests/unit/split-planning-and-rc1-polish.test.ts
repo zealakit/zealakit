@@ -11,7 +11,7 @@ import {
   buildStagePacket,
   resolveYieldDecision,
 } from "@zealakit/core/internal";
-import { auditProductDocs } from "@zealakit/sdk/docs";
+import { auditProductDocs } from "@zealakit/zlk-sdk/docs";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const CLI_ENTRY = path.join(REPO_ROOT, "packages/cli/src/index.ts");

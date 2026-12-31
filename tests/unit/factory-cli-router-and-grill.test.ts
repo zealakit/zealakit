@@ -10,7 +10,7 @@ import {
   formatMissingSatelliteGrill,
   missingSatelliteJson,
 } from "@zealakit/core/internal";
-import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
+import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/zlk-sdk/satellite";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const CLI_ENTRY = path.join(REPO_ROOT, "packages/cli/src/index.ts");

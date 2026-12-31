@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { scanDependencyRedirection } from "@zealakit/sdk/security";
+import { scanDependencyRedirection } from "@zealakit/zlk-sdk/security";
 
 describe("Plan 08a SC10: dependency source redirection", () => {
   it("flags npm, Yarn, pip, Poetry, Cargo, and Maven redirections and redacts URL credentials", () => {

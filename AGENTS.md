@@ -13,7 +13,7 @@ Maintains **zealakit** (multi-language scaffolding & architecture guardrails). N
 | Area | Path |
 | --- | --- |
 | CLI / API / MCP | `packages/cli/` (`zealakit`), `internal/api/` (`zealakit/api`), `internal/mcp/` (17 tools) |
-| Core / SDK / Monitor | `internal/core/`, `packages/sdk/` (`@zealakit/sdk`), `monitor/` (`pnpm monitor`) |
+| Core / SDK / Monitor | `internal/core/`, `packages/sdk/` (`@zealakit/zlk-sdk`), `monitor/` (`pnpm monitor`) |
 | Domain packs | `packages/pack-{coding,uxui,multimedia,3d}/` |
 | Ecosystems | `packages/pack-coding/ecosystems/{node,go,python,rust,godot}/` |
 | Templates (31) / Recipes (100) | `templates/{node,go,python,rust,game}/`, `recipes/{node,go,python,rust,_shared}/` (`pnpm sync:skills` / `pnpm check:skills`) |

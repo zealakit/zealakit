@@ -194,7 +194,7 @@ importers:
       '@clack/prompts':
         specifier: ^1.9.0
         version: 1.9.0
-      '@zealakit/sdk':
+      '@zealakit/zlk-sdk':
         specifier: workspace:^
         version: link:packages/sdk
       commander:
@@ -255,7 +255,7 @@ importers:
 
   internal/core:
     dependencies:
-      '@zealakit/sdk':
+      '@zealakit/zlk-sdk':
         specifier: workspace:^
         version: link:../../packages/sdk
       fs-extra:
@@ -277,7 +277,7 @@ importers:
       '@zealakit/core':
         specifier: workspace:*
         version: link:../core
-      '@zealakit/sdk':
+      '@zealakit/zlk-sdk':
         specifier: workspace:^
         version: link:../../packages/sdk
     devDependencies:
@@ -311,7 +311,7 @@ importers:
       '@zealakit/ecosystem-rust':
         specifier: workspace:*
         version: link:../pack-coding/ecosystems/rust
-      '@zealakit/sdk':
+      '@zealakit/zlk-sdk':
         specifier: workspace:^
         version: link:../sdk
       commander:
@@ -330,7 +330,7 @@ importers:
 
   packages/pack-3d:
     dependencies:
-      '@zealakit/sdk':
+      '@zealakit/zlk-sdk':
         specifier: workspace:^
         version: link:../sdk
     devDependencies:
@@ -343,7 +343,7 @@ importers:
 
   packages/pack-coding:
     dependencies:
-      '@zealakit/sdk':
+      '@zealakit/zlk-sdk':
         specifier: workspace:^
         version: link:../sdk
     devDependencies:
@@ -421,7 +421,7 @@ importers:
 
   packages/pack-multimedia:
     dependencies:
-      '@zealakit/sdk':
+      '@zealakit/zlk-sdk':
         specifier: workspace:^
         version: link:../sdk
     devDependencies:
@@ -434,7 +434,7 @@ importers:
 
   packages/pack-uxui:
     dependencies:
-      '@zealakit/sdk':
+      '@zealakit/zlk-sdk':
         specifier: workspace:^
         version: link:../sdk
     devDependencies:

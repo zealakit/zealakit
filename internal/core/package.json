@@ -11,7 +11,7 @@
     "./internal": "./src/internal.ts"
   },
   "dependencies": {
-    "@zealakit/sdk": "workspace:^",
+    "@zealakit/zlk-sdk": "workspace:^",
     "fs-extra": "^11.4.1"
   },
   "devDependencies": {

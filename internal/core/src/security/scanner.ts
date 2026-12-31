@@ -9,7 +9,7 @@ import {
   scanExternalRecipeDirectory as sdkScanExternalRecipeDirectory,
   type SecurityPolicy,
   type SecurityScanReport,
-} from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/security";
 
 import { getPackageRoot, RECIPES_DIR } from "../scaffold/paths.js";
 

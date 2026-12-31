@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
 
-import { formatSecurityReportSarif, loadBaselineFile, scanDirectory } from "@zealakit/sdk/security";
+import { formatSecurityReportSarif, loadBaselineFile, scanDirectory } from "@zealakit/zlk-sdk/security";
 
 describe("Plan 08a: fail-closed completeness ledger, SARIF 2.1.0 & explicit baselines", () => {
   it("escalates truncated scans fail-closed and emits SEC_SCAN_TRUNCATED", () => {

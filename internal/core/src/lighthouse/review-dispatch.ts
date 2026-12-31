@@ -8,18 +8,18 @@ import {
   validateCueSheet,
   validateLicenseManifest,
   validateMultimediaPlan,
-} from "@zealakit/sdk/artifacts";
+} from "@zealakit/zlk-sdk/artifacts";
 import {
   auditProductDocs,
   DEFAULT_PRODUCT_SPEC_DIRS,
   parseProductFrontmatter,
-} from "@zealakit/sdk/docs";
+} from "@zealakit/zlk-sdk/docs";
 import {
   assertPathSegmentsSafe,
   isPathInsideRoot,
   readTextInsideRoot,
   resolveStagingPath,
-} from "@zealakit/sdk/fs";
+} from "@zealakit/zlk-sdk/fs";
 import {
   sanitizeExcerpt,
   scanDependencyRedirection,
@@ -28,7 +28,7 @@ import {
   scanPackageLifecycleScripts,
   scanTextPayload,
   scanUnicodeStealth,
-} from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/security";
 
 import { inspectGitWorktreeSafe } from "../process/git-safe.js";
 import { readProjectManifest } from "../project-manifest.js";

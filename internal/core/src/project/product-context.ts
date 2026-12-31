@@ -1,4 +1,4 @@
-import { readTextInsideRoot } from "@zealakit/sdk/fs";
+import { readTextInsideRoot } from "@zealakit/zlk-sdk/fs";
 
 export const PRODUCT_CONTEXT_PATH = "docs/product/context.json";
 

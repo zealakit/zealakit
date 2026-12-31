@@ -148,7 +148,7 @@ plugin はローカルの CLI を呼びます。template、recipe、Zealakit の
 
 | 部品                | 役割                                     | 入手方法                        |
 | ------------------- | ---------------------------------------- | ------------------------------- |
-| SDK `@zealakit/sdk` | パス、成果物、satellite の共有契約       | `pnpm add @zealakit/sdk`        |
+| SDK `@zealakit/zlk-sdk` | パス、成果物、satellite の共有契約       | `pnpm add @zealakit/zlk-sdk`        |
 | Coding pack         | template と recipe                       | `zealakit setup` → `coding`     |
 | UX/UI pack          | テキストのみの仕様と監査                 | `zealakit setup` → `uxui`       |
 | Multimedia pack     | 画像、動画、音声の仕様                   | `zealakit setup` → `multimedia` |

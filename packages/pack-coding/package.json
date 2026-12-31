@@ -52,7 +52,7 @@
     "postpack": "node --import tsx ../../scripts/stage-pack-coding.ts remove"
   },
   "dependencies": {
-    "@zealakit/sdk": "workspace:^"
+    "@zealakit/zlk-sdk": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { assertPathSegmentsSafe, readTextInsideRoot, writeStagedFile } from "@zealakit/sdk/fs";
+import { assertPathSegmentsSafe, readTextInsideRoot, writeStagedFile } from "@zealakit/zlk-sdk/fs";
 
 import {
   audit3dBudget,

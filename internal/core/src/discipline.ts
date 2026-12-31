@@ -26,7 +26,7 @@ export {
   auditProductDocs,
   type AuditProductDocsOptions,
   type AuditProductDocsResult,
-} from "@zealakit/sdk/docs";
+} from "@zealakit/zlk-sdk/docs";
 export {
   assertPathSegmentsSafe,
   readTextInsideRoot,

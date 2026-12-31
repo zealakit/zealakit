@@ -1,1 +1,1 @@
-export { inspectGitWorktreeSafe, type SafeGitWorktreeState } from "@zealakit/sdk/process";
+export { inspectGitWorktreeSafe, type SafeGitWorktreeState } from "@zealakit/zlk-sdk/process";

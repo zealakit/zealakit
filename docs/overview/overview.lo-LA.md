@@ -148,7 +148,7 @@ plugin ເອີ້ນ CLI local. ມັນບໍ່ຫໍ່ template, recipe �
 
 | ສ່ວນ                 | ສິ່ງທີ່ມັນເຮັດ                                 | ວິທີໄດ້ມາ                          |
 | ------------------- | ---------------------------------------- | ------------------------------- |
-| SDK `@zealakit/sdk` | ສັນຍາຮ່ວມສຳລັບ path, artifact ແລະ satellite | `pnpm add @zealakit/sdk`        |
+| SDK `@zealakit/zlk-sdk` | ສັນຍາຮ່ວມສຳລັບ path, artifact ແລະ satellite | `pnpm add @zealakit/zlk-sdk`        |
 | Coding pack         | template ແລະ recipe                      | `zealakit setup` → `coding`     |
 | UX/UI pack          | spec ແບບຂໍ້ຄວາມ ແລະ ການກວດ                 | `zealakit setup` → `uxui`       |
 | Multimedia pack     | spec ຮູບພາບ, ວິດີໂອ ແລະ ສຽງ                 | `zealakit setup` → `multimedia` |

@@ -118,7 +118,7 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
-    "@zealakit/sdk": "workspace:^",
+    "@zealakit/zlk-sdk": "workspace:^",
     "commander": "^15.1.0",
     "fs-extra": "^11.4.1",
     "picocolors": "^1.1.1"

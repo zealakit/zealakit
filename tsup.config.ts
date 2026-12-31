@@ -5,9 +5,9 @@ const shared = {
   target: "node22",
   platform: "node" as const,
   sourcemap: true,
-  // Bundle private internal workspace packages into dist/, keeping @zealakit/sdk
+  // Bundle private internal workspace packages into dist/, keeping @zealakit/zlk-sdk
   // and @zealakit/zlk-pack-* satellite packages external to prevent split-brain.
-  external: ["@zealakit/sdk", /^@zealakit\/sdk\//, /^@zealakit\/zlk-pack-/],
+  external: ["@zealakit/zlk-sdk", /^@zealakit\/zlk-sdk\//, /^@zealakit\/zlk-pack-/],
   noExternal: [
     "@zealakit/cli",
     "@zealakit/core",

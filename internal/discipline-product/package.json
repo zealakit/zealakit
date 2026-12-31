@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@zealakit/core": "workspace:*",
-    "@zealakit/sdk": "workspace:^"
+    "@zealakit/zlk-sdk": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

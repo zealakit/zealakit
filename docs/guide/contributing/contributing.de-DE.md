@@ -6,7 +6,7 @@ Diese Seite ersetzt die frühere Stammdatei `README_DEV.md`. Die Benutzerdokumen
 
 ## Repository-Struktur
 
-Dieses pnpm-Monorepo bereitet 6 Veröffentlichungsziele vor: das Stamm-`zealakit` plus `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` und `@zealakit/zlk-pack-3d`. `internal/*` und `packages/cli` bleiben privat.
+Dieses pnpm-Monorepo bereitet 6 Veröffentlichungsziele vor: das Stamm-`zealakit` plus `@zealakit/zlk-sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` und `@zealakit/zlk-pack-3d`. `internal/*` und `packages/cli` bleiben privat.
 
 | Bereich | Pfad |
 | --- | --- |

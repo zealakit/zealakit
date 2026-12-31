@@ -4,7 +4,7 @@ import {
   formatMissingSatelliteGrill,
   missingSatelliteJson,
 } from "@zealakit/core/internal";
-import type { SatelliteId } from "@zealakit/sdk/satellite";
+import type { SatelliteId } from "@zealakit/zlk-sdk/satellite";
 import type { Command } from "commander";
 
 import { emitJson, emitJsonError } from "./json-output.js";

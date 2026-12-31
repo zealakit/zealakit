@@ -148,7 +148,7 @@ Plugin вызывает локальный CLI. Он не включает templ
 
 | Часть | Что делает | Как получить |
 | --- | --- | --- |
-| SDK `@zealakit/sdk` | Общие контракты для путей, артефактов и satellite | `pnpm add @zealakit/sdk` |
+| SDK `@zealakit/zlk-sdk` | Общие контракты для путей, артефактов и satellite | `pnpm add @zealakit/zlk-sdk` |
 | Coding pack | Templates и recipes | `zealakit setup` → `coding` |
 | UX/UI pack | Текстовые спецификации и аудиты | `zealakit setup` → `uxui` |
 | Multimedia pack | Спецификации изображений, видео и аудио | `zealakit setup` → `multimedia` |

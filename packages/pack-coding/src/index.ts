@@ -1,5 +1,5 @@
-import { findNamedPackageRoot } from "@zealakit/sdk/fs";
-import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/sdk/satellite";
+import { findNamedPackageRoot } from "@zealakit/zlk-sdk/fs";
+import { SATELLITE_PROTOCOL_VERSION } from "@zealakit/zlk-sdk/satellite";
 
 export {
   CodingRegistry,

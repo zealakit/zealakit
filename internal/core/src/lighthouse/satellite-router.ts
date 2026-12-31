@@ -1,4 +1,4 @@
-import { buildChildEnv, runProcess, type RunProcessResult } from "@zealakit/sdk";
+import { buildChildEnv, runProcess, type RunProcessResult } from "@zealakit/zlk-sdk";
 import {
   resolveInstalledSatellite,
   type ResolveSatelliteOptions,
@@ -6,7 +6,7 @@ import {
   type SatelliteId,
   type SatellitePackageName,
   type SatelliteResolution,
-} from "@zealakit/sdk/satellite";
+} from "@zealakit/zlk-sdk/satellite";
 
 import { KIT_VERSION } from "../scaffold/paths.js";
 

@@ -148,7 +148,7 @@ plugin 调用本地 CLI。它不打包 template、recipe 或 Zealakit 二进制�
 
 | 组成部分            | 它做什么                               | 如何获得                        |
 | ------------------- | -------------------------------------- | ------------------------------- |
-| SDK `@zealakit/sdk` | 路径、artifact 和 satellite 的共享契约 | `pnpm add @zealakit/sdk`        |
+| SDK `@zealakit/zlk-sdk` | 路径、artifact 和 satellite 的共享契约 | `pnpm add @zealakit/zlk-sdk`        |
 | Coding pack         | Template 和 recipe                     | `zealakit setup` → `coding`     |
 | UX/UI pack          | 纯文本规格和审计                       | `zealakit setup` → `uxui`       |
 | Multimedia pack     | 图像、视频和音频规格                   | `zealakit setup` → `multimedia` |

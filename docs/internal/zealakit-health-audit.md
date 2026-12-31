@@ -14,7 +14,7 @@ This note records the checkout as checked on 2026-12-31. It does not repeat gate
 
 **Verdict: `NOT READY FOR RC.1`**
 
-The checkout is unpublished `1.0.0-beta.13`. Public npm `zealakit` is still `1.0.0-beta.12`. The four `@zealakit/zlk-pack-*` packages and `@zealakit/sdk` are not on the registry, so `zealakit setup` cannot install those packs from npm yet.
+The checkout is unpublished `1.0.0-beta.13`. Public npm `zealakit` is still `1.0.0-beta.12`. The four `@zealakit/zlk-pack-*` packages and `@zealakit/zlk-sdk` are not on the registry, so `zealakit setup` cannot install those packs from npm yet.
 
 Checks re-run on 2026-12-31:
 
@@ -97,5 +97,5 @@ Source `zealakit setup` options are `--dry-run`, `--yes`, `--json`, `--lang en|v
 1. Rebuild `dist/` so the published CLI matches the setup source.
 2. Fix the lint, format, and `check:skills` failures recorded above.
 3. Point `docs/brd` and `docs/spec` links at the current paths.
-4. Publish `@zealakit/sdk` and the four `@zealakit/zlk-pack-*` packages before `zealakit setup` can fetch them.
+4. Publish `@zealakit/zlk-sdk` and the four `@zealakit/zlk-pack-*` packages before `zealakit setup` can fetch them.
 5. Re-run unit, pack, integration, and security checks on a clean candidate commit. Do not publish from this dirty tree.

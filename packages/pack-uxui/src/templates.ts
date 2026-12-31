@@ -1,4 +1,4 @@
-import type { UxTarget } from "@zealakit/sdk/docs";
+import type { UxTarget } from "@zealakit/zlk-sdk/docs";
 
 export type StarterUxSpecOptions = {
   target?: UxTarget;

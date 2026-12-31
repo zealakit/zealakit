@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { assertPathSegmentsSafe, resolveStagingPath } from "@zealakit/sdk/fs";
+import { assertPathSegmentsSafe, resolveStagingPath } from "@zealakit/zlk-sdk/fs";
 
 import { evaluateMediaQa, probeMultimediaToolchains } from "../index.js";
 import { buildHostYieldHandoff, resolveApiConfig, resolveProviderMode } from "./resolver.js";

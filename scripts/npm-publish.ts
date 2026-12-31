@@ -108,7 +108,7 @@ const DEFAULT_FORBIDDEN_TARBALL_PATTERNS: readonly RegExp[] = [
 export const PUBLISH_TARGETS: readonly PublishTarget[] = [
   {
     id: "sdk",
-    label: "@zealakit/sdk",
+    label: "@zealakit/zlk-sdk",
     dir: "packages/sdk",
     requiredTarballEntries: [
       "package/package.json",
@@ -448,7 +448,7 @@ export function validateManifestForPublish(
     );
   }
   const COHORT_RUNTIME_DEPS = new Set([
-    "@zealakit/sdk",
+    "@zealakit/zlk-sdk",
     "@zealakit/zlk-pack-uxui",
     "@zealakit/zlk-pack-coding",
     "@zealakit/zlk-pack-multimedia",

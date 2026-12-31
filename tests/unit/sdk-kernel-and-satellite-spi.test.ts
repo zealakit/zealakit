@@ -9,14 +9,14 @@ import {
   parseProductFrontmatter,
   PRODUCT_DOC_TYPES,
   REQUIRED_SECTIONS_BY_DOC_TYPE,
-} from "@zealakit/sdk/docs";
-import { findNamedPackageRoot } from "@zealakit/sdk/fs";
+} from "@zealakit/zlk-sdk/docs";
+import { findNamedPackageRoot } from "@zealakit/zlk-sdk/fs";
 import {
   resolveInstalledSatellite,
   SATELLITE_ALLOWLIST,
   SATELLITE_PROTOCOL_VERSION,
-} from "@zealakit/sdk/satellite";
-import { hashContentSha256, scanDirectory } from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/satellite";
+import { hashContentSha256, scanDirectory } from "@zealakit/zlk-sdk/security";
 
 import { evaluateTestGate } from "../../scripts/check-test-gate.js";
 
@@ -42,7 +42,7 @@ function writeFakeSatellite(
   fs.writeFileSync(path.join(pkgDir, entryRel), entryContent);
 }
 
-describe("@zealakit/sdk kernel & Satellite Protocol v1 SPI", () => {
+describe("@zealakit/zlk-sdk kernel & Satellite Protocol v1 SPI", () => {
   it("keeps zero @zealakit/* dependencies inside packages/sdk", () => {
     const pkg = JSON.parse(
       fs.readFileSync(path.join(REPO_ROOT, "packages/sdk/package.json"), "utf-8"),

@@ -6,7 +6,7 @@ import {
   scanMarkdownContent,
   scanMcpAndPluginManifest,
   scanScriptContent,
-} from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/security";
 
 import { readProjectManifest } from "../project-manifest.js";
 import { isPathInsideRoot } from "../scaffold/paths.js";

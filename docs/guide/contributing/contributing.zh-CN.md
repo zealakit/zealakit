@@ -6,7 +6,7 @@
 
 ## 仓库布局
 
-这个 pnpm monorepo 准备 6 个发布目标：根目录 `zealakit`，加上 `@zealakit/sdk`、`@zealakit/zlk-pack-uxui`、`@zealakit/zlk-pack-coding`、`@zealakit/zlk-pack-multimedia` 和 `@zealakit/zlk-pack-3d`。`internal/*` 和 `packages/cli` 保持私有。
+这个 pnpm monorepo 准备 6 个发布目标：根目录 `zealakit`，加上 `@zealakit/zlk-sdk`、`@zealakit/zlk-pack-uxui`、`@zealakit/zlk-pack-coding`、`@zealakit/zlk-pack-multimedia` 和 `@zealakit/zlk-pack-3d`。`internal/*` 和 `packages/cli` 保持私有。
 
 | 区域 | 路径 |
 | --- | --- |

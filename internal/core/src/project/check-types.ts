@@ -7,12 +7,12 @@ export {
   lstatOrUndefined,
   statOrUndefined,
   type StructureDiagnostic,
-} from "@zealakit/sdk";
+} from "@zealakit/zlk-sdk";
 
 import fs from "node:fs";
 
-import type { AppliedStructureFix, CheckSummary, StructureDiagnostic } from "@zealakit/sdk";
-import { statOrUndefined } from "@zealakit/sdk/fs";
+import type { AppliedStructureFix, CheckSummary, StructureDiagnostic } from "@zealakit/zlk-sdk";
+import { statOrUndefined } from "@zealakit/zlk-sdk/fs";
 
 import type { DisciplineId } from "../constants/disciplines.js";
 import type { ProductDocCheckConfig } from "../project-manifest.js";

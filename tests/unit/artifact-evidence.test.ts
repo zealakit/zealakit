@@ -11,7 +11,7 @@ import {
   inspectProductArtifacts,
   recordProductArtifact,
 } from "@zealakit/core/internal";
-import type { ProductArtifact } from "@zealakit/sdk/artifacts";
+import type { ProductArtifact } from "@zealakit/zlk-sdk/artifacts";
 
 import { validateJsonSchema } from "../helpers/json-schema.js";
 

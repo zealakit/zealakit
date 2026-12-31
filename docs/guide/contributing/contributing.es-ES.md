@@ -6,7 +6,7 @@ Esta página sustituye el antiguo `README_DEV.md` de la raíz. La documentación
 
 ## Disposición del repositorio
 
-Este monorepo de pnpm prepara 6 destinos de publicación: `zealakit` en la raíz más `@zealakit/sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` y `@zealakit/zlk-pack-3d`. `internal/*` y `packages/cli` permanecen privados.
+Este monorepo de pnpm prepara 6 destinos de publicación: `zealakit` en la raíz más `@zealakit/zlk-sdk`, `@zealakit/zlk-pack-uxui`, `@zealakit/zlk-pack-coding`, `@zealakit/zlk-pack-multimedia` y `@zealakit/zlk-pack-3d`. `internal/*` y `packages/cli` permanecen privados.
 
 | Área | Ruta |
 | --- | --- |

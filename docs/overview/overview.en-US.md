@@ -148,7 +148,7 @@ The plugin calls the local CLI. It does not bundle templates, recipes, or the Ze
 
 | Piece | What it does | How you get it |
 | --- | --- | --- |
-| SDK `@zealakit/sdk` | Shared contracts for paths, artifacts, and satellites | `pnpm add @zealakit/sdk` |
+| SDK `@zealakit/zlk-sdk` | Shared contracts for paths, artifacts, and satellites | `pnpm add @zealakit/zlk-sdk` |
 | Coding pack | Templates and recipes | `zealakit setup` → `coding` |
 | UX/UI pack | Text-only specs and audits | `zealakit setup` → `uxui` |
 | Multimedia pack | Image, video, and audio specs | `zealakit setup` → `multimedia` |

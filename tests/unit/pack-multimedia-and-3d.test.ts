@@ -10,7 +10,7 @@ import {
   buildStagePacket,
   resolveYieldDecision,
 } from "@zealakit/core/internal";
-import { resolveInstalledSatellite } from "@zealakit/sdk/satellite";
+import { resolveInstalledSatellite } from "@zealakit/zlk-sdk/satellite";
 
 import {
   audit3dBudget,

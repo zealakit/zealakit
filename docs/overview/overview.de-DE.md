@@ -148,7 +148,7 @@ Das plugin ruft das lokale CLI auf. Es bündelt weder templates noch recipes noc
 
 | Bestandteil | Was er tut | Wie Sie ihn erhalten |
 | --- | --- | --- |
-| SDK `@zealakit/sdk` | Gemeinsame Verträge für Pfade, Artefakte und Satelliten | `pnpm add @zealakit/sdk` |
+| SDK `@zealakit/zlk-sdk` | Gemeinsame Verträge für Pfade, Artefakte und Satelliten | `pnpm add @zealakit/zlk-sdk` |
 | Coding pack | Templates und recipes | `zealakit setup` → `coding` |
 | UX/UI pack | Reine Text-Spezifikationen und Audits | `zealakit setup` → `uxui` |
 | Multimedia pack | Bild-, Video- und Audio-Spezifikationen | `zealakit setup` → `multimedia` |

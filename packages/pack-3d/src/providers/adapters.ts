@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-import { resolveStagingPath } from "@zealakit/sdk/fs";
+import { resolveStagingPath } from "@zealakit/zlk-sdk/fs";
 
 import { audit3dBudget, probe3dToolchains } from "../index.js";
 import { buildHost3dYieldHandoff, resolve3dApiConfig, resolve3dProviderMode } from "./resolver.js";

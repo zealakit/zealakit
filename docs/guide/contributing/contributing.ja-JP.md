@@ -6,7 +6,7 @@
 
 ## リポジトリ構成
 
-この pnpm モノレポは 6 つの公開対象を用意します: ルートの `zealakit` と、`@zealakit/sdk`、`@zealakit/zlk-pack-uxui`、`@zealakit/zlk-pack-coding`、`@zealakit/zlk-pack-multimedia`、`@zealakit/zlk-pack-3d`。`internal/*` と `packages/cli` は private のままです。
+この pnpm モノレポは 6 つの公開対象を用意します: ルートの `zealakit` と、`@zealakit/zlk-sdk`、`@zealakit/zlk-pack-uxui`、`@zealakit/zlk-pack-coding`、`@zealakit/zlk-pack-multimedia`、`@zealakit/zlk-pack-3d`。`internal/*` と `packages/cli` は private のままです。
 
 | 領域 | パス |
 | --- | --- |

@@ -11,16 +11,16 @@ import {
   type ProductArtifact,
   validate3dSceneSpec,
   audit3dBudget,
-} from "@zealakit/sdk/artifacts";
+} from "@zealakit/zlk-sdk/artifacts";
 import {
   assertPathSegmentsSafe,
   lstatOrUndefined,
   readFileInsideRoot,
   readTextInsideRoot,
   resolveStagingPath,
-} from "@zealakit/sdk/fs";
-import { resolveExecutable } from "@zealakit/sdk/process";
-import { buildChildEnv } from "@zealakit/sdk/security";
+} from "@zealakit/zlk-sdk/fs";
+import { resolveExecutable } from "@zealakit/zlk-sdk/process";
+import { buildChildEnv } from "@zealakit/zlk-sdk/security";
 
 import { loadProductContext, type ProductContext } from "./product-context.js";
 

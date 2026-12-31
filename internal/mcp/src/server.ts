@@ -4,7 +4,7 @@ import path from "node:path";
 import { StringDecoder } from "node:string_decoder";
 
 import { resolveScaffoldTargetDir } from "@zealakit/core/internal";
-import { sanitizeExcerpt } from "@zealakit/sdk/security";
+import { sanitizeExcerpt } from "@zealakit/zlk-sdk/security";
 
 import {
   createZealakit,

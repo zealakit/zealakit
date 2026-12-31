@@ -19,7 +19,7 @@ import {
   type UpgradePolicyMode,
   writeStagedFile,
 } from "@zealakit/core/internal";
-import { formatSecurityReportSarif, loadBaselineFile } from "@zealakit/sdk/security";
+import { formatSecurityReportSarif, loadBaselineFile } from "@zealakit/zlk-sdk/security";
 import type { Command } from "commander";
 import pc from "picocolors";
 

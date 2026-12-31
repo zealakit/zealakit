@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { sanitizeExcerpt } from "@zealakit/sdk/security";
+import { sanitizeExcerpt } from "@zealakit/zlk-sdk/security";
 
 import { ensureCursorAgentsSymlink } from "../scaffold/agent-docs.js";
 import {

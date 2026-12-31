@@ -11,4 +11,4 @@ export {
   walkProjectSourceFilesWithStats,
   type WalkSourceOptions,
   type WalkSourceStats,
-} from "@zealakit/sdk";
+} from "@zealakit/zlk-sdk";
