@@ -3,8 +3,8 @@
  *
  *   pnpm npm:publish:check                        # validate, build, test, pack & inspect (no upload, no login)
  *   pnpm npm:publish:cli                          # validate & publish the root `zealakit` CLI/API package
- *   pnpm npm:publish:all                          # preflight and publish every configured target in order
- *   pnpm npm:publish:dry                          # full preflight + `pnpm publish --dry-run`
+ *   pnpm npm:publish:all                          # preflight and publish targets that are not already on the registry
+ *   pnpm npm:publish:dry                          # full preflight + `pnpm publish --dry-run`, skipping versions already published
  *
  * Overrides (CLI flags or `NPM_PUBLISH_*` env vars — never hardcode secrets/tokens):
  *   --tag <tag>           / NPM_PUBLISH_TAG        dist-tag override (default: prerelease id or "latest")
@@ -570,6 +570,25 @@ function inspectPackedTarball(target: PublishTarget, targetDir: string): void {
   }
 }
 
+export type PublishVersionRef = {
+  name: string;
+  version: string;
+};
+
+/** Split a publish queue into versions still missing from the registry and versions already used. */
+export function partitionAlreadyPublished<T extends PublishVersionRef>(
+  items: readonly T[],
+  usedVersionsByName: ReadonlyMap<string, ReadonlySet<string>>,
+): { pending: T[]; skipped: T[] } {
+  const pending: T[] = [];
+  const skipped: T[] = [];
+  for (const item of items) {
+    if (usedVersionsByName.get(item.name)?.has(item.version)) skipped.push(item);
+    else pending.push(item);
+  }
+  return { pending, skipped };
+}
+
 async function fetchUsedVersions(name: string, registryBase: string): Promise<Set<string>> {
   const response = await fetch(`${registryBase}/${encodeURIComponent(name)}`);
   if (response.status === 404) return new Set();
@@ -658,8 +677,25 @@ async function main(): Promise<void> {
     }
   }
 
+  const usedVersionsByName = new Map<string, Set<string>>();
+  for (const item of resolved) {
+    const registryBase = item.registry ?? "https://registry.npmjs.org";
+    usedVersionsByName.set(item.name, await fetchUsedVersions(item.name, registryBase));
+  }
+  const { pending, skipped } = partitionAlreadyPublished(resolved, usedVersionsByName);
+  for (const item of skipped) {
+    const registryBase = item.registry ?? "https://registry.npmjs.org";
+    console.log(pc.yellow(`↷ Skip ${item.name}@${item.version} (already on ${registryBase}).`));
+  }
+  if (pending.length === 0) {
+    console.log(
+      pc.green("\n✔ Nothing left to publish; every selected version is already on the registry."),
+    );
+    return;
+  }
+
   if (!options.dryRun) {
-    const registries = new Set(resolved.map((item) => item.registry ?? ""));
+    const registries = new Set(pending.map((item) => item.registry ?? ""));
     for (const registry of registries) {
       const whoamiArgs = registry ? ["whoami", "--registry", registry] : ["whoami"];
       const whoami = capture("npm", whoamiArgs);
@@ -672,17 +708,8 @@ async function main(): Promise<void> {
     }
   }
 
-  for (const item of resolved) {
-    const registryBase = item.registry ?? "https://registry.npmjs.org";
-    if ((await fetchUsedVersions(item.name, registryBase)).has(item.version)) {
-      abort(
-        `${item.name}@${item.version} already exists on ${registryBase}. Bump "version" in package.json first.`,
-      );
-    }
-  }
-
   if (!options.dryRun && !options.yes) {
-    const summary = resolved
+    const summary = pending
       .map(
         (item) =>
           `${item.name}@${item.version} (tag: ${item.tag}${item.registry ? `, registry: ${item.registry}` : ""})`,
@@ -695,7 +722,7 @@ async function main(): Promise<void> {
     }
   }
 
-  for (const item of resolved) {
+  for (const item of pending) {
     const publishArgs = buildPublishCommandArgs({
       tag: item.tag,
       access: item.access,

@@ -67,7 +67,7 @@ pnpm npm:publish:cli         # confirm & publish root `zealakit`
 pnpm npm:publish:all         # preflight & publish all 6 targets in order
 ```
 
-Sustituciones: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (o variables de entorno `NPM_PUBLISH_*`). Nunca hagas commit de tokens: usa `npm login`. Los scripts rechazan worktrees sucios (salvo `--allow-dirty`), versiones reutilizadas, dependencias de runtime `workspace:*` y la falta de autenticación.
+Sustituciones: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (o variables de entorno `NPM_PUBLISH_*`). Nunca hagas commit de tokens: usa `npm login`. Los scripts rechazan worktrees sucios (salvo `--allow-dirty`), dependencias de runtime `workspace:*` y la falta de autenticación. Una versión que ya está en el registro se omite para que el resto de destinos pueda publicarse.
 
 Después de publicar:
 

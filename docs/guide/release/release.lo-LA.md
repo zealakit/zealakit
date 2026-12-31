@@ -67,7 +67,7 @@ pnpm npm:publish:cli         # confirm & publish root `zealakit`
 pnpm npm:publish:all         # preflight & publish all 6 targets in order
 ```
 
-ການຂຽນທັບ: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (ຫຼື ຕົວແປສະພາບແວດລ້ອມ `NPM_PUBLISH_*`). ຢ່າ commit token — ໃຊ້ `npm login`. script ປະຕິເສດ worktree ທີ່ບໍ່ສະອາດ (ເວັ້ນແຕ່ `--allow-dirty`), ຮຸ່ນທີ່ໃຊ້ແລ້ວ, runtime dep `workspace:*`, ແລະ ການຂາດ auth.
+ການຂຽນທັບ: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (ຫຼື ຕົວແປສະພາບແວດລ້ອມ `NPM_PUBLISH_*`). ຢ່າ commit token — ໃຊ້ `npm login`. script ປະຕິເສດ worktree ທີ່ບໍ່ສະອາດ (ເວັ້ນແຕ່ `--allow-dirty`), runtime dep `workspace:*`, ແລະ ການຂາດ auth. ຮຸ່ນທີ່ມີແລ້ວໃນ registry ຈະຖືກຂ້າມ ເພື່ອໃຫ້ເປົ້າໝາຍທີ່ເຫຼືອເຜີຍແຜ່ຕໍ່ໄດ້.
 
 ຫຼັງເຜີຍແຜ່:
 

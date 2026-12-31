@@ -67,7 +67,7 @@ pnpm npm:publish:cli         # confirm & publish root `zealakit`
 pnpm npm:publish:all         # preflight & publish all 6 targets in order
 ```
 
-覆盖项：`--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`（或 `NPM_PUBLISH_*` 环境变量）。绝不提交 token — 使用 `npm login`。脚本会拒绝脏工作树（除非 `--allow-dirty`）、重复使用的版本、`workspace:*` 运行时依赖，以及缺失的认证。
+覆盖项：`--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`（或 `NPM_PUBLISH_*` 环境变量）。绝不提交 token — 使用 `npm login`。脚本会拒绝脏工作树（除非 `--allow-dirty`）、`workspace:*` 运行时依赖，以及缺失的认证。注册表上已有的版本会被跳过，其余目标继续发布。
 
 发布之后：
 

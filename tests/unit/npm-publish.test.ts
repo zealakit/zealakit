@@ -7,6 +7,7 @@ import {
   defaultDistTag,
   formatHelp,
   parsePublishArgs,
+  partitionAlreadyPublished,
   PUBLISH_TARGETS,
   resolvePublishTargets,
   validateManifestForPublish,
@@ -69,6 +70,27 @@ describe("npm:publish:* script helpers", () => {
     const targets = resolvePublishTargets(fromCli);
     assert.equal(targets.length, 1);
     assert.equal(targets[0]?.dir, "internal/core");
+  });
+
+  it("skips package versions that are already on the registry", () => {
+    const queue = [
+      { name: "@zealakit/zlk-sdk", version: "1.0.0-beta.13" },
+      { name: "@zealakit/zlk-pack-uxui", version: "1.0.0-beta.13" },
+      { name: "zealakit", version: "1.0.0-beta.13" },
+    ];
+    const used = new Map<string, ReadonlySet<string>>([
+      ["@zealakit/zlk-sdk", new Set(["1.0.0-beta.13"])],
+      ["zealakit", new Set(["1.0.0-beta.12"])],
+    ]);
+    const { pending, skipped } = partitionAlreadyPublished(queue, used);
+    assert.deepEqual(
+      skipped.map((item) => item.name),
+      ["@zealakit/zlk-sdk"],
+    );
+    assert.deepEqual(
+      pending.map((item) => item.name),
+      ["@zealakit/zlk-pack-uxui", "zealakit"],
+    );
   });
 
   it("builds pnpm publish args cleanly with optional overrides", () => {

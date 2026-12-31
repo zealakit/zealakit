@@ -67,7 +67,7 @@ pnpm npm:publish:cli         # confirm & publish root `zealakit`
 pnpm npm:publish:all         # preflight & publish all 6 targets in order
 ```
 
-上書き: `--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`（または `NPM_PUBLISH_*` 環境変数）。トークンは決して commit しないでください。`npm login` を使います。スクリプトは dirty な worktree（`--allow-dirty` がない限り）、再利用されたバージョン、`workspace:*` のランタイム依存、認証不足を拒否します。
+上書き: `--tag`、`--registry`、`--access`、`--target-dir`、`--otp`、`--allow-dirty`、`--skip-checks`、`--yes`（または `NPM_PUBLISH_*` 環境変数）。トークンは決して commit しないでください。`npm login` を使います。スクリプトは dirty な worktree（`--allow-dirty` がない限り）、`workspace:*` のランタイム依存、認証不足を拒否します。レジストリに既にあるバージョンはスキップし、残りの対象の公開を続けます。
 
 公開のあと:
 

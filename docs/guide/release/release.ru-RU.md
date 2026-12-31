@@ -67,7 +67,7 @@ pnpm npm:publish:cli         # confirm & publish root `zealakit`
 pnpm npm:publish:all         # preflight & publish all 6 targets in order
 ```
 
-Переопределения: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (или переменные окружения `NPM_PUBLISH_*`). Никогда не коммитьте токены — используйте `npm login`. Скрипты отклоняют грязные рабочие деревья (если нет `--allow-dirty`), повторно использованные версии, runtime-зависимости `workspace:*` и отсутствие аутентификации.
+Переопределения: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (или переменные окружения `NPM_PUBLISH_*`). Никогда не коммитьте токены — используйте `npm login`. Скрипты отклоняют грязные рабочие деревья (если нет `--allow-dirty`), runtime-зависимости `workspace:*` и отсутствие аутентификации. Версия, уже находящаяся в реестре, пропускается, чтобы остальные цели могли быть опубликованы.
 
 После публикации:
 

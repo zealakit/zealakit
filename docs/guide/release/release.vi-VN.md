@@ -67,7 +67,7 @@ pnpm npm:publish:cli         # xác nhận & publish gói gốc `zealakit`
 pnpm npm:publish:all         # preflight & publish đủ 6 gói theo thứ tự
 ```
 
-Ghi đè: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (hoặc biến môi trường `NPM_PUBLISH_*`). Không bao giờ commit token — đăng nhập qua `npm login`. Script từ chối worktree bẩn (trừ khi dùng `--allow-dirty`), phiên bản trùng, runtime dep `workspace:*` và thiếu xác thực.
+Ghi đè: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (hoặc biến môi trường `NPM_PUBLISH_*`). Không bao giờ commit token — đăng nhập qua `npm login`. Script từ chối worktree bẩn (trừ khi dùng `--allow-dirty`), runtime dep `workspace:*` và thiếu xác thực. Phiên bản đã có trên registry sẽ được bỏ qua để các gói còn lại tiếp tục phát hành.
 
 Sau khi phát hành:
 

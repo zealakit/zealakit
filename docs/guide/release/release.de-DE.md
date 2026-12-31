@@ -67,7 +67,7 @@ pnpm npm:publish:cli         # confirm & publish root `zealakit`
 pnpm npm:publish:all         # preflight & publish all 6 targets in order
 ```
 
-Überschreibungen: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (oder `NPM_PUBLISH_*`-Umgebungsvariablen). Niemals Tokens committen — nutzen Sie `npm login`. Skripte lehnen schmutzige Worktrees (außer bei `--allow-dirty`), wiederverwendete Versionen, `workspace:*`-Runtime-Abhängigkeiten und fehlende Authentifizierung ab.
+Überschreibungen: `--tag`, `--registry`, `--access`, `--target-dir`, `--otp`, `--allow-dirty`, `--skip-checks`, `--yes` (oder `NPM_PUBLISH_*`-Umgebungsvariablen). Niemals Tokens committen — nutzen Sie `npm login`. Skripte lehnen schmutzige Worktrees (außer bei `--allow-dirty`), `workspace:*`-Runtime-Abhängigkeiten und fehlende Authentifizierung ab. Eine Version, die bereits in der Registry liegt, wird übersprungen, damit die übrigen Ziele veröffentlicht werden können.
 
 Nach dem Veröffentlichen:
 
